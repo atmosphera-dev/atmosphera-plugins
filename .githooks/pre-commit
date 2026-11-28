@@ -5,7 +5,7 @@ REF=$(git show :.github/atmosphera-ref 2>/dev/null) || { echo "plugin lint: .git
 REF=${REF%%[[:space:]]*}
 COMMON=$(cd "$(git rev-parse --git-common-dir)" && pwd)
 CACHE="$COMMON/atmosphera-shell/$REF"
-SRC=${ATMOSPHERA_SHELL_SRC:-https://github.com/alexindigo/atmosphera}
+SRC=${ATMOSPHERA_SHELL_SRC:-https://github.com/atmosphera-dev/atmosphera}
 if [ ! -d "$CACHE/.git" ]; then
   rm -rf "$CACHE.tmp"
   # Git exports the committing repo's GIT_INDEX_FILE to hooks; clear it here so

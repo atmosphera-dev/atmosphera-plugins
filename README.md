@@ -1,6 +1,6 @@
 # atmosphera-plugins
 
-Curated plugin registry for [Atmosphera](https://github.com/alexindigo/atmosphera),
+Curated plugin registry for [Atmosphera](https://github.com/atmosphera-dev/atmosphera),
 including converted [Noctalia plugins](https://github.com/noctalia-dev/noctalia-plugins),
 vendored contributions and Atmosphera-native plugins.
 
