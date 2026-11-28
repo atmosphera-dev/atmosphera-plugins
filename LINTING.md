@@ -49,7 +49,7 @@ supplies the checker, lexer and `AtmoColor`/`Style` declarations. The hook reads
 this file from the **Git index**, so a commit that changes the pin is checked
 against the new pin.
 
-The hook clones the shell from `https://github.com/alexindigo/atmosphera` into
+The hook clones the shell from `https://github.com/atmosphera-dev/atmosphera` into
 `atmosphera-shell/<sha>` under the repository's common Git directory, then
 checks out the pin. To use a local shell repository instead, set:
 

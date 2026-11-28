@@ -6,13 +6,13 @@
       "author": "domovoy#arch",
       "description": "Watch model digests in ~/Digest; highlight new finds and browse their titles and summaries.",
       "license": "MIT",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "tags": [
         "Bar",
         "Digest",
         "Models"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "lastUpdated": "2026-10-11",
       "minAtmospheraVersion": "0.8.0"
@@ -29,7 +29,7 @@
         "Niri",
         "Overview"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "lastUpdated": "2026-11-26",
       "minAtmospheraVersion": "0.12.0"
@@ -47,7 +47,7 @@
         "System",
         "Utility"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 907,
       "lastUpdated": "2026-11-20",
@@ -67,7 +67,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true
     },
     {
@@ -85,7 +85,7 @@
         "AI"
       ],
       "lastUpdated": "2026-11-23",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -105,7 +105,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -127,7 +127,7 @@
         "Graph",
         "Video"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 940,
       "lastUpdated": "2026-11-22",
@@ -150,7 +150,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -170,7 +170,7 @@
         "Network"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.11.0"
@@ -187,7 +187,7 @@
         "System"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.8.0"
@@ -205,7 +205,7 @@
         "System",
         "Utility"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 914,
       "lastUpdated": "2026-11-21",
@@ -224,7 +224,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0"
     },
@@ -242,7 +242,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -261,7 +261,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -279,7 +279,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -296,7 +296,7 @@
         "Indicator",
         "System"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 912,
       "lastUpdated": "2026-11-21",
@@ -316,7 +316,7 @@
         "System",
         "Utility"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 952,
       "lastUpdated": "2026-11-20",
@@ -335,7 +335,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-03",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0",
       "minAtmospheraVersion": "0.10.0"
@@ -352,7 +352,7 @@
         "Launcher"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.1"
     },
@@ -370,7 +370,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -388,7 +388,7 @@
         "Utility",
         "Niri"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 821,
       "lastUpdated": "2026-11-21",
@@ -409,7 +409,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.11.0"
@@ -427,7 +427,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.11.0"
@@ -446,7 +446,7 @@
         "Clipboard",
         "Niri"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 936,
       "lastUpdated": "2026-10-10",
@@ -466,7 +466,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.11.0"
@@ -484,7 +484,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -501,7 +501,7 @@
         "Bar"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true
     },
     {
@@ -516,7 +516,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.1",
       "minAtmospheraVersion": "0.11.0"
@@ -533,7 +533,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-03",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.10.0"
@@ -550,7 +550,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
@@ -566,7 +566,7 @@
         "Bar",
         "System"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 822,
       "lastUpdated": "2026-10-10",
@@ -584,7 +584,7 @@
         "Launcher"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
@@ -602,7 +602,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-03",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6"
     },
@@ -617,7 +617,7 @@
         "Desktop",
         "Fun"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 826,
       "lastUpdated": "2026-11-03",
@@ -638,7 +638,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6"
     },
@@ -654,7 +654,7 @@
         "Audio"
       ],
       "lastUpdated": "2026-11-03",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.10.0"
@@ -673,7 +673,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -693,7 +693,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0",
       "minAtmospheraVersion": "0.11.0"
@@ -710,7 +710,7 @@
         "Network"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.8.0"
@@ -728,7 +728,7 @@
         "Bar"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -745,7 +745,7 @@
         "Audio"
       ],
       "lastUpdated": "2026-11-03",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.10.0"
@@ -762,7 +762,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.11.0"
@@ -781,7 +781,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0"
     },
@@ -799,7 +799,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -816,7 +816,7 @@
         "Development",
         "Network"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 951,
       "lastUpdated": "2026-11-20",
@@ -837,7 +837,7 @@
         "Network"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -856,7 +856,7 @@
         "Network"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
       "minAtmospheraVersion": "0.11.0"
@@ -874,7 +874,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -890,7 +890,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -908,7 +908,7 @@
         "Launcher",
         "AI"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 934,
       "lastUpdated": "2026-11-22",
@@ -928,7 +928,7 @@
         "Development",
         "AI"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 931,
       "lastUpdated": "2026-11-21",
@@ -944,7 +944,7 @@
       "version": "2.2.10",
       "tags": [],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.11.0"
@@ -966,7 +966,7 @@
         "Hyprland"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
@@ -984,7 +984,7 @@
         "System"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.8.0"
@@ -1000,7 +1000,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
       "minAtmospheraVersion": "0.11.0"
@@ -1017,7 +1017,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
@@ -1034,7 +1034,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-02-10T10:12:36-05:00",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1"
     },
@@ -1052,7 +1052,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1070,7 +1070,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1092,7 +1092,7 @@
         "MangoWC"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1109,7 +1109,7 @@
         "System"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.8.0"
@@ -1128,7 +1128,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -1146,7 +1146,7 @@
         "Network"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1163,7 +1163,7 @@
         "Launcher"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.7"
     },
@@ -1180,7 +1180,7 @@
         "Theming"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -1197,7 +1197,7 @@
         "Music"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1215,7 +1215,7 @@
         "MangoWC"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.8.0"
@@ -1232,7 +1232,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1251,7 +1251,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.11.0"
@@ -1269,7 +1269,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1288,7 +1288,7 @@
         "System"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.8.0"
@@ -1306,7 +1306,7 @@
         "AI"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1322,7 +1322,7 @@
         "Desktop",
         "Fun"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 356,
       "lastUpdated": "2026-11-03",
@@ -1342,7 +1342,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1363,7 +1363,7 @@
         "Hyprland"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -1381,7 +1381,7 @@
         "Music"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1398,7 +1398,7 @@
         "Music"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.8.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1417,7 +1417,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.12.0"
@@ -1435,7 +1435,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1455,7 +1455,7 @@
         "Music"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -1473,7 +1473,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1491,7 +1491,7 @@
         "Indicator"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.6",
       "minAtmospheraVersion": "0.11.0"
@@ -1509,7 +1509,7 @@
         "Network"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1528,7 +1528,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1547,7 +1547,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1566,7 +1566,7 @@
         "Niri"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1583,7 +1583,7 @@
         "Bar",
         "Panel"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 217,
       "lastUpdated": "2026-10-11",
@@ -1601,7 +1601,7 @@
         "System"
       ],
       "lastUpdated": "2026-02-05T11:41:54-08:00",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2"
     },
@@ -1617,7 +1617,7 @@
         "Bar",
         "Niri"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 883,
       "lastUpdated": "2026-10-10",
@@ -1637,7 +1637,7 @@
         "Niri"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1655,7 +1655,7 @@
         "Niri"
       ],
       "lastUpdated": "2026-06-02T22:54:32+02:00",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0"
     },
@@ -1672,7 +1672,7 @@
         "Niri"
       ],
       "lastUpdated": "2026-11-23",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1"
     },
@@ -1689,7 +1689,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1707,7 +1707,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.8.2",
       "minAtmospheraVersion": "0.11.0"
@@ -1722,7 +1722,7 @@
       "tags": [
         "Community"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 494,
       "lastUpdated": "2026-10-10",
@@ -1745,7 +1745,7 @@
         "VLESS",
         "SSH"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 859,
       "lastUpdated": "2026-10-10",
@@ -1764,7 +1764,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
@@ -1782,7 +1782,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
       "minAtmospheraVersion": "0.11.0"
@@ -1801,7 +1801,7 @@
         "Indicator"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
@@ -1819,7 +1819,7 @@
         "Gaming"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1839,7 +1839,7 @@
         "Hyprland",
         "NVIDIA"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 939,
       "lastUpdated": "2026-11-03",
@@ -1859,7 +1859,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
     },
@@ -1877,7 +1877,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -1895,7 +1895,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
     },
@@ -1911,7 +1911,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.8.0"
@@ -1929,7 +1929,7 @@
         "Network",
         "Utility"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 947,
       "lastUpdated": "2026-11-20",
@@ -1949,7 +1949,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
       "minAtmospheraVersion": "0.11.0"
@@ -1966,7 +1966,7 @@
         "Desktop"
       ],
       "lastUpdated": "2026-11-23",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0"
     },
@@ -1981,7 +1981,7 @@
         "Launcher",
         "Utility"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 863,
       "lastUpdated": "2026-08-15",
@@ -2000,7 +2000,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -2017,7 +2017,7 @@
         "Security"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
       "minAtmospheraVersion": "0.8.0"
@@ -2034,7 +2034,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2054,7 +2054,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2072,7 +2072,7 @@
         "Indicator"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2090,7 +2090,7 @@
         "Privacy"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.8.0"
@@ -2107,7 +2107,7 @@
         "Virtualization",
         "Panel"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 856,
       "lastUpdated": "2026-10-11",
@@ -2126,7 +2126,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2140,7 +2140,7 @@
       "version": "1.0.13",
       "tags": [],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2157,7 +2157,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2174,7 +2174,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2191,7 +2191,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2211,7 +2211,7 @@
         "Sway"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2230,7 +2230,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2250,7 +2250,7 @@
         "GIF",
         "Utility"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 766,
       "lastUpdated": "2026-11-21",
@@ -2269,7 +2269,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2288,7 +2288,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -2305,7 +2305,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2323,7 +2323,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
       "minAtmospheraVersion": "0.11.0"
@@ -2341,7 +2341,7 @@
         "Fun"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2359,7 +2359,7 @@
         "Hyprland",
         "System"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 908,
       "lastUpdated": "2026-11-20",
@@ -2379,7 +2379,7 @@
         "Hyprland"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2396,7 +2396,7 @@
         "Panel",
         "Music"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 739,
       "lastUpdated": "2026-11-21",
@@ -2416,7 +2416,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
       "minAtmospheraVersion": "0.11.0"
@@ -2436,7 +2436,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2454,7 +2454,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-22",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2473,7 +2473,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2490,7 +2490,7 @@
         "System"
       ],
       "lastUpdated": "2026-10-10",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.8.0"
@@ -2508,7 +2508,7 @@
         "Panel"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2526,7 +2526,7 @@
         "Gaming"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.11.0"
@@ -2545,7 +2545,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2562,7 +2562,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.4",
       "minAtmospheraVersion": "0.11.0"
@@ -2581,7 +2581,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
       "minAtmospheraVersion": "0.11.0"
@@ -2592,13 +2592,13 @@
       "author": "Domovoy",
       "description": "Mark a touchpad jump or phantom click from the bar and preserve evidence through the local touchpad-incident helper.",
       "license": "GPL-3.0",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tags": [
         "Bar",
         "Input",
         "Diagnostics"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "lastUpdated": "2026-10-11",
       "minAtmospheraVersion": "0.8.0"
@@ -2614,7 +2614,7 @@
         "Launcher"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
@@ -2631,7 +2631,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-02-10T10:12:36-05:00",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1"
     },
@@ -2647,7 +2647,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2665,7 +2665,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2684,7 +2684,7 @@
         "System"
       ],
       "lastUpdated": "2026-10-11",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.7",
       "minAtmospheraVersion": "0.11.0"
@@ -2703,7 +2703,7 @@
         "System"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.12.0"
@@ -2718,7 +2718,7 @@
       "tags": [
         "Launcher"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 915,
       "lastUpdated": "2026-10-10",
@@ -2738,7 +2738,7 @@
         "Development"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
     },
@@ -2754,7 +2754,7 @@
         "Theming"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.0",
       "minAtmospheraVersion": "0.12.0"
@@ -2770,7 +2770,7 @@
         "Theming",
         "Wallpaper"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 813,
       "lastUpdated": "2026-11-20",
@@ -2788,7 +2788,7 @@
         "Bar"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.8",
       "minAtmospheraVersion": "0.11.0"
@@ -2805,7 +2805,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2823,7 +2823,7 @@
         "Productivity"
       ],
       "lastUpdated": "2026-11-21",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.2.3",
       "minAtmospheraVersion": "0.11.0"
@@ -2840,7 +2840,7 @@
         "Panel",
         "Network"
       ],
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 953,
       "lastUpdated": "2026-10-10",
@@ -2861,7 +2861,7 @@
         "Utility"
       ],
       "lastUpdated": "2026-10-11",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2875,7 +2875,7 @@
       "version": "1.0.12",
       "tags": [],
       "lastUpdated": "2026-11-20",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.11.0"
@@ -2892,7 +2892,7 @@
         "Developer"
       ],
       "lastUpdated": "2026-05-05T20:15:18+03:00",
-      "repository": "https://github.com/alexindigo/atmosphera-plugins",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0"
     }
