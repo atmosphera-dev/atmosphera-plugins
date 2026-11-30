@@ -17,8 +17,12 @@ or **Not Downloaded**, but not under the **Official** filter.
 
 ## Target shell and supported APIs
 
-The compatibility gate targets **Atmosphera 0.8.0**. Plugins using its palette
-must declare `minAtmospheraVersion: "0.8.0"` in both their manifest and catalog.
+The compatibility gate uses the shell commit in `.github/atmosphera-ref`.
+Plugins using `AtmoColor` must declare a `minAtmospheraVersion` of `0.8.0` or
+later in both their manifest and catalog, depending on the APIs they use.
+
+Only install plugins you trust. Enabled code runs as the shell user. Scoped
+settings handles do not sandbox plugin code.
 
 - Import `qs.Commons` for `AtmoColor`, `Style`, `Settings` and other common services.
 - Import `qs.Widgets` for shared widgets. Use `AtmoIcon`, `AtmoIconButton`,
@@ -135,8 +139,10 @@ AtmoIconButton {
 ```
 
 The shell injects `pluginApi` and the bar placement properties. Keep persistent
-settings in `pluginApi.pluginSettings`, with defaults declared in the manifest,
-and call `pluginApi.saveSettings()` after changing them. Avoid machine-specific
+runtime settings in `pluginApi.pluginSettings`, with defaults declared in the
+manifest, and call the runtime `pluginApi.saveSettings()` after changing them.
+Generic settings pages and dedicated desktop settings use different APIs; see
+[Settings and trust](AUTHORING.md#settings-and-trust). Avoid machine-specific
 home paths; use `Quickshell.env("HOME")` or appropriate XDG locations.
 
 ### 4. Add the matching catalog entry
@@ -171,7 +177,8 @@ insufficient.
 | `main` | One shared `Main.qml` instance for processes/state; declare `property var pluginApi: null`. UI components access it through `pluginApi.mainInstance`. |
 | `barWidget` | Per-screen bar component; use the placement properties shown above. |
 | `panel` | On-demand panel; declare `pluginApi`, `screen`, `contentPreferredWidth` and `contentPreferredHeight`. Open it with `pluginApi.togglePanel(screen, button)`. |
-| `settings` | Plugin settings editor; persist through `pluginApi.pluginSettings` and `saveSettings()`. |
+| `settings` | Generic settings page; edit declared preferences through `pluginApi.field(key)` and let the shell apply them. |
+| `desktopWidgetSettings` | Dedicated desktop widget settings; use its live-field contract. |
 | `desktopWidget` | Desktop component using the shell's desktop-widget contract; inspect a current native example before implementing. |
 | `lockScreen` | Specialized lockscreen view with the required `lockContext`; validate it in an isolated test session. |
 
