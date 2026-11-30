@@ -38,7 +38,7 @@ ShellRoot {
     check("sparse layout grows to height limit",near(one.height,550) && one.rows[0].height>480 && one.width<300,true);
     check("sparse tile used its full row height",near(one.tiles.get("A").height,one.rows[0].height),true);
     check("info text keeps its reserved height",one.rows[1].height,28);
-    for (const [w, maxRowHeight] of [[860,48],[1290,80],[1720,120]]) {
+    for (const [w, maxRowHeight] of [[860,64],[1290,80],[1720,120]]) {
       for (const count of [1,2,5]) {
         const windows=Array.from({length:count},(_,i)=>win(String(i),"1",i,0,800,800));
         const capped=fit(ws("1","2"),windows,w,1008,false,null,maxRowHeight);

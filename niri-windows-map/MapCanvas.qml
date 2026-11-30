@@ -35,7 +35,7 @@ Item {
   property real _faviconCap: sizeKey === "large" ? 32 : 16
   property real _hoverPointSize: sizeKey === "compact" ? 8 : (sizeKey === "large" ? 11 : 9)
   readonly property int _hoverMaxLines: 2
-  readonly property real _maxRowHeight: (sizeKey === "compact" ? 48 : sizeKey === "large" ? 120 : 80) * Style.uiScaleRatio
+  readonly property real _maxRowHeight: (sizeKey === "compact" ? 64 : sizeKey === "large" ? 120 : 80) * Style.uiScaleRatio
   // Measure the actual NText font, including font/UI scale and line spacing.
   // This reservation never depends on the hovered text or its visibility.
   readonly property real _infoStripH: Math.ceil(infoMeasure.implicitHeight)
@@ -116,14 +116,15 @@ Item {
   }
 
   // The ghost and drop preview read one pointer, independent of content motion.
-  property int _dragFrame: 0
-  readonly property point _dragPointer: {
-    if (!_dragging)
-      return Qt.point(0, 0);
-    // The panel can translate as it grows for the phantom strip. Qt's scene
-    // mapping isn't reactive to that transform, so refresh it each drag frame.
-    _dragFrame;
-    return root.mapFromItem(null, _activeDragHandler ? _activeDragHandler.centroid.scenePosition : _pressStart);
+  readonly property point _dragScenePosition: _activeDragHandler ? _activeDragHandler.centroid.scenePosition : _pressStart
+  property point _dragPointer: Qt.point(0, 0)
+  function _refreshDragPointer() {
+    _dragPointer = _dragging ? root.mapFromItem(null, _dragScenePosition) : Qt.point(0, 0);
+  }
+  on_DraggingChanged: _refreshDragPointer()
+  on_DragScenePositionChanged: {
+    if (_dragging)
+      _refreshDragPointer();
   }
   readonly property rect _viewport: Qt.rect(mapContent.x, mapContent.y, mapContent.width, mapContent.height)
   readonly property rect _insertStrip: Qt.rect(phantomRow.x, phantomRow.y, phantomRow.width, phantomRow.height)
@@ -147,7 +148,9 @@ Item {
     interval: 16
     repeat: true
     running: root._dragging
-    onTriggered: root._dragFrame++
+    // The panel can translate as it grows for the phantom strip, without
+    // changing the scene pointer. Refresh its mapping while the drag is active.
+    onTriggered: root._refreshDragPointer()
   }
 
   // Emitted only when the user NAVIGATES via the map (tile focus click,
@@ -883,6 +886,7 @@ Item {
   // The ghost can enter the phantom. The placement marker draws above it
   // but remains clipped to the map viewport.
   Item {
+    id: dragOverlay
     anchors.fill: parent
     visible: root._dragging
     z: 101
@@ -918,37 +922,32 @@ Item {
         name: dragGhost._win ? ThemeIcons.iconNameForAppId(dragGhost._win.appId || "") : "application-x-executable"
       }
     }
+  }
+
+  Item {
+    id: placementViewport
+
+    // The seam is already in map-local coordinates. Share the map's bounds.
+    anchors.fill: mapContent
+    z: dragOverlay.z + 1
+    clip: true
+    visible: !!root._dragTarget?.seam
+    readonly property rect seam: root._dragTarget?.seam ?? Qt.rect(0, 0, 0, 0)
 
     Item {
-      id: placementViewport
+      id: seamBox
 
-      x: root._viewport.x
-      y: root._viewport.y
-      width: root._viewport.width
-      height: root._viewport.height
-      clip: true
-      visible: !!root._dragTarget?.seam
-      readonly property rect seam: {
-        root._mapOriginInRoot;
-        const targetSeam = root._dragTarget?.seam;
-        return targetSeam ? mapContent.mapToItem(placementViewport, targetSeam) : Qt.rect(0, 0, 0, 0);
-      }
+      x: placementViewport.seam.x
+      y: placementViewport.seam.y
+      width: placementViewport.seam.width
+      height: placementViewport.seam.height
 
-      Item {
-        id: seamBox
-
-        x: placementViewport.seam.x
-        y: placementViewport.seam.y
-        width: placementViewport.seam.width
-        height: placementViewport.seam.height
-
-        Rectangle {
-          anchors.centerIn: parent
-          anchors.alignWhenCentered: false
-          width: seamBox.width || Style.borderM
-          height: seamBox.height || Style.borderM
-          color: AtmoColor.mPrimary
-        }
+      Rectangle {
+        anchors.centerIn: parent
+        anchors.alignWhenCentered: false
+        width: seamBox.width || Style.borderM
+        height: seamBox.height || Style.borderM
+        color: AtmoColor.mPrimary
       }
     }
   }
