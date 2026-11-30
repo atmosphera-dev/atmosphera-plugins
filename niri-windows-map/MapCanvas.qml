@@ -5,16 +5,8 @@ import Quickshell
 import qs.Commons
 import qs.Widgets
 
-// Spatial niri overview map, rendering the adapter's facade state.
-// Uniform layout model (per NiriWindowsLayout.drawio):
-//  - every workspace row is a monH-tall slot, rows strided contiguously
-//  - row contents (indicator bar + windows) are inset _rowInset px top/bottom,
-//    so any two adjacent rows' contents are exactly _rowGap px apart
-//  - within a row, each column's tiles scale proportionally to fill the inset
-//    extent with _winGap px between tiles; columns are _colGap px apart
-//  - 4px indicator bar + 4px gap at each row's left edge
-// Helpers work in raw canvas units; ALL gaps are applied in screen px after
-// _autoScale (canvas-unit gaps would shrink to nothing at map scale).
+// Spatial niri overview. MapGeometry owns the fitted rows and tiles used
+// for both painting and drop hit testing.
 Item {
   id: root
 
@@ -36,15 +28,14 @@ Item {
   property var audioInfo: ({})
   required property MapFacade mapFacade
   property bool audioIndicators: true
-  // Show the hovered window's identity lines in the reserved info strip
+  // Show the hovered or focused window's identity in the reserved strip.
   property bool hoverInfo: true
-  // Current preset controls row height, spacing and hover typography.
+  required property size budget
   property string sizeKey: "regular"
-  property real _userScale: 1.0
   property real _faviconCap: sizeKey === "large" ? 32 : 16
   property real _hoverPointSize: sizeKey === "compact" ? 8 : (sizeKey === "large" ? 11 : 9)
   readonly property int _hoverMaxLines: 2
-  readonly property real _presetRowH: (sizeKey === "compact" ? 32 : (sizeKey === "large" ? 88 : 56)) * Style.uiScaleRatio
+  readonly property real _maxRowHeight: (sizeKey === "compact" ? 48 : sizeKey === "large" ? 120 : 80) * Style.uiScaleRatio
   // Measure the actual NText font, including font/UI scale and line spacing.
   // This reservation never depends on the hovered text or its visibility.
   readonly property real _infoStripH: Math.ceil(infoMeasure.implicitHeight)
@@ -80,19 +71,13 @@ Item {
   signal playToggleRequested(string winId)
 
   // ── Drag-to-move (DragHandler architecture) ──
-  // The DragHandler owns the gesture; it takes the point over from the
-  // Flickable, so drags and map-panning can't conflict. There is no
-  // separate "armed" state: a drag BEGINS at the 300ms hold — at position
+  // The DragHandler owns the gesture after the 300ms hold, at position
   // 0 (ghost at the press point) — and the handler continues it on move.
   property var _pressWinId: null  // pressed candidate (also gates the model freeze)
   property real _pressTime: 0  // press timestamp for the pan-vs-drag decision
   property point _pressStart: Qt.point(0, 0)  // press point in scene coordinates
   property var _dragWinId: null
   property bool _dragging: false
-  on_DraggingChanged: {
-    if (!root._dragging)
-      Qt.callLater(root._keepCurrentInView);
-  }
 
   // The hold timer STARTS the drag (position 0): ghost appears, source
   // becomes an empty slot, others dim — before any movement
@@ -102,7 +87,6 @@ Item {
     repeat: false
     onTriggered: {
       if (root._pressWinId !== null) {
-        flick.cancelFlick();
         root._dragWinId = root._pressWinId;
         root._dragging = true;
       }
@@ -110,9 +94,7 @@ Item {
   }
   // Phantom strip height — a FULL workspace-row-height box above the first
   // row (the insert-above drop target), per the design
-  readonly property real _phantomH: _monH * _autoScale
-  readonly property bool dragActive: root._dragging
-  readonly property real phantomHeight: root._phantomH
+  readonly property real _phantomH: _layout.phantomHeight
   property var _activeDragHandler: null
   property var _rowAtPress: null
 
@@ -143,25 +125,19 @@ Item {
     _dragFrame;
     return root.mapFromItem(null, _activeDragHandler ? _activeDragHandler.centroid.scenePosition : _pressStart);
   }
-  readonly property rect _viewport: Qt.rect(flick.x, flick.y, flick.width, flick.height)
+  readonly property rect _viewport: Qt.rect(mapContent.x, mapContent.y, mapContent.width, mapContent.height)
   readonly property rect _insertStrip: Qt.rect(phantomRow.x, phantomRow.y, phantomRow.width, phantomRow.height)
 
-  // Explicit content offsets and scale re-evaluate the target even when the
-  // pointer does not move. The ghost stays under the pointer while rows move.
-  readonly property point _mapOriginInRoot: Qt.point(flick.x + mapContent.x - flick.contentX,
-                                                    flick.y + mapContent.y - flick.contentY)
-  readonly property var _workspaceRows: workspaceOrder().map(function (ws, index) {
-    return {id: ws.id, y: root.workspaceRowY(index), height: root.workspaceRowHeight(index), trailing: index === root._workspaceOrder.length - 1};
-  })
+  readonly property point _mapOriginInRoot: Qt.point(mapContent.x, mapContent.y)
   readonly property var _sameRowDrag: {
     if (!_dragging || !mapFacade.matchesRow(_dragWinId, _rowAtPress))
       return null;
-    return {windowId: _dragWinId, workspaceId: _rowAtPress.workspaceId, leftEdge: _barWidth, gutter: 2 * _colGap,
+    return {windowId: _dragWinId, workspaceId: _rowAtPress.workspaceId, leftEdge: _barWidth, gutter: _layout.dragGutter,
       columns: _rowAtPress.columns.map(column => column.map(w => ({id: w.id, rect: root.windowGeometry(w)})))};
   }
 
   function _targetAt(point) {
-    return MapGeometry.targetAt(point, _viewport, _insertStrip, _mapOriginInRoot, _userScale, _workspaceRows, renderedW, _sameRowDrag);
+    return MapGeometry.targetAt(point, _viewport, _insertStrip, _mapOriginInRoot, _layout.rows, renderedW, _sameRowDrag);
   }
 
   readonly property var _dragTarget: _dragging ? _targetAt(_dragPointer) : null
@@ -171,28 +147,14 @@ Item {
     interval: 16
     repeat: true
     running: root._dragging
-    onTriggered: {
-      root._dragFrame++;
-      if (!root._activeDragHandler)
-        return;
-      const bounds = Qt.rect(flick.originX, flick.originY,
-                             Math.max(0, flick.contentWidth - flick.width),
-                             Math.max(0, flick.contentHeight - flick.height));
-      const next = MapGeometry.dragScroll(root._dragPointer, root._viewport, bounds,
-                                         Qt.point(flick.contentX, flick.contentY), interval);
-      if (next.x !== flick.contentX)
-        flick.contentX = next.x;
-      if (next.y !== flick.contentY)
-        flick.contentY = next.y;
-    }
+    onTriggered: root._dragFrame++
   }
 
   // Emitted only when the user NAVIGATES via the map (tile focus click,
   // workspace-row click, context-menu Focus). Other interactions (context
-  // menu open/close, zoom, drag, close-window) deliberately do NOT emit —
+  // menu open/close, drag, close-window) deliberately do NOT emit —
   // the hide-on-click setting keys off this signal.
   signal navigationRequested
-  readonly property real _monH: screen ? screen.height : 960
   // Workspace under the mouse (null = none) drives the hover row band.
   // _hoverCount tracks how many hover areas currently hold the cursor
   // (tile areas and row areas overlap) so exits can't clear the band while
@@ -223,8 +185,6 @@ Item {
       hoveredWs = null;
       hoveredWinId = null;
       _cancelDrag();
-    } else {
-      Qt.callLater(root._keepCurrentInView);
     }
   }
 
@@ -248,9 +208,10 @@ Item {
   // when the window list or bridge data changes (not on hover)
   readonly property var windowInfo: {
     var info = {};
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
+    const windows = mapFacade.mapState.windows;
+    for (const w of windows) {
       var appName = root._appName(w.appId || "");
+      const identity = [...new Set([w.title, appName].filter(Boolean))].map(text => ({text, elide: Text.ElideRight}));
       var term = terminalInfo ? terminalInfo[w.id] : null;
       var brw = browserInfo ? browserInfo[w.id] : null;
       var parts = [];
@@ -262,18 +223,13 @@ Item {
         parts.push({text: brw.host, elide: Text.ElideMiddle});
         if (w.title)
           parts.push({text: w.title, elide: Text.ElideRight});
-      } else if (w.title) {
-        parts.push({text: w.title, elide: Text.ElideRight});
       }
-      if (parts.length === 0 && appName)
-        parts.push({text: appName, elide: Text.ElideRight});
-      info[w.id] = parts.slice(0, _hoverMaxLines);
+      info[w.id] = {identity, hover: parts.length ? parts : identity};
     }
     return info;
   }
 
-  // Hover reads the pre-assembled map — O(1), no hover-time work
-  readonly property var _hoverInfoLines: hoveredWinId !== null ? (windowInfo[hoveredWinId] || []) : []
+  readonly property var _infoLines: windowInfo[hoveredWinId]?.hover ?? windowInfo[currentWindowId]?.identity ?? []
 
   // Authoritative "cursor is over the widget" signal — independent of the
   // stacked tile/row MouseAreas (which don't reliably emit every exit, so
@@ -283,24 +239,17 @@ Item {
     onHoveredChanged: {
       if (!hovered) {
         root._hoverCount = 0;
-        root.hoveredWs = 0;
+        root.hoveredWs = null;
+        root.hoveredWinId = null;
       }
     }
   }
 
-  // Bumped on workspace changes so bindings that read the workspace
-  // ListModel imperatively re-evaluate (ListModel reads aren't tracked).
-
-  readonly property real _winGap: Math.max(1, Math.round(_presetRowH / 32)) // stacked tiles
-  readonly property real _colGap: Math.max(2, Math.round(_presetRowH / 16)) // columns
-  readonly property real _rowGap: _colGap // workspace rows
-  readonly property real _barWidth: 4
-  readonly property real _leftInset: 12 // 4px bar + 8px gap before the first column
+  readonly property real _barWidth: Math.min(4, budget.width / 2)
 
   // The current window: niri's focused window id (null: none). Window
   // records carry no focus flag; every focus-derived style reads this id.
   readonly property var currentWindowId: mapFacade.mapState.focusedWindowId
-  onCurrentWindowIdChanged: Qt.callLater(root._keepCurrentInView)
   // Pure live view of laid-out windows (never frozen)
   readonly property var _windowsLive: {
     const rows = new Set(mapFacade.mapState.workspaces.map(ws => ws.id));
@@ -311,14 +260,6 @@ Item {
   // The map's view: frozen during press/drag, live otherwise. No read+write
   // of the cache inside this binding — that was a binding loop.
   readonly property var _windows: (root._pressWinId !== null || root._dragging) ? _windowsCache : _windowsLive
-  readonly property rect _focusedRectangle: {
-    for (var i = 0; i < _windows.length; i++) {
-      if (_windows[i].id === currentWindowId)
-        return windowGeometry(_windows[i]);
-    }
-    return Qt.rect(0, 0, 0, 0);
-  }
-  on_FocusedRectangleChanged: Qt.callLater(root._keepCurrentInView)
 
   // ── Workspaces ──
 
@@ -343,123 +284,15 @@ Item {
     return _workspaceOrder.find(ws => ws.id === wsId)?.activeWindowId ?? null;
   }
 
-  // ── Column geometry (canvas units) ──
+  readonly property var _layout: MapGeometry.fitLayout(_workspaceOrder, _windows, screen?.height || 960, budget, _maxRowHeight,
+    {leftInset: _barWidth + Style.marginM, infoHeight: _infoStripH, infoWidth: hoverInfo ? infoMeasure.implicitWidth * 5 : 0,
+      emptyWidth: emptyLabel.implicitWidth + 2 * Style.marginL},
+    _dragging, _rowAtPress?.workspaceId)
+  readonly property real renderedW: _layout.width
+  readonly property real renderedH: _layout.height + _phantomH
 
-  // Per-row max tile heights for one column: {row: height}
-  function columnRowHeights(wsId, col) {
-    var rowH = {};
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
-      if (w.workspaceId !== wsId)
-        continue;
-      var lay = w.layout;
-      if (lay.posInScrollingLayout[0] !== col)
-        continue;
-      var r = lay.posInScrollingLayout[1] || 0;
-      var th = (lay.tileSize && lay.tileSize[1]) || 0;
-      if (rowH[r] === undefined || th > rowH[r])
-        rowH[r] = th;
-    }
-    return rowH;
-  }
-
-  // Max tile width among windows of one column
-  function columnMaxWidth(wsId, col) {
-    var max = 0;
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
-      if (w.workspaceId !== wsId)
-        continue;
-      var lay = w.layout;
-      if (lay.posInScrollingLayout[0] !== col)
-        continue;
-      var tw = (lay.tileSize && lay.tileSize[0]) || 0;
-      if (tw > max)
-        max = tw;
-    }
-    return max;
-  }
-
-  // X offset of a column = sum of max widths of all columns left of it
-  function columnX(wsId, col) {
-    var cols = [];
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
-      if (w.workspaceId !== wsId)
-        continue;
-      var c = w.layout.posInScrollingLayout[0];
-      if (c < col && cols.indexOf(c) === -1)
-        cols.push(c);
-    }
-    var x = 0;
-    for (var j = 0; j < cols.length; j++) {
-      x += columnMaxWidth(wsId, cols[j]);
-    }
-    return x;
-  }
-
-  // Number of columns left of this one (drives the inter-column gap)
-  function colCountLeft(wsId, col) {
-    var cols = [];
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
-      if (w.workspaceId !== wsId)
-        continue;
-      var c = w.layout.posInScrollingLayout[0];
-      if (c < col && cols.indexOf(c) === -1)
-        cols.push(c);
-    }
-    return cols.length;
-  }
-
-  // Sum of tile heights above this row within its column (canvas units)
-  function tileY(wsId, col, row) {
-    var rowH = columnRowHeights(wsId, col);
-    var y = 0;
-    for (var key in rowH) {
-      if (Number(key) < row)
-        y += rowH[key];
-    }
-    return y;
-  }
-
-  // Number of tiles above this one in its column (drives the intra-column gap)
-  function tileCountAbove(wsId, col, row) {
-    var rowH = columnRowHeights(wsId, col);
-    var n = 0;
-    for (var key in rowH) {
-      if (Number(key) < row)
-        n++;
-    }
-    return n;
-  }
-
-  // Uniform proportional fill: factor that scales a column's tiles so they
-  // fill the row's inset extent exactly, with _winGap px between tiles
-  function columnScale(wsId, col) {
-    var rowH = columnRowHeights(wsId, col);
-    var n = 0, sum = 0;
-    for (var key in rowH) {
-      n++;
-      sum += rowH[key];
-    }
-    if (n === 0 || sum <= 0)
-      return 1.0;
-    var avail = _monH * _autoScale - (n - 1) * _winGap;
-    if (avail <= 0)
-      return 0.05;
-    return avail / (sum * _autoScale);
-  }
-
-  // Tiles and focus reveal share one geometry contract in map coordinates.
   function windowGeometry(w) {
-    var col = w.layout.posInScrollingLayout[0];
-    var row = w.layout.posInScrollingLayout[1] || 0;
-    var cs = columnScale(w.workspaceId, col);
-    return Qt.rect(columnX(w.workspaceId, col) * _autoScale + _leftInset + colCountLeft(w.workspaceId, col) * _colGap,
-                   workspaceRowY(workspaceSlotIndex(w.workspaceId)) + tileY(w.workspaceId, col, row) * _autoScale * cs + tileCountAbove(w.workspaceId, col, row) * _winGap,
-                   Math.max(columnMaxWidth(w.workspaceId, col) * _autoScale, 4),
-                   Math.max(((w.layout.tileSize && w.layout.tileSize[1]) || 50) * _autoScale * cs, 2));
+    return _layout.tiles.get(w.id) ?? Qt.rect(0, 0, 0, 0);
   }
 
   // Position (workspace + column) of the current window — defines the
@@ -479,92 +312,12 @@ Item {
     return null;
   }
 
-  // ── Canvas extent (raw canvas units; horizontal gaps reserved separately) ──
-
-  readonly property real _canvasW: {
-    var max = 0;
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
-      var col = w.layout.posInScrollingLayout[0];
-      var right = columnX(w.workspaceId, col) + columnMaxWidth(w.workspaceId, col);
-      if (right > max)
-        max = right;
-    }
-    return max > 0 ? max : 100;
-  }
-  // Niri's trailing empty workspace is an info strip, not a monitor-sized
-  // row. It still has its indicator and remains a workspace/drop target.
-  readonly property real _canvasH: Math.max(0, workspaceOrder().length - 1) * _monH
-  readonly property real _trailingLandingSpace: _dragging ? MapGeometry.trailingLandingSpace(flick.height / _userScale, _monH * _autoScale, _rowGap, Math.max(0, _workspaceOrder.length - 1), _infoStripH) : 0
-
   function workspaceRowY(slot) {
-    return slot * (_monH * _autoScale + _rowGap) + (slot === _workspaceOrder.length - 1 ? _trailingLandingSpace : 0);
+    return _layout.rows[slot]?.y ?? 0;
   }
 
   function workspaceRowHeight(slot) {
-    return slot === workspaceOrder().length - 1 ? _infoStripH : _monH * _autoScale;
-  }
-
-  readonly property real _maxColsInRow: {
-    var perWs = {};
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
-      var c = w.layout.posInScrollingLayout[0];
-      if (!perWs[w.workspaceId])
-        perWs[w.workspaceId] = [];
-      if (perWs[w.workspaceId].indexOf(c) === -1)
-        perWs[w.workspaceId].push(c);
-    }
-    var m = 0;
-    for (var k in perWs) {
-      if (perWs[k].length > m)
-        m = perWs[k].length;
-    }
-    return m;
-  }
-  readonly property real _gapsW: _leftInset + Math.max(0, _maxColsInRow - 1) * _colGap
-  readonly property real _gapsH: Math.max(0, workspaceOrder().length - 1) * _rowGap
-
-  // Panel limits are independent of the animated viewport. First shrink
-  // from the preset to fit, then stop at 60% and let the Flickable scroll.
-  property real maxPanelW: Math.round((screen?.width || 1920) * 0.5)
-  property real maxPanelH: Math.round((screen?.height || 1080) * 0.7)
-  readonly property real _panelMargin: 8
-  property real _autoScale: {
-    var target = _presetRowH / _monH;
-    var fitW = (maxPanelW - 2 * _panelMargin - _gapsW) / _canvasW;
-    var fitH = _canvasH > 0 ? (maxPanelH - 2 * _panelMargin - _gapsH - _infoStripH) / _canvasH : target;
-    return Math.max(target * 0.6, Math.min(target, fitW, fitH));
-  }
-  Behavior on _autoScale {
-    NumberAnimation {
-      duration: Style.animationNormal
-    }
-  }
-  on_AutoScaleChanged: Qt.callLater(root._keepCurrentInView)
-  on_UserScaleChanged: Qt.callLater(root._keepCurrentInView)
-  // What the map actually renders at that scale (before panel margins)
-  readonly property real renderedW: _canvasW * _autoScale + _gapsW
-  readonly property real renderedH: _canvasH * _autoScale + _gapsH + _infoStripH
-
-  // Reveal only on opening, focus/layout/scale changes and viewport resize,
-  // not on a polling timer: manual panning remains under the user's control.
-  function _keepCurrentInView() {
-    if (!root.visible || root._dragging)
-      return;
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
-      if (w.id !== currentWindowId)
-        continue;
-      var rect = windowGeometry(w);
-      var left = mapContent.x + rect.x * _userScale;
-      var top = mapContent.y + rect.y * _userScale;
-      var right = left + rect.width * _userScale;
-      var bottom = top + rect.height * _userScale;
-      flick.contentX = MapGeometry.revealOffset(left, right - left, flick.width, flick.contentX, flick.contentWidth);
-      flick.contentY = MapGeometry.revealOffset(top, bottom - top, flick.height, flick.contentY, flick.contentHeight);
-      return;
-    }
+    return _layout.rows[slot]?.height ?? 0;
   }
 
   // Single shared context menu instance
@@ -577,43 +330,13 @@ Item {
     onCloseRequested: id => root.mapFacade.closeWindow(id)
   }
 
-  Flickable {
-    id: flick
-    anchors.fill: parent
-    anchors.topMargin: root._dragging ? root._phantomH : 0
-    clip: true
-    onWidthChanged: Qt.callLater(root._keepCurrentInView)
-    onHeightChanged: Qt.callLater(root._keepCurrentInView)
-    contentWidth: mapContent.width * root._userScale
-    contentHeight: mapContent.height * root._userScale
-    // Before the hold threshold this is a pan. Once the tile owns the drag,
-    // only the edge-scroll timer drives the viewport; Flickable must not steal it.
-    interactive: !root._dragging
-
-    WheelHandler {
-      acceptedModifiers: Qt.ControlModifier
-      onWheel: function (wheel) {
-        var oldScale = root._userScale;
-        root._userScale = Math.min(2.0, Math.max(0.1, root._userScale * (1 + wheel.angleDelta.y * 0.001)));
-        flick.contentX += wheel.point.position.x * flick.contentWidth * (root._userScale - oldScale) / oldScale;
-        flick.contentY += wheel.point.position.y * flick.contentHeight * (root._userScale - oldScale) / oldScale;
-      }
-    }
-
-    Item {
+  Item {
       id: mapContent
-      // Allow edge scrolling to expose the after-last-column gap even when
-      // the last column fills the panel. The panel's resting size is unchanged.
-      width: root.renderedW + (root._sameRowDrag?.gutter ?? 0)
-      height: root.renderedH + root._trailingLandingSpace
-      // Center within the Flickable viewport so any residual letterbox
-      // distributes equally — EXCEPT during a drag, when the panel grows
-      // upward for the phantom strip and the content stays bottom-anchored
-      // (so the rows don't jump)
-      x: Math.max(0, (flick.width - width * root._userScale) / 2)
-      y: root._dragging ? Math.max(0, flick.height - height * root._userScale) : Math.max(0, (flick.height - height * root._userScale) / 2)
-      scale: root._userScale
-      transformOrigin: Item.TopLeft
+      width: root.renderedW
+      height: root._layout.height
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      anchors.alignWhenCentered: false
 
       // Workspace row indicator bars: 4px strip at each row's left edge,
       // full slot height. Rows stride monH + _rowGap, so bars keep exactly
@@ -689,7 +412,6 @@ Item {
           readonly property var _lay: modelData.layout
           readonly property bool _current: modelData.id === root.currentWindowId
           readonly property int _col: _lay.posInScrollingLayout[0]
-          readonly property int _row: _lay.posInScrollingLayout[1] || 0
           readonly property int _wsSlot: root.workspaceSlotIndex(modelData.workspaceId)
           visible: _wsSlot >= 0 || _dragged
           readonly property rect _geometry: root.windowGeometry(modelData)
@@ -801,9 +523,8 @@ Item {
             width: winRect._iconSize
             height: width
             // Hide icons on tiles too small to read them — evaluated at the
-            // rendered size, so zooming in (Ctrl+scroll) reveals icons as
-            // they become readable; user setting hides them entirely
-            readonly property bool _inputReady: width * root._userScale >= 14
+            // rendered size; user setting hides them entirely
+            readonly property bool _inputReady: width >= 14
             property real _reveal: _inputReady ? 1 : 0
             Behavior on _reveal {
               NumberAnimation {
@@ -878,7 +599,7 @@ Item {
           // Site favicon for browser tiles — small badge anchored to the
           // tile's bottom-right corner, in the area cut out of the base
           // icon. Size is the smaller of 60% of the icon box and the
-          // favicon's native resolution (clamped via the rendered scale),
+          // favicon's native resolution,
           // so cached 32px icons stay crisp on huge tiles.
           MapFavicon {
             id: favBadge
@@ -890,7 +611,7 @@ Item {
             // Per-mode rendered px cap: 32 on Large, 16 on Compact/Regular
             readonly property real _favCap: root._faviconCap
             // Native-res clamp with the mode cap on top
-            width: Math.max(4, Math.min(_box * 0.6, Math.min(_favCap, winRect._faviconW) / root._userScale))
+            width: Math.max(4, Math.min(_box * 0.6, _favCap, winRect._faviconW))
             height: width
             visible: !root.hideIcons && !winRect._dragged && winRect._favicon !== "" && iconWrap.visible
             opacity: iconWrap.opacity
@@ -973,9 +694,7 @@ Item {
           // The drag itself: ALWAYS enabled so it activates on any
           // press+move (enabling mid-press doesn't work — the handler only
           // arms for presses that START while enabled). Long-press is a
-          // DECISION made at activation: grab too early (< 300ms) and we
-          // deactivate, handing the gesture back to the Flickable as a map
-          // pan; grab at/after 300ms and it's a real tile drag.
+          // decision made at activation: ignore movement before the hold.
           DragHandler {
             id: dragH
             acceptedButtons: Qt.LeftButton
@@ -983,8 +702,7 @@ Item {
             onActiveChanged: {
               if (dragH.active) {
                 if (root._pressWinId !== modelData.id || Date.now() - root._pressTime < pressHoldTimer.interval) {
-                  // Too early — this is a map pan, not a tile drag. Hand
-                  // the gesture back to the Flickable; next press re-arms.
+                  // Too early; the next press re-arms the handler.
                   dragH.enabled = false;
                   root._pressWinId = null;
                   pressHoldTimer.stop();
@@ -993,7 +711,6 @@ Item {
                 // Adopt the press even if the movement arrived in the same
                 // frame as the hold timeout, before the timer fired.
                 pressHoldTimer.stop();
-                flick.cancelFlick();
                 root._dragWinId = modelData.id;
                 root._activeDragHandler = dragH;
                 root._dragging = true;
@@ -1133,15 +850,34 @@ Item {
         }
       }
 
-      // This workspace reserves the info height and remains a scrolled drop
-      // target. Its text is presented separately in the visible viewport.
       Item {
-        id: trailingStrip
-        y: root.workspaceRowY(Math.max(0, root._workspaceOrder.length - 1))
+        y: root._layout.infoY
         width: mapContent.width
-        height: root._infoStripH
+        height: root._layout.infoHeight
+        z: 90
+        clip: true
+
+        Column {
+          id: infoLines
+          visible: root.hoverInfo && root._infoLines.length > 0
+          width: parent.width - 2 * Math.min(parent.width / 4, root._barWidth + Style.marginM)
+          anchors.centerIn: parent
+          Repeater {
+            model: root._infoLines
+            NText {
+              required property var modelData
+              text: modelData.text
+              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root._hoverPointSize
+              width: infoLines.width
+              maximumLineCount: 1
+              wrapMode: Text.NoWrap
+              elide: modelData.elide
+              horizontalAlignment: Text.AlignHCenter
+            }
+          }
+        }
       }
-    }
   }
 
   // The ghost can enter the phantom. The placement marker draws above it
@@ -1161,13 +897,11 @@ Item {
         }
         return null;
       }
-      width: Math.max(32, 240 * root._autoScale)
+      width: Math.max(32, 240 * root._layout.scale)
       height: width * 0.7
       readonly property point _position: root._dragPointer
-      x: _position.x - width * scale / 2
-      y: _position.y - height * scale / 2
-      scale: root._userScale
-      transformOrigin: Item.TopLeft
+      x: _position.x - width / 2
+      y: _position.y - height / 2
 
       Rectangle {
         anchors.fill: parent
@@ -1196,7 +930,6 @@ Item {
       visible: !!root._dragTarget?.seam
       readonly property rect seam: {
         root._mapOriginInRoot;
-        mapContent.scale;
         const targetSeam = root._dragTarget?.seam;
         return targetSeam ? mapContent.mapToItem(placementViewport, targetSeam) : Qt.rect(0, 0, 0, 0);
       }
@@ -1220,59 +953,13 @@ Item {
     }
   }
 
-  // Viewport-owned presentation: horizontal scrolling cannot move the text
-  // or enlarge its elision budget. Map the actual strip bounds vertically,
-  // so vertical scrolling, drag growth and zoom still follow the workspace.
-  Item {
-    id: hoverViewport
-    parent: flick
-    anchors.left: parent.left
-    anchors.right: parent.right
-    readonly property rect _stripBounds: {
-      flick.contentY;
-      mapContent.y;
-      mapContent.scale;
-      trailingStrip.y;
-      return trailingStrip.mapToItem(flick, Qt.rect(0, 0, trailingStrip.width, trailingStrip.height));
-    }
-    y: _stripBounds.y
-    height: _stripBounds.height
-    z: 90
-
-    Column {
-      id: hoverLines
-      visible: root.hoverInfo && root._hoverInfoLines.length > 0
-      scale: root._userScale
-      // Convert the visible width to local units without zooming its margin.
-      width: Math.max(0, (hoverViewport.width - 16) / scale)
-      anchors.centerIn: parent
-      Repeater {
-        model: root._hoverInfoLines.slice(0, root._hoverMaxLines)
-        NText {
-          required property var modelData
-          text: modelData.text
-          color: AtmoColor.mOnSurfaceVariant
-          pointSize: root._hoverPointSize
-          width: hoverLines.width
-          maximumLineCount: 1
-          wrapMode: Text.NoWrap
-          elide: modelData.elide
-          horizontalAlignment: Text.AlignHCenter
-        }
-      }
-    }
-  }
-
-  // Phantom "insert above first workspace" strip — rendered at the TOP of
-  // the panel's content area, above the map. During a drag the panel grows
-  // upward by _phantomH (Panel.qml) and the map content bottom-anchors, so
-  // the strip appears above the rows without moving them.
+  // The insert target and all real rows fit together during a drag.
   Item {
     id: phantomRow
     visible: root._dragging
-    x: 0
-    y: 0
-    width: root.width
+    anchors.bottom: mapContent.top
+    anchors.left: mapContent.left
+    width: mapContent.width
     height: root._phantomH
     z: 100
 
@@ -1308,6 +995,7 @@ Item {
   }
 
   NText {
+    id: emptyLabel
     visible: root.mapFacade.mapState.ready && root._windows.length === 0
     anchors.centerIn: parent
     text: "No windows"

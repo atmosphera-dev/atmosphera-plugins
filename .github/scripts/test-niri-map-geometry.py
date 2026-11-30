@@ -18,62 +18,63 @@ ShellRoot {
     }
     const view=Qt.rect(0,40,200,100), phantom=Qt.rect(0,0,200,40), origin=Qt.point(0,40);
     const rows=[{id:"0",y:0,height:32},{id:"9007199254740992",y:34,height:32},{id:"9007199254740993",y:68,height:48,trailing:true},{id:"14",y:118,height:32}];
-    function target(x,y) {return Geometry.targetAt(Qt.point(x,y),view,phantom,origin,1,rows,200);}
+    function target(x,y) {return Geometry.targetAt(Qt.point(x,y),view,phantom,origin,rows,200);}
     check("above phantom is not a target",target(50,-1),null);
     check("phantom width is bounded",target(-1,20),null);
     check("phantom is visible target",target(50,20),{kind:"insert"});
     check("visible ordinary row with ID zero",target(50,50),{kind:"row",id:"0"});
     check("row gap is not painted target",target(50,73),null);
-    check("trailing row uses its actual height",Geometry.targetAt(Qt.point(50,147),Qt.rect(0,40,200,120),phantom,origin,1,rows.slice(0,3),200),{kind:"trailing"});
-    check("hidden ordinary row is not target",target(50,160),null);
+    check("trailing row uses its actual height",Geometry.targetAt(Qt.point(50,147),Qt.rect(0,40,200,120),phantom,origin,rows.slice(0,3),200),{kind:"trailing"});
+    check("outside viewport height is not target",target(50,160),null);
     check("outside viewport width is not target",target(201,60),null);
-    check("scrolled map uses shared root transform",Geometry.targetAt(Qt.point(50,50),view,phantom,Qt.point(0,6),1,rows,200),{kind:"row",id:"9007199254740992"});
-    check("oversized tile preserves an interior offset",Geometry.revealOffset(12,600,300,100,1000),100);
-    check("oversized tile left anchor is stable",Geometry.revealOffset(12,600,300,12,1000),12);
-    check("oversized tile right anchor is stable",Geometry.revealOffset(12,600,300,312,1000),312);
-    check("fitting tile reveals nearest right edge",Geometry.revealOffset(400,100,300,0,1000),200);
-    check("fitting tile reveals nearest left edge",Geometry.revealOffset(20,100,300,200,1000),20);
-    const dragRows=[{id:"0",y:0,height:50},{id:"1",y:52,height:52},{y:106,height:44,trailing:true}];
-    const bounds=Qt.rect(0,0,240,50);
-    function hold(point, offset, ticks) {
-      // A build without edge scrolling leaves the current offset unchanged.
-      if (typeof Geometry.dragScroll === "function") {
-        for (let i=0; i<ticks; i++)
-          offset=Geometry.dragScroll(point,view,bounds,offset,16);
+    const win=(id, workspaceId, column, row, w, h)=>({id,workspaceId,layout:{posInScrollingLayout:[column,row],tileSize:[w,h]}});
+    const ws=(...ids)=>ids.map(id=>({id}));
+    const fit=(workspaces,windows,w,h,dragging=false,source=null,maxRowHeight=1000)=>Geometry.fitLayout(workspaces,windows,800,Qt.size(w,h),maxRowHeight,
+      {leftInset:12,infoHeight:28,emptyWidth:100},dragging,source);
+    const near=(a,b)=>Math.abs(a-b)<0.00001;
+    const right=tile=>tile.x+tile.width;
+    const bottom=tile=>tile.y+tile.height;
+    const one=fit(ws("1","2"),[win("A","1",0,0,400,800)],300,550);
+    check("sparse layout grows to height limit",near(one.height,550) && one.rows[0].height>480 && one.width<300,true);
+    check("sparse tile used its full row height",near(one.tiles.get("A").height,one.rows[0].height),true);
+    check("info text keeps its reserved height",one.rows[1].height,28);
+    for (const [w, maxRowHeight] of [[860,48],[1290,80],[1720,120]]) {
+      for (const count of [1,2,5]) {
+        const windows=Array.from({length:count},(_,i)=>win(String(i),"1",i,0,800,800));
+        const capped=fit(ws("1","2"),windows,w,1008,false,null,maxRowHeight);
+        check("sparse ultrawide caps " + count + " columns at " + maxRowHeight,
+          near(capped.rows[0].height,maxRowHeight) && capped.width<w && capped.height<1008,true);
       }
-      return offset;
     }
-    function dropAt(point, offset) {
-      return Geometry.targetAt(point,view,phantom,Qt.point(-offset.x,40-offset.y),1,dragRows,440);
-    }
-    const bottom=Qt.point(50,139), below=Qt.point(50,160), insert=Qt.point(50,20);
-    const start=Qt.point(0,0), floor=Qt.point(0,50);
-    check("stationary bottom pointer starts over an ordinary row",dropAt(bottom,start),{kind:"row",id:"1"});
-    check("stationary pointer re-hits trailing strip at vertical floor",dropAt(bottom,hold(bottom,start,30)),{kind:"trailing"});
-    check("bottom overshoot scrolls all the way but accepts drops only after reentry",
-          [dropAt(below,hold(below,start,30)),dropAt(bottom,hold(below,start,30))],[null,{kind:"trailing"}]);
-    check("phantom holds the current vertical offset",hold(insert,floor,30),floor);
-    check("phantom still inserts at full scroll",dropAt(insert,hold(insert,floor,30)),{kind:"insert"});
-    check("top edge of real viewport reaches the start",hold(Qt.point(50,40),floor,30),start);
-    check("right overshoot reaches horizontal floor",hold(Qt.point(220,90),start,30),Qt.point(240,0));
-    check("left overshoot reaches horizontal start",hold(Qt.point(-20,90),Qt.point(240,0),30),start);
-    check("edge speed ramps in 32px and caps at 1200px/s",[hold(Qt.point(50,124),start,1).y,hold(below,start,1).y],[9.6,19.2]);
-    check("viewport center does not scroll",hold(Qt.point(100,90),Qt.point(80,20),30),Qt.point(80,20));
-    const zoom=1.5, zoomed=Qt.point(50,139);
-    check("scaled stationary pointer resolves the trailing strip using the new offset",
-          Geometry.targetAt(zoomed,view,phantom,Qt.point(0,40-hold(zoomed,start,30).y),zoom,
-                            [{id:"1",y:0,height:82},{y:84,height:30,trailing:true}],440),{kind:"trailing"});
-    check("bottom stop fits whole rows and a compact strip",Geometry.trailingLandingSpace(304,56,4,7,30),30);
-    check("already aligned bottom stop adds no space",Geometry.trailingLandingSpace(274,56,4,7,30),0);
-    check("fitting content adds no space",Geometry.trailingLandingSpace(304,56,4,4,30),0);
-    check("a viewport shorter than one slot and the strip adds no space",Geometry.trailingLandingSpace(84,56,4,7,30),0);
+    check("occupied last row is never mistaken for the info strip",fit(ws("1"),[win("A","1",0,0,400,800)],300,550).rows[0].trailing,false);
+    check("no windows use readable chrome",fit(ws("1"),[],300,550).width,100);
+    const mixed=fit(ws("1","2","3"),[win("A","1",0,0,1600,800),win("B","2",0,0,500,800),win("C","2",1,0,500,800)],300,780);
+    check("width limiter includes each row's own column gaps",near(right(mixed.tiles.get("A")),300) && near(mixed.width,300),true);
+    const denseRows=ws(...Array.from({length:51},(_,i)=>String(i)));
+    const denseTiles=Array.from({length:100},(_,i)=>win(String(i),"0",0,i,400,8));
+    for(let i=1;i<50;i++) denseTiles.push(win("row-"+i,String(i),0,0,400,800));
+    for(let i=1;i<90;i++) denseTiles.push(win("col-"+i,"0",i,0,300,800));
+    const dense=fit(denseRows,denseTiles,140,180);
+    check("all dense tiles fit at positive sizes without a minimum floor",dense.tiles.size===denseTiles.length &&
+      Array.from(dense.tiles.values()).every(tile=>tile.width>0 && tile.height>0 && right(tile)<=140.00001 && bottom(tile)<=180.00001),true);
+    check("the last tile in a dense stack fits its own row",near(bottom(dense.tiles.get("99")),dense.rows[0].height),true);
+    const dragging=fit(denseRows,denseTiles,110,180,true,"0");
+    check("drag reserves the insert strip inside the same height budget",dragging.phantomHeight>0 && dragging.height+dragging.phantomHeight<=180.00001,true);
+    check("drag reserves the trailing column gutter inside the same width budget",near(right(dragging.tiles.get("col-89"))+dragging.dragGutter,110),true);
+    const realView=Qt.rect(0,dragging.phantomHeight,dragging.width,dragging.height);
+    const insert=Qt.rect(0,0,dragging.width,dragging.phantomHeight), realOrigin=Qt.point(0,dragging.phantomHeight);
+    check("all rows and both workspace targets stay accessible while dragging",[
+      Geometry.targetAt(Qt.point(10,0),realView,insert,realOrigin,dragging.rows,dragging.width),
+      Geometry.targetAt(Qt.point(10,dragging.rows[49].y+realOrigin.y),realView,insert,realOrigin,dragging.rows,dragging.width),
+      Geometry.targetAt(Qt.point(10,dragging.phantomHeight+dragging.height-1),realView,insert,realOrigin,dragging.rows,dragging.width)],
+      [{kind:"insert"},{kind:"row",id:"49"},{kind:"trailing"}]);
     const tile=(id,x,y,w,h)=>({id,rect:Qt.rect(x,y,w,h)});
     const rowDrag={windowId:"0",workspaceId:"0",leftEdge:4,gutter:8,columns:[
       [tile("L",12,0,44,32)], [tile("0",60,0,44,32)],
       [tile("T",108,0,52,15),tile("B",108,17,52,15)]]};
     const wider=Qt.rect(0,40,168,100);
     function rowTarget(x,y,drag=rowDrag) {
-      const t=Geometry.targetAt(Qt.point(x,y),wider,phantom,origin,1,rows,160,drag);
+      const t=Geometry.targetAt(Qt.point(x,y),wider,phantom,origin,rows,160,drag);
       return t?.seam ? [t.kind,t.workspaceId,t.anchorId,t.index??null,t.seam.x,t.seam.y,t.seam.width,t.seam.height] : t;
     }
     check("vertical seam before first column",rowTarget(8,52),["gap","0",null,null,8,0,0,32]);
@@ -88,8 +89,6 @@ ShellRoot {
     check("right gutter cannot extend another workspace drop target",rowTarget(164,80),null);
     check("source-row projection leaves phantom, cross-row and trailing intact",[rowTarget(50,20),rowTarget(50,80),rowTarget(50,115)],
       [{kind:"insert"},{kind:"row",id:"9007199254740992"},{kind:"trailing"}]);
-    const zoomedGap=Geometry.targetAt(Qt.point(70,64),wider,phantom,Qt.point(-258,40),2,rows,160,rowDrag);
-    check("zoom and scrolling share the same gap geometry",[zoomedGap.kind,zoomedGap.anchorId,zoomedGap.seam.x],["gap","T",164]);
     console.log("MAP_GEOMETRY|"+JSON.stringify(results));Qt.callLater(function () { Qt.quit(); });
   }
 }
@@ -111,7 +110,7 @@ def main():
                                  stdout=log, stderr=subprocess.STDOUT, timeout=25)
     lines = [line.split('MAP_GEOMETRY|', 1)[1] for line in (args.output / 'shell.log').read_text().splitlines() if 'MAP_GEOMETRY|' in line]
     cases = json.loads(lines[-1]) if lines else []
-    passed = process.returncode == 0 and len(cases) == 39 and all(row['passed'] for row in cases)
+    passed = process.returncode == 0 and len(cases) == 37 and all(row['passed'] for row in cases)
     (args.output / 'result.json').write_text(json.dumps(dict(passed=passed, exit_code=process.returncode, cases=cases), indent=2) + '\n')
     for row in cases:
         print(row['name'], 'PASS' if row['passed'] else 'FAIL')

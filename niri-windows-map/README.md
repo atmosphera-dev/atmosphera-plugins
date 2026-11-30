@@ -1,9 +1,8 @@
 # Niri Windows Map
 
-Restores the focused-window accent, keeps resize textures stable, and sizes
-Compact/Regular/Large by workspace-row height. Large maps scroll after reaching
-the minimum row size; focus changes reveal their tile. Drops are accepted only
-inside visible rows or the insert-above strip.
+Compact, Regular and Large set the map's footprint and maximum tile height.
+The map shrinks to fit the whole desk without scrolling. The info strip shows the
+focused window at rest and the hovered window while pointing at a tile.
 
 Hold a tiled window and drag it within its workspace row to reorder it. A
 vertical line inserts a column; a horizontal line inserts the window into a
@@ -13,12 +12,10 @@ move the window to another workspace.
 
 ## Shell compatibility
 
-The plugin registry offers this version on Atmosphera 0.11.1 or newer.
-Atmosphera 0.11.0 supports exact string workspace IDs with niriqml 0.3.0 and
-map 1.0.18, but does not support within-row moves.
+The plugin registry offers this version on Atmosphera 0.12.0 or newer.
 
-Ctrl+wheel's existing handler is unchanged; its real-input behavior remains
-unverified. No native-host frame-pacing claim is made.
+Newer shells provide the panel's work area, including the frame and bar.
+On older supported shells the map uses detached panel placement.
 
 ## Geometry regression
 

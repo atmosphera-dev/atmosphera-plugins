@@ -5,19 +5,19 @@ function contains(rect, point) {
       && point.x < rect.x + rect.width && point.y < rect.y + rect.height;
 }
 
-function targetAt(point, viewport, phantom, origin, scale, rows, mapWidth, rowDrag) {
+function targetAt(point, viewport, phantom, origin, rows, mapWidth, rowDrag) {
   if (contains(phantom, point))
     return {kind: "insert"};
-  if (!contains(viewport, point) || scale <= 0)
+  if (!contains(viewport, point))
     return null;
-  var local = {x: (point.x - origin.x) / scale, y: (point.y - origin.y) / scale};
+  var local = {x: point.x - origin.x, y: point.y - origin.y};
   if (local.x < 0)
     return null;
   for (var i = 0; i < rows.length; i++) {
     const row = rows[i];
     if (local.y < row.y || local.y >= row.y + row.height)
       continue;
-    if (!row.trailing && rowDrag?.workspaceId === row.id && local.x < mapWidth + rowDrag.gutter)
+    if (!row.trailing && rowDrag?.workspaceId === row.id)
       return rowPlacement(local, row, rowDrag);
     if (local.x < mapWidth)
       return row.trailing ? {kind: "trailing"} : {kind: "row", id: row.id};
@@ -40,7 +40,9 @@ function rowPlacement(point, row, drag) {
   for (let i = 0; i <= columns.length; i++) {
     const column = columns[i];
     const right = column ? column[0].rect.x : left + drag.gutter;
-    if (!column || point.x < right) {
+    if (!column && point.x >= right)
+      return null;
+    if (point.x < right) {
       // Either gap beside a singleton would put it back in the same place.
       if (columns[sourceColumn].length === 1 && (i === sourceColumn || i === sourceColumn + 1))
         return null;
@@ -69,49 +71,66 @@ function rowPlacement(point, row, drag) {
   return null;
 }
 
-// At the bottom stop, pack whole workspace slots above the compact trailing
-// strip. Put leftover viewport space before the strip, keeping up to one row
-// gap at the top. This changes the scroll range, not the viewport or row pitch.
-function trailingLandingSpace(viewHeight, rowHeight, rowGap, rowCount, stripHeight) {
-  var pitch = rowHeight + rowGap;
-  var available = viewHeight - stripHeight;
-  if (available < pitch || available >= rowCount * pitch)
-    return 0;
-  var leftover = available % pitch;
-  return Math.max(0, leftover - rowGap);
-}
-
-function edgeStrength(position, length) {
-  var band = Math.min(32, length / 2);
-  if (band <= 0)
-    return 0;
-  if (position < band)
-    return -Math.min(1, (band - position) / band);
-  return Math.max(0, Math.min(1, (position - (length - band)) / band));
-}
-
-function dragScroll(point, viewport, bounds, offset, elapsedMs) {
-  var distance = 1200 * elapsedMs / 1000;
-  var y = point.y - viewport.y;
-  // The fixed insert strip above the viewport does not drive vertical scroll.
-  var dx = distance * edgeStrength(point.x - viewport.x, viewport.width);
-  var dy = y < 0 ? 0 : distance * edgeStrength(y, viewport.height);
-  return Qt.point(Math.max(bounds.x, Math.min(offset.x + dx, bounds.x + bounds.width)),
-                  Math.max(bounds.y, Math.min(offset.y + dy, bounds.y + bounds.height)));
-}
-
-function revealOffset(start, size, viewport, current, extent) {
-  var end = start + size;
-  if (size > viewport) {
-    // A viewport already inside an oversized tile needs no correction.
-    if (current < start)
-      current = start;
-    else if (current + viewport > end)
-      current = end - viewport;
-  } else if (start < current) {
-    current = start;
-  } else if (end > current + viewport) {
-    current = end - viewport;
+// Compute raw extents and paint/drop rectangles together. Scalable spacing
+// never consumes the entire budget on a dense desk; text stays screen-sized.
+function fitLayout(workspaces, windows, rowUnit, budget, maxRowHeight, chrome, dragging, dragWorkspaceId) {
+  const byWorkspace = new Map(workspaces.map(ws => [ws.id, new Map()]));
+  for (const window of windows) {
+    const columns = byWorkspace.get(window.workspaceId);
+    const position = window.layout?.posInScrollingLayout;
+    if (!columns || !position?.length)
+      continue;
+    const [column, row = 0] = position;
+    if (!columns.has(column))
+      columns.set(column, []);
+    columns.get(column).push({id: window.id, row, width: window.layout.tileSize?.[0] || rowUnit,
+      height: window.layout.tileSize?.[1] || rowUnit});
   }
-  return Math.max(0, Math.min(current, Math.max(0, extent - viewport)));
+  const rawRows = workspaces.map(ws => Array.from(byWorkspace.get(ws.id).entries())
+      .sort((a, b) => a[0] - b[0]).map(([, tiles]) => ({width: Math.max(...tiles.map(tile => tile.width)),
+        tiles: tiles.sort((a, b) => a.row - b.row)})));
+
+  const columnGap = rowUnit / 24;
+  const rowGap = rowUnit / 24;
+  const last = workspaces.length - 1;
+  const hasTrailingRow = last >= 0 && !workspaces[last].isOccupied && rawRows[last].length === 0;
+  const rowCount = workspaces.length - Number(hasTrailingRow);
+  const rawW = rawRows.reduce((widest, columns, index) => {
+    const tiles = columns.reduce((sum, column) => sum + column.width, 0);
+    const gaps = Math.max(0, columns.length - 1) + (dragging && workspaces[index].id === dragWorkspaceId ? 2 : 0);
+    return Math.max(widest, tiles + gaps * columnGap);
+  }, 0);
+  const rawH = rowCount * (rowUnit + rowGap) + (dragging ? rowUnit : 0);
+  const inset = Math.min(budget.width / 2, chrome.leftInset);
+  const infoHeight = Math.min(budget.height, chrome.infoHeight);
+  const fittedScale = Math.max(0, Math.min(maxRowHeight / rowUnit,
+    rawW ? (budget.width - inset) / rawW : Infinity,
+    rawH ? (budget.height - infoHeight) / rawH : Infinity));
+  const pitch = (rowUnit + rowGap) * fittedScale;
+  const rowHeight = rowUnit * fittedScale;
+  const phantomHeight = dragging ? rowHeight : 0;
+  const tiles = new Map();
+  const rows = workspaces.map((ws, index) => {
+    const y = index * pitch;
+    const trailing = hasTrailingRow && index === last;
+    let x = inset;
+    for (const column of rawRows[index]) {
+      const width = column.width * fittedScale;
+      const totalHeight = column.tiles.reduce((sum, tile) => sum + tile.height, 0);
+      const gap = Math.min(rowUnit / 36, rowUnit / (2 * column.tiles.length)) * fittedScale;
+      const available = rowHeight - (column.tiles.length - 1) * gap;
+      let tileY = y;
+      for (const tile of column.tiles) {
+        const height = available * tile.height / totalHeight;
+        tiles.set(tile.id, Qt.rect(x, tileY, width, height));
+        tileY += height + gap;
+      }
+      x += width + columnGap * fittedScale;
+    }
+    return {id: ws.id, y, height: trailing ? infoHeight : rowHeight, trailing};
+  });
+  return {scale: fittedScale, rows, tiles, phantomHeight, infoHeight, infoY: rowCount * pitch,
+    dragGutter: 2 * columnGap * fittedScale,
+    width: Math.max(Math.min(budget.width, chrome.infoWidth ?? 0), rawW ? inset + rawW * fittedScale : Math.min(budget.width, chrome.emptyWidth)),
+    height: rowCount * pitch + infoHeight};
 }

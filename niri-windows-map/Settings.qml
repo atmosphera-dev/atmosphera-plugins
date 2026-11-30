@@ -39,7 +39,7 @@ ColumnLayout {
     NComboBox {
       Layout.fillWidth: true
       label: "Size"
-      description: "Panel size limit — the map still shrinks to fit its content below the limit"
+      description: "Sets how large the map and its tiles can grow"
       model: [
         {
           "key": "compact",
@@ -165,8 +165,8 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.hoverInfoField
     NToggle {
-      label: "Hover info line"
-      description: "Show the hovered window's details (path, page title, app) in the empty bottom workspace row"
+      label: "Window info"
+      description: "Show details for the hovered window, or the focused window when not hovering"
       checked: root.hoverInfoField?.value ?? true
       onToggled: checked => {
         root.hoverInfoField.set(checked);
