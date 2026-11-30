@@ -35,7 +35,7 @@ Item {
   property real _faviconCap: sizeKey === "large" ? 32 : 16
   property real _hoverPointSize: sizeKey === "compact" ? 8 : (sizeKey === "large" ? 11 : 9)
   readonly property int _hoverMaxLines: 2
-  readonly property real _maxRowHeight: (sizeKey === "compact" ? 48 : sizeKey === "large" ? 120 : 80) * Style.uiScaleRatio
+  readonly property real _maxRowHeight: (sizeKey === "compact" ? 64 : sizeKey === "large" ? 120 : 80) * Style.uiScaleRatio
   // Measure the actual NText font, including font/UI scale and line spacing.
   // This reservation never depends on the hovered text or its visibility.
   readonly property real _infoStripH: Math.ceil(infoMeasure.implicitHeight)
