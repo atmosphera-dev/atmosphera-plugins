@@ -64,6 +64,7 @@ ShellRoot {
   }
   Map.MapFacade { id: adapter; facade: root.legacy ? oldFacade : newFacade }
   Map.MapCanvas {
+    budget: Qt.size(450, 400)
     id: canvas
     mapFacade: adapter
     width: 500; height: 300
@@ -79,7 +80,7 @@ ShellRoot {
     check("normalizes zero and preserves distinct ids, rejects unsafe numeric input", adapter.mapState.windows.map(w => w.id), ["0", String(second), String(third)]);
     check("legacy zero sentinel doesn't mark empty row occupied", adapter.mapState.workspaces.map(w => w.isOccupied), [true, true, false]);
     check("zero focus and workspace join", [canvas.currentWindowId, canvas.activeWindowId("0")], ["0", "0"]);
-    check("browser/terminal hover joins stay distinct", [canvas.windowInfo[String(second)][0].text, canvas.windowInfo[String(third)][0].text], ["first.example", "~/second"]);
+    check("browser/terminal hover joins stay distinct", [canvas.windowInfo[String(second)].hover[0].text, canvas.windowInfo[String(third)].hover[0].text], ["first.example", "~/second"]);
     check("audio receives the same exact window and PID identities", audio.windows.slice(1).map(w => [w.id, w.pid]), [[String(second), audio._streamPid({properties:{"application.process.id":"42"}})], [String(third), "43"]]);
     adapter.focusWindow("0"); adapter.closeWindow(String(third)); adapter.switchWorkspace("0");
     adapter.focusWindow("22"); adapter.closeWindow("22"); adapter.switchWorkspace("22");

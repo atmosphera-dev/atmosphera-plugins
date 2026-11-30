@@ -35,6 +35,7 @@ Item {
   property real _faviconCap: sizeKey === "large" ? 32 : 16
   property real _hoverPointSize: sizeKey === "compact" ? 8 : (sizeKey === "large" ? 11 : 9)
   readonly property int _hoverMaxLines: 2
+  readonly property real _maxRowHeight: (sizeKey === "compact" ? 48 : sizeKey === "large" ? 120 : 80) * Style.uiScaleRatio
   // Measure the actual NText font, including font/UI scale and line spacing.
   // This reservation never depends on the hovered text or its visibility.
   readonly property real _infoStripH: Math.ceil(infoMeasure.implicitHeight)
@@ -184,8 +185,6 @@ Item {
       hoveredWs = null;
       hoveredWinId = null;
       _cancelDrag();
-    } else {
-      Qt.callLater(root._keepCurrentInView);
     }
   }
 
@@ -209,8 +208,8 @@ Item {
   // when the window list or bridge data changes (not on hover)
   readonly property var windowInfo: {
     var info = {};
-    for (var i = 0; i < _windows.length; i++) {
-      var w = _windows[i];
+    const windows = mapFacade.mapState.windows;
+    for (const w of windows) {
       var appName = root._appName(w.appId || "");
       const identity = [...new Set([w.title, appName].filter(Boolean))].map(text => ({text, elide: Text.ElideRight}));
       var term = terminalInfo ? terminalInfo[w.id] : null;
@@ -285,8 +284,9 @@ Item {
     return _workspaceOrder.find(ws => ws.id === wsId)?.activeWindowId ?? null;
   }
 
-  readonly property var _layout: MapGeometry.fitLayout(_workspaceOrder, _windows, screen?.height || 960, budget,
-    {leftInset: _barWidth + Style.marginM, infoHeight: _infoStripH, emptyWidth: emptyLabel.implicitWidth + 2 * Style.marginL},
+  readonly property var _layout: MapGeometry.fitLayout(_workspaceOrder, _windows, screen?.height || 960, budget, _maxRowHeight,
+    {leftInset: _barWidth + Style.marginM, infoHeight: _infoStripH, infoWidth: hoverInfo ? infoMeasure.implicitWidth * 5 : 0,
+      emptyWidth: emptyLabel.implicitWidth + 2 * Style.marginL},
     _dragging, _rowAtPress?.workspaceId)
   readonly property real renderedW: _layout.width
   readonly property real renderedH: _layout.height + _phantomH
@@ -860,7 +860,7 @@ Item {
         Column {
           id: infoLines
           visible: root.hoverInfo && root._infoLines.length > 0
-          width: Math.max(0, parent.width - 2 * (root._barWidth + Style.marginM))
+          width: parent.width - 2 * Math.min(parent.width / 4, root._barWidth + Style.marginM)
           anchors.centerIn: parent
           Repeater {
             model: root._infoLines

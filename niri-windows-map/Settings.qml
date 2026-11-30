@@ -39,7 +39,7 @@ ColumnLayout {
     NComboBox {
       Layout.fillWidth: true
       label: "Size"
-      description: "Panel size limit — the map still shrinks to fit its content below the limit"
+      description: "Sets how large the map and its tiles can grow"
       model: [
         {
           "key": "compact",

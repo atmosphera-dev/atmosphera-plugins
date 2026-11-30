@@ -29,7 +29,7 @@ ShellRoot {
     check("outside viewport width is not target",target(201,60),null);
     const win=(id, workspaceId, column, row, w, h)=>({id,workspaceId,layout:{posInScrollingLayout:[column,row],tileSize:[w,h]}});
     const ws=(...ids)=>ids.map(id=>({id}));
-    const fit=(workspaces,windows,w,h,dragging=false,source=null)=>Geometry.fitLayout(workspaces,windows,800,Qt.size(w,h),
+    const fit=(workspaces,windows,w,h,dragging=false,source=null,maxRowHeight=1000)=>Geometry.fitLayout(workspaces,windows,800,Qt.size(w,h),maxRowHeight,
       {leftInset:12,infoHeight:28,emptyWidth:100},dragging,source);
     const near=(a,b)=>Math.abs(a-b)<0.00001;
     const right=tile=>tile.x+tile.width;
@@ -38,6 +38,14 @@ ShellRoot {
     check("sparse layout grows to height limit",near(one.height,550) && one.rows[0].height>480 && one.width<300,true);
     check("sparse tile used its full row height",near(one.tiles.get("A").height,one.rows[0].height),true);
     check("info text keeps its reserved height",one.rows[1].height,28);
+    for (const [w, maxRowHeight] of [[860,48],[1290,80],[1720,120]]) {
+      for (const count of [1,2,5]) {
+        const windows=Array.from({length:count},(_,i)=>win(String(i),"1",i,0,800,800));
+        const capped=fit(ws("1","2"),windows,w,1008,false,null,maxRowHeight);
+        check("sparse ultrawide caps " + count + " columns at " + maxRowHeight,
+          near(capped.rows[0].height,maxRowHeight) && capped.width<w && capped.height<1008,true);
+      }
+    }
     check("occupied last row is never mistaken for the info strip",fit(ws("1"),[win("A","1",0,0,400,800)],300,550).rows[0].trailing,false);
     check("no windows use readable chrome",fit(ws("1"),[],300,550).width,100);
     const mixed=fit(ws("1","2","3"),[win("A","1",0,0,1600,800),win("B","2",0,0,500,800),win("C","2",1,0,500,800)],300,780);
@@ -102,7 +110,7 @@ def main():
                                  stdout=log, stderr=subprocess.STDOUT, timeout=25)
     lines = [line.split('MAP_GEOMETRY|', 1)[1] for line in (args.output / 'shell.log').read_text().splitlines() if 'MAP_GEOMETRY|' in line]
     cases = json.loads(lines[-1]) if lines else []
-    passed = process.returncode == 0 and len(cases) == 28 and all(row['passed'] for row in cases)
+    passed = process.returncode == 0 and len(cases) == 37 and all(row['passed'] for row in cases)
     (args.output / 'result.json').write_text(json.dumps(dict(passed=passed, exit_code=process.returncode, cases=cases), indent=2) + '\n')
     for row in cases:
         print(row['name'], 'PASS' if row['passed'] else 'FAIL')

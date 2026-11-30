@@ -1,7 +1,7 @@
 # Niri Windows Map
 
-Compact, Regular and Large set the map's footprint on the screen. The whole
-desk fits inside that footprint without scrolling. The info strip shows the
+Compact, Regular and Large set the map's footprint and maximum tile height.
+The map shrinks to fit the whole desk without scrolling. The info strip shows the
 focused window at rest and the hovered window while pointing at a tile.
 
 Hold a tiled window and drag it within its workspace row to reorder it. A

@@ -73,7 +73,7 @@ function rowPlacement(point, row, drag) {
 
 // Compute raw extents and paint/drop rectangles together. Scalable spacing
 // never consumes the entire budget on a dense desk; text stays screen-sized.
-function fitLayout(workspaces, windows, rowUnit, budget, chrome, dragging, dragWorkspaceId) {
+function fitLayout(workspaces, windows, rowUnit, budget, maxRowHeight, chrome, dragging, dragWorkspaceId) {
   const byWorkspace = new Map(workspaces.map(ws => [ws.id, new Map()]));
   for (const window of windows) {
     const columns = byWorkspace.get(window.workspaceId);
@@ -103,9 +103,9 @@ function fitLayout(workspaces, windows, rowUnit, budget, chrome, dragging, dragW
   const rawH = rowCount * (rowUnit + rowGap) + (dragging ? rowUnit : 0);
   const inset = Math.min(budget.width / 2, chrome.leftInset);
   const infoHeight = Math.min(budget.height, chrome.infoHeight);
-  const scale = Math.min(rawW ? (budget.width - inset) / rawW : Infinity,
-                         rawH ? (budget.height - infoHeight) / rawH : Infinity);
-  const fittedScale = Number.isFinite(scale) ? Math.max(0, scale) : 0;
+  const fittedScale = Math.max(0, Math.min(maxRowHeight / rowUnit,
+    rawW ? (budget.width - inset) / rawW : Infinity,
+    rawH ? (budget.height - infoHeight) / rawH : Infinity));
   const pitch = (rowUnit + rowGap) * fittedScale;
   const rowHeight = rowUnit * fittedScale;
   const phantomHeight = dragging ? rowHeight : 0;
@@ -130,6 +130,7 @@ function fitLayout(workspaces, windows, rowUnit, budget, chrome, dragging, dragW
     return {id: ws.id, y, height: trailing ? infoHeight : rowHeight, trailing};
   });
   return {scale: fittedScale, rows, tiles, phantomHeight, infoHeight, infoY: rowCount * pitch,
-    dragGutter: 2 * columnGap * fittedScale, width: rawW ? inset + rawW * fittedScale : Math.min(budget.width, chrome.emptyWidth),
+    dragGutter: 2 * columnGap * fittedScale,
+    width: Math.max(Math.min(budget.width, chrome.infoWidth ?? 0), rawW ? inset + rawW * fittedScale : Math.min(budget.width, chrome.emptyWidth)),
     height: rowCount * pitch + infoHeight};
 }
