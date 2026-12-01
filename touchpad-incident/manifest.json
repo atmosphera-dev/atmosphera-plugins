@@ -1,11 +1,11 @@
 {
   "id": "touchpad-incident",
   "name": "Touchpad Incident",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minAtmospheraVersion": "0.8.0",
   "author": "Domovoy",
   "license": "GPL-3.0",
-  "repository": "https://github.com/alexindigo/atmosphera-plugins",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
   "description": "Mark a touchpad jump or phantom click from the bar and preserve evidence through the local touchpad-incident helper.",
   "tags": ["Bar", "Input", "Diagnostics"],
   "entryPoints": {

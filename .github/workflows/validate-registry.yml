@@ -23,7 +23,7 @@ jobs:
       - name: Checkout pinned Atmosphera shell
         uses: actions/checkout@v4
         with:
-          repository: alexindigo/atmosphera
+          repository: atmosphera-dev/atmosphera
           ref: ${{ steps.pin.outputs.ref }}
           path: .tooling/atmosphera
           fetch-depth: 0

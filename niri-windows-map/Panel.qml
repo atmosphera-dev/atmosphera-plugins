@@ -5,13 +5,14 @@ import qs.Commons
 // Niri Windows Map — panel content loaded by PluginPanelSlot (a SmartPanel).
 // The slot passes through these behavior opt-outs, making the panel a
 // persistent, click-through, non-dimming, non-exclusive overlay anchored
-// bottom-right, with the bottom-right corner flattened into the screen edge.
+// inside the usable screen, bottom-right by default.
 Item {
   id: root
 
   // Injected by PluginPanelSlot
   property var pluginApi: null
   property var screen: null
+  property rect panelWorkArea: Qt.rect(0, 0, _screenW, _screenH)
 
   anchors.fill: parent
 
@@ -24,7 +25,8 @@ Item {
   readonly property bool dimEnabled: false
   readonly property bool closeOnClickOutside: false
   readonly property bool exclusiveKeyboard: false
-  readonly property bool flattenScreenCorners: true
+  readonly property bool respectPanelWorkArea: true
+  readonly property bool allowAttach: false // detached placement on older shells
   readonly property bool exclusiveOpen: false
 
   // Terminal identity bridge: winId -> {cwd, cwdBase, fg, fgCmd} for
@@ -104,29 +106,26 @@ Item {
     }
   }
 
-  // Presets choose the row height and width cap. Light desks never grow
-  // to fill the screen-relative limits.
+  // Presets set the footprint; the shell work area may constrain it further.
   readonly property string _sizeKey: pluginApi?.pluginSettings?.panelSize || "regular"
   readonly property real _screenW: root.screen?.width || 1920
   readonly property real _screenH: root.screen?.height || 1080
-  readonly property real _panelLimitW: Math.round(_screenW * (_sizeKey === "compact" ? 0.25 : (_sizeKey === "large" ? 0.5 : 0.375)))
-  readonly property real _panelLimitH: Math.round(_screenH * 0.7)
+  readonly property real _panelLimitW: Math.min(panelWorkArea.width, Math.round(_screenW * (_sizeKey === "compact" ? 0.25 : (_sizeKey === "large" ? 0.5 : 0.375))))
+  readonly property real _panelLimitH: Math.min(panelWorkArea.height, Math.round(_screenH * 0.7))
+  readonly property real _padding: Math.min(Style.marginL, _panelLimitW / 4, _panelLimitH / 4)
 
   // Bounding box is the UPPER LIMIT; the visible panel hugs the content
   // so aspect-mismatch never leaves letterbox gaps around the map.
-  readonly property real contentPreferredWidth: Math.min(_panelLimitW, mapCanvas.renderedW + 16)
-  // The cap applies to the MAP's budget; the phantom strip adds BEYOND it
-  // during a drag (the container grows upward to reveal it, per the design)
-  readonly property real contentPreferredHeight: Math.min(_panelLimitH, mapCanvas.renderedH + 16) + (mapCanvas.dragActive ? mapCanvas.phantomHeight : 0)
+  readonly property real contentPreferredWidth: mapCanvas.renderedW + 2 * _padding
+  readonly property real contentPreferredHeight: mapCanvas.renderedH + 2 * _padding
 
   MapCanvas {
     id: mapCanvas
     mapFacade: facadeAdapter
     anchors.fill: parent
-    anchors.margins: 8
+    anchors.margins: root._padding
     screen: root.screen
-    maxPanelW: root._panelLimitW
-    maxPanelH: root._panelLimitH
+    budget: Qt.size(Math.max(0, root._panelLimitW - 2 * root._padding), Math.max(0, root._panelLimitH - 2 * root._padding))
     hideIcons: pluginApi?.pluginSettings?.hideIcons ?? false
     terminalIcons: root.terminalIcons
     terminalInfo: root.terminalInfo
@@ -139,7 +138,7 @@ Item {
     onMuteToggleRequested: winId => audioMap.toggleMute(winId)
     onPlayToggleRequested: winId => audioMap.togglePlay(winId)
     // Hide after navigation only (tile focus / workspace switch / menu
-    // Focus) — future interactions (drag, zoom, menu Close) won't hide
+    // Focus). Drag and menu Close won't hide the map.
     onNavigationRequested: {
       if (pluginApi?.pluginSettings?.hideOnClick)
         pluginApi.closePanel(root.screen);

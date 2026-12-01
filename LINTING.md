@@ -17,7 +17,9 @@ the commit or the CI job.
 - Public root members of `AtmoColor` and `Style` against the target shell.
 - Existing entry-point files (or wallpaper directories), safe paths, minimum
   Atmosphera version. A plugin using `AtmoColor` must declare at least `0.8.0`.
-- Manifest/catalog membership, duplicate IDs and matching versions/minimums.
+- Required catalog, bidirectional manifest/catalog membership, duplicate IDs,
+  matching versions and minimums, plain `x.y.z` values, and a Noctalia ceiling
+  of major 4. The pinned shell checker owns all of these rules.
 - Declared actions match the plugin's Main `IpcHandler` functions, arguments and icons.
 - A strictly higher plugin version when staged runtime code, assets or manifest
   changes. Documentation-only changes do not require a version bump.
@@ -49,7 +51,7 @@ supplies the checker, lexer and `AtmoColor`/`Style` declarations. The hook reads
 this file from the **Git index**, so a commit that changes the pin is checked
 against the new pin.
 
-The hook clones the shell from `https://github.com/alexindigo/atmosphera` into
+The hook clones the shell from `https://github.com/atmosphera-dev/atmosphera` into
 `atmosphera-shell/<sha>` under the repository's common Git directory, then
 checks out the pin. To use a local shell repository instead, set:
 
@@ -87,7 +89,10 @@ stage or push anything.
 
 - the shell's checker regression tests, `Scripts/dev/plugin-lint-selftest.py`,
   through its container launcher;
-- `Scripts/dev/plugin-lint-repo.sh "$GITHUB_WORKSPACE" "$BASE_REF"`.
+- `Scripts/dev/plugin-lint-repo.sh "$GITHUB_WORKSPACE" "$BASE_REF"`;
+- `.github/scripts/check-minimum-shell-selftest.py` and
+  `.github/scripts/check-minimum-shell.py`, which use the shell's release tags
+  to audit the declared Atmosphera minimums.
 
 `BASE_REF` is the pull request base, else the previous push, else `HEAD^`. The
 hook compares against `HEAD` instead. Both use the same runner.
