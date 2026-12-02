@@ -3,7 +3,6 @@ import Quickshell
 import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.UI
-import qs.Widgets
 
 Item {
   id: root
@@ -49,29 +48,7 @@ Item {
     }
 
     onRightClicked: {
-      PanelService.showContextMenu(contextMenu, pill, root.screen);
-    }
-  }
-
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("bar_widget.settings"),
-        "action": "widget-settings",
-        "icon": "settings",
-        "enabled": true
-      }
-    ]
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(root.screen);
-
-      if (action === "widget-settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
-      }
+      root.pluginApi?.showContextMenu(pill, []);
     }
   }
 }

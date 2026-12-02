@@ -81,25 +81,18 @@ Item {
     implicitWidth: contentWidth
     implicitHeight: contentHeight
 
-    NPopupContextMenu {
-        id: contextMenu
-        screen: root.screen
-
-        model: [
+    function openWidgetMenu() {
+        pluginApi?.showContextMenu(root, () => [
             {
                 "label": "Refresh",
-                "action": "refresh",
+                "id": "refresh",
                 "icon": "refresh"
-            },
-        ]
-
-        onTriggered: (action, item) => {
-            contextMenu.close();
-            PanelService.closeContextMenu(root.screen);
+            }
+        ], action => {
             if (action === "refresh") {
                 mainInstance?.refresh();
             }
-        }
+        }, { kind: "content" });
     }
 
     Rectangle {
@@ -180,7 +173,7 @@ Item {
                 pluginApi?.togglePanel(root.screen, root);
             } else if (mouse.button === Qt.RightButton) {
                 TooltipService.hide();
-                PanelService.showContextMenu(contextMenu, root, root.screen);
+                root.openWidgetMenu();
             }
         }
 

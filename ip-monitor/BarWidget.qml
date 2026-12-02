@@ -107,34 +107,23 @@ Item {
     }
 
     onRightClicked: {
-      PanelService.showContextMenu(contextMenu, root, screen);
+      root.openWidgetMenu();
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": "Copy IP",
-        "action": "copy",
+        "id": "copy",
         "icon": "copy"
       },
       {
         "label": "Refresh IP",
-        "action": "refresh",
+        "id": "refresh",
         "icon": "refresh"
-      },
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
+      }
+    ], action => {
       if (action === "copy") {
         if (currentIp && currentIp !== "n/a") {
           Quickshell.execDetached(["sh", "-c", `printf '%s' '${currentIp}' | wl-copy`]);
@@ -145,9 +134,7 @@ Item {
         }
       } else if (action === "refresh") {
         ipMonitorService.fetchIp();
-      } else if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
       }
-    }
+    });
   }
 }

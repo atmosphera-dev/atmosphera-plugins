@@ -80,37 +80,17 @@ Item {
         color: isRunning ? AtmoColor.mPrimary : AtmoColor.mSecondary
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: {
-            var items = [];
-            items.push({
-                "label": isEnabled
-                    ? pluginApi?.tr("bar.disable")
-                    : pluginApi?.tr("bar.enable"),
-                "action": "toggle",
-                "icon": isEnabled ? "player-pause" : "player-play"
-            });
-            items.push({
-                "label": pluginApi?.tr("bar.settings"),
-                "action": "widget-settings",
-                "icon": "flask"
-            });
-            return items;
-        }
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
-            if (action === "widget-settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-            } else if (action === "toggle" && mainInstance) {
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => [{
+            "label": isEnabled ? pluginApi?.tr("bar.disable") : pluginApi?.tr("bar.enable"),
+            "id": "toggle",
+            "icon": isEnabled ? "player-pause" : "player-play"
+        }], action => {
+            if (action === "toggle" && mainInstance) {
                 if (!isEnabled) mainInstance.setMaxVisible(4, pluginApi);
                 mainInstance.setEnabled(!isEnabled, pluginApi);
             }
-        }
+        });
     }
 
     MouseArea {
@@ -126,7 +106,7 @@ Item {
                     pluginApi.togglePanel(root.screen, root);
                 }
             } else if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, screen);
+                root.openWidgetMenu();
             }
         }
     }

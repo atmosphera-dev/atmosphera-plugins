@@ -32,36 +32,18 @@ AtmoIconButton {
   border.color: Style.capsuleBorderColor
   border.width: Style.capsuleBorderWidth
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [
       {
         "label": root.pluginApi?.tr("barwidget.open"),
-        "action": "open-panel",
+        "id": "open-panel",
         "icon": "keyboard"
-      },
-      {
-        "label": root.pluginApi?.tr("barwidget.settings"),
-        "action": "plugin-settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
-      if (action === "open-panel") {
-        if (root.pluginApi) {
-          root.pluginApi.openPanel(root.screen);
-        }
-      } else if (action === "plugin-settings") {
-        if (root.pluginApi) {
-          BarService.openPluginSettings(root.screen, root.pluginApi.manifest);
-        }
       }
-    }
+    ], action => {
+      if (action === "open-panel") {
+        root.pluginApi?.openPanel(root.screen);
+      }
+    });
   }
 
   onClicked: {
@@ -71,6 +53,6 @@ AtmoIconButton {
   }
 
   onRightClicked: {
-    PanelService.showContextMenu(contextMenu, root, screen);
+    root.openWidgetMenu();
   }
 }

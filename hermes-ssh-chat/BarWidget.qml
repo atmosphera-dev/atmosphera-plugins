@@ -33,25 +33,6 @@ Item {
   onSettingsConsumerChanged: settingsConsumer?.activate(pluginApi)
   Component.onCompleted: settingsConsumer?.activate(pluginApi)
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "settings" && pluginApi?.manifest)
-        BarService.openPluginSettings(screen, pluginApi.manifest);
-    }
-  }
-
   Rectangle {
     anchors.fill: parent
     radius: Style.radiusM
@@ -96,7 +77,7 @@ Item {
         if (mouse.button === Qt.LeftButton) {
           pluginApi?.togglePanel(screen, root);
         } else if (mouse.button === Qt.RightButton) {
-          PanelService.showContextMenu(contextMenu, root, screen);
+          pluginApi?.showContextMenu(root, []);
         }
       }
       onEntered: TooltipService.show(root, root.settingsConsumer?.statusText ?? "")

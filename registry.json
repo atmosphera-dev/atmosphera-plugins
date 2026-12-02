@@ -23,7 +23,7 @@
       "author": "Atmosphera",
       "description": "Spatial overview map of niri windows and workspaces. Click tiles to focus, click rows to switch, or drag a window to move it.",
       "license": "GPL-3.0",
-      "version": "1.0.26",
+      "version": "1.0.27",
       "tags": [
         "Panel",
         "Niri",
@@ -885,7 +885,7 @@
       "author": "Noctalia Team",
       "description": "A simple Hello World plugin demonstrating functionalities. For developers only.",
       "license": "MIT",
-      "version": "1.2.14",
+      "version": "1.2.15",
       "tags": [
         "Development"
       ],
@@ -901,7 +901,7 @@
       "author": "nomadx, FelipeMayerDev",
       "description": "Native Noctalia status and side-panel interface for Hermes Agent. Supports a client-only mode to drive a Hermes bridge running on a remote server over SSH.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Panel",
@@ -921,7 +921,7 @@
       "author": "focky",
       "description": "Use Hermes on a remote server through an interactive SSH terminal.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -941,7 +941,7 @@
       "author": "blacku",
       "description": "[DEPRECATED — not maintained from Hyprland 0.55+] Steam overlay with automatic window management for Hyprland. Due to Hyprland 0.55 deprecating hyprlang in favour of Lua (changing hyprctl dispatch parsing and popup/xdg handling), this plugin is no longer actively maintained. The 2.2.0 release adds a best-effort dual-mode dispatch fix and an optional custom Lua layout, but no further updates are planned. Automatically moves all Steam windows (except fullscreen games) to an overlay workspace; main 3 windows (Friends, Client, Chat) positioned in a row, fully responsive percentage-based layout. Requires Hyprland window manager.",
       "license": "MIT",
-      "version": "2.2.11",
+      "version": "2.2.12",
       "tags": [],
       "lastUpdated": "2026-11-20",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -977,7 +977,7 @@
       "author": "Christophe Branchereau",
       "description": "Set the battery charging mode for ideapad laptop batteries, to extend battery lifespan",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Panel",
@@ -995,7 +995,7 @@
       "author": "deepalpha",
       "description": "Plugin showing current external IP",
       "license": "MIT",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "tags": [
         "Development"
       ],
@@ -1081,7 +1081,7 @@
       "author": "blacku",
       "description": "Universal keyboard shortcuts keymap that automatically detects and displays keybindings for Hyprland, Niri, or MangoWC compositors.",
       "license": "MIT",
-      "version": "3.7.17",
+      "version": "3.7.18",
       "tags": [
         "Bar",
         "Panel",
@@ -1120,7 +1120,7 @@
       "author": "ultherego",
       "description": "Kubernetes context and namespace switcher with resource browser powered by kubectl.",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Bar",
         "Panel",
@@ -1139,7 +1139,7 @@
       "author": "Borhaneddine GUEMIDI <guemidiborhane@gmail.com>",
       "description": "Network latency monitor — multi-host, windowed averages, sparkline graphs",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -1173,7 +1173,7 @@
       "author": "PaloMiku",
       "description": "Control linux-wallpaperengine from Noctalia with per-screen wallpaper selection.",
       "license": "MIT",
-      "version": "1.3.11",
+      "version": "1.3.12",
       "tags": [
         "Bar",
         "Panel",
@@ -1191,7 +1191,7 @@
       "author": "Pever3ll",
       "description": "Uses MPRIS data to fetch song lyrics from lrclib.net and displays it in the bar.",
       "license": "GPLv3",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "Music"
@@ -1226,7 +1226,7 @@
       "author": "User",
       "description": "Shows prayer times with a live countdown and a Hijri calendar with Islamic events.",
       "license": "MIT",
-      "version": "1.3.18",
+      "version": "1.3.19",
       "tags": [
         "Bar",
         "Panel"
@@ -1243,7 +1243,7 @@
       "author": "Mathew-D",
       "description": "GUI for inspecting MIME handlers and updating default applications in mimeapps.list (requires python3).",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -1262,7 +1262,7 @@
       "author": "MannuVilasara",
       "description": "Manage Docker containers, images, volumes & networks",
       "license": "MIT",
-      "version": "2.2.9",
+      "version": "2.2.10",
       "tags": [
         "Bar",
         "Panel",
@@ -1299,7 +1299,7 @@
       "author": "cmptr",
       "description": "Shows AI coding assistant usage stats in the bar with detail panel (Claude Code, Codex, Copilot, Gemini, OpenRouter, Zen)",
       "license": "MIT",
-      "version": "0.3.12",
+      "version": "0.3.13",
       "tags": [
         "Bar",
         "Productivity",
@@ -1335,7 +1335,7 @@
       "author": "ToRvaLDz",
       "description": "Switch monitor profiles from the bar. Shows the active profile and lets you switch between saved configurations.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "System",
@@ -1392,7 +1392,7 @@
       "author": "DBeidachazi",
       "description": "Display synchronized lyrics from MPRIS-compatible music players (e.g., go-musicfox) in the bar.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Music"
@@ -1409,7 +1409,7 @@
       "author": "spiros132",
       "description": "A plugin that allows having video wallpapers using mpvpaper.",
       "license": "MIT",
-      "version": "1.6.20",
+      "version": "1.6.21",
       "tags": [
         "Bar",
         "Panel",
@@ -1428,7 +1428,7 @@
       "author": "OCSPG",
       "description": "Control Mullvad VPN from the bar: connect/disconnect, pick relays, toggle lockdown mode, multihop and more.",
       "license": "MIT",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "tags": [
         "Bar",
         "Network",
@@ -1446,7 +1446,7 @@
       "author": "kevichi7",
       "description": "Search YouTube, play audio in the background with mpv, and save favorites into a persistent library.",
       "license": "MIT",
-      "version": "1.2.18",
+      "version": "1.2.19",
       "tags": [
         "Bar",
         "Panel",
@@ -1466,7 +1466,7 @@
       "author": "Cleboost",
       "description": "Show NetBird VPN status in the menu bar.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "Network",
@@ -1484,7 +1484,7 @@
       "author": "tonigineer",
       "description": "A `lively` network traffic indicator.",
       "license": "MIT",
-      "version": "2.0.8",
+      "version": "2.0.9",
       "tags": [
         "Bar",
         "Network",
@@ -1502,7 +1502,7 @@
       "author": "nZO",
       "description": "Connect to VPN via NetworkManager",
       "license": "MIT",
-      "version": "1.3.9",
+      "version": "1.3.10",
       "tags": [
         "Bar",
         "Panel",
@@ -1520,7 +1520,7 @@
       "author": "LazarH",
       "description": "Display scrolling news headlines from various sources using NewsAPI.org",
       "license": "MIT",
-      "version": "1.2.16",
+      "version": "1.2.17",
       "tags": [
         "Bar",
         "Panel",
@@ -1558,7 +1558,7 @@
       "author": "pir0c0pter0",
       "description": "Automatically redistributes niri column widths evenly when windows open or close",
       "license": "MIT",
-      "version": "1.4.11",
+      "version": "1.4.12",
       "tags": [
         "Bar",
         "Utility",
@@ -1630,7 +1630,7 @@
       "author": "jfreed-dev",
       "description": "Idle-aware terminal screensaver for niri, driven by TerminalTextEffects.",
       "license": "GPL-3.0-only",
-      "version": "0.8.13",
+      "version": "0.8.14",
       "tags": [
         "Bar",
         "Utility",
@@ -1682,7 +1682,7 @@
       "author": "pir0c0pter0",
       "description": "Theme-aware calculator plugin for Noctalia on Niri with bar widget, floating panel and keyboard support",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Panel",
@@ -1700,7 +1700,7 @@
       "author": "cod3d <cod3ddot@proton.me>",
       "description": "GPU control with supergfxctl for noctalia.",
       "license": "MIT",
-      "version": "0.0.12",
+      "version": "0.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -1758,7 +1758,7 @@
       "author": "blackteaextract",
       "description": "Displays custom text, fortune quotes, or a random entry from a user-provided text file in the bar.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Fun"
@@ -1775,7 +1775,7 @@
       "author": "apt-get",
       "description": "A simple scratchpad for quick notes.",
       "license": "MIT",
-      "version": "1.1.16",
+      "version": "1.1.17",
       "tags": [
         "Bar",
         "Panel",
@@ -1793,7 +1793,7 @@
       "author": "maxe",
       "description": "Subscribe to ntfy topics and receive push notifications directly in your bar, with full theming support",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -1812,7 +1812,7 @@
       "author": "NoFilterA1",
       "description": "Toggle NVIDIA digital vibrance (color saturation) via nvibrant.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Bar",
         "System",
@@ -2028,7 +2028,7 @@
       "author": "notprayasmitra",
       "description": "A pomodoro timer plugin to help boost productivity.",
       "license": "MIT",
-      "version": "1.2.9",
+      "version": "1.2.10",
       "tags": [
         "Bar",
         "Productivity"

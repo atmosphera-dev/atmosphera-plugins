@@ -1,6 +1,5 @@
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import qs.Services.System
 import QtQuick
 import QtQuick.Layouts
@@ -214,35 +213,18 @@ Item {
         pluginApi.togglePanel(root.screen, root);
 
       if (mouse.button == Qt.RightButton)
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
     }
+  }
 
-    NPopupContextMenu {
-      id: contextMenu
-
-      model: [
-        {
-          "label": root.pluginApi?.tr("actions.toggle-panel"),
-          "action": "toggle-panel",
-          "icon": "activity"
-        },
-        {
-          "label": root.pluginApi?.tr("actions.widget-settings"),
-          "action": "widget-settings",
-          "icon": "settings"
-        },
-      ]
-
-      onTriggered: action => {
-        contextMenu.close();
-        PanelService.closeContextMenu(screen);
-
-        if (action === "toggle-panel")
-          pluginApi.togglePanel(root.screen, root);
-        else if (action === "widget-settings") {
-          BarService.openPluginSettings(screen, pluginApi.manifest);
-        }
-      }
-    }
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [{
+      "label": root.pluginApi?.tr("actions.toggle-panel"),
+      "id": "toggle-panel",
+      "icon": "activity"
+    }], action => {
+      if (action === "toggle-panel")
+        root.pluginApi.togglePanel(root.screen, root);
+    });
   }
 }

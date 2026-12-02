@@ -142,24 +142,6 @@ Item {
         }
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-        model: [
-            {
-                "label": pluginApi?.tr("menu.settings"),
-                "action": "settings",
-                "icon": "settings"
-            }
-        ]
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(root.screen);
-            if (action === "settings") {
-                BarService.openPluginSettings(root.screen, pluginApi.manifest);
-            }
-        }
-    }
-
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
@@ -178,12 +160,12 @@ Item {
                 if (pluginApi && dockerAvailable)
                     pluginApi.openPanel(root.screen);
             } else if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, root.screen);
+                pluginApi?.showContextMenu(root, []);
             }
         }
         onPressAndHold: (mouse) => {
             if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, root.screen);
+                pluginApi?.showContextMenu(root, []);
             } else {
                 root.rightClicked();
             }

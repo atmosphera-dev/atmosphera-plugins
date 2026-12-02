@@ -256,7 +256,7 @@ Item {
           if (pluginApi)
             pluginApi.openPanel(root.screen, root);
         } else if (mouse.button === Qt.RightButton) {
-          PanelService.showContextMenu(contextMenu, root, screen);
+          root.openWidgetMenu();
         }
       }
 
@@ -265,28 +265,17 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": pluginApi?.tr("menu.openPanel"),
-        "action": "open",
+        "id": "open",
         "icon": "cloud"
-      },
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
       }
-    ]
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
+    ], action => {
       if (action === "open") {
         pluginApi.openPanel(root.screen, root);
-      } else if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
       }
-    }
+    });
   }
 }

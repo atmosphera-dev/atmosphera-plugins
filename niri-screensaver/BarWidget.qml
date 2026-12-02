@@ -156,20 +156,14 @@ Item {
     reloadProc.running = true
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      { "label": pluginApi?.tr("barwidget.trigger"),  "action": "trigger",  "icon": "player-play" },
-      { "label": pluginApi?.tr("barwidget.stop"),     "action": "stop",     "icon": "player-stop" },
-      { "label": pluginApi?.tr("barwidget.quit"),     "action": "quit",     "icon": "logout" },
-      { "label": pluginApi?.tr("barwidget.reload"),   "action": "reload",   "icon": "refresh" },
-      { "label": pluginApi?.tr("barwidget.toggle"),   "action": "toggle",   "icon": "power" },
-      { "label": pluginApi?.tr("barwidget.settings"), "action": "settings", "icon": "settings" }
-    ]
-    onTriggered: action => {
-      contextMenu.close()
-      PanelService.closeContextMenu(screen)
-
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [
+      { "label": pluginApi?.tr("barwidget.trigger"), "id": "trigger", "icon": "player-play" },
+      { "label": pluginApi?.tr("barwidget.stop"),    "id": "stop",    "icon": "player-stop" },
+      { "label": pluginApi?.tr("barwidget.quit"),    "id": "quit",    "icon": "logout" },
+      { "label": pluginApi?.tr("barwidget.reload"),  "id": "reload",  "icon": "refresh" },
+      { "label": pluginApi?.tr("barwidget.toggle"),  "id": "toggle",  "icon": "power" }
+    ], action => {
       if (action === "trigger") {
         root._runLaunch()
       } else if (action === "stop") {
@@ -185,12 +179,8 @@ Item {
           root.pluginApi.saveSettings()
           root.mainInstance?.applySettings(root.pluginApi.settingsContext)
         }
-      } else if (action === "settings") {
-        if (root.pluginApi) {
-          BarService.openPluginSettings(screen, root.pluginApi.manifest)
-        }
       }
-    }
+    })
   }
 
   MouseArea {
@@ -213,7 +203,7 @@ Item {
     onClicked: mouse => {
       TooltipService.hide(root)
       if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen)
+        root.openWidgetMenu()
       } else {
         root._smartToggle()
       }

@@ -179,12 +179,7 @@ Item {
             icon: "settings"
             tooltipText: pluginApi?.tr("menu.settings")
             baseSize: Style.baseWidgetSize * 0.8
-            onClicked: {
-              if (pluginApi) {
-                BarService.openPluginSettings(pluginApi.panelOpenScreen, pluginApi.manifest);
-                pluginApi.closePanel(pluginApi.panelOpenScreen);
-              }
-            }
+            onClicked: pluginApi?.openSettings(root, {closeSource: true})
           }
 
           AtmoIconButton {

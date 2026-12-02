@@ -1,7 +1,7 @@
 {
   "id": "hermes-ssh-chat",
   "name": "Hermes SSH Terminal",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "minNoctaliaVersion": "4.6.6",
   "minAtmospheraVersion": "0.14.0",
   "author": "focky",
