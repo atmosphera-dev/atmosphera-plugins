@@ -1,7 +1,7 @@
 {
   "id": "color-scheme-creator",
   "name": "Color Scheme Creator",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "minNoctaliaVersion": "4.5.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "Noctalia Team",

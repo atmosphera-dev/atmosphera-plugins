@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Services.UI
-import qs.Widgets
 import qs.Modules.Bar.Extras
 
 Item {
@@ -80,22 +79,6 @@ Item {
     implicitWidth: root.isHidden ? 0 : pill.width
     implicitHeight: root.isHidden ? 0 : pill.height
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [{
-            "label": pluginApi?.tr("menu.settings"),
-            "action": "plugin-settings",
-            "icon": "settings"
-        }]
-        onTriggered: (action) => {
-            contextMenu.close()
-            PanelService.closeContextMenu(screen)
-            if (action === "plugin-settings")
-                BarService.openPluginSettings(screen, pluginApi.manifest)
-        }
-    }
-
     BarPill {
         id: pill
         barLayout: root.layout
@@ -115,8 +98,6 @@ Item {
             if (pluginApi)
                 pluginApi.togglePanel(root.screen, root)
         }
-        onRightClicked: {
-            PanelService.showContextMenu(contextMenu, root, screen)
-        }
+        onRightClicked: pluginApi?.showContextMenu(root, [])
     }
 }

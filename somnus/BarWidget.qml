@@ -38,27 +38,5 @@ AtmoIconButton {
     pluginApi?.mainInstance?.togglePanel?.(screen, pluginApi);
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
-      }
-    ]
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "settings") {
-        BarService.openPluginSettings(screen, pluginApi?.manifest);
-      }
-    }
-  }
-
-  onRightClicked: {
-    PanelService.showContextMenu(contextMenu, root, screen);
-  }
+  onRightClicked: pluginApi?.showContextMenu(root, [])
 }

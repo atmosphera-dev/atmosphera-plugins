@@ -48,27 +48,6 @@ AtmoIconButton {
 
     onClicked: { if (available) mainInstance?.toggleKeyboard() }
 
-    onRightClicked: {
-        PanelService.showContextMenu(contextMenu, root, screen)
-    }
+    onRightClicked: pluginApi?.showContextMenu(root, [])
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
-            {
-                "label": pluginApi?.tr("menu.settings"),
-                "action": "widget-settings",
-                "icon": "settings"
-            }
-        ]
-
-        onTriggered: function(action) {
-            contextMenu.close()
-            PanelService.closeContextMenu(screen)
-            if (action === "widget-settings") {
-                BarService.openPluginSettings(root.screen, pluginApi.manifest)
-            }
-        }
-    }
 }

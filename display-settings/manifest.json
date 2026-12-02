@@ -1,7 +1,7 @@
 {
   "id": "display-settings",
   "name": "Display Settings",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "fstanis",
