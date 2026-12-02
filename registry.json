@@ -2708,7 +2708,7 @@
       "author": "spiros132",
       "description": "A plugin that uses a backend renderer to play videos as your wallpaper.",
       "license": "MIT",
-      "version": "3.0.20",
+      "version": "3.0.21",
       "tags": [
         "Bar",
         "Panel",

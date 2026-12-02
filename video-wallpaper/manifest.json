@@ -1,7 +1,7 @@
 {
   "id": "video-wallpaper",
   "name": "Video Wallpaper",
-  "version": "3.0.20",
+  "version": "3.0.21",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "spiros132",

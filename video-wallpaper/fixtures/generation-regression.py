@@ -105,14 +105,19 @@ def main():
             path = plugin / 'main/Thumbnails.qml'
             original = path.read_text()
             call = 'entry.request = ImageCacheService.exportVideoFrame(videoPath, function (path, ready, reply) {'
+            clear = '            entry.request = null;\n'
             end = '        });\n        return entry;'
-            assert all(original.count(anchor) == 1 for anchor in ('id: root', call, end))
+            assert all(original.count(anchor) == 1 for anchor in ('id: root', call, clear, end))
             instrumented = original.replace('id: root', 'id: root\n    property var reviewGate: null').replace(
-                call, 'const complete = function (path, ready, reply) {').replace(end, '''        };
+                call, 'const complete = function (path, ready, reply) {').replace(clear, '').replace(end, '''        };
         entry.request = ImageCacheService.exportVideoFrame(videoPath, function (path, ready, reply) {
-            if (root.reviewGate)
+            // The provider destroys this request when the real callback returns.
+''' + clear + '''\
+            if (root.reviewGate) {
+                if (entry.request !== null)
+                    throw new Error("WALLPAPER_ASSERT: completed request remains cancellable at the reply gate");
                 root.reviewGate(videoPath, path, ready, () => complete(path, ready, reply));
-            else
+            } else
                 complete(path, ready, reply);
         });
         return entry;''')
@@ -120,7 +125,7 @@ def main():
             instrumentation.append(dict(file='main/Thumbnails.qml',
                 originalSha256=hashlib.sha256(original.encode()).hexdigest(),
                 instrumentedSha256=hashlib.sha256(instrumented.encode()).hexdigest(),
-                change='hold the real provider reply before the unchanged plugin callback'))
+                change='retire the request at provider delivery; hold only consumer handling'))
         (work / 'instrumentation.json').write_text(json.dumps(instrumentation, indent=2) + '\n')
         media = work / 'media'
         media.mkdir()
