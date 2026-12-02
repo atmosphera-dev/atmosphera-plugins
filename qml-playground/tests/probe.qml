@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Commons
 import qs.Services
 import qs.Services.Plugins
@@ -30,6 +31,19 @@ ShellRoot {
     Loader { id: panel; anchors.fill: parent; active: false }
   }
 
+  Component {
+    id: fixtureProcess
+    Process {
+      id: process
+      required property var finish
+      stdout: StdioCollector { id: output }
+      onExited: (code, status) => {
+        finish(code, status, output.text.trim());
+        process.destroy();
+      }
+    }
+  }
+
   Connections {
     target: ToastService
     function onNotify(title, description, icon, type, duration, actionLabel, actionCallback) {
@@ -53,6 +67,16 @@ ShellRoot {
         return exercise();
       if (phase === "remove")
         return removeOwner();
+      if (phase === "import-retry")
+        return importRetry();
+      if (phase === "clean-publication" || phase === "conflict-publication")
+        return rejectPublication(phase === "conflict-publication");
+      if (phase === "clean-publication-resume" || phase === "conflict-publication-resume")
+        return resumePublication(phase === "conflict-publication-resume");
+      if (phase === "unfork-retry")
+        return unforkRetry();
+      if (phase === "capture-replay")
+        return captureReplay();
       throw new Error("Unknown phase " + phase);
     }).then(() => Qt.exit(0), error => {
       console.error("PLAYGROUND_FAIL: " + error.message);
@@ -111,6 +135,234 @@ ShellRoot {
   }
   function uninstall() {
     return new Promise(resolve => Service.uninstallPlugin(owner, (ok, error) => resolve({ok, error})));
+  }
+
+  function fixture(args, allowed) {
+    return new Promise((resolve, reject) => {
+      const process = fixtureProcess.createObject(root, {command: args, finish: (code, status, text) => {
+        if (!status && (code === 0 || code === allowed))
+          resolve({code, text});
+        else
+          reject(new Error(args.join(" ") + " exited " + code));
+      }});
+      check(process, "could not create fixture process");
+      process.running = true;
+    });
+  }
+
+  function slot(key) { return key.slice(7) + "-" + key.slice(0, 6); }
+  function branch(key) { return "refs/heads/plugin/" + slot(key); }
+  function tag(key, version) { return "refs/tags/upstream/" + slot(key) + "/" + version; }
+  function capture(key) { return "refs/playground/capture/" + slot(key); }
+  function repoDir() { return oldApi().dataDir + "/repo.git"; }
+  function git(args, allowed) {
+    return fixture(["/usr/bin/env", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "/usr/bin/git",
+      "--git-dir=" + repoDir()].concat(args), allowed);
+  }
+  function ref(name) { return git(["rev-parse", name]).then(result => result.text); }
+  function optionalRef(name) { return git(["for-each-ref", "--format=%(objectname)", name]).then(result => result.text); }
+  function readJson(path, missing) {
+    return fixture(["/usr/bin/cat", path], missing ? 1 : undefined).then(result => result.code ? {} : JSON.parse(result.text));
+  }
+  function captures(key) {
+    const file = Registry.getInstalledPluginDir(key).replace(/\/[^/]+$/, "/.versions.json");
+    return readJson(file).then(state => Object.values(state.captures || {}).sort((a, b) => a.activationId - b.activationId));
+  }
+  function waitForFile(condition, message) {
+    let result, failure, busy;
+    return waitFor(() => {
+      if (failure)
+        throw failure;
+      if (!busy && !result) {
+        busy = true;
+        condition().then(value => { result = value; busy = false; }, error => { failure = error; });
+      }
+      return result;
+    }, message);
+  }
+  function waitForAcks(key) {
+    return waitForFile(() => captures(key).then(records => !records.length), "store capture acknowledgement");
+  }
+  function lock(name) { return fixture(["/usr/bin/touch", repoDir() + "/" + name + ".lock"]); }
+  function unlock(name) { return fixture(["/usr/bin/rm", repoDir() + "/" + name + ".lock"]); }
+  function editedFork(key) {
+    return result(backend().fork(key)).then(() => result(backend().saveFile(key, "Value.qml", qml("kid"))));
+  }
+  function errorToast(fragment) {
+    return toasts.some(toast => toast.type === "error" && toast.description.includes(fragment));
+  }
+
+  function importRetry() {
+    const blocked = tag(clean, "1.1.0");
+    let path, before, previousCapture;
+    return editedFork(clean).then(served => {
+      path = served;
+      return Promise.all([ref(branch(clean)), optionalRef(capture(clean))]);
+    }).then(([head, tip]) => {
+      before = head;
+      previousCapture = tip;
+      return lock(blocked);
+    }).then(() => update(clean))
+      .then(() => waitFor(() => errorToast(blocked + ".lock") && !backend().busyPlugins[clean], "Git tag lock rejection"))
+      .then(() => git(["show-ref", "--verify", "--quiet", blocked], 1))
+      .then(missing => {
+        check(missing.code === 1 && installed(clean, "1.1.0") && dir(clean) === path && upstream(clean) === "old",
+          "rejected Git tag changed the serving revision or was actually recorded");
+        return Promise.all([ref(branch(clean)), optionalRef(capture(clean)), captures(clean)]);
+      }).then(([head, tip, records]) => {
+        check(head === before && tip === previousCapture, "rejected Git tag advanced the fork or capture ref");
+        check(records.length === 1 && records[0].held, "rejected Git transaction released the payload");
+        console.log("PLAYGROUND_BOUNDARY: installed 1.1.0, Git tag rejected, old fork still serving");
+        return unlock(blocked);
+      }).then(() => result(backend().retryUpdate(clean)))
+      .then(() => waitFor(() => upstream(clean) === "new" && !backend().busyPlugins[clean], "capture retry must serve installed 1.1.0"))
+      .then(() => Promise.all([ref(blocked), ref(blocked + "^"), ref(tag(clean, "1.0.0")),
+        git(["rev-list", "--parents", "-n1", branch(clean)]), optionalRef(capture(clean))]))
+      .then(([captured, parent, first, merge, receipt]) => {
+        check(parent === first && merge.text.split(" ").slice(1).join(" ") === before + " " + captured
+          && dir(clean).endsWith(merge.text.slice(0, 12)) && value(clean) === "kid", "retry did not capture and serve exactly the original update");
+        check(receipt === captured, "retry never persisted the Git capture receipt");
+        return waitForAcks(clean);
+      }).then(() => pass(13));
+  }
+
+  function captureReplay() {
+    const originalApi = oldApi();
+    const work = Quickshell.env("PLAYGROUND_WORK");
+    let stale, initial, first, firstId, branchBeforeReload;
+    return editedFork(clean).then(() => {
+      stale = JSON.parse(JSON.stringify(oldApi().state));
+      // Only hide the first ack from the real store. Do not change the event's
+      // other fields or short-circuit the owner's Git or publish operations.
+      const handler = Service._updateInterceptor.handler;
+      const updated = handler.updated;
+      handler.updated = event => {
+        check(event.pluginId === clean && !firstId, "unexpected event on first registration");
+        firstId = event.activationId;
+        updated(Object.assign({}, event, {acknowledge: () => {}}));
+      };
+      return update(clean);
+    }).then(() => waitFor(() => upstream(clean) === "new" && !backend().busyPlugins[clean], "first capture serving"))
+      .then(() => Promise.all([ref(tag(clean, "1.0.0")), ref(tag(clean, "1.1.0")), ref(branch(clean)), captures(clean)]))
+      .then(([a, b, head, records]) => {
+        initial = a;
+        first = b;
+        branchBeforeReload = head;
+        check(records.length === 1 && records[0].activationId === firstId && records[0].held, "first capture was not retained for replay");
+        stale[clean] = dir(clean);
+        oldApi().state = stale;
+        oldApi().saveState();
+        return waitForFile(() => readJson(Registry.getPluginStateFile(owner), true).then(state =>
+          state[clean] === stale[clean] && state._upstream?.[clean]?.version === "1.0.0"), "stale metadata was written");
+      }).then(() => new Promise((resolve, reject) => {
+        check(Service.reloadPlugin(owner, receipt => receipt.status === "completed" ? resolve()
+          : reject(new Error("owner reload did not replace the runtime: " + JSON.stringify(receipt)))),
+          "owner reload not admitted");
+      })).then(() => waitFor(() => main(owner) && oldApi() !== originalApi && backend()?.ready, "new owner restored"))
+      .then(() => waitForFile(() => fixture(["/usr/bin/test", "-f", work + "/hold-started"], 1).then(result => !result.code), "replay hold barrier"))
+      .then(() => waitFor(() => Service.canPresentPlugin(clean) && !backend().busyPlugins[clean], "target idle before rollback"))
+      .then(() => {
+        check(Service.rollbackPlugin(clean), "rollback not admitted: previous=" + Registry.previousVersions[clean]);
+        return waitFor(() => installed(clean, "1.0.0") && Service.canPresentPlugin(clean), "rollback activation");
+      }).then(() => update(clean))
+      .then(() => Promise.all([ref(branch(clean)), captures(clean)]))
+      .then(([head, records]) => {
+        check(records.map(record => record.activationId).join() === [firstId, firstId + 1, firstId + 2].join(), "store did not record replay, rollback and fresh reselect");
+        check(head === branchBeforeReload && dir(clean) === stale[clean], "synthetic catch-up overtook the held replay");
+        console.log("PLAYGROUND_BOUNDARY: three activations admitted with replay held and stale UI metadata");
+        return fixture(["/usr/bin/touch", work + "/release-hold"]);
+      }).then(() => optionalRef(capture(clean))).then(receipt => {
+        check(receipt, "durable Git capture ref missing on owner reload");
+        return waitForAcks(clean);
+      }).then(() => waitFor(() => !backend().busyPlugins[clean] && upstream(clean) === "new" && value(clean) === "kid",
+        "reselected upstream with kid's edits serving"))
+      .then(() => Promise.all([git(["rev-list", "--reverse", capture(clean)]), ref(tag(clean, "1.0.0")),
+        ref(tag(clean, "1.1.0")), ref(branch(clean))]))
+      .then(([lineage, a, b, head]) => {
+        const commits = lineage.text.split("\n");
+        check(commits.length === 4 && commits[0] === initial && commits[1] === first && a === initial && b === first,
+          "replay was recaptured, fresh activation lost, or a version tag moved");
+        check(dir(clean).endsWith(head.slice(0, 12)), "served worktree is not on the final Git branch");
+        return Promise.all([ref(commits[2] + "^{tree}"), ref(commits[3] + "^{tree}"), ref(a + "^{tree}"), ref(b + "^{tree}"),
+          git(["merge-base", "--is-ancestor", commits[3], head])]);
+      }).then(([rollback, reselect, a, b]) => {
+        check(rollback === a && reselect === b, "rollback and reselect did not use the immutable shipped trees in order");
+        pass(17);
+      });
+  }
+
+  function dirtySettings(key) {
+    check(popup.openPluginSettings(Registry.getPluginManifest(key), "settings"), "could not open real target Settings");
+    return waitFor(() => popup.visible && popup.loadedPage(), "target Settings page").then(() => {
+      popup.loadedPage().edit();
+      check(popup.dirty, "fixture did not create pending settings input");
+    });
+  }
+
+  function rejectPublication(conflicting) {
+    const key = conflicting ? collide : clean;
+    let path, before;
+    return editedFork(key).then(served => {
+      path = served;
+      return ref(branch(key));
+    }).then(head => {
+      before = head;
+      if (!conflicting)
+        return;
+      return update(key).then(() => waitFor(() => backend().conflict(key) && !backend().busyPlugins[key], "conflict before completing"))
+        .then(() => result(backend().resolveFile(key, "Value.qml", qml("resolved"))));
+    }).then(() => dirtySettings(key)).then(() => {
+      const publish = conflicting ? backend().completeMerge(key) : update(key);
+      return waitFor(() => popup.discardPending, "publishing a Git merge prompts for dirty target Settings").then(() => {
+        popup.keepEditing();
+        return publish;
+      });
+    }).then(receipt => {
+      if (conflicting)
+        check(receipt?.ok === false, "completeMerge accepted a refused selection");
+      return waitFor(() => !backend().busyPlugins[key] && !popup.discardPending, "publication rejection settled");
+    }).then(() => git(["rev-list", "--parents", "-n1", branch(key)]))
+      .then(merge => {
+        const [head, first, second] = merge.text.split(" ");
+        check(first === before && second && installed(key, "1.1.0") && dir(key) === path && upstream(key) === "old" && popup.dirty,
+          "refused publication did not leave a committed merge and the old runtime");
+        console.log("PLAYGROUND_BOUNDARY: Git merge " + head + " committed, old runtime still serving after Keep Editing");
+        popup.requestClose();
+        popup.confirmDiscard();
+        return waitFor(() => !popup.visible && Service.canPresentPlugin(key), "dirty Settings closed");
+      });
+  }
+
+  function resumePublication(conflicting) {
+    const key = conflicting ? collide : clean;
+    const committed = Quickshell.env("PLAYGROUND_EXPECTED_MERGE");
+    check(/^[0-9a-f]{40}$/.test(committed), "missing pre-restart merge witness");
+    return waitFor(() => dir(key)?.endsWith(committed.slice(0, 12)) && upstream(key) === "new"
+        && !backend().busyPlugins[key], "restart must serve the exact pending Git merge")
+      .then(() => ref(branch(key))).then(head => {
+        check(head === committed && value(key) === (conflicting ? "resolved" : "kid"), "retry reran the merge or served the wrong bytes");
+        pass(conflicting ? 15 : 14);
+      });
+  }
+
+  function unforkRetry() {
+    const blocked = branch(clean);
+    let installedMain;
+    return editedFork(clean).then(() => lock(blocked)).then(() => backend().unfork(clean)).then(receipt => {
+      check(!receipt.ok && receipt.error.includes(blocked + ".lock"), "did not hit the Git cleanup failure");
+      installedMain = main(clean);
+      check(installedMain && dir(clean) === Registry.getInstalledPluginDir(clean) && !Registry.pluginWorkingCopy(clean)
+        && value(clean) === "shipped", "Git cleanup failed without an installed selection receipt");
+      console.log("PLAYGROUND_BOUNDARY: installed runtime serving, Git branch deletion rejected");
+      check(backend().isForked(clean) && backend().forkablePlugins().some(row => row.pluginId === clean),
+        "failed cleanup hid the fork before Git deletion succeeded");
+      return unlock(blocked);
+    }).then(() => result(backend().unfork(clean))).then(() => git(["for-each-ref", "--format=%(refname)", blocked,
+       capture(clean), "refs/tags/upstream/" + slot(clean)])).then(refs => {
+      check(!refs.text && !backend().isForked(clean) && main(clean) === installedMain && !Registry.pluginWorkingCopy(clean),
+        "cleanup retry retained Git refs or replaced the installed runtime");
+      pass(16);
+    });
   }
 
   function prepare() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real Main, native preferences and FFmpeg generation consumers. Guest only."""
+"""Real Main, native preferences and Imv video frame consumers. Guest only."""
 import argparse
 import base64
 from contextlib import closing, contextmanager
@@ -16,23 +16,28 @@ import zlib
 CASES = ('failure', 'retry', 'outside', 'replacement', 'disable', 'baseline-retry', 'baseline-obsolete', 'refresh-membership', 'init-retry')
 
 
-def png_text(path):
-    """Validated PNG signature/chunk CRCs and its tEXt values."""
+def check_frame(path, frame_dir, rgb):
+    """Prove the wallpaper consumer got the selected source's retained frame."""
+    assert path.parent == frame_dir and path.is_file(), path
     data = path.read_bytes()
+    assert path.name == f'atmosphera-{hashlib.sha256(data).hexdigest()}.png', path
     assert data[:8] == b'\x89PNG\r\n\x1a\n', path
-    values, offset = {}, 8
+    offset = 8
+    kind = None
     while offset < len(data):
         length, kind = struct.unpack('>I4s', data[offset:offset + 8])
         body = data[offset + 8:offset + 8 + length]
         assert struct.unpack('>I', data[offset + 8 + length:offset + 12 + length])[0] == zlib.crc32(kind + body), path
-        if kind == b'tEXt':
-            key, _, value = body.partition(b'\0')
-            values[key.decode('latin-1')] = value.decode('latin-1')
         offset += 12 + length
         if kind == b'IEND':
             break
-    assert offset == len(data), path
-    return values
+    assert kind == b'IEND' and offset == len(data), path
+    pixel = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(path),
+        '-vf', 'scale=1:1', '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-threads', '1', '-'], timeout=10)
+    assert len(pixel) == 3 and all(abs(a - b) <= 12 for a, b in zip(pixel, rgb)), (path, list(pixel), rgb)
+
+
+FIRST_RGB, OUTSIDE_RGB, ADDED_RGB = (255, 0, 0), (0, 255, 0), (0, 0, 255)
 
 
 @contextmanager
@@ -74,29 +79,58 @@ def main():
         preferences = config / 'settings/plugins'
         preferences.mkdir(parents=True)
         (config / 'settings.json').write_text('{"settingsVersion":62}')
-        (config / 'plugins.json').write_text('{"version":5,"states":{},"sources":[]}')
-        plugin = config / 'plugins/video-wallpaper'
-        shutil.copytree(plugins / 'video-wallpaper', plugin)
+        # Let the registry select the installed payload, but keep autoload off:
+        # the probe wraps saveSettings before it constructs the real Main.
+        source_plugin = plugins / 'video-wallpaper'
+        version = json.loads((source_plugin / 'manifest.json').read_text())['version']
+        install = config / 'plugins/video-wallpaper'
+        plugin = install / version
+        shutil.copytree(source_plugin, plugin)
+        (install / '.versions.json').write_text(json.dumps(dict(active=version, previous=None)))
+        (config / 'plugins.json').write_text(json.dumps(dict(version=6, sources=[],
+            states={'video-wallpaper': dict(enabled=False, sourceUrl=None)})))
         path = plugin / 'main/ColorGeneration.qml'
         original = path.read_text()
         assert original.count('id: root') == 1 and original.count('function startColorGen() {') == 1
         instrumented = original.replace('id: root', 'id: root\n    property int reviewAttempts: 0').replace(
             'function startColorGen() {', 'function startColorGen() {\n        root.reviewAttempts++;')
         path.write_text(instrumented)
-        (work / 'instrumentation.json').write_text(json.dumps(dict(
+        instrumentation = [dict(file='main/ColorGeneration.qml',
             originalSha256=hashlib.sha256(original.encode()).hexdigest(),
             instrumentedSha256=hashlib.sha256(instrumented.encode()).hexdigest(),
-            change='counter only; no guards, processes, scheduling or effects changed'), indent=2) + '\n')
+            change='count consumer attempts without changing guards or effects')]
+        if case in ('replacement', 'disable'):
+            # Hold only the real provider reply at its delivery boundary. Imv,
+            # the retention writer, and the plugin's reply handling stay real.
+            path = plugin / 'main/Thumbnails.qml'
+            original = path.read_text()
+            call = 'entry.request = ImageCacheService.exportVideoFrame(videoPath, function (path, ready, reply) {'
+            end = '        });\n        return entry;'
+            assert all(original.count(anchor) == 1 for anchor in ('id: root', call, end))
+            instrumented = original.replace('id: root', 'id: root\n    property var reviewGate: null').replace(
+                call, 'const complete = function (path, ready, reply) {').replace(end, '''        };
+        entry.request = ImageCacheService.exportVideoFrame(videoPath, function (path, ready, reply) {
+            if (root.reviewGate)
+                root.reviewGate(videoPath, path, ready, () => complete(path, ready, reply));
+            else
+                complete(path, ready, reply);
+        });
+        return entry;''')
+            path.write_text(instrumented)
+            instrumentation.append(dict(file='main/Thumbnails.qml',
+                originalSha256=hashlib.sha256(original.encode()).hexdigest(),
+                instrumentedSha256=hashlib.sha256(instrumented.encode()).hexdigest(),
+                change='hold the real provider reply before the unchanged plugin callback'))
+        (work / 'instrumentation.json').write_text(json.dumps(instrumentation, indent=2) + '\n')
         media = work / 'media'
         media.mkdir()
         first, valid, outside = media / 'first.mp4', work / 'valid.mp4', work / 'outside.mp4'
-        built = subprocess.run(['ffmpeg', '-nostdin', '-y', '-f', 'lavfi', '-i', 'color=c=black:s=32x32:r=2',
-                                '-t', '1', '-c:v', 'mpeg4', str(valid)], capture_output=True, text=True, timeout=20)
-        (work / 'media.log').write_text(built.stdout + built.stderr)
-        assert built.returncode == 0
-        shutil.copy2(valid, outside)
+        with (work / 'media.log').open('w') as log:
+            for target, color in ((valid, 'red'), (outside, 'lime'), (work / 'added.mp4', 'blue')):
+                subprocess.run(['ffmpeg', '-nostdin', '-f', 'lavfi', '-i', f'color=c={color}:s=32x32:r=2',
+                    '-t', '1', '-c:v', 'mpeg4', str(target)], stdout=log, stderr=subprocess.STDOUT, check=True, timeout=20)
         if case in ('failure', 'retry'):
-            first.write_text('invalid real FFmpeg input')
+            first.write_text('invalid video input')
         else:
             shutil.copy2(valid, first)
         if case == 'outside':
@@ -108,31 +142,24 @@ def main():
         name = next(iter(outputs))
         user = preferences / 'video-wallpaper.json'
         initial = json.dumps(dict(enabled=not case.startswith('baseline-'), activeBackend='none',
-            wallpapersFolder=str(media), monitors={name: dict(currentWallpaper=str(outside if case in ('outside', 'refresh-membership') else first), noctaliaWallpaper=str(image))}))
+            wallpapersFolder=str(media), monitors={name: dict(currentWallpaper=str(outside if case == 'outside' else first), noctaliaWallpaper=str(image))}))
         user.write_text(initial)
         cache = work / 'cache'
         cache.mkdir()
-        # The shell's image owner writes video thumbnails to the freedesktop
-        # folder under XDG_CACHE_HOME; isolate it per case.
-        thumbnail_parent = cache / 'thumbnails'
+        frame_dir = cache / 'images/video-wallpapers'
         if case == 'init-retry':
-            thumbnail_parent.mkdir(parents=True)
-            thumbnail_parent.chmod(0o555)
+            # The store chmods directories it owns; a non-directory at the
+            # exact output boundary denies publication without blocking decode.
+            frame_dir.parent.mkdir()
+            frame_dir.write_text('fixture blocks retained frame directory')
         (cache / 'wallpapers.json').write_text(json.dumps(dict(wallpapers={name: dict(light=str(image), dark=str(image))})))
-        binary = work / 'bin'
-        binary.mkdir()
-        if case in ('replacement', 'disable'):
-            shutil.copy2(source / 'Scripts/dev/fixtures/thumbnail-ffmpeg-control.py', binary / 'ffmpeg')
-            (binary / 'ffmpeg').chmod(0o755)
-        control = work / 'thumbnail-control.json'
-        control.write_text('{"calls":0}')
         runtime = profile.child_environment('wpgen-')
         env = dict(os.environ, **runtime, QT_QPA_PLATFORM='wayland', QML_DISABLE_DISK_CACHE='1',
             ATMOSPHERA_CONFIG_DIR=str(config), ATMOSPHERA_SETTINGS_FILE=str(config / 'settings.json'),
             ATMOSPHERA_CACHE_DIR=str(cache), XDG_CACHE_HOME=str(cache), ATMOSPHERA_STATE_DIR=str(work / 'state'),
-            WALLPAPER_REVIEW_MANIFEST=(plugin / 'manifest.json').read_text(), WALLPAPER_REVIEW_CASE=case,
+            WALLPAPER_REVIEW_CASE=case,
             WALLPAPER_REVIEW_WORK=str(work), WALLPAPER_REVIEW_FIRST=str(first), WALLPAPER_REVIEW_OUTSIDE=str(outside),
-            WALLPAPER_REVIEW_ORIGINAL=str(image), I5_THUMB_CONTROL=str(control), PATH=str(binary) + os.pathsep + os.environ['PATH'])
+             WALLPAPER_REVIEW_ORIGINAL=str(image), WALLPAPER_REVIEW_FRAME_DIR=str(frame_dir))
         try:
             with closing(ProbeFiles(source, Path(__file__).with_suffix('.qml'))) as probes:
                 result = subprocess.run(['timeout', '30', 'dbus-run-session', '--', 'qs', '-p', str(probes.probe), '--no-color'],
@@ -157,19 +184,16 @@ def main():
                 if passed and case == 'baseline-retry':
                     assert json.loads(user.read_text())['monitors'][name]['noctaliaWallpaper'] == str(image)
                 if passed and case in ('retry', 'outside', 'replacement', 'baseline-retry', 'baseline-obsolete', 'refresh-membership', 'init-retry'):
-                    selected = media / 'added.mp4' if case == 'refresh-membership' else outside if case in ('outside', 'replacement', 'baseline-obsolete') else first
-                    # The consumer publishes the image owner's validated thumbnail of
-                    # the selected media.
                     observed = json.loads((work / 'observed.json').read_text())
-                    published = Path(observed['wallpaper'])
-                    assert published.is_relative_to(thumbnail_parent) and published.stat().st_size > 54, published
-                    assert png_text(published)['Thumb::URI'] == selected.as_uri(), published
+                    rgb = ADDED_RGB if case == 'refresh-membership' else OUTSIDE_RGB if case in ('outside', 'replacement', 'baseline-obsolete') else FIRST_RGB
+                    check_frame(Path(observed['wallpaper']), frame_dir, rgb)
+                if passed and case in ('replacement', 'disable', 'baseline-obsolete', 'refresh-membership'):
+                    observed = json.loads((work / 'observed.json').read_text())
+                    check_frame(Path(observed['firstFrame']), frame_dir, FIRST_RGB)
                 if not passed:
                     raise SystemExit(2)
         finally:
             preferences.chmod(0o755)
-            if case == 'init-retry':
-                thumbnail_parent.chmod(0o755)
             shutil.rmtree(Path(runtime['XDG_RUNTIME_DIR']))
 
     for case in CASES if args.case == 'all' else (args.case,):

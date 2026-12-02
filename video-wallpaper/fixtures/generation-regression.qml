@@ -21,12 +21,14 @@ ShellRoot {
         property var producer: null
         property int attempts: 0
         property int saves: 0
-        property int calls: 0
+        property var frameReplies: []
+        property string firstFrame: ""
         property var held: null
         property var lastReceipt: null
         property var effects: []
         property string phase: "owner"
         property bool started: false
+        readonly property string pluginId: "video-wallpaper"
         readonly property string mode: Quickshell.env("WALLPAPER_REVIEW_CASE")
         readonly property string work: Quickshell.env("WALLPAPER_REVIEW_WORK")
         readonly property string first: Quickshell.env("WALLPAPER_REVIEW_FIRST")
@@ -68,24 +70,33 @@ ShellRoot {
           monitors[name].currentWallpaper = path;
           api.pluginSettings.monitors = monitors;
         }
+        function holdFrame(source, path, ready, release) {
+          try {
+            check(ready && path !== "", "real provider exported a frame before delivery");
+            frameReplies.push({ source: source, path: path, release: release });
+          } catch (error) {
+            fail(error);
+          }
+        }
         function pass() {
           observed.setText(JSON.stringify({
                                             wallpaper: WallpaperService.getWallpaper(name),
                                             effects: effects,
                                             saves: saves,
-                                            calls: calls
+                                            firstFrame: firstFrame
                                           }));
           console.log("WALLPAPER_GENERATION: PASS " + mode);
           Qt.exit(0);
         }
         function begin() {
-          if (started || !Settings.isLoaded)
+          var manifest = Registry.getPluginManifest(pluginId);
+          if (started || !Settings.isLoaded || !manifest)
             return;
           started = true;
-          Service._openSettingsOwner("video-wallpaper", function (owner) {
+          Service._openSettingsOwner(pluginId, function (owner) {
             try {
               check(owner && owner.status === "Ready", "real native preference owner");
-              api = Service.createPluginAPI("video-wallpaper", JSON.parse(Quickshell.env("WALLPAPER_REVIEW_MANIFEST")), owner, {}, {}, {});
+              api = Service.createPluginAPI(pluginId, manifest, owner, {}, {}, {});
               var save = api.saveSettings;
               api.saveSettings = function (callback) {
                 saves++;
@@ -100,7 +111,7 @@ ShellRoot {
                 });
               };
               var loaded = Object.assign({}, Service.loadedPlugins);
-              loaded["video-wallpaper"] = {
+              loaded[pluginId] = {
                 api: api
               };
               Service.loadedPlugins = loaded;
@@ -112,9 +123,10 @@ ShellRoot {
           });
         }
         function drive() {
+          if (phase === "owner")
+            begin();
           if (phase === "service" && WallpaperService.isInitialized) {
-            var directory = Settings.configDir + "plugins/video-wallpaper";
-            var component = Qt.createComponent("file://" + directory + "/Main.qml");
+            var component = Qt.createComponent(Registry.pluginFileUrl(pluginId, api.manifest.entryPoints.main));
             check(component.status === Component.Ready, component.errorString());
             main = component.createObject(root, {
                                             pluginApi: api
@@ -123,37 +135,47 @@ ShellRoot {
             colorConsumer = find(main, "ColorGeneration", []);
             baselineConsumer = find(main, "InnerService", []);
             producer = find(main, "Thumbnails", []);
-            check(colorConsumer && baselineConsumer, "actual per-screen consumers");
+            check(colorConsumer && baselineConsumer && producer, "actual producer and per-screen consumers");
+            if (mode === "replacement" || mode === "disable")
+              producer.reviewGate = holdFrame;
             phase = "generation";
           }
           if (phase === "generation") {
             if (mode === "init-retry") {
               if (!main.thumbnailGenerationFailed)
                 return;
-              check(!main.thumbCacheReady && saves === 0, "failed real mkdir cannot publish cache readiness or preferences");
-              command(["chmod", "755", ImageCacheService.thumbnailDir], "init-repaired");
+              check(producer.failureFor(first).code === "retention-unavailable", "failure reached real frame retention");
+              check(!main.thumbCacheReady && saves === 0 && WallpaperService.getWallpaper(name) === original, "blocked frame store cannot publish readiness, preferences, or colors");
+              command(["rm", "--", Quickshell.env("WALLPAPER_REVIEW_FRAME_DIR")], "init-repaired");
               return;
             }
-            if (mode === "refresh-membership" && main.thumbCacheReady && WallpaperService.getWallpaper(name) === main.getThumbPath(outside)) {
-              check(producer.pathFor(first) !== "", "initial directory media was produced");
-              command(["sh", "-c", "cp -- \"$1\" \"$2\" && rm -- \"$3\"", "refresh-media", work + "/valid.mp4", work + "/media/added.mp4", first], "membership-changed");
+            if (mode === "refresh-membership" && main.thumbCacheReady && main.getThumbPath(first) !== "" && WallpaperService.getWallpaper(name) === main.getThumbPath(first)) {
+              firstFrame = main.getThumbPath(first);
+              check(producer.folderModel.indexOf(first) !== -1, "initial selection belongs to the browsed folder");
+              // Keep a valid selection during Refresh. Exporting selected media
+              // and listing the browsed directory are independent contracts.
+              select(outside);
+              command(["sh", "-c", "cp -- \"$1\" \"$2\" && rm -- \"$3\"", "refresh-media", work + "/added.mp4", work + "/media/added.mp4", first], "membership-changed");
               return;
             }
             if (mode === "failure" || mode === "retry") {
               if (!main.thumbnailGenerationFailed)
                 return;
-              check(!main.thumbCacheReady, "failed real FFmpeg never publishes readiness");
+              check(!main.thumbCacheReady, "failed real decode never publishes readiness");
               phase = "settle-failure";
               settle.start();
               return;
             }
-            if ((mode === "replacement" || mode === "disable") && calls === 1) {
-              check(!main.thumbCacheReady, "real FFmpeg is causally held");
-              if (mode === "replacement")
+            if ((mode === "replacement" || mode === "disable") && frameReplies.length === 1) {
+              check(frameReplies[0].source === first && !main.thumbCacheReady, "real first frame reply is held before plugin readiness");
+              firstFrame = frameReplies[0].path;
+              if (mode === "replacement") {
+                phase = "replacement";
                 select(outside);
-              else
+              } else {
+                phase = "disabling";
                 api.pluginSettings.enabled = false;
-              command(["touch", work + "/release-1"], mode === "replacement" ? "replacement" : "disabled");
+              }
               return;
             }
             if (mode.indexOf("baseline-") === 0 && main.thumbCacheReady) {
@@ -161,21 +183,30 @@ ShellRoot {
               if (mode === "baseline-retry")
                 command(["chmod", "555", Settings.configDir + "settings/plugins"], "baseline-denied");
               else {
+                firstFrame = main.getThumbPath(first);
+                check(firstFrame !== "", "first selected frame is known before replacing baseline");
                 phase = "baseline-held";
                 api.pluginSettings.enabled = true;
               }
               return;
             }
-            if (mode === "outside" && WallpaperService.getWallpaper(name) === main.getThumbPath(outside)) {
+            if (mode === "outside" && main.getThumbPath(outside) !== "" && WallpaperService.getWallpaper(name) === main.getThumbPath(outside)) {
               check(saves === 0, "outside-folder selection has one shared producer and no startup save");
               pass();
             }
           }
-          if (phase === "replacement" && calls === 2) {
+          if (phase === "replacement" && frameReplies.length === 2) {
+            check(frameReplies[1].source === outside && frameReplies[1].path !== firstFrame, "real replacement frame reply is independently held");
             check(!main.thumbCacheReady, "obsolete generation cannot acknowledge the replacement");
-            // An obsolete file may still be decoding. Check its real path at settlement.
-            check(main.getThumbPath(first) === "" || effects.indexOf(main.getThumbPath(first)) === -1, "old completion never applies old colors");
-            command(["touch", work + "/release-2"], "replacement-released");
+            frameReplies[0].release();
+            check(!main.thumbCacheReady && producer.thumbnailFor(first) === "" && effects.indexOf(firstFrame) === -1, "late first reply cannot restore an obsolete thumbnail or apply colors");
+            phase = "replacement-released";
+            frameReplies[1].release();
+            return;
+          }
+          if (phase === "disabling" && !colorConsumer.wallpaperEnabled) {
+            phase = "disabled";
+            frameReplies[0].release();
             return;
           }
           if (phase === "disabled" && main.thumbCacheReady) {
@@ -209,23 +240,23 @@ ShellRoot {
             return;
           }
           if (phase === "refresh-generating") {
-            check(!main.thumbnailGenerationFailed, "Refresh still uses removed source inventory");
+            check(!main.thumbnailGenerationFailed, "Refresh can still export the current selection");
             if (!main.thumbCacheReady)
               return;
             var added = work + "/media/added.mp4";
             check(producer.folderModel.indexOf(added) !== -1 && producer.folderModel.indexOf(first) === -1, "Refresh observes added and removed real media");
-            check(producer.pathFor(added) !== "" && producer.pathFor(first) === "", "current thumbnail inventory follows refreshed source membership");
-            check(ImageCacheService.sourceInterestSources().indexOf(first) === -1 && main.getThumbPath(first) === "", "deleted media thumbnail is removed");
             select(added);
             phase = "refresh-selected";
           }
           var selected = phase === "refresh-selected" ? work + "/media/added.mp4" : phase === "replacement-released" || phase === "baseline-replaced" ? outside : first;
-          if (["retrying", "replacement-released", "baseline-retrying", "baseline-replaced", "init-retrying", "refresh-selected"].indexOf(phase) !== -1 && WallpaperService.getWallpaper(name) === main.getThumbPath(selected)) {
+          if (["retrying", "replacement-released", "baseline-retrying", "baseline-replaced", "init-retrying", "refresh-selected"].indexOf(phase) !== -1 && main.getThumbPath(selected) !== "" && WallpaperService.getWallpaper(name) === main.getThumbPath(selected)) {
             check(!colorConsumer.generationFailed && main.thumbCacheReady, "consumer sees repaired current generation");
-            if (phase === "baseline-replaced")
-              check(main.getThumbPath(first) !== "" && effects.indexOf(main.getThumbPath(first)) === -1, "obsolete baseline receipt cannot apply old colors");
-            if (phase === "replacement-released")
-              check(main.getThumbPath(first) !== "" && effects.indexOf(main.getThumbPath(first)) === -1, "old completion never applies old colors");
+            if (phase === "refresh-selected") {
+              check(main.getThumbPath(selected) !== "", "newly selected media has a public thumbnail");
+              check(producer.thumbnailFor(first) === "" && main.getThumbPath(first) === "", "deleted selection no longer has a thumbnail entry");
+            }
+            if (phase === "baseline-replaced" || phase === "replacement-released")
+              check(producer.thumbnailFor(first) === "" && effects.indexOf(firstFrame) === -1, "obsolete receipt cannot apply the first frame's colors");
             pass();
           }
         }
@@ -257,7 +288,7 @@ ShellRoot {
             try {
               root.check(root.colorConsumer.reviewAttempts === root.attempts, "no event-loop polling without a dependency change: " + root.attempts + " -> " + root.colorConsumer.reviewAttempts);
               if (root.phase === "settle-disabled") {
-                root.check(WallpaperService.getWallpaper(root.name) === root.original && root.main.getThumbPath(root.first) !== "" && root.effects.indexOf(root.main.getThumbPath(root.first)) === -1, "disabled request cannot apply late colors");
+                root.check(WallpaperService.getWallpaper(root.name) === root.original && root.main.getThumbPath(root.first) === root.firstFrame && root.effects.indexOf(root.firstFrame) === -1, "disabled request cannot apply late colors even though its frame is ready");
                 root.pass();
                 return;
               }
@@ -306,13 +337,6 @@ ShellRoot {
           }
         }
         FileView {
-          path: Quickshell.env("I5_THUMB_CONTROL")
-          watchChanges: true
-          printErrors: false
-          onFileChanged: reload()
-          onLoaded: root.calls = JSON.parse(text()).calls
-        }
-        FileView {
           id: observed
           path: root.work + "/observed.json"
           printErrors: false
@@ -324,13 +348,6 @@ ShellRoot {
               root.effects.push(path);
           }
         }
-        Connections {
-          target: Settings
-          function onSettingsLoaded() {
-            root.begin();
-          }
-        }
-        Component.onCompleted: Qt.callLater(begin)
         Timer {
           interval: 25000
           running: true
