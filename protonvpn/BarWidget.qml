@@ -9,6 +9,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -19,8 +20,8 @@ Item {
     readonly property var main: pluginApi?.mainInstance ?? ({})
 
     readonly property string screenName: screen?.name ?? ""
-    readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-    readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
+    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
     readonly property string displayMode: pluginSettings.displayMode ?? "alwaysShow"
     readonly property string connectedColor: pluginSettings.connectedColor ?? "primary"
@@ -64,8 +65,9 @@ Item {
 
     BarPill {
         id: pill
+        barLayout: root.layout
         screen: root.screen
-        oppositeDirection: BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
         autoHide: false
 
         icon: root.pillIcon

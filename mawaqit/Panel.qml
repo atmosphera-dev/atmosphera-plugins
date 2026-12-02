@@ -9,6 +9,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   readonly property var geometryPlaceholder: panelContainer
   property real contentPreferredWidth: 360 * Style.uiScaleRatio
@@ -794,7 +795,7 @@ Item {
 
                   MouseArea {
                     anchors.fill: parent; hoverEnabled: model.event !== "" && model.day > 0
-                    onEntered: { if (model.event !== "") TooltipService.show(parent, getEventAr(calItem.viewMonth, model.day) || model.event, BarService.getTooltipDirection(pluginApi?.panelOpenScreen?.name)) }
+                    onEntered: { if (model.event !== "") TooltipService.show(parent, getEventAr(calItem.viewMonth, model.day) || model.event, root.layout?.tooltipDirection ?? BarService.getTooltipDirection(pluginApi?.panelOpenScreen?.name)) }
                     onExited: TooltipService.hide()
                   }
                 }

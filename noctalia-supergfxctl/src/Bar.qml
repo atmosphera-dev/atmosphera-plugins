@@ -27,6 +27,7 @@ Item {
 
     // Plugin API (injected by PluginPanelSlot)
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     readonly property var pluginCore: pluginApi?.mainInstance
     readonly property var settingsConsumer: pluginCore?.settingsConsumerFor(pluginApi?.settingsContext)
 
@@ -46,9 +47,10 @@ Item {
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Modules/Bar/Extras/BarPill.qml
     BarPill {
         id: pill
+        barLayout: root.layout
 
         screen: root.screen
-        oppositeDirection: BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
 
         // makes the tooltip delay shorter
         forceClose: true

@@ -9,6 +9,7 @@ Item {
     id: root
     
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
     readonly property QtObject pluginCore: settingsConsumer
     
@@ -113,8 +114,9 @@ Item {
 
     BarPill {
         id: pill
+        barLayout: root.layout
         screen: root.screen
-        oppositeDirection: BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
         forceClose: true
         
         icon: "calendar-week"

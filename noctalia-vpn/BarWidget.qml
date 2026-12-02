@@ -8,6 +8,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -39,7 +40,8 @@ Item {
     }
 
     implicitWidth: row.implicitWidth + Style.margin2M
-    implicitHeight: parent ? parent.height : Style.barHeight
+    // The vertical loader sizes itself from this implicit height, even during incubation.
+    implicitHeight: root.layout?.barIsVertical ? row.implicitHeight : (root.layout?.barHeight ?? Style.barHeight)
 
     RowLayout {
         id: row
@@ -60,7 +62,7 @@ Item {
                   ? (root.serverName.length ? root.serverName : fallbackLabel)
                   : fallbackLabel
             color: root.tintColor
-            pointSize: Style.barFontSize
+            pointSize: root.layout?.barFontSize ?? Style.barFontSize
 
             Behavior on color { ColorAnimation { duration: Style.animationFast } }
         }

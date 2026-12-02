@@ -7,6 +7,7 @@ import qs.Services.UI
 Item {
   id: root
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   property ShellScreen screen
   property string widgetId: ""
@@ -42,6 +43,7 @@ Item {
 
   BarPill {
     id: pill
+    barLayout: root.layout
     screen: root.screen
     icon: root.active ? "coffee" : "coffee-off"
     text: (root.active && root.showText) ? root.remainingText : ""
@@ -49,7 +51,7 @@ Item {
     customIconColor: root.active
       ? (root.scope === "full" ? AtmoColor.mSecondary : AtmoColor.mPrimary)
       : AtmoColor.mOnSurface
-    oppositeDirection: BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
     onEntered: { if (mainInstance) mainInstance.pollGuard(); }
     onClicked: {
       if (root.activateOnLeftClick) {

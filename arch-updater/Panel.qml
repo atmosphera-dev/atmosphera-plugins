@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -11,6 +13,8 @@ Item {
   id: root
 
   property var pluginApi: null
+  property ShellScreen screen
+  readonly property var layout: pluginApi?.layoutFor(root)
   // Results belong to this API's selected configuration client.
   readonly property var updater: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
@@ -237,7 +241,7 @@ Item {
                     source: modelData.source
                     name: modelData.name
                     text: modelData.name
-                    tooltipDirection: BarService.getTooltipDirection(root.screen?.name)
+                    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)
                   }
                 }
                 NText { // Old Version
@@ -255,7 +259,7 @@ Item {
                     source: modelData.source
                     name: modelData.name
                     text: modelData.oldVer
-                    tooltipDirection: BarService.getTooltipDirection(root.screen?.name)
+                    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)
                   }
                 }
                 NText { // New Version
@@ -274,7 +278,7 @@ Item {
                     source: modelData.source
                     name: modelData.name
                     text: modelData.newVer
-                    tooltipDirection: BarService.getTooltipDirection(root.screen?.name)
+                    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)
                   }
                 }
               }
