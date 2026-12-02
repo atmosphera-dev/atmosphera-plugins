@@ -7,6 +7,7 @@ AtmoIconButton {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -16,14 +17,14 @@ AtmoIconButton {
   readonly property bool mirroring: pluginApi?.mainInstance?.mirroringActive ?? false
   readonly property string screenName: screen?.name ?? ""
 
-  baseSize: Style.getCapsuleHeightForScreen(screenName)
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
   applyUiScale: false
   customRadius: Style.radiusL
   icon: "screen-share"
   tooltipText: mirroring
     ? pluginApi?.tr("bar.tooltip.active")
     : pluginApi?.tr("bar.tooltip.inactive")
-  tooltipDirection: BarService.getTooltipDirection(screenName)
+  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
 
   colorBg: mirroring ? AtmoColor.mError : Style.capsuleColor
   colorFg: mirroring ? AtmoColor.mOnError : AtmoColor.mOnSurface

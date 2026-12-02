@@ -16,12 +16,13 @@ AtmoIconButton {
 
   // Plugin API (injected by PluginService)
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   // Bound to plugin-managed state so color changes are event-driven (no polling loop).
   readonly property bool recording: pluginApi?.mainInstance?.recordingActive ?? false
 
   // Per-screen bar properties
   readonly property string screenName: screen?.name ?? ""
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
 
   // AtmoIconButton configuration
   baseSize: capsuleHeight
@@ -29,7 +30,7 @@ AtmoIconButton {
   customRadius: Style.radiusL
   icon: "screenshot"
   tooltipText: pluginApi?.tr("panel.title")
-  tooltipDirection: BarService.getTooltipDirection(screenName)
+  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
   colorBg: recording ? AtmoColor.mError : Style.capsuleColor
   colorFg: recording ? AtmoColor.mOnError : AtmoColor.mOnSurface
   colorBgHover: recording ? AtmoColor.mError : AtmoColor.mHover

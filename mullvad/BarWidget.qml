@@ -10,6 +10,7 @@ Item {
 	id: root
 
 	property var pluginApi: null
+	readonly property var hostLayout: pluginApi?.layoutFor(root)
 	property ShellScreen screen
 	property string widgetId: ""
 	property string section: ""
@@ -17,8 +18,8 @@ Item {
 	property int sectionWidgetsCount: 0
 
 	readonly property string screenName: screen ? screen.name : ""
-	readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-	readonly property bool isVertical: barPosition === "left" || barPosition === "right"
+	readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+	readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
 	readonly property var main: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext)
 	readonly property string vpnState: main?.state ?? "disconnected"
@@ -36,8 +37,8 @@ Item {
 
 	property real margins: Style.marginM * 2
 
-	readonly property real contentWidth: isVertical ? Style.capsuleHeight : Math.round(layout.implicitWidth + margins)
-	readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : Style.capsuleHeight
+	readonly property real contentWidth: isVertical ? (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight) : Math.round(layout.implicitWidth + margins)
+	readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight)
 
 	implicitWidth: contentWidth
 	implicitHeight: contentHeight
@@ -139,7 +140,7 @@ Item {
 		cursorShape: Qt.PointingHandCursor
 		acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-		onEntered: TooltipService.show(root, root._tooltipText(), BarService.getTooltipDirection(root.screen?.name))
+		onEntered: TooltipService.show(root, root._tooltipText(), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)))
 		onExited: TooltipService.hide()
 
 		onClicked: (mouse) => {

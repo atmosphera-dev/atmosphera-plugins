@@ -8,6 +8,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -17,7 +18,7 @@ Item {
     readonly property var service: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
     readonly property real contentWidth: contentIcon.implicitWidth + Style.marginM * 2
-    readonly property real contentHeight: Style.capsuleHeight
+    readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight

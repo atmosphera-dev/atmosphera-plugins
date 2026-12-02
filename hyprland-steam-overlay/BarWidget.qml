@@ -9,6 +9,7 @@ AtmoIconButton {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -17,11 +18,11 @@ AtmoIconButton {
 
   property bool steamRunning: false
 
-  baseSize: Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
   icon: "brand-steam"
   tooltipText: steamRunning ? "Steam Running - Toggle Overlay" : "Steam Stopped"
-  tooltipDirection: BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
   customRadius: Style.radiusL
 
   colorBg: Style.capsuleColor

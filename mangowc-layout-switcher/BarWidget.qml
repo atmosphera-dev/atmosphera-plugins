@@ -11,6 +11,7 @@ Item {
 
   // ===== REQUIRED PROPERTIES =====
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -47,9 +48,10 @@ Item {
   // ===== COMPONENT =====
   BarPill {
     id: pill
+    barLayout: root.layout
 
     screen: root.screen
-    oppositeDirection: BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
 
     // Dynamic Icon
     icon: root.iconMap[root.layoutCode] || "layout-board"

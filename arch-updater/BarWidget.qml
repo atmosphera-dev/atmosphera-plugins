@@ -15,6 +15,7 @@ Item {
 
   // Plugin API (injected by PluginService)
   property var pluginApi: null
+  readonly property var hostLayout: pluginApi?.layoutFor(root)
   // Results belong to this API's selected configuration client.
   readonly property var updater: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
@@ -27,10 +28,10 @@ Item {
 
   // Per-screen bar properties (for multi-monitor and vertical bar support)
   readonly property string screenName: screen.name ?? ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isBarVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   // Customizable appearance
   readonly property bool boldText: pluginApi?.pluginSettings?.boldText ?? pluginApi?.manifest?.metadata?.defaultSettings?.boldText ?? true
@@ -242,7 +243,7 @@ Item {
     onEntered: {
       // Tooltip shows available updates for both system and flatpak
       if (pluginApi.pluginSettings.tooltip ?? pluginApi.manifest.metadata.defaultSettings.tooltip) {
-        TooltipService.show(root, ((root.updater?.noctaliaUpdate ?? false) ? pluginApi.tr("tooltip.noctaliaUpdates") : pluginApi.tr("tooltip.availableUpdates")) + "\n---------------\n" + (root.tooltipTextTrimmed !== root.tooltipText ? root.tooltipTextTrimmed + "\n..." : root.tooltipTextTrimmed), BarService.getTooltipDirection(root.screen?.name));
+        TooltipService.show(root, ((root.updater?.noctaliaUpdate ?? false) ? pluginApi.tr("tooltip.noctaliaUpdates") : pluginApi.tr("tooltip.availableUpdates")) + "\n---------------\n" + (root.tooltipTextTrimmed !== root.tooltipText ? root.tooltipTextTrimmed + "\n..." : root.tooltipTextTrimmed), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)));
       }
     }
 

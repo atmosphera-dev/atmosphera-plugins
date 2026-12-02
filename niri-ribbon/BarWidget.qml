@@ -8,6 +8,7 @@ import qs.Services.UI
 Item {
     id: root
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -19,7 +20,7 @@ Item {
     readonly property real ratioWidth: mainInstance?.ratioWidth ?? 1
 
     implicitWidth: 160
-    implicitHeight: Style.capsuleHeight
+    implicitHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
     Rectangle {
         id: track

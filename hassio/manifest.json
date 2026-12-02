@@ -1,9 +1,9 @@
 {
   "id": "hassio",
   "name": "Home Assistant",
-  "version": "1.1.9",
+  "version": "1.1.10",
   "minNoctaliaVersion": "3.6.0",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "Pozzoo",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

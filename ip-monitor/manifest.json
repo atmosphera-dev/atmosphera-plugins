@@ -1,9 +1,9 @@
 {
   "id": "ip-monitor",
   "name": "IP Monitor",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "minNoctaliaVersion": "4.4.3",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "deepalpha",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

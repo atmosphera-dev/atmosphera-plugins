@@ -1,8 +1,8 @@
 {
   "id": "coin-flip",
   "name": "Coin Flipper",
-  "version": "1.2.10",
-  "minAtmospheraVersion": "0.11.0",
+  "version": "1.2.11",
+  "minAtmospheraVersion": "0.14.0",
   "author": "DanisDeveloper",
   "description": "Simple bar widget with notification about result",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

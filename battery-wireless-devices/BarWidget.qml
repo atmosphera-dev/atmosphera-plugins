@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -13,6 +15,7 @@ Item {
 
   // Plugin API (injected by PluginService).
   property var pluginApi: null
+  readonly property var hostLayout: pluginApi?.layoutFor(root)
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
   // Required properties for bar widgets.
@@ -23,11 +26,11 @@ Item {
   property int sectionWidgetsCount: 0
 
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
+  readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isBarVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   // Pills are sized to the capsule height (smaller than the full bar height)
   // so the bar centers them, matching the core widgets.
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
 
   // Live data from Main.qml.
   readonly property var liveDevices: (pluginApi && pluginApi.mainInstance) ? (pluginApi.mainInstance.devices || []) : []
@@ -265,7 +268,7 @@ Item {
               root.launch(pill.cfg);
           }
           onEntered: {
-            TooltipService.show(pill, pill.tooltipLabel, BarService.getTooltipDirection(root.screenName));
+            TooltipService.show(pill, pill.tooltipLabel, (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
             tooltipRefreshTimer.start();
           }
           onExited: {

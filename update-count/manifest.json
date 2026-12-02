@@ -1,9 +1,9 @@
 {
   "id": "update-count",
   "name": "Update Count",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "minNoctaliaVersion": "3.6.0",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "BukoMoon",
   "license": "GPLv3",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

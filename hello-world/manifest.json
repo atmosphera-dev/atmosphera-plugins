@@ -1,9 +1,9 @@
 {
   "id": "hello-world",
   "name": "Hello World",
-  "version": "1.2.13",
+  "version": "1.2.14",
   "minNoctaliaVersion": "4.6.6",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "Noctalia Team",
   "official": true,
   "license": "MIT",

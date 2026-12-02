@@ -9,6 +9,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -22,8 +23,8 @@ Item {
   readonly property int vibranceValue: cfg.vibranceValue ?? defaults.vibranceValue ?? 512
   readonly property int displayIndex: (cfg.displayIndex ?? defaults.displayIndex ?? 1) - 1
 
-  readonly property real contentWidth: Style.capsuleHeight
-  readonly property real contentHeight: Style.capsuleHeight
+  readonly property real contentWidth: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight

@@ -9,6 +9,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -18,7 +19,7 @@ Item {
     readonly property var mainInstance: pluginApi?.mainInstance
 
     readonly property real contentWidth: contentRow.implicitWidth + (Style.marginM * 2)
-    readonly property real contentHeight: Style.capsuleHeight
+    readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
@@ -58,7 +59,7 @@ Item {
             NText {
                 text: mainInstance?.currentDnsName || pluginApi?.tr("plugin.short_title") || "DNS"
                 color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-                pointSize: Style.barFontSize
+                pointSize: root.layout?.barFontSize ?? Style.barFontSize
                 font.weight: Font.Medium
             }
         }

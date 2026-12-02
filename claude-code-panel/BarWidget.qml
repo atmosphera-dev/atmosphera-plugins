@@ -9,6 +9,7 @@ import qs.Services.System
 Item {
   id: root
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   property ShellScreen screen
   property string widgetId: ""
@@ -26,9 +27,9 @@ Item {
   readonly property string sessionId: mainInstance?.sessionId || ""
 
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
 
   readonly property real contentWidth: capsuleHeight
   readonly property real contentHeight: capsuleHeight
@@ -92,7 +93,7 @@ Item {
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-    onEntered: TooltipService.show(root, buildTooltip(), BarService.getTooltipDirection())
+    onEntered: TooltipService.show(root, buildTooltip(), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
     onExited: TooltipService.hide()
 
     onClicked: function (mouse) {

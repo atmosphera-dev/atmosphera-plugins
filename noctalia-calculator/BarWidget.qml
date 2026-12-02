@@ -9,6 +9,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -21,9 +22,9 @@ Item {
     readonly property bool isSelected: isPanelOpen
 
     readonly property string screenName: screen ? screen.name : ""
-    readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-    readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
+    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
 
     readonly property string badge: mainInst?.badgeText ?? ""
     readonly property color capsuleBgColor: {
@@ -116,7 +117,7 @@ Item {
             TooltipService.show(
                 root,
                 pluginApi?.tr("bar.tooltip-title"),
-                BarService.getTooltipDirection(root)
+                (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root))
             );
         }
 

@@ -1,9 +1,9 @@
 {
   "id": "screenshot",
   "name": "Screenshot",
-  "version": "1.2.10",
+  "version": "1.2.11",
   "minNoctaliaVersion": "3.6.0",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "Cleboost",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

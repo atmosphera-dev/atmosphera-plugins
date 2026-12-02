@@ -10,6 +10,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var hostLayout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -19,11 +20,11 @@ Item {
 
   // Bar positioning properties
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-  readonly property real barHeight: Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real barHeight: root.hostLayout?.barHeight ?? Style.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   property string currentIconName: pluginApi?.pluginSettings?.currentIconName || pluginApi?.manifest?.metadata?.defaultSettings?.currentIconName
   property bool hideOnZero: pluginApi?.pluginSettings.hideOnZero || pluginApi?.manifest?.metadata.defaultSettings?.hideOnZero
@@ -141,9 +142,9 @@ Item {
     const updateCount = root.settingsConsumer?.updateCount
 
     if (updateCount === 0) {
-      TooltipService.show(root, pluginApi?.tr("tooltip.noUpdatesAvailable"), BarService.getTooltipDirection(root.screenName));
+      TooltipService.show(root, pluginApi?.tr("tooltip.noUpdatesAvailable"), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
     } else {
-      TooltipService.show(root, pluginApi?.tr("tooltip.updatesAvailable"), BarService.getTooltipDirection(root.screenName));
+      TooltipService.show(root, pluginApi?.tr("tooltip.updatesAvailable"), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
     }
   }
 }

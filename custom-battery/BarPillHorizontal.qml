@@ -10,6 +10,7 @@ Item {
   id: root
 
   required property ShellScreen screen
+  property var barLayout: null
 
   property string icon: ""
   property string iconSource: ""
@@ -47,8 +48,8 @@ Item {
   property bool showPill: false
   property bool shouldAnimateHide: false
 
-  readonly property int pillHeight: Style.getCapsuleHeightForScreen(screen?.name)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screen?.name)
+  readonly property int pillHeight: barLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  readonly property real barFontSize: barLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screen?.name)
   readonly property int pillPaddingHorizontal: Math.round(pillHeight * 0.2)
   readonly property int pillOverlap: Math.round(pillHeight * 0.5)
   readonly property int pillMaxWidth: textInsideIcon ? 0 : Math.max(1, Math.round(textItem.implicitWidth + pillPaddingHorizontal * 2 + pillOverlap))
@@ -391,7 +392,7 @@ Item {
     onEntered: {
       hovered = true;
       root.entered();
-      TooltipService.show(root, root.tooltipText, BarService.getTooltipDirection(root.screen?.name), (forceOpen || forceClose) ? Style.tooltipDelay : Style.tooltipDelayLong);
+      TooltipService.show(root, root.tooltipText, root.barLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name), (forceOpen || forceClose) ? Style.tooltipDelay : Style.tooltipDelayLong);
       if (forceClose) {
         return;
       }

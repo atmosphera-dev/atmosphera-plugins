@@ -9,6 +9,7 @@ Item {
 
   // Injected properties
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -17,9 +18,9 @@ Item {
 
   // Bar layout
   readonly property string screenName: screen?.name ?? ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
 
   // Settings
   readonly property var cfg: pluginApi?.pluginSettings || ({})
@@ -122,7 +123,7 @@ Item {
           text += "\n" + pluginApi?.tr("bar.error", {
                                          msg: mainInstance.lastError
                                        });
-        TooltipService.show(root, text, BarService.getTooltipDirection(root.screen?.name));
+        TooltipService.show(root, text, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)));
       }
       onExited: TooltipService.hide()
     }

@@ -11,6 +11,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var hostLayout: pluginApi?.layoutFor(root)
     property ShellScreen screen: null
     property string widgetId: ""
     property string section: ""
@@ -18,8 +19,8 @@ Item {
     property int sectionWidgetsCount: 0
 
     readonly property string screenName: screen ? (screen.name ?? "") : ""
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(root.screenName)
-    readonly property real barFontSize: Style.getBarFontSizeForScreen(root.screenName)
+    readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(root.screenName)
+    readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
     readonly property string fixedFont: Settings.data?.ui?.fontFixed ?? "monospace"
 
     property color profileBackgroundColor: {
@@ -60,7 +61,7 @@ Item {
     readonly property real contentWidth: layout.implicitWidth + Style.marginM * 2
     readonly property real contentHeight: capsuleHeight
     implicitWidth: contentWidth
-    implicitHeight: Style.barHeight
+    implicitHeight: root.hostLayout?.barHeight ?? Style.barHeight
 
     property bool colorizeByProfile:
         pluginApi?.pluginSettings?.colorizeByProfile ??

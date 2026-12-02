@@ -395,14 +395,14 @@ Item {
             }
 
             AtmoIcon {
-              icon: PowerProfileService.noctaliaPerformanceMode ? "rocket" : "rocket-off"
+              icon: PowerProfileService.atmospheraPerformanceMode ? "rocket" : "rocket-off"
               pointSize: Style.fontSizeL
-              color: PowerProfileService.noctaliaPerformanceMode ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              color: PowerProfileService.atmospheraPerformanceMode ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
             }
 
             NToggle {
-              checked: PowerProfileService.noctaliaPerformanceMode
-              onToggled: checked => PowerProfileService.noctaliaPerformanceMode = checked
+              checked: PowerProfileService.atmospheraPerformanceMode
+              onToggled: checked => PowerProfileService.atmospheraPerformanceMode = checked
             }
           }
         }

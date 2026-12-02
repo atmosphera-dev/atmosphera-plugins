@@ -9,6 +9,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -20,10 +21,10 @@ Item {
     property var activeProvider: mainInstance?.activeProvider
 
     readonly property string screenName: screen ? screen.name : ""
-    readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-    readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-    readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
     property string barMetric: mainInstance?.barMetric ?? "prompts"
 
@@ -184,7 +185,7 @@ Item {
         }
 
         onEntered: {
-            TooltipService.show(root, root.tooltipText, BarService.getTooltipDirection(root.screenName));
+            TooltipService.show(root, root.tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
         }
 
         onExited: {

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import Quickshell
@@ -8,6 +10,7 @@ Item {
   id: root
 
   required property ShellScreen screen
+  property var barLayout: null
 
   property string icon: ""
   property string iconSource: ""
@@ -29,8 +32,8 @@ Item {
   property bool charging: false
   property bool isPowerSaver: false
 
-  readonly property string barPosition: Settings.getBarPositionForScreen(screen?.name)
-  readonly property bool isVerticalBar: barPosition === "left" || barPosition === "right"
+  readonly property string barPosition: barLayout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
+  readonly property bool isVerticalBar: barLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   signal shown
   signal hidden
@@ -54,6 +57,7 @@ Item {
     Component {
       id: verticalPillComponent
       BarPillHorizontal {
+        barLayout: root.barLayout
         screen: root.screen
         icon: root.icon
         iconSource: root.iconSource
@@ -88,6 +92,7 @@ Item {
     Component {
       id: horizontalPillComponent
       BarPillHorizontal {
+        barLayout: root.barLayout
         screen: root.screen
         icon: root.icon
         iconSource: root.iconSource

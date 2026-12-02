@@ -15,6 +15,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: isBarInstance ? pluginApi?.layoutFor(root) : null
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -201,12 +202,13 @@ Item {
 
       BarPill {
         id: pill
+        barLayout: root.layout
 
         screen: root.screen
         icon: root.sessionActive ? "coffee" : "coffee-off"
         text: root.statusText
         forceOpen: root.sessionActive
-        oppositeDirection: BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
         tooltipText: root.tooltip()
         customIconColor: root.sessionActive ? AtmoColor.mPrimary :
                                               Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.38)

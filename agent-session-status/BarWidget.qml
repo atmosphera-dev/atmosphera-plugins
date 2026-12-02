@@ -9,6 +9,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -16,10 +17,10 @@ Item {
   property int sectionWidgetsCount: 0
 
   readonly property string screenName: screen?.name ?? ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
   readonly property var mainInstance: pluginApi?.mainInstance
   readonly property var settingsConsumer: mainInstance?.settingsConsumerFor(pluginApi.settingsContext)
   readonly property int runningCount: mainInstance?.runningCount ?? 0
@@ -100,7 +101,7 @@ Item {
     }
 
     onEntered: {
-      TooltipService.show(root, pluginApi?.tr("bar.tooltip", { count: root.runningCount }), BarService.getTooltipDirection())
+      TooltipService.show(root, pluginApi?.tr("bar.tooltip", { count: root.runningCount }), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
     }
 
     onExited: TooltipService.hide()
