@@ -25,6 +25,13 @@ Editing uses a real Settings popup; a held retirement supplies the busy case.
 Logs are `prepare.log`, `exercise.log`, and `remove.log` in the output directory;
 successful execution ends with `PASS: playground cases 1-12 ...`.
 
+Cases 13-17 use fresh profiles and check capture, publication, cleanup and
+replay receipts. The capture retry holds a real Git ref lock and checks that
+the store retains the payload until Git records it. The replay case unloads
+and reloads the real owner with stale UI state, delays reacquisition in the
+fixture, and admits a rollback and re-update. It checks that the serving fork,
+immutable tags, Git activation lineage and store acknowledgements agree.
+
 Also run both identifier checks from `AUTHORING.md`, the compatibility gate
 from `LINTING.md`, QML lint and a cold load on the target shell. Inspect the
 minimal panel and its conflict state in the guest; the harness loads the panel

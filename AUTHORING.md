@@ -40,9 +40,26 @@ manifest and index versions to match.
 
 Set `minAtmospheraVersion` to the lowest shell version whose APIs you use,
 in both the manifest and index. Plugins using `AtmoColor` must require at
-least `"0.8.0"`. The shell gates installs and updates using the index.
-Index versions and minimum versions must be plain `x.y.z`, without a `v`
-prefix or prerelease suffix.
+least `"0.8.0"`. The shell uses the index for update discovery and checks the
+selected payload for incoming install, update, or local development reload.
+It does not recheck compatibility on startup or rollback. CI checks the
+manifest/index agreement and audits declared Atmosphera minimums against
+released shell tags. Use plain `x.y.z` version strings, without a `v` prefix
+or prerelease suffix. The `minNoctaliaVersion` major cannot exceed 4.
+
+## Settings and trust
+
+In runtime components, persist `pluginApi.pluginSettings` changes with the
+runtime `pluginApi.saveSettings()`. A generic `settings` page instead receives
+an editor scoped to the plugin or a placed instance. Read and write declared
+preferences with `pluginApi.field(key)` handles and let the shell own Apply,
+dismissal and save receipts. Do not mutate the editor's presentation copies.
+The dedicated `desktopWidgetSettings` route uses its own live fields, not the
+generic page's buffered Apply contract. See the shell's
+[plugin API guide](https://github.com/atmosphera-dev/atmosphera/blob/55d80a42309b89a704535f146c7eccf394f03b2b/docs/plugins/index.md#plugin-api).
+
+Enabling plugin code runs it as the shell user. Only use trusted sources;
+settings handles scope access through the editor, not through a sandbox.
 
 ## Host layout (Atmosphera 0.14.0+)
 
@@ -113,12 +130,19 @@ Test plugins and run these checks only in an isolated test environment, never
 on a live desktop shell. Load each declared entry point on the target shell
 version and inspect its logs and rendered surfaces before publishing.
 
+For Niri Windows Map changes, run the
+[geometry driver](niri-windows-map/README.md#geometry-regression) in the test VM.
+It does not exercise compositor IPC. In a real Niri session, also verify tile
+reordering, moves between workspaces and outputs, and that rejected drops leave
+windows in place. These are manual checks, separate from the CI workflow.
+
 ### Commit-time compatibility gate
 
 The tracked pre-commit hook checks the staged Git index with the Atmosphera
 shell's checker, at the shell commit pinned in `.github/atmosphera-ref`. It
 checks each changed plugin's QML compatibility and version bump, and audits every
-plugin. CI runs the same runner alongside the registry validator.
+plugin, including the registry contract. CI runs the same runner alongside
+the release-tag checks, not a separate registry validator.
 
 See [LINTING.md](LINTING.md) for hook setup, the pinned shell, full-audit
 commands and the CI workflow. A code or asset change must increase the
