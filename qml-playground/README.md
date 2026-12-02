@@ -6,14 +6,17 @@ to inspect or restore a revision. **Unfork** switches back to the installed
 version and discards the fork and its history after confirmation.
 
 Requires Git, Python 3 and an Atmosphera shell with plugin data directories,
-two-phase update interception and owner-aware working-copy completion. Older
+ordered update retention and owner-aware working-copy completion. Older
 shells show a compatibility message instead of starting the engine. Built-in
 shell plugins, direct installs and the playground itself are excluded.
 
 The panel is a small front end for the engine, not a code editor. Shipped
-updates merge into the fork. A conflict leaves the previous version running;
-the panel and a toast identify the conflict. Disabling the playground switches
-back to installed versions without dropping the forks. Removing it also
+updates merge into the fork. The playground releases a retained update only
+after Git records its capture. Owner reloads resume from that Git receipt
+without rewriting shipped tags or duplicating an activation. A conflict leaves
+the previous version running; the panel and a toast identify the conflict.
+Disabling the playground switches back to installed versions without dropping
+the forks. Removing it also
 deletes the data. The shell cancels either action if an active working copy
 cannot be retired (for example, if you choose Keep Editing).
 

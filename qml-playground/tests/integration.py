@@ -17,7 +17,8 @@ ROOT = Path("/home/tester/Projects/plugin-overlay")
 UUID = "411724f8-016e-4f2a-a16e-da408530afea"
 HERE = Path(__file__).resolve().parent
 NAMES = ("qml-playground", "playground-clean", "playground-conflict", "playground-other")
-RECEIPTS = {"import-retry": 13, "clean-publication": 14, "conflict-publication": 15, "unfork-retry": 16}
+RECEIPTS = {"import-retry": 13, "clean-publication": 14, "conflict-publication": 15, "unfork-retry": 16,
+            "capture-replay": 17}
 MAIN = """import QtQuick
 Item {
   required property var pluginApi
@@ -33,6 +34,24 @@ Item {
   implicitHeight: 80
   function edit() { pluginApi.field("message").set("pending settings"); }
 }
+"""
+
+# Block only replay reacquisition, before running the real store. Rollback and
+# re-update must still use the normal shell and store while replay is delayed.
+HOLD_BARRIER = """import os
+from pathlib import Path
+import sys
+import time
+
+work = Path(os.environ['PLAYGROUND_WORK'])
+if sys.argv[1] == 'capture-hold' and sys.argv[3] == os.environ['PLAYGROUND_CLEAN']:
+    (work / 'hold-started').touch()
+    deadline = time.monotonic() + 15
+    while not (work / 'release-hold').exists():
+        if time.monotonic() > deadline:
+            sys.exit('capture replay barrier timed out')
+        time.sleep(.025)
+os.execv(sys.executable, [sys.executable, str(Path(__file__).with_name('fixture-real-store.py')), *sys.argv[1:]])
 """
 
 
@@ -130,6 +149,26 @@ def setup(work, shell_src):
 
 def test(shell, work, output, socket, case):
     catalog, keys, poison, marker = setup(work, shell)
+    shell_version = (shell / "VERSION").read_text().strip()
+    if case == "capture-replay":
+        # This development shell still advertises the previous release. Live
+        # reload checks the floor, unlike loading a preselected install at startup.
+        manifest_file = catalog / NAMES[0] / "manifest.json"
+        owner_manifest = json.loads(manifest_file.read_text())
+        floor = owner_manifest["minAtmospheraVersion"]
+        shell_version = max((shell_version, floor), key=lambda version: tuple(map(int, version.split("."))))
+        # An unchanged local reload intentionally leaves the owner running.
+        # Select a second, otherwise byte-identical owner version on reload.
+        major, minor, patch = map(int, owner_manifest["version"].split("."))
+        owner_manifest["version"] = f"{major}.{minor}.{patch + 1}"
+        put_json(manifest_file, owner_manifest)
+        registry = catalog / "registry.json"
+        entries = json.loads(registry.read_text())
+        entries["plugins"][0] = owner_manifest
+        put_json(registry, entries)
+        store = work / "shell" / "Scripts" / "python" / "plugin-install-store.py"
+        store.rename(store.with_name("fixture-real-store.py"))
+        store.write_text(HOLD_BARRIER)
     config = work / "config"
     data = config / "plugins" / keys[NAMES[0]] / "data"
     repo = data / "repo.git"
@@ -154,8 +193,9 @@ def test(shell, work, output, socket, case):
                    ATMOSPHERA_CONFIG_DIR=str(config) + "/", ATMOSPHERA_CACHE_DIR=str(work / "cache") + "/",
                    ATMOSPHERA_STATE_DIR=str(work / "state") + "/", ATMOSPHERA_SETTINGS_FILE=str(config / "settings.json"),
                    ATMOSPHERA_UPGRADELOG_URL="http://127.0.0.1:9", ATMOSPHERA_DEBUG="0", QT_FORCE_STDERR_LOGGING="1",
-                    PLAYGROUND_PHASE=phase, PLAYGROUND_CATALOG=catalog.as_uri(), PLAYGROUND_EXPECTED_MERGE=expected_merge,
-                   PLAYGROUND_SHELL_VERSION=(shell / "VERSION").read_text().strip(),
+                   PLAYGROUND_PHASE=phase, PLAYGROUND_CATALOG=catalog.as_uri(), PLAYGROUND_EXPECTED_MERGE=expected_merge,
+                   PLAYGROUND_WORK=str(work), PLAYGROUND_CLEAN=keys[NAMES[1]],
+                   PLAYGROUND_SHELL_VERSION=shell_version,
                    GIT_CONFIG_GLOBAL=str(poison), GIT_AUTHOR_NAME="Wrong environment author")
         log_path = output / (phase + ".log")
         with log_path.open("w") as log:

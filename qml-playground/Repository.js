@@ -19,8 +19,8 @@ function open(run, fs, data) {
     "-c", "user.useConfigOnly=true", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
     "-c", "tag.gpgSign=false", "-c", "core.attributesFile=/dev/null", "-c", "core.autocrlf=false",
     "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
-  const git = (args, cwd, env, allow) => run(["git"].concat(options,
-    cwd ? ["-C", cwd] : ["--git-dir=" + repository], args), env, null, allow);
+  const git = (args, cwd, env, allow, input) => run(["git"].concat(options,
+    cwd ? ["-C", cwd] : ["--git-dir=" + repository], args), env, input, allow);
   const text = promise => promise.then(result => result.text.trim());
   const init = () => run(["git"].concat(options,
     ["init", "--quiet", "--bare", "--initial-branch=unused", "--template=", repository]));
@@ -31,6 +31,7 @@ function open(run, fs, data) {
     const edit = data + "/edit/" + name;
     const revisions = data + "/rev/" + name;
     const prefix = "upstream/" + name + "/";
+    const captureRef = "refs/playground/capture/" + name;
     const cleanupRef = "refs/playground/cleanup/" + name;
     const work = (args, allow) => git(args, edit, null, allow);
     const tags = () => text(git(["tag", "--list", prefix + "*"])).then(list => list ? list.split("\n") : []);
@@ -48,7 +49,7 @@ function open(run, fs, data) {
       return text(git(["commit-tree", tree].concat(parent ? ["-p", parent] : [], ["-m", message])));
     }
 
-    function snapshot(directory, version, parent) {
+    function snapshot(directory, commit) {
       // A bare-repository index dedicated to this import; never write to the install.
       return fs(["stage", data]).then(result => {
         const temporary = result.text.replace(/\n$/, "");
@@ -60,39 +61,73 @@ function open(run, fs, data) {
         return source(["read-tree", "--empty"])
           .then(() => source(["add", "--force", "--all", "--", "."]))
           .then(() => text(source(["write-tree"])))
-          .then(tree => commitTree(tree, parent, "Shipped " + version))
+          .then(commit)
           .then(hash => cleanup().then(() => hash), error => cleanup().catch(failure => {
             console.warn("QML Playground snapshot cleanup: " + failure.message);
           }).then(() => { throw error; }));
       });
     }
 
-    function upstream(directory, version, parent) {
+    const resolveRef = ref => text(git(["rev-parse", "--verify", "--quiet", ref], null, null, [1]));
+
+    function captureAt(tip) {
+      return text(git(["show", "-s", "--format=%b", tip])).then(body => {
+        const match = /^Playground-Capture: (\d+\.\d+\.\d+) (\d+)$/.exec(body);
+        const activationId = match ? Number(match[2]) : NaN;
+        if (!Number.isSafeInteger(activationId))
+          throw new Error("Invalid Git capture receipt: " + tip);
+        return {tip, version: match[1], activationId};
+      });
+    }
+
+    function captureTip() {
+      return resolveRef(captureRef).then(tip => {
+        if (!tip)
+          throw new Error("Missing Git capture receipt: " + captureRef);
+        return captureAt(tip);
+      });
+    }
+
+    function recordCapture(directory, version, previous, id) {
       if (!/^\d+\.\d+\.\d+$/.test(version))
         return Promise.reject(new Error("Invalid installed version"));
-      const tag = prefix + version;
-      return git(["show-ref", "--verify", "--quiet", "refs/tags/" + tag], null, null, [1])
-        .then(result => {
-          if (result.code === 0) {
-            // A rollback/re-update needs the selected tree on top of the last
-            // imported tree. Do not move the original version tag.
-            return text(git(["rev-parse", tag + "^{tree}"]))
-              .then(tree => commitTree(tree, parent, "Select shipped " + version));
-          }
-          return snapshot(directory, version, parent)
-            .then(hash => git(["tag", tag, hash]).then(() => hash));
+      const tag = "refs/tags/" + prefix + version;
+      const activationId = id || previous?.activationId || 0;
+      return resolveRef(tag).then(tagged => {
+        const message = (tagged ? "Select shipped " : "Shipped ") + version
+          + "\n\nPlayground-Capture: " + version + " " + activationId;
+        const commit = tree => commitTree(tree, previous?.tip, message);
+        // Reselect the immutable tagged tree, but record a new activation in
+        // the capture lineage. A synthetic selection keeps the last real ID.
+        const candidate = tagged ? resolveRef(tagged + "^{tree}").then(commit) : snapshot(directory, commit);
+        return candidate.then(tip => {
+          const tagChange = tagged ? "verify " + tag + " " + tagged : "create " + tag + " " + tip;
+          const advance = previous ? "update " + captureRef + " " + tip + " " + previous.tip
+            : "create " + captureRef + " " + tip;
+          const transaction = ["start", tagChange, advance, "prepare", "commit", ""].join("\n");
+          return git(["update-ref", "--stdin"], null, null, null, transaction).then(() => ({tip, version, activationId}));
         });
+      });
+    }
+
+    function captureUpdate(directory, version, id) {
+      return captureTip().then(previous => {
+        if (id === 0 ? version === previous.version : id <= previous.activationId)
+          return previous;
+        return recordCapture(directory, version, previous, id);
+      });
     }
 
     return {
-      edit, revisions, head, unmerged, upstream, cleanupPending,
+      edit, revisions, head, unmerged, captureUpdate, captureTip, captureAt, cleanupPending,
       exists: () => hasRef("refs/heads/" + branch),
+      contains: hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1]).then(result => !result.code),
       mergeHead: () => text(work(["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], [1])),
       markCleanup: () => cleanupPending().then(marked => marked ? null
         : head().then(hash => git(["update-ref", cleanupRef, hash]))),
-      create: (directory, version) => upstream(directory, version, "").then(hash =>
-        fs(["mkdir", data + "/edit"]).then(() => git(["worktree", "add", "-b", branch, edit, hash]))
-          .then(() => hash)),
+      create: (directory, version) => recordCapture(directory, version, null, 0).then(receipt =>
+        fs(["mkdir", data + "/edit"]).then(() => git(["worktree", "add", "-b", branch, edit, receipt.tip]))
+          .then(() => receipt)),
       revision: hash => fs(["mkdir", revisions]).then(() => fs(["sequence", data + "/sequence-" + name]))
         .then(result => {
           const dir = revisions + "/" + result.text.trim() + "-" + hash.slice(0, 12);
@@ -105,6 +140,7 @@ function open(run, fs, data) {
         .then(result => nul(result.text).includes("worktree " + edit) ? removeWorktree(edit) : null)
         .then(() => git(["update-ref", "-d", "refs/heads/" + branch]))
         .then(tags).then(names => serial(names, tag => git(["tag", "-d", tag])))
+        .then(() => git(["update-ref", "-d", captureRef]))
         .then(() => fs(["rmdir", revisions]))
         .then(() => git(["update-ref", "-d", cleanupRef])),
       files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),

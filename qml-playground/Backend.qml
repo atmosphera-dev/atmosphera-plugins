@@ -28,6 +28,7 @@ Item {
   property var _cleanup: ({})
   property bool _started: false
   property bool _registered: false
+  property bool _replayComplete: false
   property bool _stopping: false
 
   signal historyChanged(string pluginId)
@@ -108,7 +109,14 @@ Item {
       claim: event => !!root._selection[event.pluginId]
         && !root.cleanupPending(event.pluginId)
         && root._serves(event.pluginId, root._selection[event.pluginId]),
-      updated: event => root._enqueue(event)
+      updated: event => root._enqueue(event, true),
+      replayComplete: () => {
+        root._replayComplete = true;
+        // Snapshot at the boundary, not after the async Git work drains. A
+        // later manifest read could see an activation still awaiting delivery.
+        for (const key of Object.keys(root._selection))
+          root._enqueueCatchUp(key);
+      }
     });
     if (!_registered) {
       startupError = _tr("errors.unavailable");
@@ -195,6 +203,10 @@ Item {
     const old = _selection[key];
     return repo.revision(hash).then(path => root._shellSelection(key, path).then(() => {
       root._setSelection(key, path, meta);
+      // A newly served fork may have missed an unclaimed version change
+      // during its first snapshot. Reconcile at selection, not after pruning.
+      if (meta && root._replayComplete)
+        root._enqueueCatchUp(key);
       return repo.retain([path, old]).then(() => path, error => {
         root._report(key, error.message);
         return path;
@@ -265,31 +277,34 @@ Item {
       }
       if (!Registry.isPluginEnabled(key))
         return;
-      const select = root._serves(key, path) ? Promise.resolve() : root._shellSelection(key, path);
+      const select = root._serves(key, path) ? Promise.resolve() : root._shellSelection(key, path).then(() => {
+        if (root._replayComplete)
+          root._enqueueCatchUp(key);
+      });
       return select.then(() => root._resumeFork(key, repo));
     });
   }
 
   function _resumeFork(key, repo) {
-    return repo.mergeHead().then(head => {
-      let meta = root._upstream[key];
-      if (head && meta && !meta.merging) {
-        meta = Object.assign({}, meta, {merging: meta.version, pending: meta.tip !== head});
-        root._meta(key, meta);
-      } else if (!head && meta?.merging) {
-        meta = Object.assign({}, meta, {merging: null});
-        root._meta(key, meta);
+    return Promise.all([repo.mergeHead(), repo.captureTip()]).then(([head, receipt]) => {
+      const cached = root._upstream[key];
+      if (head) {
+        const merging = head === receipt.tip ? Promise.resolve(receipt) : repo.captureAt(head);
+        return Promise.all([merging, repo.unmerged()]).then(([incoming, files]) => {
+          root._meta(key, Object.assign({}, receipt, {merging: incoming.version, pending: head !== receipt.tip}));
+          root._setConflict(key, {files, upstreamVersion: incoming.version});
+        });
       }
-      const manifest = Registry.getPluginManifest(key);
-      if (meta && manifest.version !== meta.version)
-        root._enqueue({pluginId: key, newVersion: manifest.version, installedDir: Registry.getInstalledPluginDir(key)});
-      const refresh = head && meta?.merging
-        ? repo.unmerged().then(files => root._setConflict(key, {files, upstreamVersion: meta.merging}))
-        : Promise.resolve();
-      return refresh.then(() => root._resumeUpdate(key, repo)).catch(error => {
-        root._setFlag("_paused", key, true);
-        throw error;
+      return repo.contains(receipt.tip).then(merged => {
+        // A cache for this exact tip can remember an explicit Abort. A cache
+        // for an older tip cannot veto recovery of the durable newer capture.
+        const pending = !merged && (cached?.tip !== receipt.tip || cached.pending);
+        const meta = Object.assign({}, receipt, {merging: null, pending});
+        root._meta(key, meta);
       });
+    }).then(() => root._resumeUpdate(key, repo)).catch(error => {
+      root._setFlag("_paused", key, true);
+      throw error;
     });
   }
 
@@ -298,10 +313,19 @@ Item {
     return copy?.owner === pluginApi.pluginId && copy.dir === path;
   }
 
-  function _enqueue(event) {
+  function _enqueueCatchUp(key) {
+    if (cleanupPending(key) || !Registry.isPluginEnabled(key) || !_serves(key, _selection[key]))
+      return;
+    const version = Registry.getPluginManifest(key)?.version;
+    const directory = Registry.getInstalledPluginDir(key);
+    if (version && directory)
+      _enqueue({pluginId: key, newVersion: version, installedDir: directory}, false);
+  }
+
+  function _enqueue(event, claimed) {
     const key = event.pluginId;
     const queue = _events[key] || (_events[key] = []);
-    queue.push(event);
+    queue.push({event, claimed});
     Qt.callLater(root._drainAll);
   }
 
@@ -316,10 +340,26 @@ Item {
 
   function _drainAll() {
     for (const key of Object.keys(root._events)) {
-      if (root._events[key]?.length && !root._paused[key] && !root.busyPlugins[key] && root.ready
-          && !root._stopping && root.isForked(key) && !root.cleanupPending(key) && root._eligible(key))
+      if (!root.ready || root._stopping || root._paused[key] || root.busyPlugins[key]
+          || !root.isForked(key) || root.cleanupPending(key) || !root._eligible(key))
+        continue;
+      let next = root._events[key]?.[0];
+      // This comparison is against the receipt already loaded by restore or
+      // capture, never startup state. Don't start a busy operation for a no-op.
+      while (next && !next.claimed && next.event.newVersion === root._upstream[key]?.version) {
+        root._consumeCapture(key);
+        next = root._events[key]?.[0];
+      }
+      if (next)
         root.retryUpdate(key);
     }
+  }
+
+  function _consumeCapture(key) {
+    const queue = root._events[key];
+    queue.shift();
+    if (!queue.length)
+      delete root._events[key];
   }
 
   function retryUpdate(key) {
@@ -328,9 +368,7 @@ Item {
       const queue = root._events[key];
       const capture = queue?.length ? root._importUpdate(key, repo, queue[0]).then(() => {
         // The Git receipt settles capture even if the shell rejects publication.
-        queue.shift();
-        if (!queue.length)
-          delete root._events[key];
+        root._consumeCapture(key);
       }) : Promise.resolve();
       return capture.then(() => root._resumeUpdate(key, repo)).then(path => {
         root._setFlag("_paused", key, false);
@@ -351,13 +389,16 @@ Item {
     _alerts = next;
   }
 
-  function _importUpdate(key, repo, event) {
-    const meta = _upstream[key];
-    if (!meta || meta.version === event.newVersion)
-      return;
-    return repo.upstream(event.installedDir, event.newVersion, meta.tip).then(tip => {
-      const next = Object.assign({}, meta, {tip, version: event.newVersion, pending: true});
-      root._meta(key, next);
+  function _importUpdate(key, repo, entry) {
+    const {event, claimed} = entry;
+    if (claimed && (!Number.isSafeInteger(event.activationId) || event.activationId <= 0 || typeof event.acknowledge !== "function"))
+      throw new Error("Invalid claimed update receipt");
+    return repo.captureUpdate(event.installedDir, event.newVersion, claimed ? event.activationId : 0).then(receipt => {
+      const meta = root._upstream[key];
+      if (meta?.tip !== receipt.tip)
+        root._meta(key, Object.assign({}, meta, receipt, {pending: true}));
+      if (claimed)
+        event.acknowledge();
     });
   }
 
@@ -414,13 +455,8 @@ Item {
       if (!Registry.isPluginEnabled(key))
         throw new Error(root._tr("errors.unavailable"));
       const version = Registry.getPluginManifest(key).version;
-      return repo.create(Registry.getInstalledPluginDir(key), version).then(hash =>
-        root._publish(key, repo, hash, {tip: hash, version, merging: null, pending: false}).then(path => {
-          const manifest = Registry.getPluginManifest(key);
-          if (manifest.version !== version)
-            root._enqueue({pluginId: key, newVersion: manifest.version, installedDir: Registry.getInstalledPluginDir(key)});
-          return path;
-        })).catch(error => {
+      return repo.create(Registry.getInstalledPluginDir(key), version).then(receipt =>
+        root._publish(key, repo, receipt.tip, Object.assign({}, receipt, {merging: null, pending: false}))).catch(error => {
         if (Registry.pluginWorkingCopy(key).startsWith(repo.revisions + "/"))
           throw error;
         return repo.drop().then(() => { throw error; }, cleanup => {
