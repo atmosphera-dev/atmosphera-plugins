@@ -44,6 +44,45 @@ least `"0.8.0"`. The shell gates installs and updates using the index.
 Index versions and minimum versions must be plain `x.y.z`, without a `v`
 prefix or prerelease suffix.
 
+## Host layout (Atmosphera 0.14.0+)
+
+Bind to `pluginApi.layoutFor(root)` from the entry's root Item. It returns
+the nearest bar widget or plugin panel host's live, read-only layout. Keep
+the binding in the view, not in Main or instance settings: two views sharing
+one `pluginApi` can have different layouts.
+
+```qml
+import QtQuick
+import Quickshell
+import qs.Modules.Bar.Extras
+
+Item {
+  id: root
+  required property var pluginApi
+  property ShellScreen screen
+  readonly property var layout: pluginApi.layoutFor(root)
+
+  implicitWidth: pill.implicitWidth
+  implicitHeight: pill.implicitHeight
+
+  BarPill {
+    id: pill
+    screen: root.screen
+    barLayout: root.layout
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
+    icon: "settings"
+  }
+}
+```
+
+Bar hosts expose edge, orientation, density, sizes and tooltip/pill
+direction. Panel hosts expose `workArea`, `barPosition`, `capsuleHeight`
+and `tooltipDirection` for the panel's output, not the bar that opened it.
+Pass the layout to child components that need it; do not feed panel layout
+to `BarPill`. Outside a bar or panel host the lookup returns `null`, so use
+an appropriate fallback. A real layout can report `barPosition: "none"`
+and zero sizes when there is no bar; those are not null fallbacks.
+
 ## Declaring actions
 
 An optional manifest `actions` list exposes user-facing Main IPC operations to

@@ -9,13 +9,14 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property bool pillDirection: BarService.getPillDirection(root)
+  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
   readonly property var mainInstance: pluginApi?.mainInstance
   readonly property var settingsConsumer: mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
@@ -34,14 +35,14 @@ Item {
 
   readonly property real contentWidth: {
     if (!(mainInstance?.warpInstalled ?? false)) {
-      return Style.capsuleHeight;
+      return (root.layout?.capsuleHeight ?? Style.capsuleHeight);
     }
     if ((mainInstance?.warpMode ?? "") !== "") {
       return contentRow.implicitWidth + Style.marginM * 2;
     }
-    return Style.capsuleHeight;
+    return (root.layout?.capsuleHeight ?? Style.capsuleHeight);
   }
-  readonly property real contentHeight: Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight

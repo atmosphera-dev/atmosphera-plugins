@@ -13,6 +13,7 @@ Item {
 
   // Plugin API (injected by PluginService)
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   // Required properties for bar widgets
   property ShellScreen screen
@@ -27,10 +28,10 @@ Item {
 
   // Per-screen bar properties (for multi-monitor and vertical bar support)
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   // MPD State
   property string mpdStatus: "stopped"  // "playing", "paused", "stopped"

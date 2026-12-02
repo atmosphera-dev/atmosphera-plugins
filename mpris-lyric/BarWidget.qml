@@ -9,13 +9,14 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property bool pillDirection: BarService.getPillDirection(root)
+  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
 
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property bool isActive: mainInstance && mainInstance.isPlaying
@@ -27,8 +28,8 @@ Item {
   readonly property int widgetWidth: pluginApi?.pluginSettings?.width ||
       pluginApi?.manifest?.metadata?.defaultSettings?.width || 300
 
-  readonly property string barPosition: Settings.data.bar.position || "top"
-  readonly property bool barIsVertical: barPosition === "left" || barPosition === "right"
+  readonly property string barPosition: (root.layout?.barPosition ?? Settings.data.bar.position) || "top"
+  readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   // Calculate display text
   readonly property string displayText: {
@@ -51,11 +52,11 @@ Item {
   }
 
   readonly property real contentWidth: {
-    if (barIsVertical) return Style.capsuleHeight
+    if (barIsVertical) return (root.layout?.capsuleHeight ?? Style.capsuleHeight)
     if (isActive && hasContent) return widgetWidth
-    return Style.capsuleHeight
+    return (root.layout?.capsuleHeight ?? Style.capsuleHeight)
   }
-  readonly property real contentHeight: Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -98,7 +99,7 @@ Item {
           id: lyricText
           anchors.verticalCenter: parent.verticalCenter
           family: Settings.data.ui.font || ""
-          pointSize: Style.barFontSize
+          pointSize: root.layout?.barFontSize ?? Style.barFontSize
           text: displayText
           color: isActive ? AtmoColor.mPrimary : AtmoColor.mOnSurface
 

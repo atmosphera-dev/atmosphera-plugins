@@ -8,6 +8,7 @@ AtmoIconButton {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   property ShellScreen screen
   property string widgetId: ""
@@ -24,8 +25,8 @@ AtmoIconButton {
 
   icon: "palette"
   tooltipText: pluginApi?.tr("widget.tooltip")
-  tooltipDirection: BarService.getTooltipDirection(screen?.name)
-  baseSize: Style.getCapsuleHeightForScreen(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
   customRadius: Style.radiusL
   colorBg: Style.capsuleColor

@@ -1,9 +1,9 @@
 {
   "id": "ds4-colors",
   "name": "DS4 Colors",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "minNoctaliaVersion": "4.6.6",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "Hy4ri",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

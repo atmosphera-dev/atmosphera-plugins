@@ -8,6 +8,7 @@ AtmoIconButton {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -19,7 +20,7 @@ AtmoIconButton {
   readonly property int seenMtime: pluginApi && pluginApi.pluginSettings ? (pluginApi.pluginSettings.seenMtime || 0) : 0
   readonly property bool hasNew: index.maxMtime > seenMtime && index.count > 0
 
-  baseSize: Style.getCapsuleHeightForScreen(screen ? screen.name : "")
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen ? screen.name : "")
   applyUiScale: false
   customRadius: Style.radiusL
   colorBg: Style.capsuleColor

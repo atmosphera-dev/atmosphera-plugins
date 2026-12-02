@@ -9,8 +9,8 @@ Item {
   id: root
 
   // Bar orientation
-  readonly property string barPosition: Settings.getBarPositionForScreen(screen?.name)
-  readonly property int capsuleHeight: Style.getCapsuleHeightForScreen(screen?.name)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
+  readonly property int capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
 
   // Configuration
   property var cfg: pluginApi?.pluginSettings || ({})
@@ -47,7 +47,7 @@ Item {
     return "1 " + fromCurrency + " = " + main.formatNumber(rate) + " " + toCurrency;
   }
   readonly property string fromCurrency: cfg.sourceCurrency || defaults.sourceCurrency || "USD"
-  readonly property bool isVertical: barPosition === "left" || barPosition === "right"
+  readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property bool loaded: main?.loaded || false
 
   // State from Main.qml
@@ -58,6 +58,7 @@ Item {
 
   // Required properties injected by PluginBarWidgetSlot
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   readonly property real rate: main ? main.getRate(fromCurrency, toCurrency) : 0
   property ShellScreen screen
   property string section: ""
@@ -137,7 +138,7 @@ Item {
         applyUiScale: false
         color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
         font.weight: Font.Medium
-        pointSize: Style.getBarFontSizeForScreen(screen?.name)
+        pointSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screen?.name)
         text: displayText
         visible: displayMode !== "icon"
       }
@@ -186,7 +187,7 @@ Item {
       }
     }
     onEntered: {
-      TooltipService.show(root, tooltipText, BarService.getTooltipDirection());
+      TooltipService.show(root, tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
     }
     onExited: {
       TooltipService.hide();

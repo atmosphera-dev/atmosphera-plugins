@@ -10,6 +10,7 @@ Item {
 
   // Injected properties
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -22,10 +23,10 @@ Item {
 
   // Bar layout awareness
   readonly property string screenName: screen?.name ?? ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   // Main instance reference
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
@@ -136,7 +137,7 @@ Item {
 
     onEntered: {
       if (!root.mainInstance?.hasData) {
-        TooltipService.show(root, pluginApi?.tr("widget.tooltip"), BarService.getTooltipDirection());
+        TooltipService.show(root, pluginApi?.tr("widget.tooltip"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
         return;
       }
       var m = root.mainInstance;
@@ -168,7 +169,7 @@ Item {
                                   });
       if (m.lastUpdate)
         tip += "\n───────────────\n" + pluginApi?.tr("panel.lastUpdate") + ": " + m.lastUpdate;
-      TooltipService.show(root, tip, BarService.getTooltipDirection());
+      TooltipService.show(root, tip, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
     }
 
     onExited: {
