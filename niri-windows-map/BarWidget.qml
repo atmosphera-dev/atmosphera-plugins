@@ -9,6 +9,7 @@ AtmoIconButton {
 
   // Injected by the plugin system
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -17,7 +18,7 @@ AtmoIconButton {
 
   icon: "map"
   tooltipText: "Niri Windows Map"
-  baseSize: Style.getCapsuleHeightForScreen(screen ? screen.name : "")
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen ? screen.name : "")
   applyUiScale: false
   colorBg: Style.capsuleColor
   colorFg: AtmoColor.mOnSurface

@@ -10,6 +10,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
 
     readonly property var mainInstance: pluginApi?.mainInstance
 
@@ -302,7 +303,7 @@ Item {
                     ComboBox {
                         id: osComboBox
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Style.capsuleHeight
+                        Layout.preferredHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
                         model: mainInstance ? mainInstance.filteredOsListModel : null
                         textRole: "osName"
                         editable: true

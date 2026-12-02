@@ -11,6 +11,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen: null
     property string widgetId: ""
     property string section: ""
@@ -22,10 +23,10 @@ Item {
 
     // ── Per-screen bar properties ─────────────────────────────────────────────
     readonly property string screenName:    screen?.name ?? ""
-    readonly property string barPosition:   Settings.getBarPositionForScreen(screenName)
-    readonly property bool   isBarVertical: barPosition === "left" || barPosition === "right"
-    readonly property real   capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-    readonly property real   barFontSize:   Style.getBarFontSizeForScreen(screenName)
+    readonly property string barPosition:   root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property bool   isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+    readonly property real   capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    readonly property real   barFontSize:   root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
     readonly property string fixedFont:     Settings.data?.ui?.fontFixed ?? "monospace"
     readonly property bool   compact:       cfg.compactMode ?? defaults.compactMode ?? false
 
@@ -138,7 +139,7 @@ Item {
             else
                 PanelService.showContextMenu(contextMenu, root, screen)
         }
-        onEntered: TooltipService.show(root, root.governor + " · turbo: " + root.turboState, BarService.getTooltipDirection())
+        onEntered: TooltipService.show(root, root.governor + " · turbo: " + root.turboState, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
         onExited:  TooltipService.hide()
     }
 }

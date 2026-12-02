@@ -12,16 +12,17 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
-    property real baseSize: Style.capsuleHeight
+    property real baseSize: root.layout?.capsuleHeight ?? Style.capsuleHeight
     property bool applyUiScale: false
     property string tooltipText: dockerAvailable ? (pluginApi ? pluginApi.tr("tooltip.running_containers").arg(runningCount) : "Containers: " + runningCount) : (pluginApi ? pluginApi.tr("tooltip.docker_not_available") : "Docker not available")
-    property string tooltipDirection: BarService.getTooltipDirection()
-    property string density: Settings.data.bar.density
+    property string tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
+    property string density: root.layout?.barDensity ?? Settings.data.bar.density
     property bool enabled: true
     property bool allowClickWhenDisabled: false
     property bool hovering: false

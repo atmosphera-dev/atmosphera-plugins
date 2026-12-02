@@ -10,6 +10,7 @@ import "WeatherUtils.js" as Utils
 Item {
   id: root
   property var pluginApi: null
+  readonly property var hostLayout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -19,10 +20,10 @@ Item {
   readonly property bool weatherReady: Settings.data.location.weatherEnabled && !!LocationService.data.weather
   readonly property var s: pluginApi?.pluginSettings || pluginApi?.manifest?.metadata?.defaultSettings || {}
   readonly property string screenName: screen?.name || ""
-  readonly property bool isVertical: ["left", "right"].includes(Settings.getBarPositionForScreen(screenName))
+  readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (["left", "right"].includes(Settings.getBarPositionForScreen(screenName)))
 
-  implicitWidth: isVertical ? Style.getBarHeightForScreen(screenName) - Style.marginL : layout.implicitWidth + Style.marginM * 2
-  implicitHeight: isVertical ? layout.implicitHeight + Style.marginS * 2 : Style.getCapsuleHeightForScreen(screenName)
+  implicitWidth: isVertical ? (root.hostLayout?.barHeight ?? Style.getBarHeightForScreen(screenName)) - Style.marginL : layout.implicitWidth + Style.marginM * 2
+  implicitHeight: isVertical ? layout.implicitHeight + Style.marginS * 2 : (root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName))
   visible: weatherReady
   opacity: weatherReady ? 1.0 : 0.0
 
@@ -50,7 +51,7 @@ Item {
         visible: !!root.s.showTempValue
         text: weatherReady ? Utils.formatTemp(LocationService.data.weather.current_weather.temperature, Settings.data.location.useFahrenheit, !root.isVertical && !!root.s.showTempUnit, LocationService) : ""
         color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.resolveColorKey(root.s.customColor || "none")
-        pointSize: Style.getBarFontSizeForScreen(screenName)
+        pointSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
         Layout.alignment: Qt.AlignCenter
         features: ({"tnum": 1})
       }
@@ -63,7 +64,7 @@ Item {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    onEntered: if (root.s.tooltipOption !== "disable") TooltipService.show(root, Utils.getTooltipRows(LocationService.data.weather, root.s.tooltipOption, Settings.data.location.useFahrenheit, Settings.data.location.use12hourFormat, (s) => pluginApi?.tr(s), LocationService, I18n), BarService.getTooltipDirection(screenName))
+    onEntered: if (root.s.tooltipOption !== "disable") TooltipService.show(root, Utils.getTooltipRows(LocationService.data.weather, root.s.tooltipOption, Settings.data.location.useFahrenheit, Settings.data.location.use12hourFormat, (s) => pluginApi?.tr(s), LocationService, I18n), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)))
     onExited: TooltipService.hide()
     onClicked: (mouse) => mouse.button === Qt.LeftButton ? pluginApi?.openPanel(screen, root) : PanelService.showContextMenu(contextMenu, root, screen)
   }

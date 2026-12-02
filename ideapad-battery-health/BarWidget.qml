@@ -7,6 +7,7 @@ AtmoIconButton {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   property ShellScreen screen
   property string widgetId: ""
@@ -22,7 +23,7 @@ AtmoIconButton {
   readonly property var preservationMode: pluginApi?.pluginSettings?.preservationMode
 
   icon: root.preservationMode == 1 ? "battery-vertical-eco" : "battery-vertical-charging"
-  baseSize: Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
   customRadius: Style.radiusL
   colorBg: Style.capsuleColor

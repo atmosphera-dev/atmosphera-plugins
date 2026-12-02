@@ -21,6 +21,7 @@ Item {
                                                requestLabel
                                              })
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
@@ -51,6 +52,7 @@ Item {
   }
   BarPill {
     id: pill
+    barLayout: root.layout
 
     autoHide: false
     customIconColor: AtmoColor.resolveColorKeyOptional(root.iconColorKey)
@@ -58,7 +60,7 @@ Item {
     forceClose: isBarVertical || root.displayMode === "alwaysHide" || text === ""
     forceOpen: !isBarVertical && root.displayMode === "alwaysShow"
     icon: platform === 'gitlab' ? 'brand-gitlab' : "brand-github"
-    oppositeDirection: BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
     screen: root.screen
     tooltipText: root.tooltipText
 

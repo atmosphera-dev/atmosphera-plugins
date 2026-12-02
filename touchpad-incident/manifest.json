@@ -1,8 +1,8 @@
 {
   "id": "touchpad-incident",
   "name": "Touchpad Incident",
-  "version": "1.0.3",
-  "minAtmospheraVersion": "0.8.0",
+  "version": "1.0.4",
+  "minAtmospheraVersion": "0.14.0",
   "author": "Domovoy",
   "license": "GPL-3.0",
   "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

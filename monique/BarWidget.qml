@@ -10,13 +10,14 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property bool pillDirection: BarService.getPillDirection(root)
+  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
   readonly property var mainInstance: pluginApi?.mainInstance
   readonly property var settingsConsumer: mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
@@ -35,14 +36,14 @@ Item {
 
   readonly property real contentWidth: {
     if (!(mainInstance?.moniqueInstalled ?? false)) {
-      return Style.capsuleHeight;
+      return (root.layout?.capsuleHeight ?? Style.capsuleHeight);
     }
     if (hasActiveProfile && showProfileLabel) {
       return contentRow.implicitWidth + Style.marginM * 2;
     }
-    return Style.capsuleHeight;
+    return (root.layout?.capsuleHeight ?? Style.capsuleHeight);
   }
-  readonly property real contentHeight: Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -63,7 +64,7 @@ Item {
 
       AtmoIcon {
         icon: "device-desktop"
-        pointSize: Style.toOdd(Style.capsuleHeight * 0.48)
+        pointSize: Style.toOdd((root.layout?.capsuleHeight ?? Style.capsuleHeight) * 0.48)
         applyUiScale: false
         color: root.resolvedIconColor
         opacity: 1.0
@@ -123,7 +124,7 @@ Item {
 
     onEntered: {
       if (root.hasActiveProfile)
-        TooltipService.show(root, mainInstance.activeProfile, BarService.getTooltipDirection(root.screen?.name));
+        TooltipService.show(root, mainInstance.activeProfile, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)));
     }
 
     onExited: {

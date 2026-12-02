@@ -10,13 +10,14 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property bool pillDirection: BarService.getPillDirection(root)
+  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
 
   readonly property var service: root.pluginApi?.mainInstance?.settingsConsumerFor(root.pluginApi.settingsContext)
   readonly property bool actionBusy: root.service?.actionBusy ?? false
@@ -40,10 +41,10 @@ Item {
   })
 
   readonly property string screenName: root.screen?.name ?? ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(root.screenName)
-  readonly property bool isBarVertical: root.barPosition === "left" || root.barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(root.screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(root.screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(root.screenName)
+  readonly property bool isBarVertical: root.layout?.barIsVertical ?? (root.barPosition === "left" || root.barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(root.screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
 
   readonly property var activeOutputs: Ui.activeOutputs(root.pluginApi, root.outputState)
   readonly property string statusTooltip: Ui.quickActionTooltip(root.pluginApi, root.outputState, root.connected, root.obsRunning, root.primaryActionText)

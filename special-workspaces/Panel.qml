@@ -11,6 +11,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
@@ -27,7 +28,7 @@ Item {
     readonly property bool hideEmpty: cfg.hideEmptyWorkspaces ?? defaults.hideEmptyWorkspaces
 
     // Reusing the same pill size math using the screen the panel is attached to
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(pluginApi?.panelOpenScreen?.name)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(pluginApi?.panelOpenScreen?.name)
     readonly property real pillSpacing: Style.marginXS
 
     readonly property var configuredWorkspaces: {

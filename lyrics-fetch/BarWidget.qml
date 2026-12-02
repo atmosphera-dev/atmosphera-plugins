@@ -11,6 +11,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -41,13 +42,13 @@ Item {
     property real scaling: 1.0
 
     readonly property int iconSize: Math.round(18 * scaling)
-    readonly property string barPosition: Settings.data.bar.position
-    readonly property bool isVertical: barPosition === "left" || barPosition === "right"
+    readonly property string barPosition: root.layout?.barPosition ?? Settings.data.bar.position
+    readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
     readonly property string verticalTooltipSide: barPosition === "left" ? "right" : "left"
-    readonly property real capsuleThickness: Style.capsuleHeight
+    readonly property real capsuleThickness: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
     implicitWidth: visible ? (isVertical ? capsuleThickness : container.width) : 0
-    implicitHeight: visible ? (isVertical ? container.height : Style.capsuleHeight) : 0
+    implicitHeight: visible ? (isVertical ? container.height : (root.layout?.capsuleHeight ?? Style.capsuleHeight)) : 0
 
     Behavior on implicitWidth {
         NumberAnimation {
@@ -68,7 +69,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
 
         width: isVertical ? capsuleThickness : root.lyricText === "​" ? iconSize + Style.marginS : root.widgetWidth
-        height: isVertical ? (root.lyricText === "​" ? iconSize + Style.marginS : root.widgetWidth) : Style.capsuleHeight
+        height: isVertical ? (root.lyricText === "​" ? iconSize + Style.marginS : root.widgetWidth) : (root.layout?.capsuleHeight ?? Style.capsuleHeight)
 
         radius: Style.radiusM
         color: Style.capsuleColor

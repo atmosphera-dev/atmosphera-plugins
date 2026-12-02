@@ -10,20 +10,21 @@ AtmoIconButton {
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
   readonly property string iconColorKey: cfg.iconColor ?? defaults.iconColor ?? "none"
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string section: ""
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
   property string widgetId: ""
 
-  baseSize: Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
   border.color: Style.capsuleBorderColor
   border.width: Style.capsuleBorderWidth
   colorBg: Style.capsuleColor
   colorFg: AtmoColor.resolveColorKey(iconColorKey)
   customRadius: Style.radiusL
   icon: "cards"
-  tooltipDirection: BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
   tooltipText: pluginApi?.tr("widget.tooltip")
 
   onClicked: {

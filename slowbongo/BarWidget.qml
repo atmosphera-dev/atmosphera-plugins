@@ -9,6 +9,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
 
     property ShellScreen screen
     property string widgetId: ""
@@ -19,10 +20,10 @@ Item {
     readonly property var mainInstance: pluginApi?.mainInstance
     readonly property var settingsConsumer: pluginApi?.settingsContext?.current() ? mainInstance?.settingsConsumerFor(pluginApi.settingsContext) : null
     readonly property string screenName: screen?.name ?? ""
-    readonly property string resolvedBarPosition: Settings.getBarPositionForScreen(screenName)
-    readonly property bool isBarVertical: resolvedBarPosition === "left" || resolvedBarPosition === "right"
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-    readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+    readonly property string resolvedBarPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property bool isBarVertical: root.layout?.barIsVertical ?? (resolvedBarPosition === "left" || resolvedBarPosition === "right")
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
     // Settings tie-ins
     readonly property real catSize: settingsConsumer?.catSize ?? 1.0

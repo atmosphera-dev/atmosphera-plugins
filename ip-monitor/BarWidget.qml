@@ -12,6 +12,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property var ipMonitorService: pluginApi?.mainInstance?.ipMonitorService || null
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
@@ -38,8 +39,8 @@ Item {
 
   // Bar position handling
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isVerticalBar: barPosition === "left" || barPosition === "right"
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isVerticalBar: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   readonly property string currentIcon: {
     if (fetchState === "loading")
@@ -69,8 +70,9 @@ Item {
 
   BarPill {
     id: pill
+    barLayout: root.layout
     screen: root.screen
-    oppositeDirection: BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
     icon: root.currentIcon
     text: root.displayIp
     rotateText: isVerticalBar

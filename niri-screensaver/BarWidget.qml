@@ -23,6 +23,7 @@ import qs.Widgets
 Item {
   id: root
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -30,7 +31,7 @@ Item {
   property int sectionWidgetsCount: 0
 
   property bool hovering: false
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screen?.name)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
 
   // Reach back to Main.qml for centralized launcher/kill argv resolution
   readonly property var mainInstance: pluginApi?.mainInstance || null
@@ -202,7 +203,7 @@ Item {
       root.hovering = true
       var tip = pluginApi?.tr("barwidget.tooltip")
       if (tip) {
-        TooltipService.show(root, tip, BarService.getTooltipDirection(screen?.name))
+        TooltipService.show(root, tip, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)))
       }
     }
     onExited: {

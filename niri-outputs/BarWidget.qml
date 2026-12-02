@@ -8,6 +8,7 @@ AtmoIconButton {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -16,11 +17,11 @@ AtmoIconButton {
 
     readonly property string screenName: screen ? screen.name : ""
 
-    baseSize: Style.getCapsuleHeightForScreen(screenName)
+    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
     applyUiScale: false
     icon: "device-desktop"
     tooltipText: pluginApi ? pluginApi.tr("panel.display-configuration") : "Display Configuration"
-    tooltipDirection: BarService.getTooltipDirection(screenName)
+    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
 
     colorBg: Style.capsuleColor
     colorFg: AtmoColor.mOnSurface

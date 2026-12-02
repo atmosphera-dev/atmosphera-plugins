@@ -8,6 +8,7 @@ AtmoIconButton {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -83,7 +84,7 @@ AtmoIconButton {
         status: root._statusLabel
     })
 
-    implicitHeight: Style.barHeight
+    implicitHeight: root.layout?.barHeight ?? Style.barHeight
 
     // Pulse only when actively trying to connect (token present, socket live, not yet authed)
     SequentialAnimation on opacity {

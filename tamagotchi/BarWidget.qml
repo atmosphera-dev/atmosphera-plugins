@@ -8,6 +8,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     readonly property var game: pluginApi?.settingsReady ? pluginApi?.mainInstance?.gameFor(pluginApi) : null
     property string widgetId: ""
     property string section: ""
@@ -15,7 +16,7 @@ Item {
     property int sectionWidgetsCount: 0
     property ShellScreen screen
 
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screen?.name ?? "")
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name ?? "")
 
     implicitHeight: capsuleHeight
     implicitWidth: content.implicitWidth + Style.marginM * 2

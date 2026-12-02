@@ -11,6 +11,7 @@ Item {
 
     // Plugin API (injected by PluginService)
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property var cfg: pluginApi?.pluginSettings || ({})
     property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
 
@@ -21,14 +22,14 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
 
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screen?.name)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
     readonly property real contentWidth: row.implicitWidth + Style.marginM * 2
     readonly property real contentHeight: capsuleHeight
 
     readonly property color iconColor: AtmoColor.resolveColorKey(cfg.iconColor ?? defaults.iconColor ?? "none")
 
     implicitWidth: row.implicitWidth + Style.marginM * 2
-    implicitHeight: Style.barHeight
+    implicitHeight: root.layout?.barHeight ?? Style.barHeight
 
     Rectangle {
         id: visualCapsule
@@ -66,7 +67,7 @@ Item {
         }
 
         onEntered: {
-            TooltipService.show(root, pluginApi?.tr("widget.tooltip"), BarService.getTooltipDirection());
+            TooltipService.show(root, pluginApi?.tr("widget.tooltip"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
         }
 
         onExited: {

@@ -22,6 +22,7 @@ AtmoIconButton {
     // --- Shell-injected properties ------------------------------------------
     // Always null-guard every pluginApi access with optional chaining (?.).
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     // ShellScreen is a Quickshell type. The entry-point contract
     // (docs/specs/plugin-entry-point-contracts.md, BarWidget section) names
     // `property ShellScreen screen` as the canonical declaration; the
@@ -47,8 +48,8 @@ AtmoIconButton {
     // AGENTS.md (noctalia-dev/noctalia-plugins). Adding `?? ""` silently
     // swallows misses and hides broken keys from translators.
     tooltipText: pluginApi?.tr("bar.tooltip")
-    tooltipDirection: BarService.getTooltipDirection(screen?.name)
-    baseSize: Style.getCapsuleHeightForScreen(screen?.name)
+    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
     // The bar renders at its own scale; we opt out of the extra UI scale so
     // the capsule heights line up with neighboring bar widgets.
     applyUiScale: false

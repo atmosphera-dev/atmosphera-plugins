@@ -8,6 +8,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -27,9 +28,9 @@ Item {
             : (cfg.text ?? defaults.text ?? "")
 
     readonly property string screenName: screen?.name ?? ""
-    readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-    readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
+    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
 
     readonly property real contentWidth: isVertical ? capsuleHeight : label.implicitWidth + Style.marginL * 2
     readonly property real contentHeight: capsuleHeight
@@ -54,7 +55,7 @@ Item {
             anchors.centerIn: parent
             text: root.displayText
             color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-            font.pointSize: Style.barFontSize
+            font.pointSize: root.layout?.barFontSize ?? Style.barFontSize
         }
     }
 

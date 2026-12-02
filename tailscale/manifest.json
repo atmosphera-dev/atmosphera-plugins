@@ -1,9 +1,9 @@
 {
   "id": "tailscale",
   "name": "Tailscale",
-  "version": "1.5.13",
+  "version": "1.5.14",
   "minNoctaliaVersion": "4.0.0",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "nineluj",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

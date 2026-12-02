@@ -11,6 +11,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   // Required properties for bar widgets
   property ShellScreen screen
@@ -21,11 +22,11 @@ Item {
 
   // Bar positioning properties
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-  readonly property real barHeight: Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   // Configuration
   property var cfg: pluginApi?.pluginSettings || ({})
@@ -95,7 +96,7 @@ Item {
         var tooltip = (main && main.newsData && main.newsData.length > 0)
           ? main.newsData.length + " headlines\nLeft-click to view • Right-click for settings"
           : "Left-click to view • Right-click for settings";
-        TooltipService.show(root, tooltip, BarService.getTooltipDirection());
+        TooltipService.show(root, tooltip, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
       }
 
       onExited: {
