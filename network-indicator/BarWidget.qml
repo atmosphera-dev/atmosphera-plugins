@@ -10,6 +10,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var hostLayout: pluginApi?.layoutFor(root)
 
   property ShellScreen screen
   property string widgetId: ""
@@ -68,13 +69,13 @@ Item {
   property bool txActive: SystemStatService.txSpeed >= root.byteThresholdActive
   property bool rxActive: SystemStatService.rxSpeed >= root.byteThresholdActive
 
-  property string barPosition: Settings.data.bar.position || "top"
-  property string barDensity: Settings.data.bar.density || "compact"
+  property string barPosition: root.hostLayout?.barPosition ?? (Settings.data.bar.position || "top")
+  property string barDensity: root.hostLayout?.barDensity ?? (Settings.data.bar.density || "compact")
   property bool barIsSpacious: barDensity != "mini"
-  property bool barIsVertical: barPosition === "left" || barPosition === "right"
+  property bool barIsVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
-  readonly property real contentWidth: barIsVertical ? Style.capsuleHeight : content.implicitWidth + root.paddingLeft + root.paddingRight
-  readonly property real contentHeight: barIsVertical ? Math.round(content.implicitHeight + Style.marginM * 2) : Style.capsuleHeight
+  readonly property real contentWidth: barIsVertical ? (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight) : content.implicitWidth + root.paddingLeft + root.paddingRight
+  readonly property real contentHeight: barIsVertical ? Math.round(content.implicitHeight + Style.marginM * 2) : (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight)
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -97,7 +98,7 @@ Item {
     id: txSpeedElement
     text: root.txSpeed
     color: root.colorText
-    pointSize: Style.barFontSize * root.fontSizeModifier
+    pointSize: (root.hostLayout?.barFontSize ?? Style.barFontSize) * root.fontSizeModifier
     font.family: root.resolvedFontFamily
     font.weight: root.resolvedFontWeight
     font.italic: root.resolvedFontItalic
@@ -107,7 +108,7 @@ Item {
     id: rxSpeedElement
     text: root.rxSpeed
     color: root.colorText
-    pointSize: Style.barFontSize * root.fontSizeModifier
+    pointSize: (root.hostLayout?.barFontSize ?? Style.barFontSize) * root.fontSizeModifier
     font.family: root.resolvedFontFamily
     font.weight: root.resolvedFontWeight
     font.italic: root.resolvedFontItalic

@@ -11,6 +11,7 @@ PopupWindow {
   property var pluginApi: null
   property var bridgeState: ({})
   property var anchorItem: null
+  property var barLayout: null
 
   readonly property var bridge: bridgeState.bridge || ({})
   readonly property var hermes: bridgeState.hermes || ({})
@@ -68,7 +69,7 @@ PopupWindow {
   anchor.item: anchorItem
   anchor.rect.x: {
     if (!anchorItem || !screen) return 0;
-    var barPosition = Settings.getBarPositionForScreen(screen.name);
+    var barPosition = barLayout?.barPosition ?? Settings.getBarPositionForScreen(screen.name);
     if (barPosition === "right") return -implicitWidth - Style.marginM;
     if (barPosition === "left") return anchorItem.width + Style.marginM;
     var anchorGlobal = anchorItem.mapToItem(null, 0, 0);
@@ -82,8 +83,8 @@ PopupWindow {
   }
   anchor.rect.y: {
     if (!anchorItem || !screen) return 0;
-    var barPosition = Settings.getBarPositionForScreen(screen.name);
-    var barHeight = Style.getBarHeightForScreen(screen.name);
+    var barPosition = barLayout?.barPosition ?? Settings.getBarPositionForScreen(screen.name);
+    var barHeight = barLayout?.barHeight ?? Style.getBarHeightForScreen(screen.name);
     if (barPosition === "bottom") return -implicitHeight - Style.marginS;
     if (barPosition === "top") {
       var anchorGlobal = anchorItem.mapToItem(null, 0, 0);

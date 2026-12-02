@@ -12,13 +12,15 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     implicitWidth:  pill.width
     implicitHeight: pill.height
     readonly property bool _isRecording: (pluginApi?.mainInstance?.recordState ?? "") === "recording"
     BarPill {
         id: pill
+        barLayout: root.layout
         screen: root.screen
-        oppositeDirection: BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
         forceClose: true
         icon:        "crosshair"
         tooltipText: pluginApi?.tr("widget.tooltip")

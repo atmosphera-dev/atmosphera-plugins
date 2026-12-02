@@ -8,6 +8,7 @@ FocusScope {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   // ── SmartPanel integration ──
   readonly property var geometryPlaceholder: panelContainer
@@ -21,7 +22,7 @@ FocusScope {
   // Reads panelPosition from plugin settings. Values:
   //   "follow_launcher" (default) — same position as the app launcher
   //   "center", "top_center", "bottom_center", "top_left", etc.
-  readonly property string screenBarPosition: Settings.getBarPositionForScreen(pluginApi?.panelOpenScreen?.name)
+  readonly property string screenBarPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(pluginApi?.panelOpenScreen?.name)
 
   readonly property string configuredPosition: {
     var pos = pluginApi?.pluginSettings?.panelPosition || pluginApi?.manifest?.metadata?.defaultSettings?.panelPosition || "follow_launcher";
@@ -33,6 +34,8 @@ FocusScope {
   readonly property string panelPosition: {
     var pos = configuredPosition;
     if (pos === "follow_bar") {
+      if (screenBarPosition === "none")
+        return "center";
       if (screenBarPosition === "left" || screenBarPosition === "right")
         return "center_" + screenBarPosition;
       return screenBarPosition + "_center";
