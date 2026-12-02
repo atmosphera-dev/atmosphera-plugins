@@ -1,7 +1,7 @@
 {
   "id": "battery-wireless-devices",
   "name": "Battery for Wireless Devices",
-   "version": "1.0.12",
+   "version": "1.0.13",
   "minNoctaliaVersion": "4.6.6",
    "minAtmospheraVersion": "0.14.0",
   "author": "aslauw",

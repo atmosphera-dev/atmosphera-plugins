@@ -130,36 +130,24 @@ Item {
           pluginApi.openPanel(root.screen, root);
         }
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": pluginApi?.tr("menu.openPanel"),
-        "action": "open",
+        "id": "open",
         "icon": "external-link"
       },
       {
         "label": pluginApi?.tr("menu.clearHistory"),
-        "action": "clear",
+        "id": "clear",
         "icon": "trash"
-      },
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
       }
-    ]
-
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
+    ], action => {
       if (action === "open") {
         pluginApi?.openPanel(root.screen, root);
       } else if (action === "clear") {
@@ -167,10 +155,8 @@ Item {
           mainInstance.clearMessages(pluginApi?.settingsContext);
           ToastService.showNotice(pluginApi?.tr("toast.historyCleared"));
         }
-      } else if (action === "settings") {
-        BarService.openPluginSettings(screen, pluginApi.manifest);
       }
-    }
+    });
   }
 
   function buildTooltip() {

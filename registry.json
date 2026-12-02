@@ -40,7 +40,7 @@
       "author": "Codex",
       "description": "A Noctalia utility plugin for screen rotation tools on Niri and Hyprland.",
       "license": "MIT",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "tags": [
         "Bar",
         "Control Center",
@@ -76,7 +76,7 @@
       "author": "nzlov",
       "description": "Runs a local MCP HTTP service for agents to report session status and shows active sessions in the bar.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Bar",
         "Panel",
@@ -96,7 +96,7 @@
       "author": "adriamartin91",
       "description": "Displays real-time air quality data with EPA color coding. Supports Open-Meteo and AQICN data sources. Shows AQI index and pollutant breakdown.",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "Desktop",
@@ -116,7 +116,7 @@
       "author": "Dvaxert",
       "description": "AMD discrete GPU monitoring via rocm-smi with graphs and configurable metrics.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -140,7 +140,7 @@
       "author": "Ast",
       "description": "A plugin to manage updates on Arch",
       "license": "MIT",
-      "version": "2.1.20",
+      "version": "2.1.21",
       "tags": [
         "Bar",
         "Desktop",
@@ -161,7 +161,7 @@
       "author": "j-1in",
       "description": "AI Chat and Translation panel",
       "license": "MIT",
-      "version": "2.1.18",
+      "version": "2.1.19",
       "tags": [
         "Bar",
         "Panel",
@@ -198,7 +198,7 @@
       "author": "4rmcyt",
       "description": "Monitor and control auto-cpufreq daemon: governor, turbo boost, CPU stats, and force-override.",
       "license": "MIT",
-      "version": "2.6.10",
+      "version": "2.6.11",
       "tags": [
         "Bar",
         "Panel",
@@ -234,7 +234,7 @@
       "author": "Piero-93",
       "description": "A lightweight, efficient battery status bar widget and interactive control popup. This plugin displays real-time battery diagnostics (including dynamic power draw in Watts) and provides desktop controls to switch system power profiles or adjust hardware battery charge thresholds safely without needing root privileges.",
       "license": "GPLv3",
-      "version": "1.1.9",
+      "version": "1.1.10",
       "tags": [
         "Bar",
         "System",
@@ -253,7 +253,7 @@
       "author": "krteke",
       "description": "Extended battery monitor with current power draw, remaining time, battery health, and current power profile.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -272,7 +272,7 @@
       "author": "Wilfred Mallawa",
       "description": "Set the battery threshold for laptop batteries to extend battery lifespan",
       "license": "MIT",
-      "version": "1.2.14",
+      "version": "1.2.15",
       "tags": [
         "Bar",
         "Panel",
@@ -290,7 +290,7 @@
       "author": "aslauw",
       "description": "Bar widget showing battery levels for wireless peripherals (mouse, keyboard, headset, etc.) via OpenRazer and Solaar.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Indicator",
@@ -309,7 +309,7 @@
       "author": "Jostein Hanssen",
       "description": "Pause idle actions for an arbitrary duration from the Noctalia launcher.",
       "license": "MIT",
-      "version": "1.1.9",
+      "version": "1.1.10",
       "tags": [
         "Bar",
         "Launcher",
@@ -381,7 +381,7 @@
       "author": "Sovego",
       "description": "Auto clamshell on external display, with manual override",
       "license": "MIT",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "tags": [
         "Bar",
         "System",
@@ -401,7 +401,7 @@
       "author": "d7om",
       "description": "Claude Code (Anthropic agentic CLI) with full tool access, permission controls, session management, MCP servers, and device integration",
       "license": "MIT",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "tags": [
         "Bar",
         "Panel",
@@ -420,7 +420,7 @@
       "author": "yanekyuk",
       "description": "Clipboard history panel with search, pinning, and image previews.",
       "license": "MIT",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Utility",
         "Bar",
@@ -459,7 +459,7 @@
       "author": "blackbartblues",
       "description": "Advanced clipboard manager with history, search, keyboard navigation, ToDo integration, pinned items, notecards/sticky notes, and selection-to-notecard feature. Fully translated with comprehensive i18n support.",
       "license": "MIT",
-      "version": "2.4.15",
+      "version": "2.4.16",
       "tags": [
         "Utility",
         "Bar",
@@ -477,7 +477,7 @@
       "author": "ToRvaLDz",
       "description": "Toggle Cloudflare WARP from the bar. Shows connection status and mode.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Network",
@@ -544,7 +544,7 @@
       "author": "balor",
       "description": "Currency conversion utility via launcher and bar widget",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Launcher",
         "Utility"
@@ -721,7 +721,7 @@
       "author": "Hy4ri",
       "description": "Change the lightbar color of your DualShock 4 or DualSense controller with a color picker and recent color history.",
       "license": "MIT",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "tags": [
         "Hardware",
         "Gaming",
@@ -791,7 +791,7 @@
       "author": "Thomas Philippo",
       "description": "Monitor your git repositories from the Noctalia bar. See open issues and pull requests at a glance, without leaving your desktop.",
       "license": "MIT",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "tags": [
         "Development",
         "Bar",
@@ -848,7 +848,7 @@
       "author": "vasqs",
       "description": "Habitica dashboard and task scorer for Noctalia Shell with official avatar sprite rendering.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -867,7 +867,7 @@
       "author": "Pozzoo",
       "description": "Monitor and control Home Assistant entities from the bar. Requires qt6-websockets.",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "Panel",

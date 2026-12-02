@@ -19,7 +19,6 @@ Item {
     property var currentScreen: screen
 
     // Track currently open ToDo context menu
-    property var activeContextMenu: null
 
     // Refresh clipboard list and load notecards when panel becomes visible
     // Save notecards when panel is closed
@@ -223,11 +222,7 @@ Item {
                         colorBgHover: (typeof AtmoColor !== "undefined") ? AtmoColor.mHover : "#666666"
                         colorFg: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSurface : "#FFFFFF"
                         colorFgHover: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSurface : "#FFFFFF"
-                        onClicked: {
-                            if (root.pluginApi) {
-                                BarService.openPluginSettings(screen, root.pluginApi.manifest);
-                            }
-                        }
+                        onClicked: root.pluginApi?.openSettings(root)
                     }
 
                     NTextInput {
@@ -1176,8 +1171,6 @@ Item {
                     delegate: ClipboardCard {
                         clipboardItem: modelData
                         pluginApi: root.pluginApi
-                        screen: root.currentScreen
-                        panelRoot: root
                         height: listView.height
                         selected: index === root.selectedIndex
                         enableTodoIntegration: root.pluginApi?.settingsView?.enableTodoIntegration || false
@@ -1297,7 +1290,6 @@ Item {
                     delegate: ClipboardCard {
                         width: pinnedListView.width
                         height: Math.min(150, pinnedPanel.height * 0.25)
-                        panelRoot: root
                         clipboardItem: {
                             return {
                                 "id": modelData.id,
@@ -1310,7 +1302,6 @@ Item {
                         }
                         isPinned: true
                         pluginApi: root.pluginApi
-                        screen: root.currentScreen
                         selected: false
                         pinnedImageDataUrl: modelData.isImage ? modelData.content : ""  // Pass data URL directly
 

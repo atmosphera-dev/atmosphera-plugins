@@ -33,24 +33,17 @@ Item {
   implicitHeight: isBarVertical ? contentHeight : capsuleHeight
   visible: !(hideWhenEmpty && runningCount === 0)
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      { "label": pluginApi?.tr("menu.refresh"), "action": "refresh", "icon": "refresh" },
-      { "label": pluginApi?.tr("menu.restart"), "action": "restart", "icon": "reload" },
-      { "label": pluginApi?.tr("menu.settings"), "action": "settings", "icon": "settings" }
-    ]
-    onTriggered: action => {
-      contextMenu.close()
-      PanelService.closeContextMenu(screen)
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
+      { "label": pluginApi.tr("menu.refresh"), "id": "refresh", "icon": "refresh" },
+      { "label": pluginApi.tr("menu.restart"), "id": "restart", "icon": "reload" }
+    ], action => {
       if (action === "refresh") {
         root.mainInstance?.refreshAndPrune(pluginApi.settingsContext)
       } else if (action === "restart") {
         root.mainInstance?.restartService(pluginApi.settingsContext)
-      } else if (action === "settings" && pluginApi) {
-        BarService.openPluginSettings(screen, pluginApi.manifest)
       }
-    }
+    })
   }
 
   Rectangle {
@@ -94,7 +87,7 @@ Item {
       if (mouse.button === Qt.LeftButton) {
         if (pluginApi) pluginApi.togglePanel(root.screen, root)
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen)
+        root.openWidgetMenu()
       } else if (mouse.button === Qt.MiddleButton) {
         root.mainInstance?.refreshAndPrune(pluginApi.settingsContext)
       }

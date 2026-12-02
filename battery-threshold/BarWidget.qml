@@ -41,25 +41,6 @@ Item {
         }
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
-            {
-                "label": pluginApi?.tr("actions.widget-settings") || "Widget Settings",
-                "action": "widget-settings",
-                "icon": "settings"
-            }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
-            BarService.openPluginSettings(screen, pluginApi.manifest);
-        }
-    }
-
     MouseArea {
         id: mouseArea
         anchors.fill: parent
@@ -72,7 +53,7 @@ Item {
                 if (button.button === Qt.LeftButton) {
                     pluginApi.openPanel(root.screen);
                 } else if (button.button === Qt.RightButton && root.service?.isAvailable) {
-                    PanelService.showContextMenu(contextMenu, root, screen);
+                    pluginApi.showContextMenu(root, []);
                 }
             }
         }

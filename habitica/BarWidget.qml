@@ -57,38 +57,26 @@ AtmoIconButton {
   border.color: Style.capsuleBorderColor
   border.width: Style.capsuleBorderWidth
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": pluginApi?.tr("menu.openPanel"),
-        "action": "open-panel",
+        "id": "open-panel",
         "icon": "sword",
         "enabled": root.configured
       },
       {
         "label": pluginApi?.tr("menu.refresh"),
-        "action": "refresh",
+        "id": "refresh",
         "icon": "refresh",
         "enabled": root.configured && !(root.main?.isLoading ?? false)
       },
       {
-        "label": pluginApi?.tr("menu.openSettings"),
-        "action": "open-settings",
-        "icon": "settings"
-      },
-      {
         "label": pluginApi?.tr("menu.openHabitica"),
-        "action": "open-habitica",
+        "id": "open-habitica",
         "icon": "external-link"
       }
-    ]
-
-    onTriggered: action => {
-      contextMenu.close()
-      PanelService.closeContextMenu(screen)
-
+    ], action => {
       if (action === "open-panel") {
         pluginApi.openPanel(root.screen, root)
       } else if (action === "refresh") {
@@ -96,14 +84,10 @@ AtmoIconButton {
           root.main.refresh()
           ToastService.showNotice(pluginApi?.tr("toast.refreshing"))
         }
-      } else if (action === "open-settings") {
-        if (pluginApi?.manifest) {
-          BarService.openPluginSettings(screen, pluginApi.manifest)
-        }
       } else if (action === "open-habitica") {
         Qt.openUrlExternally("https://habitica.com")
       }
-    }
+    })
   }
 
   Rectangle {
@@ -143,7 +127,7 @@ AtmoIconButton {
   }
 
   onRightClicked: {
-    PanelService.showContextMenu(contextMenu, root, screen)
+    root.openWidgetMenu()
   }
 
   function buildTooltip() {

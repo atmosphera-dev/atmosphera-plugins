@@ -32,36 +32,20 @@ AtmoIconButton {
     border.color: Style.capsuleBorderColor
     border.width: Style.capsuleBorderWidth
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu() {
+        pluginApi?.showContextMenu(root, () => [
             {
                 "label": pluginApi?.tr("context.toggle"),
-                "action": "toggle-clipper",
+                "id": "toggle-clipper",
                 "icon": "clipboard"
-            },
-            {
-                "label": pluginApi?.tr("context.settings"),
-                "action": "open-settings",
-                "icon": "settings"
-            },
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
+            }
+        ], action => {
             if (action === "toggle-clipper") {
                 if (pluginApi?.togglePanel) {
                     pluginApi.togglePanel(screen);
                 }
-            } else if (action === "open-settings") {
-                if (pluginApi?.manifest) {
-                    BarService.openPluginSettings(screen, pluginApi.manifest);
-                }
             }
-        }
+        });
     }
 
     onClicked: {
@@ -71,6 +55,6 @@ AtmoIconButton {
     }
 
     onRightClicked: {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
     }
 }

@@ -111,28 +111,17 @@ Item {
 
   // ---- Right-click menu (shared) -----------------------------------------
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
-      },
+  function openWidgetMenu(item) {
+    pluginApi?.showContextMenu(item, () => [
       {
         "label": pluginApi?.tr("menu.refresh"),
-        "action": "refresh",
+        "id": "refresh",
         "icon": "refresh"
       }
-    ]
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(root.screen);
-      if (action === "settings")
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
-      else if (action === "refresh" && pluginApi && pluginApi.mainInstance)
-        pluginApi.mainInstance.refresh();
-    }
+    ], action => {
+      if (action === "refresh")
+        pluginApi?.mainInstance?.refresh();
+    });
   }
 
   // ---- Layout ------------------------------------------------------------
@@ -263,7 +252,7 @@ Item {
           onClicked: mouse => {
             TooltipService.hide();
             if (mouse.button === Qt.RightButton)
-              PanelService.showContextMenu(contextMenu, pill, root.screen);
+              root.openWidgetMenu(pill);
             else
               root.launch(pill.cfg);
           }

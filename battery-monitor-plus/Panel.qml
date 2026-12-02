@@ -7,7 +7,6 @@ import qs.Commons
 import qs.Services.Hardware
 import qs.Services.Networking
 import qs.Services.Power
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -106,11 +105,7 @@ Item {
             icon: "settings"
             tooltipText: pluginApi?.tr("menu.settings")
             baseSize: Style.baseWidgetSize * 0.8
-            onClicked: {
-              if (pluginApi) {
-                BarService.openPluginSettings(pluginApi.panelOpenScreen, pluginApi.manifest);
-              }
-            }
+            onClicked: root.pluginApi?.openSettings(root)
           }
 
           AtmoIconButton {

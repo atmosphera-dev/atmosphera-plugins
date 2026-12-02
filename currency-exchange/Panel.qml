@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 import "CurrencyData.js" as CurrencyData
 
@@ -96,12 +95,7 @@ Item {
             icon: "settings"
             tooltipText: pluginApi?.tr("panel.settings") || "Settings"
 
-            onClicked: {
-              var screen = pluginApi?.panelOpenScreen;
-              if (screen && pluginApi?.manifest) {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-              }
-            }
+            onClicked: root.pluginApi?.openSettings(root)
           }
           AtmoIconButton {
             baseSize: Style.baseWidgetSize * 0.8

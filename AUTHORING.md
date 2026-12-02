@@ -100,6 +100,38 @@ to `BarPill`. Outside a bar or panel host the lookup returns `null`, so use
 an appropriate fallback. A real layout can report `barPosition: "none"`
 and zero sizes when there is no bar; those are not null fallbacks.
 
+## Host-owned context menus and Settings (Atmosphera 0.14.0+)
+
+Pass an `Item` in the live bar, Control Center, panel, or desktop view. The
+host resolves the view, renders and closes its menu, then calls your callback
+with the selected ID. Dismissed menus and retired views do not dispatch.
+
+```qml
+onRightClicked: pluginApi.showContextMenu(root, () => [
+  { id: "refresh", label: pluginApi.tr("refresh"), icon: "refresh" }
+], action => {
+  if (action === "refresh")
+    root.refresh()
+})
+
+// Settings-only context menu: pluginApi.showContextMenu(root, [])
+// Explicit Settings gear or shortcut: pluginApi.openSettings(root)
+```
+
+Use stable row IDs and capture the clicked target for row-specific actions.
+The host appends Settings where available; do not add your own Settings row.
+Use `{ kind: "content" }` for a targeted menu without standard entries.
+`options.anchor` accepts an item in the same view or a point/rect in the
+requesting item's coordinates, not a screen or window.
+
+Explicit `openSettings(item)` requests plugin-wide Settings. A desktop
+widget's composed context menu keeps its wrapper's placed Settings entry.
+Let the host handle dirty-dialog refusal; do not close the source panel
+yourself. If a panel gear should close the panel, use
+`pluginApi.openSettings(root, { closeSource: true })`. The host closes the
+panel only after the editor is presented. Main, settings pages and detached
+windows cannot use a hosted view's menu API by guessing a screen.
+
 ## Declaring actions
 
 An optional manifest `actions` list exposes user-facing Main IPC operations to

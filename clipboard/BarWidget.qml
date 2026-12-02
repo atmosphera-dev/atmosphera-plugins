@@ -92,35 +92,18 @@ AtmoIconButton {
         }
     }
 
-    // Right-click: show a lightweight context menu. The menu itself is a
-    // child NPopupContextMenu; PanelService handles the visual attachment
-    // (the same service also closes the menu when another panel opens).
-    onRightClicked: {
-        PanelService.showContextMenu(contextMenu, root, screen);
-    }
+    onRightClicked: root.openWidgetMenu()
 
     // --- Context menu -------------------------------------------------------
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu() {
+        pluginApi?.showContextMenu(root, () => [
             {
                 "label": pluginApi?.tr("context.toggle"),
-                "action": "toggle",
+                "id": "toggle",
                 "icon": "clipboard-data"
-            },
-            {
-                "label": pluginApi?.tr("context.settings"),
-                "action": "open-settings",
-                "icon": "settings"
             }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
+        ], action => {
             if (action === "toggle") {
                 // Same anchoring concern as the left-click handler above:
                 // always pass `root` as the caller so the panel attaches to
@@ -132,11 +115,7 @@ AtmoIconButton {
                 } else if (pluginApi.openPanel) {
                     pluginApi.openPanel(screen, root);
                 }
-            } else if (action === "open-settings") {
-                if (pluginApi?.manifest) {
-                    BarService.openPluginSettings(screen, pluginApi.manifest);
-                }
             }
-        }
+        });
     }
 }
