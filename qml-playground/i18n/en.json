@@ -1,0 +1,31 @@
+{
+  "panel": {
+    "title": "QML Playground",
+    "unsupported": "This shell is too old for QML Playground.",
+    "loading": "Opening the playground...",
+    "empty": "Install a catalog plugin to start a fork.",
+    "installed": "{source} / {version}",
+    "fork": "Fork",
+    "unfork": "Unfork",
+    "confirm-unfork": "Discard the fork and its history?",
+    "cancel": "Cancel",
+    "discard-fork": "Discard fork",
+    "history": "History",
+    "hide-history": "Hide history",
+    "shipped": "Shipped {version}",
+    "revert": "Revert",
+    "conflict": "Version {version} conflicts with this fork.",
+    "conflict-toast": "{plugin} {version} conflicts with your fork. Your current version is still running."
+  },
+  "errors": {
+    "busy": "Another playground operation is in progress.",
+    "unavailable": "The playground is not ready for this plugin.",
+    "selection": "The shell could not change the running revision.",
+    "not-forked": "This plugin has no fork.",
+    "already-forked": "This plugin already has a working copy.",
+    "merge-open": "Finish or abort the merge first.",
+    "invalid-revision": "Invalid revision.",
+    "not-conflicted": "There is no matching conflict to resolve.",
+    "unresolved": "Resolve every conflicted file before completing the merge."
+  }
+}

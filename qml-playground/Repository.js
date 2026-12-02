@@ -1,0 +1,136 @@
+// Git plumbing. Every invocation uses the backend's isolated Process runner.
+
+function slot(key) {
+  const match = /^([0-9a-f]{6}):([A-Za-z0-9_-]+)$/.exec(key);
+  return match ? match[2] + "-" + match[1] : "";
+}
+
+function nul(text) {
+  return text.split("\0").filter(Boolean);
+}
+
+function serial(values, action) {
+  return values.reduce((pending, value) => pending.then(() => action(value)), Promise.resolve());
+}
+
+function open(run, fs, data) {
+  const repository = data + "/repo.git";
+  const options = ["-c", "user.name=QML Playground", "-c", "user.email=playground@localhost",
+    "-c", "user.useConfigOnly=true", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
+    "-c", "tag.gpgSign=false", "-c", "core.attributesFile=/dev/null", "-c", "core.autocrlf=false",
+    "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
+  const git = (args, cwd, env, allow) => run(["git"].concat(options,
+    cwd ? ["-C", cwd] : ["--git-dir=" + repository], args), env, null, allow);
+  const text = promise => promise.then(result => result.text.trim());
+  const init = () => run(["git"].concat(options,
+    ["init", "--quiet", "--bare", "--initial-branch=unused", "--template=", repository]));
+
+  function forPlugin(key) {
+    const name = slot(key);
+    const branch = "plugin/" + name;
+    const edit = data + "/edit/" + name;
+    const revisions = data + "/rev/" + name;
+    const prefix = "upstream/" + name + "/";
+    const work = (args, allow) => git(args, edit, null, allow);
+    const tags = () => text(git(["tag", "--list", prefix + "*"])).then(list => list ? list.split("\n") : []);
+    const revisionList = () => git(["worktree", "list", "--porcelain", "-z"]).then(result =>
+      nul(result.text).filter(field => field.startsWith("worktree " + revisions + "/"))
+        .map(field => field.slice("worktree ".length)));
+    const removeWorktree = dir => git(["worktree", "remove", "--force", dir]);
+    const unmerged = () => work(["diff", "--name-only", "--diff-filter=U", "-z"]).then(result => nul(result.text));
+    const head = () => text(work(["rev-parse", "HEAD"]));
+
+    function commitTree(tree, parent, message) {
+      return text(git(["commit-tree", tree].concat(parent ? ["-p", parent] : [], ["-m", message])));
+    }
+
+    function snapshot(directory, version, parent) {
+      // A bare-repository index dedicated to this import; never write to the install.
+      return fs(["stage", data]).then(result => {
+        const temporary = result.text.replace(/\n$/, "");
+        const index = temporary + "/index";
+        const source = args => run(["git"].concat(options, ["-C", directory,
+          "--git-dir=" + repository, "--work-tree=" + directory], args), {GIT_INDEX_FILE: index});
+        const cleanup = () => fs(["unlink", index]).then(() => fs(["rmdir", temporary]));
+        return source(["read-tree", "--empty"])
+          .then(() => source(["add", "--force", "--all", "--", "."]))
+          .then(() => text(source(["write-tree"])))
+          .then(tree => commitTree(tree, parent, "Shipped " + version))
+          .then(hash => cleanup().then(() => hash), error => cleanup().then(() => { throw error; }));
+      });
+    }
+
+    function upstream(directory, version, parent) {
+      if (!/^\d+\.\d+\.\d+$/.test(version))
+        return Promise.reject(new Error("Invalid installed version"));
+      const tag = prefix + version;
+      return git(["show-ref", "--verify", "--quiet", "refs/tags/" + tag], null, null, [1])
+        .then(result => {
+          if (result.code === 0) {
+            // A rollback/re-update needs the selected tree on top of the last
+            // imported tree. Do not move the original version tag.
+            return text(git(["rev-parse", tag + "^{tree}"]))
+              .then(tree => commitTree(tree, parent, "Select shipped " + version));
+          }
+          return snapshot(directory, version, parent)
+            .then(hash => git(["tag", tag, hash]).then(() => hash));
+        });
+    }
+
+    return {
+      edit, revisions, head, unmerged, upstream,
+      create: (directory, version) => upstream(directory, version, "").then(hash =>
+        fs(["mkdir", data + "/edit"]).then(() => git(["worktree", "add", "-b", branch, edit, hash]))
+          .then(() => hash)),
+      revision: hash => fs(["mkdir", revisions]).then(() => fs(["sequence", data + "/sequence-" + name]))
+        .then(result => {
+          const dir = revisions + "/" + result.text.trim() + "-" + hash.slice(0, 12);
+          return git(["worktree", "add", "--detach", dir, hash]).then(() => dir);
+        }),
+      removeWorktree,
+      retain: keep => revisionList().then(paths => serial(paths.filter(dir => !keep.includes(dir)), removeWorktree)),
+      drop: () => revisionList().then(paths => serial(paths, removeWorktree))
+        .then(() => git(["worktree", "list", "--porcelain", "-z"]))
+        .then(result => nul(result.text).includes("worktree " + edit) ? removeWorktree(edit) : null)
+        .then(() => git(["update-ref", "-d", "refs/heads/" + branch]))
+        .then(tags).then(names => serial(names, tag => git(["tag", "-d", tag])))
+        .then(() => fs(["rmdir", revisions])),
+      files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),
+      read: rel => fs(["read", edit, rel]).then(result => JSON.parse(result.text)),
+      save: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
+        .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel]))
+        .then(() => work(["--literal-pathspecs", "diff", "--cached", "--quiet", "--", rel], [1]))
+        .then(result => result.code ? work(["--literal-pathspecs", "commit", "-m", "Edit " + rel, "--", rel]) : null)
+        .then(head),
+      history: () => tags().then(names => Promise.all(names.map(tag =>
+        text(git(["rev-parse", tag])).then(hash => [hash, tag.slice(prefix.length)]))))
+        .then(shipped => work(["log", "--topo-order", "-z", "--format=%H%x00%h%x00%aI%x00%s", "HEAD"])
+          .then(result => {
+            const fields = nul(result.text);
+            const rows = [];
+            for (let i = 0; i < fields.length; i += 4) {
+              const hash = fields[i];
+              rows.push({commit: hash, short: fields[i + 1], date: fields[i + 2], subject: fields[i + 3],
+                upstream: shipped.filter(pair => pair[0] === hash).map(pair => pair[1])});
+            }
+            return rows;
+          })),
+      revert: hash => work(["merge-base", "--is-ancestor", hash, "HEAD"])
+        .then(() => work(["restore", "--source=" + hash, "--staged", "--worktree", "--", "."]))
+        .then(() => work(["commit", "--allow-empty", "-m", "Restore " + hash.slice(0, 12)]))
+        .then(head),
+      merge: hash => work(["merge", "--no-ff", "--no-edit", hash], [1]).then(result =>
+        unmerged().then(files => {
+          if (result.code && !files.length)
+            throw new Error(result.error || result.text.trim() || "Merge failed");
+          return files;
+        })),
+      resolve: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
+        .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel])).then(unmerged),
+      complete: () => work(["commit", "--no-edit"]).then(head),
+      abort: () => work(["merge", "--abort"])
+    };
+  }
+
+  return {init, forPlugin};
+}

@@ -1,0 +1,44 @@
+# QML Playground
+
+Fork an installed catalog plugin without changing its installed files. Open
+**QML Playground** from the action picker, select **Fork**, and use **History**
+to inspect or restore a revision. **Unfork** switches back to the installed
+version and discards the fork and its history after confirmation.
+
+Requires Git, Python 3 and an Atmosphera shell with plugin data directories,
+two-phase update interception and owner-aware working-copy completion. Older
+shells show a compatibility message instead of starting the engine. Built-in
+shell plugins, direct installs and the playground itself are excluded.
+
+The panel is a small front end for the engine, not a code editor. Shipped
+updates merge into the fork. A conflict leaves the previous version running;
+the panel and a toast identify the conflict. Disabling the playground switches
+back to installed versions without dropping the forks. Removing it also
+deletes the data. The shell cancels either action if an active working copy
+cannot be retired (for example, if you choose Keep Editing).
+
+## Backend API
+
+Call `pluginApi.mainInstance.backend` from a playground component. Use the
+`pluginId` (full install key) returned by `forkablePlugins()`. Check `supported`
+and `ready` before operating. `busyPlugins[pluginId]` indicates serialization.
+
+- `forkablePlugins()` returns `[{pluginId, name, version, source}]`.
+- `isForked(pluginId)` returns a boolean. `conflict(pluginId)` returns `null`
+  or `{files, upstreamVersion}`. An empty conflict file list means all files
+  are staged but the merge still needs to be completed.
+- `fork`, `saveFile`, `revertTo`, and `completeMerge` return the served path.
+- `files` lists tracked relative paths, and `readFile` reads UTF-8 text from
+  the editable tree. `saveFile(pluginId, rel, text)` and
+  `resolveFile(pluginId, rel, text)` accept UTF-8 text for a single relative
+  path. `resolveFile` returns the remaining conflict paths.
+- `history` returns newest-first `{commit, short, date, subject, upstream}`
+  records. `upstream` contains the shipped versions tagging that commit.
+  `revertTo(pluginId, commit)` adds a restoration commit, not a history rewrite.
+- `unfork` clears and discards the fork. `abortMerge` leaves the current
+  revision serving. A newer queued update may subsequently require a merge.
+
+Operations that touch Git or disk return a Promise of `{ok, value}` or
+`{ok: false, error}`. Failed publication leaves the previous revision serving
+and does not lose the committed edit. After a change, `historyChanged(pluginId)`
+signals that consumers can refresh. See [the guest harness](tests/README.md).

@@ -1,0 +1,27 @@
+{
+  "id": "qml-playground",
+  "name": "QML Playground",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
+  "tags": ["Panel", "Development"],
+  "entryPoints": {
+    "main": "Main.qml",
+    "panel": "Panel.qml"
+  },
+  "metadata": {
+    "settingsSchema": { "version": 1, "fields": {} }
+  },
+  "actions": [
+    {
+      "id": "toggle",
+      "label": "QML Playground",
+      "description": "Open or close the QML Playground panel.",
+      "icon": "terminal",
+      "panel": "toggle"
+    }
+  ]
+}
