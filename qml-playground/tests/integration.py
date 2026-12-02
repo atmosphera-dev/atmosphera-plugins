@@ -17,6 +17,7 @@ ROOT = Path("/home/tester/Projects/plugin-overlay")
 UUID = "411724f8-016e-4f2a-a16e-da408530afea"
 HERE = Path(__file__).resolve().parent
 NAMES = ("qml-playground", "playground-clean", "playground-conflict", "playground-other")
+RECEIPTS = {"import-retry": 13, "clean-publication": 14, "conflict-publication": 15, "unfork-retry": 16}
 MAIN = """import QtQuick
 Item {
   required property var pluginApi
@@ -77,13 +78,16 @@ def setup(work, shell_src):
         folder = config / "plugins" / key
         if name == NAMES[0]:
             shutil.copytree(HERE.parent, catalog / name, ignore=shutil.ignore_patterns("tests", "__pycache__"))
-            shutil.copytree(catalog / name, folder / "1.0.0")
-            entries.append(json.loads((catalog / name / "manifest.json").read_text()))
+            manifest = json.loads((catalog / name / "manifest.json").read_text())
+            installed_version = manifest["version"]
+            shutil.copytree(catalog / name, folder / installed_version)
+            entries.append(manifest)
         else:
-            fixture(folder / "1.0.0", name, "1.0.0")
+            installed_version = "1.0.0"
+            fixture(folder / installed_version, name, installed_version)
             entries.append(fixture(catalog / name, name, "1.1.0",
                                    text="shipped conflict" if name == NAMES[2] else "shipped", upstream="new"))
-        put_json(folder / ".versions.json", {"active": "1.0.0", "previous": None})
+        put_json(folder / ".versions.json", {"active": installed_version, "previous": None})
         states[key] = {"enabled": True, "sourceUrl": source}
     fixture(config / "plugins" / "playground-direct" / "1.0.0", "playground-direct", "1.0.0")
     put_json(config / "plugins" / "playground-direct" / ".versions.json", {"active": "1.0.0", "previous": None})
@@ -124,7 +128,7 @@ def setup(work, shell_src):
     return catalog, keys, poison, marker
 
 
-def test(shell, work, output, socket):
+def test(shell, work, output, socket, case):
     catalog, keys, poison, marker = setup(work, shell)
     config = work / "config"
     data = config / "plugins" / keys[NAMES[0]] / "data"
@@ -144,13 +148,13 @@ def test(shell, work, output, socket):
         env = dict(witness_env, GIT_CONFIG_GLOBAL="/dev/null")
         return subprocess.check_output(["git", "--git-dir=" + str(repo), *args], env=env, text=True).strip()
 
-    def run(phase, cases):
+    def run(phase, cases, expected_merge=""):
         env = dict(os.environ, HOME=str(work / "home"), XDG_CONFIG_HOME=str(work / "home" / ".config"),
                    XDG_RUNTIME_DIR=str(work / "r"), WAYLAND_DISPLAY="/run/user/1000/wayland-1", NIRI_SOCKET=socket,
                    ATMOSPHERA_CONFIG_DIR=str(config) + "/", ATMOSPHERA_CACHE_DIR=str(work / "cache") + "/",
                    ATMOSPHERA_STATE_DIR=str(work / "state") + "/", ATMOSPHERA_SETTINGS_FILE=str(config / "settings.json"),
                    ATMOSPHERA_UPGRADELOG_URL="http://127.0.0.1:9", ATMOSPHERA_DEBUG="0", QT_FORCE_STDERR_LOGGING="1",
-                   PLAYGROUND_PHASE=phase, PLAYGROUND_CATALOG=catalog.as_uri(),
+                    PLAYGROUND_PHASE=phase, PLAYGROUND_CATALOG=catalog.as_uri(), PLAYGROUND_EXPECTED_MERGE=expected_merge,
                    PLAYGROUND_SHELL_VERSION=(shell / "VERSION").read_text().strip(),
                    GIT_CONFIG_GLOBAL=str(poison), GIT_AUTHOR_NAME="Wrong environment author")
         log_path = output / (phase + ".log")
@@ -162,6 +166,17 @@ def test(shell, work, output, socket):
         text = log_path.read_text(errors="replace")
         observed = [int(case) for case in re.findall(r"PLAYGROUND_PASS: (\d+)", text)]
         require(process.returncode == 0 and observed == cases, f"{phase}: exit {process.returncode}, observed {observed}; see {log_path}")
+        return text
+
+    if case:
+        if case.endswith("-publication"):
+            trace = run(case, [])
+            witness = re.search(r"PLAYGROUND_BOUNDARY: Git merge ([0-9a-f]{40}) committed", trace)
+            require(witness, f"{case}: no Git merge witness before restart")
+            run(case + "-resume", [RECEIPTS[case]], expected_merge=witness[1])
+        else:
+            run(case, [RECEIPTS[case]])
+        return
 
     clean, conflict = map(slot, NAMES[1:3])
     run("prepare", [1, 2, 3])
@@ -198,6 +213,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--case", choices=RECEIPTS, help="run just one receipt regression")
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
     if (Path.home() != Path("/home/tester") or os.getuid() != 1000 or not HERE.is_relative_to(ROOT)
@@ -212,8 +228,19 @@ def main():
     if len(sockets) != 1 or not Path("/run/user/1000/wayland-1").is_socket():
         parser.error("Expected one guest Niri socket and wayland-1")
     output.mkdir(parents=True)
-    with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:
-        test(shell, Path(sandbox), output, str(sockets[0]))
+    cases = [args.case] if args.case else [None, *RECEIPTS]
+    failures = []
+    for case in cases:
+        with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:
+            try:
+                test(shell, Path(sandbox), output, str(sockets[0]), case)
+            except AssertionError as error:
+                failures.append(str(error))
+            else:
+                if case:
+                    print(f"PASS: {case}")
+    if failures:
+        parser.exit(1, "\n".join(failures) + "\n")
 
 
 if __name__ == "__main__":

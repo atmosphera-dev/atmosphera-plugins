@@ -31,6 +31,7 @@ function open(run, fs, data) {
     const edit = data + "/edit/" + name;
     const revisions = data + "/rev/" + name;
     const prefix = "upstream/" + name + "/";
+    const cleanupRef = "refs/playground/cleanup/" + name;
     const work = (args, allow) => git(args, edit, null, allow);
     const tags = () => text(git(["tag", "--list", prefix + "*"])).then(list => list ? list.split("\n") : []);
     const revisionList = () => git(["worktree", "list", "--porcelain", "-z"]).then(result =>
@@ -39,6 +40,9 @@ function open(run, fs, data) {
     const removeWorktree = dir => git(["worktree", "remove", "--force", dir]);
     const unmerged = () => work(["diff", "--name-only", "--diff-filter=U", "-z"]).then(result => nul(result.text));
     const head = () => text(work(["rev-parse", "HEAD"]));
+    const hasRef = ref => git(["show-ref", "--verify", "--quiet", ref], null, null, [1])
+      .then(result => result.code === 0);
+    const cleanupPending = () => hasRef(cleanupRef);
 
     function commitTree(tree, parent, message) {
       return text(git(["commit-tree", tree].concat(parent ? ["-p", parent] : [], ["-m", message])));
@@ -51,12 +55,15 @@ function open(run, fs, data) {
         const index = temporary + "/index";
         const source = args => run(["git"].concat(options, ["-C", directory,
           "--git-dir=" + repository, "--work-tree=" + directory], args), {GIT_INDEX_FILE: index});
-        const cleanup = () => fs(["unlink", index]).then(() => fs(["rmdir", temporary]));
+        const cleanup = () => fs(["unlink", index + ".lock"]).then(() => fs(["unlink", index]))
+          .then(() => fs(["rmdir", temporary]));
         return source(["read-tree", "--empty"])
           .then(() => source(["add", "--force", "--all", "--", "."]))
           .then(() => text(source(["write-tree"])))
           .then(tree => commitTree(tree, parent, "Shipped " + version))
-          .then(hash => cleanup().then(() => hash), error => cleanup().then(() => { throw error; }));
+          .then(hash => cleanup().then(() => hash), error => cleanup().catch(failure => {
+            console.warn("QML Playground snapshot cleanup: " + failure.message);
+          }).then(() => { throw error; }));
       });
     }
 
@@ -78,7 +85,11 @@ function open(run, fs, data) {
     }
 
     return {
-      edit, revisions, head, unmerged, upstream,
+      edit, revisions, head, unmerged, upstream, cleanupPending,
+      exists: () => hasRef("refs/heads/" + branch),
+      mergeHead: () => text(work(["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], [1])),
+      markCleanup: () => cleanupPending().then(marked => marked ? null
+        : head().then(hash => git(["update-ref", cleanupRef, hash]))),
       create: (directory, version) => upstream(directory, version, "").then(hash =>
         fs(["mkdir", data + "/edit"]).then(() => git(["worktree", "add", "-b", branch, edit, hash]))
           .then(() => hash)),
@@ -94,7 +105,8 @@ function open(run, fs, data) {
         .then(result => nul(result.text).includes("worktree " + edit) ? removeWorktree(edit) : null)
         .then(() => git(["update-ref", "-d", "refs/heads/" + branch]))
         .then(tags).then(names => serial(names, tag => git(["tag", "-d", tag])))
-        .then(() => fs(["rmdir", revisions])),
+        .then(() => fs(["rmdir", revisions]))
+        .then(() => git(["update-ref", "-d", cleanupRef])),
       files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),
       read: rel => fs(["read", edit, rel]).then(result => JSON.parse(result.text)),
       save: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
@@ -119,12 +131,15 @@ function open(run, fs, data) {
         .then(() => work(["restore", "--source=" + hash, "--staged", "--worktree", "--", "."]))
         .then(() => work(["commit", "--allow-empty", "-m", "Restore " + hash.slice(0, 12)]))
         .then(head),
-      merge: hash => work(["merge", "--no-ff", "--no-edit", hash], [1]).then(result =>
-        unmerged().then(files => {
+      merge: hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1]).then(ancestor => {
+        if (ancestor.code === 0)
+          return [];
+        return work(["merge", "--no-ff", "--no-edit", hash], [1]).then(result => unmerged().then(files => {
           if (result.code && !files.length)
             throw new Error(result.error || result.text.trim() || "Merge failed");
           return files;
-        })),
+        }));
+      }),
       resolve: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
         .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel])).then(unmerged),
       complete: () => work(["commit", "--no-edit"]).then(head),

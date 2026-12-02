@@ -37,6 +37,10 @@ and `ready` before operating. `busyPlugins[pluginId]` indicates serialization.
   `revertTo(pluginId, commit)` adds a restoration commit, not a history rewrite.
 - `unfork` clears and discards the fork. `abortMerge` leaves the current
   revision serving. A newer queued update may subsequently require a merge.
+- `retryUpdate(pluginId)` retries a paused capture or publication and returns
+  the selected path. `updatePaused(pluginId)` indicates when an update needs
+  retry. If `cleanupPending(pluginId)` is true, retry `unfork` to finish Git
+  cleanup; the installed version is already selected.
 
 Operations that touch Git or disk return a Promise of `{ok, value}` or
 `{ok: false, error}`. Failed publication leaves the previous revision serving
