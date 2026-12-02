@@ -10,13 +10,14 @@ Rectangle {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
 
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
 
     implicitWidth: row.implicitWidth + Style.marginM * 2
-    implicitHeight: Style.barHeight
+    implicitHeight: root.layout?.barHeight ?? Style.barHeight
 
     color: Style.capsuleColor
     radius: Style.radiusM

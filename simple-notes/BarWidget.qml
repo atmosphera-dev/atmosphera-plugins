@@ -8,14 +8,15 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property string barPosition: Settings.data.bar.position || "top"
-  readonly property bool barIsVertical: barPosition === "left" || barPosition === "right"
+  readonly property string barPosition: (root.layout?.barPosition ?? Settings.data.bar.position) || "top"
+  readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   // Settings
   readonly property bool showCount: pluginApi?.pluginSettings?.showCountInBar ?? true
@@ -26,8 +27,8 @@ Item {
 
   readonly property int noteCount: getIntValue(pluginApi?.pluginSettings?.count, 0)
 
-  readonly property real contentWidth: barIsVertical ? Style.capsuleHeight : contentRow.implicitWidth + Style.marginM * 2
-  readonly property real contentHeight: Style.capsuleHeight
+  readonly property real contentWidth: barIsVertical ? (root.layout?.capsuleHeight ?? Style.capsuleHeight) : contentRow.implicitWidth + Style.marginM * 2
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -56,7 +57,7 @@ Item {
         visible: !barIsVertical && root.showCount
         text: root.noteCount.toString()
         color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-        font.pointSize: Style.barFontSize
+        font.pointSize: root.layout?.barFontSize ?? Style.barFontSize
         font.weight: Font.Medium
       }
     }

@@ -1,9 +1,9 @@
 {
     "id": "spotify-player",
     "name": "Spotify Player",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "minNoctaliaVersion": "4.7.6",
-    "minAtmospheraVersion": "0.11.0",
+    "minAtmospheraVersion": "0.14.0",
     "author": "suvi",
     "license": "GPL 3.0",
     "repository": "https://github.com/noctalia-dev/noctalia-plugins",

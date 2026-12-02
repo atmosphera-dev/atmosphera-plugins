@@ -7,6 +7,7 @@ AtmoIconButton {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -21,9 +22,9 @@ AtmoIconButton {
     readonly property bool hideWhenUnavailable: pluginApi?.pluginSettings?.hideWhenUnavailable ?? pluginDefaults.hideWhenUnavailable ?? false
     readonly property bool disableHoverIcon: pluginApi?.pluginSettings?.disableHoverIcon ?? pluginDefaults.disableHoverIcon ?? false
 
-    readonly property string barPosition: Settings.getBarPositionForScreen(screen?.name ?? "")
+    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name ?? "")
     readonly property bool flipHoverIcons: barPosition === "bottom"
-    readonly property bool isVerticalBar: barPosition === "left" || barPosition === "right"
+    readonly property bool isVerticalBar: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
     visible: available || !hideWhenUnavailable
 
@@ -36,8 +37,8 @@ AtmoIconButton {
     tooltipText: !available
         ? (!mainInstance?.gsettingsOk ? pluginApi?.tr("tooltip.noGsettings") : pluginApi?.tr("tooltip.noSqueekboard"))
         : (keyboardActive ? pluginApi?.tr("tooltip.active") : pluginApi?.tr("tooltip.hidden"))
-    tooltipDirection: BarService.getTooltipDirection(screen?.name)
-    baseSize: Style.getCapsuleHeightForScreen(screen?.name)
+    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
     applyUiScale: false
     customRadius: Style.radiusL
     colorBg: Style.capsuleColor

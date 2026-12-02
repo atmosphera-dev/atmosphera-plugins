@@ -10,6 +10,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var hostLayout: pluginApi?.layoutFor(root)
 
   property ShellScreen screen
   property string widgetId: ""
@@ -19,11 +20,11 @@ Item {
 
   // Bar positioning properties
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-  readonly property real barHeight: Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real barHeight: root.hostLayout?.barHeight ?? Style.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   // Access main instance for state
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
@@ -56,8 +57,8 @@ Item {
 
   property real margins: removeMargins ? 0 : Style.marginM * 2
 
-  readonly property real contentWidth: isVertical ? Style.capsuleHeight : Math.round(layout.implicitWidth + margins)
-  readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : Style.capsuleHeight
+  readonly property real contentWidth: isVertical ? (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight) : Math.round(layout.implicitWidth + margins)
+  readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight)
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -168,7 +169,7 @@ Item {
     onEntered: {
       var tooltipText = buildTooltip();
       if (tooltipText) {
-        TooltipService.show(root, tooltipText, BarService.getTooltipDirection());
+        TooltipService.show(root, tooltipText, (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection()));
       }
     }
     onExited: TooltipService.hide()
