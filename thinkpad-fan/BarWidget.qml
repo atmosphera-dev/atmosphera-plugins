@@ -12,6 +12,7 @@ Item {
 
     // ===== NOCTALIA REQUIRED PROPERTIES =====
     property var pluginApi: null
+    readonly property var hostLayout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -19,8 +20,8 @@ Item {
     property int sectionWidgetsCount: 0
 
     readonly property string screenName: screen ? (screen.name ?? "") : ""
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(root.screenName)
-    readonly property real barFontSize: Style.getBarFontSizeForScreen(root.screenName)
+    readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(root.screenName)
+    readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
     readonly property string fixedFont: Settings.data.ui.fontFixed
 
     // Special fan level identifiers as reported by /proc/acpi/ibm/fan
@@ -73,7 +74,7 @@ Item {
     readonly property real contentWidth: layout.implicitWidth + Style.marginS * 2
     readonly property real contentHeight: capsuleHeight
     implicitWidth: contentWidth
-    implicitHeight: Style.barHeight
+    implicitHeight: root.hostLayout?.barHeight ?? Style.barHeight
 
     readonly property bool isCustomActive: root.fanLevel !== root.levelAuto && root.fanLevel !== root.levelOff
     readonly property bool isOff: root.fanLevel === root.levelOff

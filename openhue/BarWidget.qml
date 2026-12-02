@@ -10,6 +10,7 @@ Item {
 
   // Plugin API (injected by PluginService)
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   // Required properties for bar widgets
   property ShellScreen screen
@@ -19,7 +20,7 @@ Item {
   property int sectionWidgetsCount: 0
 
   readonly property real contentWidth: row.implicitWidth + Style.marginS * 2
-  readonly property real contentHeight: Style.barHeight
+  readonly property real contentHeight: root.layout?.barHeight ?? Style.barHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight

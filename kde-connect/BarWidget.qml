@@ -13,6 +13,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
   property ShellScreen screen
@@ -36,9 +37,10 @@ Item {
 
   BarPill {
     id: pill
+    barLayout: root.layout
 
     screen: root.screen
-    oppositeDirection: BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
     customIconColor: AtmoColor.resolveColorKeyOptional(root.iconColorKey)
     customTextColor: AtmoColor.resolveColorKeyOptional(root.textColorKey)
     icon: KDEConnectUtils.getConnectionStateIcon(root.settingsConsumer?.mainDevice ?? null, KDEConnect.daemonAvailable)

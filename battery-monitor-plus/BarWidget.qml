@@ -14,6 +14,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
 
   // Keep the official Battery widget property surface so Bar.qml can pass its normal context.
@@ -28,9 +29,9 @@ Item {
   readonly property var monitor: settingsClient?.observation
 
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
 
   readonly property string displayMode: cfg.displayMode ?? defaults.displayMode ?? "graphic-clean"
   readonly property bool useGraphicMode: displayMode === "graphic" || displayMode === "graphic-clean"
@@ -165,7 +166,7 @@ Item {
 
       NBattery {
         id: nBattery
-        baseSize: (Style.getBarHeightForScreen(root.screenName) / root.capsuleHeight) * Style.fontSizeXXS
+        baseSize: ((root.layout?.barHeight ?? Style.getBarHeightForScreen(root.screenName)) / root.capsuleHeight) * Style.fontSizeXXS
         showPercentageText: root.displayMode !== "graphic-clean"
         percentage: root.percent
         ready: root.isReady
@@ -181,7 +182,7 @@ Item {
       NText {
         visible: root.barExtraText.length > 0
         text: `· ${root.barExtraText}`
-        pointSize: Style.getBarFontSizeForScreen(root.screenName)
+        pointSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
         font.weight: Style.fontWeightMedium
         color: graphicMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
       }
@@ -195,7 +196,7 @@ Item {
 
       NBattery {
         Layout.alignment: Qt.AlignHCenter
-        baseSize: (Style.getBarHeightForScreen(root.screenName) / root.capsuleHeight) * Style.fontSizeXXS
+        baseSize: ((root.layout?.barHeight ?? Style.getBarHeightForScreen(root.screenName)) / root.capsuleHeight) * Style.fontSizeXXS
         showPercentageText: root.displayMode !== "graphic-clean"
         vertical: true
         percentage: root.percent
@@ -214,7 +215,7 @@ Item {
         visible: root.verticalBarExtraText.length > 0
         Layout.alignment: Qt.AlignHCenter
         text: root.verticalBarExtraText
-        pointSize: Math.max(Style.fontSizeXXS, Style.getBarFontSizeForScreen(root.screenName) * 0.75)
+        pointSize: Math.max(Style.fontSizeXXS, (root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)) * 0.75)
         font.weight: Style.fontWeightMedium
         color: graphicMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
         horizontalAlignment: Text.AlignHCenter
@@ -254,7 +255,7 @@ Item {
     cursorShape: Qt.PointingHandCursor
     onEntered: {
       if (root.tooltipContent) {
-        TooltipService.show(root, root.tooltipContent, BarService.getTooltipDirection(root.screen?.name));
+        TooltipService.show(root, root.tooltipContent, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)));
         tooltipRefreshTimer.start();
       }
     }
@@ -287,9 +288,10 @@ Item {
 
   BarPill {
     id: pill
+    barLayout: root.layout
     visible: !root.useGraphicMode
     screen: root.screen
-    oppositeDirection: BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
     icon: BatteryService.getIcon(root.percent, root.isCharging, root.isPluggedIn, root.isReady)
     text: iconModeText()
     suffix: iconModeSuffix()

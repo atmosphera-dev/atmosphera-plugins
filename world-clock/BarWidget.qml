@@ -11,6 +11,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   // Required properties for bar widgets
   property ShellScreen screen
@@ -21,11 +22,11 @@ Item {
 
   // Bar positioning properties
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isVertical: barPosition === "left" || barPosition === "right"
-  readonly property real barHeight: Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   // Configuration
   property var cfg: pluginApi?.pluginSettings || ({})
@@ -187,7 +188,7 @@ Item {
       AtmoIcon {
         icon: "history"
         color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-        pointSize: Style.toOdd(Style.capsuleHeight * 0.5)
+        pointSize: Style.toOdd((root.layout?.capsuleHeight ?? Style.capsuleHeight) * 0.5)
         Layout.alignment: Qt.AlignVCenter
       }
 
@@ -251,7 +252,7 @@ Item {
 
     onEntered: {
       if (tooltipText) {
-        TooltipService.show(root, tooltipText, BarService.getTooltipDirection());
+        TooltipService.show(root, tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
       }
     }
 

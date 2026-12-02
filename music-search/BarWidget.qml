@@ -9,6 +9,7 @@ Item {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -16,8 +17,8 @@ Item {
   property int sectionWidgetsCount: 0
 
   readonly property var mainInstance: pluginApi?.mainInstance
-  readonly property string barPosition: Settings.data.bar.position || "top"
-  readonly property bool isVerticalBar: barPosition === "left" || barPosition === "right"
+  readonly property string barPosition: (root.layout?.barPosition ?? Settings.data.bar.position) || "top"
+  readonly property bool isVerticalBar: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property bool activePlayback: mainInstance?.isPlaying === true || mainInstance?.playbackStarting === true
   readonly property string trackTitle: (mainInstance?.currentTitle || "").trim()
   readonly property string pillText: activePlayback && trackTitle.length > 0 ? trackTitle : ""
@@ -33,9 +34,10 @@ Item {
 
   BarPill {
     id: pill
+    barLayout: root.layout
 
     screen: root.screen
-    oppositeDirection: BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
     icon: activePlayback ? (mainInstance?.isPaused === true ? "player-pause-filled" : "disc") : "music"
     text: root.showHoverTrackTitle ? root.pillText : ""
     autoHide: false

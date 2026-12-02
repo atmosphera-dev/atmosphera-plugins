@@ -10,6 +10,7 @@ import "./common/MonitorCommands.js" as Commands
 Item {
     id: root
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     onPluginApiChanged: pluginApi?.mainInstance?.registerRuntime(pluginApi)
     Component.onCompleted: pluginApi?.mainInstance?.registerRuntime(pluginApi)
     property ShellScreen screen
@@ -121,6 +122,7 @@ Item {
 
     BarPill {
         id: pill
+        barLayout: root.layout
 
         screen: root.screen
         tooltipText: root.pluginApi?.tr("barWidget.tooltip")

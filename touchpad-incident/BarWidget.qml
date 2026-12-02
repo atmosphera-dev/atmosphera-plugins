@@ -8,6 +8,7 @@ AtmoIconButton {
   id: root
 
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
   property ShellScreen screen
   property string widgetId: ""
   property string section: ""
@@ -17,7 +18,7 @@ AtmoIconButton {
   readonly property var marker: pluginApi?.mainInstance
   readonly property string resultState: marker ? marker.resultState : "idle"
 
-  baseSize: Style.getCapsuleHeightForScreen(screen ? screen.name : "")
+  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen ? screen.name : "")
   applyUiScale: false
   customRadius: Style.radiusL
   colorBg: Style.capsuleColor
@@ -29,7 +30,7 @@ AtmoIconButton {
   enabled: !!marker && marker.canMark
 
   icon: resultState === "success" ? "pointer-check" : resultState === "error" ? "pointer-x" : "pointer-exclamation"
-  tooltipDirection: BarService.getTooltipDirection(screen ? screen.name : "")
+  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen ? screen.name : "")
   tooltipText: {
     if (!pluginApi)
       return "Touchpad Incident";

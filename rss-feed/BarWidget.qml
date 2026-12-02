@@ -10,6 +10,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
 
     property ShellScreen screen
     property string widgetId: ""
@@ -17,7 +18,7 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
 
-    readonly property bool isVertical: Settings.data.bar.position === "left" || Settings.data.bar.position === "right"
+    readonly property bool isVertical: root.layout?.barIsVertical ?? (Settings.data.bar.position === "left" || Settings.data.bar.position === "right")
 
     // Configuration
     property var cfg: pluginApi?.pluginSettings || ({})
@@ -151,8 +152,8 @@ Item {
     readonly property real visualContentWidth: rowLayout.implicitWidth + (unreadCount > 0 ? Style.marginM * 2 : Style.marginS)
     readonly property real visualContentHeight: rowLayout.implicitHeight + (unreadCount > 0 ? Style.marginM * 2 : Style.marginS)
 
-    readonly property real contentWidth: Math.max(48, isVertical ? Style.capsuleHeight : visualContentWidth)
-    readonly property real contentHeight: Math.max(28, isVertical ? visualContentHeight : Style.capsuleHeight)
+    readonly property real contentWidth: Math.max(48, isVertical ? (root.layout?.capsuleHeight ?? Style.capsuleHeight) : visualContentWidth)
+    readonly property real contentHeight: Math.max(28, isVertical ? visualContentHeight : (root.layout?.capsuleHeight ?? Style.capsuleHeight))
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
@@ -389,7 +390,7 @@ Item {
 
             AtmoIcon {
                 icon: "rss"
-                pointSize: Style.barFontSize
+                pointSize: root.layout?.barFontSize ?? Style.barFontSize
                 color: error ? AtmoColor.mOnError : loading ? AtmoColor.mPrimary : AtmoColor.mOnSurface
 
                 NumberAnimation on opacity {
@@ -418,7 +419,7 @@ Item {
                     id: badgeText
                     anchors.centerIn: parent
                     text: unreadCount > 99 ? "99+" : unreadCount.toString()
-                    pointSize: Style.barFontSize
+                    pointSize: root.layout?.barFontSize ?? Style.barFontSize
                     color: error ? AtmoColor.mOnError : AtmoColor.mOnPrimary
                 }
 

@@ -11,6 +11,7 @@ Item {
     id: root
 
     property var pluginApi: null
+    readonly property var layout: pluginApi?.layoutFor(root)
     property ShellScreen screen
     property string widgetId: ""
     property string section: ""
@@ -28,8 +29,8 @@ Item {
     readonly property string expandDirection: cfg.expandDirection ?? defaults.expandDirection
     readonly property bool isVertical: expandDirection === "up" || expandDirection === "down"
 
-    readonly property string barPosition: Settings.getBarPositionForScreen(screen?.name)
-    readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
+    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
+    readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
     readonly property bool needsPanel: (isBarVertical && (expandDirection === "left" || expandDirection === "right")) ||
                                        (!isBarVertical && (expandDirection === "up" || expandDirection === "down"))
@@ -46,7 +47,7 @@ Item {
     // Visibility settings
     readonly property bool hideEmpty: cfg.hideEmptyWorkspaces ?? defaults.hideEmptyWorkspaces
 
-    readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screen?.name)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
     readonly property real mainPillSize: Math.round(capsuleHeight * primarySize / 2) * 2
     readonly property real mainIconSize: Style.toOdd(mainPillSize * 0.55)
     readonly property real pillSpacing: Style.marginXS

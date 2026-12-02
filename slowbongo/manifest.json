@@ -1,9 +1,9 @@
 {
   "id": "slowbongo",
   "name": "Slow Bongo",
-  "version": "0.8.9",
+  "version": "0.8.10",
   "minNoctaliaVersion": "3.6.0",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "tui",
   "description": "A bongo cat that sits in your bar and slaps when you type.",
   "license": "MIT",

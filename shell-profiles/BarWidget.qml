@@ -10,6 +10,7 @@ Item {
 
   // Plugin API
   property var pluginApi: null
+  readonly property var layout: pluginApi?.layoutFor(root)
 
   // Required plugin properties for Bar Widgets
   property ShellScreen screen
@@ -20,10 +21,10 @@ Item {
 
   // Per-screen bar properties
   readonly property string screenName: screen?.name ?? ""
-  readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
-  readonly property real capsuleHeight: Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: Style.getBarFontSizeForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
 
   // Settings with defaults from manifest
   readonly property string widgetIcon: pluginApi?.pluginSettings?.icon || pluginApi?.manifest?.metadata?.defaultSettings?.icon || "bookmark"
@@ -35,8 +36,8 @@ Item {
   readonly property color iconColor: mouseArea.containsMouse ? AtmoColor.mOnHover : (resolvedIconColor.a > 0 ? resolvedIconColor : AtmoColor.mOnSurface)
 
   // Content dimensions
-  readonly property real contentWidth: Style.capsuleHeight
-  readonly property real contentHeight: Style.capsuleHeight
+  readonly property real contentWidth: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -104,7 +105,7 @@ Item {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
     onEntered: {
-      TooltipService.show(root, pluginApi?.tr("widget.tooltip"), BarService.getTooltipDirection());
+      TooltipService.show(root, pluginApi?.tr("widget.tooltip"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
     }
     onExited: {
       TooltipService.hide();
