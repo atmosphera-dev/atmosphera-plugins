@@ -14,6 +14,7 @@
     "hide-history": "Hide history",
     "shipped": "Shipped {version}",
     "revert": "Revert",
+    "retry-update": "Retry update",
     "conflict": "Version {version} conflicts with this fork.",
     "conflict-toast": "{plugin} {version} conflicts with your fork. Your current version is still running."
   },
@@ -23,6 +24,7 @@
     "selection": "The shell could not change the running revision.",
     "not-forked": "This plugin has no fork.",
     "already-forked": "This plugin already has a working copy.",
+    "cleanup-pending": "Retry Unfork to finish removing this fork.",
     "merge-open": "Finish or abort the merge first.",
     "invalid-revision": "Invalid revision.",
     "not-conflicted": "There is no matching conflict to resolve.",

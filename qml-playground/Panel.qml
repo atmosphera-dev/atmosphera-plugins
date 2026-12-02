@@ -26,7 +26,7 @@ Item {
 
   function refreshHistory() {
     const key = selectedKey;
-    if (!engine?.isForked(key)) {
+    if (!engine?.isForked(key) || engine.cleanupPending(key)) {
       entries = [];
     } else {
       engine.history(key).then(result => {
@@ -92,6 +92,7 @@ Item {
             required property var modelData
             readonly property string key: modelData.pluginId
             readonly property bool forked: root.engine.isForked(key)
+            readonly property bool cleanup: root.engine.cleanupPending(key)
             readonly property bool busy: !!root.engine.busyPlugins[key]
             readonly property bool expanded: root.selectedKey === key
             readonly property var conflictInfo: root.engine.conflict(key)
@@ -113,14 +114,21 @@ Item {
               }
               NButton {
                 keyboardAccessible: true
-                visible: pluginRow.forked
+                visible: pluginRow.forked && !pluginRow.cleanup
                 enabled: !pluginRow.busy
                 text: root.tr(pluginRow.expanded ? "hide-history" : "history")
                 onClicked: root.selectedKey = pluginRow.expanded ? "" : pluginRow.key
               }
               NButton {
                 keyboardAccessible: true
+                visible: root.engine.updatePaused(pluginRow.key)
                 enabled: !pluginRow.busy
+                text: root.tr("retry-update")
+                onClicked: root.engine.retryUpdate(pluginRow.key)
+              }
+              NButton {
+                keyboardAccessible: true
+                enabled: !pluginRow.busy && (pluginRow.forked || Registry.isPluginEnabled(pluginRow.key))
                 text: root.tr(pluginRow.forked ? "unfork" : "fork")
                 onClicked: {
                   if (pluginRow.forked)
@@ -169,7 +177,7 @@ Item {
               }
             }
             Repeater {
-              model: pluginRow.expanded ? root.entries : []
+              model: pluginRow.expanded && !pluginRow.cleanup ? root.entries : []
               delegate: RowLayout {
                 id: revisionRow
                 required property var modelData
