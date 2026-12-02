@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.Commons
-import qs.Widgets
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 Item {
@@ -32,7 +31,7 @@ Item {
                 pluginApi.togglePanel(root.screen, pill)
         }
         onRightClicked: {
-            PanelService.showContextMenu(contextMenu, pill, root.screen)
+            root.pluginApi?.showContextMenu(pill, [])
         }
     }
     Rectangle {
@@ -46,22 +45,4 @@ Item {
             NumberAnimation { to: 1.0; duration: 600 }
         }
     }
-    NPopupContextMenu {
-        id: contextMenu
-        model: [
-            {
-                "label":   pluginApi?.tr("settings.widgetSettings"),
-                "action":  "widget-settings",
-                "icon":    "settings",
-                "enabled": true
-            }
-        ]
-        onTriggered: action => {
-            contextMenu.close()
-            PanelService.closeContextMenu(root.screen)
-            if (action === "widget-settings")
-                BarService.openPluginSettings(screen, pluginApi.manifest)
-        }
-    }
 }
-

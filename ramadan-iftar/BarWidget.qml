@@ -196,7 +196,7 @@ Item {
       if (mouse.button === Qt.LeftButton) {
         if (pluginApi) pluginApi.openPanel(root.screen, root);
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
 
@@ -209,30 +209,12 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("menu.openPanel") || "Open Prayer Times",
-        "action": "open",
-        "icon": "moon-stars"
-      },
-      {
-        "label": pluginApi?.tr("menu.settings") || "Widget Settings",
-        "action": "settings",
-        "icon": "settings"
-      }
-    ]
-
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "open") {
-        pluginApi.openPanel(root.screen, root);
-      } else if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
-      }
-    }
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [
+      { id: "open", label: root.pluginApi.tr("menu.openPanel") || "Open Prayer Times", icon: "moon-stars" }
+    ], action => {
+      if (action === "open")
+        root.pluginApi.openPanel(root.screen, root);
+    });
   }
 }

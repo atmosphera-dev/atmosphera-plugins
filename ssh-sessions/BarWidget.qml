@@ -31,21 +31,14 @@ Item {
   implicitWidth: isBarVertical ? capsuleHeight : contentWidth
   implicitHeight: isBarVertical ? contentHeight : capsuleHeight
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      { "label": pluginApi?.tr("context.refresh"), "action": "refresh", "icon": "refresh" },
-      { "label": pluginApi?.tr("context.settings"), "action": "settings", "icon": "settings" }
-    ]
-    onTriggered: action => {
-      contextMenu.close()
-      PanelService.closeContextMenu(screen)
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [
+      { id: "refresh", label: root.pluginApi.tr("context.refresh"), icon: "refresh" }
+    ], action => {
       if (action === "refresh") {
         root.mainInstance?.fullRefresh()
-      } else if (action === "settings") {
-        if (pluginApi) BarService.openPluginSettings(screen, pluginApi.manifest)
       }
-    }
+    })
   }
 
   Rectangle {
@@ -91,7 +84,7 @@ Item {
       if (mouse.button === Qt.LeftButton) {
         if (pluginApi) pluginApi.togglePanel(root.screen, root)
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen)
+        root.openWidgetMenu()
       } else if (mouse.button === Qt.MiddleButton) {
         root.mainInstance?.fullRefresh()
       }
