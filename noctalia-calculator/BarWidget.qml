@@ -39,32 +39,16 @@ Item {
     implicitWidth: visualCapsule.width
     implicitHeight: visualCapsule.height
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
-            {
-                "label": pluginApi?.tr("bar.clear"),
-                "action": "clear",
-                "icon": "trash"
-            },
-            {
-                "label": pluginApi?.tr("bar.settings"),
-                "action": "settings",
-                "icon": "settings"
-            }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(root.screen);
-
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => [{
+            "label": pluginApi?.tr("bar.clear"),
+            "id": "clear",
+            "icon": "trash"
+        }], action => {
             if (action === "clear") {
                 mainInst?.clearAll();
-            } else if (action === "settings") {
-                BarService.openPluginSettings(root.screen, pluginApi.manifest);
             }
-        }
+        });
     }
 
     Rectangle {
@@ -107,7 +91,7 @@ Item {
         onClicked: mouse => {
             TooltipService.hide();
             if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, root.screen);
+                root.openWidgetMenu();
             } else if (pluginApi) {
                 pluginApi.togglePanel(root.screen, root);
             }

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Modules.DesktopWidgets
-import qs.Services.UI
 import qs.Widgets
 
 DraggableDesktopWidget {
@@ -125,7 +124,7 @@ DraggableDesktopWidget {
       } else if (mouse.button === Qt.MiddleButton) {
         root.mainInstance?.refresh();
       } else if (mouse.button === Qt.RightButton) {
-        BarService.openPluginSettings(null, pluginApi.manifest);
+        root.pluginApi?.openSettings(root);
       }
     }
 

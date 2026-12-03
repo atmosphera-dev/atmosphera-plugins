@@ -246,7 +246,7 @@ Item {
 
     onClicked: {
       if (pluginApi) {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
+        root.pluginApi.openSettings(root);
       }
     }
 

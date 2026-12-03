@@ -105,9 +105,9 @@ Item {
 
       onClicked: mouse => {
         if (mouse.button === Qt.LeftButton) {
-          BarService.openPluginSettings(root.screen, pluginApi.manifest);
+          root.pluginApi?.openSettings(root);
         } else if (mouse.button === Qt.RightButton) {
-          PanelService.showContextMenu(contextMenu, root, screen);
+          root.openWidgetMenu();
         }
       }
 
@@ -129,28 +129,17 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
-      },
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": pluginApi?.tr("menu.scan"),
-        "action": "scan",
+        "id": "scan",
         "icon": "refresh"
       }
-    ]
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
-      } else if (action === "scan") {
+    ], action => {
+      if (action === "scan") {
         mainInstance?.scanControllers();
       }
-    }
+    });
   }
 }

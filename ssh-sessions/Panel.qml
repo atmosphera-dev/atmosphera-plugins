@@ -222,11 +222,7 @@ Item {
 
         AtmoIconButton {
           icon: "settings"
-          onClicked: {
-            if (!pluginApi) return
-            BarService.openPluginSettings(pluginApi.panelOpenScreen, pluginApi.manifest)
-            pluginApi.closePanel(pluginApi.panelOpenScreen)
-          }
+          onClicked: pluginApi?.openSettings(root, {closeSource: true})
         }
       }
     }

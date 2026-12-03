@@ -23,8 +23,6 @@ Item {
   }
 
   // Shared state for context menu
-  property var selectedPeer: null
-  property var selectedPeerDelegate: null
   property string searchQuery: ""
 
   PortalFilePicker {
@@ -53,11 +51,6 @@ Item {
     }
   }
 
-  function openPeerContextMenu(peer, delegate, mouseX, mouseY) {
-    selectedPeer = peer
-    selectedPeerDelegate = delegate
-    peerContextMenu.openAtItem(delegate, mouseX, mouseY)
-  }
 
   function filterIPv4(ips) {
     return mainInstance?.filterIPv4(ips) || []
@@ -124,9 +117,9 @@ Item {
     return true
   }
 
-  function copySelectedPeerIp() {
-    if (selectedPeer) {
-      var ips = filterIPv4(selectedPeer.TailscaleIPs)
+  function copyPeerIp(peer) {
+    if (peer) {
+      var ips = filterIPv4(peer.TailscaleIPs)
       if (ips.length > 0) {
         copyToClipboard(ips[0])
         ToastService.showNotice(
@@ -138,9 +131,9 @@ Item {
     }
   }
 
-  function copySelectedPeerFqdn() {
-    if (selectedPeer) {
-      var fqdn = normalizeFqdn(selectedPeer.DNSName)
+  function copyPeerFqdn(peer) {
+    if (peer) {
+      var fqdn = normalizeFqdn(peer.DNSName)
       if (fqdn) {
         copyToClipboard(fqdn)
         ToastService.showNotice(
@@ -152,10 +145,10 @@ Item {
     }
   }
 
-  function sshToSelectedPeer() {
+  function sshToPeer(peer) {
     if (!requireTerminal()) return
-    if (selectedPeer) {
-      var ips = filterIPv4(selectedPeer.TailscaleIPs)
+    if (peer) {
+      var ips = filterIPv4(peer.TailscaleIPs)
       if (ips.length > 0) {
         var target = root.sshUsername.trim() !== "" ? root.sshUsername.trim() + "@" + ips[0] : ips[0]
         Quickshell.execDetached([root.terminalCommand, "-e", "ssh", target])
@@ -163,10 +156,10 @@ Item {
     }
   }
 
-  function pingSelectedPeer() {
+  function pingPeer(peer) {
     if (!requireTerminal()) return
-    if (selectedPeer) {
-      var ips = filterIPv4(selectedPeer.TailscaleIPs)
+    if (peer) {
+      var ips = filterIPv4(peer.TailscaleIPs)
       if (ips.length > 0) {
         Quickshell.execDetached([root.terminalCommand, "-e", "ping", "-c", root.pingCount.toString(), ips[0]])
       }
@@ -187,88 +180,67 @@ Item {
   }
 
   function executePeerAction(action, peer) {
-    selectedPeer = peer
     switch (action) {
       case "copy-ip":
-        copySelectedPeerIp()
+        copyPeerIp(peer)
         break
       case "copy-fqdn":
-        copySelectedPeerFqdn()
+        copyPeerFqdn(peer)
         break
       case "ssh":
-        sshToSelectedPeer()
+        sshToPeer(peer)
         break
       case "ping":
-        pingSelectedPeer()
+        pingPeer(peer)
         break
       case "use-exit-node":
         useExitNode(peer)
         break
+      case "send-file":
+        sendFilePicker.openForPeer(peer)
+        break
     }
   }
 
-  NContextMenu {
-    id: peerContextMenu
-    model: [
-      { 
-        label: pluginApi?.tr("context.copy-ip"), 
-        action: "copy-ip", 
-        icon: "clipboard" 
+  function openPeerContextMenu(peer, delegate, mouseX, mouseY) {
+    root.pluginApi?.showContextMenu(delegate, () => [
+      {
+        label: root.pluginApi.tr("context.copy-ip"),
+        id: "copy-ip",
+        icon: "clipboard"
       },
       {
-        label: pluginApi?.tr("context.copy-fqdn"),
-        action: "copy-fqdn",
+        label: root.pluginApi.tr("context.copy-fqdn"),
+        id: "copy-fqdn",
         icon: "world",
-        enabled: root.normalizeFqdn(root.selectedPeer?.DNSName) !== ""
+        enabled: root.normalizeFqdn(peer?.DNSName) !== ""
       },
-      { 
-        label: pluginApi?.tr("context.ssh"), 
-        action: "ssh", 
+      {
+        label: root.pluginApi.tr("context.ssh"),
+        id: "ssh",
         icon: "terminal",
-        enabled: (root.selectedPeer?.Online || false) && root.isTerminalConfigured
+        enabled: (peer?.Online || false) && root.isTerminalConfigured
       },
-      { 
-        label: pluginApi?.tr("context.ping"), 
-        action: "ping", 
+      {
+        label: root.pluginApi.tr("context.ping"),
+        id: "ping",
         icon: "activity",
         enabled: root.isTerminalConfigured
       },
       {
-        label: pluginApi?.tr("context.use-exit-node"),
-        action: "use-exit-node",
+        label: root.pluginApi.tr("context.use-exit-node"),
+        id: "use-exit-node",
         icon: "globe",
-        visible: (root.selectedPeer?.ExitNodeOption || false) && !(root.selectedPeer?.ExitNode || false) && (root.selectedPeer?.Online || false)
+        visible: (peer?.ExitNodeOption || false) && !(peer?.ExitNode || false) && (peer?.Online || false)
       },
       {
-        label: pluginApi?.tr("context.send-file"),
-        action: "send-file",
+        label: root.pluginApi.tr("context.send-file"),
+        id: "send-file",
         icon: "file-upload",
-        visible: mainInstance?.taildropEnabled ?? true,
-        enabled: root.selectedPeer?.Online || false
+        visible: root.mainInstance?.taildropEnabled ?? true,
+        enabled: peer?.Online || false
       }
-    ]
-    onTriggered: function(action) {
-      switch (action) {
-        case "copy-ip":
-          root.copySelectedPeerIp()
-          break
-        case "copy-fqdn":
-          root.copySelectedPeerFqdn()
-          break
-        case "ssh":
-          root.sshToSelectedPeer()
-          break
-        case "ping":
-          root.pingSelectedPeer()
-          break
-        case "use-exit-node":
-          root.useExitNode(root.selectedPeer)
-          break
-        case "send-file":
-          sendFilePicker.openForPeer(root.selectedPeer)
-          break
-      }
-    }
+    ], action => root.executePeerAction(action, peer), { anchor: Qt.point(mouseX, mouseY), kind: "content" })
   }
 
   onPluginApiChanged: {

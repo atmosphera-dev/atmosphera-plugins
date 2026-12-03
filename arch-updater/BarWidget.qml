@@ -182,43 +182,27 @@ Item {
     }
   }
 
-  NPopupContextMenu { // Context menu
-    id: contextMenu
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": pluginApi.tr("context.refresh"),
-        "action": "refresh",
+        "id": "refresh",
         "icon": "refresh"
       },
       {
         "label": pluginApi.tr("context.update"),
-        "action": "update",
+        "id": "update",
         "icon": "arrow-big-down-lines"
-      },
-      {
-        "label": pluginApi.tr("context.settings"),
-        "action": "settings",
-        "icon": "settings"
       }
-    ]
-
-    onTriggered: action => {
-      // Always close the menu first
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
-      // Handle actions
+    ], action => {
       if (action === "refresh") {
         Logger.d("Arch Updater", "Refreshing from context menu...");
         root.updater?.refresh(); // Refresh available updates
       } else if (action === "update") {
         Logger.d("Arch Updater", "Updating from context menu...");
         root.updater?.update(); // Update
-      } else if (action === "settings") {
-        Logger.d("Arch Updater", "Opening settings from context menu...");
-        BarService.openPluginSettings(screen, pluginApi.manifest); // Open plugin settings
       }
-    }
+    });
   }
 
   MouseArea { // MouseArea at root level for extended click area
@@ -234,7 +218,7 @@ Item {
         pluginApi.openPanel(root.screen, root); // Open panel
       } else if (mouse.button === Qt.RightButton) {
         Logger.d("Arch Updater", "Opening context menu from bar...");
-        PanelService.showContextMenu(contextMenu, root, screen); // Open context menu
+        root.openWidgetMenu();
       } else if (mouse.button === Qt.MiddleButton) {
         Logger.d("Arch Updater", "Refreshing from bar...");
         root.updater?.refresh(); // Refresh available updates

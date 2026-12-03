@@ -105,37 +105,21 @@ Item {
       if (mouse.button == Qt.LeftButton && root.settingsConsumer?.updateCount > 0)
         root.settingsConsumer?.startDoSystemUpdate();
       else if (mouse.button == Qt.RightButton)
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
     }
 
-    NPopupContextMenu {
-      id: contextMenu
+  }
 
-      model: [
-        {
-          "label": "Update",
-          "action": "run-update-cmd",
-          "icon": "arrow-up-from-arc",
-          "enabled": root.settingsConsumer?.updateCount > 0
-        },
-        {
-          "label": I18n.tr("actions.widget-settings"),
-          "action": "widget-settings",
-          "icon": "settings"
-        },
-      ]
-
-      onTriggered: action => {
-        contextMenu.close();
-        PanelService.closeContextMenu(screen);
-
-        if (action === "run-update-cmd")
-          root.settingsConsumer?.startDoSystemUpdate();
-        else if (action === "widget-settings") {
-          BarService.openPluginSettings(screen, pluginApi.manifest);
-        }
-      }
-    }
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [{
+      id: "run-update-cmd",
+      label: "Update",
+      icon: "arrow-up-from-arc",
+      enabled: root.settingsConsumer?.updateCount > 0
+    }], action => {
+      if (action === "run-update-cmd")
+        root.settingsConsumer?.startDoSystemUpdate();
+    });
   }
 
   function buildTooltip() {

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -244,7 +243,7 @@ Item {
           icon: "settings"
           tooltipText: pluginApi?.tr("menu.settings")
           onClicked: {
-            if (pluginApi) BarService.openPluginSettings(pluginApi.panelOpenScreen, pluginApi.manifest)
+            root.pluginApi?.openSettings(root)
           }
         }
       }

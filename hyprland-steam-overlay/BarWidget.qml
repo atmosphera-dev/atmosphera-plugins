@@ -35,36 +35,20 @@ AtmoIconButton {
   border.color: Style.capsuleBorderColor
   border.width: Style.capsuleBorderWidth
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": "Toggle Overlay",
-        "action": "toggle-overlay",
+        "id": "toggle-overlay",
         "icon": "brand-steam"
-      },
-      {
-        "label": "Plugin Settings",
-        "action": "plugin-settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
+      }
+    ], action => {
       if (action === "toggle-overlay") {
         if (pluginApi?.mainInstance) {
           pluginApi.mainInstance.toggleOverlay(pluginApi.settingsContext);
         }
-      } else if (action === "plugin-settings") {
-        if (pluginApi) {
-          BarService.openPluginSettings(screen, pluginApi.manifest);
-        }
       }
-    }
+    });
   }
 
   // Process to check Steam status
@@ -100,6 +84,6 @@ AtmoIconButton {
   }
 
   onRightClicked: {
-    PanelService.showContextMenu(contextMenu, root, screen);
+    root.openWidgetMenu();
   }
 }

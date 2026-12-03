@@ -180,26 +180,6 @@ Item {
       implicitWidth: pill.implicitWidth
       implicitHeight: pill.implicitHeight
 
-      NPopupContextMenu {
-        id: contextMenu
-
-        model: [
-          {
-            "label": I18n.tr("actions.widget-settings"),
-            "action": "widget-settings",
-            "icon": "settings"
-          }
-        ]
-
-        onTriggered: action => {
-          contextMenu.close();
-          PanelService.closeContextMenu(root.screen);
-
-          if (action === "widget-settings" && root.pluginApi)
-            BarService.openPluginSettings(root.screen, root.pluginApi.manifest);
-        }
-      }
-
       BarPill {
         id: pill
         barLayout: root.layout
@@ -229,7 +209,7 @@ Item {
             root.pluginApi.openPanel(root.screen, root);
         }
 
-        onRightClicked: PanelService.showContextMenu(contextMenu, pill, root.screen)
+        onRightClicked: root.pluginApi?.showContextMenu(pill, [])
       }
     }
   }

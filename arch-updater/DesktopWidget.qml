@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Commons
 import qs.Modules.DesktopWidgets
-import qs.Services.UI
 import qs.Widgets
 
 DraggableDesktopWidget {
@@ -173,7 +172,7 @@ DraggableDesktopWidget {
         root.updater?.update();
       } else if (mouse.button === Qt.RightButton) {
         Logger.d("Arch Updater", "Opening settings from desktop widget...");
-        BarService.openPluginSettings(screen, pluginApi.manifest);
+        root.pluginApi?.openSettings(root);
       }
     }
 

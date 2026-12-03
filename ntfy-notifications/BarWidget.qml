@@ -32,25 +32,17 @@ Item {
     implicitWidth: isVertical ? capsuleHeight : contentRow.implicitWidth + Style.marginM * 2
     implicitHeight: isVertical ? capsuleHeight * 1.5 : capsuleHeight
 
-    // Context menu
-    NPopupContextMenu {
-        id: contextMenu
-        model: [
-            { "label": pluginApi?.tr("menu.refresh"), "action": "refresh", "icon": "refresh" },
-            { "label": pluginApi?.tr("menu.markAllRead"), "action": "markAllRead", "icon": "circle-check" },
-            { "label": pluginApi?.tr("menu.settings"), "action": "settings", "icon": "settings" }
-        ]
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-            if (action === "settings") {
-                BarService.openPluginSettings(root.screen, pluginApi.manifest);
-            } else if (action === "refresh" && main) {
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => [
+            { "label": pluginApi?.tr("menu.refresh"), "id": "refresh", "icon": "refresh" },
+            { "label": pluginApi?.tr("menu.markAllRead"), "id": "markAllRead", "icon": "circle-check" }
+        ], action => {
+            if (action === "refresh" && main) {
                 main.pollMessages();
             } else if (action === "markAllRead" && main) {
                 main.markAllAsRead();
             }
-        }
+        });
     }
 
     Rectangle {
@@ -74,7 +66,7 @@ Item {
                 if (mouse.button === Qt.LeftButton) {
                     if (pluginApi) pluginApi.togglePanel(root.screen, root);
                 } else if (mouse.button === Qt.RightButton) {
-                    PanelService.showContextMenu(contextMenu, root, screen);
+                    root.openWidgetMenu();
                 }
             }
 

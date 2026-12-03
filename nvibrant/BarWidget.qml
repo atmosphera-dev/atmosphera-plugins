@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -52,29 +51,16 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      {
-        "label": root.vibrantEnabled ? pluginApi?.tr("panel.disable-vibrance") : pluginApi?.tr("panel.enable-vibrance"),
-        "action": "toggle",
-        "icon": root.vibrantEnabled ? "eye-off" : "eye"
-      },
-      {
-        "label": pluginApi?.tr("panel.settings"),
-        "action": "widget-settings",
-        "icon": "settings"
-      }
-    ]
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [{
+      "label": root.vibrantEnabled ? pluginApi?.tr("panel.disable-vibrance") : pluginApi?.tr("panel.enable-vibrance"),
+      "id": "toggle",
+      "icon": root.vibrantEnabled ? "eye-off" : "eye"
+    }], action => {
       if (action === "toggle") {
         root.toggle();
-      } else if (action === "widget-settings") {
-        BarService.openPluginSettings(screen, pluginApi.manifest);
       }
-    }
+    });
   }
 
   MouseArea {
@@ -88,7 +74,7 @@ Item {
       if (mouse.button === Qt.LeftButton) {
         root.toggle();
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
   }

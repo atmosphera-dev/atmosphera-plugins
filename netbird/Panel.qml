@@ -25,12 +25,30 @@ Item {
     }
 
     property var selectedPeer: null
-    property var selectedPeerDelegate: null
 
     function openPeerContextMenu(peer, delegate, mouseX, mouseY) {
-        selectedPeer = peer;
-        selectedPeerDelegate = delegate;
-        peerContextMenu.openAtItem(delegate, mouseX, mouseY);
+        root.pluginApi?.showContextMenu(delegate, () => [
+            {
+                label: pluginApi?.tr("context.copy-ip") || "Copy IP",
+                id: "copy-ip",
+                icon: "clipboard"
+            },
+            {
+                label: pluginApi?.tr("context.ssh") || "SSH to host",
+                id: "ssh",
+                icon: "terminal",
+                enabled: peer?.status === "Connected" && root.isTerminalConfigured
+            },
+            {
+                label: pluginApi?.tr("context.ping") || "Ping host",
+                id: "ping",
+                icon: "activity",
+                enabled: root.isTerminalConfigured
+            }
+        ], action => root.executePeerAction(action, peer), {
+            anchor: Qt.point(mouseX, mouseY),
+            kind: "content"
+        });
     }
 
     function getHostname(peer) {
@@ -114,42 +132,6 @@ Item {
         case "ping":
             pingSelectedPeer();
             break;
-        }
-    }
-
-    NContextMenu {
-        id: peerContextMenu
-        model: [
-            {
-                label: pluginApi?.tr("context.copy-ip") || "Copy IP",
-                action: "copy-ip",
-                icon: "clipboard"
-            },
-            {
-                label: pluginApi?.tr("context.ssh") || "SSH to host",
-                action: "ssh",
-                icon: "terminal",
-                enabled: (root.selectedPeer?.status === "Connected" || false) && root.isTerminalConfigured
-            },
-            {
-                label: pluginApi?.tr("context.ping") || "Ping host",
-                action: "ping",
-                icon: "activity",
-                enabled: root.isTerminalConfigured
-            }
-        ]
-        onTriggered: function (action) {
-            switch (action) {
-            case "copy-ip":
-                root.copySelectedPeerIp();
-                break;
-            case "ssh":
-                root.sshToSelectedPeer();
-                break;
-            case "ping":
-                root.pingSelectedPeer();
-                break;
-            }
         }
     }
 

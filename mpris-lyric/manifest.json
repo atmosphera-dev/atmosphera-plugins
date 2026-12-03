@@ -1,7 +1,7 @@
 {
   "id": "mpris-lyric",
   "name": "MPRIS Lyric",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "minNoctaliaVersion": "3.8.0",
   "minAtmospheraVersion": "0.14.0",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

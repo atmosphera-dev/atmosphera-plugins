@@ -1,7 +1,7 @@
 {
   "id": "kubectl-ctx",
   "name": "Kubectl Context",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "minNoctaliaVersion": "4.6.6",
   "minAtmospheraVersion": "0.14.0",
   "author": "ultherego",

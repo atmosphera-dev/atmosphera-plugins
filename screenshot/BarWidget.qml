@@ -46,17 +46,15 @@ AtmoIconButton {
     }
 
     onRightClicked: {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: {
-            var items = [
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => {
+            const items = [
                 {
                     "label": pluginApi?.tr("tooltip"),
-                    "action": "take-screenshot",
+                    "id": "take-screenshot",
                     "icon": "camera"
                 }
             ];
@@ -64,39 +62,26 @@ AtmoIconButton {
             if (CompositorService.isHyprland) {
                 items.push({
                     "label": pluginApi?.tr("actions.active-window"),
-                    "action": "take-screenshot-active-window",
+                    "id": "take-screenshot-active-window",
                     "icon": "window"
                 });
 
                 items.push({
                     "label": pluginApi?.tr("actions.active-screen"),
-                    "action": "take-screenshot-active-screen",
+                    "id": "take-screenshot-active-screen",
                     "icon": "screen-share"
                 });
             }
 
-            items.push({
-                "label": I18n.tr("actions.widget-settings"),
-                "action": "widget-settings",
-                "icon": "settings"
-            });
-
             return items;
-        }
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
+        }, action => {
             if (action === "take-screenshot") {
                 helper.takeScreenshot(root.screenshotMode);
             } else if (action === "take-screenshot-active-window") {
                 helper.takeScreenshot("active-window");
             } else if (action === "take-screenshot-active-screen") {
                 helper.takeScreenshot("active-screen");
-            } else if (action === "widget-settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
             }
-        }
+        });
     }
 }

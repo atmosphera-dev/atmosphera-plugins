@@ -177,29 +177,6 @@ Item {
             }
         }
 
-        NPopupContextMenu {
-            id: contextMenu
-
-            model: [
-                {
-                    "label": pluginApi?.tr("settings.title"),
-                    "action": "settings",
-                    "icon": "settings"
-                }
-            ]
-
-            onTriggered: action => {
-                // Always close the menu first
-                contextMenu.close();
-                PanelService.closeContextMenu(root.screen);
-
-                // Handle actions
-                if (action === "settings") {
-                    BarService.openPluginSettings(root.screen, pluginApi.manifest);
-                }
-            }
-        }
-
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
@@ -218,7 +195,7 @@ Item {
                 if (mouse.button === Qt.LeftButton) {
                     openMediaPlayer.running = true;
                 } else if (mouse.button === Qt.RightButton) {
-                    PanelService.showContextMenu(contextMenu, root, root.screen);
+                    pluginApi?.showContextMenu(root, []);
                 }
             }
         }

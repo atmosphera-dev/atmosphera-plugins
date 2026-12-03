@@ -11,6 +11,7 @@ Item {
   id: root
 
   property var screen: null
+  property var pluginApi: null
   // When true, app icons are not drawn on tiles (user setting)
   property bool hideIcons: false
   // Terminal identity from Panel's bridge process: winId -> {cwd, fg, ...}.
@@ -323,14 +324,20 @@ Item {
     return _layout.rows[slot]?.height ?? 0;
   }
 
-  // Single shared context menu instance
-  MapWindowContextMenu {
-    id: contextMenu
-    onFocusRequested: id => {
-      if (root.mapFacade.focusWindow(id))
-        root.navigationRequested();
-    }
-    onCloseRequested: id => root.mapFacade.closeWindow(id)
+  function openWindowMenu(tile, windowId) {
+    if (!windowId)
+      return;
+    root.pluginApi?.showContextMenu(tile, () => [
+      { id: "focus", label: "Focus", icon: Icon.apps },
+      { id: "close", label: "Close", icon: Icon.close }
+    ], action => {
+      if (action === "focus") {
+        if (root.mapFacade.focusWindow(windowId))
+          root.navigationRequested();
+      } else if (action === "close") {
+        root.mapFacade.closeWindow(windowId);
+      }
+    }, { kind: "content" });
   }
 
   Item {
@@ -688,8 +695,7 @@ Item {
                 if (root.mapFacade.focusWindow(modelData.id))
                   root.navigationRequested();
               } else if (mouse.button === Qt.RightButton) {
-                contextMenu.windowId = modelData.id;
-                contextMenu.open();
+                root.openWindowMenu(winRect, modelData.id);
               }
             }
           }

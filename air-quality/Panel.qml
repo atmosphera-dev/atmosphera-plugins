@@ -251,8 +251,7 @@ Item {
             if (!pluginApi)
               return;
             Logger.d("Air Quality", "Opening settings from panel...");
-            BarService.openPluginSettings(pluginApi.panelOpenScreen, pluginApi.manifest);
-            pluginApi.closePanel(pluginApi.panelOpenScreen);
+            pluginApi.openSettings(root, {closeSource: true});
           }
         }
       }

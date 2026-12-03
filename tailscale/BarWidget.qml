@@ -86,13 +86,11 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [
       {
         "label": pluginApi?.tr("context.login"),
-        "action": "login",
+        "id": "login",
         "icon": "login",
         "visible": mainInstance?.needsLogin ?? false
       },
@@ -100,25 +98,13 @@ Item {
         "label": (mainInstance?.tailscaleRunning ?? false)
           ? pluginApi?.tr("context.disconnect")
           : pluginApi?.tr("context.connect"),
-        "action": "toggle-tailscale",
+        "id": "toggle-tailscale",
         "icon": (mainInstance?.tailscaleRunning ?? false) ? "plug-x" : "plug",
         "enabled": mainInstance?.tailscaleInstalled ?? false,
         "visible": !(mainInstance?.needsLogin ?? false)
-      },
-      {
-        "label": pluginApi?.tr("actions.widget-settings"),
-        "action": "widget-settings",
-        "icon": "settings"
       }
-    ]
-
-    onTriggered: action => {
-      contextMenu.close()
-      PanelService.closeContextMenu(screen)
-
-      if (action === "widget-settings") {
-        BarService.openPluginSettings(screen, pluginApi.manifest)
-      } else if (action === "toggle-tailscale") {
+    ], action => {
+      if (action === "toggle-tailscale") {
         if (mainInstance) {
           mainInstance.toggleTailscale()
         }
@@ -127,7 +113,7 @@ Item {
           mainInstance.loginTailscale()
         }
       }
-    }
+    })
   }
 
   MouseArea {
@@ -143,7 +129,7 @@ Item {
           pluginApi.openPanel(root.screen, root)
         }
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen)
+        root.openWidgetMenu()
       }
     }
   }

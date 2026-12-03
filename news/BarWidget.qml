@@ -86,9 +86,7 @@ Item {
           }
         } else if (mouse.button === Qt.RightButton) {
           // Open settings on right click
-          if (pluginApi) {
-            BarService.openPluginSettings(root.screen, pluginApi.manifest);
-          }
+          root.pluginApi?.openSettings(root);
         }
       }
 

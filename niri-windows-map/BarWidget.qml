@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
@@ -50,7 +49,7 @@ AtmoIconButton {
   function _option(key, name, current) {
     let opt = {
       "label": name,
-      "key": key,
+      "id": key,
       "reserveIconSpace": true
     };
     if (current)
@@ -62,7 +61,7 @@ AtmoIconButton {
     let items = [
           {
             "label": "Size",
-            "key": "hdr-size",
+            "id": "hdr-size",
             "enabled": false
           }
         ];
@@ -70,21 +69,11 @@ AtmoIconButton {
       items.push(root._option("size:" + key, _sizeNames[key], _size === key));
     items.push({
                  "label": "Position",
-                 "key": "hdr-corner",
+                 "id": "hdr-corner",
                  "enabled": false
                });
     for (const key of ["topLeft", "topCenter", "topRight", "bottomLeft", "bottomCenter", "bottomRight"])
       items.push(root._option("corner:" + key, _cornerNames[key], _corner === key));
-    items.push({
-                 "label": "",
-                 "key": "sep-settings",
-                 "isSeparator": true,
-                 "enabled": false
-               });
-    items.push({
-                 "label": "Widget's Settings",
-                 "key": "widget-settings"
-               });
     return items;
   }
 
@@ -97,33 +86,18 @@ AtmoIconButton {
     }
   }
 
-  onRightClicked: {
-    contextMenu.model = root._rootModel();
-    PanelService.showContextMenu(contextMenu, root, screen);
-  }
+  onRightClicked: root.openWidgetMenu()
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    onTriggered: action => {
-      if (!pluginApi)
-        return;
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => root._rootModel(), action => {
       if (action.startsWith("size:"))
         pluginApi.pluginSettings.panelSize = action.substring(5);
       else if (action.startsWith("corner:"))
         pluginApi.pluginSettings.corner = action.substring(7);
-      else if (action === "widget-settings") {
-        contextMenu.close();
-        PanelService.closeContextMenu(screen);
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
+      else
         return;
-      } else
-        return;  // headers/separator rows are disabled and never reach here
 
       pluginApi.saveSettings();
-      // Any selection closes the menu
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-    }
+    });
   }
 }

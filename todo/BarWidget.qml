@@ -114,7 +114,7 @@ Item {
           pluginApi.openPanel(root.screen, this);
         }
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.pluginApi?.showContextMenu(root, []);
       }
     }
     onEntered: {
@@ -125,27 +125,5 @@ Item {
     onExited: {
       TooltipService.hide();
     }
-  }
-
-  // Right-click context menu
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("actions.widget_settings") || "Settings",
-        "action": "widget-settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: action => {
-                   contextMenu.close();
-                   PanelService.closeContextMenu(screen);
-
-                   if (action === "widget-settings") {
-                     BarService.openPluginSettings(screen, pluginApi.manifest);
-                   }
-                 }
   }
 }

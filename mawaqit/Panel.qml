@@ -323,7 +323,7 @@ Item {
         }
         AtmoIconButton {
           icon: "settings"; tooltipText: pluginApi?.tr("menu.settings")
-          onClicked: { const screen = pluginApi?.panelOpenScreen; if (screen) { pluginApi.closePanel(screen); Qt.callLater(() => BarService.openPluginSettings(screen, pluginApi.manifest)) } }
+          onClicked: pluginApi?.openSettings(root, {closeSource: true})
           Layout.alignment: Qt.AlignVCenter
         }
         AtmoIconButton {

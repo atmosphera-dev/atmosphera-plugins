@@ -121,6 +121,7 @@ Item {
 
   MapCanvas {
     id: mapCanvas
+    pluginApi: root.pluginApi
     mapFacade: facadeAdapter
     anchors.fill: parent
     anchors.margins: root._padding

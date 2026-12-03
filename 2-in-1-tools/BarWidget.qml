@@ -41,49 +41,35 @@ AtmoIconButton {
     border.width: Style.capsuleBorderWidth
 
     onClicked: backend?.activatePrimaryButton(outputName, pluginApi?.settingsContext)
-    onRightClicked: PanelService.showContextMenu(contextMenu, root, screen)
+    onRightClicked: root.openWidgetMenu()
 
     Component.onCompleted: backend?.refreshTransform(outputName, pluginApi?.settingsContext)
     onScreenChanged: backend?.refreshTransform(outputName, pluginApi?.settingsContext)
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu() {
+        pluginApi?.showContextMenu(root, () => [
             {
                 "label": backend?.buttonUsesManualRotate(pluginApi?.settingsContext) ? "Rotate now" : "Toggle rotation lock",
-                "action": "rotate",
+                "id": "rotate",
                 "icon": backend?.buttonUsesManualRotate(pluginApi?.settingsContext) ? configuredIcon : (backend?.buttonIconName(pluginApi?.settingsContext) ?? "screen-rotation")
             },
             {
                 "label": "Rotate manually",
-                "action": "manual-rotate",
+                "id": "manual-rotate",
                 "icon": configuredIcon
             },
             {
                 "label": "Refresh state",
-                "action": "refresh",
+                "id": "refresh",
                 "icon": "refresh"
-            },
-            {
-                "label": "Settings",
-                "action": "settings",
-                "icon": "settings"
             }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close()
-            PanelService.closeContextMenu(screen)
-
+        ], action => {
             if (action === "rotate")
                 backend?.activatePrimaryButton(outputName, pluginApi?.settingsContext)
             else if (action === "manual-rotate")
                 backend?.cycleTransform(outputName, pluginApi?.settingsContext)
             else if (action === "refresh")
                 backend?.refreshTransform(outputName, pluginApi?.settingsContext)
-            else if (action === "settings")
-                BarService.openPluginSettings(root.screen, pluginApi.manifest)
-        }
+        })
     }
 }

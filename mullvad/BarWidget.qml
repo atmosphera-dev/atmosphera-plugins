@@ -90,33 +90,23 @@ Item {
 		}
 	}
 
-	NPopupContextMenu {
-		id: contextMenu
-		model: [
+	function openWidgetMenu() {
+		root.pluginApi?.showContextMenu(root, () => [
 			{
 				"label": pluginApi?.tr(root.vpnState === "connected" ? "context.disconnect" : "context.connect"),
-				"action": "toggle",
+				"id": "toggle",
 				"icon": root.vpnState === "connected" ? "shield-off" : "shield",
 				"enabled": root.installed
 			},
 			{
 				"label": pluginApi?.tr("context.open-panel"),
-				"action": "panel",
+				"id": "panel",
 				"icon": "menu"
-			},
-			{
-				"label": pluginApi?.tr("actions.widget-settings"),
-				"action": "widget-settings",
-				"icon": "settings"
 			}
-		]
-		onTriggered: action => {
-			contextMenu.close()
-			PanelService.closeContextMenu(screen)
+		], action => {
 			if (action === "toggle") root.main?.toggleVpn()
 			else if (action === "panel") pluginApi?.openPanel(screen, root)
-			else if (action === "widget-settings") BarService.openPluginSettings(screen, pluginApi.manifest)
-		}
+		})
 	}
 
 	function _tooltipText() {
@@ -151,7 +141,7 @@ Item {
 					pluginApi?.openPanel(root.screen, root)
 				}
 			} else if (mouse.button === Qt.RightButton) {
-				PanelService.showContextMenu(contextMenu, root, screen)
+				root.openWidgetMenu()
 			}
 		}
 	}

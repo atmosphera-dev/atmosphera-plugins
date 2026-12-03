@@ -1,7 +1,7 @@
 {
   "id": "model-usage",
   "name": "Model Usage",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "cmptr",

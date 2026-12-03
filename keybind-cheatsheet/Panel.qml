@@ -286,13 +286,7 @@ Item {
         // Settings button
         AtmoIconButton {
           icon: "settings"
-          onClicked: {
-            var screen = root.pluginApi?.panelOpenScreen;
-            if (screen && root.pluginApi?.manifest) {
-              root.pluginApi.closePanel(screen);
-              BarService.openPluginSettings(screen, root.pluginApi.manifest);
-            }
-          }
+          onClicked: root.pluginApi?.openSettings(root, {closeSource: true})
         }
       }
     }

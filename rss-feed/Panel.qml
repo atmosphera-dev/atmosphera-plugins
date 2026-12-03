@@ -459,35 +459,7 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (!pluginApi) return;
-                            var screen = pluginApi?.panelOpenScreen;
-                            if (screen) {
-                                pluginApi.closePanel(screen);
-                                Qt.callLater(function() {
-                                    BarService.openPluginSettings(screen, pluginApi.manifest);
-                                });
-                            } else if (pluginApi && pluginApi.withCurrentScreen) {
-                                // Fallback for contexts where panelOpenScreen isn't available
-                                pluginApi.withCurrentScreen(function(s) {
-                                    pluginApi.closePanel(s);
-                                    Qt.callLater(function() {
-                                        BarService.openPluginSettings(s, pluginApi.manifest);
-                                    });
-                                });
-                            } else {
-                                // Last-resort fallback to older API
-                                try {
-                                    pluginApi.openSettings(root.screen, root);
-                                } catch (e) {
-                                    try {
-                                        pluginApi.openSettings();
-                                    } catch (err) {
-                                        Logger.w("RSS", "openSettings failed:", err);
-                                    }
-                                }
-                            }
-                        }
+                        onClicked: pluginApi?.openSettings(root, {closeSource: true})
                     }
                 }
             }

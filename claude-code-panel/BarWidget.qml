@@ -100,33 +100,26 @@ Item {
       if (mouse.button === Qt.LeftButton) {
         if (pluginApi) { pluginApi.openPanel(root.screen, root); }
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      { "label": pluginApi?.tr("menu.openPanel"),   "action": "open",    "icon": "external-link" },
-      { "label": pluginApi?.tr("menu.newSession"),  "action": "newSession", "icon": "plus" },
-      { "label": pluginApi?.tr("menu.stop"),        "action": "stop",    "icon": "square" },
-      { "label": pluginApi?.tr("menu.clearHistory"),"action": "clear",   "icon": "trash" },
-      { "label": pluginApi?.tr("menu.settings"),    "action": "settings","icon": "settings" }
-    ]
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
+      { "label": pluginApi.tr("menu.openPanel"), "id": "open", "icon": "external-link" },
+      { "label": pluginApi.tr("menu.newSession"), "id": "newSession", "icon": "plus" },
+      { "label": pluginApi.tr("menu.stop"), "id": "stop", "icon": "square" },
+      { "label": pluginApi.tr("menu.clearHistory"), "id": "clear", "icon": "trash" }
+    ], action => {
       if (action === "open") { pluginApi?.openPanel(root.screen, root); }
       else if (action === "newSession") { mainInstance?.newSession(pluginApi?.settingsContext); }
       else if (action === "stop") { mainInstance?.stopGeneration(); }
       else if (action === "clear") {
         mainInstance?.clearMessages(pluginApi?.settingsContext);
         ToastService.showNotice(pluginApi?.tr("toast.historyCleared"));
-      } else if (action === "settings") {
-        BarService.openPluginSettings(screen, pluginApi.manifest);
       }
-    }
+    });
   }
 
   function buildTooltip() {

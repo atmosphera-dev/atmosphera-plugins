@@ -1,7 +1,7 @@
 {
   "id": "niri-auto-tile",
   "name": "Auto-Tile",
-  "version": "1.4.11",
+  "version": "1.4.12",
   "minNoctaliaVersion": "4.4.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "pir0c0pter0",

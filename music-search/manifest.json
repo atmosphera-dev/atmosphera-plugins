@@ -1,7 +1,7 @@
 {
   "id": "music-search",
   "name": "Music Search",
-  "version": "1.2.18",
+  "version": "1.2.19",
   "minNoctaliaVersion": "4.6.6",
   "minAtmospheraVersion": "0.14.0",
   "author": "kevichi7",

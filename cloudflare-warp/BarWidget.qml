@@ -97,33 +97,19 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": (mainInstance?.warpConnected ?? false) ? pluginApi?.tr("context.disconnect") : pluginApi?.tr("context.connect"),
-        "action": "toggle-warp",
+        "id": "toggle-warp",
         "icon": (mainInstance?.warpConnected ?? false) ? "plug-x" : "plug",
         "enabled": mainInstance?.warpInstalled ?? false
-      },
-      {
-        "label": pluginApi?.tr("actions.widget-settings"),
-        "action": "widget-settings",
-        "icon": "settings"
       }
-    ]
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
-      if (action === "widget-settings") {
-        BarService.openPluginSettings(screen, pluginApi.manifest);
-      } else if (action === "toggle-warp") {
+    ], action => {
+      if (action === "toggle-warp") {
         mainInstance?.toggleWarp();
       }
-    }
+    });
   }
 
   MouseArea {
@@ -137,7 +123,7 @@ Item {
       if (mouse.button === Qt.LeftButton) {
         pluginApi?.openPanel(root.screen, root);
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
   }

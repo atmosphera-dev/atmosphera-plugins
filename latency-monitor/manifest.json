@@ -1,7 +1,7 @@
 {
   "id": "latency-monitor",
   "name": "Latency Monitor",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "minNoctaliaVersion": "4.1.0",
   "minAtmospheraVersion": "0.14.0",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

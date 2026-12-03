@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // Panel Component
@@ -96,14 +95,7 @@ Item {
             text: pluginApi?.tr("panel.open-settings") || "Open Plugin Settings"
             icon: "settings"
 
-            onClicked: {
-              // Use panelOpenScreen to get the screen this panel is on
-              var screen = pluginApi?.panelOpenScreen;
-              if (screen && pluginApi?.manifest) {
-                Logger.i("HelloWorld", "Opening plugin settings on screen:", screen.name);
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-              }
-            }
+            onClicked: pluginApi?.openSettings(root)
           }
         }
       }

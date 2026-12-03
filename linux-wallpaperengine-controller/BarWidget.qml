@@ -59,44 +59,30 @@ AtmoIconButton {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => [
       {
         "label": pluginApi?.tr("menu.refreshWallpapers"),
-        "action": "refreshWallpapers",
+        "id": "refreshWallpapers",
         "icon": "refresh"
       },
       {
         "label": mainInstance?.engineRunning ? pluginApi?.tr("menu.stop") : pluginApi?.tr("menu.start"),
-        "action": mainInstance?.engineRunning ? "stop" : "start",
+        "id": mainInstance?.engineRunning ? "stop" : "start",
         "icon": mainInstance?.engineRunning ? "player-stop" : "player-play"
-      },
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
       }
-    ]
-
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
+    ], action => {
       if (action === "refreshWallpapers") {
         mainInstance?.refreshWallpaperCache(true, true, pluginApi?.settingsContext);
       } else if (action === "stop") {
         mainInstance?.stopAll(true);
       } else if (action === "start") {
         mainInstance?.reload(true, pluginApi?.settingsContext);
-      } else if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi?.manifest);
       }
-    }
+    });
   }
 
   onRightClicked: {
-    PanelService.showContextMenu(contextMenu, root, screen);
+    root.openWidgetMenu();
   }
 }

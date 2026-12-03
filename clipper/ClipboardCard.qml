@@ -13,8 +13,6 @@ Rectangle {
     focus: true
     property var clipboardItem: null
     property var pluginApi: null
-    property var screen: null
-    property var panelRoot: null
     property string clipboardId: clipboardItem ? clipboardItem.id : ""
     property string mime: clipboardItem ? clipboardItem.mime : ""
     property string preview: clipboardItem ? clipboardItem.preview : ""
@@ -158,57 +156,26 @@ Rectangle {
         for (let i = 0; i < pages.length; i++) {
             model.push({
                 "label": pages[i].name,
-                "action": "page-" + pages[i].id,
+                "id": "page-" + pages[i].id,
                 "icon": "checkbox"
             });
         }
         return model;
     }
 
-    // Anchor point for context menu positioning
-    Item {
-        id: menuAnchor
-        width: 0
-        height: 0
-        visible: false
-    }
-
-    // Context menu for ToDo page selection
-    NPopupContextMenu {
-        id: todoContextMenu
-        screen: root.screen
-        anchorItem: menuAnchor
-
-        onTriggered: action => {
-            todoContextMenu.visible = false;
-
+    function openTodoMenu() {
+        root.todoPolicy = root.pluginApi?.mainInstance?.capturePolicy(root.pluginApi.settingsContext);
+        if (!root.todoPolicy?.enableTodoIntegration)
+            return;
+        root.todoText = root.preview.substring(0, 200);
+        root.pluginApi.showContextMenu(todoButton, () => root.buildTodoMenuModel(), action => {
             if (action.startsWith("page-")) {
                 const pageId = parseInt(action.replace("page-", ""));
                 if (root.todoText) {
                     root.pluginApi?.mainInstance?.addTodoWithText(root.todoText, pageId, undefined, root.todoPolicy);
                 }
             }
-        }
-
-        onVisibleChanged: {
-            if (!visible) {
-                // Cleanup when menu closes
-                root.focus = true;
-                if (root.panelRoot && root.panelRoot.activeContextMenu === todoContextMenu) {
-                    root.panelRoot.activeContextMenu = null;
-                }
-            }
-        }
-    }
-
-    // Click outside to close menu
-    MouseArea {
-        anchors.fill: parent
-        enabled: todoContextMenu.visible
-        z: todoContextMenu.visible ? 999 : -1
-        onClicked: {
-            todoContextMenu.visible = false;
-        }
+        }, { kind: "content" });
     }
 
     // Body background - Same as accent color
@@ -275,27 +242,7 @@ Rectangle {
                     colorBgHover: Qt.rgba(0, 0, 0, 0.1)
                     colorBorder: "transparent"
                     colorBorderHover: "transparent"
-                    onClicked: {
-                        root.todoPolicy = root.pluginApi?.mainInstance?.capturePolicy(root.pluginApi.settingsContext);
-                        if (!root.todoPolicy?.enableTodoIntegration) return;
-                        root.todoText = root.preview.substring(0, 200);
-                        // Close any previously open menu
-                        if (root.panelRoot && root.panelRoot.activeContextMenu) {
-                            root.panelRoot.activeContextMenu.visible = false;
-                        }
-
-                        // Position anchor at button location
-                        const pos = todoButton.mapToItem(root, 0, todoButton.height);
-                        menuAnchor.x = pos.x;
-                        menuAnchor.y = pos.y;
-
-                        // Show menu and register it as active
-                        todoContextMenu.model = root.buildTodoMenuModel();
-                        todoContextMenu.visible = true;
-                        if (root.panelRoot) {
-                            root.panelRoot.activeContextMenu = todoContextMenu;
-                        }
-                    }
+                    onClicked: root.openTodoMenu()
                 }
                 AtmoIconButton {
                     visible: !root.isPinned && (pluginApi?.settingsView?.pincardsEnabled ?? true)  // Hide pin button if pinned or if feature disabled
@@ -421,11 +368,6 @@ Rectangle {
                     }
                 }
             }
-        }
-    }
-    Component.onDestruction: {
-        if (todoContextMenu && todoContextMenu.visible) {
-            todoContextMenu.visible = false;
         }
     }
 }

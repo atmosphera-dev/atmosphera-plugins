@@ -133,26 +133,6 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
-      }
-    }
-  }
-
   MouseArea {
     anchors.fill: parent
     acceptedButtons: Qt.RightButton | Qt.LeftButton
@@ -160,7 +140,7 @@ Item {
 
     onClicked: function (mouse) {
       if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.pluginApi?.showContextMenu(root, []);
       } else if (mouse.button === Qt.LeftButton) {
         if (pluginApi) pluginApi.openPanel(root.screen, root);
       }

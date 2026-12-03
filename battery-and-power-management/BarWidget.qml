@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import qs.Services.System
 
 Item {
@@ -148,7 +147,7 @@ Item {
 
         onClicked: (mouse) => {
             if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, screen)
+                root.pluginApi?.showContextMenu(root, [])
             } else {
                 root.settingsConsumer?.refreshAll();
                 pluginApi.openPanel(root.screen, root);
@@ -157,28 +156,4 @@ Item {
     }
 
     // ===== CONTEXT MENU ====
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
-            {
-                "label": pluginApi.tr("settings.widget-settings"),
-                "action": "settings",
-                "icon": "settings"
-            }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close()
-            PanelService.closeContextMenu(screen)
-
-            if (action === "settings") {
-                if (pluginApi?.manifest) {
-                    BarService.openPluginSettings(screen, pluginApi.manifest)
-                }
-            }
-        }
-    }
-
-    
 }

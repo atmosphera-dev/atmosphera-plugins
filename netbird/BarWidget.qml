@@ -77,35 +77,21 @@ Item {
         }
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => [
             {
                 "label": (mainInstance?.netbirdRunning ?? false) ? (pluginApi?.tr("context.disconnect") || "Disconnect") : (pluginApi?.tr("context.connect") || "Connect"),
-                "action": "toggle-netbird",
+                "id": "toggle-netbird",
                 "icon": (mainInstance?.netbirdRunning ?? false) ? "plug-x" : "plug",
                 "enabled": mainInstance?.netbirdInstalled ?? false
-            },
-            {
-                "label": pluginApi?.tr("actions.widget-settings") || "Widget Settings",
-                "action": "widget-settings",
-                "icon": "settings"
             }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
-            if (action === "widget-settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-            } else if (action === "toggle-netbird") {
+        ], action => {
+            if (action === "toggle-netbird") {
                 if (mainInstance) {
                     mainInstance.toggleNetbird();
                 }
             }
-        }
+        });
     }
 
     MouseArea {
@@ -121,7 +107,7 @@ Item {
                     pluginApi.openPanel(root.screen, root);
                 }
             } else if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, screen);
+                root.openWidgetMenu();
             }
         }
     }

@@ -853,9 +853,7 @@ Item {
                             icon: "settings"
                             tooltipText: root.pluginApi?.tr("panel.settings")
                             baseSize: Style.baseWidgetSize * 0.8
-                            onClicked: {
-                                BarService.openPluginSettings(root.pluginApi?.panelOpenScreen, root.pluginApi?.manifest);
-                            }
+                            onClicked: root.pluginApi?.openSettings(root)
                         }
                     }
 

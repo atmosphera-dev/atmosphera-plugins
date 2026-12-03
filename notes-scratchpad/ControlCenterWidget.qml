@@ -1,9 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButtonHot {
+    id: root
+
     property ShellScreen screen
     property var pluginApi: null
 
@@ -16,9 +17,5 @@ AtmoIconButtonHot {
         }
     }
 
-    onRightClicked: {
-        if (pluginApi && pluginApi.manifest) {
-            BarService.openPluginSettings(screen, pluginApi.manifest);
-        }
-    }
+    onRightClicked: root.pluginApi?.openSettings(root)
 }

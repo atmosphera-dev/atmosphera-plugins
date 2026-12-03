@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 AtmoIconButtonHot {
     id: root
@@ -49,10 +48,7 @@ AtmoIconButtonHot {
             pluginApi.togglePanel(screen);
     }
 
-    onRightClicked: {
-        if (pluginApi && pluginApi.manifest)
-            BarService.openPluginSettings(screen, pluginApi.manifest);
-    }
+    onRightClicked: pluginApi?.openSettings(root)
 
     SequentialAnimation on opacity {
         running: status === "Connecting"

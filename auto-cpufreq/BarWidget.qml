@@ -103,28 +103,22 @@ Item {
     }
 
     // ── Context menu ──────────────────────────────────────────────────────────
-    NPopupContextMenu {
-        id: contextMenu
-        model: [
-            { "label": pluginApi?.tr("menu.force-performance"),  "action": "force-performance", "icon": "gauge",    "enabled": root.daemonRunning },
-            { "label": pluginApi?.tr("menu.force-powersave"),    "action": "force-powersave",   "icon": "leaf",     "enabled": root.daemonRunning },
-            { "label": pluginApi?.tr("menu.force-reset"),        "action": "force-reset",        "icon": "refresh",  "enabled": root.forceOverride !== "default" },
-            { "label": pluginApi?.tr("menu.turbo-on"),           "action": "turbo-on",           "icon": "bolt",     "enabled": root.daemonRunning },
-            { "label": pluginApi?.tr("menu.turbo-off"),          "action": "turbo-off",          "icon": "bolt",     "enabled": root.daemonRunning },
-            { "label": pluginApi?.tr("menu.turbo-auto"),         "action": "turbo-auto",         "icon": "cpu",      "enabled": root.daemonRunning },
-            { "label": pluginApi?.tr("actions.widget-settings"), "action": "widget-settings",    "icon": "settings" }
-        ]
-        onTriggered: action => {
-            contextMenu.close()
-            PanelService.closeContextMenu(screen)
-            if      (action === "widget-settings")   BarService.openPluginSettings(screen, pluginApi.manifest)
-            else if (action === "force-performance") root.setForce("performance")
+    function openWidgetMenu() {
+        pluginApi?.showContextMenu(root, () => [
+            { "label": pluginApi.tr("menu.force-performance"), "id": "force-performance", "icon": "gauge", "enabled": root.daemonRunning },
+            { "label": pluginApi.tr("menu.force-powersave"),   "id": "force-powersave",   "icon": "leaf", "enabled": root.daemonRunning },
+            { "label": pluginApi.tr("menu.force-reset"),       "id": "force-reset",       "icon": "refresh", "enabled": root.forceOverride !== "default" },
+            { "label": pluginApi.tr("menu.turbo-on"),          "id": "turbo-on",          "icon": "bolt", "enabled": root.daemonRunning },
+            { "label": pluginApi.tr("menu.turbo-off"),         "id": "turbo-off",         "icon": "bolt", "enabled": root.daemonRunning },
+            { "label": pluginApi.tr("menu.turbo-auto"),        "id": "turbo-auto",        "icon": "cpu", "enabled": root.daemonRunning }
+        ], action => {
+            if      (action === "force-performance") root.setForce("performance")
             else if (action === "force-powersave")   root.setForce("powersave")
             else if (action === "force-reset")       root.setForce("reset")
             else if (action === "turbo-on")          root.setTurbo("always")
             else if (action === "turbo-off")         root.setTurbo("never")
             else if (action === "turbo-auto")        root.setTurbo("auto")
-        }
+        })
     }
 
     MouseArea {
@@ -137,7 +131,7 @@ Item {
             if (mouse.button === Qt.LeftButton)
                 pluginApi?.togglePanel(root.screen, root)
             else
-                PanelService.showContextMenu(contextMenu, root, screen)
+                root.openWidgetMenu()
         }
         onEntered: TooltipService.show(root, root.governor + " · turbo: " + root.turboState, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
         onExited:  TooltipService.hide()

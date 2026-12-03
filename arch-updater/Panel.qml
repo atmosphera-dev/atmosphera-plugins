@@ -29,37 +29,24 @@ Item {
   // Shared column width reference (content area minus outer margins, table inner margins, and column spacing)
   readonly property real tableContentWidth: panelContainer.width - 2 * Style.marginL - 2 * Style.marginS - 2 * Style.marginS - 2 * Style.marginM
 
-  NPopupContextMenu { // Context menu
-    id: contextMenu
-    property string packageID: ""
-    property string source: ""
-    property string name: ""
-    property string text: ""
-
-    model: [ // Spaces are added here instead of in i18n
+  function openPackageMenu(item, point, packageID, source, name, text) {
+    pluginApi?.showContextMenu(item, () => [ // Spaces are added here instead of in i18n
       {
         "label": pluginApi.tr("panel.context.copy") + ' "' + text + '"',
-        "action": "copy",
+        "id": "copy",
         "icon": "copy"
       },
       {
         "label": pluginApi.tr("panel.context.open") + " " + packageID + " " + pluginApi.tr("panel.context.repo"),
-        "action": "open",
+        "id": "open",
         "icon": "external-link"
       },
       {
         "label": pluginApi.tr("panel.context.open") + " " + name + " " + pluginApi.tr("panel.context.homepage"),
-        "action": "homepage",
+        "id": "homepage",
         "icon": "home"
       }
-    ]
-
-    onTriggered: action => {
-      // Always close the menu first
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
-      // Handle actions
+    ], action => {
       if (action === "copy") {
         Logger.d("Arch Updater", "copy");
         root.pluginApi.mainInstance.copy(text); // Copy text
@@ -70,10 +57,11 @@ Item {
         Logger.d("Arch Updater", "Open Homepage");
         root.updater?.openHomepage(source, packageID); // Open homepage
       }
-    }
+    }, { anchor: point, kind: "content" });
   }
 
   component TableTooltip: MouseArea {
+    id: cell
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -103,18 +91,7 @@ Item {
         // Copy text
         root.pluginApi.mainInstance.copy(text);
       } else if (mouse.button === Qt.RightButton && (pluginApi.pluginSettings.panelContext ?? pluginApi.manifest.metadata.defaultSettings.panelContext)) {
-        // Set information that will be used in the context menu
-        contextMenu.packageID = packageID;
-        contextMenu.source = source;
-        contextMenu.name = name;
-        contextMenu.text = text;
-
-        // Open context menu
-        PanelService.showContextMenu(contextMenu, cursorProxy, screen);
-
-        // Context menu position relative to cursorProxy (mouse position)
-        contextMenu.anchor.rect.x = 0;
-        contextMenu.anchor.rect.y = Style.marginXL;
+        root.openPackageMenu(cell, Qt.point(mouse.x, mouse.y), packageID, source, name, text);
       }
     }
   }
@@ -321,10 +298,9 @@ Item {
               icon: "settings"
               onClicked: {
                 Logger.d("Arch Updater", "Opening settings from panel...");
-                BarService.openPluginSettings(pluginApi.panelOpenScreen, pluginApi.manifest);
-                if (pluginApi.pluginSettings.closeOnSettings ?? pluginApi.manifest.metadata.closeOnSettings.boldVerPanel) {
-                  pluginApi.closePanel(pluginApi.panelOpenScreen);
-                }
+                pluginApi.openSettings(root, {
+                  closeSource: pluginApi.pluginSettings.closeOnSettings ?? pluginApi.manifest.metadata.defaultSettings.closeOnSettings
+                });
               }
             }
           }
