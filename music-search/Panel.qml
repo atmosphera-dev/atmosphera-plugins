@@ -1420,12 +1420,14 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "settings"
             tooltipText: pluginApi?.tr("panel.openSettings")
             onClicked: root.pluginApi?.openSettings(root)
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "x"
             tooltipText: pluginApi?.tr("panel.close")
             onClicked: root.closePanel()
@@ -1795,6 +1797,7 @@ Item {
 
                   NTextInput {
                     id: searchInput
+                    tooltipApi: root.pluginApi
                     Layout.fillWidth: true
                     placeholderText: pluginApi?.tr("panel.searchPlaceholder")
                     text: root.searchText
@@ -2065,6 +2068,7 @@ Item {
 
                   NTextInput {
                     id: libraryFilterInput
+                    tooltipApi: root.pluginApi
                     Layout.fillWidth: true
                     placeholderText: root.libraryPlaceholderText()
                     text: root.libraryFilterText
@@ -2436,6 +2440,7 @@ Item {
             }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 visible: root.showPanelPreview && !root.panelPreviewItem && root.hasPlayback
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -2526,6 +2531,7 @@ Item {
                   }
 
                   AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "x"
                     tooltipText: pluginApi?.tr("panel.hidePreview")
                     baseSize: 28
@@ -2535,6 +2541,7 @@ Item {
 
                 MusicPreview {
                   id: panelPreview
+                  pluginApi: root.pluginApi
                   Layout.fillWidth: true
                   Layout.fillHeight: true
                   currentItem: root.panelPreviewItem

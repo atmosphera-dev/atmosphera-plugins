@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
 	id: root
@@ -130,8 +129,8 @@ Item {
 		cursorShape: Qt.PointingHandCursor
 		acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-		onEntered: TooltipService.show(root, root._tooltipText(), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)))
-		onExited: TooltipService.hide()
+		onEntered: root.pluginApi?.showTooltip?.(root, root._tooltipText())
+		onExited: root.pluginApi?.hideTooltip?.(root)
 
 		onClicked: (mouse) => {
 			if (mouse.button === Qt.LeftButton) {

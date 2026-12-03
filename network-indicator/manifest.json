@@ -1,7 +1,7 @@
 {
   "id": "network-indicator",
   "name": "Network Indicator",
-  "version": "2.0.9",
+  "version": "2.0.10",
   "minNoctaliaVersion": "4.7.6",
   "minAtmospheraVersion": "0.14.0",
   "author": "tonigineer",

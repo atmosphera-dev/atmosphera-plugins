@@ -76,6 +76,7 @@ ColumnLayout {
                 label: pluginApi?.tr("settings.font.fontOpacity")
             }
             NValueSlider {
+                tooltipApi: root.pluginApi
                 from: 0
                 to: 1
                 value: valueTextOpacity
@@ -120,6 +121,7 @@ ColumnLayout {
             }
         }
         NColorChoice {
+            tooltipApi: root.pluginApi
             currentKey: valueDayColourChoice
             defaultValue: widgetSettings?.data?.dayColourChoice
             description: pluginApi?.tr("settings.font.day.colour.description")
@@ -132,6 +134,7 @@ ColumnLayout {
             }
         }
         NSearchableComboBox {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             currentKey: valueCustomDayFont
             description: I18n.tr("bar.clock.custom-font-description")
@@ -156,6 +159,7 @@ ColumnLayout {
                 label: I18n.tr("panels.bar.appearance-font-scale-label") + ": " + valueDayFontSize.toFixed(1)
             }
             NValueSlider {
+                tooltipApi: root.pluginApi
                 from: 0.1
                 to: 10
                 value: valueDayFontSize
@@ -201,6 +205,7 @@ ColumnLayout {
             }
         }
         NColorChoice {
+            tooltipApi: root.pluginApi
             currentKey: valueDateColourChoice
             defaultValue: widgetSettings?.data?.dateColourChoice
             description: pluginApi?.tr("settings.font.day.colour.description")
@@ -213,6 +218,7 @@ ColumnLayout {
             }
         }
         NSearchableComboBox {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             currentKey: valueCustomDateFont
             description: I18n.tr("bar.clock.custom-font-description")
@@ -237,6 +243,7 @@ ColumnLayout {
                 label: I18n.tr("panels.bar.appearance-font-scale-label") + ": " + valueDateFontSize.toFixed(1)
             }
             NValueSlider {
+                tooltipApi: root.pluginApi
                 from: 0.1
                 to: 10
                 value: valueDateFontSize
@@ -282,6 +289,7 @@ ColumnLayout {
             }
         }
         NColorChoice {
+            tooltipApi: root.pluginApi
             currentKey: valueTimeColourChoice
             defaultValue: widgetSettings?.data?.timeColourChoice
             description: pluginApi?.tr("settings.font.day.colour.description")
@@ -294,6 +302,7 @@ ColumnLayout {
             }
         }
         NSearchableComboBox {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             currentKey: valueCustomTimeFont
             description: I18n.tr("bar.clock.custom-font-description")
@@ -318,6 +327,7 @@ ColumnLayout {
                 label: I18n.tr("panels.bar.appearance-font-scale-label") + ": " + valueTimeFontSize.toFixed(1)
             }
             NValueSlider {
+                tooltipApi: root.pluginApi
                 from: 0.1
                 to: 10
                 value: valueTimeFontSize

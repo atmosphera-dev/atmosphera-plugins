@@ -65,6 +65,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.activeColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.active-color")
       description: pluginApi?.tr("settings.active-color-desc")
       currentKey: root.editActiveColor

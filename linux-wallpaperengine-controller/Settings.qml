@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -200,6 +202,7 @@ ColumnLayout {
           NPluginSettingsField {
             field: root.iconColorField
             NColorChoice {
+              tooltipApi: root.pluginApi
               Layout.fillWidth: true
               label: pluginApi?.tr("settings.iconColor.label")
               description: pluginApi?.tr("settings.iconColor.description")
@@ -483,6 +486,7 @@ ColumnLayout {
                         }
 
                         AtmoIconButton {
+                          tooltipApi: root.pluginApi
                           icon: "chevron-up"
                           tooltipText: pluginApi?.tr("settings.badges.moveUp")
                           enabled: index > 0
@@ -490,6 +494,7 @@ ColumnLayout {
                         }
 
                         AtmoIconButton {
+                          tooltipApi: root.pluginApi
                           icon: "chevron-down"
                           tooltipText: pluginApi?.tr("settings.badges.moveDown")
                           enabled: index < root.editBadgeOrder.length - 1
@@ -548,6 +553,7 @@ ColumnLayout {
           NPluginSettingsField {
             field: root.wallpapersFolderField
             NTextInput {
+              tooltipApi: root.pluginApi
               Layout.fillWidth: true
               label: pluginApi?.tr("settings.wallpapersFolder.label")
               description: pluginApi?.tr("settings.wallpapersFolder.description")

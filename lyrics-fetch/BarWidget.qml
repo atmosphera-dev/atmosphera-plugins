@@ -184,11 +184,11 @@ Item {
             onEntered: {
                 root.hovered = true;
                 if (isVertical)
-                    TooltipService.show(root, root.lyricText, root.verticalTooltipSide);
+                    root.pluginApi?.showTooltip?.(root, root.lyricText, { side: root.verticalTooltipSide });
             }
             onExited: {
                 root.hovered = false;
-                TooltipService.hide();
+                root.pluginApi?.hideTooltip?.(root);
             }
             onClicked: mouse => {
                 // Logger.d("MouseArea", "mouse clicked:", mouse.button)

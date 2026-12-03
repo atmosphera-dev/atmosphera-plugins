@@ -356,6 +356,7 @@ ColumnLayout {
           }
 
           NTextInput {
+            tooltipApi: root.pluginApi
             visible: editSettings?.providers?.openrouter?.enabled ?? false
             Layout.fillWidth: true
             Layout.leftMargin: Style.marginXL
@@ -393,6 +394,7 @@ ColumnLayout {
           }
 
           NTextInput {
+            tooltipApi: root.pluginApi
             visible: editSettings?.providers?.zen?.enabled ?? false
             Layout.fillWidth: true
             Layout.leftMargin: Style.marginXL

@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
-import qs.Services.UI
 
 Item {
   id: root
@@ -121,9 +120,9 @@ Item {
         const label = (endEpoch === null) ? pluginApi?.tr("panel.unlimited") : durationLabel;
         const descKey = (scope === "full") ? "toast.enabled-desc-full" : "toast.enabled-desc-partial";
         const desc = pluginApi?.tr(descKey, { scope: scope, label: label });
-        ToastService.showNotice(pluginApi?.tr("toast.enabled-title"), desc, "coffee");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.enabled-title"), description: desc, icon: "coffee" });
       } else {
-        ToastService.showNotice(pluginApi?.tr("toast.disabled-title"), "", "coffee-off");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.disabled-title"), description: "", icon: "coffee-off" });
       }
     }
   }
@@ -260,10 +259,7 @@ Item {
     }
     Quickshell.execDetached([root.scriptPath, "extend", String(seconds), "--silent"]);
     const mins = Math.floor(seconds / 60);
-    ToastService.showNotice(
-      pluginApi?.tr("toast.extended-title"),
-      pluginApi?.tr("toast.extended-desc", { minutes: mins }),
-      "clock-plus");
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.extended-title"), description: pluginApi?.tr("toast.extended-desc", { minutes: mins }), icon: "clock-plus" });
     Qt.callLater(root._pollStatus);
   }
 

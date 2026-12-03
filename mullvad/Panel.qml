@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
 	id: root
@@ -151,7 +150,7 @@ Item {
 							cursorShape: Qt.PointingHandCursor
 							onClicked: {
 								Quickshell.clipboardText = parent.text
-								ToastService.showNotice(pluginApi?.tr("toast.title"), parent.text, "copy")
+								root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.title"), description: parent.text, icon: "copy" })
 							}
 						}
 					}
@@ -226,11 +225,13 @@ Item {
 				Layout.fillWidth: true
 				NTextInput {
 					id: searchInput
+					tooltipApi: root.pluginApi
 					Layout.fillWidth: true
 					placeholderText: pluginApi?.tr("relay.search-placeholder")
 					onTextChanged: relayModel.refresh()
 				}
 				AtmoIconButton {
+					tooltipApi: root.pluginApi
 					icon: "refresh"
 					tooltipText: pluginApi?.tr("action.refresh-relays")
 					onClicked: root.main?.refreshRelayList()
