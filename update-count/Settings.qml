@@ -152,6 +152,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.customCmdGetNumUpdatesField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.customCmdGetNumUpdates.label")
       description: pluginApi?.tr("settings.customCmdGetNumUpdates.desc")
       placeholderText: pluginApi?.tr("settings.customCmdGetNumUpdates.placeholder")
@@ -163,6 +164,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.customCmdDoSystemUpdateField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.customCmdDoSystemUpdate.label")
       description: pluginApi?.tr("settings.customCmdDoSystemUpdate.desc")
       placeholderText: pluginApi?.tr("settings.customCmdDoSystemUpdate.placeholder")
@@ -174,6 +176,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.updateTerminalCommandField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.terminal.label")
       description: pluginApi?.tr("settings.terminal.desc")

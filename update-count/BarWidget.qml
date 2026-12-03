@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
   id: root
@@ -96,11 +95,11 @@ Item {
 
     onExited: {
       root.hovered = false;
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
 
     onPressed: mouse => {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
 
       if (mouse.button == Qt.LeftButton && root.settingsConsumer?.updateCount > 0)
         root.settingsConsumer?.startDoSystemUpdate();
@@ -126,9 +125,9 @@ Item {
     const updateCount = root.settingsConsumer?.updateCount
 
     if (updateCount === 0) {
-      TooltipService.show(root, pluginApi?.tr("tooltip.noUpdatesAvailable"), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
+      root.pluginApi?.showTooltip?.(root, pluginApi?.tr("tooltip.noUpdatesAvailable"));
     } else {
-      TooltipService.show(root, pluginApi?.tr("tooltip.updatesAvailable"), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
+      root.pluginApi?.showTooltip?.(root, pluginApi?.tr("tooltip.updatesAvailable"));
     }
   }
 }

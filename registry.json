@@ -2654,7 +2654,7 @@
       "author": "BukoMoon",
       "description": "Checks for system updates and shows the update count. Click to run update command in a terminal.",
       "license": "GPLv3",
-      "version": "1.0.23",
+      "version": "1.0.24",
       "tags": [
         "Bar",
         "System"
@@ -2671,7 +2671,7 @@
       "author": "hennifant",
       "description": "Manage USB drives: detect, mount, unmount, safely eject, and browse files",
       "license": "MIT",
-      "version": "1.4.10",
+      "version": "1.4.11",
       "tags": [
         "Bar",
         "Panel",
@@ -2689,7 +2689,7 @@
       "author": "Suyash",
       "description": "A plugin integrating your mobile devices into a panel using Valent",
       "license": "GPLv2",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "tags": [
         "Bar",
         "Panel",
@@ -2708,7 +2708,7 @@
       "author": "spiros132",
       "description": "A plugin that uses a backend renderer to play videos as your wallpaper.",
       "license": "MIT",
-      "version": "3.0.22",
+      "version": "3.0.23",
       "tags": [
         "Bar",
         "Panel",
@@ -2744,8 +2744,8 @@
       "author": "Krendil",
       "description": "Open VS Code Folders and Workspaces",
       "license": "MIT",
-      "version": "1.0.7",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.8",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Development"
@@ -2761,7 +2761,7 @@
       "author": "tonigineer",
       "description": "A `lively` wallpaper selector.",
       "license": "MIT",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "tags": [
         "Desktop",
         "Theming"
@@ -2796,7 +2796,7 @@
       "author": "Sovereign",
       "description": "Shows the current weather condition and temperature.",
       "license": "MIT",
-      "version": "1.1.15",
+      "version": "1.1.16",
       "tags": [
         "Bar"
       ],
@@ -2829,7 +2829,7 @@
       "author": "dodaars",
       "description": "A weekly calendar plugin complementing Noctalia's inbuilt calendar service.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Panel",
@@ -2847,7 +2847,7 @@
       "author": "MorphoRust",
       "description": "Show a QR code to join the current Wi-Fi network",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Panel",
@@ -2885,7 +2885,7 @@
       "author": "Lokize",
       "description": "Display time from multiple timezones around the world with automatic rotation.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [],
       "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

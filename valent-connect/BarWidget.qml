@@ -34,6 +34,7 @@ Item {
 
     BarPill {
       id: pill
+      tooltipApi: root.pluginApi
       barLayout: root.layout
       Layout.alignment: Qt.AlignVCenter
       screen: root.screen

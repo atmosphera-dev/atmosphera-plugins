@@ -1,8 +1,8 @@
 {
     "id": "vscode-provider",
     "name": "VS Code Provider",
-    "version": "1.0.7",
-    "minAtmospheraVersion": "0.11.0",
+    "version": "1.0.8",
+    "minAtmospheraVersion": "0.14.0",
     "description": "Open VS Code Folders and Workspaces",
     "tags": ["Launcher", "Development"],
     "minNoctaliaVersion": "4.5.0",

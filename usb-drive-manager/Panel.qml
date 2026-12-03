@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
     id: root
@@ -25,10 +24,7 @@ Item {
 
     function copyToClipboard(text) {
         Quickshell.execDetached(["sh", "-c", "echo -n " + JSON.stringify(text) + " | wl-copy"])
-        ToastService.showNotice(
-            pluginApi?.tr("notifications.path-copied"),
-            text
-        )
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("notifications.path-copied"), description: text })
     }
 
     Rectangle {
@@ -74,6 +70,7 @@ Item {
                         Item { Layout.fillWidth: true }
 
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             icon: "refresh"
                             baseSize: Style.baseWidgetSize * 0.8
                             tooltipText: pluginApi?.tr("panel.refresh")

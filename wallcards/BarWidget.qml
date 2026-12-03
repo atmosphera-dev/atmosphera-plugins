@@ -5,6 +5,7 @@ import qs.Widgets
 
 AtmoIconButton {
   id: root
+  tooltipApi: root.pluginApi
 
   property var cfg: pluginApi?.pluginSettings || ({})
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})

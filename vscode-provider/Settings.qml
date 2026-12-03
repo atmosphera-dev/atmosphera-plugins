@@ -104,6 +104,7 @@ ColumnLayout {
       visible: root.forkKey === "other"
 
       NTextInput {
+        tooltipApi: root.pluginApi
         label: pluginApi.tr("settings.otherCommand.label")
         description: pluginApi.tr("settings.otherCommand.description")
         text: root.command
@@ -111,6 +112,7 @@ ColumnLayout {
       }
 
       NTextInput {
+        tooltipApi: root.pluginApi
         label: pluginApi.tr("settings.otherConfigName.label")
         description: pluginApi.tr("settings.otherConfigName.description")
         text: root.configName
