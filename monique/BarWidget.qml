@@ -110,11 +110,11 @@ Item {
 
     onEntered: {
       if (root.hasActiveProfile)
-        TooltipService.show(root, mainInstance.activeProfile, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)));
+        root.pluginApi?.showTooltip?.(root, mainInstance.activeProfile);
     }
 
     onExited: {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
 
     onClicked: mouse => {

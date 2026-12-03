@@ -62,6 +62,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.fileOpenerField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.fileOpener.label")
         description: pluginApi?.tr("settings.fileOpener.description")
@@ -75,6 +76,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.searchDirectoryField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.searchDirectory.label")
         description: pluginApi?.tr("settings.searchDirectory.description")
@@ -88,6 +90,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.fdCommandField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.fdCommand.label")
         description: pluginApi?.tr("settings.fdCommand.description")

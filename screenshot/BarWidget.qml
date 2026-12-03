@@ -19,6 +19,7 @@ AtmoIconButton {
     property int sectionWidgetsCount: 0
 
     icon: "camera"
+    tooltipApi: root.pluginApi
     tooltipText: pluginApi?.tr("tooltip")
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
     baseSize: root.layout?.capsuleHeight ?? Style.capsuleHeight
@@ -38,7 +39,10 @@ AtmoIconButton {
 
     ScreenshotHelper {
         id: helper
-        pluginApi: root.pluginApi
+        notify: (kind, key, icon) => root.pluginApi?.showToast?.(root, {
+            kind: kind, title: root.pluginApi.tr("notification.title"),
+            description: root.pluginApi.tr(key), icon: icon, durationMs: 3000
+        })
     }
 
     onClicked: {

@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
     id: root
@@ -129,12 +128,12 @@ Item {
     Process { id: avatarDownload; onExited: code => root.finishAvatar(code === 0) }
     IpcHandler {
         target: "plugin:github-feed"
-        function refresh() { root.fetchFromGitHub(); ToastService.showNotice("Refreshing GitHub feed..."); }
+        function refresh() { root.fetchFromGitHub(); root.pluginApi?.showToast?.({ kind: "notice", title: "Refreshing GitHub feed..." }); }
         function toggle() { pluginApi?.withCurrentScreen(screen => pluginApi.openPanel(screen)); }
         function setUsername(newUsername: string) {
             if (!pluginApi || !newUsername) return;
             pluginApi.pluginSettings.username = newUsername; pluginApi.saveSettings();
-            ToastService.showNotice("GitHub username updated: " + newUsername);
+            root.pluginApi?.showToast?.({ kind: "notice", title: "GitHub username updated: " + newUsername });
         }
     }
 }

@@ -64,6 +64,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.screenshotPathField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.screenshotPath")
       description: pluginApi?.tr("settings.screenshotPathDesc")
@@ -78,6 +79,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.videoPathField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.videoPath")
       description: pluginApi?.tr("settings.videoPathDesc")
@@ -197,6 +199,7 @@ ColumnLayout {
 
       NTextInput {
         id: filenameInput
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         placeholderText: "%Y-%m-%dT%H-%M-%S"
         text: root.filenameFormat
@@ -264,6 +267,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.x02ApiKeyField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.x02ApiKey")
         description: pluginApi?.tr("settings.x02ApiKeyDesc")
@@ -411,6 +415,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.gifMaxSecondsField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.gifMaxSeconds")
       description: pluginApi?.tr("settings.gifMaxSecondsDesc")
@@ -449,6 +454,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.searchEngineUrlField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.searchEngineUrl")
         description: pluginApi?.tr("settings.searchEngineUrlDesc")

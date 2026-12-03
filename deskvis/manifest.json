@@ -1,9 +1,9 @@
 {
   "id": "deskvis",
   "name": "DeskVis",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "minNoctaliaVersion": "4.6.6",
-  "minAtmospheraVersion": "0.10.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "HAVEKziad",
   "license": "MIT",
   "description": "Audio visualizer desktop widget — bars, wave, or mirror. Supports all directions. Transparent, follows color scheme.",

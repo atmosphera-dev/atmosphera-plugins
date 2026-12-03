@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -210,6 +212,7 @@ ColumnLayout {
       field: root.mainIconField
       NTextInput {
         id: mainIconInput
+        tooltipApi: root.pluginApi
         Layout.preferredWidth: 140
         label: pluginApi?.tr("settings.drawer.mainIcon.label")
         text: root.mainIcon
@@ -222,6 +225,7 @@ ColumnLayout {
     }
 
     AtmoIconButton {
+      tooltipApi: root.pluginApi
       icon: "search"
       tooltipText: pluginApi?.tr("settings.drawer.mainIcon.browseTooltip")
       onClicked: {
@@ -245,6 +249,7 @@ ColumnLayout {
     field: root.primarySymbolColorField
     visible: root.drawer
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.drawer.symbolColor.label")
       description: pluginApi?.tr("settings.drawer.symbolColor.description")
@@ -275,6 +280,7 @@ ColumnLayout {
     field: root.primaryPillColorField
     visible: root.drawer && root.primaryShowPill
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.drawer.pillColor.label")
       description: pluginApi?.tr("settings.drawer.pillColor.description")
@@ -290,6 +296,7 @@ ColumnLayout {
     field: root.primaryFocusColorField
     visible: root.drawer
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.drawer.focusColor.label")
       description: pluginApi?.tr("settings.drawer.focusColor.description")
@@ -407,6 +414,7 @@ ColumnLayout {
     field: root.panelBackgroundColorField
     visible: root.drawer && root.isPerpendicular && root.panelBackgroundEnabled
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.drawer.panelBackgroundColor.label")
       description: pluginApi?.tr("settings.drawer.panelBackgroundColor.description")
@@ -476,6 +484,7 @@ ColumnLayout {
           }
 
           NTextInput {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             Layout.preferredWidth: 140
             placeholderText: pluginApi?.tr("settings.workspaces.namePlaceholder")
@@ -489,6 +498,7 @@ ColumnLayout {
 
           NTextInput {
             id: iconInput
+            tooltipApi: root.pluginApi
             Layout.preferredWidth: 120
             placeholderText: pluginApi?.tr("settings.workspaces.iconPlaceholder")
             text: wsRow.ws ? wsRow.ws.icon : ""
@@ -509,6 +519,7 @@ ColumnLayout {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "search"
             tooltipText: pluginApi?.tr("settings.workspaces.browseTooltip")
             onClicked: {
@@ -520,6 +531,7 @@ ColumnLayout {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: wsRow.wsExpanded ? "chevron-up" : "chevron-down"
             tooltipText: pluginApi?.tr("settings.workspaces.expandTooltip")
             onClicked: {
@@ -530,6 +542,7 @@ ColumnLayout {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "trash"
             tooltipText: pluginApi?.tr("settings.workspaces.removeTooltip")
             onClicked: {
@@ -549,6 +562,7 @@ ColumnLayout {
           spacing: Style.marginM
 
           NColorChoice {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             label: pluginApi?.tr("settings.workspaces.symbolColor.label")
             description: pluginApi?.tr("settings.workspaces.symbolColor.description")
@@ -572,6 +586,7 @@ ColumnLayout {
           }
 
           NColorChoice {
+            tooltipApi: root.pluginApi
             visible: (wsRow.ws ? wsRow.ws.showPill ?? true : true)
             Layout.fillWidth: true
             label: pluginApi?.tr("settings.workspaces.pillColor.label")
@@ -608,6 +623,7 @@ ColumnLayout {
           }
 
           NColorChoice {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             label: pluginApi?.tr("settings.workspaces.focusColor.label")
             description: pluginApi?.tr("settings.workspaces.focusColor.description")

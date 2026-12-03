@@ -5,6 +5,7 @@ import qs.Widgets
 import qs.Commons
 
 AtmoIconButton {
+    tooltipApi: pluginApi
     property ShellScreen screen
     property var pluginApi: null
     readonly property var mainInstance: pluginApi?.mainInstance

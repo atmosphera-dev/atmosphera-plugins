@@ -97,6 +97,7 @@ Item {
                         }
 
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             Layout.alignment: Qt.AlignVCenter
                             icon: "plus"
                             tooltipText: pluginApi?.tr("panel.importConfig")
@@ -106,6 +107,7 @@ Item {
                         }
 
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             Layout.alignment: Qt.AlignVCenter
                             icon: "file-text"
                             tooltipText: pluginApi?.tr("panel.logs")
@@ -119,6 +121,7 @@ Item {
                         }
 
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             Layout.alignment: Qt.AlignVCenter
                             icon: "refresh"
                             tooltipText: pluginApi?.tr("panel.refresh")
@@ -130,6 +133,7 @@ Item {
                         }
 
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             Layout.alignment: Qt.AlignVCenter
                             icon: "close"
                             tooltipText: pluginApi?.tr("panel.close")
@@ -159,6 +163,7 @@ Item {
 
                     NTextInput {
                         id: importNameInput
+                        tooltipApi: root.pluginApi
                         Layout.fillWidth: true
                         label: pluginApi?.tr("import.nameLabel")
                         placeholderText: pluginApi?.tr("import.namePlaceholder")
@@ -168,6 +173,7 @@ Item {
 
                     NTextInputButton {
                         id: importFileInput
+                        tooltipApi: root.pluginApi
                         Layout.fillWidth: true
                         label: pluginApi?.tr("import.fileLabel")
                         placeholderText: pluginApi?.tr("import.filePlaceholder")
@@ -445,6 +451,7 @@ Item {
                                 }
 
                                 AtmoIconButton {
+                                    tooltipApi: root.pluginApi
                                     icon: "trash"
                                     tooltipText: pluginApi?.tr("panel.clearLogs")
                                     baseSize: Style.baseWidgetSize * 0.6

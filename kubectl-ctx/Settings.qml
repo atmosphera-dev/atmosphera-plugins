@@ -41,6 +41,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.kubeconfigPathField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.kubeconfigPath.label")
         description: pluginApi?.tr("settings.kubeconfigPath.desc")
@@ -53,6 +54,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.terminalField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.terminal.label")
         description: pluginApi?.tr("settings.terminal.desc")
@@ -66,6 +68,7 @@ ColumnLayout {
       field: root.pollIntervalField
       NValueSlider {
         id: rangeValuePollInterval
+        tooltipApi: root.pluginApi
         objectName: "settings-range-valuePollInterval"
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.pollInterval.label")
@@ -104,6 +107,7 @@ ColumnLayout {
       field: root.panelWidthField
       NValueSlider {
         id: rangeValuePanelWidth
+        tooltipApi: root.pluginApi
         objectName: "settings-range-valuePanelWidth"
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.panelWidth.label")
@@ -123,6 +127,7 @@ ColumnLayout {
       field: root.panelHeightField
       NValueSlider {
         id: rangeValuePanelHeight
+        tooltipApi: root.pluginApi
         objectName: "settings-range-valuePanelHeight"
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.panelHeight.label")

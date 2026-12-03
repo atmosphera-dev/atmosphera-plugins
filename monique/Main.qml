@@ -138,13 +138,13 @@ Item {
     onExited: function (exitCode) {
       if (exitCode === 0) {
         root.activeProfile = switchProcess.profileName;
-        ToastService.showNotice(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.switched", {
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.switched", {
                                                                               profile: switchProcess.profileName
-                                                                            }), "device-desktop");
+                                                                            }), icon: "device-desktop" });
       } else {
         var err = String(switchProcess.stderr.text || "").trim();
         Logger.e("Monique", "Switch failed: " + err);
-        ToastService.showWarning(pluginApi?.tr("toast.title"), err || pluginApi?.tr("toast.error"));
+        root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.title"), description: err || pluginApi?.tr("toast.error") });
       }
     }
   }

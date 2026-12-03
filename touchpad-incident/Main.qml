@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Services.UI
 
 Item {
   id: root
@@ -24,7 +23,7 @@ Item {
     root.resultState = "error";
     root.lastError = message;
     feedback.restart();
-    ToastService.showError(root.tr("toast.title"), message, 7000);
+    root.pluginApi?.showToast?.({ kind: "error", title: root.tr("toast.title"), description: message, durationMs: 7000 });
   }
 
   function finish(exitCode) {
@@ -51,7 +50,7 @@ Item {
     root.lastError = "";
     feedback.restart();
     cooldown.restart();
-    ToastService.showNotice(root.tr("toast.title"), root.tr("toast.saved"), "pointer-check", 4000);
+    root.pluginApi?.showToast?.({ kind: "notice", title: root.tr("toast.title"), description: root.tr("toast.saved"), icon: "pointer-check", durationMs: 4000 });
   }
 
   function markIncident() {

@@ -317,8 +317,8 @@ Item {
         }
       }
 
-      onEntered: TooltipService.show(root, tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)))
-      onExited:  TooltipService.hide()
+      onEntered: root.pluginApi?.showTooltip?.(root, tooltipText)
+      onExited: root.pluginApi?.hideTooltip?.(root)
     }
 
     MouseArea {
@@ -334,8 +334,8 @@ Item {
         mouse.accepted = true
         mainInstance?.stopAzanFile()
       }
-      onEntered: TooltipService.show(stopIconH, pluginApi?.tr("widget.stopAzan"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)))
-      onExited:  TooltipService.hide()
+      onEntered: root.pluginApi?.showTooltip?.(stopIconH, pluginApi?.tr("widget.stopAzan"))
+      onExited: root.pluginApi?.hideTooltip?.(stopIconH)
     }
 
     MouseArea {
@@ -351,8 +351,8 @@ Item {
         mouse.accepted = true
         mainInstance?.stopAzanFile()
       }
-      onEntered: TooltipService.show(stopIconV, pluginApi?.tr("widget.stopAzan"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)))
-      onExited:  TooltipService.hide()
+      onEntered: root.pluginApi?.showTooltip?.(stopIconV, pluginApi?.tr("widget.stopAzan"))
+      onExited: root.pluginApi?.hideTooltip?.(stopIconV)
     }
   }
 

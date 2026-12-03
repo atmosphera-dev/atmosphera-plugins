@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell.Io
-import qs.Services.UI
 
 Item {
+  id: root
   property var pluginApi: null
 
   IpcHandler {
@@ -16,7 +16,7 @@ Item {
         pluginApi.saveSettings();
 
         // Show confirmation
-        ToastService.showNotice("Message updated to: " + message);
+        root.pluginApi?.showToast?.({ kind: "notice", title: "Message updated to: " + message });
       }
     }
     function toggle() {

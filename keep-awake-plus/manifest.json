@@ -1,7 +1,7 @@
 {
   "id": "keep-awake-plus",
   "name": "Keep Awake+",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "Noam Stolero",

@@ -101,6 +101,7 @@ Item {
                     }
 
                     AtmoIconButton {
+                        tooltipApi: root.pluginApi
                         icon: "circle-check"
                         tooltipText: pluginApi?.tr("panel.markAllRead")
                         baseSize: Style.baseWidgetSize * 0.8
@@ -110,6 +111,7 @@ Item {
                     }
 
                     AtmoIconButton {
+                        tooltipApi: root.pluginApi
                         icon: "refresh"
                         tooltipText: pluginApi?.tr("panel.refresh")
                         baseSize: Style.baseWidgetSize * 0.8
@@ -119,6 +121,7 @@ Item {
                     }
 
                     AtmoIconButton {
+                        tooltipApi: root.pluginApi
                         icon: "x"
                         tooltipText: pluginApi?.tr("panel.close")
                         baseSize: Style.baseWidgetSize * 0.8

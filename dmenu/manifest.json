@@ -1,7 +1,7 @@
 {
   "id": "dmenu",
   "name": "Dmenu Provider",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "minNoctaliaVersion": "3.9.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "Ben Hilton",

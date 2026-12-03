@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -169,20 +168,20 @@ Item {
 
         onClicked: mouse => {
             if (mouse.button === Qt.LeftButton) {
-                TooltipService.hide();
+                root.pluginApi?.hideTooltip?.(root);
                 pluginApi?.togglePanel(root.screen, root);
             } else if (mouse.button === Qt.RightButton) {
-                TooltipService.hide();
+                root.pluginApi?.hideTooltip?.(root);
                 root.openWidgetMenu();
             }
         }
 
         onEntered: {
-            TooltipService.show(root, root.tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
+            root.pluginApi?.showTooltip?.(root, root.tooltipText);
         }
 
         onExited: {
-            TooltipService.hide();
+            root.pluginApi?.hideTooltip?.(root);
         }
     }
 }

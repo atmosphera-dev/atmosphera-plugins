@@ -6,7 +6,6 @@ import "helpers/shared/ColorCacheHelpers.js" as ColorCacheHelpers
 import "helpers/runtime/WallpaperColorHelpers.js" as WallpaperColorHelpers
 
 import qs.Commons
-import qs.Services.UI
 import qs.Services.Theming
 
 Item {
@@ -171,21 +170,21 @@ Item {
     const notify = request.notify;
     if (!engineAvailable) {
       if (notify) {
-        ToastService.showWarning(pluginApi?.tr("panel.title"), pluginApi?.tr("toast.wallpaperColorsEngineUnavailable"), "alert-circle");
+        root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("toast.wallpaperColorsEngineUnavailable"), durationMs: 3000 });
       }
       return;
     }
 
     if (wallpaperPath.length === 0) {
       if (notify) {
-        ToastService.showWarning(pluginApi?.tr("panel.title"), pluginApi?.tr("toast.wallpaperColorsNoSelection"), "alert-circle");
+        root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("toast.wallpaperColorsNoSelection"), durationMs: 3000 });
       }
       return;
     }
 
     if (targetScreenName.length === 0) {
       if (notify) {
-        ToastService.showError(pluginApi?.tr("panel.title"), pluginApi?.tr("toast.wallpaperColorsFailed"), "alert-circle");
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("toast.wallpaperColorsFailed"), durationMs: 3000 });
       }
       return;
     }
@@ -262,7 +261,7 @@ Item {
         const msg = stderrText.length > 0 ? "Wallpaper screenshot generation failed, stderr=" + stderrText : "Wallpaper screenshot generation failed";
         Logger.w("LWEController", msg, "path=", requestPath, "screen=", screenName, "exitCode=", exitCode);
         if (notify) {
-          ToastService.showError(root.pluginApi?.tr("panel.title"), root.pluginApi?.tr("toast.wallpaperColorsFailed"), "alert-circle");
+          root.pluginApi?.showToast?.({ kind: "error", title: root.pluginApi?.tr("panel.title"), description: root.pluginApi?.tr("toast.wallpaperColorsFailed"), durationMs: 3000 });
         }
         return;
       }
@@ -273,14 +272,14 @@ Item {
         root.applyWallpaperColorsFromScreenshot(screenshotPath);
         Logger.i("LWEController", "Wallpaper screenshot generated and applied for active color monitor", "path=", requestPath, "screen=", screenName, "screenshot=", screenshotPath);
         if (notify) {
-          ToastService.showNotice(root.pluginApi?.tr("panel.title"), root.pluginApi?.tr("toast.wallpaperColorsApplied"), "palette");
+          root.pluginApi?.showToast?.({ kind: "notice", title: root.pluginApi?.tr("panel.title"), description: root.pluginApi?.tr("toast.wallpaperColorsApplied"), icon: "palette" });
         }
         return;
       }
 
       Logger.i("LWEController", "Wallpaper screenshot cached for color extraction", "path=", requestPath, "screen=", screenName, "screenshot=", screenshotPath);
       if (notify) {
-        ToastService.showNotice(root.pluginApi?.tr("panel.title"), root.pluginApi?.tr("toast.wallpaperColorsCached"), "palette");
+        root.pluginApi?.showToast?.({ kind: "notice", title: root.pluginApi?.tr("panel.title"), description: root.pluginApi?.tr("toast.wallpaperColorsCached"), icon: "palette" });
       }
     }
   }
@@ -302,10 +301,10 @@ Item {
         if (root.wallpaperColorsEnabled && request.screenName === root.activeColorMonitor) {
           root.applyWallpaperColorsFromScreenshot(request.screenshotPath);
           if (request.notify) {
-            ToastService.showNotice(root.pluginApi?.tr("panel.title"), root.pluginApi?.tr("toast.wallpaperColorsApplied"), "palette");
+            root.pluginApi?.showToast?.({ kind: "notice", title: root.pluginApi?.tr("panel.title"), description: root.pluginApi?.tr("toast.wallpaperColorsApplied"), icon: "palette" });
           }
         } else if (request.notify) {
-          ToastService.showNotice(root.pluginApi?.tr("panel.title"), root.pluginApi?.tr("toast.wallpaperColorsCached"), "palette");
+          root.pluginApi?.showToast?.({ kind: "notice", title: root.pluginApi?.tr("panel.title"), description: root.pluginApi?.tr("toast.wallpaperColorsCached"), icon: "palette" });
         }
         return;
       }

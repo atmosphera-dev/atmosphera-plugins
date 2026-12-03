@@ -31,6 +31,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.niriConfigPathField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.niriConfigPath.label")
         description: pluginApi?.tr("settings.niriConfigPath.description")
@@ -43,6 +44,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.iconColorField
       NColorChoice {
+        tooltipApi: root.pluginApi
         label: pluginApi?.tr("settings.iconColor.label")
         description: pluginApi?.tr("settings.iconColor.description")
         currentKey: root.valueIconColor

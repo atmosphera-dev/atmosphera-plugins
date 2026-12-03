@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.Services.Plugins
-import qs.Services.UI
 import "Repository.js" as Repository
 
 Item {
@@ -180,8 +179,14 @@ Item {
     _persist();
   }
 
-  function _report(key, message) {
-    ToastService.showError(_tr("panel.title"), key ? (Registry.getPluginManifest(key)?.name || key) + ": " + message : message);
+  function _backgroundFeedback(request) {
+    if (!_stopping)
+      pluginApi?.showToast?.(request);
+  }
+
+  function _report(key, message, notify = root._backgroundFeedback) {
+    notify({kind: "error", title: _tr("panel.title"),
+      description: key ? (Registry.getPluginManifest(key)?.name || key) + ": " + message : message});
   }
 
   function _shellSelection(key, path) {
@@ -199,7 +204,7 @@ Item {
     });
   }
 
-  function _publish(key, repo, hash, meta) {
+  function _publish(key, repo, hash, meta, notify) {
     const old = _selection[key];
     return repo.revision(hash).then(path => root._shellSelection(key, path).then(() => {
       root._setSelection(key, path, meta);
@@ -208,11 +213,11 @@ Item {
       if (meta && root._replayComplete)
         root._enqueueCatchUp(key);
       return repo.retain([path, old]).then(() => path, error => {
-        root._report(key, error.message);
+        root._report(key, error.message, notify);
         return path;
       });
     }, error => repo.removeWorktree(path).then(() => { throw error; }, cleanup => {
-      root._report(key, cleanup.message);
+      root._report(key, cleanup.message, notify);
       throw error;
     })));
   }
@@ -226,14 +231,14 @@ Item {
     busyPlugins = next;
   }
 
-  function _operation(key, action, internal, readOnly) {
+  function _operation(key, action, internal, readOnly, notify) {
     if (_stopping || (!ready && !internal) || !_eligible(key) || busyPlugins[key]) {
       const error = _tr(busyPlugins[key] ? "errors.busy" : "errors.unavailable");
       return Promise.resolve({ok: false, error});
     }
     _busy(key, true);
     return Promise.resolve().then(() => action(root._repository.forPlugin(key))).then(value => ({ok: true, value}), error => {
-      root._report(key, error.message);
+      root._report(key, error.message, notify);
       return {ok: false, error: error.message};
     }).then(result => {
       root._busy(key, false);
@@ -362,7 +367,7 @@ Item {
       delete root._events[key];
   }
 
-  function retryUpdate(key) {
+  function retryUpdate(key, notify) {
     return _operation(key, repo => {
       root._activeFork(key);
       const queue = root._events[key];
@@ -370,14 +375,14 @@ Item {
         // The Git receipt settles capture even if the shell rejects publication.
         root._consumeCapture(key);
       }) : Promise.resolve();
-      return capture.then(() => root._resumeUpdate(key, repo)).then(path => {
+      return capture.then(() => root._resumeUpdate(key, repo, notify)).then(path => {
         root._setFlag("_paused", key, false);
         return path;
       }, error => {
         root._setFlag("_paused", key, true);
         throw error;
       });
-    });
+    }, false, false, notify);
   }
 
   function _setConflict(key, value) {
@@ -402,33 +407,33 @@ Item {
     });
   }
 
-  function _publishHead(key, repo) {
+  function _publishHead(key, repo, notify) {
     // A committed edit or merge is pending whenever the selected worktree is
     // not on the durable branch tip. Only _publish's shell receipt changes it.
     return repo.head().then(hash => {
       const path = root._selection[key];
       return path?.endsWith("-" + hash.slice(0, 12)) && root._serves(key, path)
-        ? path : root._publish(key, repo, hash);
+        ? path : root._publish(key, repo, hash, undefined, notify);
     });
   }
 
-  function _resumeUpdate(key, repo) {
-    return root._publishHead(key, repo).then(() => root._mergePending(key, repo))
+  function _resumeUpdate(key, repo, notify) {
+    return root._publishHead(key, repo, notify).then(() => root._mergePending(key, repo, notify))
       .then(() => root._selection[key]);
   }
 
-  function _mergePending(key, repo) {
+  function _mergePending(key, repo, notify = root._backgroundFeedback) {
     const meta = _upstream[key];
     if (!meta?.pending || meta.merging)
       return Promise.resolve();
     return repo.merge(meta.tip).then(files => {
       root._meta(key, Object.assign({}, meta, {pending: false, merging: files.length ? meta.version : null}));
       if (!files.length)
-        return root._publishHead(key, repo);
+        return root._publishHead(key, repo, notify);
       root._setConflict(key, {files, upstreamVersion: meta.version});
-      ToastService.showWarning(root._tr("panel.title"), root._tr("panel.conflict-toast", {
+      notify({kind: "warning", title: root._tr("panel.title"), description: root._tr("panel.conflict-toast", {
         plugin: Registry.getPluginManifest(key)?.name || key, version: meta.version
-      }));
+      })});
     });
   }
 
@@ -448,7 +453,7 @@ Item {
   function updatePaused(key) { return !!_paused[key]; }
   function conflict(key) { return _alerts[key] || null; }
 
-  function fork(key) {
+  function fork(key, notify) {
     return _operation(key, repo => {
       if (root.isForked(key) || Registry.pluginWorkingCopy(key))
         throw new Error(root._tr("errors.already-forked"));
@@ -456,20 +461,20 @@ Item {
         throw new Error(root._tr("errors.unavailable"));
       const version = Registry.getPluginManifest(key).version;
       return repo.create(Registry.getInstalledPluginDir(key), version).then(receipt =>
-        root._publish(key, repo, receipt.tip, Object.assign({}, receipt, {merging: null, pending: false}))).catch(error => {
+        root._publish(key, repo, receipt.tip, Object.assign({}, receipt, {merging: null, pending: false}), notify)).catch(error => {
         if (Registry.pluginWorkingCopy(key).startsWith(repo.revisions + "/"))
           throw error;
         return repo.drop().then(() => { throw error; }, cleanup => {
-          root._report(key, cleanup.message);
+          root._report(key, cleanup.message, notify);
           throw error;
         });
       });
-    });
+    }, false, false, notify);
   }
 
   function files(key) { return _operation(key, repo => { root._activeFork(key); return repo.files(); }, false, true); }
   function readFile(key, rel) { return _operation(key, repo => { root._activeFork(key); return repo.read(rel); }, false, true); }
-  function history(key) { return _operation(key, repo => { root._activeFork(key); return repo.history(); }, false, true); }
+  function history(key, notify) { return _operation(key, repo => { root._activeFork(key); return repo.history(); }, false, true, notify); }
 
   function saveFile(key, rel, text) {
     return _operation(key, repo => {
@@ -478,16 +483,16 @@ Item {
     });
   }
 
-  function revertTo(key, commit) {
+  function revertTo(key, commit, notify) {
     return _operation(key, repo => {
       root._editable(key);
       if (!/^[0-9a-f]{40}$/.test(commit))
         throw new Error(root._tr("errors.invalid-revision"));
-      return root._publishHead(key, repo).then(() => repo.revert(commit)).then(() => root._publishHead(key, repo));
-    });
+      return root._publishHead(key, repo, notify).then(() => repo.revert(commit)).then(() => root._publishHead(key, repo, notify));
+    }, false, false, notify);
   }
 
-  function unfork(key) {
+  function unfork(key, notify) {
     return _operation(key, repo => {
       root._own(key);
       const clear = root.cleanupPending(key) ? Promise.resolve() : root._shellSelection(key, "").then(() => {
@@ -500,7 +505,7 @@ Item {
         root._setSelection(key, "", null);
         root._setFlag("_cleanup", key, false);
       });
-    });
+    }, false, false, notify);
   }
 
   function resolveFile(key, rel, text) {

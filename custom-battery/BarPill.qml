@@ -11,6 +11,7 @@ Item {
 
   required property ShellScreen screen
   property var barLayout: null
+  property var tooltipApi: null
 
   property string icon: ""
   property string iconSource: ""
@@ -57,6 +58,7 @@ Item {
     Component {
       id: verticalPillComponent
       BarPillHorizontal {
+        tooltipApi: root.tooltipApi
         barLayout: root.barLayout
         screen: root.screen
         icon: root.icon
@@ -92,6 +94,7 @@ Item {
     Component {
       id: horizontalPillComponent
       BarPillHorizontal {
+        tooltipApi: root.tooltipApi
         barLayout: root.barLayout
         screen: root.screen
         icon: root.icon

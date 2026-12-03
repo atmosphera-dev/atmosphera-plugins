@@ -129,6 +129,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.filePathField
       NTextInputButton {
+        tooltipApi: root.pluginApi
         label: pluginApi?.tr("settings.file_storage.title") || "File Storage"
         description: pluginApi?.tr("settings.file_storage.description") || "Optionally save scratchpad content to a file instead of plugin storage. Leave empty to use default storage."
         placeholderText: "/home/user/notes.txt"

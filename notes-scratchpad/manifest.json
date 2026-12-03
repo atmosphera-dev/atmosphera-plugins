@@ -1,7 +1,7 @@
 {
   "id": "notes-scratchpad",
   "name": "Notes Scratchpad",
-  "version": "1.1.17",
+  "version": "1.1.18",
   "minNoctaliaVersion": "3.7.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "apt-get",

@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import qs.Commons
-import qs.Services.UI
 import "Projection.js" as Projection
 
 Item {
@@ -62,7 +61,7 @@ Item {
     Qt.callLater(function() {
       root._toastIssued.delete(type);
       if (!Array.from(requesters).some(requester => requester.current())) return;
-      ToastService.showNotice(pluginApi?.tr("toast." + type + "-on"), "", {mic: "microphone", cam: "camera", screen: "screen-share"}[type]);
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast." + type + "-on"), description: "", icon: {mic: "microphone", cam: "camera", screen: "screen-share"}[type] });
     });
   }
 

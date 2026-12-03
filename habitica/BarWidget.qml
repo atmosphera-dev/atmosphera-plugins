@@ -7,6 +7,7 @@ import qs.Widgets
 
 AtmoIconButton {
   id: root
+  tooltipApi: root.pluginApi
 
   property var pluginApi: null
   readonly property var layout: pluginApi?.layoutFor(root)
@@ -82,7 +83,7 @@ AtmoIconButton {
       } else if (action === "refresh") {
         if (root.main && root.configured) {
           root.main.refresh()
-          ToastService.showNotice(pluginApi?.tr("toast.refreshing"))
+          root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.refreshing") })
         }
       } else if (action === "open-habitica") {
         Qt.openUrlExternally("https://habitica.com")
@@ -120,7 +121,7 @@ AtmoIconButton {
 
   onClicked: {
     if (!root.configured) {
-      ToastService.showNotice(pluginApi?.tr("toast.configure"))
+      root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.configure") })
       return
     }
     pluginApi.openPanel(root.screen, this)

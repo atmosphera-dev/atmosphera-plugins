@@ -17,7 +17,6 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -193,15 +192,15 @@ Item {
       root.hovering = true
       var tip = pluginApi?.tr("barwidget.tooltip")
       if (tip) {
-        TooltipService.show(root, tip, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)))
+        root.pluginApi?.showTooltip?.(root, tip)
       }
     }
     onExited: {
       root.hovering = false
-      TooltipService.hide(root)
+      root.pluginApi?.hideTooltip?.(root)
     }
     onClicked: mouse => {
-      TooltipService.hide(root)
+      root.pluginApi?.hideTooltip?.(root)
       if (mouse.button === Qt.RightButton) {
         root.openWidgetMenu()
       } else {

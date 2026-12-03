@@ -70,6 +70,7 @@ Item {
 
   BarPill {
     id: pill
+    tooltipApi: root.pluginApi
     barLayout: root.layout
     screen: root.screen
     oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
@@ -127,10 +128,10 @@ Item {
       if (action === "copy") {
         if (currentIp && currentIp !== "n/a") {
           Quickshell.execDetached(["sh", "-c", `printf '%s' '${currentIp}' | wl-copy`]);
-          ToastService.showNotice("IP copied to clipboard: " + currentIp);
+          root.pluginApi?.showToast?.(root, { kind: "notice", title: "IP copied to clipboard: " + currentIp });
           Logger.d("IpMonitor", "Copied IP to clipboard:", currentIp);
         } else {
-          ToastService.showNotice("No IP to copy");
+          root.pluginApi?.showToast?.(root, { kind: "notice", title: "No IP to copy" });
         }
       } else if (action === "refresh") {
         ipMonitorService.fetchIp();

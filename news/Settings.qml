@@ -39,6 +39,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.apiKeyField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: "API Key"
       description: "Get your free API key from newsapi.org/register"
       text: apiKeyValue

@@ -38,6 +38,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.haUrlField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.url_label")
       placeholderText: pluginApi?.tr("settings.url_placeholder")
@@ -49,6 +50,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.haTokenField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.token_label")
       placeholderText: pluginApi?.tr("settings.token_placeholder")

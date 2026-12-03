@@ -40,6 +40,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.wallpapersFolderField
         NTextInput {
+          tooltipApi: root.pluginApi
           enabled: root.active
           Layout.fillWidth: true
           placeholderText: pluginApi?.tr("settings.wallpapers_folder.input_placeholder") || "/path/to/folder/with/wallpapers"
@@ -49,6 +50,7 @@ ColumnLayout {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         enabled: root.active
         icon: "wallpaper-selector"
         tooltipText: pluginApi?.tr("settings.wallpapers_folder.icon_tooltip") || "Select wallpapers folder"
@@ -84,6 +86,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.currentWallpaperField
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         enabled: root.active
         icon: "wallpaper-selector"
         tooltipText: pluginApi?.tr("settings.select_wallpaper.icon_tooltip") || "Select current wallpaper"

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -74,11 +73,11 @@ Item {
                 var text = unreadCount > 0
                     ? pluginApi?.tr("widget.tooltipWithCount", { count: unreadCount })
                     : pluginApi?.tr("widget.tooltip");
-                TooltipService.show(root, text, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+                root.pluginApi?.showTooltip?.(root, text);
             }
 
             onExited: {
-                TooltipService.hide();
+                root.pluginApi?.hideTooltip?.(root);
             }
         }
 

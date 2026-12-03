@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -85,10 +84,10 @@ Item {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
     onEntered: {
-      TooltipService.show(root, pluginApi?.tr("widget.tooltip"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+      root.pluginApi?.showTooltip?.(root, pluginApi?.tr("widget.tooltip"));
     }
     onExited: {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
     onClicked: function (mouse) {
       if (mouse.button === Qt.LeftButton) {

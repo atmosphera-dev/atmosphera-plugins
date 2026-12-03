@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import "../utils/utils.js" as U
 import "../utils"
 Item {
@@ -161,7 +160,7 @@ Item {
                     }
                     MouseArea {
                         id: _ocrCopyMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: { root._copy(root.ocrResult); ToastService.showNotice(pluginApi?.tr("panel.copyText")) }
+                        onClicked: { root._copy(root.ocrResult); root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.copyText") }) }
                     }
                 }
             }
@@ -178,8 +177,8 @@ Item {
                 MouseArea {
                     id: _ocrClearMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: root.clear()
-                    onEntered: TooltipService.show(_ocrClearMA, pluginApi?.tr("panel.clearResult"))
-                    onExited:  TooltipService.hide()
+                    onEntered: root.pluginApi?.showTooltip?.(_ocrClearMA, pluginApi?.tr("panel.clearResult"))
+                    onExited: root.pluginApi?.hideTooltip?.(_ocrClearMA)
                 }
             }
         }
@@ -220,8 +219,8 @@ Item {
                     MouseArea {
                         id: transBtnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: root._translate(root.ocrResult, root.selectedTransLang)
-                        onEntered: TooltipService.show(transBtnMa, pluginApi?.tr("panel.translateLabel"))
-                        onExited:  TooltipService.hide()
+                        onEntered: root.pluginApi?.showTooltip?.(transBtnMa, pluginApi?.tr("panel.translateLabel"))
+                        onExited: root.pluginApi?.hideTooltip?.(transBtnMa)
                     }
                 }
             }
@@ -255,7 +254,7 @@ Item {
                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             root._copy(root.translateResult)
-                            ToastService.showNotice(pluginApi?.tr("panel.translationCopied"))
+                            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.translationCopied") })
                         }
                     }
                 }

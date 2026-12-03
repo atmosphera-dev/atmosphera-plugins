@@ -201,6 +201,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.byteThresholdActiveField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.byteThresholdActive.label")
       description: pluginApi?.tr("settings.byteThresholdActive.desc")
       placeholderText: root.editByteThresholdActive + " bytes"
@@ -228,6 +229,7 @@ ColumnLayout {
       field: root.fontSizeModifierField
       NValueSlider {
         id: rangeEditFontSizeModifier
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editFontSizeModifier"
         Layout.fillWidth: true
         from: 0.5
@@ -253,6 +255,7 @@ ColumnLayout {
       field: root.iconSizeModifierField
       NValueSlider {
         id: rangeEditIconSizeModifier
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editIconSizeModifier"
         Layout.fillWidth: true
         from: 0.5
@@ -274,6 +277,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.rowSpacingField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.rowSpacing.label")
       description: pluginApi?.tr("settings.rowSpacing.desc")
       placeholderText: root.editRowSpacing + " px"
@@ -285,6 +289,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.columnSpacingField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.columnSpacing.label")
       description: pluginApi?.tr("settings.columnSpacing.desc")
       placeholderText: root.editColumnSpacing + " px"
@@ -296,6 +301,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.paddingLeftField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.paddingLeft.label")
       description: pluginApi?.tr("settings.paddingLeft.desc")
       placeholderText: root.editPaddingLeft + " px"
@@ -307,6 +313,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.paddingRightField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.paddingRight.label")
       description: pluginApi?.tr("settings.paddingRight.desc")
       placeholderText: root.editPaddingRight + " px"
@@ -340,6 +347,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.customFontFamilyField
       NSearchableComboBox {
+        tooltipApi: root.pluginApi
         label: pluginApi?.tr("settings.customFontFamily.label")
         description: pluginApi?.tr("settings.customFontFamily.desc")
         model: FontService.availableFonts

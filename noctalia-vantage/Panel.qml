@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -103,6 +105,7 @@ Item {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "close"
                     tooltipText: pluginApi?.tr("panel.close")
                     baseSize: Style.baseWidgetSize * 0.8
@@ -140,6 +143,7 @@ Item {
                     }
 
                     NValueSlider {
+                        tooltipApi: root.pluginApi
                         Layout.fillWidth: true
                         from: 0
                         to: 2
@@ -299,6 +303,8 @@ Item {
 
                 delegate: SettingsRow {
                     required property var modelData
+                    tooltipApi: root.pluginApi
+                    presentationIdentity: modelData.baseIcon
                     baseIcon: modelData.baseIcon
                     checkedIcon: modelData.checkedIcon ?? ""
                     title: modelData.title

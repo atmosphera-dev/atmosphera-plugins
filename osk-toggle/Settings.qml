@@ -87,6 +87,7 @@ ColumnLayout {
     field: root.wvkbdBinField
     visible: root.showWvkbdBin
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.wvkbdBin.label")
       description: pluginApi?.tr("settings.wvkbdBin.desc")

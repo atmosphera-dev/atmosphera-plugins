@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Io
 import qs.Services.Compositor
-import qs.Services.UI
 
 Item {
   id: root
@@ -52,7 +51,7 @@ Item {
       // Runtime saveSettings returns the native saveSelected publication receipt,
       // not an editor Apply/read-observation receipt with refreshState=current.
       if (result.status === "saved" || result.status === "nothing_to_save") client?.refresh();
-      else ToastService.showError("Keybind Cheatsheet", result.errorCode || "bind-save-failed");
+      else root.pluginApi?.showToast?.({ kind: "error", title: "Keybind Cheatsheet", description: result.errorCode || "bind-save-failed" });
     });
     return true;
   }

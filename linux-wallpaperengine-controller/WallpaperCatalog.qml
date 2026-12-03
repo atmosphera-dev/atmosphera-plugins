@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 // Source-dependent browse state belongs to a captured runtime context, not to
 // the single physical engine. Several views of that context share this client.
@@ -35,7 +34,7 @@ Item {
       cachedWallpaperItems = [];
       wallpapersFolderAccessible = false;
       lastWallpaperScanAt = 0;
-      if (showToast) ToastService.showWarning(pluginApi.tr("panel.title"), pluginApi.tr("toast.refreshSkippedNoFolder"));
+      if (showToast) root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi.tr("panel.title"), description: pluginApi.tr("toast.refreshSkippedNoFolder") });
       return false;
     }
     if (scanner.running) return false;
@@ -98,7 +97,7 @@ Item {
       root.cachedWallpaperItems = parsed;
       root.wallpapersFolderAccessible = exitCode === 0;
       root.lastWallpaperScanAt = exitCode === 0 ? Date.now() : 0;
-      if (root.notify && exitCode === 0) ToastService.showNotice(root.pluginApi.tr("panel.title"),root.pluginApi.tr("toast.refreshedWallpapers",{count:parsed.length}),"refresh");
+      if (root.notify && exitCode === 0) root.pluginApi?.showToast?.({ kind: "notice", title: root.pluginApi.tr("panel.title"), description: root.pluginApi.tr("toast.refreshedWallpapers",{count:parsed.length}), icon: "refresh" });
       root.notify = false;
       if (exitCode !== 0) Logger.e("LWEController", "Wallpaper scan failed", "exitCode=", exitCode, "stderr=", String(stderr.text || "").trim());
     }

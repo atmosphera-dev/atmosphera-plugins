@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Io
-import qs.Services.UI
 
 Item {
   id: root
@@ -47,8 +46,8 @@ Item {
       root._notified.add(key);
       return true;
     });
-    if (fresh.length === 1) ToastService.showNotice(fresh[0].title || fresh[0].topic || pluginApi?.tr("toast.newMessage"), fresh[0].message, "bell");
-    else if (fresh.length > 1) ToastService.showNotice(pluginApi?.tr("toast.newMessages", {count: fresh.length}), "", "bell");
+    if (fresh.length === 1) root.pluginApi?.showToast?.({ kind: "notice", title: fresh[0].title || fresh[0].topic || pluginApi?.tr("toast.newMessage"), description: fresh[0].message, icon: "bell" });
+    else if (fresh.length > 1) root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.newMessages", {count: fresh.length}), description: "", icon: "bell" });
   }
   IpcHandler {
     target: "plugin:ntfy-notifications"

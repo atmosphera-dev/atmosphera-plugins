@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -145,6 +147,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             readonly property bool multipleDevices: KDEConnect.devices.length > 1
             icon: "swipe"
             tooltipText: multipleDevices ? pluginApi?.tr("panel.other-devices") : ""
@@ -161,6 +164,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
             baseSize: Style.baseWidgetSize * 0.8
@@ -245,6 +249,7 @@ Item {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "device-mobile-search"
                 tooltipText: pluginApi?.tr("panel.browse-device")
                 onClicked: {
@@ -253,6 +258,7 @@ Item {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "device-mobile-share"
                 tooltipText: pluginApi?.tr("panel.send-file")
                 onClicked: {
@@ -261,6 +267,7 @@ Item {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "radar"
                 tooltipText: pluginApi?.tr("panel.find-device")
                 onClicked: {

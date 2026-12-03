@@ -211,6 +211,7 @@ ColumnLayout {
         field: root.bridgeTokenManualField
         visible: root.valueClientOnlyMode
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.bridgeToken")
           description: pluginApi?.tr("settings.bridgeTokenDescription")
@@ -243,6 +244,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.bridgeHostField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.bridgeHost")
           text: root.valueBridgeHost
@@ -308,6 +310,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.stateFileField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.stateFile")
           text: root.valueStateFile
@@ -318,6 +321,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.hermesHomeField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.hermesHome")
           text: root.valueHermesHome
@@ -328,6 +332,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.hermesCommandField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.hermesCommand")
           text: root.valueHermesCommand
@@ -338,6 +343,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.launcherPrefixField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.launcherPrefix")
           text: root.valueLauncherPrefix
@@ -350,6 +356,7 @@ ColumnLayout {
         spacing: Style.marginM
 
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.defaultProvider")
           text: root.valueDefaultProvider
@@ -357,6 +364,7 @@ ColumnLayout {
         }
 
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.defaultModel")
           text: root.valueDefaultModel

@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import Quickshell.Io
-import qs.Services.UI
 
 Item {
     id: root
@@ -292,7 +291,7 @@ Item {
         onExited: function (exitCode, exitStatus) {
             if (exitCode === 0) {
                 var message = root.lastToggleAction === "connect" ? pluginApi?.tr("toast.connected") || "NetBird connected" : pluginApi?.tr("toast.disconnected") || "NetBird disconnected";
-                ToastService.showNotice(pluginApi?.tr("toast.title") || "NetBird", message, "network");
+                root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title") || "NetBird", description: message, icon: "network" });
             }
 
             statusDelayTimer.start();

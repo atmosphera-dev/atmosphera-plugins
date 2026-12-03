@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Commons
 import qs.Services.System
-import qs.Services.UI
 
 Item {
   id: root
@@ -231,11 +230,7 @@ Item {
       shouldAutoStart = root.autoStartWork;
     }
 
-    ToastService.showNotice(
-      pluginApi?.tr("toast.title") || "Pomodoro",
-      toastMessage,
-      "clock"
-    );
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title") || "Pomodoro", description: toastMessage, icon: "clock" });
 
     pomodoroAdvanceToNextPhase();
 

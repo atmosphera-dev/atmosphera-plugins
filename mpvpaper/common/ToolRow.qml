@@ -27,6 +27,7 @@ RowLayout {
 
 
     NButton {
+        tooltipApi: root.pluginApi
         enabled: root.enabled
         icon: "dice"
         text: pluginApi?.tr("settings.actions.random.text") || "Random"
@@ -35,6 +36,7 @@ RowLayout {
     }
 
     NButton {
+        tooltipApi: root.pluginApi
         enabled: root.enabled
         icon: "clear-all"
         text: pluginApi?.tr("settings.actions.clear.text") || "Clear"
@@ -43,6 +45,7 @@ RowLayout {
     }
 
     NButton {
+        tooltipApi: root.pluginApi
         enabled: root.enabled
         icon: root.isPlaying ? "media-pause" : "media-play"
         text: root.isPlaying ? pluginApi?.tr("settings.actions.pause.text") || "Pause" : pluginApi?.tr("settings.actions.resume.text") || "Resume";
@@ -51,6 +54,7 @@ RowLayout {
     }
 
     NButton {
+        tooltipApi: root.pluginApi
         enabled: root.enabled
         icon: root.isMuted ? "volume-high" : "volume-mute"
         text: root.isMuted ? pluginApi?.tr("settings.actions.unmute.text") || "Unmute" : pluginApi?.tr("settings.actions.mute.text") || "Mute";

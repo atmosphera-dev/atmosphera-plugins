@@ -133,6 +133,7 @@ Item {
               }
             }
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               baseSize: Style.baseWidgetSize * 0.8
               icon: "refresh"
               tooltipText: pluginApi?.tr("panel.refresh")
@@ -140,6 +141,7 @@ Item {
               onClicked: root.main?.refresh()
             }
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               baseSize: Style.baseWidgetSize * 0.8
               icon: "settings"
               tooltipText: I18n.tr("common.settings")
@@ -147,6 +149,7 @@ Item {
               onClicked: root.pluginApi?.openSettings(root)
             }
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               baseSize: Style.baseWidgetSize * 0.8
               icon: "close"
               tooltipText: I18n.tr("common.close")
@@ -173,6 +176,7 @@ Item {
             visible: root.ready && (root.main?.username ?? "").length > 0
 
             NImageRounded {
+              tooltipApi: root.pluginApi
               Layout.alignment: Qt.AlignVCenter
               borderColor: AtmoColor.mPrimary
               borderWidth: 2

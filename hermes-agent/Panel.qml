@@ -179,6 +179,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "history"
           tooltipText: pluginApi?.tr("panel.sessions")
           onClicked: {
@@ -195,6 +196,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "close"
           tooltipText: pluginApi?.tr("panel.close")
           onClicked: root.closePanel()
@@ -317,6 +319,7 @@ Item {
 
         NTextInput {
           id: composer
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           placeholderText: pluginApi?.tr("panel.placeholder")
           enabled: root.bridgeOnline

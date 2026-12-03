@@ -105,6 +105,7 @@ Item {
 
         NTextInput {
             id: searchInput
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             label: pluginApi?.tr("browser.search_label")
             placeholderText: pluginApi?.tr("browser.search_placeholder")

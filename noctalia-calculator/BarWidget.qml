@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
     id: root
@@ -89,7 +88,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
 
         onClicked: mouse => {
-            TooltipService.hide();
+            root.pluginApi?.hideTooltip?.(root);
             if (mouse.button === Qt.RightButton) {
                 root.openWidgetMenu();
             } else if (pluginApi) {
@@ -98,13 +97,9 @@ Item {
         }
 
         onEntered: {
-            TooltipService.show(
-                root,
-                pluginApi?.tr("bar.tooltip-title"),
-                (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root))
-            );
+            root.pluginApi?.showTooltip?.(root, pluginApi?.tr("bar.tooltip-title"));
         }
 
-        onExited: TooltipService.hide()
+        onExited: root.pluginApi?.hideTooltip?.(root)
     }
 }

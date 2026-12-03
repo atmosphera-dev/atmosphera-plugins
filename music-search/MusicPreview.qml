@@ -10,6 +10,7 @@ import "MusicUtils.js" as MusicUtils
 Item {
   id: previewPanel
 
+  property var pluginApi: null
   property var currentItem: null
   property var detailData: null
   property bool loadingDetails: false
@@ -429,6 +430,7 @@ Item {
       spacing: Style.marginS
 
       NImageRounded {
+        tooltipApi: previewPanel.pluginApi
         Layout.fillWidth: true
         Layout.preferredHeight: effectiveArtworkHeight
         radius: Style.radiusM

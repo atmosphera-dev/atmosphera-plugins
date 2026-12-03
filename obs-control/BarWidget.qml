@@ -181,15 +181,15 @@ Item {
     cursorShape: Qt.PointingHandCursor
 
     onEntered: {
-      TooltipService.show(root, root.statusTooltip, "auto")
+      root.pluginApi?.showTooltip?.(root, root.statusTooltip, { side: "auto" })
     }
 
     onExited: {
-      TooltipService.hide(root)
+      root.pluginApi?.hideTooltip?.(root)
     }
 
     onPressed: {
-      TooltipService.hide(root)
+      root.pluginApi?.hideTooltip?.(root)
     }
 
     onClicked: function(mouse) {

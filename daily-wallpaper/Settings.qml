@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
@@ -62,6 +64,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.localeField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.locale.label")
           text: root.localeText

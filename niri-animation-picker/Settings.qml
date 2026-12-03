@@ -70,6 +70,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.targetFileField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.targetFile.label")
         description: pluginApi?.tr("settings.targetFile.description")
@@ -83,6 +84,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.iconColorField
       NColorChoice {
+        tooltipApi: root.pluginApi
         label: pluginApi?.tr("settings.iconColor.label")
         description: pluginApi?.tr("settings.iconColor.description")
         currentKey: root.valueIconColor

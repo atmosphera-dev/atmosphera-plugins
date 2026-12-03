@@ -1,9 +1,9 @@
 {
     "id": "file-search",
     "name": "File Search",
-  "version": "1.0.12",
+  "version": "1.0.13",
     "minNoctaliaVersion": "4.1.2",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
     "author": "ericbreh",
     "license": "MIT",
     "repository": "https://github.com/noctalia-dev/noctalia-plugins",

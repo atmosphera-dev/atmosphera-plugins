@@ -46,6 +46,7 @@ Item {
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Modules/Bar/Extras/BarPill.qml
     BarPill {
         id: pill
+        tooltipApi: root.pluginApi
         barLayout: root.layout
 
         screen: root.screen

@@ -10,6 +10,7 @@ import qs.Widgets
 // colour (Color.mOnSurface) when it is asleep. Hidden when no NVIDIA dGPU is present.
 AtmoIconButton {
   id: root
+  tooltipApi: root.pluginApi
 
   property var pluginApi: null
   readonly property var layout: pluginApi?.layoutFor(root)

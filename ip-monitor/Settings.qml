@@ -174,6 +174,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.refreshIntervalField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.refreshInterval.label")
         description: pluginApi?.tr("settings.refreshInterval.desc")

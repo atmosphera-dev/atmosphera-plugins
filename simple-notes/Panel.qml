@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -197,6 +199,7 @@ Item {
               flickableDirection: Flickable.VerticalFlick
               
               delegate: Rectangle {
+                required property var model
                 width: ListView.view.width
                 height: cardContent.implicitHeight + Style.marginM * 2
                 color: AtmoColor.mSurface
@@ -259,6 +262,7 @@ Item {
                     // Delete button on the right
                     AtmoIconButton {
                         id: deleteButton
+                        tooltipApi: root.pluginApi
                         icon: "circle-x"
                         tooltipText: pluginApi?.tr("panel.editor.delete_button") || "Delete"
                         color: AtmoColor.mError
@@ -321,6 +325,7 @@ Item {
           // Editor Fields
           NTextInput {
             id: titleInput
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             placeholderText: pluginApi?.tr("panel.editor.title_placeholder") || "Title"
             text: root.currentNote ? root.currentNote.title : ""

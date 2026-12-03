@@ -213,6 +213,7 @@ Item {
 
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIconButton.qml
             AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: root.pluginCore?.getActionIcon(root.pluginCore?.pendingAction) ?? ""
                 tooltipText: root.pluginCore?.getActionLabel(root.pluginCore?.pendingAction) ?? ""
                 baseSize: Style.baseWidgetSize * 0.8
@@ -225,6 +226,7 @@ Item {
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIconButton.qml
             AtmoIconButton {
                 id: refreshButton
+                tooltipApi: root.pluginApi
                 icon: "refresh"
                 tooltipText: I18n.tr("tooltips.refresh")
                 baseSize: Style.baseWidgetSize * 0.8
@@ -244,6 +246,7 @@ Item {
 
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIconButton.qml
             AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "close"
                 tooltipText: I18n.tr("tooltips.close")
                 baseSize: Style.baseWidgetSize * 0.8
