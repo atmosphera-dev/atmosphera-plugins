@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
     id: root
@@ -226,26 +225,11 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, screen);
+                root.pluginApi?.showContextMenu(root, []);
             } else if (root.mainInstance) {
                 root.mainInstance.paused = !root.mainInstance.paused;
             }
         }
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-        model: [{
-            "label": I18n.tr("actions.widget-settings"),
-            "action": "widget-settings",
-            "icon": "settings"
-        }]
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-            if (action === "widget-settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-            }
-        }
-    }
 }

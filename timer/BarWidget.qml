@@ -104,11 +104,9 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: {
-      var items = [];
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => {
+      const items = [];
 
       if (mainInstance) {
         // Pause / Resume & Reset
@@ -118,35 +116,21 @@ Item {
         if (modeActive) {
           items.push({
             "label": mainInstance.timerRunning ? pluginApi.tr("panel.pause") : pluginApi.tr("panel.resume"),
-            "action": "toggle",
+            "id": "toggle",
             "icon": mainInstance.timerRunning ? "media-pause" : "media-play"
           });
 
           items.push({
             "label": pluginApi.tr("panel.reset"),
-            "action": "reset",
+            "id": "reset",
             "icon": "refresh"
           });
         }
       }
 
-      // Settings
-      items.push({
-        "label": pluginApi.tr("panel.settings"),
-        "action": "widget-settings",
-        "icon": "settings"
-      });
-
       return items;
-    }
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
-      if (action === "widget-settings") {
-        BarService.openPluginSettings(screen, pluginApi.manifest);
-      } else if (mainInstance) {
+    }, action => {
+      if (mainInstance) {
         if (action === "toggle") {
           if (mainInstance.timerRunning) {
             mainInstance.timerPause();
@@ -157,7 +141,7 @@ Item {
           mainInstance.timerReset();
         }
       }
-    }
+    });
   }
 
   MouseArea {
@@ -173,7 +157,7 @@ Item {
           pluginApi.openPanel(root.screen, root)
         }
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
   }

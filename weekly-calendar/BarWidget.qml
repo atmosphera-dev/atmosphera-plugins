@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.Commons
-import qs.Widgets
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 
@@ -125,28 +124,8 @@ Item {
         onClicked: root.pluginApi?.openPanel(root.screen)
         
         onRightClicked: {
-            PanelService.showContextMenu(contextMenu, pill, root.screen);
+            root.pluginApi?.showContextMenu(pill, []);
         }
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-        model: [
-            {
-                "label": pluginApi.tr("bar_widget.settings"),
-                "action": "widget-settings",
-                "icon": "settings",
-                "enabled": true
-            }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(root.screen);
-
-            if (action === "widget-settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-            }
-        }
-    }
 }

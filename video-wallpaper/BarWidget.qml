@@ -3,8 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Modules.Bar.Extras
-import qs.Services.UI
-import qs.Widgets
 import "./common/MonitorCommands.js" as Commands
 
 Item {
@@ -44,47 +42,35 @@ Item {
     /***************************
     * COMPONENTS
     ***************************/
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => [
             {
                 "label": root.pluginApi?.tr("barWidget.contextMenu.panel"),
-                "action": "panel",
+                "id": "panel",
                 "icon": "rectangle"
             },
             {
                 "label": root.wallpaperEnabled ?
                     root.pluginApi?.tr("barWidget.contextMenu.disable") :
                     root.pluginApi?.tr("barWidget.contextMenu.enable"),
-                "action": root.wallpaperEnabled ? "disable" : "enable",
+                "id": root.wallpaperEnabled ? "disable" : "enable",
                 "icon": "power"
             },
             {
                 "label": root.isPlaying ? 
                     root.pluginApi?.tr("barWidget.contextMenu.pause") :
                     root.pluginApi?.tr("barWidget.contextMenu.play"),
-                "action": root.isPlaying ? "pause" : "play",
+                "id": root.isPlaying ? "pause" : "play",
                 "icon": root.isPlaying ? "media-pause" : "media-play"
             },
             {
                 "label": root.isMuted ? 
                     root.pluginApi?.tr("barWidget.contextMenu.unmute") :
                     root.pluginApi?.tr("barWidget.contextMenu.mute"),
-                "action": root.isMuted ? "unmute" : "mute",
+                "id": root.isMuted ? "unmute" : "mute",
                 "icon": root.isMuted ? "volume-high" : "volume-mute"
-            },
-            {
-                "label": I18n.tr("actions.widget-settings"),
-                "action": "settings",
-                "icon": "settings"
             }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(root.screen);
-
+        ], action => {
             switch(action) {
                 case "panel":
                     root.pluginApi?.openPanel(root.screen, root);
@@ -111,13 +97,10 @@ Item {
                 case "unmute":
                     root.saveMonitorProperty("isMuted", false);
                     break;
-                case "settings":
-                    BarService.openPluginSettings(root.screen, root.pluginApi.manifest);
-                    break;
                 default:
                     Logger.e("video-wallpaper", "Error, action not found:", action);
             }
-        }
+        });
     }
 
     BarPill {
@@ -134,7 +117,7 @@ Item {
         }
 
         onRightClicked: {
-            PanelService.showContextMenu(contextMenu, root, root.screen);
+            root.openWidgetMenu();
         }
     }
 }

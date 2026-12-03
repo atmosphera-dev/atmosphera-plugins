@@ -1,7 +1,7 @@
 {
   "id": "port-monitor",
   "name": "Port Monitor",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "adriamartin91",

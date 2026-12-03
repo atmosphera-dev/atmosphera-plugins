@@ -53,38 +53,25 @@ NBox {
 
   // ── Context menu ──────────────────────────────────────────────────────────
 
-  NContextMenu {
-    id: contextMenu
-    parent: Overlay.overlay
-    model: [
-      {
-        "label": pluginApi?.tr("panel.action-overwrite"),
-        "action": "overwrite",
-        "icon": "edit"
-      },
-      {
-        "label": pluginApi?.tr("panel.action-rename"),
-        "action": "rename",
-        "icon": "pencil"
-      },
-      {
-        "label": pluginApi?.tr("panel.action-delete"),
-        "action": "delete",
-        "icon": "trash"
+  function openProfileMenu() {
+    const profileName = root.profileName;
+    root.pluginApi?.showContextMenu(dotsBtn, () => [
+      { id: "overwrite", label: root.pluginApi.tr("panel.action-overwrite"), icon: "edit" },
+      { id: "rename", label: root.pluginApi.tr("panel.action-rename"), icon: "pencil" },
+      { id: "delete", label: root.pluginApi.tr("panel.action-delete"), icon: "trash" }
+    ], action => {
+      if (profileName !== root.profileName)
+        return;
+      if (action === "overwrite") {
+        root.service?.saveProfile(profileName, null, root.pluginApi);
+      } else if (action === "rename") {
+        renameInput.text = profileName;
+        renameError.text = "";
+        renameDialog.open();
+      } else if (action === "delete") {
+        deleteDialog.open();
       }
-    ]
-    onTriggered: action => {
-                   contextMenu.close();
-                   if (action === "overwrite") {
-                      service?.saveProfile(root.profileName, null, root.pluginApi);
-                   } else if (action === "rename") {
-                     renameInput.text = root.profileName;
-                     renameError.text = "";
-                     renameDialog.open();
-                   } else if (action === "delete") {
-                     deleteDialog.open();
-                   }
-                 }
+    }, { anchor: Qt.point(dotsBtn.width / 2, dotsBtn.height / 2), kind: "content" });
   }
 
   // ── Delete confirmation dialog ────────────────────────────────────────────
@@ -337,7 +324,7 @@ NBox {
       colorBg: "transparent"
       colorFg: AtmoColor.mOnSurfaceVariant
       Layout.alignment: Qt.AlignVCenter
-      onClicked: contextMenu.openAtItem(this, width / 2, height / 2)
+      onClicked: root.openProfileMenu()
     }
   }
 }

@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 AtmoIconButtonHot {
     id: root
@@ -25,44 +24,32 @@ AtmoIconButtonHot {
     }
 
     onRightClicked: {
-        PanelService.showContextMenu(contextMenu, root, screen)
+        root.openWidgetMenu()
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => [
             {
                 "label": pluginApi?.tr("context.open"),
-                "action": "open-panel",
+                "id": "open-panel",
                 "icon": "apps"
             },
             {
                 "label": pluginApi?.tr("context.refresh"),
-                "action": "refresh",
+                "id": "refresh",
                 "icon": "refresh"
             },
             {
                 "label": pluginApi?.tr("context.unmount-all"),
-                "action": "unmount-all",
+                "id": "unmount-all",
                 "icon": "plug-connected-x"
             },
             {
                 "label": pluginApi?.tr("context.eject-all"),
-                "action": "eject-all",
+                "id": "eject-all",
                 "icon": "player-eject"
-            },
-            {
-                "label": pluginApi?.tr("context.settings"),
-                "action": "settings",
-                "icon": "settings"
             }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close()
-            PanelService.closeContextMenu(screen)
-
+        ], action => {
             if (action === "open-panel") {
                 mainInstance?.refreshDevices()
                 if (pluginApi?.openPanel) pluginApi.openPanel(screen, root)
@@ -72,11 +59,7 @@ AtmoIconButtonHot {
                 mainInstance?.unmountAll(pluginApi?.settingsContext)
             } else if (action === "eject-all") {
                 mainInstance?.ejectAll(pluginApi?.settingsContext)
-            } else if (action === "settings") {
-                if (pluginApi?.manifest) {
-                    BarService.openPluginSettings(screen, pluginApi.manifest)
-                }
             }
-        }
+        })
     }
 }
