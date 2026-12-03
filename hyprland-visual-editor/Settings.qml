@@ -67,6 +67,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.iconColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.icon_color_label")
       currentKey: root.editIconColor
       onSelected: key => {
@@ -84,6 +85,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.overlayPathField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.path_label")
       description: pluginApi?.tr("settings.path_desc")

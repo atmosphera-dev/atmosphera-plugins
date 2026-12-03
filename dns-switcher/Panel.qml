@@ -256,6 +256,7 @@ Item {
 
                     NTextInput {
                         id: nameInput
+                        tooltipApi: root.pluginApi
                         Layout.fillWidth: true
                         label: pluginApi?.tr("panel.name_placeholder") || "Name"
                         placeholderText: pluginApi?.tr("panel.name_placeholder") || "e.g. My DNS"
@@ -268,6 +269,7 @@ Item {
 
                     NTextInput {
                         id: ipInput
+                        tooltipApi: root.pluginApi
                         Layout.fillWidth: true
                         label: pluginApi?.tr("panel.ip_placeholder") || "IP Address"
                         placeholderText: pluginApi?.tr("panel.ip_placeholder") || "e.g. 1.2.3.4 5.6.7.8"

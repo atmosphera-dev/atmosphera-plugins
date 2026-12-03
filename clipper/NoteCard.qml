@@ -189,6 +189,7 @@ Rectangle {
                 }
                 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: note && note.isPrivate ? "eye-off" : "eye"
                     tooltipText: pluginApi?.tr("notecards.toggle-privacy-mode")
                     colorFg: {
@@ -211,6 +212,7 @@ Rectangle {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "palette"
                     tooltipText: pluginApi?.tr("notecards.change-color")
                     colorFg: {
@@ -239,6 +241,7 @@ Rectangle {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "file-export"
                     tooltipText: pluginApi?.tr("notecards.export")
                     colorFg: {
@@ -259,6 +262,7 @@ Rectangle {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "trash"
                     tooltipText: pluginApi?.tr("notecards.delete")
                     colorFg: {

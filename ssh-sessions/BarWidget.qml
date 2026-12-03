@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -93,7 +92,7 @@ Item {
     onEntered: {
       var m = root.mainInstance
       if (!m) {
-        TooltipService.show(root, pluginApi?.tr("widget.tooltip"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
+        root.pluginApi?.showTooltip?.(root, pluginApi?.tr("widget.tooltip"))
         return
       }
       var tip = ""
@@ -111,11 +110,11 @@ Item {
           tip += "\n" + (s.matchedHost || s.target)
         }
       }
-      TooltipService.show(root, tip, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
+      root.pluginApi?.showTooltip?.(root, tip)
     }
 
     onExited: {
-      TooltipService.hide()
+      root.pluginApi?.hideTooltip?.(root)
     }
   }
 }

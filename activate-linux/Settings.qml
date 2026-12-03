@@ -36,6 +36,7 @@ ColumnLayout {
     field: root.firstLineField
     visible: root.editCustomizeText
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: "First line"
       placeholderText: "Activate Linux, Windows, BSD, ..."
@@ -50,6 +51,7 @@ ColumnLayout {
     field: root.secondLineField
     visible: root.editCustomizeText
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: "Second line"
       placeholderText: "Go to Settings..."

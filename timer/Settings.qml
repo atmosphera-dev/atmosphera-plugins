@@ -36,6 +36,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.iconColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: I18n.tr("common.select-icon-color")
       description: I18n.tr("common.select-color-description")
       currentKey: root.editIconColor
@@ -47,6 +48,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.textColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       currentKey: root.editTextColor
       onSelected: key => root.textColorField.set(key)
     }

@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
     id: root
@@ -77,7 +76,7 @@ Item {
 
     function requireTerminal() {
         if (!isTerminalConfigured) {
-            ToastService.showError(pluginApi?.tr("toast.terminal-not-configured.title") || "Terminal Not Configured", pluginApi?.tr("toast.terminal-not-configured.message") || "Please set a terminal command in plugin settings", "alert-circle");
+            root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("toast.terminal-not-configured.title") || "Terminal Not Configured", description: pluginApi?.tr("toast.terminal-not-configured.message") || "Please set a terminal command in plugin settings", durationMs: 3000 });
             return false;
         }
         return true;
@@ -86,7 +85,7 @@ Item {
     function copySelectedPeerIp() {
         if (selectedPeer && selectedPeer.netbirdIp) {
             copyToClipboard(selectedPeer.netbirdIp);
-            ToastService.showNotice(pluginApi?.tr("toast.ip-copied.title") || "IP Copied", selectedPeer.netbirdIp, "clipboard");
+            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.ip-copied.title") || "IP Copied", description: selectedPeer.netbirdIp, icon: "clipboard" });
         }
     }
 
@@ -250,7 +249,7 @@ Item {
                             onClicked: function () {
                                 if (mainInstance?.netbirdIp) {
                                     root.copyToClipboard(mainInstance.netbirdIp);
-                                    ToastService.showNotice(pluginApi?.tr("toast.ip-copied.title") || "IP Copied", mainInstance.netbirdIp, "clipboard");
+                                    root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.ip-copied.title") || "IP Copied", description: mainInstance.netbirdIp, icon: "clipboard" });
                                 }
                             }
                         }

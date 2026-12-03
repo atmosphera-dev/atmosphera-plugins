@@ -363,7 +363,7 @@ Item {
             return;
         }
 
-        ToastService.showNotice(pluginApi.tr("messages.stopping"), outputPath, "video");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("messages.stopping"), description: outputPath, icon: "video" });
 
         Quickshell.execDetached(["sh", "-c", "pkill -SIGINT -f '^(/nix/store/.*-gpu-screen-recorder|gpu-screen-recorder)' || pkill -SIGINT -f '^com.dec05eba.gpu_screen_recorder'"]);
 
@@ -382,6 +382,15 @@ Item {
         if (text.length <= maxLength)
             return text;
         return text.substring(0, maxLength) + "…";
+    }
+
+    function showSavedToast(title, path, policy) {
+        root.pluginApi?.showToast?.({ kind: "notice", title: title, description: path, icon: "video",
+            action: {
+                label: root.pluginApi.tr("messages.open-file"),
+                onTriggered: () => { if (policy.context.current()) root.openFile(path); }
+            }
+        });
     }
 
     // Helper function to check if output indicates user cancellation
@@ -420,7 +429,7 @@ Item {
 
                 // Check if gpu-screen-recorder is not installed
                 if (stdout === "GPU_SCREEN_RECORDER_NOT_INSTALLED") {
-                    ToastService.showError(pluginApi.tr("messages.not-installed"), pluginApi.tr("messages.not-installed-desc"));
+                    root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.not-installed"), description: pluginApi.tr("messages.not-installed-desc") });
                     return;
                 }
 
@@ -429,7 +438,7 @@ Item {
                 if (exitCode !== 0) {
                     const filteredError = filterStderr(stderr);
                     if (filteredError.length > 0 && !wasCancelled) {
-                        ToastService.showError(pluginApi.tr("messages.failed-start"), truncateForToast(filteredError));
+                        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.failed-start"), description: truncateForToast(filteredError) });
                         Logger.e("ScreenRecorder", filteredError);
                     }
                 }
@@ -438,8 +447,7 @@ Item {
                 isRecording = false;
                 monitorTimer.running = false;
                 if (exitCode === 0) {
-                    // ToastService.showNotice(pluginApi.tr("messages.saved"), outputPath, "video")
-                    ToastService.showNotice(pluginApi.tr("messages.saved"), completedPath, "video", 3000, pluginApi.tr("messages.open-file"), () => { if (policy.context.current()) openFile(completedPath); });
+                    root.showSavedToast(pluginApi.tr("messages.saved"), completedPath, policy);
 
                     if (copyToClipboard) {
                         copyFileToClipboard(completedPath);
@@ -449,18 +457,17 @@ Item {
                     const filteredError = filterStderr(stderr);
                     if (!wasCancelled) {
                         if (filteredError.length > 0) {
-                            ToastService.showError(pluginApi.tr("messages.failed-start"), truncateForToast(filteredError));
+                            root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.failed-start"), description: truncateForToast(filteredError) });
                             Logger.e("ScreenRecorder", filteredError);
                         } else if (exitCode !== 0) {
-                            ToastService.showError(pluginApi.tr("messages.failed-start"), pluginApi.tr("messages.failed-general"));
+                            root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.failed-start"), description: pluginApi.tr("messages.failed-general") });
                         }
                     }
                 }
                 hasActiveRecording = false;
             } else if (!isPending && exitCode === 0 && outputPath) {
                 // Fallback: if process exited successfully with an outputPath, handle it
-                // ToastService.showNotice(pluginApi.tr("messages.saved"), outputPath, "video")
-                ToastService.showNotice(pluginApi.tr("messages.saved"), completedPath, "video", 3000, pluginApi.tr("messages.open-file"), () => { if (policy.context.current()) openFile(completedPath); });
+                root.showSavedToast(pluginApi.tr("messages.saved"), completedPath, policy);
 
                 if (copyToClipboard) {
                     copyFileToClipboard(completedPath);
@@ -479,7 +486,7 @@ Item {
             } else {
                 isPending = false;
                 hasActiveRecording = false;
-                ToastService.showError(pluginApi.tr("messages.no-portals"), pluginApi.tr("messages.no-portals-desc"));
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.no-portals"), description: pluginApi.tr("messages.no-portals-desc") });
             }
         }
     }
@@ -495,7 +502,7 @@ Item {
             if (exitCode !== 0 || output === "MONITOR_NOT_FOUND" || !output) {
                 isPending = false;
                 hasActiveRecording = false;
-                ToastService.showError(pluginApi.tr("messages.failed-start"), pluginApi.tr("messages.monitor-not-found"));
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.failed-start"), description: pluginApi.tr("messages.monitor-not-found") });
                 return;
             }
 
@@ -678,7 +685,7 @@ Item {
         replayPendingTimer.running = false;
         replayMonitorTimer.running = false;
 
-        ToastService.showNotice(pluginApi.tr("messages.replay-stopped"), "", "info");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("messages.replay-stopped"), description: "", icon: "info" });
 
         // Force kill after 3 seconds, just in case
         replayKillTimer.running = true;
@@ -701,12 +708,7 @@ Item {
                 // gpu-screen-recorder outputs the saved file path to stdout on each SIGUSR1 save
                 var savedPath = String(data).trim();
                 if (savedPath && savedPath.length > 0 && !savedPath.startsWith("GPU_SCREEN_RECORDER")) {
-                    ToastService.showNotice(
-                        pluginApi.tr("messages.replay-saved"),
-                        savedPath, "video", 3000,
-                        pluginApi.tr("messages.open-file"),
-                        () => { if (policy.context.current()) openFile(savedPath); }
-                    );
+                    root.showSavedToast(pluginApi.tr("messages.replay-saved"), savedPath, policy);
 
                     if (policy.settings.copyToClipboard ?? false) {
                         copyFileToClipboard(savedPath);
@@ -725,7 +727,7 @@ Item {
                 replayPendingTimer.running = false;
 
                 if (exitCode !== 0 && filteredError.length > 0 && !wasCancelled) {
-                    ToastService.showError(pluginApi.tr("messages.replay-failed"), truncateForToast(filteredError));
+                    root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.replay-failed"), description: truncateForToast(filteredError) });
                     Logger.e("ScreenRecorder", "Replay: " + filteredError);
                 }
             } else if (isReplaying) {
@@ -734,7 +736,7 @@ Item {
 
                 if (exitCode !== 0 && !wasCancelled) {
                     if (filteredError.length > 0) {
-                        ToastService.showError(pluginApi.tr("messages.replay-failed"), truncateForToast(filteredError));
+                        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.replay-failed"), description: truncateForToast(filteredError) });
                         Logger.e("ScreenRecorder", "Replay: " + filteredError);
                     }
                 }
@@ -763,7 +765,7 @@ Item {
                 launchReplay();
             } else {
                 isReplayPending = false;
-                ToastService.showError(pluginApi.tr("messages.no-portals"), pluginApi.tr("messages.no-portals-desc"));
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.no-portals"), description: pluginApi.tr("messages.no-portals-desc") });
             }
         }
     }
@@ -778,7 +780,7 @@ Item {
 
             if (exitCode !== 0 || output === "MONITOR_NOT_FOUND" || !output) {
                 isReplayPending = false;
-                ToastService.showError(pluginApi.tr("messages.replay-failed"), pluginApi.tr("messages.monitor-not-found"));
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.replay-failed"), description: pluginApi.tr("messages.monitor-not-found") });
                 return;
             }
 
@@ -801,7 +803,7 @@ Item {
                 root.isReplayPending = false;
                 root.isReplaying = true;
                 replayMonitorTimer.running = true;
-                ToastService.showNotice(pluginApi.tr("messages.replay-started"), "", "info");
+                root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("messages.replay-started"), description: "", icon: "info" });
             } else if (root.isReplayPending) {
                 root.isReplayPending = false;
             }

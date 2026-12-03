@@ -81,6 +81,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "reload"
             tooltipText: pluginApi?.tr("panel.restart")
             onClicked: root.mainInstance?.restartService(pluginApi.settingsContext)
@@ -240,6 +241,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "settings"
           tooltipText: pluginApi?.tr("menu.settings")
           onClicked: {

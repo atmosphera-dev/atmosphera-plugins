@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Io
 import "." as Local
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
@@ -273,6 +272,7 @@ ColumnLayout {
               field: root.windowWidthField
               NTextInput {
                 id: widthInput
+                tooltipApi: root.pluginApi
                 Layout.preferredWidth: 100 * Style.uiScaleRatio
                 Layout.preferredHeight: Style.baseWidgetSize
                 text: root.editWindowWidth.toString()
@@ -318,6 +318,7 @@ ColumnLayout {
               field: root.windowHeightField
               NTextInput {
                 id: heightInput
+                tooltipApi: root.pluginApi
                 Layout.preferredWidth: 100 * Style.uiScaleRatio
                 Layout.preferredHeight: Style.baseWidgetSize
                 text: root.editWindowHeight.toString()
@@ -612,6 +613,7 @@ ColumnLayout {
               field: root.modKeyVariableField
               NTextInput {
                 id: modVarInput
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 Layout.preferredHeight: Style.baseWidgetSize
                 text: root.editModKeyVariable
@@ -661,6 +663,7 @@ ColumnLayout {
               field: root.hyprlandConfigPathField
               NTextInput {
                 id: hyprlandPathInput
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 Layout.preferredHeight: Style.baseWidgetSize
                 text: root.editHyprlandConfigPath
@@ -711,6 +714,7 @@ ColumnLayout {
               field: root.hyprlandLuaConfigPathField
               NTextInput {
                 id: hyprlandLuaPathInput
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 Layout.preferredHeight: Style.baseWidgetSize
                 text: root.editHyprlandLuaConfigPath
@@ -795,6 +799,7 @@ ColumnLayout {
               field: root.niriConfigPathField
               NTextInput {
                 id: niriPathInput
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 Layout.preferredHeight: Style.baseWidgetSize
                 text: root.editNiriConfigPath
@@ -844,6 +849,7 @@ ColumnLayout {
               field: root.mangoConfigPathField
               NTextInput {
                 id: mangoPathInput
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 Layout.preferredHeight: Style.baseWidgetSize
                 text: root.editMangoConfigPath
@@ -894,7 +900,7 @@ ColumnLayout {
               icon: "refresh"
               onClicked: {
                 pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.runtimeContext)?.refresh();
-                ToastService.showNotice(pluginApi?.tr("settings.refresh-message"));
+                root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("settings.refresh-message") });
               }
             }
 
@@ -1644,7 +1650,7 @@ ColumnLayout {
     function onSettingsCompleted(result) {
       if ((result.status === "saved" || result.status === "nothing_to_save") && result.refreshState === "current") {
         root.pluginApi.mainInstance?.settingsConsumerFor(root.pluginApi.runtimeContext)?.refresh();
-        ToastService.showNotice(root.pluginApi.tr("settings.saved"));
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: root.pluginApi.tr("settings.saved") });
       }
     }
   }

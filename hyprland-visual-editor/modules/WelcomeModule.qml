@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -5,7 +7,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Widgets
 import qs.Commons
-import qs.Services.UI
 
 NScrollView {
     id: root
@@ -81,7 +82,7 @@ NScrollView {
                                 pluginApi.pluginSettings.isSystemActive = newState
                                 pluginApi.saveSettings()
                                 var statusMsg = newState ? pluginApi?.tr("welcome.toast.enabled") : pluginApi?.tr("welcome.toast.disabled")
-                                ToastService.showNotice(statusMsg)
+                                root.pluginApi?.showToast?.(root, { kind: "notice", title: statusMsg })
                             }
 
                             if (runScript) {
@@ -112,6 +113,7 @@ NScrollView {
                                 font.weight: Font.Bold; color: AtmoColor.mError; pointSize: Style.fontSizeS
                             }
                             NImageText {
+                                tooltipApi: root.pluginApi
                                 text: pluginApi?.tr("welcome.warning.text")
                                 color: AtmoColor.mOnSurfaceVariant; wrapMode: Text.WordWrap; format: "rich"; Layout.fillWidth: true; pointSize: Style.fontSizeS
                             }
@@ -135,9 +137,10 @@ NScrollView {
                         "welcome.features.list.non_destructive"
                     ]
                     delegate: RowLayout {
+                      required property var modelData
                         spacing: Style.marginS
                         AtmoIcon { icon: "check"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeM }
-                        NImageText { text: pluginApi?.tr(modelData); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeS; format: "rich" }
+                        NImageText { tooltipApi: root.pluginApi; text: pluginApi?.tr(modelData); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeS; format: "rich" }
                     }
                 }
             }
@@ -150,6 +153,7 @@ NScrollView {
             extraContent: ColumnLayout {
                 spacing: Style.marginL
                 NImageText {
+                    tooltipApi: root.pluginApi
                     Layout.fillWidth: true; wrapMode: Text.Wrap; color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeS; format: "rich"
                     text: pluginApi?.tr("welcome.docs.summary")
                 }
@@ -214,7 +218,7 @@ NScrollView {
                 NText { text: cardRoot.title; font.weight: Font.Bold; pointSize: Style.fontSizeL }
             }
             NDivider { Layout.fillWidth: true; opacity: 0.2 }
-            NImageText { text: cardRoot.description; color: AtmoColor.mOnSurface; wrapMode: Text.WordWrap; Layout.fillWidth: true; format: "rich" }
+            NImageText { tooltipApi: root.pluginApi; text: cardRoot.description; color: AtmoColor.mOnSurface; wrapMode: Text.WordWrap; Layout.fillWidth: true; format: "rich" }
             Loader { active: extraContent !== null; sourceComponent: extraContent; Layout.fillWidth: true }
         }
     }

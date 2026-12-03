@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Services.Plugins as Plugins
 
 Item {
@@ -274,19 +273,19 @@ Item {
   function pinItem(cliphistId) {
     // Validate cliphistId is numeric only (prevents command injection)
     if (!cliphistId || !/^\d+$/.test(String(cliphistId))) {
-      ToastService.showError(pluginApi?.tr("toast.invalid-clipboard-item"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.invalid-clipboard-item") });
       return;
     }
 
     if (root.pinnedItems.length >= maxPinnedItems) {
-      ToastService.showWarning(pluginApi?.tr("toast.max-pinned-items").replace("{max}", maxPinnedItems));
+      root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.max-pinned-items").replace("{max}", maxPinnedItems) });
       return;
     }
 
     // Find item in current items list to get preview
     const item = root.items.find(i => i.id === cliphistId);
     if (!item) {
-      ToastService.showError(pluginApi?.tr("toast.item-not-found"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.item-not-found") });
       return;
     }
 
@@ -325,7 +324,7 @@ Item {
 
     onExited: exitCode => {
                 if (exitCode !== 0) {
-                  ToastService.showError(pluginApi?.tr("toast.failed-to-pin"));
+                  root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-pin") });
                   return;
                 }
 
@@ -333,14 +332,14 @@ Item {
                   // For images, stdout.text contains base64-encoded data
                   const base64 = String(decodeStdout.text).trim();
                   if (!base64 || base64.length === 0) {
-                    ToastService.showError(pluginApi?.tr("toast.failed-to-pin-image"));
+                    root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-pin-image") });
                     return;
                   }
 
                   // Validate image size (approximate: base64 is ~33% larger)
                   const estimatedSize = (base64.length * 3) / 4;
                   if (estimatedSize > root.maxImageSize) {
-                    ToastService.showWarning(pluginApi?.tr("toast.image-too-large"));
+                    root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.image-too-large") });
                     return;
                   }
 
@@ -350,7 +349,7 @@ Item {
                   // For text, validate size (max 1MB)
                   const textContent = String(decodeStdout.text);
                   if (textContent.length > root.maxTextSize) {
-                    ToastService.showWarning(pluginApi?.tr("toast.text-too-large"));
+                    root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.text-too-large") });
                     return;
                   }
 
@@ -367,7 +366,7 @@ Item {
                 Quickshell.execDetached(["cliphist", "delete", String(cliphistId)]);
 
                 root.pinnedRevision++;
-                ToastService.showNotice(pluginApi?.tr("toast.item-pinned"));
+                root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.item-pinned") });
               }
   }
 
@@ -461,7 +460,7 @@ Item {
     root.pinnedItems = root.pinnedItems.filter(item => item.id !== pinnedId);
     root.savePinnedFile();
     root.pinnedRevision++;
-    ToastService.showNotice(pluginApi?.tr("toast.item-unpinned"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.item-unpinned") });
   }
 
   // ==================== SCRATCHPAD FUNCTIONS ====================
@@ -469,7 +468,7 @@ Item {
   // Function to create a new scratchpad note
   function createNoteCard(initialText) {
     if (root.noteCards.length >= maxNoteCards) {
-      ToastService.showWarning(pluginApi?.tr("toast.max-notes").replace("{max}", maxNoteCards));
+      root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.max-notes").replace("{max}", maxNoteCards) });
       return null;
     }
 
@@ -514,7 +513,7 @@ Item {
     // Save to file
     saveNoteCard(newNote);
 
-    ToastService.showNotice(pluginApi?.tr("toast.note-created"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.note-created") });
     return noteId;
   }
 
@@ -580,7 +579,7 @@ Item {
     root.noteCards = root.noteCards.filter(n => n.id !== noteId);
     root.noteCardsRevision++;
 
-    ToastService.showNotice(pluginApi?.tr("toast.note-deleted"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.note-deleted") });
   }
 
   // Function to clear all note cards and delete files from disk
@@ -607,14 +606,14 @@ Item {
     root.noteCards = [];
     root.noteCardsRevision++;
 
-    ToastService.showNotice(pluginApi?.tr("toast.notes-cleared"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.notes-cleared") });
   }
 
   // Function to export scratchpad note to .txt file
   function exportNoteCard(noteId) {
     const note = root.noteCards.find(n => n.id === noteId);
     if (!note) {
-      ToastService.showError(pluginApi?.tr("toast.note-not-found"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.note-not-found") });
       return;
     }
 
@@ -634,7 +633,7 @@ Item {
                           exportedFiles: [...existingExports, fileName]
                         });
 
-    ToastService.showNotice(pluginApi?.tr("toast.note-exported").replace("{fileName}", fileName));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.note-exported").replace("{fileName}", fileName) });
   }
 
   // Helper function to generate safe filename from note title
@@ -719,9 +718,9 @@ Item {
 
     onExited: exitCode => {
                 if (exitCode === 0) {
-                  ToastService.showNotice(pluginApi?.tr("toast.copied-to-clipboard"));
+                  root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.copied-to-clipboard") });
                 } else {
-                  ToastService.showError(pluginApi?.tr("toast.failed-to-copy-image"));
+                  root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-copy-image") });
                 }
                 stdinEnabled = true;  // Re-enable for next use
               }
@@ -736,9 +735,9 @@ Item {
 
     onExited: exitCode => {
                 if (exitCode === 0) {
-                  ToastService.showNotice(pluginApi?.tr("toast.copied-to-clipboard"));
+                  root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.copied-to-clipboard") });
                 } else {
-                  ToastService.showError(pluginApi?.tr("toast.failed-to-copy-text"));
+                  root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-copy-text") });
                 }
                 stdinEnabled = true;  // Re-enable for next use
               }
@@ -756,7 +755,7 @@ Item {
       // Extract base64 from data URL: data:image/png;base64,iVBORw0K...
       const matches = item.content.match(/^data:([^;]+);base64,(.+)$/);
       if (!matches) {
-        ToastService.showError(pluginApi?.tr("toast.failed-to-copy-image"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-copy-image") });
         return;
       }
 
@@ -854,10 +853,10 @@ Item {
                   if (selectedText && selectedText.length > 0) {
                     root.addTodoWithText(selectedText, root.pendingPageId, undefined, root.selectionPolicy);
                   } else {
-                    ToastService.showError(pluginApi?.tr("toast.no-text-selected"));
+                    root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.no-text-selected") });
                   }
                 } else {
-                  ToastService.showError(pluginApi?.tr("toast.failed-to-get-selection"));
+                  root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-get-selection") });
                 }
               }
   }
@@ -867,13 +866,13 @@ Item {
     const policy = retainedPolicy || capturePolicy(context);
     if (!policy?.context?.current() || !policy.enableTodoIntegration) return;
     if (!text || text.length === 0) {
-      ToastService.showError(pluginApi?.tr("toast.no-text-to-add"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.no-text-to-add") });
       return;
     }
 
     const todoApi = Plugins.Service.getPluginAPI("todo");
     if (!todoApi) {
-      ToastService.showError(pluginApi?.tr("toast.todo-not-available"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.todo-not-available") });
       return;
     }
 
@@ -898,7 +897,7 @@ Item {
     todoApi.pluginSettings.count = todos.length;
     todoApi.saveSettings();
 
-    ToastService.showNotice(pluginApi?.tr("toast.added-to-todo"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.added-to-todo") });
 
     // Also copy to clipboard
     Quickshell.execDetached(["wl-copy", "--", text]);
@@ -912,7 +911,7 @@ Item {
 
     onExited: exitCode => {
                 if (exitCode !== 0) {
-                  ToastService.showError(pluginApi?.tr("toast.failed-to-copy"));
+                  root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-copy") });
                 }
               }
   }
@@ -930,7 +929,7 @@ Item {
   function copyToClipboard(id) {
     // Validate id is numeric only (prevents command injection)
     if (!id || !/^\d+$/.test(String(id))) {
-      ToastService.showError(pluginApi?.tr("toast.invalid-clipboard-item"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.invalid-clipboard-item") });
       return;
     }
 
@@ -944,7 +943,7 @@ Item {
   function deleteById(id) {
     // Validate id is numeric only (prevents command injection)
     if (!id || !/^\d+$/.test(String(id))) {
-      ToastService.showError(pluginApi?.tr("toast.invalid-clipboard-item"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.invalid-clipboard-item") });
       return;
     }
 
@@ -986,7 +985,7 @@ Item {
     if (getSelectionProcess.running) return;
     const policy = capturePolicy(context);
     if (!policy || !policy.enableTodoIntegration) {
-      ToastService.showError(pluginApi?.tr("toast.todo-disabled"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.todo-disabled") });
       return;
     }
 
@@ -1044,7 +1043,7 @@ Item {
     // Usage: qs -c noctalia-shell ipc call plugin:clipper addSelectionToTodo
     function addSelectionToTodo() {
       if (!root.pluginApi?.settingsView?.enableTodoIntegration) {
-        ToastService.showError(pluginApi?.tr("toast.todo-disabled"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.todo-disabled") });
         return;
       }
       // Get selected text first, then show selector
@@ -1084,10 +1083,10 @@ Item {
                   if (selectedText && selectedText.length > 0) {
                     root.showTodoPageSelector(selectedText, undefined, root.selectorRequestPolicy);
                   } else {
-                    ToastService.showError(pluginApi?.tr("toast.no-text-selected"));
+                    root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.no-text-selected") });
                   }
                 } else {
-                  ToastService.showError(pluginApi?.tr("toast.failed-to-get-selection"));
+                  root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-get-selection") });
                 }
               }
   }
@@ -1128,7 +1127,7 @@ Item {
     if (todoPageSelector) {
       todoPageSelector.show(text, todoPages);
     } else {
-      ToastService.showError(pluginApi?.tr("toast.could-not-open-todo"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.could-not-open-todo") });
     }
   }
 
@@ -1154,7 +1153,7 @@ Item {
                    if (noteCardSelector) {
                      noteCardSelector.show(text, root.noteCards);
                    } else {
-                     ToastService.showError(pluginApi?.tr("toast.could-not-open-note-selector"));
+                     root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.could-not-open-note-selector") });
                    }
                  });
   }
@@ -1174,7 +1173,7 @@ Item {
       const todoApi = Plugins.Service.getPluginAPI("todo");
       if (todoApi && todoApi.mainInstance) {
         todoApi.mainInstance.addTextToNewPage(root.pendingSelectedText);
-        ToastService.showNotice(pluginApi?.tr("toast.todo-page-created"));
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.todo-page-created") });
       }
       root.pendingSelectedText = "";
     }
@@ -1201,11 +1200,11 @@ Item {
         noteCardsChanged();
         saveNoteCard(noteCards[i]);
 
-        ToastService.showNotice(pluginApi?.tr("toast.text-added-to-note"));
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.text-added-to-note") });
         return;
       }
     }
-    ToastService.showError(pluginApi?.tr("toast.note-not-found"));
+    root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.note-not-found") });
   }
 
   // ToDo page selector (single instance, uses first screen)
@@ -1283,10 +1282,10 @@ Item {
                   if (selectedText && selectedText.length > 0) {
                     root.showNoteCardSelector(selectedText);
                   } else {
-                    ToastService.showError(pluginApi?.tr("toast.no-text-selected"));
+                    root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.no-text-selected") });
                   }
                 } else {
-                  ToastService.showError(pluginApi?.tr("toast.failed-to-get-selection"));
+                  root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.failed-to-get-selection") });
                 }
               }
   }

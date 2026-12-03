@@ -183,6 +183,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.aliasField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.alias.label")
       description: pluginApi?.tr("settings.alias.description")
@@ -266,6 +267,7 @@ ColumnLayout {
 
               NTextInput {
                 id: presetInput
+                tooltipApi: root.pluginApi
 
                 Layout.fillWidth: true
                 placeholderText: pluginApi?.tr("settings.presets.placeholder")
@@ -277,6 +279,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "arrow-up"
                 tooltipText: pluginApi?.tr("settings.presets.moveUp")
                 enabled: presetDelegate.index > 0
@@ -284,6 +287,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "arrow-down"
                 tooltipText: pluginApi?.tr("settings.presets.moveDown")
                 enabled: presetDelegate.index < presetsModel.count - 1
@@ -291,6 +295,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "trash"
                 tooltipText: pluginApi?.tr("settings.presets.remove")
                 onClicked: root.removePreset(presetDelegate.index)

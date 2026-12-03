@@ -81,6 +81,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.internalConnectorRegexField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.internalConnectorRegex")
         placeholderText: "^(eDP|LVDS|DSI)"
@@ -92,6 +93,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.inhibitorWhoField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.inhibitorWho")
         placeholderText: "noctalia-clamshell"

@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Rectangle {
@@ -62,6 +61,7 @@ Rectangle {
       Item { Layout.fillWidth: true }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         icon: "copy"
         tooltipText: pluginApi?.tr("panel.errorCopy")
         onClicked: {
@@ -70,7 +70,7 @@ Rectangle {
             return;
           }
           Quickshell.clipboardText = text;
-          ToastService.showNotice(pluginApi?.tr("panel.title"), pluginApi?.tr("panel.errorCopied"), "copy");
+          root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("panel.errorCopied"), icon: "copy" });
         }
       }
 
@@ -83,6 +83,7 @@ Rectangle {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         icon: "x"
         tooltipText: pluginApi?.tr("panel.errorDismiss")
         onClicked: root.dismissRequested()

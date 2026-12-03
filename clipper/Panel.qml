@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Services.Keyboard
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -156,6 +155,7 @@ Item {
         }
 
         AtmoIconButton {
+            tooltipApi: root.pluginApi
             visible: pluginApi?.settingsView?.showCloseButton ?? false
             anchors.top: parent.top
             anchors.right: parent.right
@@ -215,6 +215,7 @@ Item {
                     }
 
                     AtmoIconButton {
+                        tooltipApi: root.pluginApi
                         icon: "settings"
                         tooltipText: pluginApi?.tr("panel.settings")
                         Layout.alignment: Qt.AlignVCenter
@@ -227,6 +228,7 @@ Item {
 
                     NTextInput {
                         id: searchInput
+                        tooltipApi: root.pluginApi
                         Layout.preferredWidth: 250
                         Layout.alignment: Qt.AlignVCenter
                         placeholderText: pluginApi?.tr("panel.search-placeholder")
@@ -329,6 +331,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnAll
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "apps"
@@ -427,6 +430,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnText
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "align-left"
@@ -522,6 +526,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnImage
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "photo"
@@ -613,6 +618,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnColorFilter
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "palette"
@@ -704,6 +710,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnLink
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "link"
@@ -795,6 +802,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnCode
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "code"
@@ -886,6 +894,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnEmoji
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "mood-smile"
@@ -977,6 +986,7 @@ Item {
 
                             AtmoIconButton {
                                 id: btnFile
+                                tooltipApi: root.pluginApi
                                 anchors.centerIn: parent
                                 focus: true
                                 icon: "file"
@@ -1214,14 +1224,14 @@ Item {
                         onPinClicked: {
                             if (isPinned) {
                                 root.pluginApi?.mainInstance?.unpinItem(clipboardId);
-                                ToastService.showNotice(pluginApi?.tr("toast.item-unpinned"));
+                                root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.item-unpinned") });
                             } else {
                                 const pinnedItems = root.pluginApi?.mainInstance?.pinnedItems || [];
                                 if (pinnedItems.length >= 20) {
-                                    ToastService.showWarning(pluginApi?.tr("toast.max-pinned-items").replace("{max}", "20"));
+                                    root.pluginApi?.showToast?.(root, { kind: "warning", title: pluginApi?.tr("toast.max-pinned-items").replace("{max}", "20") });
                                 } else {
                                     root.pluginApi?.mainInstance?.pinItem(clipboardId);
-                                    ToastService.showNotice(pluginApi?.tr("toast.item-pinned"));
+                                    root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.item-pinned") });
                                 }
                             }
                         }
@@ -1331,7 +1341,7 @@ Item {
 
                         onPinClicked: {
                             root.pluginApi?.mainInstance?.unpinItem(modelData.id);
-                            ToastService.showNotice(pluginApi?.tr("toast.item-unpinned"));
+                            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.item-unpinned") });
                         }
 
                         onDeleteClicked: {

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -25,6 +27,11 @@ Item {
 
   function closePanel() {
     if (pluginApi) pluginApi.withCurrentScreen(s => pluginApi.closePanel(s))
+  }
+
+  function captureFeedback() {
+    const api = pluginApi, origin = root;
+    return request => { if (origin) api?.showToast?.(origin, request); };
   }
 
   function relativeUpdateText() {
@@ -172,6 +179,7 @@ Item {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "refresh"
               enabled: root.configured && !root.main?.isLoading && !root.main?.isScoring
               tooltipText: pluginApi?.tr("panel.refreshTooltip")
@@ -180,6 +188,7 @@ Item {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "x"
               tooltipText: pluginApi?.tr("panel.closeTooltip")
               baseSize: Style.baseWidgetSize * 0.85
@@ -512,6 +521,7 @@ Item {
 
       Rectangle {
         id: taskCard
+        required property var modelData
         Layout.fillWidth: true
         implicitHeight: taskContent.implicitHeight + Style.marginM * 2
         radius: Style.radiusM
@@ -547,6 +557,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             anchors.centerIn: parent
             visible: kind !== "habit"
             enabled: main && !main.isScoring
@@ -557,10 +568,11 @@ Item {
             colorFg: taskCard.toneColor
             colorBgHover: AtmoColor.mHover
             colorFgHover: AtmoColor.mOnHover
-            onClicked: main.completeTask(taskCard.task)
+            onClicked: main.completeTask(taskCard.task, root.captureFeedback())
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             anchors.centerIn: parent
             visible: kind === "habit" && !(taskCard.task?.up ?? true)
             enabled: false
@@ -577,6 +589,7 @@ Item {
             spacing: Style.marginXS
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               visible: taskCard.task?.up ?? true
               enabled: main && !main.isScoring
               icon: "plus"
@@ -586,7 +599,7 @@ Item {
               colorFg: taskCard.toneColor
               colorBgHover: AtmoColor.mHover
               colorFgHover: AtmoColor.mOnHover
-              onClicked: main.scoreHabit(taskCard.task, "up")
+              onClicked: main.scoreHabit(taskCard.task, "up", root.captureFeedback())
             }
 
           }
@@ -611,6 +624,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             anchors.centerIn: parent
             enabled: main && !main.isScoring && (taskCard.task?.down ?? false)
             icon: "minus"
@@ -620,7 +634,7 @@ Item {
             colorFg: enabled ? taskCard.toneColor : Qt.alpha(AtmoColor.mOnSurface, 0.42)
             colorBgHover: AtmoColor.mHover
             colorFgHover: AtmoColor.mOnHover
-            onClicked: main.scoreHabit(taskCard.task, "down")
+              onClicked: main.scoreHabit(taskCard.task, "down", root.captureFeedback())
           }
         }
 
@@ -692,15 +706,17 @@ Item {
               model: taskCard.task?.checklist || []
 
               RowLayout {
+                required property var modelData
                 Layout.fillWidth: true
                 spacing: Style.marginXS
 
                 AtmoIconButton {
+                  tooltipApi: root.pluginApi
                   enabled: main && !main.isScoring
                   icon: modelData.completed ? "checkbox" : "square"
                   tooltipText: pluginApi?.tr("panel.toggleChecklist")
                   baseSize: Style.baseWidgetSize * 0.55
-                  onClicked: main.scoreChecklistItem(taskCard.task, modelData)
+                  onClicked: main.scoreChecklistItem(taskCard.task, modelData, root.captureFeedback())
                 }
 
                 NText {

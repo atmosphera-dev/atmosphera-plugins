@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -166,6 +168,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.cityField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.city.label")
       description: pluginApi?.tr("settings.city.desc")
@@ -178,6 +181,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.countryField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.country.label")
       description: pluginApi?.tr("settings.country.desc")
@@ -205,6 +209,7 @@ ColumnLayout {
     field: root.fajrAngleField
     visible: root.valueMethod === 99
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.fajrAngle.label")
       description: pluginApi?.tr("settings.fajrAngle.desc")
@@ -221,6 +226,7 @@ ColumnLayout {
     field: root.ishaAngleField
     visible: root.valueMethod === 99
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.ishaAngle.label")
       description: pluginApi?.tr("settings.ishaAngle.desc")
@@ -336,6 +342,7 @@ ColumnLayout {
       visible: root.valueTune
       field: root[modelData.key === "Fajr" ? "tuneFajrField" : modelData.key === "Dhuhr" ? "tuneDhuhrField" : modelData.key === "Asr" ? "tuneAsrField" : modelData.key === "Maghrib" ? "tuneMaghribField" : "tuneIshaField"]
       NTextInput {
+        tooltipApi: root.pluginApi
         readonly property var modelData: tuneChrome.modelData
         Layout.fillWidth: true
         label: pluginApi?.tr(modelData.labelKey)
@@ -459,6 +466,7 @@ ColumnLayout {
       field: root.widgetIconField
       NTextInput {
         id: widgetIconInput
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.widgetIcon.label")
         placeholderText: "building-mosque"
@@ -476,6 +484,7 @@ ColumnLayout {
     }
 
     AtmoIconButton {
+      tooltipApi: root.pluginApi
       icon: "search"
       tooltipText: "Browse icons"
       Layout.alignment: Qt.AlignBottom
@@ -508,6 +517,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.textColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.textColor.label")
       currentKey: root.valueTextColor
       onSelected: key => {
@@ -519,6 +529,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.iconColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.iconColor.label")
       currentKey: root.valueIconColor
       onSelected: key => {
@@ -530,6 +541,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.activeColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.activeColor.label")
       description: pluginApi?.tr("settings.activeColor.desc")
       currentKey: root.valueActiveColor
@@ -627,6 +639,7 @@ ColumnLayout {
     }
 
     AtmoIconButton {
+      tooltipApi: root.pluginApi
       Layout.alignment: Qt.AlignBottom
       Layout.bottomMargin: Style.marginS
       Layout.preferredHeight: Math.round(Style.baseWidgetSize * 1.1 * Style.uiScaleRatio)

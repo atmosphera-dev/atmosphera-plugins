@@ -102,6 +102,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "settings"
             tooltipText: pluginApi?.tr("menu.settings")
             baseSize: Style.baseWidgetSize * 0.8
@@ -109,6 +110,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
             baseSize: Style.baseWidgetSize * 0.8
@@ -328,6 +330,7 @@ Item {
             }
 
             NValueSlider {
+              tooltipApi: root.pluginApi
               Layout.fillWidth: true
               from: 0
               to: 2

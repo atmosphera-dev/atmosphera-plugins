@@ -49,6 +49,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.connectedColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.connected-color")
       description: pluginApi?.tr("settings.connected-color-desc")
       currentKey: root.editConnectedColor
@@ -59,6 +60,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.disconnectedColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.disconnected-color")
       description: pluginApi?.tr("settings.disconnected-color-desc")
       currentKey: root.editDisconnectedColor

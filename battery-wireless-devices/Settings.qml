@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -7,6 +9,12 @@ import qs.Widgets
 // scroll view by the plugin settings popup. Input remains local until Apply.
 ColumnLayout {
   id: root
+
+  component DeviceDragCard: Rectangle {
+    property bool dragging: false
+    property int dragStartIndex: -1
+    property int dragTargetIndex: -1
+  }
 
   property var pluginApi: null
   readonly property var refreshIntervalField: pluginApi?.field("refreshInterval") ?? null
@@ -347,18 +355,13 @@ ColumnLayout {
           id: cardsRepeater
           model: root.deviceList
 
-          delegate: Rectangle {
+          delegate: DeviceDragCard {
             id: card
             required property int index
             required property var modelData
             readonly property var cfg: root.editDevices[modelData.id] || root._defaultCfg()
             // Notifiable mirror of cfg.enabled so the toggle updates live.
             property bool enabledLocal: cfg.enabled === true
-
-            // Drag state
-            property bool dragging: false
-            property int dragStartIndex: -1
-            property int dragTargetIndex: -1
 
             width: cardsContainer.width
             height: cardCol.implicitHeight + Style.marginM * 2
@@ -379,7 +382,7 @@ ColumnLayout {
               var draggedIndex = -1;
               var targetIndex = -1;
               for (var i = 0; i < cardsRepeater.count; i++) {
-                var it = cardsRepeater.itemAt(i);
+                const it = cardsRepeater.itemAt(i) as DeviceDragCard;
                 if (it && it.dragging) {
                   draggedIndex = it.dragStartIndex;
                   targetIndex = it.dragTargetIndex;
@@ -495,6 +498,7 @@ ColumnLayout {
                 }
 
                 AtmoIconButton {
+                  tooltipApi: root.pluginApi
                   icon: "trash"
                   baseSize: Style.baseWidgetSize * 0.8
                   tooltipText: pluginApi?.tr("settings.removeDevice")
@@ -522,6 +526,7 @@ ColumnLayout {
               }
 
               NColorChoice {
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 label: pluginApi?.tr("settings.iconColor.label")
                 description: pluginApi?.tr("settings.iconColor.desc")
@@ -530,6 +535,7 @@ ColumnLayout {
               }
 
               NColorChoice {
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 label: pluginApi?.tr("settings.ringColor.label")
                 description: pluginApi?.tr("settings.ringColor.desc")
@@ -538,6 +544,7 @@ ColumnLayout {
               }
 
               NTextInput {
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 label: pluginApi?.tr("settings.launchCmd.label")
                 text: card.cfg.launchCmd || ""

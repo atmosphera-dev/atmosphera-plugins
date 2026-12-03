@@ -1,9 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -120,7 +121,7 @@ Item {
               Quickshell.execDetached(["xdg-open", modelData.path]);
             } else {
               Quickshell.execDetached(["wl-copy", modelData.path]);
-              ToastService.showNotice("Digest", "Path copied:\n" + modelData.path, "", 2500);
+              root.pluginApi?.showToast?.(root, { kind: "notice", title: "Digest", description: "Path copied:\n" + modelData.path, icon: "", durationMs: 2500 });
             }
           }
         }

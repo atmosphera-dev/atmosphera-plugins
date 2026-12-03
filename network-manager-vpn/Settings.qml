@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -87,6 +89,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.connectedColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.connectedColor")
       description: pluginApi?.tr("settings.connectedColorDescription")
       currentKey: root.editConnectedColor
@@ -99,6 +102,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.disconnectedColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.disconnectedColor")
       description: pluginApi?.tr("settings.disconnectedColorDescription")
       currentKey: root.editDisconnectedColor
@@ -159,6 +163,7 @@ ColumnLayout {
 
         NBox {
           id: vpnRow
+          required property var modelData
 
           readonly property bool confirmingDelete: root.pendingDeleteUuid === modelData.uuid
 
@@ -209,6 +214,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 visible: !vpnRow.confirmingDelete
                 icon: "edit"
                 tooltipText: pluginApi?.tr("common.edit")
@@ -220,6 +226,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 visible: !vpnRow.confirmingDelete
                 icon: "trash-x"
                 tooltipText: pluginApi?.tr("common.delete")

@@ -1,10 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "." as Local
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // Panel Component
@@ -219,6 +220,8 @@ Item {
               ]
 
               RowLayout {
+                required property int index
+                required property var modelData
                 Layout.fillWidth: true
                 spacing: Style.marginM
 
@@ -255,10 +258,10 @@ Item {
                       var ip = root.ipData?.ip;
                       if (ip && ip !== "n/a") {
                         Quickshell.execDetached(["sh", "-c", `printf '%s' '${ip}' | wl-copy`]);
-                        ToastService.showNotice("IP copied to clipboard: " + ip);
+                        root.pluginApi?.showToast?.(root, { kind: "notice", title: "IP copied to clipboard: " + ip });
                         Logger.d("IpMonitor", "Copied IP to clipboard:", ip);
                       } else {
-                        ToastService.showNotice("No IP to copy");
+                        root.pluginApi?.showToast?.(root, { kind: "notice", title: "No IP to copy" });
                       }
                     }
                   }

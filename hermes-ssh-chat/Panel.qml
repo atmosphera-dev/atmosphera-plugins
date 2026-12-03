@@ -113,6 +113,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           visible: root.settingsConsumer?.sessionActive ?? false
           baseSize: Style.baseWidgetSize * 0.8
           icon: "power"
@@ -122,6 +123,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           baseSize: Style.baseWidgetSize * 0.8
           icon: "settings"
           tooltipText: pluginApi?.tr("panel.settings")
@@ -129,6 +131,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           baseSize: Style.baseWidgetSize * 0.8
           icon: "close"
           tooltipText: pluginApi?.tr("panel.close")
@@ -153,6 +156,7 @@ Item {
           spacing: Style.marginM
 
           NTextInput {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             label: pluginApi?.tr("panel.host.label")
             placeholderText: pluginApi?.tr("panel.host.placeholder")
@@ -163,6 +167,7 @@ Item {
           }
 
           NTextInput {
+            tooltipApi: root.pluginApi
             Layout.preferredWidth: Math.round(100 * Style.uiScaleRatio)
             label: pluginApi?.tr("panel.port.label")
             placeholderText: pluginApi?.tr("panel.port.placeholder")
@@ -179,6 +184,7 @@ Item {
           spacing: Style.marginM
 
           NTextInput {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             label: pluginApi?.tr("panel.user.label")
             placeholderText: pluginApi?.tr("panel.user.placeholder")
@@ -190,6 +196,7 @@ Item {
 
           NTextInput {
             id: passwordInput
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             label: pluginApi?.tr("panel.password.label")
             placeholderText: pluginApi?.tr("panel.password.placeholder")

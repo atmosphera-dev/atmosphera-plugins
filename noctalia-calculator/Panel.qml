@@ -222,8 +222,8 @@ FocusScope {
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: mainInst?.copyResult()
-                                        onEntered: TooltipService.show(parent, pluginApi?.tr("panel.copy-result-tooltip"))
-                                        onExited: TooltipService.hide()
+                                        onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("panel.copy-result-tooltip"))
+                                        onExited: root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
                             }

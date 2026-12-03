@@ -85,6 +85,7 @@ NBox {
 
                 NTextInput {
                     id: renameInput
+                    tooltipApi: root.pluginApi
                     visible: root.editing
                     Layout.fillWidth: true
                     text: root.editName
@@ -115,8 +116,8 @@ NBox {
                             hoverEnabled: true
                             acceptedButtons: Qt.NoButton
                             cursorShape: Qt.PointingHandCursor
-                            onEntered: TooltipService.show(parent, pluginApi?.tr("tooltip.temporary"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("tooltip.temporary"))
+                            onExited: root.pluginApi?.hideTooltip?.(parent)
                         }
                     }
                 }
@@ -128,6 +129,7 @@ NBox {
 
                 // Hover action buttons
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: root.isConnected && !root.editing && !root.confirmingDelete && root.hovered
                     icon: "refresh"
                     tooltipText: pluginApi?.tr("actions.restart")
@@ -136,6 +138,7 @@ NBox {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: !root.isConnected && !root.editing && !root.confirmingDelete && root.hovered
                     icon: "pencil"
                     tooltipText: pluginApi?.tr("actions.rename")
@@ -148,6 +151,7 @@ NBox {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: !root.isConnected && !root.editing && !root.confirmingDelete && root.hovered
                     icon: "trash"
                     tooltipText: pluginApi?.tr("actions.delete")
@@ -158,6 +162,7 @@ NBox {
 
                 // Rename confirm/cancel
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: root.editing
                     icon: "check"
                     tooltipText: pluginApi?.tr("actions.confirm")
@@ -167,6 +172,7 @@ NBox {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: root.editing
                     icon: "x"
                     tooltipText: pluginApi?.tr("actions.cancel")
@@ -179,6 +185,7 @@ NBox {
 
                 // Delete confirm/cancel
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: root.confirmingDelete
                     icon: "trash"
                     tooltipText: pluginApi?.tr("actions.confirmDelete")
@@ -192,6 +199,7 @@ NBox {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: root.confirmingDelete
                     icon: "x"
                     tooltipText: pluginApi?.tr("actions.cancel")

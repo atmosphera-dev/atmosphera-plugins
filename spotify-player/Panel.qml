@@ -222,6 +222,7 @@ Item {
 
                     NTextInput {
                         id: searchField
+                        tooltipApi: root.pluginApi
                         Layout.fillWidth: true
                         placeholderText: pluginApi?.tr("panel.search_placeholder")
 

@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // News Bar Widget Component
@@ -94,11 +93,11 @@ Item {
         var tooltip = (main && main.newsData && main.newsData.length > 0)
           ? main.newsData.length + " headlines\nLeft-click to view • Right-click for settings"
           : "Left-click to view • Right-click for settings";
-        TooltipService.show(root, tooltip, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+        root.pluginApi?.showTooltip?.(root, tooltip);
       }
 
       onExited: {
-        TooltipService.hide();
+        root.pluginApi?.hideTooltip?.(root);
       }
     }
 

@@ -62,6 +62,7 @@ ColumnLayout {
 
     // ── Bar count (bars + mirror only) ────────────────────────────────────────
     NValueSlider {
+        tooltipApi: root.pluginApi
         property int _value: root.valueBarCount
         Layout.fillWidth: true
         visible: root.valueMode !== "wave"
@@ -81,6 +82,7 @@ ColumnLayout {
 
     // ── Sensitivity ───────────────────────────────────────────────────────────
     NValueSlider {
+        tooltipApi: root.pluginApi
         property real _value: root.valueSensitivity
         Layout.fillWidth: true
         label:       root.pluginApi?.tr("desktopWidgetSettings.sensitivity-label")
@@ -99,6 +101,7 @@ ColumnLayout {
 
     // ── Smoothing ─────────────────────────────────────────────────────────────
     NValueSlider {
+        tooltipApi: root.pluginApi
         property real _value: root.valueSmoothing
         Layout.fillWidth: true
         label:       root.pluginApi?.tr("desktopWidgetSettings.smoothing-label")
@@ -139,6 +142,7 @@ ColumnLayout {
 
     // ── Size ──────────────────────────────────────────────────────────────────
     NValueSlider {
+        tooltipApi: root.pluginApi
         property int _value: root.valueCustomWidth
         Layout.fillWidth: true
         label:       root.pluginApi?.tr("desktopWidgetSettings.custom-width-label")
@@ -156,6 +160,7 @@ ColumnLayout {
     }
 
     NValueSlider {
+        tooltipApi: root.pluginApi
         property int _value: root.valueCustomHeight
         Layout.fillWidth: true
         label:       root.pluginApi?.tr("desktopWidgetSettings.custom-height-label")

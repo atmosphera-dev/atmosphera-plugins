@@ -164,6 +164,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "refresh"
             tooltipText: pluginApi?.tr("panel.refresh")
             baseSize: Style.baseWidgetSize * 0.8
@@ -176,6 +177,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "settings"
             tooltipText: pluginApi?.tr("menu.settings")
             baseSize: Style.baseWidgetSize * 0.8
@@ -183,6 +185,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "x"
             tooltipText: pluginApi?.tr("panel.close")
             baseSize: Style.baseWidgetSize * 0.8
@@ -314,6 +317,7 @@ Item {
 
                 NTextInput {
                   id: nsSearchInput
+                  tooltipApi: root.pluginApi
                   Layout.fillWidth: true
                   placeholderText: pluginApi?.tr("panel.nsSearch")
                   onTextChanged: {

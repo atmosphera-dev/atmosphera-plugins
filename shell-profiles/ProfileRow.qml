@@ -307,6 +307,7 @@ NBox {
 
     AtmoIconButton {
       id: wallpaperToggle
+      tooltipApi: root.pluginApi
       icon: "photo"
       tooltipText: pluginApi?.tr("panel.include-wallpapers")
       baseSize: Math.round(Style.fontSizeXXL * Style.uiScaleRatio)
@@ -318,6 +319,7 @@ NBox {
 
     AtmoIconButton {
       id: dotsBtn
+      tooltipApi: root.pluginApi
       icon: "dots-vertical"
       tooltipText: pluginApi?.tr("panel.more-actions")
       baseSize: Math.round(Style.fontSizeXXL * Style.uiScaleRatio)

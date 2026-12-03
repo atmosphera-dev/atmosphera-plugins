@@ -264,6 +264,7 @@ Item {
 
         NTextInput {
           id: searchInput
+          tooltipApi: root.pluginApi
           placeholderText: root.pluginApi?.tr("panel.search-placeholder")
           text: root.searchText
 
@@ -462,6 +463,7 @@ Item {
 
       NTextInput {
         id: descInput
+        tooltipApi: root.pluginApi
         visible: bindRow.itemData.undescribed && bindRow.editing
         Layout.fillWidth: true
         Layout.preferredHeight: Style.baseWidgetSize
@@ -469,6 +471,7 @@ Item {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         visible: bindRow.itemData.undescribed && bindRow.editing
         Layout.preferredHeight: 18
         icon: "check"
@@ -480,6 +483,7 @@ Item {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         visible: bindRow.itemData.undescribed && bindRow.editing
         Layout.preferredHeight: 18
         icon: "close"
@@ -488,6 +492,7 @@ Item {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         visible: bindRow.itemData.undescribed && !bindRow.editing
         Layout.preferredHeight: 18
         icon: "edit"
@@ -496,6 +501,7 @@ Item {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         visible: bindRow.itemData.undescribed && !bindRow.editing
         Layout.preferredHeight: 18
         icon: "eye-off"

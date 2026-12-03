@@ -25,6 +25,9 @@ Item {
     var client = clientFactory.createObject(root, {
                                               settingsContext: context,
                                               pluginApi: pluginApi,
+                                              backgroundFeedback: request => {
+                                                if (context.current()) root.pluginApi?.showToast?.(request);
+                                              },
                                               admitUpdate: function (command, toast) {
                                                 return root._admitUpdate(context, command, toast);
                                               },
@@ -153,10 +156,10 @@ Item {
     }
   }
 
-  function copy(text) {
+  function copy(text, origin, originApi) {
     // Copy the text and send a toast
     Quickshell.execDetached(["sh", "-c", "wl-copy '" + text + "'"]);
-    ToastService.showNotice('Copied "' + text + '"');
+    originApi?.showToast?.(origin, { kind: "notice", title: 'Copied "' + text + '"' });
     Logger.d("Arch Updater", "Copied " + text);
   }
 

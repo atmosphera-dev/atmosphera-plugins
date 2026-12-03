@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import "ClaudeLogic.js" as Logic
 
 // ============================================================================
@@ -293,7 +292,7 @@ Item {
     root._pendingPermissions = ({});
     root.errorMessage = "";
     saveState(policy.context);
-    ToastService.showNotice(pluginApi?.tr("toast.sessionCleared"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.sessionCleared") });
     if (root.binaryAvailable) { startAcpProcess(policy); }
     return true;
   }
@@ -767,7 +766,7 @@ Item {
              " generating=" + root.isGenerating);
     if (!binaryAvailable) {
       root.errorMessage = "claude-code-acp not available";
-      ToastService.showError(root.errorMessage);
+      root.pluginApi?.showToast?.({ kind: "error", title: root.errorMessage });
       return false;
     }
 
@@ -849,7 +848,7 @@ Item {
     root.isManuallyStopped = true;
     root.isGenerating = false;
     finalizeStreaming();
-    ToastService.showNotice(pluginApi?.tr("toast.stopped"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.stopped") });
   }
 
   // ---------- Clipboard ----------
@@ -857,7 +856,7 @@ Item {
     if (typeof text !== "string" || text === "") { return; }
     const script = `if command -v wl-copy >/dev/null 2>&1; then printf %s "$1" | wl-copy; elif command -v xclip >/dev/null 2>&1; then printf %s "$1" | xclip -selection clipboard; elif command -v xsel >/dev/null 2>&1; then printf %s "$1" | xsel -b -i; fi`;
     Quickshell.execDetached(["sh", "-c", script, "--", text]);
-    ToastService.showNotice(pluginApi?.tr("toast.copied"));
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.copied") });
   }
 
   // ---------- Slash commands ----------
@@ -894,7 +893,7 @@ Item {
 
       case "/clear":
         clearMessages(client.settingsContext);
-        ToastService.showNotice(pluginApi?.tr("toast.historyCleared"));
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.historyCleared") });
         return true;
 
       case "/new":
@@ -937,7 +936,7 @@ Item {
             return true;
           }
         }
-        ToastService.showNotice("No assistant message to copy");
+        root.pluginApi?.showToast?.({ kind: "notice", title: "No assistant message to copy" });
         return true;
 
       default:
@@ -978,7 +977,7 @@ Item {
     function stop() { root.stopGeneration(); }
     function clear() {
       root.clearMessages();
-      ToastService.showNotice(pluginApi?.tr("toast.historyCleared"));
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.historyCleared") });
     }
     function newSession() { root.newSession(); }
     function setModel(m: string)           { if (m) { root.setClaudeField("model", m); } }

@@ -310,6 +310,7 @@ Item {
         NText { text: pluginApi?.tr("panel.title"); pointSize: Style.fontSizeL; font.weight: Font.Bold; color: AtmoColor.mOnSurface; Layout.alignment: Qt.AlignVCenter }
         Item { Layout.fillWidth: true }
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "refresh"
           tooltipText: tabBar.currentIndex === 0
             ? pluginApi?.tr("panel.refresh")
@@ -322,11 +323,13 @@ Item {
           Layout.alignment: Qt.AlignVCenter
         }
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "settings"; tooltipText: pluginApi?.tr("menu.settings")
           onClicked: pluginApi?.openSettings(root, {closeSource: true})
           Layout.alignment: Qt.AlignVCenter
         }
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "x"; tooltipText: pluginApi?.tr("panel.close")
           onClicked: { const screen = pluginApi?.panelOpenScreen; if (screen) pluginApi.closePanel(screen) }
           Layout.alignment: Qt.AlignVCenter
@@ -795,8 +798,8 @@ Item {
 
                   MouseArea {
                     anchors.fill: parent; hoverEnabled: model.event !== "" && model.day > 0
-                    onEntered: { if (model.event !== "") TooltipService.show(parent, getEventAr(calItem.viewMonth, model.day) || model.event, root.layout?.tooltipDirection ?? BarService.getTooltipDirection(pluginApi?.panelOpenScreen?.name)) }
-                    onExited: TooltipService.hide()
+                    onEntered: { if (model.event !== "") root.pluginApi?.showTooltip?.(parent, getEventAr(calItem.viewMonth, model.day) || model.event, { side: root.layout?.tooltipDirection }) }
+                    onExited: root.pluginApi?.hideTooltip?.(parent)
                   }
                 }
               }

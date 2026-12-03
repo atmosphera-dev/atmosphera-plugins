@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import "ProviderLogic.js" as ProviderLogic
 import "Constants.js" as Constants
 
@@ -122,7 +121,7 @@ Item {
     var policy = _consumer(context)?.captureChat();
     if (!policy) return null;
     if (!(policy.provider === Constants.Providers.OPENAI_COMPATIBLE && policy.openaiLocal) && policy.apiKey.trim() === "") {
-      errorMessage = pluginApi?.tr("errors.noApiKey"); ToastService.showError(errorMessage); return null;
+      errorMessage = pluginApi?.tr("errors.noApiKey"); root.pluginApi?.showToast?.({ kind: "error", title: errorMessage }); return null;
     }
     if (policy.provider !== Constants.Providers.GOOGLE && policy.provider !== Constants.Providers.OPENAI_COMPATIBLE) {
       errorMessage = "Unknown provider selected. Please check settings."; return null;
@@ -247,13 +246,13 @@ Item {
     function toggle() { pluginApi?.withCurrentScreen(screen => pluginApi.togglePanel(screen)); }
     function open() { pluginApi?.withCurrentScreen(screen => pluginApi.openPanel(screen)); }
     function close() { pluginApi?.withCurrentScreen(screen => pluginApi.closePanel(screen)); }
-    function send(message: string) { if (root.sendMessage(message)) ToastService.showNotice(pluginApi?.tr("toast.messageSent")); }
-    function clear() { root.clearMessages(); ToastService.showNotice(pluginApi?.tr("toast.historyCleared")); }
+    function send(message: string) { if (root.sendMessage(message)) root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.messageSent") }); }
+    function clear() { root.clearMessages(); root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.historyCleared") }); }
     function translateText(text: string, targetLang: string) { root.translate(text, targetLang || root.targetLanguage); }
     function setProvider(providerName: string) {
       if (pluginApi && root.providers[providerName]) {
         pluginApi.pluginSettings.ai.provider = providerName; pluginApi.saveSettings();
-        ToastService.showNotice(pluginApi?.tr("toast.providerChanged") + " " + root.providers[providerName].name);
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.providerChanged") + " " + root.providers[providerName].name });
       }
     }
     function setModel(modelName: string) {
@@ -265,7 +264,7 @@ Item {
         existing[pluginApi.pluginSettings.ai.provider || root.provider] = modelName;
         pluginApi.pluginSettings.ai.models = existing;
       } catch(error) { pluginApi.pluginSettings.ai.models = {}; }
-      pluginApi.saveSettings(); ToastService.showNotice(pluginApi?.tr("toast.modelChanged") + " " + modelName);
+      pluginApi.saveSettings(); root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.modelChanged") + " " + modelName });
     }
   }
 }

@@ -405,6 +405,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.videosPathField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: root.pluginApi.tr("settings.videos_path.label")
           description: root.pluginApi.tr("settings.videos_path.description")
@@ -417,6 +418,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.videosOpenerField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: root.pluginApi.tr("settings.videos_opener.label")
           description: root.pluginApi.tr("settings.videos_opener.description")

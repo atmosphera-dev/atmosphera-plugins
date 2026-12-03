@@ -36,6 +36,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.terminalCommandField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.terminalOverride")
       description: pluginApi?.tr("settings.terminalOverrideDesc")

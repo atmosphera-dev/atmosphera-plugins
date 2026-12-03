@@ -316,6 +316,7 @@ Item {
             }
           }
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "x"; tooltipText: pluginApi?.tr("panel.close")
             colorBg: "transparent"; colorFg: AtmoColor.mOnSurface; colorBgHover: AtmoColor.mHover
             onClicked: pluginApi?.closePanel(screen)
@@ -392,6 +393,7 @@ Item {
                   Layout.alignment: Qt.AlignVCenter
 
                   NImageRounded {
+                    tooltipApi: root.pluginApi
                     visible: isImg && root.imageCache[modelData.id]
                     anchors.fill: parent; radius: Style.radiusM
                     imagePath: root.imageCache[modelData.id] || ""

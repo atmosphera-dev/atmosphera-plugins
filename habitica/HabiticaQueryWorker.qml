@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 // Immutable account/chain generation. Inactive workers cannot continue or write.
 Item {
@@ -35,6 +34,7 @@ Item {
   property string _nextPath: ""
   property var _nextBody: null
   property string _scoringTaskId: ""
+  property var _scoreFeedback: null
   function nowSeconds() { return Math.floor(Date.now() / 1000); }
   function userRequestPath() {
     var avatar = !user?.items || avatarLastFetchTimestamp <= 0 || nowSeconds() - avatarLastFetchTimestamp > 3600;
@@ -84,6 +84,7 @@ Item {
     });
   }
   function releaseScore() {
+    _scoreFeedback = null;
     observation.releaseScore(worker);
     isScoring = false; _scoringTaskId = "";
   }
@@ -107,21 +108,23 @@ Item {
     else if (kind === "habits") { habits = response.data || []; continueFetch(); }
     else if (kind === "tags") { tags = response.data || []; finishFetch(); }
     else if (kind === "score") {
+      const notify = _scoreFeedback;
       releaseScore();
       if (response.data) stats = response.data;
-      ToastService.showNotice(pluginApi?.tr("toast.taskScored"));
+      notify?.({ kind: "notice", title: pluginApi?.tr("toast.taskScored") });
       isLoading = true; hasError = false; errorMessage = "";
       scheduleRequest("user", "GET", userRequestPath());
     }
   }
-  function score(path, taskId) {
+  function score(path, taskId, notify) {
     if (!active || !client.current || !isConfigured || !taskId || isScoring || apiProcess.running || nextRequestTimer.running || !observation.claimScore(worker)) return;
     isScoring = true; _scoringTaskId = taskId;
+    _scoreFeedback = notify ?? null;
     if (!runRequest("score", "POST", path)) releaseScore();
   }
-  function scoreTask(taskId, direction) { score("/tasks/" + encodeURIComponent(taskId) + "/score/" + direction, taskId); }
-  function scoreChecklistItem(task, item) {
-    if (task && item) score("/tasks/" + encodeURIComponent(task.id || task._id) + "/checklist/" + encodeURIComponent(item.id) + "/score", task.id || task._id);
+  function scoreTask(taskId, direction, notify) { score("/tasks/" + encodeURIComponent(taskId) + "/score/" + direction, taskId, notify); }
+  function scoreChecklistItem(task, item, notify) {
+    if (task && item) score("/tasks/" + encodeURIComponent(task.id || task._id) + "/checklist/" + encodeURIComponent(item.id) + "/score", task.id || task._id, notify);
   }
   Process {
     id: apiProcess

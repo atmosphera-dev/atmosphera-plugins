@@ -73,6 +73,7 @@ Item {
                 spacing: Style.marginM
 
                 NButton {
+                    tooltipApi: root.pluginApi
                     icon: "wallpaper-selector"
                     text:        root.pluginApi?.tr("panel.tool_row.folder.text")
                     tooltipText: root.pluginApi?.tr("panel.tool_row.folder.tooltip")
@@ -81,6 +82,7 @@ Item {
                 }
 
                 NButton {
+                    tooltipApi: root.pluginApi
                     icon: "refresh"
                     text:        root.pluginApi?.tr("panel.tool_row.refresh.text")
                     tooltipText: root.pluginApi?.tr("panel.tool_row.refresh.tooltip")
@@ -94,6 +96,7 @@ Item {
                 }
 
                 AtmoIconButtonHot {
+                    tooltipApi: root.pluginApi
                     icon: "device-desktop"
                     tooltipText: root.pluginApi?.tr("panel.tool_row.monitor_specific.tooltip")
 

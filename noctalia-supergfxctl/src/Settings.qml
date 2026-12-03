@@ -131,6 +131,7 @@ ColumnLayout {
     field: root.supergfxctlField
     NValueSlider {
       id: pollingInput
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editPollingInterval"
       text: root.editPollingInterval + "ms"
       enabled: root.editPolling

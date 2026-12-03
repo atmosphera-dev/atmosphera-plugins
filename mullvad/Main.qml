@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
 	id: root
@@ -139,9 +138,9 @@ Item {
 		stderr: StdioCollector {}
 		onExited: function (code) {
 			if (code === 0) {
-				ToastService.showNotice(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.connected"), "shield")
+				root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.connected"), icon: "shield" })
 			} else {
-				ToastService.showError(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.connect-failed"), "alert-circle")
+				root.pluginApi?.showToast?.({ kind: "error", title: root.pluginApi?.tr("toast.title"), description: root.pluginApi?.tr("toast.connect-failed"), durationMs: 3000 })
 			}
 			refreshSoon.start()
 		}
@@ -153,7 +152,7 @@ Item {
 		stderr: StdioCollector {}
 		onExited: function (code) {
 			if (code === 0) {
-				ToastService.showNotice(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.disconnected"), "shield")
+				root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.disconnected"), icon: "shield" })
 			}
 			refreshSoon.start()
 		}
@@ -387,11 +386,7 @@ Item {
 	Process {
 		id: setLockdownProc
 		onExited: function (code) {
-			ToastService.showNotice(
-				pluginApi?.tr("toast.title"),
-				pluginApi?.tr(root.lockdownMode ? "toast.lockdown-on" : "toast.lockdown-off"),
-				"shield"
-			)
+			root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr(root.lockdownMode ? "toast.lockdown-on" : "toast.lockdown-off"), icon: "shield" })
 			refreshTogglesState()
 		}
 	}

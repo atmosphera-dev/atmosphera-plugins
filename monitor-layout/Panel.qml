@@ -594,6 +594,7 @@ Item {
                     spacing: Style.marginS
 
                     NTextInput {
+                      tooltipApi: root.pluginApi
                       Layout.fillWidth: true
                       label: pluginApi?.tr("panel.positionX")
                       text: root.editPosX
@@ -602,6 +603,7 @@ Item {
                     }
 
                     NTextInput {
+                      tooltipApi: root.pluginApi
                       Layout.fillWidth: true
                       label: pluginApi?.tr("panel.positionY")
                       text: root.editPosY
@@ -628,6 +630,7 @@ Item {
 
                     NTextInput {
                       id: scaleInput
+                      tooltipApi: root.pluginApi
                       Layout.fillWidth: true
                       text: root.editScale
                       onTextChanged: root.editScale = text

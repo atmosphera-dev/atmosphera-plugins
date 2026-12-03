@@ -5,7 +5,6 @@ import Quickshell.Io
 import "helpers/runtime/EngineHelpers.js" as EngineHelpers
 
 import qs.Commons
-import qs.Services.UI
 
 Item {
   id: root
@@ -721,7 +720,7 @@ Item {
 
     isApplying = false;
     if (showToast) {
-      ToastService.showNotice(pluginApi?.tr("panel.title"), pluginApi?.tr("toast.stopped"), "player-stop");
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("toast.stopped"), icon: "player-stop" });
     }
   }
 
@@ -798,14 +797,14 @@ Item {
       clearRuntimeErrorState();
       Logger.d("LWEController", "Reload skipped: no configured wallpaper paths");
       if (showToast) {
-        ToastService.showWarning(pluginApi?.tr("panel.title"), pluginApi?.tr("toast.reloadSkippedNoWallpaper"), "alert-circle");
+        root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("toast.reloadSkippedNoWallpaper"), durationMs: 3000 });
       }
       return;
     }
 
     restartEngine(null, policyContext);
     if (showToast) {
-      ToastService.showNotice(pluginApi?.tr("panel.title"), pluginApi?.tr("toast.reloaded"), "refresh");
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("toast.reloaded"), icon: "refresh" });
     }
   }
 

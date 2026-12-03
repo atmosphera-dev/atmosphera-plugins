@@ -1,8 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import "../utils/utils.js" as U
 import "../utils"
 Item {
@@ -142,7 +143,7 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root._copy(root.pickedHex)
-                                ToastService.showNotice(pluginApi?.tr("panel.formatCopied", { label: pluginApi?.tr("panel.labelHex") }))
+                                root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.formatCopied", { label: pluginApi?.tr("panel.labelHex") }) })
                             }
                         }
                     }
@@ -164,6 +165,7 @@ Item {
                     { label: pluginApi?.tr("panel.labelHsv"), value: root.pickedHsv }
                 ]
                 delegate: Rectangle {
+                  required property var modelData
                     width: root.width
                     height: 36
                     radius: Style.radiusM
@@ -208,7 +210,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             root._copy(modelData.value)
-                            ToastService.showNotice(pluginApi?.tr("panel.formatCopied", { label: modelData.label }))
+                            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.formatCopied", { label: modelData.label }) })
                         }
                     }
                 }
@@ -243,7 +245,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             root._copy(root.pickedHex + "\n" + root.pickedRgb + "\n" + root.pickedHsl + "\n" + root.pickedHsv)
-                            ToastService.showNotice(pluginApi?.tr("panel.allFormatsCopied"))
+                            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.allFormatsCopied") })
                         }
                     }
                 }
@@ -335,7 +337,7 @@ Item {
                         cursorShape:  Qt.PointingHandCursor
                         onClicked: {
                             mainInstance?.clearColorHistory()
-                            ToastService.showNotice(pluginApi?.tr("panel.historyCleared"))
+                            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.historyCleared") })
                         }
                     }
                 }
@@ -346,23 +348,26 @@ Item {
                 Repeater {
                     model: root.colorHistory
                     delegate: Rectangle {
+                        id: historySwatch
+                        required property var modelData
                         width: 28
                         height: 28
                         radius: Style.radiusS
                         border.color: hh.containsMouse ? AtmoColor.mPrimary : Style.capsuleBorderColor
                         border.width: hh.containsMouse ? 2 : Style.capsuleBorderWidth
-                        Component.onCompleted: color = modelData
+                        Component.onCompleted: color = historySwatch.modelData
                         MouseArea {
                             id: hh
+                            readonly property var presentationIdentity: historySwatch.modelData
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                root._copy(modelData)
-                                ToastService.showNotice(pluginApi?.tr("panel.colorCopied", { color: modelData }))
+                                root._copy(historySwatch.modelData)
+                                root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.colorCopied", { color: historySwatch.modelData }) })
                             }
-                            onEntered: TooltipService.show(hh, modelData.toUpperCase() + " — " + pluginApi?.tr("panel.clickToCopy"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(hh, historySwatch.modelData.toUpperCase() + " — " + pluginApi?.tr("panel.clickToCopy"))
+                            onExited: root.pluginApi?.hideTooltip?.(hh)
                         }
                     }
                 }

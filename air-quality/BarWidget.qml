@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -120,7 +119,7 @@ Item {
 
     onEntered: {
       if (!root.mainInstance?.hasData) {
-        TooltipService.show(root, pluginApi?.tr("widget.tooltip"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+        root.pluginApi?.showTooltip?.(root, pluginApi?.tr("widget.tooltip"));
         return;
       }
       var m = root.mainInstance;
@@ -152,11 +151,11 @@ Item {
                                   });
       if (m.lastUpdate)
         tip += "\n───────────────\n" + pluginApi?.tr("panel.lastUpdate") + ": " + m.lastUpdate;
-      TooltipService.show(root, tip, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+      root.pluginApi?.showTooltip?.(root, tip);
     }
 
     onExited: {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
   }
 }

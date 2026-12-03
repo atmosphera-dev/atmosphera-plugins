@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Modules.Bar.Extras
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -80,8 +79,8 @@ Item {
           pluginApi?.showContextMenu(root, []);
         }
       }
-      onEntered: TooltipService.show(root, root.settingsConsumer?.statusText ?? "")
-      onExited: TooltipService.hide()
+      onEntered: root.pluginApi?.showTooltip?.(root, root.settingsConsumer?.statusText ?? "", { side: "auto" })
+      onExited: root.pluginApi?.hideTooltip?.(root)
     }
   }
 }

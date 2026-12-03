@@ -255,6 +255,7 @@ FocusScope {
       // ── Search input — same as LauncherCore ──
       NTextInput {
         id: searchInput
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         Layout.leftMargin: Style.marginL
         Layout.rightMargin: Style.marginL

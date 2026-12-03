@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Services.Compositor
-import qs.Services.UI
 
 Item {
   id: root
@@ -198,6 +197,6 @@ Item {
     } else {
       root.availableMonitors.forEach(m => setLayout(m, layoutCode))
     }
-    ToastService.showNotice("Global layout set: " + layoutCode)
+    root.pluginApi?.showToast?.({ kind: "notice", title: "Global layout set: " + layoutCode })
   }
 }

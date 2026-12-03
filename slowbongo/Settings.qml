@@ -280,6 +280,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.catColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.colours")
       currentKey: root.editCatColor
       onSelected: key => {
@@ -293,6 +294,7 @@ ColumnLayout {
     field: root.catSizeField
     NValueSlider {
       id: rangeEditCatSize
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editCatSize"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.cat-size")
@@ -312,6 +314,7 @@ ColumnLayout {
     field: root.catOffsetYField
     NValueSlider {
       id: rangeEditCatOffsetY
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editCatOffsetY"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.vertical-position")

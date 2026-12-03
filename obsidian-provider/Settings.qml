@@ -21,6 +21,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.obsidianConfigPathField
     NTextInputButton {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.configPath.label")
       description: pluginApi?.tr("settings.configPath.desc")

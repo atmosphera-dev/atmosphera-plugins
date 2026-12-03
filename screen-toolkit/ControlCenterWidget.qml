@@ -15,6 +15,7 @@ Item {
     implicitHeight: btn.implicitHeight
     AtmoIconButtonHot {
         id: btn
+        tooltipApi: root.pluginApi
         anchors.fill: parent
         icon:        "crosshair"
         tooltipText: pluginApi?.tr("widget.tooltip")

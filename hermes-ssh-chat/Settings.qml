@@ -56,6 +56,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.hostField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.host.label")
       description: pluginApi?.tr("settings.host.desc")
@@ -68,6 +69,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.userField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.user.label")
       placeholderText: pluginApi?.tr("settings.user.placeholder")
@@ -181,6 +183,7 @@ ColumnLayout {
     field: root.toggleShortcutNameField
     visible: root.pluginApi?.scopeKind !== "instance"
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.toggleShortcut.label")
       description: pluginApi?.tr("settings.toggleShortcut.desc", {

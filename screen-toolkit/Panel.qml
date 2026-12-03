@@ -1,8 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import "overlays"
 import "widgets"
 import "utils/utils.js" as U
@@ -213,6 +214,9 @@ Item {
                         Repeater {
                             model: root.toolDefs.slice(0, 5)
                             delegate: ToolBtn {
+                              required property int index
+                              required property var modelData
+                                tooltipApi: root.pluginApi
                                 readonly property int myIdx: index
                                 icon: modelData.icon; label: modelData.label; tooltip: modelData.tooltip
                                 active:    root.activeTool  === modelData.tool
@@ -235,6 +239,9 @@ Item {
                         Repeater {
                             model: root.toolDefs.slice(5, 10)
                             delegate: ToolBtn {
+                              required property int index
+                              required property var modelData
+                                tooltipApi: root.pluginApi
                                 readonly property int myIdx: index + 5
                                 icon: modelData.icon; label: modelData.label; tooltip: modelData.tooltip
                                 active:    root.activeTool  === modelData.tool
@@ -354,8 +361,8 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.mainInstance?.runRecordDiscard()
-                            onEntered: TooltipService.show(recDiscardBtn, pluginApi?.tr("record.discard"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(recDiscardBtn, pluginApi?.tr("record.discard"))
+                            onExited: root.pluginApi?.hideTooltip?.(recDiscardBtn)
                         }
                     }
                 }
@@ -380,8 +387,8 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.mainInstance?.runAnnotate(pluginApi)
-                        onEntered: TooltipService.show(annotRegionBtn, pluginApi?.tr("annotate.regionTooltip"))
-                        onExited: TooltipService.hide()
+                        onEntered: root.pluginApi?.showTooltip?.(annotRegionBtn, pluginApi?.tr("annotate.regionTooltip"))
+                        onExited: root.pluginApi?.hideTooltip?.(annotRegionBtn)
                     }
                 }
                 Rectangle {
@@ -407,8 +414,8 @@ Item {
                         hoverEnabled: true
                         cursorShape: parent.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         onClicked: if (parent.enabled) root.mainInstance?.runAnnotateActiveWindow(pluginApi)
-                        onEntered: TooltipService.show(annotWinBtn, parent.enabled ? pluginApi?.tr("annotate.windowTooltip") : pluginApi?.tr("annotate.windowHyprlandOnly"))
-                        onExited: TooltipService.hide()
+                        onEntered: root.pluginApi?.showTooltip?.(annotWinBtn, parent.enabled ? pluginApi?.tr("annotate.windowTooltip") : pluginApi?.tr("annotate.windowHyprlandOnly"))
+                        onExited: root.pluginApi?.hideTooltip?.(annotWinBtn)
                     }
                 }
                 Rectangle {
@@ -425,8 +432,8 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.mainInstance?.runAnnotateFullscreen(pluginApi)
-                        onEntered: TooltipService.show(annotFsBtn, pluginApi?.tr("annotate.fullscreenTooltip"))
-                        onExited: TooltipService.hide()
+                        onEntered: root.pluginApi?.showTooltip?.(annotFsBtn, pluginApi?.tr("annotate.fullscreenTooltip"))
+                        onExited: root.pluginApi?.hideTooltip?.(annotFsBtn)
                     }
                 }
             }
@@ -447,6 +454,7 @@ Item {
                         Repeater {
                             model: root.installedLangs
                             delegate: Rectangle {
+                              required property var modelData
                                 height: 24; width: chipLangText.implicitWidth + Style.marginM * 2; radius: Style.radiusS
                                 color: root.selectedOcrLang === modelData ? AtmoColor.mPrimary : (chipMA.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
                                 NText { id: chipLangText; anchors.centerIn: parent; text: modelData.toUpperCase(); color: root.selectedOcrLang === modelData ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS; font.weight: root.selectedOcrLang === modelData ? Font.Bold : Font.Normal }
@@ -493,8 +501,8 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.mainInstance?.runPin(pluginApi)
-                        onEntered: TooltipService.show(pinScreenBtn, pluginApi?.tr("tooltips.pinRegion"))
-                        onExited: TooltipService.hide()
+                        onEntered: root.pluginApi?.showTooltip?.(pinScreenBtn, pluginApi?.tr("tooltips.pinRegion"))
+                        onExited: root.pluginApi?.hideTooltip?.(pinScreenBtn)
                     }
                 }
                 Rectangle {
@@ -511,8 +519,8 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.mainInstance?.runPinFromFile(pluginApi)
-                        onEntered: TooltipService.show(pinFileBtn, pluginApi?.tr("tooltips.pinImage"))
-                        onExited: TooltipService.hide()
+                        onEntered: root.pluginApi?.showTooltip?.(pinFileBtn, pluginApi?.tr("tooltips.pinImage"))
+                        onExited: root.pluginApi?.hideTooltip?.(pinFileBtn)
                     }
                 }
             }
@@ -531,6 +539,7 @@ Item {
                             { id: "mp4", label: "MP4", hint: "" }
                         ]
                         delegate: Rectangle {
+                          required property var modelData
                             height: 26; width: fmtLabel.implicitWidth + (modelData.hint !== "" ? fmtHint.implicitWidth + Style.marginXS : 0) + Style.marginM * 2 + Style.marginS; radius: Style.radiusS
                             color: root.selectedRecordFormat === modelData.id ? AtmoColor.mPrimary : (fmtArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
                             Row { anchors.centerIn: parent; spacing: Style.marginXS
@@ -557,8 +566,8 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.recordAudioOutput = !root.recordAudioOutput
-                            onEntered: TooltipService.show(audioOutArea, pluginApi?.tr("tooltips.systemAudio"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(audioOutArea, pluginApi?.tr("tooltips.systemAudio"))
+                            onExited: root.pluginApi?.hideTooltip?.(audioOutArea)
                         }
                     }
                     Rectangle {
@@ -574,8 +583,8 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.recordAudioInput = !root.recordAudioInput
-                            onEntered: TooltipService.show(micArea, pluginApi?.tr("tooltips.microphone"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(micArea, pluginApi?.tr("tooltips.microphone"))
+                            onExited: root.pluginApi?.hideTooltip?.(micArea)
                         }
                     }
                     Rectangle {
@@ -591,8 +600,8 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.recordCursor = !root.recordCursor
-                            onEntered: TooltipService.show(cursorArea, pluginApi?.tr("tooltips.cursor"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(cursorArea, pluginApi?.tr("tooltips.cursor"))
+                            onExited: root.pluginApi?.hideTooltip?.(cursorArea)
                         }
                     }
                 }
@@ -612,8 +621,8 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.mainInstance?.runRecord(root.selectedRecordFormat, root.recordAudioOutput, root.recordAudioInput, root.recordCursor, pluginApi)
-                            onEntered: TooltipService.show(recRegionBtn, pluginApi?.tr("tooltips.record"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(recRegionBtn, pluginApi?.tr("tooltips.record"))
+                            onExited: root.pluginApi?.hideTooltip?.(recRegionBtn)
                         }
                     }
                     Rectangle {
@@ -630,8 +639,8 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.mainInstance?.runRecordFullscreen(root.selectedRecordFormat, root.recordAudioOutput, root.recordAudioInput, root.recordCursor, pluginApi)
-                            onEntered: TooltipService.show(recFsBtn, pluginApi?.tr("tooltips.recordfs"))
-                            onExited: TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(recFsBtn, pluginApi?.tr("tooltips.recordfs"))
+                            onExited: root.pluginApi?.hideTooltip?.(recFsBtn)
                         }
                     }
                 }
@@ -699,6 +708,7 @@ Item {
     }
     component ToolBtn: Item {
         id: btn
+        property var tooltipApi: null
         property string icon:      ""
         property string label:     ""
         property string tooltip:   ""
@@ -786,8 +796,8 @@ Item {
                         rippleAnim.restart()
                         btn.triggered()
                     }
-                    onEntered:  TooltipService.show(btn, btn.tooltip !== "" ? btn.tooltip : btn.label)
-                    onExited:   TooltipService.hide()
+                    onEntered: btn.tooltipApi?.showTooltip?.(btn, btn.tooltip !== "" ? btn.tooltip : btn.label)
+                    onExited: btn.tooltipApi?.hideTooltip?.(btn)
                 }
             }
             NText {

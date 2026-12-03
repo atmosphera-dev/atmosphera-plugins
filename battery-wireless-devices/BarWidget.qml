@@ -250,19 +250,19 @@ Item {
           cursorShape: Qt.PointingHandCursor
           acceptedButtons: Qt.LeftButton | Qt.RightButton
           onClicked: mouse => {
-            TooltipService.hide();
+            root.pluginApi?.hideTooltip?.(pill);
             if (mouse.button === Qt.RightButton)
               root.openWidgetMenu(pill);
             else
               root.launch(pill.cfg);
           }
           onEntered: {
-            TooltipService.show(pill, pill.tooltipLabel, (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)));
+            root.pluginApi?.showTooltip?.(pill, pill.tooltipLabel);
             tooltipRefreshTimer.start();
           }
           onExited: {
             tooltipRefreshTimer.stop();
-            TooltipService.hide();
+            root.pluginApi?.hideTooltip?.(pill);
           }
 
           // Keep the tooltip percentage current while hovering.
@@ -272,7 +272,7 @@ Item {
             repeat: true
             onTriggered: {
               if (pillMouse.containsMouse)
-                TooltipService.updateText(pill.tooltipLabel);
+                root.pluginApi?.updateTooltip?.(pill, pill.tooltipLabel);
             }
           }
         }

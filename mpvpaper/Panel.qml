@@ -82,6 +82,7 @@ Item {
                 spacing: Style.marginM
 
                 NButton {
+                    tooltipApi: root.pluginApi
                     icon: "wallpaper-selector"
                     text: pluginApi?.tr("panel.buttons.folder.text") || "Folder"
                     tooltipText: pluginApi?.tr("panel.buttons.folder.tooltip") || "Choose another folder that contains your wallpapers."
@@ -90,6 +91,7 @@ Item {
                 }
 
                 NButton {
+                    tooltipApi: root.pluginApi
                     icon: "refresh"
                     text: pluginApi?.tr("panel.buttons.refresh.text") || "Refresh"
                     tooltipText: pluginApi?.tr("panel.buttons.refresh.tooltip") || "Refresh thumbnails, remove old ones and create new ones."
@@ -150,6 +152,8 @@ Item {
 
                             NImageRounded {
                                 id: wallpaperImage
+                                tooltipApi: root.pluginApi
+                                readonly property string presentationIdentity: wallpaper.path
                                 anchors {
                                     fill: parent
                                     margins: Style.marginXXS
@@ -180,8 +184,8 @@ Item {
                                         pluginApi.mainInstance.setWallpaper(wallpaper.path, pluginApi);
                                     }
 
-                                    onEntered: TooltipService.show(wallpaperImage, wallpaper.path, "auto", 100);
-                                    onExited: TooltipService.hideImmediately();
+                                    onEntered: root.pluginApi?.showTooltip?.(wallpaperImage, wallpaper.path, { side: "auto", delayMs: 100 });
+                                    onExited: root.pluginApi?.hideTooltip?.(wallpaperImage, null, { immediate: true });
                                 }
                             }
                         }

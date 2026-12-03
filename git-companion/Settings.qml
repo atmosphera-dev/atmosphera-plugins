@@ -35,6 +35,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.repo
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.repo.label")
       description: root.pluginApi?.tr("settings.repo.desc")
@@ -46,6 +47,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.group
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr(root.platform?.value === "gitlab" ? "settings.group.label" : "settings.org.label")
       description: root.pluginApi?.tr(root.platform?.value === "gitlab" ? "settings.group.desc" : "settings.org.desc")

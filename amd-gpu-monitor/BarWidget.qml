@@ -374,7 +374,7 @@ Item {
         if (pluginApi)
           pluginApi.openPanel(root.screen, root);
       } else if (mouse.button === Qt.RightButton) {
-        TooltipService.hide();
+        root.pluginApi?.hideTooltip?.(root);
         root.pluginApi?.showContextMenu(root, []);
       }
     }
@@ -382,13 +382,13 @@ Item {
     onEntered: {
       const rows = buildTooltipContent();
       if (rows.length > 0)
-        TooltipService.show(root, rows, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)));
+        root.pluginApi?.showTooltip?.(root, rows);
       tooltipRefreshTimer.start();
     }
 
     onExited: {
       tooltipRefreshTimer.stop();
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
   }
 
@@ -399,7 +399,7 @@ Item {
     onTriggered: {
       const rows = buildTooltipContent();
       if (rows.length > 0)
-        TooltipService.updateText(rows);
+        root.pluginApi?.updateTooltip?.(root, rows);
     }
   }
 

@@ -1,10 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import "Constants.js" as Constants
 
 Item {
@@ -214,6 +215,7 @@ Item {
             model: messages
 
             MessageBubble {
+              required property var modelData
               width: messageColumn.width
               message: modelData
               pluginApi: root.pluginApi
@@ -230,7 +232,7 @@ Item {
               }
               onCopyRequested: function (text) {
                 Quickshell.clipboardText = text;
-                ToastService.showNotice(pluginApi?.tr("toast.copied"));
+                root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.copied") });
               }
             }
           }
@@ -312,6 +314,7 @@ Item {
 
         // Markdown through NImageText (images via the shared owner).
         NImageText {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           text: errorMessage
           color: AtmoColor.mError
@@ -397,6 +400,7 @@ Item {
 
         AtmoIconButton {
           id: sendButton
+          tooltipApi: root.pluginApi
           icon: isGenerating ? "player-stop" : "send"
           colorFg: isGenerating ? AtmoColor.mError : (inputField.text.trim() !== "" ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant)
           enabled: isGenerating || inputField.text.trim() !== ""

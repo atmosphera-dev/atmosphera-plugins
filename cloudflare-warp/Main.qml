@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Services.Plugins
-import qs.Services.UI
 
 Item {
   id: root
@@ -149,11 +148,11 @@ Item {
 
     onExited: function (exitCode) {
       if (exitCode === 0) {
-        ToastService.showNotice(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.connected"), "cloud-lock");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.connected"), icon: "cloud-lock" });
       } else {
         var err = String(connectProcess.stderr.text || "").trim();
         Logger.e("CloudflareWarp", "Connect failed: " + err);
-        ToastService.showWarning(pluginApi?.tr("toast.title"), err || "Connect failed");
+        root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.title"), description: err || "Connect failed" });
       }
       statusDelayTimer.start();
     }
@@ -167,11 +166,11 @@ Item {
 
     onExited: function (exitCode) {
       if (exitCode === 0) {
-        ToastService.showNotice(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.disconnected"), "cloud-off");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.disconnected"), icon: "cloud-off" });
       } else {
         var err = String(disconnectProcess.stderr.text || "").trim();
         Logger.e("CloudflareWarp", "Disconnect failed: " + err);
-        ToastService.showWarning(pluginApi?.tr("toast.title"), err || "Disconnect failed");
+        root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.title"), description: err || "Disconnect failed" });
       }
       statusDelayTimer.start();
     }

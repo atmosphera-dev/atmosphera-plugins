@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -94,9 +93,9 @@ Item {
     }
 
     onEntered: {
-      TooltipService.show(root, pluginApi?.tr("bar.tooltip", { count: root.runningCount }), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
+      root.pluginApi?.showTooltip?.(root, pluginApi?.tr("bar.tooltip", { count: root.runningCount }))
     }
 
-    onExited: TooltipService.hide()
+    onExited: root.pluginApi?.hideTooltip?.(root)
   }
 }

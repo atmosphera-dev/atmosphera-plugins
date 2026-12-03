@@ -6,7 +6,7 @@
       "author": "domovoy#arch",
       "description": "Watch model digests in ~/Digest; highlight new finds and browse their titles and summaries.",
       "license": "MIT",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Bar",
         "Digest",
@@ -14,7 +14,7 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "minAtmospheraVersion": "0.14.0"
     },
     {
@@ -23,7 +23,7 @@
       "author": "Atmosphera",
       "description": "Spatial overview map of niri windows and workspaces. Click tiles to focus, click rows to switch, or drag a window to move it.",
       "license": "GPL-3.0",
-      "version": "1.0.27",
+      "version": "1.0.28",
       "tags": [
         "Panel",
         "Niri",
@@ -31,7 +31,7 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "lastUpdated": "2026-12-02",
+      "lastUpdated": "2026-12-03",
       "minAtmospheraVersion": "0.14.0"
     },
     {
@@ -40,7 +40,7 @@
       "author": "Codex",
       "description": "A Noctalia utility plugin for screen rotation tools on Niri and Hyprland.",
       "license": "MIT",
-      "version": "1.2.11",
+      "version": "1.2.12",
       "tags": [
         "Bar",
         "Control Center",
@@ -50,7 +50,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 907,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.3",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -60,13 +60,13 @@
       "author": "Preston Corless (pgattic)",
       "description": "Adds a watermark to the bottom-right of the screen similar to the one found on unactivated Windows 10/11",
       "license": "MIT",
-      "version": "1.1.7",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.1.8",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true
     },
@@ -76,7 +76,7 @@
       "author": "nzlov",
       "description": "Runs a local MCP HTTP service for agents to report session status and shows active sessions in the bar.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -84,7 +84,7 @@
         "Indicator",
         "AI"
       ],
-      "lastUpdated": "2026-11-23",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -96,7 +96,7 @@
       "author": "adriamartin91",
       "description": "Displays real-time air quality data with EPA color coding. Supports Open-Meteo and AQICN data sources. Shows AQI index and pollutant breakdown.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "Desktop",
@@ -104,7 +104,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -116,7 +116,7 @@
       "author": "Dvaxert",
       "description": "AMD discrete GPU monitoring via rocm-smi with graphs and configurable metrics.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -130,7 +130,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 940,
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -140,7 +140,7 @@
       "author": "Ast",
       "description": "A plugin to manage updates on Arch",
       "license": "MIT",
-      "version": "2.1.21",
+      "version": "2.1.22",
       "tags": [
         "Bar",
         "Desktop",
@@ -149,7 +149,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -161,7 +161,7 @@
       "author": "j-1in",
       "description": "AI Chat and Translation panel",
       "license": "MIT",
-      "version": "2.1.19",
+      "version": "2.1.20",
       "tags": [
         "Bar",
         "Panel",
@@ -169,7 +169,7 @@
         "Productivity",
         "Network"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -181,12 +181,12 @@
       "author": "ThatOneCalculator",
       "description": "Set the fan state on the ZenBook S 16 UM5606",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "System"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -198,7 +198,7 @@
       "author": "4rmcyt",
       "description": "Monitor and control auto-cpufreq daemon: governor, turbo boost, CPU stats, and force-override.",
       "license": "MIT",
-      "version": "2.6.11",
+      "version": "2.6.12",
       "tags": [
         "Bar",
         "Panel",
@@ -208,7 +208,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 914,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -218,12 +218,12 @@
       "author": "itscrystalline",
       "description": "A plugin that allows you to run custom actions when battery state changes.",
       "license": "MIT",
-      "version": "1.0.9",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.10",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0"
@@ -253,14 +253,14 @@
       "author": "krteke",
       "description": "Extended battery monitor with current power draw, remaining time, battery health, and current power profile.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
         "Indicator",
         "System"
       ],
-      "lastUpdated": "2026-12-02",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -290,7 +290,7 @@
       "author": "aslauw",
       "description": "Bar widget showing battery levels for wireless peripherals (mouse, keyboard, headset, etc.) via OpenRazer and Solaar.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Indicator",
@@ -299,7 +299,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 912,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -309,7 +309,7 @@
       "author": "Jostein Hanssen",
       "description": "Pause idle actions for an arbitrary duration from the Noctalia launcher.",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "Launcher",
@@ -319,7 +319,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 952,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.7",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -346,12 +346,12 @@
       "author": "Krendil",
       "description": "Search for books in your Calibre library",
       "license": "MIT",
-      "version": "1.3.8",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.3.9",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.1"
@@ -362,14 +362,14 @@
       "author": "MannuVilasara",
       "description": "A cute animated cat for your bar.",
       "license": "MIT",
-      "version": "1.1.17",
+      "version": "1.1.18",
       "tags": [
         "Bar",
         "Desktop",
         "Panel",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -381,7 +381,7 @@
       "author": "Sovego",
       "description": "Auto clamshell on external display, with manual override",
       "license": "MIT",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "tags": [
         "Bar",
         "System",
@@ -391,7 +391,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 821,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -401,14 +401,14 @@
       "author": "d7om",
       "description": "Claude Code (Anthropic agentic CLI) with full tool access, permission controls, session management, MCP servers, and device integration",
       "license": "MIT",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "tags": [
         "Bar",
         "Panel",
         "AI",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -420,13 +420,13 @@
       "author": "yanekyuk",
       "description": "Clipboard history panel with search, pinning, and image previews.",
       "license": "MIT",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "tags": [
         "Utility",
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -438,7 +438,7 @@
       "author": "x0d7x",
       "description": "Privacy-first clipboard manager with masked entries, Vim navigation, and search.",
       "license": "MIT",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "tags": [
         "Utility",
         "Bar",
@@ -449,7 +449,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 936,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -459,13 +459,13 @@
       "author": "blackbartblues",
       "description": "Advanced clipboard manager with history, search, keyboard navigation, ToDo integration, pinned items, notecards/sticky notes, and selection-to-notecard feature. Fully translated with comprehensive i18n support.",
       "license": "MIT",
-      "version": "2.4.16",
+      "version": "2.4.17",
       "tags": [
         "Utility",
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -477,13 +477,13 @@
       "author": "ToRvaLDz",
       "description": "Toggle Cloudflare WARP from the bar. Shows connection status and mode.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -495,12 +495,12 @@
       "author": "DanisDeveloper",
       "description": "Simple bar widget with notification about result",
       "license": "MIT",
-      "version": "1.2.11",
+      "version": "1.2.12",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Bar"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true
     },
@@ -510,12 +510,12 @@
       "author": "Noctalia Team",
       "description": "Create and manage custom predefined color schemes with a visual color editor.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Theming",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.1",
@@ -527,16 +527,16 @@
       "author": "elrondforwin",
       "description": "An analog cookie-shaped clock desktop widget. Features a sine-wave cookie background, hour/minute/second hands, dial marks and date bubbless.",
       "license": "GPLv3",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Desktop",
         "Fun"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
-      "minAtmospheraVersion": "0.10.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "currency-exchange",
@@ -544,12 +544,12 @@
       "author": "balor",
       "description": "Currency conversion utility via launcher and bar widget",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Launcher",
         "Utility"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -561,7 +561,7 @@
       "author": "ronin ck",
       "description": "A custom battery icon.",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "System"
@@ -569,7 +569,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 822,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -579,15 +579,15 @@
       "author": "Noctalia Team",
       "description": "Define and run custom shell commands from the launcher",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Launcher"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "custom-sticker",
@@ -595,13 +595,13 @@
       "author": "spiros132",
       "description": "Custom stickers (images) that you can put on the desktop as desktop widgets.",
       "license": "MIT",
-      "version": "1.0.8",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.9",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop",
         "Fun"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6"
@@ -612,7 +612,7 @@
       "author": "Vikthor",
       "description": "Desktop widget that displays a daily quote with a scramble decode animation",
       "license": "MIT",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Desktop",
         "Fun"
@@ -620,9 +620,9 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 826,
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.0",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "daily-wallpaper",
@@ -630,14 +630,14 @@
       "author": "DigitallyRefined",
       "description": "Fetches a new daily wallpaper from Bing or NASA",
       "license": "MIT",
-      "version": "1.0.8",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.9",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop",
         "Fun",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6"
@@ -648,16 +648,16 @@
       "author": "HAVEKziad",
       "description": "Audio visualizer desktop widget — bars, wave, or mirror. Supports all directions. Transparent, follows color scheme.",
       "license": "MIT",
-      "version": "2.0.5",
+      "version": "2.0.6",
       "tags": [
         "Desktop",
         "Audio"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
-      "minAtmospheraVersion": "0.10.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "display-settings",
@@ -665,14 +665,14 @@
       "author": "fstanis",
       "description": "View live display settings from wlr-randr and permanent niri KDL output configuration",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Bar",
         "Panel",
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -684,7 +684,7 @@
       "author": "Ben Hilton",
       "description": "An IPC-driven dmenu replacement that lets external scripts present choices through a Noctalia panel.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Panel",
         "Productivity",
@@ -692,7 +692,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0",
@@ -704,12 +704,12 @@
       "author": "Ronin-CK",
       "description": "DNS Manager with custom server support for Noctalia.",
       "license": "MIT",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "tags": [
         "Bar",
         "Network"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -721,13 +721,13 @@
       "author": "Hy4ri",
       "description": "Change the lightbar color of your DualShock 4 or DualSense controller with a color picker and recent color history.",
       "license": "MIT",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "tags": [
         "Hardware",
         "Gaming",
         "Bar"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -739,16 +739,16 @@
       "author": "Noctalia Team",
       "description": "Lemmy's fancy circular audio visualizer.",
       "license": "MIT",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "tags": [
         "Desktop",
         "Audio"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
-      "minAtmospheraVersion": "0.10.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "file-search",
@@ -756,16 +756,16 @@
       "author": "ericbreh",
       "description": "File search from the launcher.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Launcher",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "giphy-search",
@@ -773,14 +773,14 @@
       "author": "Sergio Mendolia",
       "description": "Search for GIFs on Giphy from the Launcher.",
       "license": "MIT",
-      "version": "1.0.7",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.8",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Utility",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0"
@@ -791,14 +791,14 @@
       "author": "Thomas Philippo",
       "description": "Monitor your git repositories from the Noctalia bar. See open issues and pull requests at a glance, without leaving your desktop.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Development",
         "Bar",
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -810,7 +810,7 @@
       "author": "xevrion",
       "description": "Displays your GitHub contribution graph as a desktop widget. Works without a token via your public profile, or with a personal access token for private contributions.",
       "license": "MIT",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "tags": [
         "Desktop",
         "Development",
@@ -819,9 +819,9 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 951,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "github-feed",
@@ -829,14 +829,14 @@
       "author": "linuxmobile",
       "description": "Display GitHub activity from users you follow and activity on your repos",
       "license": "MIT",
-      "version": "1.3.11",
+      "version": "1.3.12",
       "tags": [
         "Bar",
         "Panel",
         "Development",
         "Network"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -848,14 +848,14 @@
       "author": "vasqs",
       "description": "Habitica dashboard and task scorer for Noctalia Shell with official avatar sprite rendering.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
         "Productivity",
         "Network"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -867,13 +867,13 @@
       "author": "Pozzoo",
       "description": "Monitor and control Home Assistant entities from the bar. Requires qt6-websockets.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -885,11 +885,11 @@
       "author": "Noctalia Team",
       "description": "A simple Hello World plugin demonstrating functionalities. For developers only.",
       "license": "MIT",
-      "version": "1.2.15",
+      "version": "1.2.16",
       "tags": [
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -901,7 +901,7 @@
       "author": "nomadx, FelipeMayerDev",
       "description": "Native Noctalia status and side-panel interface for Hermes Agent. Supports a client-only mode to drive a Hermes bridge running on a remote server over SSH.",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Panel",
@@ -911,7 +911,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 934,
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -921,7 +921,7 @@
       "author": "focky",
       "description": "Use Hermes on a remote server through an interactive SSH terminal.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -931,7 +931,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 931,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -941,9 +941,9 @@
       "author": "blacku",
       "description": "[DEPRECATED — not maintained from Hyprland 0.55+] Steam overlay with automatic window management for Hyprland. Due to Hyprland 0.55 deprecating hyprlang in favour of Lua (changing hyprctl dispatch parsing and popup/xdg handling), this plugin is no longer actively maintained. The 2.2.0 release adds a best-effort dual-mode dispatch fix and an optional custom Lua layout, but no further updates are planned. Automatically moves all Steam windows (except fullscreen games) to an overlay workspace; main 3 windows (Friends, Client, Chat) positioned in a row, fully responsive percentage-based layout. Requires Hyprland window manager.",
       "license": "MIT",
-      "version": "2.2.12",
+      "version": "2.2.13",
       "tags": [],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -955,7 +955,7 @@
       "author": "XimoCP",
       "description": "Elevate your Hyprland experience. A modular plugin to safely inject custom animations, borders, and visual effects on the fly.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Panel",
         "Bar",
@@ -965,7 +965,7 @@
         "Utility",
         "Hyprland"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -995,11 +995,11 @@
       "author": "deepalpha",
       "description": "Plugin showing current external IP",
       "license": "MIT",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "tags": [
         "Development"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
@@ -1011,16 +1011,16 @@
       "author": "Kainoa Kanter",
       "description": "Get AI answers from Kagi in your launcher",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Launcher",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "kaomoji-provider",
@@ -1044,14 +1044,14 @@
       "author": "WerWolv",
       "description": "A Plugin integrating your mobile devices into a panel using KDEConnect",
       "license": "GPLv2",
-      "version": "1.2.13",
+      "version": "1.2.14",
       "tags": [
         "Bar",
         "Panel",
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -1063,13 +1063,13 @@
       "author": "Noam Stolero",
       "description": "Duration+scope Keep Awake with persistent last-choice and partial/full inhibit modes.",
       "license": "MIT",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "tags": [
         "Bar",
         "Panel",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1081,7 +1081,7 @@
       "author": "blacku",
       "description": "Universal keyboard shortcuts keymap that automatically detects and displays keybindings for Hyprland, Niri, or MangoWC compositors.",
       "license": "MIT",
-      "version": "3.7.18",
+      "version": "3.7.19",
       "tags": [
         "Bar",
         "Panel",
@@ -1091,7 +1091,7 @@
         "Niri",
         "MangoWC"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1120,14 +1120,14 @@
       "author": "ultherego",
       "description": "Kubernetes context and namespace switcher with resource browser powered by kubectl.",
       "license": "MIT",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Bar",
         "Panel",
         "Utility",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1139,13 +1139,13 @@
       "author": "Borhaneddine GUEMIDI <guemidiborhane@gmail.com>",
       "description": "Network latency monitor — multi-host, windowed averages, sparkline graphs",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
         "Network"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
@@ -1173,13 +1173,13 @@
       "author": "PaloMiku",
       "description": "Control linux-wallpaperengine from Noctalia with per-screen wallpaper selection.",
       "license": "MIT",
-      "version": "1.3.12",
+      "version": "1.3.13",
       "tags": [
         "Bar",
         "Panel",
         "Theming"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1191,12 +1191,12 @@
       "author": "Pever3ll",
       "description": "Uses MPRIS data to fetch song lyrics from lrclib.net and displays it in the bar.",
       "license": "GPLv3",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Music"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1208,13 +1208,13 @@
       "author": "atheeq-rhxn",
       "description": "Switch between different mangowc layouts",
       "license": "MIT",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "tags": [
         "Bar",
         "Panel",
         "MangoWC"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -1226,12 +1226,12 @@
       "author": "User",
       "description": "Shows prayer times with a live countdown and a Hijri calendar with Islamic events.",
       "license": "MIT",
-      "version": "1.3.19",
+      "version": "1.3.20",
       "tags": [
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
@@ -1243,14 +1243,14 @@
       "author": "Mathew-D",
       "description": "GUI for inspecting MIME handlers and updating default applications in mimeapps.list (requires python3).",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -1262,13 +1262,13 @@
       "author": "MannuVilasara",
       "description": "Manage Docker containers, images, volumes & networks",
       "license": "MIT",
-      "version": "2.2.10",
+      "version": "2.2.11",
       "tags": [
         "Bar",
         "Panel",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1280,14 +1280,14 @@
       "author": "Mathew-D",
       "description": "Mirror one monitor to another using wl-mirror.",
       "license": "MIT",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "tags": [
         "Bar",
         "Panel",
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1299,13 +1299,13 @@
       "author": "cmptr",
       "description": "Shows AI coding assistant usage stats in the bar with detail panel (Claude Code, Codex, Copilot, Gemini, OpenRouter, Zen)",
       "license": "MIT",
-      "version": "0.3.13",
+      "version": "0.3.14",
       "tags": [
         "Bar",
         "Productivity",
         "AI"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1317,7 +1317,7 @@
       "author": "Screamified",
       "description": "A Modern looking clock desktop widget that will tell you the time. (duh)",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Desktop",
         "Fun"
@@ -1325,9 +1325,9 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 356,
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.2",
-      "minAtmospheraVersion": "0.10.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "monique",
@@ -1335,13 +1335,13 @@
       "author": "ToRvaLDz",
       "description": "Switch monitor profiles from the bar. Shows the active profile and lets you switch between saved configurations.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "System",
         "Panel"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1353,7 +1353,7 @@
       "author": "Mathew-D",
       "description": "Arrange multiple displays visually and change their resolutions from a Noctalia panel.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Bar",
         "Panel",
@@ -1362,7 +1362,7 @@
         "Sway",
         "Hyprland"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1392,12 +1392,12 @@
       "author": "DBeidachazi",
       "description": "Display synchronized lyrics from MPRIS-compatible music players (e.g., go-musicfox) in the bar.",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Bar",
         "Music"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.8.0",
@@ -1409,14 +1409,14 @@
       "author": "spiros132",
       "description": "A plugin that allows having video wallpapers using mpvpaper.",
       "license": "MIT",
-      "version": "1.6.21",
+      "version": "1.6.22",
       "tags": [
         "Bar",
         "Panel",
         "Fun",
         "System"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1428,13 +1428,13 @@
       "author": "OCSPG",
       "description": "Control Mullvad VPN from the bar: connect/disconnect, pick relays, toggle lockdown mode, multihop and more.",
       "license": "MIT",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "tags": [
         "Bar",
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1446,7 +1446,7 @@
       "author": "kevichi7",
       "description": "Search YouTube, play audio in the background with mpv, and save favorites into a persistent library.",
       "license": "MIT",
-      "version": "1.2.19",
+      "version": "1.2.20",
       "tags": [
         "Bar",
         "Panel",
@@ -1454,7 +1454,7 @@
         "Audio",
         "Music"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1466,13 +1466,13 @@
       "author": "Cleboost",
       "description": "Show NetBird VPN status in the menu bar.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1484,13 +1484,13 @@
       "author": "tonigineer",
       "description": "A `lively` network traffic indicator.",
       "license": "MIT",
-      "version": "2.0.9",
+      "version": "2.0.10",
       "tags": [
         "Bar",
         "Network",
         "Indicator"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.6",
@@ -1502,13 +1502,13 @@
       "author": "nZO",
       "description": "Connect to VPN via NetworkManager",
       "license": "MIT",
-      "version": "1.3.10",
+      "version": "1.3.11",
       "tags": [
         "Bar",
         "Panel",
         "Network"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1520,14 +1520,14 @@
       "author": "LazarH",
       "description": "Display scrolling news headlines from various sources using NewsAPI.org",
       "license": "MIT",
-      "version": "1.2.17",
+      "version": "1.2.18",
       "tags": [
         "Bar",
         "Panel",
         "Network",
         "Fun"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1539,14 +1539,14 @@
       "author": "Duncan-Rose",
       "description": "Pick a KDL animation preset and write it as an include into your niri config",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Fun",
         "Niri",
         "Theming",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1577,7 +1577,7 @@
       "author": "adrlau",
       "description": "Manage niri outputs: scale, mode, and more.",
       "license": "MIT",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "tags": [
         "Utility",
         "Bar",
@@ -1586,7 +1586,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 217,
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1630,13 +1630,13 @@
       "author": "jfreed-dev",
       "description": "Idle-aware terminal screensaver for niri, driven by TerminalTextEffects.",
       "license": "GPL-3.0-only",
-      "version": "0.8.14",
+      "version": "0.8.15",
       "tags": [
         "Bar",
         "Utility",
         "Niri"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.0",
@@ -1682,13 +1682,13 @@
       "author": "pir0c0pter0",
       "description": "Theme-aware calculator plugin for Noctalia on Niri with bar widget, floating panel and keyboard support",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -1700,13 +1700,13 @@
       "author": "cod3d <cod3ddot@proton.me>",
       "description": "GPU control with supergfxctl for noctalia.",
       "license": "MIT",
-      "version": "0.0.13",
+      "version": "0.0.14",
       "tags": [
         "Bar",
         "Panel",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.8.2",
@@ -1718,14 +1718,14 @@
       "author": "Sourajyoti Basak",
       "description": "Lenovo Vantage for Noctalia Shell",
       "license": "GPL-3.0-or-later",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "tags": [
         "Community"
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 494,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1735,7 +1735,7 @@
       "author": "Умеджон Базаров",
       "description": "VPN/proxy manager for SSH, VLESS, VMess, SOCKS5 and Shadowsocks with routing rules and kill switch.",
       "license": "MIT",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "tags": [
         "Bar",
         "Panel",
@@ -1748,7 +1748,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 859,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1758,12 +1758,12 @@
       "author": "blackteaextract",
       "description": "Displays custom text, fortune quotes, or a random entry from a user-provided text file in the bar.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -1775,13 +1775,13 @@
       "author": "apt-get",
       "description": "A simple scratchpad for quick notes.",
       "license": "MIT",
-      "version": "1.1.17",
+      "version": "1.1.18",
       "tags": [
         "Bar",
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -1793,14 +1793,14 @@
       "author": "maxe",
       "description": "Subscribe to ntfy topics and receive push notifications directly in your bar, with full theming support",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Panel",
         "Network",
         "Indicator"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -1830,7 +1830,7 @@
       "author": "joniler",
       "description": "Monitor and control an NVIDIA Optimus dGPU on Hyprland — toggle Battery (dGPU sleeps) vs HDMI-Ready, see live power/VRAM, and list what is holding the GPU awake.",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Panel",
@@ -1842,7 +1842,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 939,
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1852,13 +1852,13 @@
       "author": "Krendil",
       "description": "Open Neovim Sessions",
       "license": "MIT",
-      "version": "1.0.9",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.10",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
@@ -1869,14 +1869,14 @@
       "author": "ayagmar",
       "description": "OBS recording, replay, and stream status widget for Noctalia.",
       "license": "MIT",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "tags": [
         "Bar",
         "Panel",
         "Indicator",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1888,13 +1888,13 @@
       "author": "0b10headedcalf",
       "description": "Switch between Obsidian vaults from the launcher.",
       "license": "MIT",
-      "version": "1.0.7",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.8",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
@@ -1905,12 +1905,12 @@
       "author": "alxndrv",
       "description": "Plugin for controlling Philips Hue lights from the taskbar",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1922,7 +1922,7 @@
       "author": "minh",
       "description": "Manage OpenVPN3 VPN connections from the bar and control center",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -1932,7 +1932,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 947,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1942,13 +1942,13 @@
       "author": "blackteaextract",
       "description": "Toggle an on-screen keyboard (Squeekboard or wvkbd) with live availability detection, hover icons, and configurable settings. Supersedes squeekboard-toggle.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "System",
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
@@ -1960,12 +1960,12 @@
       "author": "Qholin",
       "description": "A customizable parallax effect for the wallpaper based on the active workspace.",
       "license": "MIT",
-      "version": "1.0.12",
-      "minAtmospheraVersion": "0.12.0",
+      "version": "1.0.13",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop"
       ],
-      "lastUpdated": "2026-11-23",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0"
@@ -1993,13 +1993,13 @@
       "author": "blacku",
       "description": "A full-featured plugin manager with browsing, installation, and README viewer for Noctalia plugins.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -2028,12 +2028,12 @@
       "author": "notprayasmitra",
       "description": "A pomodoro timer plugin to help boost productivity.",
       "license": "MIT",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "tags": [
         "Bar",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -2045,7 +2045,7 @@
       "author": "adriamartin91",
       "description": "Monitor listening ports and their processes. Shows TCP/UDP ports with process info and kill functionality.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2053,7 +2053,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2065,13 +2065,13 @@
       "author": "Noctalia Team",
       "description": "A privacy indicator widget that shows when microphone, camera or screen sharing is active.",
       "license": "MIT",
-      "version": "1.2.24",
+      "version": "1.2.25",
       "tags": [
         "Bar",
         "Privacy",
         "Indicator"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2083,13 +2083,13 @@
       "author": "blessonmathewsam",
       "description": "Shows ProtonVPN connection status in the bar with a panel for connect/disconnect, kill switch toggle, and quick connect options. Requires the ProtonVPN CLI (protonvpn-cli) installed and authenticated.",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Network",
         "Privacy"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2101,9 +2101,9 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tags": ["Panel", "Development"],
-      "lastUpdated": "2026-12-02",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"
@@ -2133,12 +2133,12 @@
       "author": "User",
       "description": "Shows prayer times and a countdown to Iftar during Ramadan.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
@@ -2150,9 +2150,9 @@
       "author": "Lokize",
       "description": "Monitor and read RSS/Atom feeds directly from your desktop",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2164,12 +2164,12 @@
       "author": "Kermut572",
       "description": "A simple plugin that fetches the current, past, and future weeks menu for UCLouvain's Restaurants Universitaires",
       "license": "MIT",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2181,16 +2181,16 @@
       "author": "spiros132",
       "description": "A plugin that allows you to have multiple setups for your desktop widgets based on the wallpaper.",
       "license": "MIT",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "tags": [
         "Fun",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "screen-recorder",
@@ -2198,12 +2198,12 @@
       "author": "Noctalia Team",
       "description": "Hardware-accelerated screen recording using gpu-screen-recorder with customizable video and audio settings",
       "license": "MIT",
-      "version": "1.3.18",
+      "version": "1.3.19",
       "tags": [
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2215,7 +2215,7 @@
       "author": "Pulsar",
       "description": "A screenshot plugin with OCR, Google Lens integration, and screen recording. Supports Sway, Hyprland and MangoWM.",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Bar",
         "Panel",
@@ -2223,7 +2223,7 @@
         "Hyprland",
         "Sway"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2235,14 +2235,14 @@
       "author": "ycf-anon",
       "description": "A set of screen tools: color picker, annotate, record, pin, OCR, QR scanner, palette, measure, and webcam mirror (deps: README).",
       "license": "MIT",
-      "version": "1.3.15",
+      "version": "1.3.16",
       "tags": [
         "Panel",
         "Bar",
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0",
@@ -2254,7 +2254,7 @@
       "author": "mewmewmemw",
       "description": "Hotkey-driven region screencast that produces an animated GIF and copies it to the clipboard. Bar pill turns red while recording. Backed by wf-recorder + gifski.",
       "license": "MIT",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "tags": [
         "Bar",
         "Recording",
@@ -2266,7 +2266,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 766,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2276,12 +2276,12 @@
       "author": "Cleboost",
       "description": "Quick screenshot button in bar for Hyprland, Sway, and Niri",
       "license": "MIT",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "tags": [
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2293,14 +2293,14 @@
       "author": "Archlexx",
       "description": "Save, load, and manage Noctalia configuration profiles.",
       "license": "MIT",
-      "version": "1.0.21",
+      "version": "1.0.22",
       "tags": [
         "Bar",
         "Theming",
         "Utility",
         "Panel"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -2312,16 +2312,16 @@
       "author": "onez3r0",
       "description": "Floating OSD that displays keyboard input in real-time via evtest.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Indicator",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "simple-notes",
@@ -2329,13 +2329,13 @@
       "author": "fusuyfusuy",
       "description": "A simple note taking plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -2347,13 +2347,13 @@
       "author": "tui",
       "description": "A bongo cat that sits in your bar and slaps when you type.",
       "license": "MIT",
-      "version": "0.8.11",
+      "version": "0.8.12",
       "tags": [
         "Bar",
         "Audio",
         "Fun"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2365,7 +2365,7 @@
       "author": "yhordi45",
       "description": "A full-screen power menu for Noctalia Shell, inspired by the wlogout design.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2375,7 +2375,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 908,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2385,13 +2385,13 @@
       "author": "Qholin",
       "description": "Configurable Hyprland special workspaces indicator for the bar.",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "Productivity",
         "Hyprland"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -2403,7 +2403,7 @@
       "author": "suvi",
       "description": "Control spotify_player from a bar widget.",
       "license": "GPL 3.0",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Bar",
         "Panel",
@@ -2412,7 +2412,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 739,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2422,13 +2422,13 @@
       "author": "blackteaextract",
       "description": "Toggle the Squeekboard on-screen keyboard with live availability detection, hover icons, and configurable settings. Note: This plugin is deprecated and got consolidated in osk-toggle.",
       "license": "MIT",
-      "version": "1.1.9",
+      "version": "1.1.10",
       "tags": [
         "System",
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
@@ -2440,7 +2440,7 @@
       "author": "adriamartin91",
       "description": "Manage SSH connections from ~/.ssh/config with active session detection and launcher integration.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Panel",
@@ -2448,7 +2448,7 @@
         "Utility",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2460,13 +2460,13 @@
       "author": "sapjax",
       "description": "A local quick notes plugin with Markdown support.",
       "license": "MIT",
-      "version": "0.0.17",
+      "version": "0.0.18",
       "tags": [
         "Bar",
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2478,14 +2478,14 @@
       "author": "Pir0c0pter0",
       "description": "Theme-aware Syncthing status plugin with bar and panel integration",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Bar",
         "Panel",
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -2514,13 +2514,13 @@
       "author": "nineluj",
       "description": "Show Tailscale status in the menu bar and send/receive files via Taildrop.",
       "license": "MIT",
-      "version": "1.5.15",
+      "version": "1.5.16",
       "tags": [
         "Bar",
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -2569,12 +2569,12 @@
       "author": "Noctalia Team",
       "description": "A timer and stopwatch plugin for the bar & control center.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.4",
@@ -2586,14 +2586,14 @@
       "author": "lonerOrz <lonerOrz@qq.com>",
       "description": "A simple todo list manager plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.10.15",
+      "version": "1.10.16",
       "tags": [
         "Bar",
         "Desktop",
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -2605,7 +2605,7 @@
       "author": "Domovoy",
       "description": "Mark a touchpad jump or phantom click from the bar and preserve evidence through the local touchpad-incident helper.",
       "license": "GPL-3.0",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Input",
@@ -2613,7 +2613,7 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "minAtmospheraVersion": "0.14.0"
     },
     {
@@ -2622,15 +2622,15 @@
       "author": "Cleboost",
       "description": "Quick translate in launcher",
       "license": "MIT",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "tags": [
         "Launcher"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "unicode-picker",
@@ -2654,12 +2654,12 @@
       "author": "BukoMoon",
       "description": "Checks for system updates and shows the update count. Click to run update command in a terminal.",
       "license": "GPLv3",
-      "version": "1.0.23",
+      "version": "1.0.24",
       "tags": [
         "Bar",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2671,13 +2671,13 @@
       "author": "hennifant",
       "description": "Manage USB drives: detect, mount, unmount, safely eject, and browse files",
       "license": "MIT",
-      "version": "1.4.10",
+      "version": "1.4.11",
       "tags": [
         "Bar",
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2689,14 +2689,14 @@
       "author": "Suyash",
       "description": "A plugin integrating your mobile devices into a panel using Valent",
       "license": "GPLv2",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "tags": [
         "Bar",
         "Panel",
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.7",
@@ -2708,14 +2708,14 @@
       "author": "spiros132",
       "description": "A plugin that uses a backend renderer to play videos as your wallpaper.",
       "license": "MIT",
-      "version": "3.0.22",
+      "version": "3.0.23",
       "tags": [
         "Bar",
         "Panel",
         "Fun",
         "System"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2744,13 +2744,13 @@
       "author": "Krendil",
       "description": "Open VS Code Folders and Workspaces",
       "license": "MIT",
-      "version": "1.0.7",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.8",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
@@ -2761,12 +2761,12 @@
       "author": "tonigineer",
       "description": "A `lively` wallpaper selector.",
       "license": "MIT",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "tags": [
         "Desktop",
         "Theming"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.0",
@@ -2796,11 +2796,11 @@
       "author": "Sovereign",
       "description": "Shows the current weather condition and temperature.",
       "license": "MIT",
-      "version": "1.1.15",
+      "version": "1.1.16",
       "tags": [
         "Bar"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.8",
@@ -2829,13 +2829,13 @@
       "author": "dodaars",
       "description": "A weekly calendar plugin complementing Noctalia's inbuilt calendar service.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.2.3",
@@ -2847,7 +2847,7 @@
       "author": "MorphoRust",
       "description": "Show a QR code to join the current Wi-Fi network",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Panel",
@@ -2856,7 +2856,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 953,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2885,9 +2885,9 @@
       "author": "Lokize",
       "description": "Display time from multiple timezones around the world with automatic rotation.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",

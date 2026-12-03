@@ -337,6 +337,7 @@ ColumnLayout {
       }
 
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         visible: true
         label: pluginApi?.tr("settings.baseUrl")
@@ -362,6 +363,7 @@ ColumnLayout {
 
     // Model selection
     NTextInput {
+      tooltipApi: root.pluginApi
       objectName: "assistant-model"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.model")
@@ -373,6 +375,7 @@ ColumnLayout {
 
     // API Key input (hidden for Ollama/Local)
     NTextInput {
+      tooltipApi: root.pluginApi
       objectName: "assistant-api-key"
       Layout.fillWidth: true
       visible: {
@@ -536,6 +539,7 @@ ColumnLayout {
 
     // DeepL API key (only for DeepL)
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       visible: root.editTranslatorBackend === "deepl"
       label: pluginApi?.tr("settings.deeplApiKey")

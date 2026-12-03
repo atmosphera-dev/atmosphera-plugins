@@ -43,6 +43,7 @@ ColumnLayout {
     field: root.tokenField
     visible: root.sourceField?.value === "aqicn"
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.aqicnToken")
       description: root.pluginApi?.tr("settings.aqicnTokenDesc")
@@ -86,6 +87,7 @@ ColumnLayout {
     field: root.latitudeField
     visible: root.locationField?.value === false
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.customLatitude")
       description: root.pluginApi?.tr("settings.customLocationDesc")
@@ -98,6 +100,7 @@ ColumnLayout {
     field: root.longitudeField
     visible: root.locationField?.value === false
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.customLongitude")
       placeholderText: "2.1734"

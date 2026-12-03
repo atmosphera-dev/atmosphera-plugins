@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -158,6 +157,7 @@ Item {
 
             // Add note button
             AtmoIconButton {
+                tooltipApi: root.pluginApi
                 width: 28
                 height: 28
                 icon: "add"
@@ -173,7 +173,7 @@ Item {
                         const max = root.pluginApi.mainInstance.maxNoteCards || 20;
 
                         if (count >= max) {
-                            ToastService.showWarning(pluginApi?.tr("toast.max-notes").replace("{max}", max));
+                            root.pluginApi?.showToast?.(root, { kind: "warning", title: pluginApi?.tr("toast.max-notes").replace("{max}", max) });
                         } else {
                             root.pluginApi.mainInstance.createNoteCard("");
                         }

@@ -97,6 +97,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.iconColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.icon_color_label")
       currentKey: root.valueIconColor
@@ -109,6 +110,7 @@ ColumnLayout {
     field: root.textColorField
     visible: !root.valueCompactMode
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       currentKey: root.valueTextColor
       onSelected: key => root.textColorField.set(key)

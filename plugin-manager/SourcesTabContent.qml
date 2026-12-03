@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -22,6 +24,8 @@ ColumnLayout {
       model: PluginRegistry.pluginSources || []
 
       delegate: NBox {
+        required property int index
+        required property var modelData
         Layout.fillWidth: true
         implicitHeight: sourceRow.implicitHeight + Style.margin2L
         color: AtmoColor.mSurface
@@ -57,6 +61,7 @@ ColumnLayout {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "trash"
             tooltipText: pluginApi?.tr("panel.uninstall")
             visible: index !== 0

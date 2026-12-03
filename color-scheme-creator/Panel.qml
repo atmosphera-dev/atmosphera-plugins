@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Services.Theming
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -171,9 +170,9 @@ Item {
         Settings.data.colorSchemes.predefinedScheme = name;
         ColorSchemeService.applyScheme(filePath);
         ColorSchemeService.loadColorSchemes();
-        ToastService.showNotice(pluginApi?.tr("panel.title"), pluginApi?.tr("notifications.saved"));
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("notifications.saved") });
       } else {
-        ToastService.showError(pluginApi?.tr("panel.title"), pluginApi?.tr("notifications.save-error"));
+        root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("notifications.save-error") });
       }
       root.pendingSchemeName = "";
     }
@@ -388,6 +387,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
             baseSize: Style.baseWidgetSize * 0.8
@@ -527,6 +527,7 @@ Item {
 
           NTextInput {
             id: nameInput
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             placeholderText: pluginApi?.tr("panel.scheme-name-placeholder")
             onTextChanged: root.saveWip()

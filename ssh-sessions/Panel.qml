@@ -82,6 +82,7 @@ Item {
       // ======== Search input ========
       NTextInput {
         id: searchInput
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         placeholderText: pluginApi?.tr("panel.search")
         text: root.searchQuery

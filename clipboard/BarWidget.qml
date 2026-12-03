@@ -18,6 +18,7 @@ import qs.Widgets
 //     pluginApi?.tr, capsule style tokens from qs.Commons).
 AtmoIconButton {
     id: root
+    tooltipApi: root.pluginApi
 
     // --- Shell-injected properties ------------------------------------------
     // Always null-guard every pluginApi access with optional chaining (?.).

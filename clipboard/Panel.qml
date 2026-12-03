@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // Floating panel surface for the clipboard plugin. The shell shows
@@ -276,10 +275,7 @@ Item {
         const typeSlug = entry.type === "file" ? "file"
                        : entry.type === "image" ? "image"
                        : "text";
-        ToastService.showNotice(
-            root.pluginApi?.tr("toast.item-copied-" + typeSlug + "-title"),
-            root.pluginApi?.tr("toast.item-copied-" + typeSlug + "-body")
-        );
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: root.pluginApi?.tr("toast.item-copied-" + typeSlug + "-title"), description: root.pluginApi?.tr("toast.item-copied-" + typeSlug + "-body") });
         closePanelTimer.restart();
     }
 
@@ -313,12 +309,12 @@ Item {
                 // pinned merged entry, but guard against stale models.
                 main.unpinByEntry(entry.preview, entry.type);
             }
-            ToastService.showNotice(root.pluginApi?.tr("toast.item-unpinned"));
+            root.pluginApi?.showToast?.(root, { kind: "notice", title: root.pluginApi?.tr("toast.item-unpinned") });
         } else {
             if (!entry.preview || !entry.type)
                 return;
             main.pin({ preview: entry.preview, type: entry.type });
-            ToastService.showNotice(root.pluginApi?.tr("toast.item-pinned"));
+            root.pluginApi?.showToast?.(root, { kind: "notice", title: root.pluginApi?.tr("toast.item-pinned") });
         }
     }
 
@@ -830,6 +826,7 @@ Item {
                         // history" trash button. Closes the panel on success
                         // since there's nothing left to interact with.
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             icon: "trash"
                             tooltipText: root.pluginApi?.tr("panel.wipe")
                             baseSize: Style.baseWidgetSize * 0.8
@@ -842,7 +839,7 @@ Item {
                             }
                             onClicked: {
                                 root.pluginApi?.mainInstance?.wipe();
-                                ToastService.showNotice(root.pluginApi?.tr("toast.history-cleared"));
+                                root.pluginApi?.showToast?.(root, { kind: "notice", title: root.pluginApi?.tr("toast.history-cleared") });
                                 // Close the panel: same UX as the notification
                                 // panel's clear-history button.
                                 closePanelTimer.restart();
@@ -850,6 +847,7 @@ Item {
                         }
 
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             icon: "settings"
                             tooltipText: root.pluginApi?.tr("panel.settings")
                             baseSize: Style.baseWidgetSize * 0.8
@@ -920,6 +918,7 @@ Item {
             // uses.
             NTextInput {
                 id: searchInput
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 visible: {
                     const _rev = root.settingsConsumer?.itemsRevision ?? 0;

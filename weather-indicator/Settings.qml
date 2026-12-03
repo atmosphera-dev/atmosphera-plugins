@@ -43,6 +43,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.customColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.customColor.label")
       description: pluginApi?.tr("settings.customColor.desc")
       currentKey: root.customColor

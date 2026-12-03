@@ -1,8 +1,8 @@
 {
     "id": "calibre-provider",
     "name": "Calibre Provider",
-    "version": "1.3.8",
-    "minAtmospheraVersion": "0.11.0",
+    "version": "1.3.9",
+    "minAtmospheraVersion": "0.14.0",
     "description": "Search for books in your Calibre library",
     "tags": ["Launcher"],
     "minNoctaliaVersion": "4.6.1",

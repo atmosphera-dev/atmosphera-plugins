@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // Settings.qml — overhauled layout.
@@ -80,7 +79,7 @@ Item {
       if ((result.status === "saved" || result.status === "nothing_to_save") && result.refreshState === "current") {
         root._flashSaved();
         if (root._bypassPending && (root.cs.dangerouslySkipPermissions === true || root.cs.permissionMode === "bypassPermissions"))
-          ToastService.showError(root.pluginApi.tr("toast.bypassEnabled"));
+          root.pluginApi?.showToast?.(root, { kind: "error", title: root.pluginApi.tr("toast.bypassEnabled") });
         root._bypassPending = false;
       }
     }
@@ -338,6 +337,7 @@ Item {
               Section {
                 title: pluginApi?.tr("settings.groupBinary")
                 NTextInput {
+                  tooltipApi: root.pluginApi
                   Layout.fillWidth: true
                   label: pluginApi?.tr("settings.binary")
                   text: cs.binary || "claude"
@@ -348,6 +348,7 @@ Item {
               Section {
                 title: pluginApi?.tr("settings.groupWorkspace")
                 NTextInput {
+                  tooltipApi: root.pluginApi
                   Layout.fillWidth: true
                   label: pluginApi?.tr("settings.workingDir")
                   description: pluginApi?.tr("settings.workingDirHelp")
@@ -455,6 +456,7 @@ Item {
               Section {
                 title: pluginApi?.tr("settings.groupTools")
                 NTextInput {
+                  tooltipApi: root.pluginApi
                   Layout.fillWidth: true
                   label: pluginApi?.tr("settings.allowedTools")
                   description: pluginApi?.tr("settings.allowedToolsHelp")
@@ -463,6 +465,7 @@ Item {
                   onEditCommitted: root.set("allowedTools", root.parseList(text))
                 }
                 NTextInput {
+                  tooltipApi: root.pluginApi
                   Layout.fillWidth: true
                   label: pluginApi?.tr("settings.disallowedTools")
                   text: root.editDisallowedToolsText
@@ -485,6 +488,7 @@ Item {
                   Layout.fillWidth: true
                   spacing: Style.marginM
                   NTextInput {
+                    tooltipApi: root.pluginApi
                     Layout.fillWidth: true
                     label: pluginApi?.tr("settings.model")
                     description: pluginApi?.tr("settings.modelHelp")
@@ -493,6 +497,7 @@ Item {
                     onEditCommitted: root.set("model", text)
                   }
                   NTextInput {
+                    tooltipApi: root.pluginApi
                     Layout.fillWidth: true
                     label: pluginApi?.tr("settings.fallbackModel")
                     text: cs.fallbackModel
@@ -563,6 +568,7 @@ Item {
               Section {
                 title: pluginApi?.tr("settings.sectionMcp")
                 NTextInput {
+                  tooltipApi: root.pluginApi
                   Layout.fillWidth: true
                   label: pluginApi?.tr("settings.mcpConfigPath")
                   text: cs.mcpConfigPath
@@ -824,7 +830,7 @@ Item {
       forSkip = false;
     }
     onRejected: {
-      ToastService.showNotice(pluginApi?.tr("toast.bypassCancelled"));
+      root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.bypassCancelled") });
       forSkip = false;
     }
   }

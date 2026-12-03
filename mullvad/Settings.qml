@@ -151,6 +151,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.favoriteCountriesField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.favorite-countries")
       text: root.favoriteCountriesText

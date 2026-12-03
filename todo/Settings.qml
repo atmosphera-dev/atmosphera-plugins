@@ -1,10 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "Pages.js" as Pages
 import qs.Commons
 import qs.Portals
-import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
@@ -196,6 +197,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.exportPathField
     NTextInputButton {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi.tr("settings.export_path.label")
       description: pluginApi.tr("settings.export_path.description")
@@ -286,6 +288,7 @@ ColumnLayout {
 
       NTextInput {
         id: newPageInput
+        tooltipApi: root.pluginApi
         text: root.newPageName
         onTextEdited: root.newPageName = text
         placeholderText: pluginApi?.tr("settings.pages.placeholder")
@@ -328,6 +331,8 @@ ColumnLayout {
             model: root.editPages
 
             delegate: Item {
+              required property int index
+              required property var modelData
               width: parent.width
               height: Style.baseWidgetSize
 
@@ -348,7 +353,7 @@ ColumnLayout {
                 }
 
                 if (!isPageNameUnique(newName, index)) {
-                  ToastService.showError(pluginApi?.tr("settings.pages.name_exists"));
+                  root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("settings.pages.name_exists") });
                   return;
                 }
 
@@ -390,6 +395,7 @@ ColumnLayout {
                     }
 
                     AtmoIconButton {
+                      tooltipApi: root.pluginApi
                       icon: "pencil"
                       tooltipText: pluginApi?.tr("settings.pages.rename_button_tooltip")
                       onClicked: {
@@ -400,18 +406,19 @@ ColumnLayout {
                     }
 
                     AtmoIconButton {
+                      tooltipApi: root.pluginApi
                       icon: "trash"
                       tooltipText: pluginApi?.tr("settings.pages.delete_button_tooltip")
                       colorFg: AtmoColor.mError
                       enabled: root.editPages.length > 1 && modelData.id !== 0
                       onClicked: {
                         if (root.editPages.length <= 1) {
-                          ToastService.showError(pluginApi?.tr("settings.pages.cannot_delete_last"));
+                          root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("settings.pages.cannot_delete_last") });
                           return;
                         }
 
                         if (modelData.id === 0) {
-                          ToastService.showError(pluginApi?.tr("settings.pages.cannot_delete_default"));
+                          root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("settings.pages.cannot_delete_default") });
                           return;
                         }
 
@@ -431,6 +438,7 @@ ColumnLayout {
 
                   NTextInput {
                     id: renameInput
+                    tooltipApi: root.pluginApi
                     text: root.pendingNames[String(modelData.id)] || ""
                     onTextEdited: root.setPendingName(modelData.id, text)
                     Layout.fillWidth: true
@@ -488,12 +496,12 @@ ColumnLayout {
     var name = newPageName.trim();
 
     if (name === "") {
-      ToastService.showError(pluginApi?.tr("settings.pages.empty_name"));
+      root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("settings.pages.empty_name") });
       return;
     }
 
     if (!isPageNameUnique(name, -1)) {
-      ToastService.showError(pluginApi?.tr("settings.pages.name_exists"));
+      root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("settings.pages.name_exists") });
       return;
     }
 
@@ -580,12 +588,12 @@ ColumnLayout {
 
     // Prevent deleting default page (id: 0)
     if (pages[pageIdx].id === 0) {
-      ToastService.showError(pluginApi?.tr("settings.pages.cannot_delete_default"));
+      root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("settings.pages.cannot_delete_default") });
       return;
     }
 
     if (pages.length <= 1) {
-      ToastService.showError(pluginApi?.tr("settings.pages.cannot_delete_last"));
+      root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("settings.pages.cannot_delete_last") });
       return;
     }
 

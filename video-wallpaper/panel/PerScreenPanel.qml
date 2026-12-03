@@ -86,6 +86,8 @@ ColumnLayout {
 
                     NImageRounded {
                         id: wallpaperImage
+                        tooltipApi: root.pluginApi
+                        readonly property string presentationIdentity: wallpaper.modelData
                         anchors {
                             fill: parent
                             margins: Style.marginXXS
@@ -115,8 +117,8 @@ ColumnLayout {
                                 root.selectWallpaper(wallpaper.modelData, names, root.pluginApi);
                             }
 
-                            onEntered: TooltipService.show(wallpaperImage, wallpaper.modelData, "auto", 100);
-                            onExited: TooltipService.hideImmediately();
+                            onEntered: root.pluginApi?.showTooltip?.(wallpaperImage, wallpaper.modelData, { side: "auto", delayMs: 100 });
+                            onExited: root.pluginApi?.hideTooltip?.(wallpaperImage, null, { immediate: true });
                         }
                     }
                 }

@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 import "components/panel"
@@ -1025,15 +1024,11 @@ Item {
 
       const result = root.applyCompatibilityScanOutput(stdoutText);
       Logger.i("LWEController", "Compatibility scan completed", "totalCount=", result.totalCount, "failedCount=", result.failedCount);
-      ToastService.showNotice(
-        pluginApi?.tr("panel.title"),
-        pluginApi?.tr("panel.compatibilityQuickCheckFinished", {
+      root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.title"), description: pluginApi?.tr("panel.compatibilityQuickCheckFinished", {
           total: result.totalCount,
           failed: result.failedCount,
           limited: result.limitedCount
-        }),
-        result.failedCount > 0 ? "alert-triangle" : (result.limitedCount > 0 ? "alert-circle" : "check")
-      );
+        }), icon: result.failedCount > 0 ? "alert-triangle" : (result.limitedCount > 0 ? "alert-circle" : "check") });
     }
   }
 

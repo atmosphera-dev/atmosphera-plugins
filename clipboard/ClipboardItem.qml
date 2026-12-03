@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // Row delegate for the clipboard history ListView in Panel.qml.
@@ -485,6 +484,7 @@ Item {
                 spacing: Style.marginS
 
                 AtmoIconButton {
+                    tooltipApi: card.pluginApi
                     icon: "pin"
                     tooltipText: card.pluginApi?.tr("panel.pin")
                     baseSize: Style.baseWidgetSize * 0.7
@@ -497,6 +497,7 @@ Item {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: card.pluginApi
                     icon: "trash"
                     tooltipText: card.pluginApi?.tr("panel.delete")
                     baseSize: Style.baseWidgetSize * 0.7
@@ -514,6 +515,7 @@ Item {
             // in non-pinned rows (delete is the rightmost of the two buttons).
             AtmoIconButton {
                 id: unpinButton
+                tooltipApi: card.pluginApi
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 visible: card.pinned
@@ -569,6 +571,7 @@ Item {
         }
 
         AtmoIconButton {
+            tooltipApi: card.pluginApi
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: Style.marginS
@@ -650,10 +653,7 @@ Item {
             const typeSlug = card.itemType === "file" ? "file"
                            : card.itemType === "image" ? "image"
                            : "text";
-            ToastService.showNotice(
-                card.pluginApi?.tr("toast.item-copied-" + typeSlug + "-title"),
-                card.pluginApi?.tr("toast.item-copied-" + typeSlug + "-body")
-            );
+            card.pluginApi?.showToast?.(card, { kind: "notice", title: card.pluginApi?.tr("toast.item-copied-" + typeSlug + "-title"), description: card.pluginApi?.tr("toast.item-copied-" + typeSlug + "-body") });
             // Emit copied() so Panel can fire its own deferred-close timer.
             // Panel owns the timer because `reuseItems: true` on the ListView
             // can recycle this delegate mid-close, invalidating any Timer

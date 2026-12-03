@@ -1,8 +1,8 @@
 {
   "id": "battery-actions",
   "name": "Battery Actions",
-  "version": "1.0.9",
-  "minAtmospheraVersion": "0.11.0",
+  "version": "1.0.10",
+  "minAtmospheraVersion": "0.14.0",
   "minNoctaliaVersion": "4.4.0",
   "author": "itscrystalline",
   "license": "MIT",

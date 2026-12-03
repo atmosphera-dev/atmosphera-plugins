@@ -43,7 +43,7 @@ ColumnLayout {
       if (!result || (result.status !== "saved" && result.status !== "nothing_to_save") || result.refreshState !== "current")
         return;
       // Refresh the client of the selected configuration, never shared Main.
-      root.pluginApi.mainInstance?.settingsConsumerFor(root.pluginApi.runtimeContext)?.refresh();
+      root.pluginApi.mainInstance?.settingsConsumerFor(root.pluginApi.runtimeContext)?.refresh(request => root.pluginApi?.showToast?.(root, request));
       Logger.i("Arch Updater", "Settings saved successfully");
     }
   }
@@ -123,6 +123,7 @@ ColumnLayout {
       NPluginSettingsField { // System Command
         field: root.systemCmdField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi.tr("settings.general.systemCmd.text")
           description: pluginApi.tr("settings.general.systemCmd.desc")
@@ -135,6 +136,7 @@ ColumnLayout {
       NPluginSettingsField { // AUR Command
         field: root.aurCmdField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi.tr("settings.general.aurCmd.text")
           description: pluginApi.tr("settings.general.aurCmd.desc")
@@ -147,6 +149,7 @@ ColumnLayout {
       NPluginSettingsField { // Update Command
         field: root.updateCmdField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi.tr("settings.general.updateCmd.text")
           description: pluginApi.tr("settings.general.updateCmd.desc")
@@ -159,6 +162,7 @@ ColumnLayout {
       NPluginSettingsField { // AUR Homepage Command
         field: root.aurHomepageCmdField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi.tr("settings.general.aurHomepageCmd.text")
           description: pluginApi.tr("settings.general.aurHomepageCmd.desc")
@@ -336,6 +340,7 @@ ColumnLayout {
         field: root.iconColorField
         visible: root.enableColorizationField?.value ?? false
         NColorChoice {
+          tooltipApi: root.pluginApi
           label: pluginApi.tr("settings.bar.iconColor.text")
           description: pluginApi.tr("settings.bar.iconColor.desc")
           currentKey: root.iconColorField?.value ?? "none"
@@ -355,6 +360,7 @@ ColumnLayout {
           }
 
           NImageRounded {
+            tooltipApi: root.pluginApi
             Layout.preferredWidth: Style.fontSizeXL * 2
             Layout.preferredHeight: Style.fontSizeXL * 2
             Layout.alignment: Qt.AlignVCenter

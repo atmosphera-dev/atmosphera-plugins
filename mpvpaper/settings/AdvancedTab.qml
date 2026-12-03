@@ -104,6 +104,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.mpvSocketField
     NTextInput {
+      tooltipApi: root.pluginApi
       enabled: root.active
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.mpv_socket.title_label") || "Mpvpaper socket"

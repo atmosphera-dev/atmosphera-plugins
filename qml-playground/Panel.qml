@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -24,12 +26,17 @@ Item {
     return pluginApi.tr("panel." + key, args || {});
   }
 
+  function captureFeedback() {
+    const api = pluginApi, origin = root;
+    return request => { if (origin) api?.showToast?.(origin, request); };
+  }
+
   function refreshHistory() {
     const key = selectedKey;
     if (!engine?.isForked(key) || engine.cleanupPending(key)) {
       entries = [];
     } else {
-      engine.history(key).then(result => {
+      engine.history(key, captureFeedback()).then(result => {
         if (result.ok && root.selectedKey === key)
           root.entries = result.value;
       });
@@ -124,7 +131,7 @@ Item {
                 visible: root.engine.updatePaused(pluginRow.key)
                 enabled: !pluginRow.busy
                 text: root.tr("retry-update")
-                onClicked: root.engine.retryUpdate(pluginRow.key)
+                onClicked: root.engine.retryUpdate(pluginRow.key, root.captureFeedback())
               }
               NButton {
                 keyboardAccessible: true
@@ -134,7 +141,7 @@ Item {
                   if (pluginRow.forked)
                     root.confirmingKey = pluginRow.key;
                   else
-                    root.engine.fork(pluginRow.key);
+                    root.engine.fork(pluginRow.key, root.captureFeedback());
                 }
               }
             }
@@ -157,7 +164,7 @@ Item {
                 text: root.tr("discard-fork")
                 onClicked: {
                   root.confirmingKey = "";
-                  root.engine.unfork(pluginRow.key);
+                  root.engine.unfork(pluginRow.key, root.captureFeedback());
                 }
               }
             }
@@ -191,7 +198,7 @@ Item {
                   keyboardAccessible: true
                   enabled: !pluginRow.busy && !pluginRow.conflictInfo
                   text: root.tr("revert")
-                  onClicked: root.engine.revertTo(pluginRow.key, revisionRow.modelData.commit)
+                  onClicked: root.engine.revertTo(pluginRow.key, revisionRow.modelData.commit, root.captureFeedback())
                 }
               }
             }

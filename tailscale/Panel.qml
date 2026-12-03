@@ -6,7 +6,6 @@ import Quickshell.Io
 import qs.Commons
 import qs.Widgets
 import qs.Portals
-import qs.Services.UI
 
 Item {
   id: root
@@ -107,11 +106,7 @@ Item {
 
   function requireTerminal() {
     if (!isTerminalConfigured) {
-      ToastService.showError(
-        pluginApi?.tr("toast.terminal-not-configured.title"),
-        pluginApi?.tr("toast.terminal-not-configured.message"),
-        "alert-circle"
-      )
+      root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("toast.terminal-not-configured.title"), description: pluginApi?.tr("toast.terminal-not-configured.message"), durationMs: 3000 })
       return false
     }
     return true
@@ -122,11 +117,7 @@ Item {
       var ips = filterIPv4(peer.TailscaleIPs)
       if (ips.length > 0) {
         copyToClipboard(ips[0])
-        ToastService.showNotice(
-          pluginApi?.tr("toast.ip-copied.title"),
-          ips[0],
-          "clipboard"
-        )
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.ip-copied.title"), description: ips[0], icon: "clipboard" })
       }
     }
   }
@@ -136,11 +127,7 @@ Item {
       var fqdn = normalizeFqdn(peer.DNSName)
       if (fqdn) {
         copyToClipboard(fqdn)
-        ToastService.showNotice(
-          pluginApi?.tr("toast.fqdn-copied.title"),
-          fqdn,
-          "clipboard"
-        )
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.fqdn-copied.title"), description: fqdn, icon: "clipboard" })
       }
     }
   }
@@ -405,11 +392,7 @@ Item {
               onClicked: function() {
                 if (mainInstance?.tailscaleIp) {
                   root.copyToClipboard(mainInstance.tailscaleIp)
-                  ToastService.showNotice(
-                    pluginApi?.tr("toast.ip-copied.title"),
-                    mainInstance.tailscaleIp,
-                    "clipboard"
-                  )
+                  root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.ip-copied.title"), description: mainInstance.tailscaleIp, icon: "clipboard" })
                 }
               }
             }
@@ -526,6 +509,7 @@ Item {
 
           NTextInput {
             id: searchInput
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             visible: root.showSearchBar && (root.mainInstance?.tailscaleRunning ?? false) && root.sortedPeerList.length > 0
             placeholderText: root.pluginApi?.tr("panel.search-placeholder")

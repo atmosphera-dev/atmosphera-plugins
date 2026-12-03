@@ -11,6 +11,7 @@ Item {
 
   required property ShellScreen screen
   property var barLayout: null
+  property var tooltipApi: null
 
   property string icon: ""
   property string iconSource: ""
@@ -82,7 +83,7 @@ Item {
     target: root
     function onTooltipTextChanged() {
       if (hovered) {
-        TooltipService.updateText(root.tooltipText);
+        root.tooltipApi?.updateTooltip?.(root, root.tooltipText);
       }
     }
   }
@@ -392,7 +393,7 @@ Item {
     onEntered: {
       hovered = true;
       root.entered();
-      TooltipService.show(root, root.tooltipText, root.barLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name), (forceOpen || forceClose) ? Style.tooltipDelay : Style.tooltipDelayLong);
+      root.tooltipApi?.showTooltip?.(root, root.tooltipText, { delayMs: (forceOpen || forceClose) ? Style.tooltipDelay : Style.tooltipDelayLong });
       if (forceClose) {
         return;
       }
@@ -406,7 +407,7 @@ Item {
       if (!forceOpen && !forceClose) {
         hide();
       }
-      TooltipService.hide();
+      root.tooltipApi?.hideTooltip?.(root);
     }
     onClicked: function (mouse) {
       if (mouse.button === Qt.LeftButton) {
