@@ -1,13 +1,13 @@
 {
   "id": "wallcards",
   "name": "Wallcards",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "minNoctaliaVersion": "4.7.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "tonigineer",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",
-  "description": "A `lively` wallpaper selector.",
+  "description": "The wallpaper picker is built into Atmosphera 0.14; Wallcards is retired there.",
   "tags": ["Desktop", "Theming"],
   "entryPoints": {
     "main": "Main.qml",

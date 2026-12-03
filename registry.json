@@ -1960,9 +1960,9 @@
       "id": "parallax-wallpaper",
       "name": "Parallax Wallpaper",
       "author": "Qholin",
-      "description": "A customizable parallax effect for the wallpaper based on the active workspace.",
+      "description": "Wallpaper parallax is built into Atmosphera 0.14; this plugin is retired there.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop"
@@ -2761,9 +2761,9 @@
       "id": "wallcards",
       "name": "Wallcards",
       "author": "tonigineer",
-      "description": "A `lively` wallpaper selector.",
+      "description": "The wallpaper picker is built into Atmosphera 0.14; Wallcards is retired there.",
       "license": "MIT",
-      "version": "0.1.18",
+      "version": "0.1.19",
       "tags": [
         "Desktop",
         "Theming"
@@ -2778,9 +2778,9 @@
       "id": "wallpaper-carousel",
       "name": "Wallpaper Carousel",
       "author": "yngwe",
-      "description": "Browse and pick wallpapers with a fullscreen skewed carousel overlay",
+      "description": "The wallpaper carousel is built into Atmosphera 0.14; this plugin is retired there.",
       "license": "MIT",
-      "version": "0.8.8",
+      "version": "0.8.9",
       "tags": [
         "Theming",
         "Wallpaper"

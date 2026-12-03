@@ -1,12 +1,12 @@
 {
   "id": "wallpaper-carousel",
   "name": "Wallpaper Carousel",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "minAtmospheraVersion": "0.11.0",
   "minNoctaliaVersion": "3.6.0",
   "author": "yngwe",
   "license": "MIT",
-  "description": "Browse and pick wallpapers with a fullscreen skewed carousel overlay",
+  "description": "The wallpaper carousel is built into Atmosphera 0.14; this plugin is retired there.",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",
   "tags": [
     "Theming",

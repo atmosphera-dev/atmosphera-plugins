@@ -1,5 +1,8 @@
 # Parallax Wallpaper
 
+> Wallpaper parallax is built into Atmosphera 0.14. This plugin is retired on
+> 0.14 and later; its catalog entry remains for older shells.
+
 A [Noctalia Shell](https://github.com/noctalia/noctalia-shell) plugin that adds a parallax effect to the wallpaper.
 
 ## Features
@@ -53,4 +56,3 @@ The plugin doesn't disable Noctalia's built-in wallpaper engine, they co-exist. 
 **Due to the bigger real estate that horizontal workspaces offer, vertical parallax is bound to be more limiting. You should set a lower parallax amount if you're using vertical workspaces with vertical parallax. Otherwise, you'll see the background layer more often.**
 
 **Default settings allow you to have parallax for 10 workspaces without seeing the background layer.**
-
