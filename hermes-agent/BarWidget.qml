@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 import "components" as Components
 
@@ -205,8 +204,8 @@ Item {
       }
     }
 
-    onEntered: TooltipService.show(root, root.tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screenName)))
-    onExited: TooltipService.hide()
+    onEntered: root.pluginApi?.showTooltip?.(root, root.tooltipText)
+    onExited: root.pluginApi?.hideTooltip?.(root)
   }
 
   function openWidgetMenu() {

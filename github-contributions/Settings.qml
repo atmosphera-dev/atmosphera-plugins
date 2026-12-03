@@ -18,6 +18,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.username
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.username.label")
       description: root.pluginApi?.tr("settings.username.desc")
@@ -29,6 +30,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.token
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.token.label")
       description: root.pluginApi?.tr("settings.token.desc")

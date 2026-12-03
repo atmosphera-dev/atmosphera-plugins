@@ -59,6 +59,7 @@ ColumnLayout {
 
   // Wave thickness slider (shown when mode includes wave)
   NValueSlider {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     visible: root.modeHasWave
     label: pluginApi?.tr("settings.waveThickness") ?? "Wave Thickness"
@@ -74,6 +75,7 @@ ColumnLayout {
 
   // Sensitivity slider
   NValueSlider {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     label: pluginApi?.tr("settings.sensitivity") ?? "Sensitivity"
     value: root.valueSensitivity
@@ -88,6 +90,7 @@ ColumnLayout {
 
   // Rotation speed slider
   NValueSlider {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     label: pluginApi?.tr("settings.rotationSpeed") ?? "Rotation Speed"
     value: root.valueRotationSpeed
@@ -102,6 +105,7 @@ ColumnLayout {
 
   // Bar width slider (shown when mode includes bars)
   NValueSlider {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     visible: root.modeHasBars
     label: pluginApi?.tr("settings.barWidth") ?? "Bar Width"
@@ -117,6 +121,7 @@ ColumnLayout {
 
   // Ring opacity slider (shown when mode includes rings)
   NValueSlider {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     visible: root.modeHasRings
     label: pluginApi?.tr("settings.ringOpacity") ?? "Ring Opacity"
@@ -132,6 +137,7 @@ ColumnLayout {
 
   // Base diameter slider
   NValueSlider {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     label: pluginApi?.tr("settings.innerDiameter") ?? "Inner Diameter"
     value: root.valueInnerDiameter
@@ -146,6 +152,7 @@ ColumnLayout {
 
   // Bloom intensity slider
   NValueSlider {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     label: pluginApi?.tr("settings.bloomIntensity") ?? "Bloom Intensity"
     value: root.valueBloomIntensity

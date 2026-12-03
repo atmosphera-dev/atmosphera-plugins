@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
   id: root
@@ -338,9 +337,9 @@ Item {
 
     // Step 4: Toast
     if (showToast) {
-      ToastService.showNotice(capturedApi.tr("provider.selected", {
+      root.pluginApi?.showToast?.({ kind: "notice", title: capturedApi.tr("provider.selected", {
                                                value: value
-                                             }));
+                                             }) });
     }
 
     // Step 5: Fire callback immediately

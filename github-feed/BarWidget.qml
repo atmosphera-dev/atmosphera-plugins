@@ -8,6 +8,7 @@ import qs.Services.System
 
 AtmoIconButton {
     id: root
+    tooltipApi: root.pluginApi
 
     property var pluginApi: null
     readonly property var layout: pluginApi?.layoutFor(root)
@@ -90,7 +91,7 @@ AtmoIconButton {
 
     onClicked: {
         if (!hasUsername) {
-            ToastService.showNotice("Please configure your GitHub username in settings")
+            root.pluginApi?.showToast?.(root, { kind: "notice", title: "Please configure your GitHub username in settings" })
             return
         }
 
@@ -100,7 +101,7 @@ AtmoIconButton {
     onRightClicked: {
         if (mainInstance && hasUsername) {
             mainInstance.fetchFromGitHub()
-            ToastService.showNotice("Refreshing GitHub feed...")
+            root.pluginApi?.showToast?.(root, { kind: "notice", title: "Refreshing GitHub feed..." })
         }
     }
 

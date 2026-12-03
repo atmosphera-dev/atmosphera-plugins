@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -123,9 +122,9 @@ Item {
           text += "\n" + pluginApi?.tr("bar.error", {
                                          msg: mainInstance.lastError
                                        });
-        TooltipService.show(root, text, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)));
+        root.pluginApi?.showTooltip?.(root, text);
       }
-      onExited: TooltipService.hide()
+      onExited: root.pluginApi?.hideTooltip?.(root)
     }
   }
 

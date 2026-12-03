@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -334,6 +336,7 @@ Item {
                         Repeater {
                             model: root.events
                             delegate: Rectangle {
+                              required property var modelData
                                 id: eventCard
                                 Layout.fillWidth: true
                                 height: cardContent.implicitHeight + Style.marginM * 2
@@ -358,6 +361,7 @@ Item {
                                     spacing: Style.marginM
 
                                     NImageRounded {
+                                        tooltipApi: root.pluginApi
                                         Layout.preferredWidth: 36
                                         Layout.preferredHeight: 36
                                         Layout.alignment: Qt.AlignTop
@@ -442,6 +446,7 @@ Item {
                         Repeater {
                             model: mainInstance?.notificationsList || []
                             delegate: Rectangle {
+                              required property var modelData
                                 id: notifCard
                                 Layout.fillWidth: true
                                 height: notifContent.implicitHeight + Style.marginM * 2

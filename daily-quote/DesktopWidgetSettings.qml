@@ -123,12 +123,14 @@ ListView {
 
 		NTextInput {
 			id: newQuoteInput
+			tooltipApi: root.pluginApi
 			Layout.fillWidth: true
 			placeholderText: "Escribe tu frase aqui..."
 		}
 
 		NTextInput {
 			id: newAuthorInput
+			tooltipApi: root.pluginApi
 			Layout.fillWidth: true
 			placeholderText: "Autor (opcional)..."
 		}
@@ -161,6 +163,7 @@ ListView {
     }
 
     NSearchableComboBox {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: "Fuente de la frase"
         model: FontService.availableFonts
@@ -177,6 +180,7 @@ ListView {
     }
 
     NSearchableComboBox {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: "Fuente del autor"
         model: FontService.availableFonts
@@ -193,6 +197,7 @@ ListView {
     }
 
     NColorChoice {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: "Color del texto"
         currentKey: root.quoteColor

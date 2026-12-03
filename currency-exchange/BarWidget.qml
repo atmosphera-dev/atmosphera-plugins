@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -187,10 +186,10 @@ Item {
       }
     }
     onEntered: {
-      TooltipService.show(root, tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+      root.pluginApi?.showTooltip?.(root, tooltipText);
     }
     onExited: {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
   }
 }

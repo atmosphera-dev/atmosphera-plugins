@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -177,6 +179,7 @@ ColumnLayout {
               spacing: Style.marginM
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: cmdDelegate.cmd ? cmdDelegate.cmd.icon : "terminal-2"
                 tooltipText: pluginApi.tr("settings.chooseIcon")
                 onClicked: {
@@ -188,6 +191,7 @@ ColumnLayout {
               }
 
               NTextInput {
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 Layout.preferredWidth: 200
                 placeholderText: pluginApi.tr("settings.commandName")
@@ -200,6 +204,7 @@ ColumnLayout {
               }
 
               NTextInput {
+                tooltipApi: root.pluginApi
                 Layout.fillWidth: true
                 Layout.preferredWidth: 300
                 placeholderText: pluginApi.tr("settings.shellCommand")
@@ -212,6 +217,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "arrow-up"
                 tooltipText: pluginApi.tr("settings.moveUp")
                 enabled: cmdDelegate.index > 0
@@ -221,6 +227,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "arrow-down"
                 tooltipText: pluginApi.tr("settings.moveDown")
                 enabled: cmdDelegate.index < root.commands.length - 1
@@ -230,6 +237,7 @@ ColumnLayout {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "trash"
                 tooltipText: pluginApi.tr("settings.remove")
                 onClicked: {

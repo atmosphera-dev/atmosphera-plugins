@@ -91,6 +91,7 @@ Item {
             text: pluginApi?.tr("panel.title") || "Currency Converter"
           }
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             baseSize: Style.baseWidgetSize * 0.8
             icon: "settings"
             tooltipText: pluginApi?.tr("panel.settings") || "Settings"
@@ -98,6 +99,7 @@ Item {
             onClicked: root.pluginApi?.openSettings(root)
           }
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             baseSize: Style.baseWidgetSize * 0.8
             icon: "refresh"
             tooltipText: pluginApi?.tr("panel.refresh") || "Refresh rates"
@@ -108,6 +110,7 @@ Item {
             }
           }
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             baseSize: Style.baseWidgetSize * 0.8
             icon: "close"
             tooltipText: pluginApi?.tr("panel.close") || "Close"
@@ -200,6 +203,7 @@ Item {
               Layout.fillWidth: true
             }
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               baseSize: Style.baseWidgetSize * 0.7
               icon: "arrows-exchange"
               tooltipText: pluginApi?.tr("panel.swap") || "Swap currencies"
@@ -243,6 +247,7 @@ Item {
                 }
                 AtmoIconButton {
                   id: copyBtn
+                  tooltipApi: root.pluginApi
 
                   Layout.alignment: Qt.AlignVCenter
                   baseSize: Style.baseWidgetSize * 0.7

@@ -69,10 +69,10 @@ Item {
   }
   function fetchAll(force) { if (current) _worker?.fetchAll(force); }
   function refresh() { fetchAll(true); }
-  function scoreTask(taskId, direction) { if (current) _worker?.scoreTask(taskId, direction); }
-  function completeTask(task) { if (task) scoreTask(task.id || task._id, "up"); }
-  function scoreHabit(task, direction) { if (task) scoreTask(task.id || task._id, direction); }
-  function scoreChecklistItem(task, item) { if (current) _worker?.scoreChecklistItem(task, item); }
+  function scoreTask(taskId, direction, notify) { if (current) _worker?.scoreTask(taskId, direction, notify); }
+  function completeTask(task, notify) { if (task) scoreTask(task.id || task._id, "up", notify); }
+  function scoreHabit(task, direction, notify) { if (task) scoreTask(task.id || task._id, direction, notify); }
+  function scoreChecklistItem(task, item, notify) { if (current) _worker?.scoreChecklistItem(task, item, notify); }
   function retireWorker() {
     if (!_worker) return;
     var old = _worker; _worker = null; old.active = false; old.destroy();

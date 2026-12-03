@@ -28,6 +28,7 @@ ColumnLayout {
     Layout.fillWidth: true
 
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.message.label")
       description: pluginApi?.tr("settings.message.desc")

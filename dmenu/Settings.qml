@@ -158,6 +158,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.resultFileField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.resultFile")
       description: root.pluginApi?.tr("settings.resultFileDesc")

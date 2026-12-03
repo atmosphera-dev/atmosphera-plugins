@@ -1,8 +1,8 @@
 {
     "id": "giphy-search",
     "name": "Giphy Search",
-  "version": "1.0.7",
-  "minAtmospheraVersion": "0.11.0",
+  "version": "1.0.8",
+  "minAtmospheraVersion": "0.14.0",
     "author": "Sergio Mendolia",
     "license": "MIT",
     "description": "Search for GIFs on Giphy from the Launcher.",

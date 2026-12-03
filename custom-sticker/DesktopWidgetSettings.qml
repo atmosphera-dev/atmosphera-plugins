@@ -35,6 +35,7 @@ ColumnLayout {
         }
 
         AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "wallpaper-selector"
             tooltipText: root.pluginApi?.tr("desktopWidgetSettings.selection-tooltip") ?? ""
             onClicked: imageSelection.openFilePicker()
@@ -55,6 +56,7 @@ ColumnLayout {
     }
 
     NValueSlider {
+        tooltipApi: root.pluginApi
         property real _value: root.widgetOpacity
 
         from: 0.0

@@ -26,6 +26,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.api_keyField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.apiKey.label")
         description: pluginApi?.tr("settings.apiKey.description")

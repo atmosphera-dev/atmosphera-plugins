@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
@@ -81,6 +80,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.usernameField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: "GitHub Username"
       description: "Your GitHub username to fetch activity feed"
@@ -93,6 +93,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.tokenField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: "Personal Access Token (Required)"
       description: "Required for GraphQL API. Create at github.com/settings/tokens with 'read:user' scope"
@@ -105,6 +106,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.githubUrlField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.githubUrl.label")
       description: pluginApi?.tr("settings.githubUrl.description")
@@ -659,7 +661,7 @@ ColumnLayout {
     pluginApi.saveSettings(function (result) {
       if (result && (result.status === "saved" || result.status === "nothing_to_save") && result.refreshState === "current") {
         Logger.i("GitHubFeed", "Settings saved");
-        ToastService.showNotice("GitHub Feed settings saved");
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: "GitHub Feed settings saved" });
       }
     });
   }

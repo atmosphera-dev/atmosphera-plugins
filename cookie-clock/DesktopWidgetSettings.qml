@@ -128,6 +128,7 @@ ColumnLayout {
     }
 
     NValueSlider {
+        tooltipApi: root.pluginApi
         property real _value: root.valueBackgroundOpacity * 100
         Layout.fillWidth: true
         label: root.pluginApi?.tr("desktopWidgetSettings.background-opacity-label")
@@ -148,6 +149,7 @@ ColumnLayout {
     }
 
     NValueSlider {
+        tooltipApi: root.pluginApi
         property int _value: root.valueSides
         Layout.fillWidth: true
         label: root.pluginApi?.tr("desktopWidgetSettings.cookie-shape-label")

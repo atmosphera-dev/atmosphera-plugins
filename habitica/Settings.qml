@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
@@ -59,6 +58,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.habiticaUserIdField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.userId.label")
       description: pluginApi?.tr("settings.userId.description")
@@ -72,6 +72,7 @@ ColumnLayout {
     field: root.habiticaApiTokenField
     NTextInput {
       id: apiTokenInput
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.apiToken.label")
       description: pluginApi?.tr("settings.apiToken.description")
@@ -254,6 +255,7 @@ ColumnLayout {
     field: root.selectedTagIdField
     visible: root.editEnableTagFilter
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.selectedTag.label")
       description: pluginApi?.tr("settings.selectedTag.description")
@@ -379,7 +381,7 @@ ColumnLayout {
     pluginApi.saveSettings(function (result) {
       if (result && (result.status === "saved" || result.status === "nothing_to_save") && result.refreshState === "current") {
         Logger.i("Habitica", "Settings saved");
-        ToastService.showNotice(pluginApi?.tr("settings.saved"));
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("settings.saved") });
       }
     });
   }

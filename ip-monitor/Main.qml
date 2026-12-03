@@ -4,7 +4,6 @@ import Quickshell.Io
 import "." as Local
 import qs.Commons
 import qs.Services.Plugins
-import qs.Services.UI
 
 Item {
   id: root
@@ -152,7 +151,7 @@ Item {
     function refreshIp() {
       Logger.i("IpMonitor", "IPC refreshIp() called");
       service.triggerRefresh();
-      ToastService.showNotice("Refreshing IP info...");
+      root.pluginApi?.showToast?.({ kind: "notice", title: "Refreshing IP info..." });
     }
 
     function toggle() {

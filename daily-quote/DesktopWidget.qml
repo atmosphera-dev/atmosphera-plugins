@@ -367,6 +367,7 @@ DraggableDesktopWidget {
 
     NImageText {
         id: scrambleDisplay
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         Layout.preferredHeight: implicitHeight
         format: "rich"
