@@ -14,7 +14,7 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "minAtmospheraVersion": "0.14.0"
     },
     {
@@ -31,7 +31,7 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "lastUpdated": "2026-12-02",
+      "lastUpdated": "2026-12-03",
       "minAtmospheraVersion": "0.14.0"
     },
     {
@@ -50,7 +50,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 907,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.3",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -66,7 +66,7 @@
         "Desktop",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true
     },
@@ -84,7 +84,7 @@
         "Indicator",
         "AI"
       ],
-      "lastUpdated": "2026-11-23",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -104,7 +104,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -130,7 +130,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 940,
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -149,7 +149,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -169,7 +169,7 @@
         "Productivity",
         "Network"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -186,7 +186,7 @@
         "Bar",
         "System"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -208,7 +208,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 914,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -223,7 +223,7 @@
       "tags": [
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0"
@@ -260,7 +260,7 @@
         "Indicator",
         "System"
       ],
-      "lastUpdated": "2026-12-02",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -299,7 +299,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 912,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -319,7 +319,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 952,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.7",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -351,7 +351,7 @@
       "tags": [
         "Launcher"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.1"
@@ -369,7 +369,7 @@
         "Panel",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -391,7 +391,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 821,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -408,7 +408,7 @@
         "AI",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -426,7 +426,7 @@
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -449,7 +449,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 936,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -465,7 +465,7 @@
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -483,7 +483,7 @@
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -500,7 +500,7 @@
       "tags": [
         "Bar"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true
     },
@@ -515,7 +515,7 @@
         "Theming",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.1",
@@ -532,7 +532,7 @@
         "Desktop",
         "Fun"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -549,7 +549,7 @@
         "Launcher",
         "Utility"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -569,7 +569,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 822,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -583,7 +583,7 @@
       "tags": [
         "Launcher"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -601,7 +601,7 @@
         "Desktop",
         "Fun"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6"
@@ -620,7 +620,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 826,
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.0",
       "minAtmospheraVersion": "0.11.0"
     },
@@ -637,7 +637,7 @@
         "Fun",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6"
@@ -653,7 +653,7 @@
         "Desktop",
         "Audio"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -672,7 +672,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -692,7 +692,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0",
@@ -709,7 +709,7 @@
         "Bar",
         "Network"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -727,7 +727,7 @@
         "Gaming",
         "Bar"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -744,7 +744,7 @@
         "Desktop",
         "Audio"
       ],
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -761,7 +761,7 @@
         "Launcher",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -780,7 +780,7 @@
         "Utility",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0"
@@ -798,7 +798,7 @@
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -819,7 +819,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 951,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.11.0"
     },
@@ -836,7 +836,7 @@
         "Development",
         "Network"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -855,7 +855,7 @@
         "Productivity",
         "Network"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -873,7 +873,7 @@
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -889,7 +889,7 @@
       "tags": [
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -911,7 +911,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 934,
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -931,7 +931,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 931,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -943,7 +943,7 @@
       "license": "MIT",
       "version": "2.2.12",
       "tags": [],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -965,7 +965,7 @@
         "Utility",
         "Hyprland"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -999,7 +999,7 @@
       "tags": [
         "Development"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
@@ -1016,7 +1016,7 @@
         "Launcher",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -1051,7 +1051,7 @@
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -1069,7 +1069,7 @@
         "Panel",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1091,7 +1091,7 @@
         "Niri",
         "MangoWC"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1127,7 +1127,7 @@
         "Utility",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1145,7 +1145,7 @@
         "Panel",
         "Network"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
@@ -1179,7 +1179,7 @@
         "Panel",
         "Theming"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1196,7 +1196,7 @@
         "Bar",
         "Music"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1214,7 +1214,7 @@
         "Panel",
         "MangoWC"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -1231,7 +1231,7 @@
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
@@ -1250,7 +1250,7 @@
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -1268,7 +1268,7 @@
         "Panel",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1287,7 +1287,7 @@
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1305,7 +1305,7 @@
         "Productivity",
         "AI"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1325,7 +1325,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 356,
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.10.0"
     },
@@ -1341,7 +1341,7 @@
         "System",
         "Panel"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1362,7 +1362,7 @@
         "Sway",
         "Hyprland"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1397,7 +1397,7 @@
         "Bar",
         "Music"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.8.0",
@@ -1416,7 +1416,7 @@
         "Fun",
         "System"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1434,7 +1434,7 @@
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1454,7 +1454,7 @@
         "Audio",
         "Music"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1472,7 +1472,7 @@
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1490,7 +1490,7 @@
         "Network",
         "Indicator"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.6",
@@ -1508,7 +1508,7 @@
         "Panel",
         "Network"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1527,7 +1527,7 @@
         "Network",
         "Fun"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1546,7 +1546,7 @@
         "Theming",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1586,7 +1586,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 217,
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1636,7 +1636,7 @@
         "Utility",
         "Niri"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.0",
@@ -1688,7 +1688,7 @@
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -1706,7 +1706,7 @@
         "Panel",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.8.2",
@@ -1725,7 +1725,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 494,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1748,7 +1748,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 859,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "3.6.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1763,7 +1763,7 @@
         "Bar",
         "Fun"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -1781,7 +1781,7 @@
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -1800,7 +1800,7 @@
         "Network",
         "Indicator"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -1842,7 +1842,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 939,
-      "lastUpdated": "2026-11-03",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.0.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1858,7 +1858,7 @@
         "Launcher",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
@@ -1876,7 +1876,7 @@
         "Indicator",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1894,7 +1894,7 @@
         "Launcher",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
@@ -1910,7 +1910,7 @@
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1932,7 +1932,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 947,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.4.1",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1948,7 +1948,7 @@
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
@@ -1965,7 +1965,7 @@
       "tags": [
         "Desktop"
       ],
-      "lastUpdated": "2026-11-23",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0"
@@ -1999,7 +1999,7 @@
         "Panel",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -2033,7 +2033,7 @@
         "Bar",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -2053,7 +2053,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2071,7 +2071,7 @@
         "Privacy",
         "Indicator"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2089,7 +2089,7 @@
         "Network",
         "Privacy"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2103,7 +2103,7 @@
       "license": "GPL-3.0",
       "version": "1.0.2",
       "tags": ["Panel", "Development"],
-      "lastUpdated": "2026-12-02",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"
@@ -2138,7 +2138,7 @@
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.0",
@@ -2152,7 +2152,7 @@
       "license": "MIT",
       "version": "1.0.15",
       "tags": [],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2169,7 +2169,7 @@
         "Bar",
         "Panel"
       ],
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2186,7 +2186,7 @@
         "Fun",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2203,7 +2203,7 @@
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2223,7 +2223,7 @@
         "Hyprland",
         "Sway"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2242,7 +2242,7 @@
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0",
@@ -2266,7 +2266,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 766,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.6.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2281,7 +2281,7 @@
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2300,7 +2300,7 @@
         "Utility",
         "Panel"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -2317,7 +2317,7 @@
         "Indicator",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2335,7 +2335,7 @@
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -2353,7 +2353,7 @@
         "Audio",
         "Fun"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2375,7 +2375,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 908,
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2391,7 +2391,7 @@
         "Productivity",
         "Hyprland"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -2412,7 +2412,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 739,
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.7.6",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2428,7 +2428,7 @@
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.3",
@@ -2448,7 +2448,7 @@
         "Utility",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2466,7 +2466,7 @@
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-22",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2485,7 +2485,7 @@
         "System",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -2520,7 +2520,7 @@
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -2574,7 +2574,7 @@
         "Bar",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.4",
@@ -2593,7 +2593,7 @@
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.7.1",
@@ -2613,7 +2613,7 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "minAtmospheraVersion": "0.14.0"
     },
     {
@@ -2626,7 +2626,7 @@
       "tags": [
         "Launcher"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
@@ -2659,7 +2659,7 @@
         "Bar",
         "System"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2677,7 +2677,7 @@
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2696,7 +2696,7 @@
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.7",
@@ -2715,7 +2715,7 @@
         "Fun",
         "System"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -2750,7 +2750,7 @@
         "Launcher",
         "Development"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0"
@@ -2766,7 +2766,7 @@
         "Desktop",
         "Theming"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.0",
@@ -2800,7 +2800,7 @@
       "tags": [
         "Bar"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.8",
@@ -2835,7 +2835,7 @@
         "Panel",
         "Productivity"
       ],
-      "lastUpdated": "2026-11-21",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.2.3",
@@ -2856,7 +2856,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 953,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-03",
       "minNoctaliaVersion": "4.1.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -2887,7 +2887,7 @@
       "license": "MIT",
       "version": "1.0.14",
       "tags": [],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
