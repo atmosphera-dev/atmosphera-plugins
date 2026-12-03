@@ -259,6 +259,7 @@ Item {
       Item { Layout.fillWidth: true }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         icon: "add"
         baseSize: 28 * Style.uiScaleRatio
         colorBg: AtmoColor.mPrimary

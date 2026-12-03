@@ -1,9 +1,9 @@
 {
   "id": "saved-desktop-widgets",
   "name": "Saved Desktop Widgets",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "minNoctaliaVersion": "3.6.0",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "spiros132",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

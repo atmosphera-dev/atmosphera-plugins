@@ -57,6 +57,7 @@ AtmoIconButton {
 
     enabled: mainInstance?.isAvailable ?? false
     icon: "camera-video"
+    tooltipApi: root.pluginApi
     tooltipText: mainInstance?.buildTooltip()
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
     baseSize: root.capsuleHeight
@@ -71,7 +72,8 @@ AtmoIconButton {
 
     onClicked: {
         if (!enabled) {
-            ToastService.showError(pluginApi.tr("messages.not-installed"), pluginApi.tr("messages.not-installed-desc"))
+            root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi.tr("messages.not-installed"),
+                description: pluginApi.tr("messages.not-installed-desc") })
             return
         }
 

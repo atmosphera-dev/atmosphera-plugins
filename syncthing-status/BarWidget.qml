@@ -4,7 +4,6 @@ import QtQuick.Effects
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
     id: root
@@ -157,15 +156,11 @@ Item {
         }
 
         onEntered: {
-            TooltipService.show(
-                root,
-                root.tooltipText(),
-                (root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root))
-            );
+            root.pluginApi?.showTooltip?.(root, root.tooltipText());
         }
 
         onExited: {
-            TooltipService.hide();
+            root.pluginApi?.hideTooltip?.(root);
         }
     }
 }

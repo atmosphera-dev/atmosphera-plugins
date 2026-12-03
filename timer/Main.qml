@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import qs.Services.System
-import qs.Services.UI
 import Quickshell.Io
 
 Item {
@@ -223,17 +222,6 @@ Item {
       repeat: true,
       volume: 0.3
     });
-    ToastService.showNotice(
-      pluginApi?.tr("toast.title") || "Timer",
-      pluginApi?.tr("toast.finished") || "Timer finished!",
-      "hourglass",
-      {
-        onDismissed: () => {
-          if (root.cdSoundPlaying) {
-             root.countdownPause();
-          }
-        }
-      }
-    );
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title") || "Timer", description: pluginApi?.tr("toast.finished") || "Timer finished!", icon: "hourglass", durationMs: 3000 });
   }
 }

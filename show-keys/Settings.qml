@@ -156,6 +156,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.evtestDeviceField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.device.label")
       description: pluginApi?.tr("settings.device.description")

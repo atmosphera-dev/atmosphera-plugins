@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
@@ -19,7 +18,7 @@ ColumnLayout {
       root._savePending = false;
       var sync = root._syncPending;
       root._syncPending = false;
-      ToastService.showNotice(root.pluginApi?.tr("settings.saved"));
+      root.pluginApi?.showToast?.(root, { kind: "notice", title: root.pluginApi?.tr("settings.saved") });
       if (sync)
         root.mainInstance?.manualSync();
     }
@@ -60,6 +59,7 @@ ColumnLayout {
     field: root.githubTokenField
     enabled: root.sharedScope
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.githubToken.label")
       description: pluginApi?.tr("settings.githubToken.desc")
@@ -70,6 +70,7 @@ ColumnLayout {
   }
 
   NImageText {
+    tooltipApi: root.pluginApi
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.githubToken.help")
     pointSize: Style.fontSizeS

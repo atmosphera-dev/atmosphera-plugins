@@ -116,6 +116,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.savePathField
     NTextInputButton {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.savePath.label")
       description: pluginApi?.tr("settings.savePath.description")
@@ -131,6 +132,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.recordingSavePathField
     NTextInputButton {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.recordingSavePath.label")
       description: pluginApi?.tr("settings.recordingSavePath.description")

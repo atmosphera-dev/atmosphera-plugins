@@ -144,6 +144,7 @@ Rectangle {
         // Note images (Markdown ![]()) through the shared image owner.
         NImageText {
           id: noteContent
+          tooltipApi: noteCard.pluginApi
           width: parent.width
           height: contentHeight
           text: noteCard.renderedContent
@@ -273,7 +274,7 @@ Rectangle {
               hiddenCopyHelper.deselect();
               copyBtn.icon = "copy-check";
               resetCopyIconTimer.start();
-              ToastService.showNotice(noteCard.pluginApi?.tr("notes.copied"));
+              noteCard.pluginApi?.showToast?.(copyBtn, { kind: "notice", title: noteCard.pluginApi?.tr("notes.copied") });
             }
 
             Timer {
