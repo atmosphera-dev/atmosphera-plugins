@@ -2,19 +2,18 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Services.Compositor
 
 Item {
     id: root
 
-    property var pluginApi: null
+    required property var notify
 
     Process {
         id: screenshotProcess
         onExited: code => {
             if (code === 0) {
-                ToastService.showNotice(pluginApi?.tr("notification.title"), pluginApi?.tr("notification.success"), "camera", 3000);
+                root.notify("notice", "notification.success", "camera");
             }
         }
     }
@@ -42,7 +41,7 @@ Item {
                 args = ["grimshot", "copy", "area"];
             }
         } else {
-            ToastService.showError(pluginApi?.tr("notification.title"), pluginApi?.tr("notification.unsupported-compositor"), 3000);
+            root.notify("error", "notification.unsupported-compositor", "");
             return false;
         }
 

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -51,7 +53,7 @@ ColumnLayout {
       for (var i = 0; i < arr.length; i++) {
         if (arr[i] && arr[i].id === widgetId) {
           var alreadyMsg = pluginApi.tr("panel.already-on-bar", { plugin: pluginName || pluginId })
-          ToastService.showNotice(pluginApi.tr("panel.title"), alreadyMsg)
+          root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi.tr("panel.title"), description: alreadyMsg })
           return
         }
       }
@@ -72,7 +74,7 @@ ColumnLayout {
     BarService.widgetsRevision++
 
     var successMsg = pluginApi.tr("panel.add-to-bar-success", { plugin: pluginName || pluginId })
-    ToastService.showNotice(pluginApi.tr("panel.title"), successMsg)
+    root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi.tr("panel.title"), description: successMsg })
   }
 
   function stripAuthorEmail(author) {
@@ -169,16 +171,16 @@ ColumnLayout {
     if (!pluginApi) return;
     var title = pluginApi.tr("panel.title")
     var msg = pluginApi.tr("panel.uninstalling", { plugin: pluginName })
-    ToastService.showNotice(title, msg);
+    root.pluginApi?.showToast?.(root, { kind: "notice", title: title, description: msg });
 
     PluginService.uninstallPlugin(pluginId, function (success, error) {
       if (!pluginApi) return;
       if (success) {
         var successMsg = pluginApi.tr("panel.uninstall-success", { plugin: pluginName })
-        ToastService.showNotice(title, successMsg);
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: title, description: successMsg });
       } else {
         var errorMsg = pluginApi.tr("panel.uninstall-error", { error: error || pluginApi.tr("panel.unknown-error") })
-        ToastService.showError(title, errorMsg);
+        root.pluginApi?.showToast?.(root, { kind: "error", title: title, description: errorMsg });
       }
     });
   }
@@ -252,6 +254,7 @@ ColumnLayout {
 
   // Search input
   NTextInput {
+    tooltipApi: root.pluginApi
     placeholderText: I18n.tr("placeholders.search")
     inputIconName: "search"
     text: root.pluginSearchText
@@ -321,6 +324,7 @@ ColumnLayout {
       }
 
       delegate: NBox {
+        required property var modelData
         Layout.fillWidth: true
         Layout.leftMargin: Style.borderS
         Layout.rightMargin: Style.borderS
@@ -396,6 +400,7 @@ ColumnLayout {
             Layout.fillWidth: true
 
             AtmoIconButtonHot {
+              tooltipApi: root.pluginApi
               icon: "bug"
               hot: PluginService.isPluginHotReloadEnabled(modelData.id)
               tooltipText: pluginApi?.tr("panel.hot-reload")
@@ -406,6 +411,7 @@ ColumnLayout {
 
             AtmoIconButton {
               id: addToBarBtn
+              tooltipApi: root.pluginApi
               icon: "plus"
               tooltipText: pluginApi?.tr("panel.add-to-bar")
               baseSize: Style.baseWidgetSize * 0.7
@@ -424,6 +430,7 @@ ColumnLayout {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "settings"
               tooltipText: pluginApi?.tr("panel.open-settings")
               baseSize: Style.baseWidgetSize * 0.7
@@ -435,6 +442,7 @@ ColumnLayout {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "external-link"
               tooltipText: pluginApi?.tr("panel.open-plugin-page")
               baseSize: Style.baseWidgetSize * 0.7
@@ -445,6 +453,7 @@ ColumnLayout {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "trash"
               tooltipText: pluginApi?.tr("panel.uninstall")
               baseSize: Style.baseWidgetSize * 0.7
@@ -486,11 +495,11 @@ ColumnLayout {
                   if (success) {
                     var title = api.tr("panel.title")
                     var msg = api.tr("panel.install-success", { plugin: pname })
-                    ToastService.showNotice(title, msg);
+                    root.pluginApi?.showToast?.(root, { kind: "notice", title: title, description: msg });
                   } else {
                     var title2 = api.tr("panel.title")
                     var errMsg = api.tr("panel.install-error", { error: error || api.tr("panel.unknown-error") })
-                    ToastService.showError(title2, errMsg);
+                    root.pluginApi?.showToast?.(root, { kind: "error", title: title2, description: errMsg });
                   }
                 });
               }

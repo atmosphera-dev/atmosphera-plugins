@@ -43,6 +43,7 @@ ColumnLayout {
     field: root.zoomAmountField
     NValueSlider {
       id: rangeZoomAmount
+      tooltipApi: root.pluginApi
       objectName: "settings-range-zoomAmount"
       label: pluginApi.tr("settings.zoom.label")
       description: pluginApi.tr("settings.zoom.desc")
@@ -114,6 +115,7 @@ ColumnLayout {
     visible: root.showHorizontal
     NValueSlider {
       id: rangeHParallaxAmount
+      tooltipApi: root.pluginApi
       objectName: "settings-range-hParallaxAmount"
       label: pluginApi.tr("settings.horizontal.amount")
       text: Math.round(root.hParallaxAmount) + "px"
@@ -134,6 +136,7 @@ ColumnLayout {
     visible: root.showHorizontal
     NValueSlider {
       id: rangeHParallaxDuration
+      tooltipApi: root.pluginApi
       objectName: "settings-range-hParallaxDuration"
       label: pluginApi.tr("settings.horizontal.duration")
       text: Math.round(root.hParallaxDuration) + "ms"
@@ -166,6 +169,7 @@ ColumnLayout {
     visible: root.showVertical
     NValueSlider {
       id: rangeVParallaxAmount
+      tooltipApi: root.pluginApi
       objectName: "settings-range-vParallaxAmount"
       label: pluginApi.tr("settings.vertical.amount")
       text: Math.round(root.vParallaxAmount) + "px"
@@ -186,6 +190,7 @@ ColumnLayout {
     visible: root.showVertical
     NValueSlider {
       id: rangeVParallaxDuration
+      tooltipApi: root.pluginApi
       objectName: "settings-range-vParallaxDuration"
       label: pluginApi.tr("settings.vertical.duration")
       text: Math.round(root.vParallaxDuration) + "ms"

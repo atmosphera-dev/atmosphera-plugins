@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import "Pages.js" as Pages
 
 Item {
@@ -164,23 +163,23 @@ Item {
     // Todo Create Operations
     function addTodo(text: string, priority: string, pageId: int) {
       if (!text || !text.trim()) {
-        ToastService.showError(pluginApi.tr("main.error_text_empty"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_text_empty") });
         return;
       }
       if (!["high", "medium", "low"].includes(priority)) {
-        ToastService.showError(pluginApi.tr("main.error_invalid_priority"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_invalid_priority") });
         return;
       }
       var targetPageId = (pageId === undefined || pageId === null) ? (pluginApi.pluginSettings.current_page_id ?? 0) : pageId;
       if (!pageExists(targetPageId)) {
-        ToastService.showError(pluginApi.tr("main.error_page_not_found"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_page_not_found") });
         return;
       }
 
       if (createTodo(text.trim(), priority, targetPageId)) {
-        ToastService.showNotice(pluginApi.tr("main.added_new_todo"));
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.added_new_todo") });
       } else {
-        ToastService.showError(pluginApi.tr("main.error_create_failed"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_create_failed") });
       }
     }
 
@@ -192,27 +191,27 @@ Item {
     function setTodoPriority(id: string, priority: string) {
       updateTodo(id, {
                    priority: priority
-                 }) ? ToastService.showNotice(pluginApi.tr("main.updated_todo_priority")) : ToastService.showError(pluginApi.tr("main.error_update_failed"));
+                 }) ? root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.updated_todo_priority") }) : root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_update_failed") });
     }
     function setTodoCompleted(id: string, completed: bool) {
       updateTodo(id, {
                    completed: completed
-                 }) ? ToastService.showNotice(pluginApi.tr("main.updated_todo")) : ToastService.showError(pluginApi.tr("main.error_update_failed"));
+                 }) ? root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.updated_todo") }) : root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_update_failed") });
     }
     function setTodoDetails(id: string, details: string) {
       updateTodo(id, {
                    details: details
-                 }) ? ToastService.showNotice(pluginApi.tr("main.updated_todo")) : ToastService.showError(pluginApi.tr("main.error_update_failed"));
+                 }) ? root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.updated_todo") }) : root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_update_failed") });
     }
     function setTodoText(id: string, text: string) {
       updateTodo(id, {
                    text: text
-                 }) ? ToastService.showNotice(pluginApi.tr("main.updated_todo")) : ToastService.showError(pluginApi.tr("main.error_update_failed"));
+                 }) ? root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.updated_todo") }) : root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_update_failed") });
     }
     function toggleTodo(id: string) {
       var todo = findTodo(id);
       if (!todo) {
-        ToastService.showError(pluginApi.tr("main.error_todo_not_found"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_todo_not_found") });
         return;
       }
       var completed = !todo.completed;
@@ -220,20 +219,20 @@ Item {
                    completed: completed
                  });
       var action = completed ? pluginApi.tr("main.todo_completed") : pluginApi.tr("main.todo_marked_incomplete");
-      ToastService.showNotice(pluginApi.tr("main.todo_status_changed") + action);
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.todo_status_changed") + action });
     }
 
     // Todo Delete Operations
     function removeTodo(id: string) {
-      deleteTodo(id) ? ToastService.showNotice(pluginApi.tr("main.removed_todo")) : ToastService.showError(pluginApi.tr("main.error_remove_failed"));
+      deleteTodo(id) ? root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.removed_todo") }) : root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_remove_failed") });
     }
     function clearCompleted() {
       var cleared = clearCompletedTodos();
-      ToastService.showNotice(pluginApi.tr("main.cleared_completed_todos") + cleared + pluginApi.tr("main.completed_todos_suffix"));
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.cleared_completed_todos") + cleared + pluginApi.tr("main.completed_todos_suffix") });
     }
     function clearAll() {
       clearAllTodos();
-      ToastService.showNotice(pluginApi.tr("main.cleared_all_todos"));
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.cleared_all_todos") });
     }
 
     // Page Operations
@@ -243,56 +242,56 @@ Item {
     function addPage(name: string) {
       var trimmedName = name.trim();
       if (!trimmedName) {
-        ToastService.showError(pluginApi.tr("settings.pages.empty_name"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("settings.pages.empty_name") });
         return;
       }
       if (pageNameExists(trimmedName)) {
-        ToastService.showError(pluginApi.tr("settings.pages.name_exists"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("settings.pages.name_exists") });
         return;
       }
       if (createPage(trimmedName)) {
-        ToastService.showNotice(pluginApi.tr("settings.pages.added_page") + trimmedName);
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("settings.pages.added_page") + trimmedName });
       } else {
-        ToastService.showError(pluginApi.tr("settings.pages.error_creating"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("settings.pages.error_creating") });
       }
     }
     function renamePage(pageId: int, newName: string) {
       var trimmedName = newName.trim();
       if (!trimmedName) {
-        ToastService.showError(pluginApi.tr("settings.pages.empty_name"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("settings.pages.empty_name") });
         return;
       }
       if (!pageExists(pageId)) {
-        ToastService.showError(pluginApi.tr("main.error_page_not_found"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_page_not_found") });
         return;
       }
       if (pageNameExistsExcluding(pageId, trimmedName)) {
-        ToastService.showError(pluginApi.tr("settings.pages.name_exists"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("settings.pages.name_exists") });
         return;
       }
       if (renamePageInternal(pageId, trimmedName)) {
-        ToastService.showNotice(pluginApi.tr("settings.pages.renamed_page"));
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("settings.pages.renamed_page") });
       } else {
-        ToastService.showError(pluginApi.tr("main.error_rename_failed"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_rename_failed") });
       }
     }
     function removePage(pageId: int) {
       if (pageId === 0) {
-        ToastService.showError(pluginApi.tr("settings.pages.cannot_delete_default"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("settings.pages.cannot_delete_default") });
         return;
       }
       if (isLastPage()) {
-        ToastService.showError(pluginApi.tr("settings.pages.cannot_delete_last"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("settings.pages.cannot_delete_last") });
         return;
       }
       if (!pageExists(pageId)) {
-        ToastService.showError(pluginApi.tr("main.error_page_not_found"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_page_not_found") });
         return;
       }
       if (deletePage(pageId)) {
-        ToastService.showNotice(pluginApi.tr("settings.pages.deleted_page"));
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("settings.pages.deleted_page") });
       } else {
-        ToastService.showError(pluginApi.tr("main.error_delete_failed"));
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.error_delete_failed") });
       }
     }
 
@@ -581,9 +580,9 @@ Item {
       return;
     if (code === 0) {
       var displayPath = request.filePath.replace(Quickshell.env("HOME"), "~");
-      ToastService.showNotice(pluginApi.tr("main.exported_todos") + displayPath);
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("main.exported_todos") + displayPath });
     } else {
-      ToastService.showError(pluginApi.tr("main.export_failed"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.export_failed") });
     }
   }
 
@@ -593,7 +592,7 @@ Item {
     if (!context || !context.current())
       return false;
     if (exportBusy) {
-      ToastService.showError(pluginApi.tr("main.export_busy"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.export_busy") });
       return false;
     }
     var cfg = context.settingsView;
@@ -643,7 +642,7 @@ Item {
     } catch (e) {
       _exportRequest = null;
       Logger.e("Todo", "Export error: " + e);
-      ToastService.showError(pluginApi.tr("main.export_failed"));
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("main.export_failed") });
       return false;
     }
   }

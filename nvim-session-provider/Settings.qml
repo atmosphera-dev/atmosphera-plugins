@@ -34,6 +34,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.nvimField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         placeholderText: "nvim"
         text: root.editNvim
@@ -55,6 +56,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.sessionDirField
       NTextInputButton {
+        tooltipApi: root.pluginApi
         label: pluginApi.tr("settings.sessionDir.label")
         description: pluginApi.tr("settings.sessionDir.description")
         placeholderText: "~/.local/share/nvim/sessions"

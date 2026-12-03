@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -113,6 +115,7 @@ Item {
             Layout.preferredHeight: Style.baseWidgetSize * 0.8
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               anchors.fill: parent
               visible: !main.isRefreshing
               icon: "refresh"
@@ -140,6 +143,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             readonly property bool multipleDevices: (main.devices?.length ?? 0) > 1
             icon: "swipe"
             tooltipText: multipleDevices ? pluginApi?.tr("panel.other-devices") : ""
@@ -152,6 +156,7 @@ Item {
           Item { Layout.fillWidth: true }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
             baseSize: Style.baseWidgetSize * 0.8
@@ -237,18 +242,21 @@ Item {
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "device-mobile-search"
                 tooltipText: pluginApi?.tr("panel.browse-device")
                 onClicked: main.browseFiles(main.mainDevice.id)
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "device-mobile-share"
                 tooltipText: pluginApi?.tr("panel.send-file")
                 onClicked: shareFilePicker.openForDevice(main?.mainDevice?.id)
               }
 
               AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "radar"
                 tooltipText: pluginApi?.tr("panel.find-device")
                 onClicked: main.triggerFindMyPhone(main.mainDevice.id)

@@ -103,6 +103,7 @@ ColumnLayout {
   // Orientation
   NValueSlider {
     id: orientationInput
+    tooltipApi: root.pluginApi
     objectName: "settings-range-orientation"
 
     enabled: root.enabled

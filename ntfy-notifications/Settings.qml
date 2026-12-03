@@ -47,6 +47,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.serverUrlField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.server.label")
       description: pluginApi?.tr("settings.server.desc")
@@ -61,6 +62,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.topicsField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.topics.label")
       description: pluginApi?.tr("settings.topics.desc")
@@ -105,6 +107,7 @@ ColumnLayout {
     field: root.authTokenField
     visible: root.editAuthMethod === "token"
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.token.label")
       description: pluginApi?.tr("settings.token.desc")
@@ -120,6 +123,7 @@ ColumnLayout {
     field: root.authUsernameField
     visible: root.editAuthMethod === "basic"
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.username.label")
       description: pluginApi?.tr("settings.username.desc")
@@ -135,6 +139,7 @@ ColumnLayout {
     field: root.authPasswordField
     visible: root.editAuthMethod === "basic"
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.password.label")
       description: pluginApi?.tr("settings.password.desc")

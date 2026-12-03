@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // Custom control-center button so we can use the OpenVPN brand icon
@@ -81,10 +80,10 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
-            TooltipService.hide()
+            root.pluginApi?.hideTooltip?.(root)
             pluginApi?.togglePanel(screen, root)
         }
-        onEntered: TooltipService.show(root, root.tipText())
-        onExited: TooltipService.hide()
+        onEntered: root.pluginApi?.showTooltip?.(root, root.tipText())
+        onExited: root.pluginApi?.hideTooltip?.(root)
     }
 }

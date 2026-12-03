@@ -17,6 +17,7 @@ Item {
     readonly property bool _isRecording: (pluginApi?.mainInstance?.recordState ?? "") === "recording"
     BarPill {
         id: pill
+        tooltipApi: root.pluginApi
         barLayout: root.layout
         screen: root.screen
         oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)

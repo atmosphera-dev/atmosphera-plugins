@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -149,9 +148,9 @@ Item {
     onEntered: {
       var tooltipText = buildTooltip();
       if (tooltipText) {
-        TooltipService.show(root, tooltipText, (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection()));
+        root.pluginApi?.showTooltip?.(root, tooltipText);
       }
     }
-    onExited: TooltipService.hide()
+    onExited: root.pluginApi?.hideTooltip?.(root)
   }
 }

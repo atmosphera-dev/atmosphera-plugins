@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // World Clock Bar Widget Component
@@ -252,12 +251,12 @@ Item {
 
     onEntered: {
       if (tooltipText) {
-        TooltipService.show(root, tooltipText, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+        root.pluginApi?.showTooltip?.(root, tooltipText);
       }
     }
 
     onExited: {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
   }
 

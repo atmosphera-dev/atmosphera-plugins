@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -72,6 +74,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "close"
           tooltipText: "Close"
           baseSize: Style.baseWidgetSize * 0.8
@@ -156,6 +159,7 @@ Item {
                   }
 
                   NValueSlider {
+                    tooltipApi: root.pluginApi
                     visible: lightBox.dimmable
                     Layout.fillWidth: true
                     from: 1
@@ -225,6 +229,7 @@ Item {
                   }
 
                   NValueSlider {
+                    tooltipApi: root.pluginApi
                     Layout.fillWidth: true
                     from: 1
                     to: 100

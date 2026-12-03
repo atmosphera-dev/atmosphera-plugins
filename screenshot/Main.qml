@@ -11,7 +11,10 @@ Item {
 
     ScreenshotHelper {
         id: helper
-        pluginApi: root.pluginApi
+        notify: (kind, key, icon) => root.pluginApi?.showToast?.({
+            kind: kind, title: root.pluginApi.tr("notification.title"),
+            description: root.pluginApi.tr(key), icon: icon, durationMs: 3000
+        })
     }
 
     IpcHandler {

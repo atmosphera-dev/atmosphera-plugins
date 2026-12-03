@@ -27,6 +27,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.clientIdField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.cid") || ""
       description: root.pluginApi?.tr("settings.cid_desc") || ""
@@ -38,6 +39,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.clientSecretField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.secret") || ""
       description: root.pluginApi?.tr("settings.secret_desc") || ""
@@ -60,6 +62,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.playerIdField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: root.pluginApi?.tr("settings.pid") || ""
       description: root.pluginApi?.tr("settings.pid_desc") || ""

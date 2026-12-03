@@ -167,9 +167,7 @@ Item {
             break
         case "error":
             root.bridgeStatus = "error"
-            if (typeof ToastService !== "undefined") {
-                ToastService.showWarning("VPN bridge: " + (data && data.message || "error"))
-            }
+            root.pluginApi?.showToast?.({ kind: "warning", title: "VPN bridge: " + (data && data.message || "error") })
             break
         case "exit":
             root.bridgeReady = false
@@ -340,8 +338,8 @@ Item {
 
     function setProxyMode(pm) {
         if (pm === root.proxyMode) return
-        if (pm === "tun" && typeof ToastService !== "undefined") {
-            ToastService.showNotice("VPN mode requires administrator privileges")
+        if (pm === "tun") {
+            root.pluginApi?.showToast?.({ kind: "notice", title: "VPN mode requires administrator privileges" })
         }
         root.proxyMode = pm
         callBackend("SetProxyMode", [pm], function(err) { if (err) toastWarn(err) })
@@ -458,9 +456,7 @@ Item {
             else {
                 refreshSubscriptions()
                 refreshServers()
-                if (typeof ToastService !== "undefined") {
-                    ToastService.showNotice("Imported " + (count || 0) + " new servers")
-                }
+                root.pluginApi?.showToast?.({ kind: "notice", title: "Imported " + (count || 0) + " new servers" })
             }
             if (onDone) onDone(err, count)
         })
@@ -483,7 +479,7 @@ Item {
     function activeServer() { return serverById(root.activeServerId) }
 
     function toastWarn(text) {
-        if (typeof ToastService !== "undefined") ToastService.showWarning(String(text))
+        if (typeof root.pluginApi?.showToast === "function") root.pluginApi.showToast({ kind: "warning", title: String(text) })
         else Logger.w("noctalia-vpn", "" + text)
     }
 

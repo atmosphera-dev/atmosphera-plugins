@@ -3,6 +3,7 @@ import Quickshell
 import qs.Widgets
 
 AtmoIconButtonHot {
+  tooltipApi: pluginApi
   property ShellScreen screen
   property var pluginApi: null
 

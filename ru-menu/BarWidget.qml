@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import qs.Services.System
 
 Item {
@@ -67,11 +66,11 @@ Item {
         }
 
         onEntered: {
-            TooltipService.show(root, pluginApi?.tr("widget.tooltip"), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+            root.pluginApi?.showTooltip?.(root, pluginApi?.tr("widget.tooltip"));
         }
 
         onExited: {
-            TooltipService.hide();
+            root.pluginApi?.hideTooltip?.(root);
         }
     }
 }

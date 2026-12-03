@@ -22,6 +22,7 @@ import qs.Services.UI
 // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIconButton.qml
 AtmoIconButton {
     id: root
+    tooltipApi: root.pluginApi
 
     property ShellScreen screen
 

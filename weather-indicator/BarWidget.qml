@@ -4,7 +4,6 @@ import Quickshell
 import qs.Commons
 import qs.Services.Location
 import qs.Widgets
-import qs.Services.UI
 import "WeatherUtils.js" as Utils
 
 Item {
@@ -64,8 +63,8 @@ Item {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    onEntered: if (root.s.tooltipOption !== "disable") TooltipService.show(root, Utils.getTooltipRows(LocationService.data.weather, root.s.tooltipOption, Settings.data.location.useFahrenheit, Settings.data.location.use12hourFormat, (s) => pluginApi?.tr(s), LocationService, I18n), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)))
-    onExited: TooltipService.hide()
+    onEntered: if (root.s.tooltipOption !== "disable") root.pluginApi?.showTooltip?.(root, Utils.getTooltipRows(LocationService.data.weather, root.s.tooltipOption, Settings.data.location.useFahrenheit, Settings.data.location.use12hourFormat, (s) => pluginApi?.tr(s), LocationService, I18n))
+    onExited: root.pluginApi?.hideTooltip?.(root)
     onClicked: (mouse) => mouse.button === Qt.LeftButton ? pluginApi?.openPanel(screen, root) : root.openWidgetMenu()
   }
 
