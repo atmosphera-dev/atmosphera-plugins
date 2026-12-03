@@ -5,6 +5,7 @@ import qs.Widgets
 
 AtmoIconButton {
     id: root
+    tooltipApi: root.pluginApi
 
     property var pluginApi: null
     property var screen: null

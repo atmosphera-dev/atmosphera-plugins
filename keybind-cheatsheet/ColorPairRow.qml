@@ -75,6 +75,7 @@ RowLayout {
   }
 
   NTextInput {
+    tooltipApi: row.pluginApi
     Layout.preferredWidth: 160 * Style.uiScaleRatio
     Layout.preferredHeight: Style.baseWidgetSize
     visible: row.showLabel
@@ -86,6 +87,7 @@ RowLayout {
   Item { Layout.fillWidth: true }
 
   AtmoIconButton {
+    tooltipApi: row.pluginApi
     icon: "rotate"
     tooltipText: row.pluginApi?.tr("settings.reset-color")
     onClicked: row.resetRequested()

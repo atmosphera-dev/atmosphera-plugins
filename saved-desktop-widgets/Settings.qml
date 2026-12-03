@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -85,6 +87,7 @@ ColumnLayout {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "x"
           enabled: root.sharedContent
           tooltipText: root.pluginApi?.tr("settings.list.remove")
@@ -107,6 +110,7 @@ ColumnLayout {
   }
 
   NButton {
+    tooltipApi: root.pluginApi
     text: pluginApi?.tr("settings.tool_row.nuke.text")
     icon: "x"
     tooltipText: pluginApi?.tr("settings.tool_row.nuke.tooltip")

@@ -222,6 +222,7 @@ ColumnLayout {
           }
 
           NTextInput {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             placeholderText: "Example Blog"
             text: newFeedName
@@ -241,6 +242,7 @@ ColumnLayout {
           }
 
           NTextInput {
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             placeholderText: "https://example.com/feed.xml"
             text: newFeedUrl

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -106,6 +108,7 @@ Item {
                             onClicked: { mainInstance?.navigateWeek(-7); mainInstance?.loadEvents() }
                         }
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             icon: "calendar"; tooltipText: pluginApi.tr("panel.today")
                             onClicked: { mainInstance?.goToToday(); mainInstance?.loadEvents(); Qt.callLater(root.scrollToCurrentTime) }
                         }
@@ -114,11 +117,13 @@ Item {
                             onClicked: { mainInstance?.navigateWeek(7); mainInstance?.loadEvents() }
                         }
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             icon: "refresh"; tooltipText: I18n.tr("common.refresh")
                             onClicked: mainInstance?.loadEvents()
                             enabled: mainInstance ? !mainInstance.isLoading : false
                         }
                         AtmoIconButton {
+                            tooltipApi: root.pluginApi
                             icon: "close"; tooltipText: I18n.tr("common.close")
                             onClicked: pluginApi.closePanel(pluginApi.panelOpenScreen)
                         }
@@ -154,6 +159,7 @@ Item {
                             Repeater {
                                 model: 7
                                 Rectangle {
+                                    required property int index
                                     width: mainInstance?.dayColumnWidth
                                     height: parent.height
                                     color: "transparent"
@@ -208,6 +214,7 @@ Item {
                             Repeater {
                                 model: 6
                                 delegate: Rectangle {
+                                    required property int index
                                     width: 1; height: parent.height
                                     x: (index + 1) * ((mainInstance?.dayColumnWidth) + (root.daySpacing)) - ((root.daySpacing) / 2)
                                     color: Qt.alpha(mainInstance?.lineColor || AtmoColor.mOutline, mainInstance?.dayLineOpacitySetting ?? 0.9)
@@ -217,6 +224,7 @@ Item {
                             Repeater {
                                 model: mainInstance?.allDayEventsWithLayout || []
                                 delegate: Item {
+                                    required property var modelData
                                     property var eventData: modelData
                                     x: eventData.startDay * ((mainInstance?.dayColumnWidth) + (root.daySpacing))
                                     y: eventData.lane * 25 * Style.uiScaleRatio
@@ -241,10 +249,10 @@ Item {
                                         cursorShape: Qt.PointingHandCursor
                                         onEntered: {
                                             var tip = mainInstance?.getEventTooltip(eventData) || ""
-                                            TooltipService.show(parent, tip, "auto", Style.tooltipDelay, Settings.data.ui.fontFixed)
+                                            root.pluginApi?.showTooltip?.(parent, tip, { side: "auto", delayMs: Style.tooltipDelay, fontFamily: Settings.data.ui.fontFixed })
                                         }
                                         onClicked: mainInstance?.handleEventClick(eventData)
-                                        onExited: TooltipService.hide()
+                                        onExited: root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
                             }
@@ -306,6 +314,7 @@ Item {
                                     Repeater {
                                         model: 23
                                         Rectangle {
+                                            required property int index
                                             width: root.timeColumnWidth
                                             height: root.hourHeight
                                             color: "transparent"
@@ -352,6 +361,7 @@ Item {
                                     Repeater {
                                         model: 24
                                         Rectangle {
+                                            required property int index
                                             width: parent.width; height: 1
                                             y: index * (root.hourHeight)
                                             color: Qt.alpha(mainInstance?.lineColor || AtmoColor.mOutline, mainInstance?.hourLineOpacitySetting ?? 0.5)
@@ -361,6 +371,7 @@ Item {
                                     Repeater {
                                         model: 6
                                         Rectangle {
+                                            required property int index
                                             width: 1; height: parent.height
                                             x: (index + 1) * ((mainInstance?.dayColumnWidth) + (root.daySpacing)) - ((root.daySpacing) / 2)
                                             color: Qt.alpha(mainInstance?.lineColor || AtmoColor.mOutline, mainInstance?.dayLineOpacitySetting ?? 0.9)
@@ -371,6 +382,8 @@ Item {
                                     Repeater {
                                         model: mainInstance?.eventsModel
                                         delegate: Item {
+                                            required property int index
+                                            required property var model
                                             property var eventData: model
                                             property int dayIndex: mainInstance?.getDisplayDayIndexForDate(model.startTime) ?? -1
                                             property real startHour: model.startTime.getHours() + model.startTime.getMinutes() / 60
@@ -455,10 +468,10 @@ Item {
                                                 cursorShape: Qt.PointingHandCursor
                                                 onEntered: {
                                                     var tip = mainInstance?.getEventTooltip(model) || ""
-                                                    TooltipService.show(parent, tip, "auto", Style.tooltipDelay, Settings.data.ui.fontFixed)
+                                                    root.pluginApi?.showTooltip?.(parent, tip, { side: "auto", delayMs: Style.tooltipDelay, fontFamily: Settings.data.ui.fontFixed })
                                                 }
                                                 onClicked: mainInstance?.handleEventClick(eventData)
-                                                onExited: TooltipService.hide()
+                                                onExited: root.pluginApi?.hideTooltip?.(parent)
                                             }
                                         }
                                     }

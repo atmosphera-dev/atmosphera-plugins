@@ -142,6 +142,7 @@ Item {
                 spacing: Style.marginXS
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "grid-3x3"
                     opacity: root.snapToGrid ? 1.0 : 0.4
                     onClicked: root.snapToGrid = !root.snapToGrid
@@ -149,6 +150,7 @@ Item {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "layout-dashboard"
                     opacity: root.snapToDisplays ? 1.0 : 0.4
                     onClicked: root.snapToDisplays = !root.snapToDisplays
@@ -156,6 +158,7 @@ Item {
                 }
 
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "maximize"
                     onClicked: layoutPreview.fitToContent()
                     tooltipText: "Reset view"

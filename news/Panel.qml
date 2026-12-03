@@ -58,6 +58,7 @@ Item {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "refresh"
               tooltipText: "Refresh news"
               baseSize: Style.baseWidgetSize * 0.8
@@ -69,6 +70,7 @@ Item {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "x"
               tooltipText: "Close"
               baseSize: Style.baseWidgetSize * 0.8

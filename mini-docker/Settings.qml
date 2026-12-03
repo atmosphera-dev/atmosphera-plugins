@@ -93,6 +93,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.iconColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.icon_color_label")
       description: pluginApi?.tr("settings.icon_color_description")
@@ -104,6 +105,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.activeColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.active_color_label")
       description: pluginApi?.tr("settings.active_color_description")
@@ -115,6 +117,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.inactiveColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.inactive_color_label")
       description: pluginApi?.tr("settings.inactive_color_description")

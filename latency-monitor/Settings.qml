@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -51,6 +53,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.hostsField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.preferredWidth: 120 * Style.uiScaleRatio
           label: index === 0 ? pluginApi?.tr("settings.hosts.name") : ""
           placeholderText: "Name"
@@ -67,6 +70,7 @@ ColumnLayout {
       }
 
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: index === 0 ? pluginApi?.tr("settings.hosts.address") : ""
         placeholderText: "IP / hostname"
@@ -82,6 +86,7 @@ ColumnLayout {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         Layout.alignment: Qt.AlignBottom
         Layout.bottomMargin: Style.marginS
         icon: "trash"
@@ -102,17 +107,20 @@ ColumnLayout {
 
     NTextInput {
       id: addNameField
+      tooltipApi: root.pluginApi
       Layout.preferredWidth: 120 * Style.uiScaleRatio
       placeholderText: pluginApi?.tr("settings.hosts.namePlaceholder")
     }
 
     NTextInput {
       id: addAddrField
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       placeholderText: pluginApi?.tr("settings.hosts.addressPlaceholder")
     }
 
     AtmoIconButton {
+      tooltipApi: root.pluginApi
       Layout.alignment: Qt.AlignBottom
       Layout.bottomMargin: Style.marginS
       icon: "plus"

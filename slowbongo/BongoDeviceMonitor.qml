@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
     id: root
@@ -40,13 +39,11 @@ Item {
             if (exitCode !== 0) {
                 root.retryCount++;
                 if (!root.hasNotified) {
-                    ToastService.showWarning(observation.pluginApi?.tr("toast.evtest-error") ?? "SlowBongo",
-                        observation.pluginApi?.tr("toast.device-disconnected") ?? ("Device disconnected: " + root.device));
+                    root.observation?.pluginApi?.showToast?.({ kind: "warning", title: observation.pluginApi?.tr("toast.evtest-error") ?? "SlowBongo", description: observation.pluginApi?.tr("toast.device-disconnected") ?? ("Device disconnected: " + root.device) });
                     root.hasNotified = true;
                 }
                 if (root.retryCount > root.retryIntervals.length) {
-                    ToastService.showNotice(observation.pluginApi?.tr("toast.device-gave-up") ?? "SlowBongo",
-                        observation.pluginApi?.tr("toast.device-gave-up-desc") ?? ("Stopped trying to reconnect to: " + root.device));
+                    root.observation?.pluginApi?.showToast?.({ kind: "notice", title: observation.pluginApi?.tr("toast.device-gave-up") ?? "SlowBongo", description: observation.pluginApi?.tr("toast.device-gave-up-desc") ?? ("Stopped trying to reconnect to: " + root.device) });
                     return;
                 }
                 restartTimer.interval = root.retryIntervals[root.retryCount - 1];

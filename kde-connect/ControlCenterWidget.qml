@@ -4,6 +4,7 @@ import qs.Widgets
 import "./Services"
 
 AtmoIconButtonHot {
+    tooltipApi: pluginApi
     property ShellScreen screen
     property var pluginApi: null
     readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null

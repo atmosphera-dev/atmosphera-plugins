@@ -23,6 +23,7 @@ ColumnLayout {
     field: root.volumeField
     NValueSlider {
       id: volumeInput
+      tooltipApi: root.pluginApi
       objectName: "settings-range-volume"
       enabled: root.active && !root.isMuted
       from: 0

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -100,12 +102,14 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "settings"
           tooltipText: pluginApi?.tr("menu.settings")
           onClicked: pluginApi?.openSettings(root, {closeSource: true})
           Layout.alignment: Qt.AlignVCenter
         }
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "x"
           tooltipText: pluginApi?.tr("panel.close")
           onClicked: {
@@ -128,6 +132,7 @@ Item {
           Layout.fillWidth: true
 
           NButton {
+            tooltipApi: root.pluginApi
             text: modelData.name
             fontSize: Style.fontSizeXS
             backgroundColor: root._activeHost == index ? AtmoColor.mPrimary : AtmoColor.mSecondary
@@ -204,21 +209,17 @@ Item {
                     tagRoot.hovered = tagRoot.enabled ? true : false;
                     tagRoot.entered();
                     if (tagRoot.hovered && tagRoot.tooltipText && (!Array.isArray(tagRoot.tooltipText) || tagRoot.tooltipText.length > 0)) {
-                      TooltipService.show(tagRoot, tagRoot.tooltipText);
+                      root.pluginApi?.showTooltip?.(tagRoot, tagRoot.tooltipText);
                     }
                   }
                   onExited: {
                     tagRoot.hovered = false;
                     tagRoot.exited();
-                    if (tagRoot.tooltipText && (!Array.isArray(tagRoot.tooltipText) || tagRoot.tooltipText.length > 0)) {
-                      TooltipService.hide();
-                    }
+                    root.pluginApi?.hideTooltip?.(tagRoot);
                   }
                   onCanceled: {
                     tagRoot.hovered = false;
-                    if (tagRoot.tooltipText && (!Array.isArray(tagRoot.tooltipText) || tagRoot.tooltipText.length > 0)) {
-                      TooltipService.hide();
-                    }
+                    root.pluginApi?.hideTooltip?.(tagRoot);
                   }
                 }
               }

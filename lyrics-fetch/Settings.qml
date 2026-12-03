@@ -56,6 +56,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.fontFamilyField
     NSearchableComboBox {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.font.title")
       description: pluginApi?.tr("settings.font.desc")
       Layout.fillWidth: true

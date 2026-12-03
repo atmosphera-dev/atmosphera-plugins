@@ -76,6 +76,7 @@ ColumnLayout {
     }
 
     AtmoIconButton {
+      tooltipApi: root.pluginApi
       Layout.preferredWidth: 42 * Style.uiScaleRatio
       Layout.preferredHeight: 42 * Style.uiScaleRatio
       visible: root.showApplyButton && !root.singleScreenMode

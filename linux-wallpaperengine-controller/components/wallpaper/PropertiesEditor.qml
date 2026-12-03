@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -97,6 +99,7 @@ ColumnLayout {
       }
 
       NValueSlider {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         Layout.preferredHeight: visible ? implicitHeight : 0
         visible: modelData.type === "slider"
@@ -137,6 +140,7 @@ ColumnLayout {
       }
 
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         Layout.preferredHeight: visible ? implicitHeight : 0
         visible: modelData.type === "textinput"

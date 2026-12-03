@@ -168,6 +168,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.terminalCommandField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.terminal")
       description: pluginApi?.tr("settings.terminal-desc")
@@ -187,6 +188,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.managementUrlField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.management-url")
       description: pluginApi?.tr("settings.management-url-desc")

@@ -1,7 +1,7 @@
 {
   "id": "shell-profiles",
   "name": "Profiles",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "minNoctaliaVersion": "4.6.6",
   "minAtmospheraVersion": "0.14.0",
   "author": "Archlexx",

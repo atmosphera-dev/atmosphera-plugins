@@ -331,6 +331,7 @@ ColumnLayout {
       // shared image owner.
       NImageText {
         id: descriptionMeasureText
+        tooltipApi: root.pluginApi
         visible: false
         width: descriptionText.width
         text: root.selectedDescriptionMarkup
@@ -341,6 +342,7 @@ ColumnLayout {
 
       NImageText {
         id: descriptionText
+        tooltipApi: root.pluginApi
         anchors.fill: parent
         anchors.margins: Style.marginS
         text: root.selectedDescriptionMarkup

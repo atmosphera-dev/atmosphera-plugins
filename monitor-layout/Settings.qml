@@ -64,6 +64,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.swayCommandField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.swayCommand.label")
         description: pluginApi?.tr("settings.swayCommand.desc")
@@ -75,6 +76,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.hyprctlCommandField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.hyprctlCommand.label")
         description: pluginApi?.tr("settings.hyprctlCommand.desc")
@@ -96,6 +98,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.gridSizeField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.gridSize.label")
         description: pluginApi?.tr("settings.gridSize.desc")

@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
     id: root
@@ -108,11 +107,11 @@ Item {
                 root.activeFile = root.pendingFile
                 root.statusIsError = false
                 root.statusMessage = pluginApi?.tr("panel.applied", { file: root.pendingFile })
-                ToastService.showNotice(pluginApi?.tr("panel.animationSet", { file: root.pendingFile }))
+                root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.animationSet", { file: root.pendingFile }) })
             } else {
                 root.statusIsError = true
                 root.statusMessage = pluginApi?.tr("panel.writeFailed", { code: exitCode })
-                ToastService.showError(pluginApi?.tr("panel.writeFailedToast"))
+                root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi?.tr("panel.writeFailedToast") })
             }
         }
     }

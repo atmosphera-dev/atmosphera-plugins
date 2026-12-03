@@ -64,6 +64,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "settings"
             tooltipText: I18n.tr("tooltips.open-settings")
             baseSize: Style.baseWidgetSize * 0.8
@@ -71,6 +72,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
             baseSize: Style.baseWidgetSize * 0.8
@@ -92,6 +94,7 @@ Item {
 
           NTextInput {
             id: saveInput
+            tooltipApi: root.pluginApi
             Layout.fillWidth: true
             placeholderText: pluginApi?.tr("panel.save-placeholder")
             Keys.onReturnPressed: {
@@ -133,6 +136,7 @@ Item {
 
       // ── Search filter ─────────────────────────────────────────────────────────
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         placeholderText: pluginApi?.tr("panel.search-placeholder")
         inputIconName: "search"

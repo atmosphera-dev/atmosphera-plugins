@@ -33,6 +33,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.outputDirField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.outputDir.label")
       description: pluginApi?.tr("settings.outputDir.description")
@@ -44,6 +45,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.fpsField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.fps.label")
       description: pluginApi?.tr("settings.fps.description")
@@ -55,6 +57,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.maxRecordingSecondsField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.maxRecordingSeconds.label")
       description: pluginApi?.tr("settings.maxRecordingSeconds.description")

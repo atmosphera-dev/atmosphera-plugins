@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 
 import qs.Commons
-import qs.Services.UI
 import "../common/MonitorCommands.js" as Commands
 
 Item {
@@ -259,8 +258,8 @@ Item {
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
                 root.mpvpaperExists = true;
-            } else {
-                ToastService.showError(root.pluginApi?.tr("main.no_backend_found", {"backend": "Mpvpaper"}));
+            } else if (root.policyCurrent) {
+                root.pluginApi?.showToast?.({ kind: "error", title: root.pluginApi?.tr("main.no_backend_found", {"backend": "Mpvpaper"}) });
             }
         }
     }

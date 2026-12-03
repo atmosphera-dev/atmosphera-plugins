@@ -72,6 +72,7 @@ RowLayout {
     * COMPONENTS
     ********************************/
     NButton {
+        tooltipApi: root.pluginApi
         icon: "dice"
         enabled:     root.enabled
         text:        root.pluginApi?.tr("common.tool_row.random.text")
@@ -80,6 +81,7 @@ RowLayout {
     }
 
     NButton {
+        tooltipApi: root.pluginApi
         icon: "clear-all"
         enabled:     root.enabled
         text:        root.pluginApi?.tr("common.tool_row.clear.text")
@@ -88,6 +90,7 @@ RowLayout {
     }
 
     NButton {
+        tooltipApi: root.pluginApi
         enabled:     root.enabled
         icon:        root.isPlaying ? "media-pause" : "media-play"
         text:        root.isPlaying ? root.pluginApi?.tr("common.tool_row.pause.text")    : root.pluginApi?.tr("common.tool_row.play.text")
@@ -96,6 +99,7 @@ RowLayout {
     }
 
     NButton {
+        tooltipApi: root.pluginApi
         enabled:     root.enabled
         icon:        root.isMuted ? "volume-high" : "volume-mute"
         text:        root.isMuted ? root.pluginApi?.tr("common.tool_row.unmute.text")    : root.pluginApi?.tr("common.tool_row.mute.text")

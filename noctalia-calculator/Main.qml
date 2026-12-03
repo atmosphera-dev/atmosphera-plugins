@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "AdvancedMath.js" as AdvancedMath
-import qs.Services.UI
 
 Item {
     id: root
@@ -388,7 +387,7 @@ Item {
         Quickshell.execDetached(["sh", "-c", "printf '%s' '" + escaped + "' | wl-copy"]);
         const shown = value.length > 24 ? value.slice(0, 24) + "…" : value;
         if (pluginApi) {
-            ToastService.showNotice(pluginApi.tr("toast.copied", { "value": shown }));
+            root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("toast.copied", { "value": shown }) });
         }
     }
 

@@ -91,6 +91,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.durationsField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.durations.label")
       text: root.durationsCsv

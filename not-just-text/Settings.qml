@@ -62,6 +62,7 @@ ColumnLayout {
     field: root.textFileField
     visible: root.editListEnabled && !root.editFortuneEnabled
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.textFile.label")
       description: pluginApi?.tr("settings.textFile.desc")
@@ -75,6 +76,7 @@ ColumnLayout {
     field: root.textField
     visible: !root.editFortuneEnabled && !root.editListEnabled
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.text.label")
       description: pluginApi?.tr("settings.text.desc")
@@ -87,6 +89,7 @@ ColumnLayout {
     field: root.fortuneCategoryField
     visible: root.editFortuneEnabled
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.fortuneCategory.label")
       description: pluginApi?.tr("settings.fortuneCategory.desc")

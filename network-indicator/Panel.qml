@@ -76,6 +76,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "settings"
           tooltipText: root.pluginApi?.tr("actions.widget-settings")
           onClicked: root.pluginApi?.openSettings(root, {closeSource: true})
@@ -83,6 +84,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "close"
           tooltipText: root.pluginApi?.tr("panel.close")
           onClicked: {

@@ -131,6 +131,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.directoryField
     NTextInputButton {
+      tooltipApi: root.pluginApi
       label: pluginApi.tr("settings.general.output-folder")
       description: pluginApi.tr("settings.general.output-folder-description")
       placeholderText: Quickshell.env("HOME") + "/Videos"
@@ -146,6 +147,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.filenamePatternField
     NTextInput {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.filename-pattern.label") || "Filename pattern"
       description: pluginApi?.tr("settings.filename-pattern.description") || "Pattern for generated filenames. Supported: yyyy, yy, MM, M, dd, d, HH, H, mm, m, ss, s (e.g., mycool-recording_yyyyMMdd_HHmmss)"
       placeholderText: "recording_yyyyMMdd_HHmmss"
@@ -269,6 +271,7 @@ ColumnLayout {
       field: root.customReplayDurationField
       visible: root.editReplayEnabled && root.editReplayDuration === "custom"
       NTextInput {
+        tooltipApi: root.pluginApi
         label: pluginApi.tr("settings.replay.custom-duration")
         description: pluginApi.tr("settings.replay.custom-duration-desc")
         placeholderText: "30"
@@ -384,6 +387,7 @@ ColumnLayout {
       field: root.customFrameRateField
       visible: root.editFrameRate === "custom"
       NTextInput {
+        tooltipApi: root.pluginApi
         label: pluginApi.tr("settings.video.custom-frame-rate")
         description: pluginApi.tr("settings.video.custom-frame-rate-desc")
         placeholderText: "60"

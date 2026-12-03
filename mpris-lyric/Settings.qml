@@ -52,6 +52,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.playerNameField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.player-name")
       description: pluginApi?.tr("settings.player-name-desc")

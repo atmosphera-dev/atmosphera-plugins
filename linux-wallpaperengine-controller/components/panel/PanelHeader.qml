@@ -64,6 +64,7 @@ Rectangle {
       spacing: Style.marginXS
 
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         Layout.minimumWidth: 260 * Style.uiScaleRatio
         placeholderText: pluginApi?.tr("panel.searchPlaceholder")
@@ -72,6 +73,7 @@ Rectangle {
       }
 
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         Layout.alignment: Qt.AlignVCenter
         visible: root.searchText.length > 0
         icon: "x"
@@ -194,6 +196,7 @@ Rectangle {
           spacing: Style.marginXXS
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             enabled: !(mainInstance?.scanningWallpapers ?? false)
             icon: "refresh"
             colorFg: AtmoColor.mOnSurface
@@ -202,6 +205,7 @@ Rectangle {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             visible: (mainInstance?.engineAvailable ?? false)
             enabled: !root.scanningCompatibility
             icon: "shield-search"
@@ -211,6 +215,7 @@ Rectangle {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             enabled: mainInstance?.engineAvailable ?? false
             icon: mainInstance?.engineRunning ? "player-stop" : "player-play"
             colorFg: AtmoColor.mOnSurface
@@ -219,6 +224,7 @@ Rectangle {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "settings"
             colorFg: AtmoColor.mOnSurface
             tooltipText: pluginApi?.tr("menu.settings")

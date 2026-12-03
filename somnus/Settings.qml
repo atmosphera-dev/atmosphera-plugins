@@ -77,6 +77,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.iconColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.iconColor.label")
       description: pluginApi?.tr("settings.iconColor.desc")
       currentKey: root.editIconColor
@@ -131,6 +132,7 @@ ColumnLayout {
     field: root.buttonWidthField
     NValueSlider {
       id: rangeEditBtnWidth
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editBtnWidth"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.buttonWidth.label")
@@ -152,6 +154,7 @@ ColumnLayout {
     field: root.buttonHeightField
     NValueSlider {
       id: rangeEditBtnHeight
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editBtnHeight"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.buttonHeight.label")
@@ -173,6 +176,7 @@ ColumnLayout {
     field: root.buttonSpacingField
     NValueSlider {
       id: rangeEditBtnSpacing
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editBtnSpacing"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.buttonSpacing.label")
@@ -195,6 +199,7 @@ ColumnLayout {
     field: root.buttonOpacityField
     NValueSlider {
       id: rangeEditBtnOpacity
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editBtnOpacity"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.buttonOpacity.label")
@@ -215,6 +220,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.hoverColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.hoverColor.label")
       description: pluginApi?.tr("settings.hoverColor.desc")
       currentKey: root.editHoverColor
@@ -229,6 +235,7 @@ ColumnLayout {
     field: root.hoverDesaturationField
     NValueSlider {
       id: rangeEditHoverDesaturation
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editHoverDesaturation"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.hoverDesaturation.label")
@@ -283,6 +290,7 @@ ColumnLayout {
       field: root.overlayBlurField
       NValueSlider {
         id: rangeEditOverlayBlur
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editOverlayBlur"
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.overlayBlur.label")
@@ -305,6 +313,7 @@ ColumnLayout {
       field: root.overlayTintField
       NValueSlider {
         id: rangeEditOverlayTint
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editOverlayTint"
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.overlayTint.label")
@@ -333,6 +342,7 @@ ColumnLayout {
       field: root.panelTintField
       NValueSlider {
         id: rangeEditPanelTint
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editPanelTint"
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.panelTint.label")
