@@ -161,6 +161,7 @@ ColumnLayout {
       field: root.center_width_ratioField
       NValueSlider {
         id: rangeEditCenterWidthRatio
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editCenterWidthRatio"
         Layout.fillWidth: true
         from: 0.20
@@ -185,6 +186,7 @@ ColumnLayout {
       field: root.card_heightField
       NValueSlider {
         id: rangeEditCardHeight
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editCardHeight"
         Layout.fillWidth: true
         from: 100
@@ -209,6 +211,7 @@ ColumnLayout {
       field: root.card_strip_widthField
       NValueSlider {
         id: rangeEditCardStripWidth
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editCardStripWidth"
         Layout.fillWidth: true
         from: 20
@@ -233,6 +236,7 @@ ColumnLayout {
       field: root.card_spacingField
       NValueSlider {
         id: rangeEditCardSpacing
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editCardSpacing"
         Layout.fillWidth: true
         from: 0
@@ -257,6 +261,7 @@ ColumnLayout {
       field: root.cards_shownField
       NValueSlider {
         id: rangeEditCardsShown
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editCardsShown"
         Layout.fillWidth: true
         from: 5
@@ -285,6 +290,7 @@ ColumnLayout {
         field: root.shear_factorField
         NValueSlider {
           id: rangeEditShearFactor
+          tooltipApi: root.pluginApi
           objectName: "settings-range-editShearFactor"
           Layout.fillWidth: true
           from: -0.3
@@ -310,6 +316,7 @@ ColumnLayout {
       field: root.animation_cards_durationField
       NValueSlider {
         id: rangeEditAnimationCardsDuration
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editAnimationCardsDuration"
         Layout.fillWidth: true
         from: 0
@@ -354,6 +361,7 @@ ColumnLayout {
       field: root.background_opacityField
       NValueSlider {
         id: rangeEditBackgroundOpacity
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editBackgroundOpacity"
         Layout.fillWidth: true
         from: 0
@@ -378,6 +386,7 @@ ColumnLayout {
       field: root.animation_window_durationField
       NValueSlider {
         id: rangeEditAnimationWindowDuration
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editAnimationWindowDuration"
         Layout.fillWidth: true
         from: 0
@@ -418,6 +427,7 @@ ColumnLayout {
       field: root.top_bar_heightField
       NValueSlider {
         id: rangeEditTopBarHeight
+        tooltipApi: root.pluginApi
         objectName: "settings-range-editTopBarHeight"
         Layout.fillWidth: true
         from: 10

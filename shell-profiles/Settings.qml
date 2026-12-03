@@ -42,6 +42,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.profilesDirField
     NTextInputButton {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.dir-label")
       description: pluginApi?.tr("settings.dir-description")
@@ -108,6 +109,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.iconColorField
     NColorChoice {
+      tooltipApi: root.pluginApi
       label: pluginApi?.tr("settings.icon-color-label")
       currentKey: root.editIconColor
       onSelected: key => {
@@ -165,6 +167,7 @@ ColumnLayout {
     field: root.backupCountField
     NValueSlider {
       id: rangeEditBackupCount
+      tooltipApi: root.pluginApi
       objectName: "settings-range-editBackupCount"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.backup-count-label")

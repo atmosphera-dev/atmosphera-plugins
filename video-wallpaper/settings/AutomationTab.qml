@@ -154,6 +154,7 @@ ColumnLayout {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "plus"
           tooltipText: root.pluginApi?.tr("settings.automation.time.custom.create.tooltip")
           enabled: root.enabled && root.automation
@@ -164,6 +165,7 @@ ColumnLayout {
   }
 
   component TimeButton: NButton {
+    tooltipApi: root.pluginApi
     required property int time
 
     text: {

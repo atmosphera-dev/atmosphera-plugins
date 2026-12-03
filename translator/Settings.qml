@@ -44,6 +44,7 @@ ColumnLayout {
     field: root.deeplApiKeyField
     visible: root.editBackend === "deepl"
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.apiKey-label") || "API Key"
       text: root.editDeeplApiKey

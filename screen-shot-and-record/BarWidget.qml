@@ -6,6 +6,7 @@ import qs.Widgets
 
 AtmoIconButton {
   id: root
+  tooltipApi: root.pluginApi
 
   // Required properties for bar widgets
   property ShellScreen screen

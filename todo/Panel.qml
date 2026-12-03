@@ -1,13 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 Item {
   id: root
+
+  component TodoDragItem: Item {
+    property bool dragging: false
+    property int dragStartIndex: -1
+    property int dragTargetIndex: -1
+  }
 
   property var pluginApi: null
   readonly property var geometryPlaceholder: panelContainer
@@ -155,6 +162,8 @@ Item {
               model: pluginApi?.pluginSettings?.pages || []
 
               delegate: NTabButton {
+                required property int index
+                required property var modelData
                 id: tabButton
                 text: modelData.name
                 tabIndex: index
@@ -185,6 +194,7 @@ Item {
 
               NTextInput {
                 id: newTodoInput
+                tooltipApi: root.pluginApi
                 placeholderText: pluginApi?.tr("panel.add_todo.placeholder")
                 Layout.fillWidth: true
                 Keys.onReturnPressed: addTodo()
@@ -296,7 +306,7 @@ Item {
               boundsBehavior: Flickable.StopAtBounds
               flickableDirection: Flickable.VerticalFlick
 
-              delegate: Item {
+              delegate: TodoDragItem {
                 id: delegateItem
                 width: ListView.view.width
                 height: Style.baseWidgetSize + Style.marginS
@@ -305,10 +315,7 @@ Item {
                 required property var modelData
 
                 // Properties for drag functionality
-                property bool dragging: false
                 property int dragStartY: 0
-                property int dragStartIndex: -1
-                property int dragTargetIndex: -1
                 property int itemSpacing: Style.marginS
 
                 // Properties for edit functionality
@@ -365,7 +372,7 @@ Item {
                   var draggedIndex = -1;
                   var targetIndex = -1;
                   for (var i = 0; i < todoListView.count; i++) {
-                    var item = todoListView.itemAtIndex(i);
+                    const item = todoListView.itemAtIndex(i) as TodoDragItem;
                     if (item && item.dragging) {
                       draggedIndex = item.dragStartIndex;
                       targetIndex = item.dragTargetIndex;
@@ -853,7 +860,7 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                               Quickshell.clipboardText = modelData.text;
-                              ToastService.showNotice(pluginApi?.tr("panel.todo_item.copied"));
+                              root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.todo_item.copied") });
                             }
                           }
 
@@ -1310,7 +1317,7 @@ Item {
                 fontSize: Style.fontSizeS
                 onClicked: {
                   Quickshell.clipboardText = detailDialog.todoDetails;
-                  ToastService.showNotice(pluginApi?.tr("panel.todo_details.copied_details"));
+                  root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.todo_details.copied_details") });
                 }
                 ToolTip {
                   id: copyDetailsToolTip

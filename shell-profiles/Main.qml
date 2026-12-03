@@ -238,9 +238,9 @@ Item {
     if (!_current(request)) return;
     if (success) {
       var key = {save: "toast.saved", apply: "toast.applied", delete: "toast.deleted"}[operation]
-      if (key) ToastService.showNotice(request.tr("panel.title"), request.tr(key, {name: name}), request.icon)
+      if (key) root.pluginApi?.showToast?.({ kind: "notice", title: request.tr("panel.title"), description: request.tr(key, {name: name}), icon: request.icon })
     } else {
-      ToastService.showError(request.tr("panel.title"), message)
+      root.pluginApi?.showToast?.({ kind: "error", title: request.tr("panel.title"), description: message })
     }
     if (callback) callback(success, message, result)
   }

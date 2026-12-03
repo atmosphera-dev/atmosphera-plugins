@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import Quickshell.Io
-import qs.Services.UI
 
 Item {
   id: root
@@ -282,7 +281,7 @@ Item {
     onExited: function (exitCode, exitStatus) {
       if (exitCode === 0) {
         var message = root.lastToggleAction === "connect" ? pluginApi?.tr("toast.connected") : pluginApi?.tr("toast.disconnected");
-        ToastService.showNotice(pluginApi?.tr("toast.title"), message, "network");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: message, icon: "network" });
       }
 
       statusDelayTimer.start();
@@ -294,7 +293,7 @@ Item {
     onExited: function (exitCode, exitStatus) {
       if (exitCode === 0) {
         var message = root.lastExitNodeAction === "set" ? pluginApi?.tr("toast.exit-node-enabled") : pluginApi?.tr("toast.exit-node-disabled");
-        ToastService.showNotice(pluginApi?.tr("toast.title"), message, "globe");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: message, icon: "globe" });
       }
       statusDelayTimer.start();
     }
@@ -339,11 +338,11 @@ Item {
 
     onExited: function (exitCode, exitStatus) {
       if (exitCode === 0) {
-        ToastService.showNotice(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.account-switched"), "user");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.account-switched"), icon: "user" });
       } else {
         var stderr = String(switchAccountProcess.stderr.text || "").trim();
         Logger.e("Tailscale", "Account switch failed (exit " + exitCode + "): " + stderr);
-        ToastService.showError(pluginApi?.tr("toast.title"), pluginApi?.tr("toast.account-switch-failed"), "alert-circle");
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.account-switch-failed"), durationMs: 3000 });
       }
       loadAccounts();
       statusDelayTimer.start();
@@ -375,11 +374,7 @@ Item {
     loginTimeoutTimer.stop();
     Logger.d("Tailscale", "Opening auth URL: " + url);
     Qt.openUrlExternally(url);
-    ToastService.showNotice(
-      pluginApi?.tr("toast.title"),
-      pluginApi?.tr("toast.login-browser-opened"),
-      "external-link"
-    );
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.login-browser-opened"), icon: "external-link" });
   }
 
   // Safety net: if no fresh AuthURL surfaces within 10s after a login click,
@@ -397,11 +392,7 @@ Item {
         Logger.w("Tailscale", "Falling back to cached (possibly stale) AuthURL");
         root._openAuthUrl(root.authUrl);
       } else {
-        ToastService.showError(
-          pluginApi?.tr("toast.title"),
-          pluginApi?.tr("toast.login-failed"),
-          "alert-circle"
-        );
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("toast.login-failed"), durationMs: 3000 });
       }
     }
   }
@@ -490,14 +481,14 @@ Item {
       _taildropOutcome = "idle";
       taildropMessage = "";
       Logger.i("Tailscale", "Taildrop received " + result.files.length + " new file(s)");
-      if (result.files.length > 0) ToastService.showNotice(pluginApi?.tr("toast.title"), result.files.join("\n"), "file-download");
-      else ToastService.showWarning(pluginApi?.tr("toast.title"), pluginApi?.tr("taildrop.toast.no-files"));
+      if (result.files.length > 0) root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: result.files.join("\n"), icon: "file-download" });
+      else root.pluginApi?.showToast?.({ kind: "warning", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("taildrop.toast.no-files") });
     } else {
       _taildropOutcome = "error";
       const output = result.output;
       const duplicate = output.indexOf("file exists") !== -1 || output.indexOf("refusing to overwrite") !== -1 || /moved 0\/\d+ files/.test(output);
       taildropMessage = duplicate ? pluginApi?.tr("taildrop.error.file-exists") : output || pluginApi?.tr("taildrop.error.unknown");
-      ToastService.showError(pluginApi?.tr("toast.title"), taildropMessage, "file-x");
+      root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.title"), description: taildropMessage, durationMs: 3000 });
       Logger.e("Tailscale", "Taildrop receive failed (exit " + result.exitCode + "): " + output);
     }
     operation.destroy();
@@ -523,12 +514,12 @@ Item {
       if (exitCode === 0) {
         root._taildropOutcome = "idle";
         root.taildropMessage = "";
-        ToastService.showNotice(pluginApi?.tr("toast.title"), pluginApi?.tr("taildrop.toast.sent"), "file-upload");
+        root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("toast.title"), description: pluginApi?.tr("taildrop.toast.sent"), icon: "file-upload" });
         Logger.i("Tailscale", "Taildrop send completed successfully");
       } else {
         root._taildropOutcome = "error";
         root.taildropMessage = diagnostic || pluginApi?.tr("taildrop.error.unknown");
-        ToastService.showError(pluginApi?.tr("toast.title"), root.taildropMessage, "file-x");
+        root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("toast.title"), description: root.taildropMessage, durationMs: 3000 });
         Logger.e("Tailscale", "Taildrop send failed (exit " + exitCode + "): " + root.taildropMessage);
       }
   }

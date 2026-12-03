@@ -173,6 +173,7 @@ ColumnLayout {
         spacing: Style.marginS
 
         NTextInput {
+          tooltipApi: root.pluginApi
           enabled: root.valueEnabled
           placeholderText: root.pluginApi?.tr("settings.general.wallpapers_folder.text_input.placeholder")
           text: root.wallpapersFolder
@@ -180,6 +181,7 @@ ColumnLayout {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           enabled: root.valueEnabled
           icon: "wallpaper-selector"
           tooltipText: root.pluginApi?.tr("settings.general.wallpapers_folder.icon_button.tooltip")

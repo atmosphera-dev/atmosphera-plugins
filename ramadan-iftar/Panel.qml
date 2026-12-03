@@ -123,6 +123,7 @@ Item {
         Item { Layout.fillWidth: true }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "refresh"
           tooltipText: pluginApi?.tr("panel.refresh") || "Refresh"
           enabled: !isLoading
@@ -131,6 +132,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "settings"
           tooltipText: pluginApi?.tr("menu.settings") || "Settings"
           onClicked: pluginApi?.openSettings(root, {closeSource: true})
@@ -138,6 +140,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "x"
           tooltipText: pluginApi?.tr("panel.close") || "Close"
           onClicked: {

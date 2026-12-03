@@ -183,6 +183,7 @@ Rectangle {
 
             // Copy path (only when mounted)
             AtmoIconButton {
+                tooltipApi: root.pluginApi
                 visible: device?.isMounted ?? false
                 icon: "copy"
                 tooltipText: pluginApi?.tr("device.action-copy-path")
@@ -207,6 +208,7 @@ Rectangle {
 
             // Unmount
             AtmoIconButton {
+                tooltipApi: root.pluginApi
                 visible: device?.isMounted ?? false
                 icon: "plug-connected-x"
                 tooltipText: pluginApi?.tr("device.action-unmount")
@@ -222,6 +224,7 @@ Rectangle {
 
             // Eject (safe remove)
             AtmoIconButton {
+                tooltipApi: root.pluginApi
                 icon: "player-eject"
                 tooltipText: pluginApi?.tr("device.action-eject")
                 baseSize: Style.baseWidgetSize * 0.8

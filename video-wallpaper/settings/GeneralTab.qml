@@ -145,6 +145,7 @@ ColumnLayout {
     }
 
     AtmoIconButton {
+      tooltipApi: root.pluginApi
       enabled: root.enabled
       icon: "wallpaper-selector"
       tooltipText: root.pluginApi?.tr("settings.general.select_wallpaper.icon_button.tooltip")
@@ -169,6 +170,7 @@ ColumnLayout {
   // Volume
   NValueSlider {
     id: volumeInput
+    tooltipApi: root.pluginApi
     objectName: "settings-range-volume"
 
     enabled: root.enabled

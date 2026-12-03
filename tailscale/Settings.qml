@@ -205,6 +205,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.loginServerField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.login-server")
       description: pluginApi?.tr("settings.login-server-desc")
@@ -228,6 +229,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.terminalCommandField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.terminal-command")
       description: pluginApi?.tr("settings.terminal-command-desc")
@@ -240,6 +242,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.sshUsernameField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.ssh-username")
       description: pluginApi?.tr("settings.ssh-username-desc")
@@ -331,6 +334,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.taildropDownloadDirField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       enabled: root.editTaildropEnabled
       label: pluginApi?.tr("settings.taildrop-download-dir")

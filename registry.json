@@ -2101,7 +2101,7 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tags": ["Panel", "Development"],
       "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -2133,7 +2133,7 @@
       "author": "User",
       "description": "Shows prayer times and a countdown to Iftar during Ramadan.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel"
@@ -2150,7 +2150,7 @@
       "author": "Lokize",
       "description": "Monitor and read RSS/Atom feeds directly from your desktop",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [],
       "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -2164,7 +2164,7 @@
       "author": "Kermut572",
       "description": "A simple plugin that fetches the current, past, and future weeks menu for UCLouvain's Restaurants Universitaires",
       "license": "MIT",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Bar",
         "Panel"
@@ -2181,7 +2181,7 @@
       "author": "spiros132",
       "description": "A plugin that allows you to have multiple setups for your desktop widgets based on the wallpaper.",
       "license": "MIT",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "tags": [
         "Fun",
         "System"
@@ -2190,7 +2190,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "screen-recorder",
@@ -2198,7 +2198,7 @@
       "author": "Noctalia Team",
       "description": "Hardware-accelerated screen recording using gpu-screen-recorder with customizable video and audio settings",
       "license": "MIT",
-      "version": "1.3.18",
+      "version": "1.3.19",
       "tags": [
         "Bar",
         "Utility"
@@ -2215,7 +2215,7 @@
       "author": "Pulsar",
       "description": "A screenshot plugin with OCR, Google Lens integration, and screen recording. Supports Sway, Hyprland and MangoWM.",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Bar",
         "Panel",
@@ -2235,7 +2235,7 @@
       "author": "ycf-anon",
       "description": "A set of screen tools: color picker, annotate, record, pin, OCR, QR scanner, palette, measure, and webcam mirror (deps: README).",
       "license": "MIT",
-      "version": "1.3.15",
+      "version": "1.3.16",
       "tags": [
         "Panel",
         "Bar",
@@ -2254,7 +2254,7 @@
       "author": "mewmewmemw",
       "description": "Hotkey-driven region screencast that produces an animated GIF and copies it to the clipboard. Bar pill turns red while recording. Backed by wf-recorder + gifski.",
       "license": "MIT",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "tags": [
         "Bar",
         "Recording",
@@ -2276,7 +2276,7 @@
       "author": "Cleboost",
       "description": "Quick screenshot button in bar for Hyprland, Sway, and Niri",
       "license": "MIT",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "tags": [
         "Bar",
         "Utility"
@@ -2293,7 +2293,7 @@
       "author": "Archlexx",
       "description": "Save, load, and manage Noctalia configuration profiles.",
       "license": "MIT",
-      "version": "1.0.21",
+      "version": "1.0.22",
       "tags": [
         "Bar",
         "Theming",
@@ -2312,7 +2312,7 @@
       "author": "onez3r0",
       "description": "Floating OSD that displays keyboard input in real-time via evtest.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Indicator",
         "System"
@@ -2321,7 +2321,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "simple-notes",
@@ -2329,7 +2329,7 @@
       "author": "fusuyfusuy",
       "description": "A simple note taking plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -2347,7 +2347,7 @@
       "author": "tui",
       "description": "A bongo cat that sits in your bar and slaps when you type.",
       "license": "MIT",
-      "version": "0.8.11",
+      "version": "0.8.12",
       "tags": [
         "Bar",
         "Audio",
@@ -2365,7 +2365,7 @@
       "author": "yhordi45",
       "description": "A full-screen power menu for Noctalia Shell, inspired by the wlogout design.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2385,7 +2385,7 @@
       "author": "Qholin",
       "description": "Configurable Hyprland special workspaces indicator for the bar.",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "Productivity",
@@ -2403,7 +2403,7 @@
       "author": "suvi",
       "description": "Control spotify_player from a bar widget.",
       "license": "GPL 3.0",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Bar",
         "Panel",
@@ -2422,7 +2422,7 @@
       "author": "blackteaextract",
       "description": "Toggle the Squeekboard on-screen keyboard with live availability detection, hover icons, and configurable settings. Note: This plugin is deprecated and got consolidated in osk-toggle.",
       "license": "MIT",
-      "version": "1.1.9",
+      "version": "1.1.10",
       "tags": [
         "System",
         "Bar",
@@ -2440,7 +2440,7 @@
       "author": "adriamartin91",
       "description": "Manage SSH connections from ~/.ssh/config with active session detection and launcher integration.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Panel",
@@ -2460,7 +2460,7 @@
       "author": "sapjax",
       "description": "A local quick notes plugin with Markdown support.",
       "license": "MIT",
-      "version": "0.0.17",
+      "version": "0.0.18",
       "tags": [
         "Bar",
         "Panel",
@@ -2478,7 +2478,7 @@
       "author": "Pir0c0pter0",
       "description": "Theme-aware Syncthing status plugin with bar and panel integration",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Bar",
         "Panel",
@@ -2514,7 +2514,7 @@
       "author": "nineluj",
       "description": "Show Tailscale status in the menu bar and send/receive files via Taildrop.",
       "license": "MIT",
-      "version": "1.5.15",
+      "version": "1.5.16",
       "tags": [
         "Bar",
         "Network",
@@ -2569,7 +2569,7 @@
       "author": "Noctalia Team",
       "description": "A timer and stopwatch plugin for the bar & control center.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Utility"
@@ -2586,7 +2586,7 @@
       "author": "lonerOrz <lonerOrz@qq.com>",
       "description": "A simple todo list manager plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.10.15",
+      "version": "1.10.16",
       "tags": [
         "Bar",
         "Desktop",
@@ -2605,7 +2605,7 @@
       "author": "Domovoy",
       "description": "Mark a touchpad jump or phantom click from the bar and preserve evidence through the local touchpad-incident helper.",
       "license": "GPL-3.0",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Input",
@@ -2622,7 +2622,7 @@
       "author": "Cleboost",
       "description": "Quick translate in launcher",
       "license": "MIT",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "tags": [
         "Launcher"
       ],
@@ -2630,7 +2630,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.1",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "unicode-picker",
@@ -2654,7 +2654,7 @@
       "author": "BukoMoon",
       "description": "Checks for system updates and shows the update count. Click to run update command in a terminal.",
       "license": "GPLv3",
-      "version": "1.0.23",
+      "version": "1.0.24",
       "tags": [
         "Bar",
         "System"
@@ -2671,7 +2671,7 @@
       "author": "hennifant",
       "description": "Manage USB drives: detect, mount, unmount, safely eject, and browse files",
       "license": "MIT",
-      "version": "1.4.10",
+      "version": "1.4.11",
       "tags": [
         "Bar",
         "Panel",
@@ -2689,7 +2689,7 @@
       "author": "Suyash",
       "description": "A plugin integrating your mobile devices into a panel using Valent",
       "license": "GPLv2",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "tags": [
         "Bar",
         "Panel",
@@ -2708,7 +2708,7 @@
       "author": "spiros132",
       "description": "A plugin that uses a backend renderer to play videos as your wallpaper.",
       "license": "MIT",
-      "version": "3.0.22",
+      "version": "3.0.23",
       "tags": [
         "Bar",
         "Panel",
@@ -2744,8 +2744,8 @@
       "author": "Krendil",
       "description": "Open VS Code Folders and Workspaces",
       "license": "MIT",
-      "version": "1.0.7",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.8",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Development"
@@ -2761,7 +2761,7 @@
       "author": "tonigineer",
       "description": "A `lively` wallpaper selector.",
       "license": "MIT",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "tags": [
         "Desktop",
         "Theming"
@@ -2796,7 +2796,7 @@
       "author": "Sovereign",
       "description": "Shows the current weather condition and temperature.",
       "license": "MIT",
-      "version": "1.1.15",
+      "version": "1.1.16",
       "tags": [
         "Bar"
       ],
@@ -2829,7 +2829,7 @@
       "author": "dodaars",
       "description": "A weekly calendar plugin complementing Noctalia's inbuilt calendar service.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Panel",
@@ -2847,7 +2847,7 @@
       "author": "MorphoRust",
       "description": "Show a QR code to join the current Wi-Fi network",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Panel",
@@ -2885,7 +2885,7 @@
       "author": "Lokize",
       "description": "Display time from multiple timezones around the world with automatic rotation.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [],
       "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

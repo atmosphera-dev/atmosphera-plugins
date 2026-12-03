@@ -29,6 +29,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.cityField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.city.label") || "City"
       description: pluginApi?.tr("settings.city.desc") || "Enter your city name in English."
@@ -41,6 +42,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.countryField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.country.label") || "Country"
       description: pluginApi?.tr("settings.country.desc") || "Enter your country name or 2-letter code."

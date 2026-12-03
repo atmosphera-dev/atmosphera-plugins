@@ -1,7 +1,7 @@
 {
   "id": "wallcards",
   "name": "Wallcards",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "minNoctaliaVersion": "4.7.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "tonigineer",

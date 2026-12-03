@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import "../utils/utils.js" as U
 import "../utils"
 Item {
@@ -167,7 +166,7 @@ Item {
                     enabled: root.qrWifiPass !== ""
                     onClicked: {
                         root._copy(root.qrWifiPass)
-                        ToastService.showNotice(pluginApi?.tr("panel.passwordCopied"))
+                        root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.passwordCopied") })
                     }
                 }
             }
@@ -245,7 +244,7 @@ Item {
                             Qt.openUrlExternally(root.qrResult)
                         } else {
                             root._copy(root.qrResult)
-                            ToastService.showNotice(pluginApi?.tr("panel.copied"))
+                            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.copied") })
                         }
                     }
                 }

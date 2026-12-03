@@ -9,6 +9,7 @@ import "WeatherUtils.js" as Utils
 
 AtmoIconButtonHot {
     id: root
+    tooltipApi: root.pluginApi
     property ShellScreen screen
     property var pluginApi: null
     readonly property bool weatherReady: Settings.data.location.weatherEnabled && !!LocationService.data.weather

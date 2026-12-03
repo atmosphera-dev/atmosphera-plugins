@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 import "utils/gistSync.js" as GistSync
 import "utils/storage.js" as Storage
@@ -238,10 +237,10 @@ Item {
 
       if (success) {
         if (silent !== true) {
-          ToastService.showNotice(lastSyncMessage);
+          root.pluginApi?.showToast?.({ kind: "notice", title: lastSyncMessage });
         }
       } else {
-        ToastService.showError(lastSyncMessage);
+        root.pluginApi?.showToast?.({ kind: "error", title: lastSyncMessage });
       }
     });
   }
