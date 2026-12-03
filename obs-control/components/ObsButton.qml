@@ -6,6 +6,7 @@ import "../lib/Ui.js" as Ui
 
 AtmoIconButtonHot {
   id: root
+  tooltipApi: root.pluginApi
 
   property ShellScreen screen
   property var pluginApi

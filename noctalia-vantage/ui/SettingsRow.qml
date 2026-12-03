@@ -8,6 +8,8 @@ import qs.Services.System
 Item {
     id: root
 
+    property var tooltipApi: null
+    property string presentationIdentity: ""
     property string baseIcon
     property string checkedIcon: ""
     readonly property string icon: root.checked ? (checkedIcon === "" ? root.baseIcon + "-filled" : checkedIcon) : baseIcon
@@ -27,11 +29,11 @@ Item {
         anchors.fill: parent
 
         onEntered: {
-            TooltipService.show(root, root.tooltip, BarService.getTooltipDirection());
+            root.tooltipApi?.showTooltip?.(root, root.tooltip, { side: BarService.getTooltipDirection() });
         }
 
         onExited: {
-            TooltipService.hide();
+            root.tooltipApi?.hideTooltip?.(root);
         }
     }
 

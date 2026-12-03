@@ -78,6 +78,7 @@ Item {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "refresh"
               tooltipText: pluginApi?.tr("common.refresh")
               baseSize: Style.baseWidgetSize * 0.8
@@ -90,6 +91,7 @@ Item {
             }
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "close"
               tooltipText: pluginApi?.tr("common.close")
               baseSize: Style.baseWidgetSize * 0.8

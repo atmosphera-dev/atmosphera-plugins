@@ -23,7 +23,7 @@
       "author": "Atmosphera",
       "description": "Spatial overview map of niri windows and workspaces. Click tiles to focus, click rows to switch, or drag a window to move it.",
       "license": "GPL-3.0",
-      "version": "1.0.27",
+      "version": "1.0.28",
       "tags": [
         "Panel",
         "Niri",
@@ -1502,7 +1502,7 @@
       "author": "nZO",
       "description": "Connect to VPN via NetworkManager",
       "license": "MIT",
-      "version": "1.3.10",
+      "version": "1.3.11",
       "tags": [
         "Bar",
         "Panel",
@@ -1520,7 +1520,7 @@
       "author": "LazarH",
       "description": "Display scrolling news headlines from various sources using NewsAPI.org",
       "license": "MIT",
-      "version": "1.2.17",
+      "version": "1.2.18",
       "tags": [
         "Bar",
         "Panel",
@@ -1539,7 +1539,7 @@
       "author": "Duncan-Rose",
       "description": "Pick a KDL animation preset and write it as an include into your niri config",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Fun",
         "Niri",
@@ -1577,7 +1577,7 @@
       "author": "adrlau",
       "description": "Manage niri outputs: scale, mode, and more.",
       "license": "MIT",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "tags": [
         "Utility",
         "Bar",
@@ -1630,7 +1630,7 @@
       "author": "jfreed-dev",
       "description": "Idle-aware terminal screensaver for niri, driven by TerminalTextEffects.",
       "license": "GPL-3.0-only",
-      "version": "0.8.14",
+      "version": "0.8.15",
       "tags": [
         "Bar",
         "Utility",
@@ -1682,7 +1682,7 @@
       "author": "pir0c0pter0",
       "description": "Theme-aware calculator plugin for Noctalia on Niri with bar widget, floating panel and keyboard support",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Panel",
@@ -1700,7 +1700,7 @@
       "author": "cod3d <cod3ddot@proton.me>",
       "description": "GPU control with supergfxctl for noctalia.",
       "license": "MIT",
-      "version": "0.0.13",
+      "version": "0.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -1718,7 +1718,7 @@
       "author": "Sourajyoti Basak",
       "description": "Lenovo Vantage for Noctalia Shell",
       "license": "GPL-3.0-or-later",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "tags": [
         "Community"
       ],
@@ -1735,7 +1735,7 @@
       "author": "Умеджон Базаров",
       "description": "VPN/proxy manager for SSH, VLESS, VMess, SOCKS5 and Shadowsocks with routing rules and kill switch.",
       "license": "MIT",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "tags": [
         "Bar",
         "Panel",
@@ -1758,7 +1758,7 @@
       "author": "blackteaextract",
       "description": "Displays custom text, fortune quotes, or a random entry from a user-provided text file in the bar.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Fun"
@@ -1775,7 +1775,7 @@
       "author": "apt-get",
       "description": "A simple scratchpad for quick notes.",
       "license": "MIT",
-      "version": "1.1.17",
+      "version": "1.1.18",
       "tags": [
         "Bar",
         "Panel",
@@ -1793,7 +1793,7 @@
       "author": "maxe",
       "description": "Subscribe to ntfy topics and receive push notifications directly in your bar, with full theming support",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Panel",
@@ -1830,7 +1830,7 @@
       "author": "joniler",
       "description": "Monitor and control an NVIDIA Optimus dGPU on Hyprland — toggle Battery (dGPU sleeps) vs HDMI-Ready, see live power/VRAM, and list what is holding the GPU awake.",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Panel",
@@ -1852,8 +1852,8 @@
       "author": "Krendil",
       "description": "Open Neovim Sessions",
       "license": "MIT",
-      "version": "1.0.9",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.10",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Development"
@@ -1869,7 +1869,7 @@
       "author": "ayagmar",
       "description": "OBS recording, replay, and stream status widget for Noctalia.",
       "license": "MIT",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "tags": [
         "Bar",
         "Panel",
@@ -1888,8 +1888,8 @@
       "author": "0b10headedcalf",
       "description": "Switch between Obsidian vaults from the launcher.",
       "license": "MIT",
-      "version": "1.0.7",
-      "minAtmospheraVersion": "0.11.0",
+      "version": "1.0.8",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
         "Productivity"
@@ -1905,7 +1905,7 @@
       "author": "alxndrv",
       "description": "Plugin for controlling Philips Hue lights from the taskbar",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "Panel"
@@ -1922,7 +1922,7 @@
       "author": "minh",
       "description": "Manage OpenVPN3 VPN connections from the bar and control center",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -1942,7 +1942,7 @@
       "author": "blackteaextract",
       "description": "Toggle an on-screen keyboard (Squeekboard or wvkbd) with live availability detection, hover icons, and configurable settings. Supersedes squeekboard-toggle.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "System",
         "Bar",
@@ -1960,8 +1960,8 @@
       "author": "Qholin",
       "description": "A customizable parallax effect for the wallpaper based on the active workspace.",
       "license": "MIT",
-      "version": "1.0.12",
-      "minAtmospheraVersion": "0.12.0",
+      "version": "1.0.13",
+      "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop"
       ],
@@ -1993,7 +1993,7 @@
       "author": "blacku",
       "description": "A full-featured plugin manager with browsing, installation, and README viewer for Noctalia plugins.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2028,7 +2028,7 @@
       "author": "notprayasmitra",
       "description": "A pomodoro timer plugin to help boost productivity.",
       "license": "MIT",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "tags": [
         "Bar",
         "Productivity"
@@ -2045,7 +2045,7 @@
       "author": "adriamartin91",
       "description": "Monitor listening ports and their processes. Shows TCP/UDP ports with process info and kill functionality.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2065,7 +2065,7 @@
       "author": "Noctalia Team",
       "description": "A privacy indicator widget that shows when microphone, camera or screen sharing is active.",
       "license": "MIT",
-      "version": "1.2.24",
+      "version": "1.2.25",
       "tags": [
         "Bar",
         "Privacy",
@@ -2083,7 +2083,7 @@
       "author": "blessonmathewsam",
       "description": "Shows ProtonVPN connection status in the bar with a panel for connect/disconnect, kill switch toggle, and quick connect options. Requires the ProtonVPN CLI (protonvpn-cli) installed and authenticated.",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "Network",

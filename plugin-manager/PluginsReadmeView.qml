@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -282,6 +284,7 @@ Item {
         // README images (relative ones against the plugin folder) through
         // the shared image owner.
         NImageText {
+          tooltipApi: root.pluginApi
           visible: root._parseFailed && root._readmeBlocks.length > 0
           width: parent.width
           text: root._readmeBlocks.length > 0 && root._readmeBlocks[0].type === "raw" ? root._readmeBlocks[0].text : ""
@@ -297,6 +300,8 @@ Item {
           model: root._parseFailed ? [] : root._readmeBlocks
 
           delegate: Loader {
+            id: blockLoader
+            required property var modelData
             Layout.fillWidth: true
             Layout.topMargin: {
               if (!modelData) return 0
@@ -326,231 +331,238 @@ Item {
             }
 
             property var blockData: modelData
-          }
-        }
-      }
-    }
-  }
 
-  // ── Block Components ──
+            // ── Block Components ──
 
-  Component {
-    id: headingComponent
-    NImageText {
-      width: parent ? parent.width : 0
-      text: root._formatInline(blockData ? blockData.text : "")
-      format: "rich"
-      wrapMode: Text.WordWrap
-      color: AtmoColor.mOnSurface
-      fontWeight: Style.fontWeightBold
-      pointSize: {
-        if (!blockData) return Style.fontSizeM
-        switch (blockData.level) {
-          case 1: return Style.fontSizeXXL
-          case 2: return Style.fontSizeXL
-          case 3: return Style.fontSizeL
-          default: return Style.fontSizeM
-        }
-      }
-      onLinkActivated: link => root._safeOpenUrl(link)
-    }
-  }
-
-  Component {
-    id: paragraphComponent
-    NImageText {
-      width: parent ? parent.width : 0
-      text: root._formatInline(blockData ? blockData.text : "")
-      format: "rich"
-      wrapMode: Text.WordWrap
-      color: AtmoColor.mOnSurface
-      pointSize: Style.fontSizeM
-      onLinkActivated: link => root._safeOpenUrl(link)
-    }
-  }
-
-  Component {
-    id: codeComponent
-    Rectangle {
-      width: parent ? parent.width : 0
-      implicitHeight: codeText.implicitHeight + Style.margin2L
-      radius: Style.radiusS
-      color: AtmoColor.mSurfaceVariant
-      border.color: Style.boxBorderColor
-      border.width: Style.borderS
-
-      NText {
-        id: codeText
-        anchors.fill: parent
-        anchors.margins: Style.marginL
-        text: blockData ? blockData.text : ""
-        family: Settings.data.ui.fontFixed
-        wrapMode: Text.WordWrap
-        elide: Text.ElideNone
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeS
-      }
-    }
-  }
-
-  Component {
-    id: listComponent
-    ColumnLayout {
-      width: parent ? parent.width : 0
-      spacing: Style.marginXS
-
-      Repeater {
-        model: blockData ? blockData.items : []
-
-        delegate: RowLayout {
-          Layout.fillWidth: true
-          spacing: Style.marginS
-
-          NText {
-            text: blockData && blockData.ordered ? (index + 1) + "." : "\u2022"
-            color: AtmoColor.mPrimary
-            pointSize: Style.fontSizeM
-            Layout.alignment: Qt.AlignTop
-            Layout.preferredWidth: blockData && blockData.ordered ? Math.round(20 * Style.uiScaleRatio) : Math.round(12 * Style.uiScaleRatio)
-          }
-
-          NImageText {
-            text: root._formatInline(modelData)
-            format: "rich"
-            wrapMode: Text.WordWrap
-            color: AtmoColor.mOnSurface
-            pointSize: Style.fontSizeM
-            Layout.fillWidth: true
-            onLinkActivated: link => root._safeOpenUrl(link)
-          }
-        }
-      }
-    }
-  }
-
-  Component {
-    id: imageComponent
-    Item {
-      width: parent ? parent.width : 0
-      implicitHeight: readmeImage.height
-
-      // Through the shared image owner (any format, animation kept); an
-      // image that cannot be displayed stays as a labelled placeholder.
-      NImageIcon {
-        id: readmeImage
-        readonly property real maxWidth: Math.round(parent.width * 0.8)
-        readonly property var natural: imageState === "ready" ? imageResult : null
-        readonly property real placeholder: Math.round(Style.fontSizeXXL * 2 * Style.uiScaleRatio)
-        width: natural && natural.width > 0 ? Math.min(natural.width, maxWidth) : failed ? placeholder : 0
-        height: natural && natural.width > 0 ? Math.round(width * natural.height / natural.width) : failed ? placeholder : 0
-        sourceSize: Qt.size(Math.max(1, Math.ceil(maxWidth * Screen.devicePixelRatio)), Math.max(1, Math.ceil(maxWidth * Screen.devicePixelRatio)))
-        fillMode: Image.PreserveAspectFit
-        animationIntent: "preserve"
-        source: {
-          if (!blockData || !blockData.src) return ""
-          var src = blockData.src
-          if (src.indexOf("https://") === 0) {
-            var allowedHosts = [
-              "https://raw.githubusercontent.com/",
-              "https://github.com/",
-              "https://user-images.githubusercontent.com/",
-              "https://img.shields.io/",
-              "https://shields.io/",
-              "https://badgen.net/",
-              "https://i.imgur.com/",
-              "https://cdn.jsdelivr.net/",
-              "https://img.youtube.com/"
-            ]
-            for (var i = 0; i < allowedHosts.length; i++) {
-              if (src.indexOf(allowedHosts[i]) === 0) return src
+            Component {
+              id: headingComponent
+              NImageText {
+                tooltipApi: root.pluginApi
+                width: parent ? parent.width : 0
+                text: root._formatInline(blockLoader.blockData ? blockLoader.blockData.text : "")
+                format: "rich"
+                wrapMode: Text.WordWrap
+                color: AtmoColor.mOnSurface
+                fontWeight: Style.fontWeightBold
+                pointSize: {
+                  if (!blockLoader.blockData) return Style.fontSizeM
+                  switch (blockLoader.blockData.level) {
+                    case 1: return Style.fontSizeXXL
+                    case 2: return Style.fontSizeXL
+                    case 3: return Style.fontSizeL
+                    default: return Style.fontSizeM
+                  }
+                }
+                onLinkActivated: link => root._safeOpenUrl(link)
+              }
             }
-            return ""
+
+            Component {
+              id: paragraphComponent
+              NImageText {
+                tooltipApi: root.pluginApi
+                width: parent ? parent.width : 0
+                text: root._formatInline(blockLoader.blockData ? blockLoader.blockData.text : "")
+                format: "rich"
+                wrapMode: Text.WordWrap
+                color: AtmoColor.mOnSurface
+                pointSize: Style.fontSizeM
+                onLinkActivated: link => root._safeOpenUrl(link)
+              }
+            }
+
+            Component {
+              id: codeComponent
+              Rectangle {
+                width: parent ? parent.width : 0
+                implicitHeight: codeText.implicitHeight + Style.margin2L
+                radius: Style.radiusS
+                color: AtmoColor.mSurfaceVariant
+                border.color: Style.boxBorderColor
+                border.width: Style.borderS
+
+                NText {
+                  id: codeText
+                  anchors.fill: parent
+                  anchors.margins: Style.marginL
+                  text: blockLoader.blockData ? blockLoader.blockData.text : ""
+                  family: Settings.data.ui.fontFixed
+                  wrapMode: Text.WordWrap
+                  elide: Text.ElideNone
+                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: Style.fontSizeS
+                }
+              }
+            }
+
+            Component {
+              id: listComponent
+              ColumnLayout {
+                width: parent ? parent.width : 0
+                spacing: Style.marginXS
+
+                Repeater {
+                  model: blockLoader.blockData ? blockLoader.blockData.items : []
+
+                  delegate: RowLayout {
+                    required property int index
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: Style.marginS
+
+                    NText {
+                      text: blockLoader.blockData && blockLoader.blockData.ordered ? (index + 1) + "." : "\u2022"
+                      color: AtmoColor.mPrimary
+                      pointSize: Style.fontSizeM
+                      Layout.alignment: Qt.AlignTop
+                      Layout.preferredWidth: blockLoader.blockData && blockLoader.blockData.ordered ? Math.round(20 * Style.uiScaleRatio) : Math.round(12 * Style.uiScaleRatio)
+                    }
+
+                    NImageText {
+                      tooltipApi: root.pluginApi
+                      text: root._formatInline(modelData)
+                      format: "rich"
+                      wrapMode: Text.WordWrap
+                      color: AtmoColor.mOnSurface
+                      pointSize: Style.fontSizeM
+                      Layout.fillWidth: true
+                      onLinkActivated: link => root._safeOpenUrl(link)
+                    }
+                  }
+                }
+              }
+            }
+
+            Component {
+              id: imageComponent
+              Item {
+                width: parent ? parent.width : 0
+                implicitHeight: readmeImage.height
+
+                // Through the shared image owner (any format, animation kept); an
+                // image that cannot be displayed stays as a labelled placeholder.
+                NImageIcon {
+                  id: readmeImage
+                  readonly property real maxWidth: Math.round(parent.width * 0.8)
+                  readonly property var natural: imageState === "ready" ? imageResult : null
+                  readonly property real placeholder: Math.round(Style.fontSizeXXL * 2 * Style.uiScaleRatio)
+                  width: natural && natural.width > 0 ? Math.min(natural.width, maxWidth) : failed ? placeholder : 0
+                  height: natural && natural.width > 0 ? Math.round(width * natural.height / natural.width) : failed ? placeholder : 0
+                  sourceSize: Qt.size(Math.max(1, Math.ceil(maxWidth * Screen.devicePixelRatio)), Math.max(1, Math.ceil(maxWidth * Screen.devicePixelRatio)))
+                  fillMode: Image.PreserveAspectFit
+                  animationIntent: "preserve"
+                  source: {
+                    if (!blockLoader.blockData || !blockLoader.blockData.src) return ""
+                    var src = blockLoader.blockData.src
+                    if (src.indexOf("https://") === 0) {
+                      var allowedHosts = [
+                        "https://raw.githubusercontent.com/",
+                        "https://github.com/",
+                        "https://user-images.githubusercontent.com/",
+                        "https://img.shields.io/",
+                        "https://shields.io/",
+                        "https://badgen.net/",
+                        "https://i.imgur.com/",
+                        "https://cdn.jsdelivr.net/",
+                        "https://img.youtube.com/"
+                      ]
+                      for (var i = 0; i < allowedHosts.length; i++) {
+                        if (src.indexOf(allowedHosts[i]) === 0) return src
+                      }
+                      return ""
+                    }
+                    if (src.indexOf("http") === 0) return ""
+                    return root._readmeBaseUrl + src
+                  }
+                }
+              }
+            }
+
+            Component {
+              id: blockquoteComponent
+              RowLayout {
+                width: parent ? parent.width : 0
+                spacing: Style.marginM
+
+                Rectangle {
+                  Layout.preferredWidth: Math.round(3 * Style.uiScaleRatio)
+                  Layout.fillHeight: true
+                  color: AtmoColor.mPrimary
+                  radius: Style.radiusXS
+                }
+
+                NImageText {
+                  tooltipApi: root.pluginApi
+                  text: "<i>" + root._formatInline(blockLoader.blockData ? blockLoader.blockData.text : "") + "</i>"
+                  format: "rich"
+                  wrapMode: Text.WordWrap
+                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: Style.fontSizeM
+                  Layout.fillWidth: true
+                  onLinkActivated: link => root._safeOpenUrl(link)
+                }
+              }
+            }
+
+            Component {
+              id: tableComponent
+              NImageText {
+                tooltipApi: root.pluginApi
+                width: parent ? parent.width : 0
+                format: "rich"
+                wrapMode: Text.WordWrap
+                color: AtmoColor.mOnSurface
+                pointSize: Style.fontSizeS
+                onLinkActivated: link => root._safeOpenUrl(link)
+
+                text: {
+                  if (!blockLoader.blockData) return ""
+                  var borderColor = Style.boxBorderColor.toString()
+                  var headerBg = AtmoColor.mSurfaceVariant.toString()
+                  var textColor = AtmoColor.mOnSurface.toString()
+                  var altBg = Qt.alpha(AtmoColor.mSurfaceVariant, 0.3).toString()
+
+                  var html = '<table cellpadding="6" cellspacing="0" border="1" bordercolor="' + borderColor + '">'
+
+                  // Header
+                  if (blockLoader.blockData.headers && blockLoader.blockData.headers.length > 0) {
+                    html += '<tr>'
+                    for (var h = 0; h < blockLoader.blockData.headers.length; h++) {
+                      html += '<th bgcolor="' + headerBg + '" style="color:' + textColor + ';">'
+                      html += root._formatInline(blockLoader.blockData.headers[h])
+                      html += '</th>'
+                    }
+                    html += '</tr>'
+                  }
+
+                  // Rows
+                  var rows = blockLoader.blockData.rows || []
+                  for (var r = 0; r < rows.length; r++) {
+                    var rowBg = r % 2 === 1 ? ' bgcolor="' + altBg + '"' : ''
+                    html += '<tr' + rowBg + '>'
+                    for (var c = 0; c < rows[r].length; c++) {
+                      html += '<td style="color:' + textColor + ';">'
+                      html += root._formatInline(rows[r][c])
+                      html += '</td>'
+                    }
+                    html += '</tr>'
+                  }
+
+                  html += '</table>'
+                  return html
+                }
+              }
+            }
+
+            Component {
+              id: hrComponent
+              NDivider {
+                width: parent ? parent.width : 0
+              }
+            }
           }
-          if (src.indexOf("http") === 0) return ""
-          return root._readmeBaseUrl + src
         }
       }
-    }
-  }
-
-  Component {
-    id: blockquoteComponent
-    RowLayout {
-      width: parent ? parent.width : 0
-      spacing: Style.marginM
-
-      Rectangle {
-        Layout.preferredWidth: Math.round(3 * Style.uiScaleRatio)
-        Layout.fillHeight: true
-        color: AtmoColor.mPrimary
-        radius: Style.radiusXS
-      }
-
-      NImageText {
-        text: "<i>" + root._formatInline(blockData ? blockData.text : "") + "</i>"
-        format: "rich"
-        wrapMode: Text.WordWrap
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeM
-        Layout.fillWidth: true
-        onLinkActivated: link => root._safeOpenUrl(link)
-      }
-    }
-  }
-
-  Component {
-    id: tableComponent
-    NImageText {
-      width: parent ? parent.width : 0
-      format: "rich"
-      wrapMode: Text.WordWrap
-      color: AtmoColor.mOnSurface
-      pointSize: Style.fontSizeS
-      onLinkActivated: link => root._safeOpenUrl(link)
-
-      text: {
-        if (!blockData) return ""
-        var borderColor = Style.boxBorderColor.toString()
-        var headerBg = AtmoColor.mSurfaceVariant.toString()
-        var textColor = AtmoColor.mOnSurface.toString()
-        var altBg = Qt.alpha(AtmoColor.mSurfaceVariant, 0.3).toString()
-
-        var html = '<table cellpadding="6" cellspacing="0" border="1" bordercolor="' + borderColor + '">'
-
-        // Header
-        if (blockData.headers && blockData.headers.length > 0) {
-          html += '<tr>'
-          for (var h = 0; h < blockData.headers.length; h++) {
-            html += '<th bgcolor="' + headerBg + '" style="color:' + textColor + ';">'
-            html += root._formatInline(blockData.headers[h])
-            html += '</th>'
-          }
-          html += '</tr>'
-        }
-
-        // Rows
-        var rows = blockData.rows || []
-        for (var r = 0; r < rows.length; r++) {
-          var rowBg = r % 2 === 1 ? ' bgcolor="' + altBg + '"' : ''
-          html += '<tr' + rowBg + '>'
-          for (var c = 0; c < rows[r].length; c++) {
-            html += '<td style="color:' + textColor + ';">'
-            html += root._formatInline(rows[r][c])
-            html += '</td>'
-          }
-          html += '</tr>'
-        }
-
-        html += '</table>'
-        return html
-      }
-    }
-  }
-
-  Component {
-    id: hrComponent
-    NDivider {
-      width: parent ? parent.width : 0
     }
   }
 }

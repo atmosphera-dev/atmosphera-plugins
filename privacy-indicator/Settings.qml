@@ -86,6 +86,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.activeColorField
       NColorChoice {
+        tooltipApi: root.pluginApi
         label: pluginApi?.tr("settings.activeColor.label")
         description: pluginApi?.tr("settings.activeColor.desc")
         currentKey: root.activeColor
@@ -96,6 +97,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.inactiveColorField
       NColorChoice {
+        tooltipApi: root.pluginApi
         label: pluginApi?.tr("settings.inactiveColor.label")
         description: pluginApi?.tr("settings.inactiveColor.desc")
         currentKey: root.inactiveColor
@@ -136,6 +138,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.micFilterRegexField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.micFilterRegex.label")
         description: pluginApi?.tr("settings.micFilterRegex.desc")
@@ -148,6 +151,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.camFilterRegexField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         label: pluginApi?.tr("settings.camFilterRegex.label")
         description: pluginApi?.tr("settings.camFilterRegex.desc")

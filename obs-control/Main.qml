@@ -442,44 +442,35 @@ Item {
   function showActionToast(payload, policy) {
     const translated = Ui.toastPayload(pluginApi, payload)
     const showOpenVideosAction = payload.openVideos && policy.openVideosAfterStop && policy.videosPath !== "" && policy.videosOpener !== ""
-    const actionLabel = showOpenVideosAction ? pluginApi.tr("toast.actions.open_videos") : ""
     const lifetime = _lifetime;
-    const actionCallback = showOpenVideosAction ? function() {
-      if (lifetime.alive) root.openVideosForPolicy(policy)
-    } : null
+    const action = showOpenVideosAction ? {
+      label: pluginApi.tr("toast.actions.open_videos"),
+      onTriggered: () => {
+        if (lifetime.alive) root.openVideosForPolicy(policy)
+      }
+    } : undefined
 
-    ToastService.showNotice(translated.title, translated.body, "", successToastDurationMs, actionLabel, actionCallback)
+    root.pluginApi?.showToast?.({ kind: "notice", title: translated.title,
+      description: translated.body, durationMs: successToastDurationMs, action: action })
   }
 
   function showProcessErrorToast(detail) {
     const body = detail && detail !== "" ? detail : pluginApi.tr("toast.error.body")
 
-    ToastService.showNotice(
-      pluginApi.tr("toast.error.title"),
-      body,
-      "",
-      errorToastDurationMs
-    )
+    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("toast.error.title"),
+      description: body, durationMs: errorToastDurationMs })
   }
 
   function showUnavailableToast() {
     if (websocketSupportMissing) {
-      ToastService.showNotice(
-        pluginApi.tr("toast.qt_websockets_missing.title"),
-        transportUnavailableBody(),
-        "",
-        errorToastDurationMs
-      )
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("toast.qt_websockets_missing.title"),
+        description: transportUnavailableBody(), durationMs: errorToastDurationMs })
       return
     }
 
     if (websocketConfigMissing) {
-      ToastService.showNotice(
-        pluginApi.tr("toast.websocket_config_missing.title"),
-        transportUnavailableBody(),
-        "",
-        errorToastDurationMs
-      )
+      root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("toast.websocket_config_missing.title"),
+        description: transportUnavailableBody(), durationMs: errorToastDurationMs })
       return
     }
 

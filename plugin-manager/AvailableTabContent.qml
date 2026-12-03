@@ -1,8 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
@@ -62,17 +63,17 @@ ColumnLayout {
     if (!pluginApi) return;
     var title = pluginApi.tr("panel.title")
     var msg = pluginApi.tr("panel.installing", { plugin: pluginMetadata.name })
-    ToastService.showNotice(title, msg);
+    root.pluginApi?.showToast?.(root, { kind: "notice", title: title, description: msg });
 
     PluginService.installPlugin(pluginMetadata, false, function (success, error, registeredKey) {
       if (!pluginApi) return;
       if (success) {
         var successMsg = pluginApi.tr("panel.install-success", { plugin: pluginMetadata.name })
-        ToastService.showNotice(title, successMsg);
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: title, description: successMsg });
         PluginService.enablePlugin(registeredKey);
       } else {
         var errorMsg = pluginApi.tr("panel.install-error", { error: error || pluginApi.tr("panel.unknown-error") })
-        ToastService.showError(title, errorMsg);
+        root.pluginApi?.showToast?.(root, { kind: "error", title: title, description: errorMsg });
       }
     });
   }
@@ -127,6 +128,7 @@ ColumnLayout {
     spacing: Style.marginM
 
     NTextInput {
+      tooltipApi: root.pluginApi
       placeholderText: I18n.tr("placeholders.search")
       inputIconName: "search"
       text: root.pluginSearchText
@@ -135,6 +137,7 @@ ColumnLayout {
     }
 
     AtmoIconButton {
+      tooltipApi: root.pluginApi
       icon: "refresh"
       tooltipText: pluginApi?.tr("panel.refresh")
       baseSize: Style.baseWidgetSize * 0.9
@@ -219,6 +222,7 @@ ColumnLayout {
       }
 
       delegate: NBox {
+        required property var modelData
         Layout.fillWidth: true
         Layout.leftMargin: Style.borderS
         Layout.rightMargin: Style.borderS
@@ -294,6 +298,7 @@ ColumnLayout {
             Layout.fillWidth: true
 
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               icon: "external-link"
               baseSize: Style.baseWidgetSize * 0.7
               tooltipText: pluginApi?.tr("panel.open-plugin-page")
@@ -313,6 +318,7 @@ ColumnLayout {
 
             // Install button
             AtmoIconButton {
+              tooltipApi: root.pluginApi
               visible: modelData.downloaded === false && !PluginService.installingPlugins[modelData.id]
               icon: "download"
               baseSize: Style.baseWidgetSize * 0.7

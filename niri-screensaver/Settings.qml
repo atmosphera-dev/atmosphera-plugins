@@ -270,6 +270,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.logoDirField
         NTextInputButton {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.logo-dir")
           description: pluginApi?.tr("settings.logo-dir-desc")
@@ -306,6 +307,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.includeEffectsField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.include-effects")
           description: pluginApi?.tr("settings.include-effects-desc")
@@ -319,6 +321,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.excludeEffectsField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.exclude-effects")
           description: pluginApi?.tr("settings.exclude-effects-desc")
@@ -407,6 +410,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.clockFormatField
         NTextInput {
+          tooltipApi: root.pluginApi
           Layout.fillWidth: true
           label: pluginApi?.tr("settings.clock-format")
           description: pluginApi?.tr("settings.clock-format-desc")

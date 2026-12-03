@@ -83,6 +83,7 @@ Item {
         }
 
         AtmoIconButton {
+          tooltipApi: root.pluginApi
           icon: "settings"
           tooltipText: root.pluginApi?.tr("panel.actions.open_settings") ?? ""
           Layout.alignment: Qt.AlignTop
