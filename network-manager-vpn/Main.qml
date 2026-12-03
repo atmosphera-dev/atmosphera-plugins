@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 QtObject {
   id: root
@@ -10,12 +9,12 @@ QtObject {
 
   // One NetworkManager owner; only the originating action's notification
   // policy is selected. Completion never borrows a newer caller's settings.
-  function capturePolicy(context) {
+  function capturePolicy(context, notify) {
     context = context || pluginApi?.settingsContext;
     if (!context?.current())
       return null;
     return {
-      toast: context.settingsView.disableToastNotifications ? null : ToastService
+      notify: context.settingsView.disableToastNotifications ? null : notify
     };
   }
 
@@ -90,15 +89,12 @@ QtObject {
     command: ["nmcli", "connection", "up", "uuid", targetUuid]
     onExited: exitCode => {
       if (exitCode === 0)
-        actionPolicy?.toast?.showNotice(t("toast.connectedTo", {
-                                            name: targetName
-                                          }));
+        actionPolicy?.notify?.({ kind: "notice", title: t("toast.connectedTo", { name: targetName }) });
       else {
         root.stopLoading(targetUuid);
-        actionPolicy?.toast?.showError(t("toast.connectionError", {
-                                           name: targetName
-                                         }));
+        actionPolicy?.notify?.({ kind: "error", title: t("toast.connectionError", { name: targetName }) });
       }
+      actionPolicy = null;
       root.refresh();
     }
   }
@@ -110,15 +106,12 @@ QtObject {
     command: ["nmcli", "connection", "down", "uuid", targetUuid]
     onExited: exitCode => {
       if (exitCode === 0)
-        actionPolicy?.toast?.showNotice(t("toast.disconnectedFrom", {
-                                            name: targetName
-                                          }));
+        actionPolicy?.notify?.({ kind: "notice", title: t("toast.disconnectedFrom", { name: targetName }) });
       else {
         root.stopLoading(targetUuid);
-        actionPolicy?.toast?.showError(t("toast.disconnectionError", {
-                                           name: targetName
-                                         }));
+        actionPolicy?.notify?.({ kind: "error", title: t("toast.disconnectionError", { name: targetName }) });
       }
+      actionPolicy = null;
       root.refresh();
     }
   }
@@ -150,13 +143,10 @@ QtObject {
     command: ["nmcli", "connection", "delete", "uuid", targetUuid]
     onExited: exitCode => {
       if (exitCode === 0)
-        actionPolicy?.toast?.showNotice(t("toast.vpnRemoved", {
-                                            "name": targetName
-                                          }));
+        actionPolicy?.notify?.({ kind: "notice", title: t("toast.vpnRemoved", { name: targetName }) });
       else
-        actionPolicy?.toast?.showError(t("toast.vpnRemoveError", {
-                                           "name": targetName
-                                         }));
+        actionPolicy?.notify?.({ kind: "error", title: t("toast.vpnRemoveError", { name: targetName }) });
+      actionPolicy = null;
       root.refresh();
     }
   }
@@ -190,8 +180,8 @@ QtObject {
     });
   }
 
-  function connectTo(uuid, context) {
-    const policy = capturePolicy(context);
+  function connectTo(uuid, context, notify) {
+    const policy = capturePolicy(context, notify);
     if (!policy) return "stale";
     if (_connectProc.running) return "busy";
     _connectProc.actionPolicy = policy;
@@ -215,8 +205,8 @@ QtObject {
     return "accepted";
   }
 
-  function disconnectFrom(uuid, context) {
-    const policy = capturePolicy(context);
+  function disconnectFrom(uuid, context, notify) {
+    const policy = capturePolicy(context, notify);
     if (!policy) return "stale";
     if (_disconnectProc.running) return "busy";
     _disconnectProc.actionPolicy = policy;
@@ -254,8 +244,8 @@ QtObject {
     _editProc.running = true;
   }
 
-  function removeConnection(uuid, context) {
-    const policy = capturePolicy(context);
+  function removeConnection(uuid, context, notify) {
+    const policy = capturePolicy(context, notify);
     if (!policy) return "stale";
     if (_removeProc.running) return "busy";
     _removeProc.actionPolicy = policy;

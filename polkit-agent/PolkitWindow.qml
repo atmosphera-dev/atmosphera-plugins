@@ -8,7 +8,6 @@ import Quickshell.Services.Polkit
 import Quickshell.Wayland
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 PanelWindow {
     id: polkitWindow
@@ -22,10 +21,11 @@ PanelWindow {
         target: flow
         function onFailedChanged() {
             if (flow && flow.failed) {
-                ToastService.showError(
-                    pluginApi ? pluginApi.tr("error.failed.title") : "Authentication Failed",
-                    pluginApi ? pluginApi.tr("error.failed.message") : "The password you entered was incorrect."
-                )
+                polkitWindow.pluginApi?.showToast?.(contentContainer, {
+                    kind: "error",
+                    title: pluginApi ? pluginApi.tr("error.failed.title") : "Authentication Failed",
+                    description: pluginApi ? pluginApi.tr("error.failed.message") : "The password you entered was incorrect."
+                })
             }
         }
     }

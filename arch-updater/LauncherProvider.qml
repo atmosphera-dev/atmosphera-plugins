@@ -11,6 +11,11 @@ Item {
   property var launcher: null
   property string name: "Arch Updater"
 
+  function deferredFeedback(host) {
+    const receipt = host?.deferToast?.();
+    return receipt ? request => receipt.show(request) : null;
+  }
+
   function handleCommand(searchText) {
     return searchText.startsWith(">au-search");
   }
@@ -32,8 +37,8 @@ Item {
             "description": pluginApi.tr("launcher.update"),
             "icon": "arrow-big-down-lines",
             "isTablerIcon": true,
-            "onActivate": function () {
-              root.updater?.update();
+            "onActivate": function (host) {
+              root.updater?.update(request => host?.showToast?.(request), () => root.deferredFeedback(host));
             }
           },
           {
@@ -84,9 +89,11 @@ Item {
                        "description": updates[i].oldVer + " -> " + updates[i].newVer,
                        "icon": icon,
                        "isTablerIcon": isTabler,
-                       "onActivate": function () {
+                       "onActivate": function (host) {
                          // Open url to the package
-                         root.pluginApi.mainInstance.openURL(updates[i].source, updates[i].id);
+                         const source = updates[i].source;
+                         const notify = source === "system" ? root.deferredFeedback(host) : request => host?.showToast?.(request);
+                         root.pluginApi.mainInstance.openURL(source, updates[i].id, notify);
                        }
                      });
     }

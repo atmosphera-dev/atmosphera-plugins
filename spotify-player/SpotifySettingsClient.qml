@@ -3,13 +3,13 @@ import Quickshell
 import Quickshell.Io
 import "Auth.js" as Auth
 import qs.Commons
-import qs.Services.UI
 
 // Main owns this client and its IO, not any particular Panel or Settings page.
 Item {
   id: root
   required property var settingsContext
   required property var observation
+  required property var backgroundFeedback
   required property var retire
   readonly property bool current: settingsContext.current()
   property var _runtimeApi: null
@@ -284,7 +284,7 @@ Item {
     if (_activePlayback !== job) return;
     let closing = null;
     if (ok && playing) {
-      ToastService.showNotice(job.input.api.tr("panel.notif"), job.title, "music");
+      backgroundFeedback?.({ kind: "notice", title: job.input.api.tr("panel.notif"), description: job.title, icon: "music" });
       _playbackClose = job.input.api;
       if (!_queuedShuffle) _queuedShuffle = {input: job.input, state: shuffleState};
     } else if (!playing) {

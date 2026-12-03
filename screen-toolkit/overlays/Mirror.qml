@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtMultimedia
 import Quickshell
@@ -5,7 +7,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
+import "../utils/Feedback.js" as Feedback
 import "../utils/utils.js" as U
 import "../utils"
 Item {
@@ -14,6 +16,9 @@ Item {
     property var actionPolicy: null
     property var _pendingShot: null
     property var _recordPolicy: null
+    property var _recordFeedback: null
+    property Item _cameraFeedbackItem: null
+    property int _viewGeneration: 0
     property bool isVisible: false
     function show(screen, policy) {
         if (!policy?.context.current()) return false
@@ -29,6 +34,7 @@ Item {
         _cameraActive = true
     }
     function hide() {
+        ++_viewGeneration
         isVisible      = false
         _pendingShot   = null
         _cameraActive  = false
@@ -99,7 +105,7 @@ Item {
     function _doScreenshot() {
         const camera = _imgCapture
         if (!camera || _pendingShot || screenshotProc.running || !actionPolicy?.context.current()) return
-        _pendingShot = {camera: camera, policy: actionPolicy}
+        _pendingShot = {camera: camera, policy: actionPolicy, view: _captureFeedbackView()}
         const id = camera.captureToFile(TempPaths.path("mirror-shot-" + Date.now() + ".png"))
         if (id < 0) _onImageCaptureError(camera)
     }
@@ -107,14 +113,23 @@ Item {
         const shot = _pendingShot
         if (!shot || shot.camera !== camera) return null
         _pendingShot = null
-        return shot.policy
+        return shot
+    }
+    function _captureFeedbackView() {
+        return { item: _cameraFeedbackItem, generation: _viewGeneration, policy: actionPolicy }
+    }
+    function _showCompletion(view, options) {
+        return Feedback.showViewCompletion(pluginApi, view, isVisible, _viewGeneration,
+            _cameraFeedbackItem, actionPolicy, options)
     }
     function _onImageCaptureError(camera) {
-        const policy = _takePendingShot(camera)
-        if (policy?.context.current()) ToastService.showError(pluginApi?.tr("mirror.screenshotFailed"))
+        const shot = _takePendingShot(camera)
+        if (shot?.policy?.context.current())
+            _showCompletion(shot.view, { kind: "error", title: pluginApi?.tr("mirror.screenshotFailed") })
     }
     function _onImageCaptured(camera, tmpPath) {
-        const policy = _takePendingShot(camera)
+        const shot = _takePendingShot(camera)
+        const policy = shot?.policy
         if (!policy?.context.current()) return false
         var home    = Quickshell.env("HOME")
         var dir     = U.screenshotDir(home, policy.settings.screenshotPath)
@@ -123,6 +138,7 @@ Item {
         if (root.isFlipped) filters.push("hflip")
         if (root.isSquare)  filters.push("crop=min(iw\\,ih):min(iw\\,ih)")
         screenshotProc.actionPolicy = policy
+        screenshotProc.feedbackView = shot.view
         screenshotProc.destPath = dir + "/" + file
         screenshotProc.exec({ command: [
             "bash", scriptsDir + "mirror-screenshot.sh",
@@ -132,6 +148,7 @@ Item {
     ToolProcess {
         id: screenshotProc
         property var actionPolicy: null
+        property var feedbackView: null
         property string destPath: ""
         onExited: (code) => {
             if (!actionPolicy?.context.current()) return
@@ -141,17 +158,19 @@ Item {
                     if (mi && typeof mi.pinFile === "function")
                         mi.pinFile(destPath, root._primaryScreen)
                 }
-                ToastService.showNotice(
-                    root.pluginApi?.tr("mirror.screenshotSaved"),
-                    destPath, "camera")
+                root._showCompletion(feedbackView, {
+                    kind: "notice", title: root.pluginApi?.tr("mirror.screenshotSaved"),
+                    description: destPath, icon: "camera"
+                })
             } else {
-                ToastService.showError(root.pluginApi?.tr("mirror.screenshotFailed"))
+                root._showCompletion(feedbackView, { kind: "error", title: root.pluginApi?.tr("mirror.screenshotFailed") })
             }
         }
     }
     function _doStartRecord() {
         if (!root._recorder || root._isSaving || recSaveProc.running || !actionPolicy?.context.current()) return
         root._recordPolicy = actionPolicy
+        root._recordFeedback = { recorder: root._recorder, view: _captureFeedbackView() }
         var tmpPath = TempPaths.path("mirror-record-" + Date.now() + ".mp4")
         root._recTmpPath  = tmpPath
         root._recorder.outputLocation = "file://" + tmpPath
@@ -178,6 +197,7 @@ Item {
         if (root.isFlipped) filters.push("hflip")
         if (root.isSquare)  filters.push("crop=min(iw\\,ih):min(iw\\,ih)")
         recSaveProc.savedPath = dir + "/" + file
+        recSaveProc.feedbackView = root._recordFeedback?.view
         recSaveProc.exec({ command: [
             "bash", scriptsDir + "mirror-record.sh",
             root._recTmpPath, dir, file, filters.join(","),
@@ -187,17 +207,19 @@ Item {
     ToolProcess {
         id: recSaveProc
         property string savedPath: ""
+        property var feedbackView: null
         onExited: (code) => {
             root._isSaving   = false
             root._recElapsed = 0
             root._recTmpPath = ""
             if (!root._recordPolicy?.context.current()) return
             if (code === 0)
-                ToastService.showNotice(
-                    root.pluginApi?.tr("mirror.recordSaved"),
-                    recSaveProc.savedPath, "device-floppy")
+                root._showCompletion(feedbackView, {
+                    kind: "notice", title: root.pluginApi?.tr("mirror.recordSaved"),
+                    description: recSaveProc.savedPath, icon: "device-floppy"
+                })
             else
-                ToastService.showError(root.pluginApi?.tr("mirror.recordFailed"))
+                root._showCompletion(feedbackView, { kind: "error", title: root.pluginApi?.tr("mirror.recordFailed") })
         }
     }
     Timer {
@@ -248,12 +270,16 @@ Item {
                         Item {
                             anchors.fill: parent
                             Component.onCompleted: {
+                                root._cameraFeedbackItem = fullMask
                                 root._imgCapture = imgCap
                                 root._recorder   = mediaRec
                             }
                             Component.onDestruction: {
                                 root._takePendingShot(imgCap)
-                                if (root._imgCapture === imgCap)   root._imgCapture = null
+                                if (root._imgCapture === imgCap) {
+                                    root._imgCapture = null
+                                    root._cameraFeedbackItem = null
+                                }
                                 if (root._recorder   === mediaRec) root._recorder   = null
                             }
                             CaptureSession {
@@ -292,7 +318,10 @@ Item {
                                         elapsedRecTimer.stop()
                                         root._recTmpPath  = ""
                                         root._recElapsed  = 0
-                                        ToastService.showError(root.pluginApi?.tr("mirror.recordFailed"))
+                                        const activeRecord = root._recordFeedback
+                                        const view = activeRecord?.recorder === mediaRec
+                                            ? activeRecord.view : (root._recorder === mediaRec ? root._captureFeedbackView() : null)
+                                        root._showCompletion(view, { kind: "error", title: root.pluginApi?.tr("mirror.recordFailed") })
                                     }
                                 }
                             }
@@ -441,10 +470,10 @@ Item {
                                     root.xPos = Math.max(0, Math.min(win.screen.width  - root.currentWidth,  root.xPos))
                                     root.yPos = Math.max(0, Math.min(win.screen.height - root.currentHeight, root.yPos))
                                 }
-                                onEntered: TooltipService.show(parent, root.isSquare
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root.isSquare
                                     ? root.pluginApi?.tr("tooltips.switchToWide")
                                     : root.pluginApi?.tr("tooltips.switchToSquare"))
-                                onExited: TooltipService.hide()
+                                 onExited: root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                         Rectangle {
@@ -456,10 +485,10 @@ Item {
                                 id: flipHover
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true
                                 onClicked: root.isFlipped = !root.isFlipped
-                                onEntered: TooltipService.show(parent, root.isFlipped
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root.isFlipped
                                     ? root.pluginApi?.tr("tooltips.unflipCamera")
                                     : root.pluginApi?.tr("tooltips.flipCamera"))
-                                onExited: TooltipService.hide()
+                                 onExited: root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                         Rectangle {
@@ -473,8 +502,8 @@ Item {
                                     if (root._isRecording) root._doScreenshot()
                                     else root._startCountdown("screenshot")
                                 }
-                                onEntered: TooltipService.show(parent, root.pluginApi?.tr("mirror.takeScreenshot"))
-                                onExited:  TooltipService.hide()
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("mirror.takeScreenshot"))
+                                 onExited:  root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                         Rectangle {
@@ -495,10 +524,10 @@ Item {
                                     if (root._isRecording) root._doStopRecord()
                                     else root._startCountdown("record")
                                 }
-                                onEntered: TooltipService.show(parent, root._isRecording
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root._isRecording
                                     ? root.pluginApi?.tr("mirror.stopRecord")
                                     : root.pluginApi?.tr("mirror.startRecord"))
-                                onExited: TooltipService.hide()
+                                 onExited: root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                         Rectangle {
@@ -518,10 +547,10 @@ Item {
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true
                                 enabled: !root._isRecording
                                 onClicked: root._audioEnabled = !root._audioEnabled
-                                onEntered: TooltipService.show(parent, root._audioEnabled
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root._audioEnabled
                                     ? root.pluginApi?.tr("mirror.micDisable")
                                     : root.pluginApi?.tr("mirror.micEnable"))
-                                onExited: TooltipService.hide()
+                                 onExited: root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                         Rectangle {
@@ -533,10 +562,10 @@ Item {
                                 id: pinToggleMA
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true
                                 onClicked: root._pinOnShot = !root._pinOnShot
-                                onEntered: TooltipService.show(parent, root._pinOnShot
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root._pinOnShot
                                     ? root.pluginApi?.tr("mirror.pinDisable")
                                     : root.pluginApi?.tr("mirror.pinEnable"))
-                                onExited: TooltipService.hide()
+                                 onExited: root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                         Rectangle {
@@ -548,8 +577,8 @@ Item {
                                 id: camHover
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true
                                 onClicked: root.cameraIndex = (root.cameraIndex + 1) % mediaDevices.videoInputs.length
-                                onEntered: TooltipService.show(parent, root.pluginApi?.tr("tooltips.switchCamera"))
-                                onExited:  TooltipService.hide()
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("tooltips.switchCamera"))
+                                 onExited:  root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                         Rectangle {
@@ -561,8 +590,8 @@ Item {
                                 id: closeHover
                                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: root.hide()
-                                onEntered: TooltipService.show(parent, root.pluginApi?.tr("mirror.close"))
-                                onExited:  TooltipService.hide()
+                                 onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("mirror.close"))
+                                 onExited:  root.pluginApi?.hideTooltip?.(parent)
                             }
                         }
                     }

@@ -1,10 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
+import "../utils/Feedback.js" as Feedback
 import "../utils/utils.js" as U
 import "../utils"
 Variants {
@@ -14,6 +16,7 @@ Variants {
     property string _capturePath: ""
     property int _session: 0
     property var    mainInstance: null
+    readonly property var pluginApi: mainInstance?.pluginApi
     property var actionPolicy: null
     readonly property bool busy: instances.some(window => window.operationBusy)
     property bool   isVisible: false
@@ -416,36 +419,41 @@ Variants {
         ToolProcess {
             id: copyProc
             property var actionPolicy: null
+            property int session: -1
             onRunningChanged: if (!running) overlayWin.isSaving = false
             onExited: (code) => {
                 overlayWin.isSaving = false
                 if (actionPolicy !== root.actionPolicy || !actionPolicy?.context.current()) return
                 if (code === 0) {
-                    ToastService.showNotice(root.mainInstance?.pluginApi?.tr("annotate.copied"), "", "copy")
-                    root.hide()
+                    const sameView = overlayWin.shareCurrent(session, actionPolicy) && overlayWin.isPrimary
+                    Feedback.showCompletion(root.pluginApi, fullMask, sameView, { kind: "notice", title: root.pluginApi?.tr("annotate.copied"), icon: "copy" })
+                    if (sameView) root.hide()
                 } else {
-                    ToastService.showError(root.mainInstance?.pluginApi?.tr("annotate.copyFailed"))
+                    Feedback.showCompletion(root.pluginApi, fullMask, overlayWin.shareCurrent(session, actionPolicy) && overlayWin.isPrimary, { kind: "error", title: root.pluginApi?.tr("annotate.copyFailed") })
                 }
             }
         }
         ToolProcess {
             id: clipFlattenProc
             property var actionPolicy: null
+            property int session: -1
             onRunningChanged: if (!running) overlayWin.isSaving = false
             onExited: (code) => {
                 overlayWin.isSaving = false
                 if (actionPolicy !== root.actionPolicy || !actionPolicy?.context.current()) return
                 if (code === 0) {
-                    ToastService.showNotice(root.mainInstance?.pluginApi?.tr("annotate.copied"), "", "copy")
-                    root.hide()
+                    const sameView = overlayWin.shareCurrent(session, actionPolicy) && overlayWin.isPrimary
+                    Feedback.showCompletion(root.pluginApi, fullMask, sameView, { kind: "notice", title: root.pluginApi?.tr("annotate.copied"), icon: "copy" })
+                    if (sameView) root.hide()
                 } else {
-                    ToastService.showError(root.mainInstance?.pluginApi?.tr("annotate.copyFailed"))
+                    Feedback.showCompletion(root.pluginApi, fullMask, overlayWin.shareCurrent(session, actionPolicy) && overlayWin.isPrimary, { kind: "error", title: root.pluginApi?.tr("annotate.copyFailed") })
                 }
             }
         }
         ToolProcess {
             id: saveFileProc
             property var actionPolicy: null
+            property int session: -1
             onRunningChanged: if (!running) overlayWin.isSaving = false
             stdout: StdioCollector {}
             onExited: (code) => {
@@ -453,12 +461,14 @@ Variants {
                 if (actionPolicy !== root.actionPolicy || !actionPolicy?.context.current()) return
                 if (code === 0) {
                     var dest = saveFileProc.stdout.text.trim()
-                    ToastService.showNotice(
-                        root.mainInstance?.pluginApi?.tr("annotate.savedTo", { dest: dest }),
-                        dest, "device-floppy")
-                    root.hide()
+                    const sameView = overlayWin.shareCurrent(session, actionPolicy) && overlayWin.isPrimary
+                    Feedback.showCompletion(root.pluginApi, fullMask, sameView, {
+                        kind: "notice", title: root.pluginApi?.tr("annotate.savedTo", { dest: dest }),
+                        description: dest, icon: "device-floppy"
+                    })
+                    if (sameView) root.hide()
                 } else {
-                    ToastService.showError(root.mainInstance?.pluginApi?.tr("annotate.saveFileFailed"))
+                    Feedback.showCompletion(root.pluginApi, fullMask, overlayWin.shareCurrent(session, actionPolicy) && overlayWin.isPrimary, { kind: "error", title: root.pluginApi?.tr("annotate.saveFileFailed") })
                 }
             }
         }
@@ -512,9 +522,10 @@ Variants {
 							overlayWin.showSharePopover = false
 							wlCopyUrlProc.exec({ command: ["bash", "-c",
 								"printf '%s' " + U.shellEscape(url) + " | wl-copy"] })
-							ToastService.showNotice(
-								root.mainInstance?.pluginApi?.tr("annotate.shareUrl"),
-								url, "link")
+							root.pluginApi?.showToast?.(fullMask, {
+								kind: "notice", title: root.pluginApi?.tr("annotate.shareUrl"),
+								description: url, icon: "link"
+							})
 						}
 						return
 					}
@@ -536,11 +547,11 @@ Variants {
 				var msg    = root.mainInstance?.pluginApi?.tr(msgKey)
 				if (skipPop) {
 					overlayWin.showSharePopover = false
-					ToastService.showError(msg)
+					root.pluginApi?.showToast?.(fullMask, { kind: "error", title: msg })
 				} else {
 					// popover is open — it already shows uploadFailed state,
 					// but also fire a toast so the user knows why
-					ToastService.showError(msg)
+					root.pluginApi?.showToast?.(fullMask, { kind: "error", title: msg })
 				}
 			}
 		}
@@ -686,12 +697,13 @@ Variants {
                             overlayWin.showSharePopover = false
                             wlCopyUrlProc.exec({ command: ["bash", "-c",
                                 "printf '%s' " + U.shellEscape(overlayWin.shareUrl) + " | wl-copy"] })
-                            ToastService.showNotice(
-                                root.mainInstance?.pluginApi?.tr("annotate.shareUrl"),
-                                overlayWin.shareUrl, "link")
+                            root.pluginApi?.showToast?.(fullMask, {
+                                kind: "notice", title: root.pluginApi?.tr("annotate.shareUrl"),
+                                description: overlayWin.shareUrl, icon: "link"
+                            })
                         }
-                        onEntered: TooltipService.show(parent, root.mainInstance?.pluginApi?.tr("annotate.sharePopoverCopy"))
-                        onExited:  TooltipService.hide()
+                        onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("annotate.sharePopoverCopy"))
+                        onExited:  root.pluginApi?.hideTooltip?.(parent)
                     }
                 }
             }
@@ -740,6 +752,7 @@ Variants {
             Repeater {
                 model: overlayWin.strokes.filter(s => s.type === "blur" && !s.preview)
                 delegate: Item {
+                    required property var modelData
                     x:      Math.min(modelData.x1, modelData.x2)
                     y:      Math.min(modelData.y1, modelData.y2)
                     width:  Math.abs(modelData.x2 - modelData.x1)
@@ -1120,6 +1133,8 @@ Variants {
                 anchors.verticalCenter:   vertical ? undefined               : parent.verticalCenter
             }
             component ToolBtn: Rectangle {
+                id: toolButton
+                required property var modelData
                 property string toolId:   ""
                 property string iconName: ""
                 property string tip:      ""
@@ -1147,11 +1162,12 @@ Variants {
                         overlayWin.tool     = toolId
                         overlayWin.textMode = false
                     }
-                    onEntered: TooltipService.show(parent, tip)
-                    onExited:  TooltipService.hide()
+                    onEntered: root.pluginApi?.showTooltip?.(parent, toolButton.tip)
+                    onExited:  root.pluginApi?.hideTooltip?.(parent)
                 }
             }
                         component ZoomBtn: Rectangle {
+                id: zoomButton
                 property string iconName:   ""
                 property string tip:        ""
                 property bool   btnEnabled: true
@@ -1173,11 +1189,12 @@ Variants {
                     hoverEnabled: true
                     cursorShape:  Qt.PointingHandCursor
                     onClicked:    parent.clicked()
-                    onEntered:    TooltipService.show(parent, tip)
-                    onExited:     TooltipService.hide()
+                    onEntered:    root.pluginApi?.showTooltip?.(parent, zoomButton.tip)
+                    onExited:     root.pluginApi?.hideTooltip?.(parent)
                 }
             }
             component ActionBtn: Rectangle {
+                id: actionButton
                 property string iconName: ""
                 property string tip:      ""
                 property bool   danger:   false
@@ -1206,11 +1223,12 @@ Variants {
                     cursorShape:  parent.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
                     enabled:      !parent.disabled
                     onClicked:    parent.clicked()
-                    onEntered:    TooltipService.show(parent, tip)
-                    onExited:     TooltipService.hide()
+                    onEntered:    root.pluginApi?.showTooltip?.(parent, actionButton.tip)
+                    onExited:     root.pluginApi?.hideTooltip?.(parent)
                 }
             }
             component SaveBtn: Rectangle {
+                id: saveButton
                 property string iconName:   ""
                 property string labelText:  ""
                 property string tip:        ""
@@ -1237,8 +1255,8 @@ Variants {
                     cursorShape:  Qt.PointingHandCursor
                     enabled:      !overlayWin.isSaving
                     onClicked:  parent.clicked()
-                    onEntered:  TooltipService.show(parent, tip)
-                    onExited:   TooltipService.hide()
+                    onEntered:  root.pluginApi?.showTooltip?.(parent, saveButton.tip)
+                    onExited:   root.pluginApi?.hideTooltip?.(parent)
                 }
             }
             property real _dragSx:  0; property real _dragSy:  0
@@ -1281,8 +1299,8 @@ Variants {
                         overlayWin._tbUserX = toolbar._dragStx + (gp.x - toolbar._dragSx)
                         overlayWin._tbUserY = toolbar._dragSty + (gp.y - toolbar._dragSy)
                     }
-                    onEntered: TooltipService.show(parent, root.mainInstance?.pluginApi?.tr("annotate.dragToolbar"))
-                    onExited:  TooltipService.hide()
+                    onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("annotate.dragToolbar"))
+                    onExited:  root.pluginApi?.hideTooltip?.(parent)
                 }
             }
             readonly property var toolDefs: [
@@ -1414,8 +1432,8 @@ Variants {
                             id: colorBtnH
                             anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: overlayWin.showPopover = !overlayWin.showPopover
-                            onEntered: TooltipService.show(parent, root.mainInstance?.pluginApi?.tr("annotate.colorSize"))
-                            onExited:  TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("annotate.colorSize"))
+                            onExited:  root.pluginApi?.hideTooltip?.(parent)
                         }
                     }
                     ToolbarSeparator {}
@@ -1517,8 +1535,8 @@ Variants {
                             id: colorBtnV
                             anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: overlayWin.showPopover = !overlayWin.showPopover
-                            onEntered: TooltipService.show(parent, root.mainInstance?.pluginApi?.tr("annotate.colorSize"))
-                            onExited:  TooltipService.hide()
+                            onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("annotate.colorSize"))
+                            onExited:  root.pluginApi?.hideTooltip?.(parent)
                         }
                     }
                     ToolbarSeparator {}
@@ -1613,6 +1631,8 @@ Variants {
                     Repeater {
                         model: toolbar.colorDefs
                         delegate: Rectangle {
+                            id: colorSwatchH
+                            required property string modelData
                             width: 20; height: 20; radius: 10; color: modelData
                             border.color: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? AtmoColor.mPrimary : Qt.rgba(0, 0, 0, 0.15)
                             border.width: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? Style.borderM : Style.borderS
@@ -1621,7 +1641,7 @@ Variants {
                             MouseArea {
                                 id: chH
                                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { overlayWin.drawColor = modelData; overlayWin.showPopover = false }
+                                onClicked: { overlayWin.drawColor = colorSwatchH.modelData; overlayWin.showPopover = false }
                             }
                         }
                     }
@@ -1629,19 +1649,21 @@ Variants {
                     Repeater {
                         model: toolbar.sizeDefs
                         delegate: Rectangle {
+                            id: sizeButtonH
+                            required property var modelData
                             width: 28; height: 24; radius: Style.radiusS
                             color: overlayWin.drawSize === modelData.size ? Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16)) : (shH.containsMouse ? AtmoColor.mHover : "transparent")
                             border.color: overlayWin.drawSize === modelData.size ? AtmoColor.mPrimary : "transparent"
                             border.width: Style.borderS
                             Row {
                                 anchors.centerIn: parent; spacing: Style.marginXS
-                                Rectangle { width: modelData.size * 2; height: modelData.size * 2; radius: modelData.size; color: overlayWin.drawColor; anchors.verticalCenter: parent.verticalCenter }
-                                NText { text: modelData.label; pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                                Rectangle { width: sizeButtonH.modelData.size * 2; height: sizeButtonH.modelData.size * 2; radius: sizeButtonH.modelData.size; color: overlayWin.drawColor; anchors.verticalCenter: parent.verticalCenter }
+                                NText { text: sizeButtonH.modelData.label; pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea {
                                 id: shH
                                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { overlayWin.drawSize = modelData.size; overlayWin.showPopover = false }
+                                onClicked: { overlayWin.drawSize = sizeButtonH.modelData.size; overlayWin.showPopover = false }
                             }
                         }
                     }
@@ -1654,21 +1676,23 @@ Variants {
                     Repeater {
                         model: toolbar.colorDefs
                         delegate: Item {
+                            id: colorSwatchV
+                            required property string modelData
                             width: 32; height: 20
                             Rectangle {
                                 width:  Style.marginXL + Style.marginXXS
                                 height: Style.marginXL + Style.marginXXS
                                 radius: Math.round((Style.marginXL + Style.marginXXS) / 2)
                                 anchors.centerIn: parent
-                                color:        modelData
-                                border.color: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? AtmoColor.mPrimary : Qt.rgba(0, 0, 0, 0.15)
-                                border.width: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? Style.borderM : Style.borderS
+                                color:        colorSwatchV.modelData
+                                border.color: overlayWin.drawColor.toString().toUpperCase() === colorSwatchV.modelData.toUpperCase() ? AtmoColor.mPrimary : Qt.rgba(0, 0, 0, 0.15)
+                                border.width: overlayWin.drawColor.toString().toUpperCase() === colorSwatchV.modelData.toUpperCase() ? Style.borderM : Style.borderS
                                 scale: chV.containsMouse ? 1.2 : 1
                                 Behavior on scale { NumberAnimation { duration: 80 } }
                                 MouseArea {
                                     id: chV
                                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                    onClicked: { overlayWin.drawColor = modelData; overlayWin.showPopover = false }
+                                    onClicked: { overlayWin.drawColor = colorSwatchV.modelData; overlayWin.showPopover = false }
                                 }
                             }
                         }
@@ -1677,19 +1701,21 @@ Variants {
                     Repeater {
                         model: toolbar.sizeDefs
                         delegate: Rectangle {
+                            id: sizeButtonV
+                            required property var modelData
                             width: 32; height: 24; radius: Style.radiusS
                             color: overlayWin.drawSize === modelData.size ? Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16)) : (shV.containsMouse ? AtmoColor.mHover : "transparent")
                             border.color: overlayWin.drawSize === modelData.size ? AtmoColor.mPrimary : "transparent"
                             border.width: Style.borderS
                             Row {
                                 anchors.centerIn: parent; spacing: Style.marginXS
-                                Rectangle { width: modelData.size * 2; height: modelData.size * 2; radius: modelData.size; color: overlayWin.drawColor; anchors.verticalCenter: parent.verticalCenter }
-                                NText { text: modelData.label; pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                                Rectangle { width: sizeButtonV.modelData.size * 2; height: sizeButtonV.modelData.size * 2; radius: sizeButtonV.modelData.size; color: overlayWin.drawColor; anchors.verticalCenter: parent.verticalCenter }
+                                NText { text: sizeButtonV.modelData.label; pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea {
                                 id: shV
                                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { overlayWin.drawSize = modelData.size; overlayWin.showPopover = false }
+                                onClicked: { overlayWin.drawSize = sizeButtonV.modelData.size; overlayWin.showPopover = false }
                             }
                         }
                     }
@@ -1746,6 +1772,8 @@ Variants {
             var home     = Quickshell.env("HOME") || ""
             var settings = policy.settings
             saveFileProc.actionPolicy = policy
+            const session = root._session
+            saveFileProc.session = session
             var filename = U.buildFilename("annotate", ".png", settings?.filenameFormat)
             var custom   = root._annotateOutputDir()
             if (root.zoomScale > 1.0) {
@@ -1767,7 +1795,7 @@ Variants {
                     if (!policy.context.current()) { overlayWin.isSaving = false; return }
                     if (!result || !result.saveToFile(TempPaths.path("screen-toolkit-overlay.png"))) {
                         overlayWin.isSaving = false
-                        ToastService.showError(root.mainInstance?.pluginApi?.tr("annotate.saveFileFailed"))
+                        Feedback.showCompletion(root.pluginApi, fullMask, overlayWin.shareCurrent(session, policy) && overlayWin.isPrimary, { kind: "error", title: root.pluginApi?.tr("annotate.saveFileFailed") })
                         return
                     }
                     if (custom === "__auto__") {
@@ -1797,6 +1825,9 @@ Variants {
             if (!policy?.context.current()) return false
             copyProc.actionPolicy = policy
             clipFlattenProc.actionPolicy = policy
+            const session = root._session
+            copyProc.session = session
+            clipFlattenProc.session = session
             overlayWin.isSaving = true
             if (root.zoomScale > 1.0) {
                 copyProc.exec({ command: [
@@ -1807,7 +1838,7 @@ Variants {
                     if (!policy.context.current()) { overlayWin.isSaving = false; return }
                     if (!result || !result.saveToFile(TempPaths.path("screen-toolkit-overlay.png"))) {
                         overlayWin.isSaving = false
-                        ToastService.showError(root.mainInstance?.pluginApi?.tr("annotate.copyFailed"))
+                        Feedback.showCompletion(root.pluginApi, fullMask, overlayWin.shareCurrent(session, policy) && overlayWin.isPrimary, { kind: "error", title: root.pluginApi?.tr("annotate.copyFailed") })
                         return
                     }
                     clipFlattenProc.exec({ command: [
