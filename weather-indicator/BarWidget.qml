@@ -66,20 +66,15 @@ Item {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     onEntered: if (root.s.tooltipOption !== "disable") TooltipService.show(root, Utils.getTooltipRows(LocationService.data.weather, root.s.tooltipOption, Settings.data.location.useFahrenheit, Settings.data.location.use12hourFormat, (s) => pluginApi?.tr(s), LocationService, I18n), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)))
     onExited: TooltipService.hide()
-    onClicked: (mouse) => mouse.button === Qt.LeftButton ? pluginApi?.openPanel(screen, root) : PanelService.showContextMenu(contextMenu, root, screen)
+    onClicked: (mouse) => mouse.button === Qt.LeftButton ? pluginApi?.openPanel(screen, root) : root.openWidgetMenu()
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-    model: [
-      { label: pluginApi?.tr("menu.openPanel"), action: "open", icon: "calendar" },
-      { label: pluginApi?.tr("menu.settings"), action: "settings", icon: "settings" }
-    ]
-    onTriggered: (action) => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "open") pluginApi.openPanel(screen, root);
-      else BarService.openPluginSettings(screen, pluginApi.manifest);
-    }
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [
+      { id: "open", label: root.pluginApi.tr("menu.openPanel"), icon: "calendar" }
+    ], action => {
+      if (action === "open")
+        root.pluginApi.openPanel(root.screen, root);
+    });
   }
 }

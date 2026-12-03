@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 import "MusicUtils.js" as MusicUtils
 
@@ -905,18 +904,6 @@ Item {
     });
   }
 
-  function openSettings() {
-    var screen = pluginApi?.panelOpenScreen;
-    if (screen) {
-      BarService.openPluginSettings(screen, pluginApi.manifest);
-      return;
-    }
-
-    pluginApi?.withCurrentScreen(function (currentScreen) {
-      BarService.openPluginSettings(currentScreen, pluginApi.manifest);
-    });
-  }
-
   function previewItemsEqual(left, right) {
     var leftId = String(left?.id || "").trim();
     var rightId = String(right?.id || "").trim();
@@ -1435,7 +1422,7 @@ Item {
           AtmoIconButton {
             icon: "settings"
             tooltipText: pluginApi?.tr("panel.openSettings")
-            onClicked: root.openSettings()
+            onClicked: root.pluginApi?.openSettings(root)
           }
 
           AtmoIconButton {

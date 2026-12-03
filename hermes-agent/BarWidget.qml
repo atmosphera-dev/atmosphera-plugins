@@ -201,7 +201,7 @@ Item {
         summaryPopup.toggleAt(root, root.screen);
       } else if (mouse.button === Qt.RightButton) {
         summaryPopup.close();
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
 
@@ -209,27 +209,19 @@ Item {
     onExited: TooltipService.hide()
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-    screen: root.screen
-
-    model: {
-      var items = [
-        { "label": pluginApi?.tr("bar.openPanel"), "action": "open", "icon": "message-circle" },
-        { "label": pluginApi?.tr("bar.newSession"), "action": "new-session", "icon": "plus" },
-        { "label": pluginApi?.tr("bar.interrupt"), "action": "interrupt", "icon": "octagon" },
-        { "label": pluginApi?.tr("bar.refresh"), "action": "refresh", "icon": "refresh" }
+  function openWidgetMenu() {
+    pluginApi?.showContextMenu(root, () => {
+      const items = [
+        { "label": pluginApi?.tr("bar.openPanel"), "id": "open", "icon": "message-circle" },
+        { "label": pluginApi?.tr("bar.newSession"), "id": "new-session", "icon": "plus" },
+        { "label": pluginApi?.tr("bar.interrupt"), "id": "interrupt", "icon": "octagon" },
+        { "label": pluginApi?.tr("bar.refresh"), "id": "refresh", "icon": "refresh" }
       ];
       if (!root.clientOnlyMode && (root.status === "offline" || root.status === "unknown")) {
-        items.push({ "label": pluginApi?.tr("bar.startGateway"), "action": "start-gateway", "icon": "power" });
+        items.push({ "label": pluginApi?.tr("bar.startGateway"), "id": "start-gateway", "icon": "power" });
       }
-      items.push({ "label": pluginApi?.tr("settings.title"), "action": "settings", "icon": "settings" });
       return items;
-    }
-
-    onTriggered: function(action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(root.screen);
+    }, action => {
       if (action === "open") {
         root.openHermesPanel();
       } else if (action === "new-session") {
@@ -241,10 +233,8 @@ Item {
         mainInstance?.refreshState(pluginApi.settingsContext);
       } else if (action === "start-gateway") {
         mainInstance?.startGateway(pluginApi.settingsContext);
-      } else if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi?.manifest);
       }
-    }
+    });
   }
 
   Components.SummaryPopup {
@@ -261,6 +251,6 @@ Item {
     }
     onInterrupt: mainInstance?.interrupt(pluginApi.settingsContext)
     onRefresh: mainInstance?.refreshState(pluginApi.settingsContext)
-    onSettings: BarService.openPluginSettings(root.screen, pluginApi?.manifest)
+    onSettings: root.pluginApi?.openSettings(root)
   }
 }

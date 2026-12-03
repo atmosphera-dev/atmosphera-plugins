@@ -1,7 +1,7 @@
 {
   "id": "network-manager-vpn",
   "name": "Network Manager VPN",
-  "version": "1.3.9",
+  "version": "1.3.10",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "nZO",

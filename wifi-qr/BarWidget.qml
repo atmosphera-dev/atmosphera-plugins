@@ -70,7 +70,7 @@ Item {
           pluginApi.openPanel(root.screen, root);
         }
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       }
     }
     onEntered: {
@@ -82,26 +82,12 @@ Item {
   }
 
   // Right-click context menu
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("bar_widget.open_panel") || "Open Panel",
-        "action": "open-panel",
-        "icon": "qrcode"
-      },
-    ]
-
-    onTriggered: action => {
-                   contextMenu.close();
-                   PanelService.closeContextMenu(screen);
-
-                   if (action === "open-panel") {
-                     if (pluginApi) {
-                       pluginApi.openPanel(root.screen, root);
-                     }
-                   }
-                 }
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => [
+      { id: "open-panel", label: root.pluginApi.tr("bar_widget.open_panel") || "Open Panel", icon: "qrcode" }
+    ], action => {
+      if (action === "open-panel")
+        root.pluginApi.openPanel(root.screen, root);
+    }, { kind: "content" });
   }
 }

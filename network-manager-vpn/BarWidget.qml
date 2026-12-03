@@ -4,7 +4,6 @@ import Quickshell
 import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.UI
-import qs.Widgets
 
 Item {
     id: root
@@ -37,23 +36,6 @@ Item {
         Logger.i("NetworkManagerVPN", "Bar widget loaded");
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [{
-            "label": pluginApi?.tr("settings.pluginSettings"),
-            "action": "plugin-settings",
-            "icon": "settings"
-        }]
-        onTriggered: (action) => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-            if (action === "plugin-settings")
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-
-        }
-    }
-
     BarPill {
         id: pill
         barLayout: root.layout
@@ -71,7 +53,7 @@ Item {
         onRightClicked: {
             if (pluginApi)
                 pluginApi.closePanel(root.screen);
-            PanelService.showContextMenu(contextMenu, pill, screen);
+            root.pluginApi?.showContextMenu(pill, []);
         }
         customIconColor: AtmoColor.resolveColorKeyOptional(root.connectedCount > 0 ? root.connectedColor : root.disconnectedColor)
         customTextColor: AtmoColor.resolveColorKeyOptional(root.connectedCount > 0 ? root.connectedColor : root.disconnectedColor)

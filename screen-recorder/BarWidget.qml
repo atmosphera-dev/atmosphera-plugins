@@ -88,61 +88,46 @@ AtmoIconButton {
     }
 
     onRightClicked: {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
     }
 
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: {
-            var items = [];
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => {
+            const items = [];
 
             // Replay controls (only when replay is enabled)
             if (cfg.replayEnabled ?? defaults.replayEnabled ?? false) {
                 if (mainInstance?.isReplaying) {
                     items.push({
                         "label": pluginApi.tr("messages.save-replay"),
-                        "action": "save-replay",
+                        "id": "save-replay",
                         "icon": "device-floppy"
                     });
                     items.push({
                         "label": pluginApi.tr("messages.stop-replay"),
-                        "action": "stop-replay",
+                        "id": "stop-replay",
                         "icon": "stop"
                     });
                 } else {
                     items.push({
                         "label": pluginApi.tr("messages.start-replay"),
-                        "action": "start-replay",
+                        "id": "start-replay",
                         "icon": "player-play"
                     });
                 }
             }
 
-            items.push({
-                "label": I18n.tr("actions.widget-settings"),
-                "action": "widget-settings",
-                "icon": "settings"
-            });
-
             return items;
-        }
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
-            if (action === "widget-settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-            } else if (action === "start-replay" && mainInstance) {
+        }, action => {
+            if (action === "start-replay" && mainInstance) {
                 mainInstance.startReplay(pluginApi.settingsContext);
             } else if (action === "stop-replay" && mainInstance) {
                 mainInstance.stopReplay();
             } else if (action === "save-replay" && mainInstance) {
                 mainInstance.saveReplay();
             }
-        }
+        });
     }
 
 }

@@ -11,7 +11,6 @@ import QtQuick
 import Quickshell
 
 import qs.Commons
-import qs.Widgets
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 
@@ -61,9 +60,7 @@ Item {
 
         onClicked: root.pluginApi?.openPanel(root.screen, this)
 
-        onRightClicked: {
-            PanelService.showContextMenu(contextMenu, pill, root.screen);
-        }
+        onRightClicked: root.openWidgetMenu(pill)
 
         Rectangle {
             id: badge
@@ -82,43 +79,29 @@ Item {
         }
     }
 
-    // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NPopupContextMenu.qml
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu(item) {
+        root.pluginApi?.showContextMenu(item, () => [
             {
                 "label": root.currentLabel,
-                "action": "current",
+                "id": "current",
                 "icon": root.currentIcon,
                 "enabled": false
             },
             {
                 "label": root.pluginApi?.tr("context-menu.refresh"),
-                "action": "refresh",
+                "id": "refresh",
                 "icon": "refresh",
-                "enabled": root.pluginCore?.available && !root.pluginCore?.busy
+                "enabled": (root.pluginCore?.available ?? false) && !root.pluginCore?.busy
             },
             {
                 "label": "Access settings in the control center",
-                "action": "widget-settings",
+                "id": "settings-info",
                 "icon": "settings",
                 "enabled": false
             }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(root.screen);
-
-            switch (action) {
-            case "refresh":
+        ], action => {
+            if (action === "refresh")
                 root.settingsConsumer?.refresh();
-                break;
-            case "widget-settings":
-                // TODO: unsupported for now
-                break;
-            }
-        }
+        }, { kind: "content" });
     }
 }

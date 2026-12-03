@@ -33,27 +33,5 @@ AtmoIconButton {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": I18n.tr("actions.widget-settings"),
-        "action": "widget-settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: function(action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "widget-settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
-      }
-    }
-  }
-
-  onRightClicked: {
-    PanelService.showContextMenu(contextMenu, root, screen);
-  }
+  onRightClicked: pluginApi?.showContextMenu(root, [])
 }

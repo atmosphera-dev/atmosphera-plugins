@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
   id: root
@@ -68,11 +67,7 @@ Item {
             icon: "settings"
             tooltipText: I18n.tr("tooltips.open-settings")
             baseSize: Style.baseWidgetSize * 0.8
-            onClicked: {
-              var screen = pluginApi?.panelOpenScreen
-              if (screen && pluginApi?.manifest)
-                BarService.openPluginSettings(screen, pluginApi.manifest)
-            }
+            onClicked: root.pluginApi?.openSettings(root)
           }
 
           AtmoIconButton {

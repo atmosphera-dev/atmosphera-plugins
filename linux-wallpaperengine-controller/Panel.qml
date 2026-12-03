@@ -739,13 +739,7 @@ Item {
             mainInstance?.reload(true, pluginApi?.settingsContext);
           }
         }
-        onSettingsRequested: {
-          const screen = pluginApi?.panelOpenScreen;
-          BarService.openPluginSettings(screen, pluginApi?.manifest);
-          if (pluginApi) {
-            pluginApi.togglePanel(screen);
-          }
-        }
+        onSettingsRequested: pluginApi?.openSettings(root, {closeSource: true})
         onSearchTextUpdateRequested: text => root.searchText = text
         onClearSearchRequested: root.searchText = ""
         onFilterDropdownToggleRequested: (x, y, width) => {

@@ -1,8 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.Commons
-import qs.Services.UI
-import qs.Widgets
 
 Item {
     id: root
@@ -59,20 +57,6 @@ Item {
         }
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-        model: [
-            { "label": pluginApi?.tr("menu.settings"), "action": "settings", "icon": "settings" }
-        ]
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-            if (action === "settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-            }
-        }
-    }
-
     MouseArea {
         id: mouseArea
         anchors.fill: parent
@@ -81,9 +65,9 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
             if (mouse.button === Qt.LeftButton) {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
+                root.pluginApi?.openSettings(root);
             } else if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, screen);
+                root.pluginApi?.showContextMenu(root, []);
             }
         }
     }

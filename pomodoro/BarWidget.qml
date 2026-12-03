@@ -108,56 +108,41 @@ Item {
     }
   }
 
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: {
+  function openWidgetMenu() {
+    root.pluginApi?.showContextMenu(root, () => {
       var items = [];
 
       if (mainInstance) {
         if (mainInstance.pomodoroRunning || mainInstance.pomodoroRemainingSeconds > 0 || mainInstance.pomodoroTotalSeconds > 0) {
           items.push({
             "label": mainInstance.pomodoroRunning ? pluginApi.tr("panel.pause") : pluginApi.tr("panel.resume"),
-            "action": "toggle",
+            "id": "toggle",
             "icon": mainInstance.pomodoroRunning ? "media-pause" : "media-play"
           });
 
           items.push({
             "label": pluginApi.tr("panel.skip"),
-            "action": "skip",
+            "id": "skip",
             "icon": "player-skip-forward"
           });
 
           items.push({
             "label": pluginApi.tr("panel.reset"),
-            "action": "reset",
+            "id": "reset",
             "icon": "refresh"
           });
 
           items.push({
             "label": pluginApi.tr("panel.reset-all"),
-            "action": "reset-all",
+            "id": "reset-all",
             "icon": "rotate"
           });
         }
       }
 
-      items.push({
-        "label": pluginApi.tr("panel.settings"),
-        "action": "widget-settings",
-        "icon": "settings"
-      });
-
       return items;
-    }
-
-    onTriggered: action => {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-
-      if (action === "widget-settings") {
-        BarService.openPluginSettings(screen, pluginApi.manifest);
-      } else if (mainInstance) {
+    }, action => {
+      if (mainInstance) {
         if (action === "toggle") {
           if (mainInstance.pomodoroRunning) {
             mainInstance.pomodoroPause();
@@ -172,7 +157,7 @@ Item {
           mainInstance.pomodoroSkip();
         }
       }
-    }
+    });
   }
 
   MouseArea {
@@ -188,7 +173,7 @@ Item {
           pluginApi.openPanel(root.screen, root)
         }
       } else if (mouse.button === Qt.RightButton) {
-        PanelService.showContextMenu(contextMenu, root, screen);
+        root.openWidgetMenu();
       } else if (mouse.button === Qt.MiddleButton) {
         if (!mainInstance)
           return

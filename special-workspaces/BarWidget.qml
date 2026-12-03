@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Commons
 import qs.Services.Compositor
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -185,7 +184,7 @@ Item {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: function (mouse) {
                 if (mouse.button === Qt.RightButton) {
-                    PanelService.showContextMenu(contextMenu, root, screen);
+                    root.pluginApi?.showContextMenu(root, []);
                     return;
                 }
 
@@ -268,7 +267,7 @@ Item {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: function (mouse) {
                 if (mouse.button === Qt.RightButton) {
-                    PanelService.showContextMenu(contextMenu, root, screen);
+                    root.pluginApi?.showContextMenu(root, []);
                     return;
                 }
                 Hyprland.dispatch(`togglespecialworkspace ${wsPill.modelData.shortName}`);
@@ -279,27 +278,6 @@ Item {
     }
 
     // --- Context Menu ---
-
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
-            {
-                "label": pluginApi?.tr("menu.settings"),
-                "action": "settings",
-                "icon": "settings"
-            }
-        ]
-
-        onTriggered: function (action) {
-            contextMenu.close();
-            PanelService.closeContextMenu(screen);
-
-            if (action === "settings") {
-                BarService.openPluginSettings(screen, pluginApi.manifest);
-            }
-        }
-    }
 
     // --- Layouts ---
 

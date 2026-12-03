@@ -58,40 +58,26 @@ Item {
         });
     }
 
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
+    function openWidgetMenu() {
+        root.pluginApi?.showContextMenu(root, () => [
             {
                 "label": mainInst?.enabled ? pluginApi?.tr("bar.disable") : pluginApi?.tr("bar.enable"),
-                "action": "toggle",
+                "id": "toggle",
                 "icon": mainInst?.enabled ? "player-pause" : "player-play"
             },
             {
                 "label": pluginApi?.tr("bar.refresh"),
-                "action": "refresh",
+                "id": "refresh",
                 "icon": "refresh"
-            },
-            {
-                "label": pluginApi?.tr("bar.settings"),
-                "action": "settings",
-                "icon": "settings"
             }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close();
-            PanelService.closeContextMenu(root.screen);
-
+        ], action => {
             if (action === "toggle" && pluginApi?.pluginSettings) {
                 pluginApi.pluginSettings.enabled = !(mainInst?.enabled ?? true);
                 pluginApi.saveSettings();
             } else if (action === "refresh" && mainInst) {
                 mainInst.requestPoll(true);
-            } else if (action === "settings") {
-                BarService.openPluginSettings(root.screen, pluginApi.manifest);
             }
-        }
+        });
     }
 
     Rectangle {
@@ -164,7 +150,7 @@ Item {
 
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, root.screen);
+                root.openWidgetMenu();
             } else if (pluginApi) {
                 pluginApi.openPanel(root.screen, root);
             }

@@ -1,6 +1,5 @@
 import Quickshell
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
@@ -35,26 +34,6 @@ AtmoIconButton {
   onClicked: {
     if (pluginApi) {
       pluginApi.openPanel(root.screen, this);
-    }
-  }
-
-  NPopupContextMenu {
-    id: contextMenu
-
-    model: [
-      {
-        "label": pluginApi?.tr("menu.settings"),
-        "action": "settings",
-        "icon": "settings"
-      },
-    ]
-
-    onTriggered: function (action) {
-      contextMenu.close();
-      PanelService.closeContextMenu(screen);
-      if (action === "settings") {
-        BarService.openPluginSettings(root.screen, pluginApi.manifest);
-      }
     }
   }
 }

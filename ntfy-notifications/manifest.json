@@ -1,7 +1,7 @@
 {
   "id": "ntfy-notifications",
   "name": "ntfy Notifications",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "minNoctaliaVersion": "4.4.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "maxe",

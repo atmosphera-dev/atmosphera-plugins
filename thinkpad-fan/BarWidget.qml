@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
     id: root
@@ -89,29 +88,6 @@ Item {
         : (root.isOff ? root.colorLevel0 : root.colorAuto)
 
     // ===== NATIVE NOCTALIA CONTEXT MENU =====
-    NPopupContextMenu {
-        id: contextMenu
-
-        model: [
-            {
-                "label": pluginApi?.tr("menu.widget-settings"),
-                "action": "settings",
-                "icon": "settings"
-            }
-        ]
-
-        onTriggered: action => {
-            contextMenu.close()
-            PanelService.closeContextMenu(screen)
-
-            if (action === "settings") {
-                if (pluginApi?.manifest) {
-                    BarService.openPluginSettings(screen, pluginApi.manifest)
-                }
-            }
-        }
-    }
-
     // ===== GRAPHICAL INTERFACE (CAPSULE) =====
     Rectangle {
         id: visualCapsule
@@ -156,7 +132,7 @@ Item {
         
         onClicked: (mouse) => {
             if (mouse.button === Qt.RightButton) {
-                PanelService.showContextMenu(contextMenu, root, screen)
+                root.pluginApi?.showContextMenu(root, [])
             } else if (mouse.button === Qt.LeftButton) {
                 if (root.allowPopupOpening && pluginApi && typeof pluginApi.openPanel === "function") {
                     pluginApi.openPanel(root.screen, root);
