@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
     id: root
@@ -187,17 +186,11 @@ Item {
             if (root._retired || !admitted?.context?.current()) return;
             if (exitCode === 0) {
                 if (admitted.showNotifications) {
-                    ToastService.showNotice(
-                        pluginApi?.tr("notifications.mounted"),
-                        mountProc.deviceLabel || mountProc.devicePath
-                    )
+                    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("notifications.mounted"), description: mountProc.deviceLabel || mountProc.devicePath })
                 }
             } else {
                 const errMsg = String(mountError.text).trim()
-                ToastService.showError(
-                    pluginApi?.tr("notifications.mount-failed"),
-                    errMsg || mountProc.devicePath
-                )
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("notifications.mount-failed"), description: errMsg || mountProc.devicePath })
             }
             root.scheduleRefresh(admitted)
         }
@@ -219,17 +212,11 @@ Item {
             if (root._retired || !admitted?.context?.current()) return;
             if (exitCode === 0) {
                 if (admitted.showNotifications) {
-                    ToastService.showNotice(
-                        pluginApi?.tr("notifications.unmounted"),
-                        unmountProc.deviceLabel || unmountProc.devicePath
-                    )
+                    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("notifications.unmounted"), description: unmountProc.deviceLabel || unmountProc.devicePath })
                 }
             } else {
                 const errMsg = String(unmountError.text).trim()
-                ToastService.showError(
-                    pluginApi?.tr("notifications.unmount-failed"),
-                    errMsg || unmountProc.devicePath
-                )
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("notifications.unmount-failed"), description: errMsg || unmountProc.devicePath })
             }
             root.scheduleRefresh(admitted)
         }
@@ -251,17 +238,11 @@ Item {
             if (root._retired || !admitted?.context?.current()) return;
             if (exitCode === 0) {
                 if (admitted.showNotifications) {
-                    ToastService.showNotice(
-                        pluginApi?.tr("notifications.ejected"),
-                        ejectProc.deviceLabel || ejectProc.devicePath
-                    )
+                    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("notifications.ejected"), description: ejectProc.deviceLabel || ejectProc.devicePath })
                 }
             } else {
                 const errMsg = String(ejectError.text).trim()
-                ToastService.showError(
-                    pluginApi?.tr("notifications.eject-failed"),
-                    errMsg || ejectProc.devicePath
-                )
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("notifications.eject-failed"), description: errMsg || ejectProc.devicePath })
             }
             root.scheduleRefresh(admitted)
         }
@@ -438,9 +419,7 @@ Item {
             }
         }
         if (policy.showNotifications) {
-            ToastService.showNotice(
-                pluginApi?.tr("notifications.unmount-all")
-            )
+            root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("notifications.unmount-all") })
         }
         root.scheduleRefresh(policy)
     }
@@ -461,9 +440,7 @@ Item {
             }
         }
         if (policy.showNotifications) {
-            ToastService.showNotice(
-                pluginApi?.tr("notifications.eject-all")
-            )
+            root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("notifications.eject-all") })
         }
         root.scheduleRefresh(policy)
     }
