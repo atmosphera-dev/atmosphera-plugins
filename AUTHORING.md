@@ -132,6 +132,32 @@ yourself. If a panel gear should close the panel, use
 panel only after the editor is presented. Main, settings pages and detached
 windows cannot use a hosted view's menu API by guessing a screen.
 
+## Host-owned feedback (Atmosphera 0.14.0+)
+
+Request feedback from an item in the live view. The host decides where to
+render it and retires it with the view. Do not substitute a global toast
+or tooltip if a host declines or does not offer feedback.
+
+```qml
+AtmoIconButton {
+  icon: "copy"
+  tooltipApi: root.pluginApi
+  tooltipText: root.pluginApi.tr("copy")
+  onClicked: {
+    root.copySelection()
+    root.pluginApi?.showToast?.(root, {
+      kind: "notice", title: root.pluginApi.tr("copied")
+    })
+  }
+}
+```
+
+For custom hover handling, call `showTooltip(item, text, { anchor: target })`
+and pair it with `hideTooltip(item, target)`. Use the same requester and
+anchor for updates. Omit the anchor when the requesting item is the target.
+Background jobs owned by Main use `showToast(request)` without an item;
+they must not use this form to bypass a missing visual host.
+
 ## Declaring actions
 
 An optional manifest `actions` list exposes user-facing Main IPC operations to

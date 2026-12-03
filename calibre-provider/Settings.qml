@@ -35,6 +35,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.launcherField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         placeholderText: "xdg-open"
         text: root.editLauncher

@@ -23,8 +23,8 @@ Item {
             "description": pluginApi.tr("launcher.refresh"),
             "icon": "refresh",
             "isTablerIcon": true,
-            "onActivate": function () {
-              root.updater?.refresh();
+            "onActivate": function (host) {
+              root.updater?.refresh(request => host?.showToast?.(request));
             }
           },
           {

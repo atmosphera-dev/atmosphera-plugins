@@ -173,6 +173,7 @@ Item {
 
         // Replies are Markdown that can carry images (shared owner).
         NImageText {
+          tooltipApi: root.pluginApi
           Layout.maximumWidth: bubbleRect.Layout.maximumWidth - (root.bubblePadding * 2)
           Layout.fillWidth: true
           wrapMode: TextEdit.Wrap

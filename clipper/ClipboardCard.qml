@@ -234,6 +234,7 @@ Rectangle {
                 }
                 AtmoIconButton {
                     id: todoButton
+                    tooltipApi: root.pluginApi
                     visible: root.enableTodoIntegration && !root.isImage
                     icon: "checkbox"
                     tooltipText: pluginApi?.tr("card.add-todo")
@@ -245,6 +246,7 @@ Rectangle {
                     onClicked: root.openTodoMenu()
                 }
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     visible: !root.isPinned && (pluginApi?.settingsView?.pincardsEnabled ?? true)  // Hide pin button if pinned or if feature disabled
                     icon: "pin"
                     tooltipText: pluginApi?.tr("card.pin")
@@ -256,6 +258,7 @@ Rectangle {
                     onClicked: root.pinClicked()
                 }
                 AtmoIconButton {
+                    tooltipApi: root.pluginApi
                     icon: "trash"
                     tooltipText: pluginApi?.tr("card.delete")
                     colorFg: root.accentFgColor
@@ -343,6 +346,7 @@ Rectangle {
             }
 
             NImageRounded {
+                tooltipApi: root.pluginApi
                 visible: root.isImage
                 anchors.fill: parent
                 radius: 8

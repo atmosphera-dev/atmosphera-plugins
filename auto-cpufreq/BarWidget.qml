@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import qs.Services.System
 
 Item {
@@ -133,7 +132,7 @@ Item {
             else
                 root.openWidgetMenu()
         }
-        onEntered: TooltipService.show(root, root.governor + " · turbo: " + root.turboState, (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()))
-        onExited:  TooltipService.hide()
+        onEntered: root.pluginApi?.showTooltip?.(root, root.governor + " · turbo: " + root.turboState)
+        onExited:  root.pluginApi?.hideTooltip?.(root)
     }
 }

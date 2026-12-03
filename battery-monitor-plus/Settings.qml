@@ -159,6 +159,7 @@ ColumnLayout {
       field: root.refreshIntervalSecondsField
       NValueSlider {
         id: rangeValueRefreshIntervalSeconds
+        tooltipApi: root.pluginApi
         objectName: "settings-range-valueRefreshIntervalSeconds"
         Layout.fillWidth: true
         from: 1

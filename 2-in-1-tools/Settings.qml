@@ -98,6 +98,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.iconNameField
       NTextInput {
+        tooltipApi: root.pluginApi
         Layout.fillWidth: true
         text: root.editIconName
         onEditCommitted: {

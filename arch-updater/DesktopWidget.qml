@@ -166,7 +166,7 @@ DraggableDesktopWidget {
       if (mouse.button === Qt.LeftButton) {
         Logger.d("Arch Updater", "Refreshing from desktop widget...");
         hoverTip.visible = false;
-        root.updater?.refresh();
+        root.updater?.refresh(request => root.pluginApi?.showToast?.(root, request));
       } else if (mouse.button === Qt.MiddleButton) {
         Logger.d("Arch Updater", "Updating from desktop widget...");
         root.updater?.update();

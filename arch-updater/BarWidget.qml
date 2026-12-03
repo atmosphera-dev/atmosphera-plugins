@@ -7,7 +7,6 @@ import Quickshell.Widgets
 import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.System
-import qs.Services.UI
 import qs.Widgets
 
 Item {
@@ -197,7 +196,7 @@ Item {
     ], action => {
       if (action === "refresh") {
         Logger.d("Arch Updater", "Refreshing from context menu...");
-        root.updater?.refresh(); // Refresh available updates
+        root.updater?.refresh(request => root.pluginApi?.showToast?.(root, request));
       } else if (action === "update") {
         Logger.d("Arch Updater", "Updating from context menu...");
         root.updater?.update(); // Update
@@ -221,18 +220,18 @@ Item {
         root.openWidgetMenu();
       } else if (mouse.button === Qt.MiddleButton) {
         Logger.d("Arch Updater", "Refreshing from bar...");
-        root.updater?.refresh(); // Refresh available updates
+        root.updater?.refresh(request => root.pluginApi?.showToast?.(root, request));
       }
     }
     onEntered: {
       // Tooltip shows available updates for both system and flatpak
       if (pluginApi.pluginSettings.tooltip ?? pluginApi.manifest.metadata.defaultSettings.tooltip) {
-        TooltipService.show(root, ((root.updater?.noctaliaUpdate ?? false) ? pluginApi.tr("tooltip.noctaliaUpdates") : pluginApi.tr("tooltip.availableUpdates")) + "\n---------------\n" + (root.tooltipTextTrimmed !== root.tooltipText ? root.tooltipTextTrimmed + "\n..." : root.tooltipTextTrimmed), (root.hostLayout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)));
+        root.pluginApi?.showTooltip?.(root, ((root.updater?.noctaliaUpdate ?? false) ? pluginApi.tr("tooltip.noctaliaUpdates") : pluginApi.tr("tooltip.availableUpdates")) + "\n---------------\n" + (root.tooltipTextTrimmed !== root.tooltipText ? root.tooltipTextTrimmed + "\n..." : root.tooltipTextTrimmed));
       }
     }
 
     onExited: {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
   }
 }

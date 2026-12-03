@@ -152,21 +152,17 @@ Item {
     onEntered: {
       root.hovering = true;
       if (root.tooltipText) {
-        TooltipService.show(root, root.tooltipText, root.tooltipDirection);
+        root.pluginApi?.showTooltip?.(root, root.tooltipText, { side: root.tooltipDirection });
       }
       root.entered();
     }
     onExited: {
       root.hovering = false;
-      if (root.tooltipText) {
-        TooltipService.hide();
-      }
+      root.pluginApi?.hideTooltip?.(root);
       root.exited();
     }
     onClicked: function (mouse) {
-      if (root.tooltipText) {
-        TooltipService.hide();
-      }
+      root.pluginApi?.hideTooltip?.(root);
 
       Logger.i("Catwalk", "Clicked! API:", !!pluginApi, "Screen:", root.screen ? root.screen.name : "null");
 

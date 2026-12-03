@@ -484,7 +484,7 @@ ColumnLayout {
             pluginApi.mainInstance.pinnedItems = [];
             pluginApi.mainInstance.savePinnedFile();
             pluginApi.mainInstance.pinnedRevision++;
-            ToastService.showNotice(pluginApi?.tr("toast.pinned-cleared"));
+            root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.pinned-cleared") });
           }
         }
       }
@@ -641,6 +641,7 @@ ColumnLayout {
           field: root.autoPasteDelayField
           NValueSlider {
             id: autoPasteDelayInput
+            tooltipApi: root.pluginApi
             objectName: "settings-range-valueAutoPasteDelay"
             Layout.fillWidth: true
             label: pluginApi?.tr("settings.auto-paste-delay")

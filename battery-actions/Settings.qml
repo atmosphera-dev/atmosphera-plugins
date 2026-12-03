@@ -21,6 +21,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.pluggedInScriptField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       fontFamily: Settings.data.ui.fontFixed
       label: tr("settings.plugged_in_label")
@@ -33,6 +34,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.onBatteryScriptField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       fontFamily: Settings.data.ui.fontFixed
       label: tr("settings.on_battery_label")

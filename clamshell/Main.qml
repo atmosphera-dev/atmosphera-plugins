@@ -12,7 +12,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
     id: root
@@ -558,7 +557,7 @@ Item {
         var msg = active
             ? pluginApi?.tr("notify.on")
             : pluginApi?.tr("notify.off");
-        ToastService.showNotice("Clamshell Mode", msg, "device-desktop");
+        root.pluginApi?.showToast?.({ kind: "notice", title: "Clamshell Mode", description: msg, icon: "device-desktop" });
     }
 
     // ─────────────────────────────────────────────────────────────────────

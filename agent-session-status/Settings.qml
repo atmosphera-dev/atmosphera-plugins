@@ -43,6 +43,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.bindAddressField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.bindAddress.label")
       description: pluginApi?.tr("settings.bindAddress.desc")
@@ -66,6 +67,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.tokenField
     NTextInput {
+      tooltipApi: root.pluginApi
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.token.label")
       description: pluginApi?.tr("settings.token.desc")

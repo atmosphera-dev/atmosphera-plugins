@@ -49,13 +49,13 @@ Item {
     ], action => {
       if (action === "copy") {
         Logger.d("Arch Updater", "copy");
-        root.pluginApi.mainInstance.copy(text); // Copy text
+        root.pluginApi.mainInstance.copy(text, root, root.pluginApi); // Copy text
       } else if (action === "open") {
         Logger.d("Arch Updater", "Open URL");
         root.pluginApi.mainInstance.openURL(source, packageID); // Open URL
       } else if (action === "homepage") {
         Logger.d("Arch Updater", "Open Homepage");
-        root.updater?.openHomepage(source, packageID); // Open homepage
+        root.updater?.openHomepage(source, packageID, request => root.pluginApi?.showToast?.(root, request));
       }
     }, { anchor: point, kind: "content" });
   }
@@ -82,14 +82,14 @@ Item {
     onEntered: {
       if (pluginApi.pluginSettings.panelTooltip ?? pluginApi.manifest.metadata.defaultSettings.panelTooltip) {
         // Show the tooltip at the cursor
-        TooltipService.show(cursorProxy, text, tooltipDirection);
+        root.pluginApi?.showTooltip?.(cell, text, { anchor: cursorProxy, side: tooltipDirection });
       }
     }
-    onExited: TooltipService.hide()
+    onExited: root.pluginApi?.hideTooltip?.(cell, cursorProxy)
     onClicked: mouse => {
       if (mouse.button === Qt.LeftButton) {
         // Copy text
-        root.pluginApi.mainInstance.copy(text);
+        root.pluginApi.mainInstance.copy(text, root, root.pluginApi);
       } else if (mouse.button === Qt.RightButton && (pluginApi.pluginSettings.panelContext ?? pluginApi.manifest.metadata.defaultSettings.panelContext)) {
         root.openPackageMenu(cell, Qt.point(mouse.x, mouse.y), packageID, source, name, text);
       }
@@ -282,7 +282,7 @@ Item {
               text: pluginApi?.tr("panel.refresh")
               onClicked: {
                 Logger.d("Arch Updater", "Refreshing from panel...");
-                root.updater?.refresh();
+                root.updater?.refresh(request => root.pluginApi?.showToast?.(root, request));
               }
             }
             NButton {

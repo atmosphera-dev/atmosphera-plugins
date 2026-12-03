@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -311,6 +313,8 @@ Item {
           }
 
           delegate: MessageBubble {
+            required property int index
+            required property var modelData
             // Reserve the scrollbar lane so the bubble (and its bottom-right
             // copy button) never sit under the scrollbar thumb.
             width: list.availableWidth - list._scrollbarLane
@@ -444,6 +448,8 @@ Item {
               }
 
               delegate: Rectangle {
+                required property int index
+                required property var modelData
                 width: slashMenuList.width
                 height: slashMenu.rowHeight
                 readonly property bool active: index === root.slashMenuIndex
@@ -856,148 +862,150 @@ Item {
 
           // ----- Prose block (or plain tool output): selectable, markdown after stream end
           delegate: Loader {
+            id: bodyBlock
+            required property var modelData
             Layout.fillWidth: true
             Layout.maximumWidth: bubble.width - Style.marginS * 2
             sourceComponent: modelData.kind === "code" ? codeBlockComp : textBlockComp
             property var blockData: modelData
-          }
-        }
 
-        Component {
-          id: textBlockComp
-          // Markdown that can carry images: through NImageText.
-          NImageText {
-            text: blockData.text || ""
-            selectByMouse: true
-            persistentSelection: true
-            wrapMode: TextEdit.WordWrap
-            // PlainText while streaming; MarkdownText (or PlainText for tool I/O)
-            // once finalized so we don't keep re-parsing partial markdown.
-            format: {
-              if (blockData.kind === "tool") return "plain";
-              if (entry && entry.streaming === true) return "plain";
-              return "markdown";
-            }
-            color: AtmoColor.mOnSurface
-            pointSize: Style.fontSizeS
-            fontScale: Style.uiScaleRatio
-            family: blockData.kind === "tool"
-                           ? "monospace"
-                           : (Settings.data.ui.fontDefault || "sans-serif")
-            selectionColor: Qt.alpha(AtmoColor.mPrimary, 0.45)
-            onLinkActivated: function (url) { Qt.openUrlExternally(url); }
-          }
-        }
-
-        // ----- Fenced code block: dark slab, monospace, language tag, copy button
-        Component {
-          id: codeBlockComp
-          Rectangle {
-            id: codeSlab
-            implicitHeight: codeCol.implicitHeight + Style.marginS * 2
-            color: Qt.alpha(AtmoColor.mShadow, 0.7)
-            border.color: Qt.alpha(AtmoColor.mOutline, 0.55)
-            border.width: Style.borderS
-            radius: Style.radiusS
-
-            ColumnLayout {
-              id: codeCol
-              anchors.fill: parent
-              anchors.margins: Style.marginS
-              spacing: Style.marginXS
-
-              // Header: language tag + copy button. Both are Layout-managed
-              // so they collapse cleanly on narrow panels.
-              RowLayout {
-                Layout.fillWidth: true
-                spacing: Style.marginS
-
-                NText {
-                  text: (blockData.lang && blockData.lang !== "") ? blockData.lang : "code"
-                  pointSize: Style.fontSizeXS
-                  font.weight: Font.DemiBold
-                  font.family: "monospace"
-                  color: AtmoColor.mOnSurfaceVariant
-                  opacity: 0.85
+            Component {
+              id: textBlockComp
+              // Markdown that can carry images: through NImageText.
+              NImageText {
+                tooltipApi: bubbleRoot.pluginApi
+                text: bodyBlock.blockData.text || ""
+                selectByMouse: true
+                persistentSelection: true
+                wrapMode: TextEdit.WordWrap
+                // PlainText while streaming; MarkdownText (or PlainText for tool I/O)
+                // once finalized so we don't keep re-parsing partial markdown.
+                format: {
+                  if (bodyBlock.blockData.kind === "tool") return "plain";
+                  if (entry && entry.streaming === true) return "plain";
+                  return "markdown";
                 }
-                Item { Layout.fillWidth: true }
+                color: AtmoColor.mOnSurface
+                pointSize: Style.fontSizeS
+                fontScale: Style.uiScaleRatio
+                family: bodyBlock.blockData.kind === "tool"
+                               ? "monospace"
+                               : (Settings.data.ui.fontDefault || "sans-serif")
+                selectionColor: Qt.alpha(AtmoColor.mPrimary, 0.45)
+                onLinkActivated: function (url) { Qt.openUrlExternally(url); }
+              }
+            }
 
-                Rectangle {
-                  id: codeCopy
-                  property bool flashed: false
-                  implicitWidth: codeCopyRow.implicitWidth + Style.marginS * 2
-                  implicitHeight: codeCopyRow.implicitHeight + Style.marginXXS * 2
-                  radius: height / 2
-                  color: codeCopyArea.containsMouse
-                           ? AtmoColor.mSecondary
-                           : Qt.alpha(AtmoColor.mSurface, 0.55)
-                  border.color: Qt.alpha(AtmoColor.mOutline, 0.6)
-                  border.width: Style.borderS
-                  Behavior on color { ColorAnimation { duration: Style.animationFast } }
+            // ----- Fenced code block: dark slab, monospace, language tag, copy button
+            Component {
+              id: codeBlockComp
+              Rectangle {
+                id: codeSlab
+                implicitHeight: codeCol.implicitHeight + Style.marginS * 2
+                color: Qt.alpha(AtmoColor.mShadow, 0.7)
+                border.color: Qt.alpha(AtmoColor.mOutline, 0.55)
+                border.width: Style.borderS
+                radius: Style.radiusS
 
+                ColumnLayout {
+                  id: codeCol
+                  anchors.fill: parent
+                  anchors.margins: Style.marginS
+                  spacing: Style.marginXS
+
+                  // Header: language tag + copy button. Both are Layout-managed
+                  // so they collapse cleanly on narrow panels.
                   RowLayout {
-                    id: codeCopyRow
-                    anchors.centerIn: parent
-                    spacing: Style.marginXXS
-                    AtmoIcon {
-                      icon: codeCopy.flashed ? "check" : "copy"
-                      pointSize: Style.fontSizeXS
-                      color: codeCopyArea.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
-                    }
+                    Layout.fillWidth: true
+                    spacing: Style.marginS
+
                     NText {
-                      text: codeCopy.flashed
-                              ? pluginApi?.tr("panel.copied")
-                              : pluginApi?.tr("panel.copy")
+                      text: (bodyBlock.blockData.lang && bodyBlock.blockData.lang !== "") ? bodyBlock.blockData.lang : "code"
                       pointSize: Style.fontSizeXS
-                      color: codeCopyArea.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
+                      font.weight: Font.DemiBold
+                      font.family: "monospace"
+                      color: AtmoColor.mOnSurfaceVariant
+                      opacity: 0.85
                     }
-                  }
+                    Item { Layout.fillWidth: true }
 
-                  Timer {
-                    id: codeCopyFlash
-                    interval: 1200
-                    onTriggered: codeCopy.flashed = false
-                  }
+                    Rectangle {
+                      id: codeCopy
+                      property bool flashed: false
+                      implicitWidth: codeCopyRow.implicitWidth + Style.marginS * 2
+                      implicitHeight: codeCopyRow.implicitHeight + Style.marginXXS * 2
+                      radius: height / 2
+                      color: codeCopyArea.containsMouse
+                               ? AtmoColor.mSecondary
+                               : Qt.alpha(AtmoColor.mSurface, 0.55)
+                      border.color: Qt.alpha(AtmoColor.mOutline, 0.6)
+                      border.width: Style.borderS
+                      Behavior on color { ColorAnimation { duration: Style.animationFast } }
 
-                  MouseArea {
-                    id: codeCopyArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                      if (bubbleRoot.mainInstance) {
-                        bubbleRoot.mainInstance.copyToClipboard(blockData.text || "");
-                        codeCopy.flashed = true;
-                        codeCopyFlash.restart();
+                      RowLayout {
+                        id: codeCopyRow
+                        anchors.centerIn: parent
+                        spacing: Style.marginXXS
+                        AtmoIcon {
+                          icon: codeCopy.flashed ? "check" : "copy"
+                          pointSize: Style.fontSizeXS
+                          color: codeCopyArea.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
+                        }
+                        NText {
+                          text: codeCopy.flashed
+                                  ? pluginApi?.tr("panel.copied")
+                                  : pluginApi?.tr("panel.copy")
+                          pointSize: Style.fontSizeXS
+                          color: codeCopyArea.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
+                        }
+                      }
+
+                      Timer {
+                        id: codeCopyFlash
+                        interval: 1200
+                        onTriggered: codeCopy.flashed = false
+                      }
+
+                      MouseArea {
+                        id: codeCopyArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                          if (bubbleRoot.mainInstance) {
+                            bubbleRoot.mainInstance.copyToClipboard(bodyBlock.blockData.text || "");
+                            codeCopy.flashed = true;
+                            codeCopyFlash.restart();
+                          }
+                        }
                       }
                     }
                   }
-                }
-              }
 
-              // Code body. TextEdit gives native selection + correct copy text
-              // (without the surrounding ```fence``` markers).
-              TextEdit {
-                Layout.fillWidth: true
-                text: blockData.text || ""
-                readOnly: true
-                selectByMouse: true
-                persistentSelection: true
-                wrapMode: TextEdit.NoWrap
-                textFormat: TextEdit.PlainText
-                font.family: "monospace"
-                font.pointSize: Style.fontSizeXS * Style.uiScaleRatio
-                color: AtmoColor.mOnSurface
-                selectionColor: Qt.alpha(AtmoColor.mPrimary, 0.45)
-                selectedTextColor: AtmoColor.mOnPrimary
-                // Allow horizontal pan with the mouse wheel + shift, since long
-                // lines are common in code.
-                clip: true
+                  // Code body. TextEdit gives native selection + correct copy text
+                  // (without the surrounding ```fence``` markers).
+                  TextEdit {
+                    Layout.fillWidth: true
+                    text: bodyBlock.blockData.text || ""
+                    readOnly: true
+                    selectByMouse: true
+                    persistentSelection: true
+                    wrapMode: TextEdit.NoWrap
+                    textFormat: TextEdit.PlainText
+                    font.family: "monospace"
+                    font.pointSize: Style.fontSizeXS * Style.uiScaleRatio
+                    color: AtmoColor.mOnSurface
+                    selectionColor: Qt.alpha(AtmoColor.mPrimary, 0.45)
+                    selectedTextColor: AtmoColor.mOnPrimary
+                    // Allow horizontal pan with the mouse wheel + shift, since long
+                    // lines are common in code.
+                    clip: true
+                  }
+                }
               }
             }
           }
         }
-
         // Blinking caret while this bubble is streaming — its own short row below the body
         Item {
           id: caretRow

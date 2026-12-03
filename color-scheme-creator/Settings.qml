@@ -22,6 +22,7 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.iconColorField
       NColorChoice {
+        tooltipApi: root.pluginApi
         label: pluginApi?.tr("settings.iconColor.label")
         description: pluginApi?.tr("settings.iconColor.desc")
         currentKey: root.iconColor

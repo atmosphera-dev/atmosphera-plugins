@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 
 Item {
   id: root
@@ -195,6 +194,7 @@ Item {
 
       // Swap button
       AtmoIconButton {
+        tooltipApi: root.pluginApi
         icon: "arrows-exchange"
         colorFg: AtmoColor.mOnSurfaceVariant
         tooltipText: pluginApi?.tr("translator.swap")
@@ -296,6 +296,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "clipboard"
             colorFg: AtmoColor.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.paste")
@@ -305,6 +306,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "x"
             colorFg: AtmoColor.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.clear")
@@ -418,6 +420,7 @@ Item {
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "copy"
             colorFg: AtmoColor.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.copy")
@@ -425,11 +428,12 @@ Item {
             opacity: enabled ? 1.0 : 0.5
             onClicked: {
               Quickshell.clipboardText = translatedText;
-              ToastService.showNotice(pluginApi?.tr("toast.copied"));
+              root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.copied") });
             }
           }
 
           AtmoIconButton {
+            tooltipApi: root.pluginApi
             icon: "external-link"
             colorFg: AtmoColor.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.search")

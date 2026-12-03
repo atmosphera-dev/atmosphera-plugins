@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
     id: root
@@ -142,7 +141,7 @@ Item {
             return
         root._backendUnsupportedNotified = true
         root._log("unsupported backend notification shown; backend=" + root.compositorBackend)
-        ToastService.showError("2-in-1-tools supports Niri and Hyprland only")
+        root.pluginApi?.showToast?.({ kind: "error", title: "2-in-1-tools supports Niri and Hyprland only" })
     }
 
     function _normalizeTransform(transform) {
@@ -813,7 +812,7 @@ Item {
         if (!applyProc.command.length) {
             root._setBusy(outputName, false)
             if (root._applyShouldShowErrorToast)
-                ToastService.showError("Unable to rotate output on " + root._backendName())
+                root.pluginApi?.showToast?.({ kind: "error", title: "Unable to rotate output on " + root._backendName() })
             return false
         }
         applyProc.running = true
@@ -919,7 +918,7 @@ Item {
         const policy = root.capturePolicy(context);
         if (!policy || !root.activatePolicy(policy.context)) return;
         if (!outputName) {
-            ToastService.showError("No output selected for rotation")
+            root.pluginApi?.showToast?.({ kind: "error", title: "No output selected for rotation" })
             return
         }
         if (root.isBusy(outputName) || applyProc.running) return
@@ -1106,7 +1105,7 @@ Item {
                 root._setTransform(outputName, root._applyTarget)
                 root._requestHyprTouchTransformSync(outputName, root._applyTarget, policy)
                 if (root._applyShouldShowSuccessToast)
-                    ToastService.showNotice("Display rotated to " + root.transformLabel(root._applyTarget))
+                    root.pluginApi?.showToast?.({ kind: "notice", title: "Display rotated to " + root.transformLabel(root._applyTarget) })
                 root.refreshTransform(outputName, policy.context)
                 if (outputName === root._autoRotateOutputName)
                     root._autoRotateLastAppliedTransform = root._applyTarget
@@ -1119,7 +1118,7 @@ Item {
                 var detail = applyProc.stderr.text.trim()
                 if (detail)
                     message += ": " + detail
-                ToastService.showError(message)
+                root.pluginApi?.showToast?.({ kind: "error", title: message })
             }
             root.refreshTransform(outputName, policy.context)
             root._syncAutoRotateLifecycle()

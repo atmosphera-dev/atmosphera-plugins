@@ -182,6 +182,7 @@ Item {
 
       BarPill {
         id: pill
+        tooltipApi: root.pluginApi
         barLayout: root.layout
 
         screen: root.screen

@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import qs.Services.System
 import "Constants.js" as Constants
 
@@ -117,11 +116,11 @@ Item {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
     onEntered: {
-      TooltipService.show(root, buildTooltip(), (root.layout?.tooltipDirection ?? BarService.getTooltipDirection()));
+      root.pluginApi?.showTooltip?.(root, buildTooltip());
     }
 
     onExited: {
-      TooltipService.hide();
+      root.pluginApi?.hideTooltip?.(root);
     }
 
     onClicked: function (mouse) {
@@ -153,7 +152,7 @@ Item {
       } else if (action === "clear") {
         if (mainInstance) {
           mainInstance.clearMessages(pluginApi?.settingsContext);
-          ToastService.showNotice(pluginApi?.tr("toast.historyCleared"));
+          root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("toast.historyCleared") });
         }
       }
     });

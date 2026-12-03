@@ -1,7 +1,7 @@
 {
   "id": "clipper",
   "name": "Clipper",
-  "version": "2.4.16",
+  "version": "2.4.17",
   "minNoctaliaVersion": "4.1.2",
   "minAtmospheraVersion": "0.14.0",
   "author": "blackbartblues",

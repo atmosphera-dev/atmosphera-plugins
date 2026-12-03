@@ -9,6 +9,7 @@ Item {
   required property var pluginApi
   required property var retire
   required property var admitUpdate
+  required property var backgroundFeedback
   readonly property bool current: settingsContext.current()
   readonly property var cfg: current ? settingsContext.settingsView : ({})
   readonly property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
@@ -32,9 +33,9 @@ Item {
       aurHomepageCmd: cfg.aurHomepageCmd || defaults.aurHomepageCmd || ""
     };
   }
-  function refresh() {
+  function refresh(notify) {
     if (_worker)
-      _worker.refresh();
+      _worker.refresh(notify);
   }
   function update() {
     if (!current)
@@ -46,9 +47,9 @@ Item {
     // publish an old package list or absorb the post-update refresh.
     _replaceQuery();
   }
-  function openHomepage(source, id) {
+  function openHomepage(source, id, notify) {
     if (_worker)
-      _worker.openHomepage(source, id);
+      _worker.openHomepage(source, id, notify);
   }
   function _retireWorker() {
     if (!_worker)
@@ -67,6 +68,7 @@ Item {
     _worker = workerFactory.createObject(root, {
                                            pluginApi: pluginApi,
                                            actionSettings: root.actionSettings,
+                                           backgroundFeedback: root.backgroundFeedback,
                                            configuration: Object.freeze({
                                                                           systemCmd: systemCmd,
                                                                           aurCmd: aurCmd,

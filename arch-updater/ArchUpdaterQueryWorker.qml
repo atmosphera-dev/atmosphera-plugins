@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 // One immutable query generation for one selected configuration. Inactive
 // generations refuse collector/exit output before it can be published.
@@ -12,6 +11,7 @@ Item {
   property var pluginApi: null
   required property var configuration
   required property var actionSettings
+  required property var backgroundFeedback
   property bool active: true
 
   readonly property var cfg: configuration
@@ -53,7 +53,7 @@ Item {
     }
   }
 
-  function openHomepage(source, id) {
+  function openHomepage(source, id, notify = backgroundFeedback) {
     var url = "";
     switch (source) {
     case "system":
@@ -79,17 +79,17 @@ Item {
       break;
     default:
       Logger.w("Arch Updater", "Unkown source: " + source);
-      ToastService.showError("Unable to open Homepage<br>Unkown source: " + source);
+      notify({ kind: "error", title: "Unable to open Homepage<br>Unkown source: " + source });
       break;
     }
   }
 
-  function refresh() {
+  function refresh(notify = backgroundFeedback) {
     if (!active)
       return;
     Logger.i("Arch Updater", "Refreshing updates...");
     if (actionSettings().toast)
-      ToastService.showNotice("Refreshing updates...");
+      notify({ kind: "notice", title: "Refreshing updates..." });
     root.systemStr = "";
     root.aurStr = "";
     root.flatpakStr = "";
