@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
@@ -185,7 +184,7 @@ Item {
                                     // Wallpaper, through the shared image owner
                                     NImage {
                                         anchors.fill: parent
-                                        source: typeof WallpaperService !== "undefined" ? WallpaperService.getWallpaper(modelData.monitor.name) : ""
+                                        source: root.pluginApi?.wallpaper?.current(modelData.monitor.name) ?? ""
                                         fillMode: Image.PreserveAspectCrop
                                         visible: source != ""
                                         opacity: 0.8

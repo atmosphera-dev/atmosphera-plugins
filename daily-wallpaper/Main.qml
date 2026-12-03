@@ -89,10 +89,6 @@ Item {
                     return "error:Fallback wallpaper download failed";
                 }
             },
-            applyWallpaper: {
-                command: ["qs", "-c", "noctalia-shell", "ipc", "call", "wallpaper", "set", task.wpFile],
-                next: () => "cleanup"
-            },
             cleanup: {
                 command: ["find", task.wpDir, "-name", `${task.prefix}-*.jpg`, "-type", "f", "-mtime", "+5", "-delete"],
                 next: () => "done"
@@ -106,6 +102,24 @@ Item {
         }
 
         const task = root.wallpaperTask;
+        if (task.step === "applyWallpaper") {
+            const wallpaper = root.pluginApi?.wallpaper;
+            if (!wallpaper) {
+                failWallpaperTask("Wallpaper API is unavailable");
+                return;
+            }
+            wallpaper.request(task.wpFile, null, result => {
+                if (root.wallpaperTask !== task)
+                    return;
+                if (!result.ok) {
+                    failWallpaperTask(`Wallpaper request failed: ${result.reason}`);
+                    return;
+                }
+                task.step = "cleanup";
+                root.executeCurrentTaskCommand();
+            });
+            return;
+        }
         const stepDef = getTaskStepDefinition(task);
         if (!stepDef) {
             failWallpaperTask(`Unknown wallpaper task step: ${task.step}`);

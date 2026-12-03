@@ -1,5 +1,4 @@
 import QtQuick
-import qs.Services.UI
 
 // Main owns one configuration client across all views of a runtime context.
 Item {
@@ -57,8 +56,8 @@ Item {
     }
   }
   Connections {
-    target: WallpaperService
-    function onWallpaperChanged(screenName, path) {
+    target: root.pluginApi?.wallpaper ?? null
+    function onChanged(screenName, path) {
       if (root.current && root.refreshOnWallpaper && (root._worker?.fortuneEnabled || root._worker?.listEnabled))
         debounce.restart();
     }

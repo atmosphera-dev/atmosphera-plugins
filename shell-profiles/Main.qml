@@ -144,12 +144,10 @@ Item {
 
   function _wallpapersJson() {
     var screens = []
-    var map = WallpaperService.currentWallpapers
+    var map = root.pluginApi?.wallpaper?.snapshot() ?? ({})
     for (var key of Object.keys(map)) {
       var entry = map[key]
-      if (!entry) continue
-      screens.push({name: key, light: typeof entry === "string" ? entry : entry.light || "",
-        dark: typeof entry === "string" ? entry : entry.dark || ""})
+      screens.push({name: key, light: entry.light, dark: entry.dark})
     }
     return JSON.stringify({screens: screens})
   }
@@ -299,25 +297,33 @@ Item {
       })
     }
     function wallpapers(entries) {
-      try {
-        for (var entry of entries) {
-          if (entry.light) WallpaperService.changeWallpaper(entry.light, entry.name, "light")
-          if (entry.dark) WallpaperService.changeWallpaper(entry.dark, entry.name, "dark")
+      var wallpaper = root.pluginApi?.wallpaper
+      function restore(index, slot) {
+        if (!lifetime.alive) return
+        if (index === entries.length) {
+          outcomes.wallpapers = {status: includeWallpapers ? "changed" : "not_requested", screens: entries.length}
+          _settleOwners("save", function (ok, receipt) {
+            outcomes.afterEffects = receipt
+            if (!ok) { fail(_settingsFailure(receipt, "profile-settings-receipt")); return }
+            finish()
+          })
+          return
         }
-        for (var entry of entries) {
-          if ((entry.light && WallpaperService.getWallpaperPathForSlot(entry.name, "light") !== entry.light) ||
-              (entry.dark && WallpaperService.getWallpaperPathForSlot(entry.name, "dark") !== entry.dark)) {
-            throw new Error("profile-wallpaper-consumer")
-          }
+        var entry = entries[index]
+        function next() {
+          if (slot === "light") restore(index, "dark")
+          else restore(index + 1, "light")
         }
-        outcomes.wallpapers = {status: includeWallpapers ? "changed" : "not_requested", screens: entries.length}
-      } catch (error) { fail("profile-wallpaper-consumer"); return }
-      // Wallpaper selection may itself submit settings (e.g. solid color mode).
-      _settleOwners("save", function (ok, receipt) {
-        outcomes.afterEffects = receipt
-        if (!ok) { fail(_settingsFailure(receipt, "profile-settings-receipt")); return }
-        finish()
-      })
+        if (!entry[slot]) { next(); return }
+        if (!wallpaper) { fail("profile-wallpaper-consumer"); return }
+        // In linked mode both slots share a reservation. Wait before writing the next one.
+        wallpaper.request(entry[slot], {screen: entry.name, slot: slot, scope: "output"}, function (result) {
+          if (!lifetime.alive) return
+          if (!result.ok) { fail("profile-wallpaper-consumer"); return }
+          next()
+        })
+      }
+      restore(0, "light")
     }
     function publish(baseline, entries) {
       if (!outcomes.before.isCurrent()) { fail("profile-concurrent-edit"); return }
