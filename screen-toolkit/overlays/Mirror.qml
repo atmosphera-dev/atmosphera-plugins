@@ -5,12 +5,12 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Widgets
 import "../utils/Feedback.js" as Feedback
 import "../utils/utils.js" as U
 import "../utils"
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var  pluginApi: null
     property var actionPolicy: null
@@ -66,8 +66,8 @@ Item {
     property bool   _isSaving:        false
     property int    _recElapsed:      0
     property string _recTmpPath:      ""
-    readonly property int _ctrlBtnSize: Style.baseWidgetSize - Style.borderS
-    readonly property int _ctrlPillH:   _ctrlBtnSize + Style.marginS * 2
+    readonly property int _ctrlBtnSize: root.theme.baseWidgetSize - root.theme.borderS
+    readonly property int _ctrlPillH:   _ctrlBtnSize + root.theme.marginS * 2
     property var _imgCapture: null
     property var _recorder:   null
     function _formatTime(secs) {
@@ -261,7 +261,7 @@ Item {
                 visible: win.isPrimary
                 x: root.xPos;              y: root.yPos
                 width:  root.currentWidth; height: root.currentHeight
-                radius: Style.radiusL;     color: "black"; clip: true
+                radius: root.theme.radiusL;     color: "black"; clip: true
                 Loader {
                     id: cameraLoader
                     active: root._cameraActive && win.isPrimary
@@ -339,15 +339,15 @@ Item {
                     }
                 }
                 Column {
-                    anchors.centerIn: parent; spacing: Style.marginS
+                    anchors.centerIn: parent; spacing: root.theme.marginS
                     visible: mediaDevices.videoInputs.length === 0
                     AtmoIcon { anchors.horizontalCenter: parent.horizontalCenter; icon: "video-off"; color: "white" }
                     NText { anchors.horizontalCenter: parent.horizontalCenter
-                            text: root.pluginApi?.tr("mirror.noCamera"); color: "white"; pointSize: Style.fontSizeXS }
+                            text: root.pluginApi?.tr("mirror.noCamera"); color: "white"; pointSize: root.theme.fontSizeXS }
                 }
                 Rectangle {
-                    anchors.fill: parent; radius: Style.radiusL
-                    color: "transparent"; border.color: "#FF4444"; border.width: Style.borderL
+                    anchors.fill: parent; radius: root.theme.radiusL
+                    color: "transparent"; border.color: "#FF4444"; border.width: root.theme.borderL
                     visible: root._isRecording
                     SequentialAnimation on opacity {
                         running: root._isRecording; loops: Animation.Infinite
@@ -357,14 +357,14 @@ Item {
                 }
                 Rectangle {
                     visible: root._isRecording
-                    anchors { top: parent.top; left: parent.left; margins: Style.marginXS * 2 }
-                    width: recBadge.implicitWidth + Style.marginM; height: Style.marginXL + Style.marginXXS; radius: Style.radiusS
+                    anchors { top: parent.top; left: parent.left; margins: root.theme.marginXS * 2 }
+                    width: recBadge.implicitWidth + root.theme.marginM; height: root.theme.marginXL + root.theme.marginXXS; radius: root.theme.radiusS
                     color: Qt.rgba(0, 0, 0, 0.65); z: 5
                     Row {
                         id: recBadge
-                        anchors.centerIn: parent; spacing: Style.marginXS
+                        anchors.centerIn: parent; spacing: root.theme.marginXS
                         Rectangle {
-                            width: Style.marginXS * 2; height: Style.marginXS * 2; radius: Style.radiusXXS; color: "#FF4444"
+                            width: root.theme.marginXS * 2; height: root.theme.marginXS * 2; radius: root.theme.radiusXXS; color: "#FF4444"
                             anchors.verticalCenter: parent.verticalCenter
                             SequentialAnimation on opacity {
                                 running: root._isRecording; loops: Animation.Infinite
@@ -374,19 +374,19 @@ Item {
                         }
                         NText {
                             text: root.pluginApi?.tr("mirror.recordingInProgress", { time: root._formatTime(root._recElapsed) })
-                            color: "white"; font.weight: Font.Bold; pointSize: Style.fontSizeXS
+                            color: "white"; font.weight: Font.Bold; pointSize: root.theme.fontSizeXS
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }
                 Rectangle {
                     visible: root._isSaving
-                    anchors { top: parent.top; left: parent.left; margins: Style.marginXS * 2 }
-                    width: savingBadge.implicitWidth + Style.marginM; height: Style.marginXL + Style.marginXXS; radius: Style.radiusS
+                    anchors { top: parent.top; left: parent.left; margins: root.theme.marginXS * 2 }
+                    width: savingBadge.implicitWidth + root.theme.marginM; height: root.theme.marginXL + root.theme.marginXXS; radius: root.theme.radiusS
                     color: Qt.rgba(0, 0, 0, 0.65); z: 5
                     Row {
                         id: savingBadge
-                        anchors.centerIn: parent; spacing: Style.marginXS
+                        anchors.centerIn: parent; spacing: root.theme.marginXS
                         AtmoIcon {
                             icon: "device-floppy"; color: "white"
                             anchors.verticalCenter: parent.verticalCenter
@@ -398,13 +398,13 @@ Item {
                         }
                         NText {
                             text: root.pluginApi?.tr("mirror.saving")
-                            color: "white"; pointSize: Style.fontSizeXS
+                            color: "white"; pointSize: root.theme.fontSizeXS
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }
                 Rectangle {
-                    anchors.fill: parent; radius: Style.radiusL
+                    anchors.fill: parent; radius: root.theme.radiusL
                     color: Qt.rgba(0, 0, 0, 0.55); visible: root._countdownActive; z: 10
                     NText {
                         anchors.centerIn: parent
@@ -445,15 +445,15 @@ Item {
                 Rectangle {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottomMargin: Style.marginM
-                    width:  ctrlRow.implicitWidth + Style.marginM * 2
+                    anchors.bottomMargin: root.theme.marginM
+                    width:  ctrlRow.implicitWidth + root.theme.marginM * 2
                     height: root._ctrlPillH; radius: root._ctrlPillH / 2
                     color:  Qt.rgba(0, 0, 0, 0.55); z: 3
                     opacity: (containerHover.hovered && !root._countdownActive && !root._isSaving) ? 1.0 : 0.0
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                     Row {
                         id: ctrlRow
-                        anchors.centerIn: parent; spacing: Style.marginS
+                        anchors.centerIn: parent; spacing: root.theme.marginS
                         Rectangle {
                             width: root._ctrlBtnSize; height: root._ctrlBtnSize; radius: root._ctrlBtnSize / 2
                             visible: !root._isRecording
@@ -597,6 +597,8 @@ Item {
                     }
                 }
                 component ResizeHandle: MouseArea {
+                    id: themeResizeHandle
+                    property var theme
                     property int mode: 0
                     width: 24; height: 24; hoverEnabled: true; preventStealing: true
                     enabled: !root._isRecording
@@ -626,16 +628,24 @@ Item {
                     }
                     Rectangle {
                         anchors.centerIn: parent
-                        width: Style.marginXS * 2; height: Style.marginXS * 2; radius: Style.radiusXXS
-                        color: AtmoColor.mPrimary
+                        width: themeResizeHandle.theme.marginXS * 2; height: themeResizeHandle.theme.marginXS * 2; radius: themeResizeHandle.theme.radiusXXS
+                        color: themeResizeHandle.theme.mPrimary
                         opacity: parent.containsMouse || parent.pressed ? 1.0 : 0.4
                         Behavior on opacity { NumberAnimation { duration: 120 } }
                     }
                 }
-                ResizeHandle { id: resizeBR; mode: 0; anchors.bottom: parent.bottom; anchors.right: parent.right; anchors.bottomMargin: -4; anchors.rightMargin: -4 }
-                ResizeHandle { id: resizeBL; mode: 1; anchors.bottom: parent.bottom; anchors.left:  parent.left;  anchors.bottomMargin: -4; anchors.leftMargin:  -4 }
-                ResizeHandle { id: resizeTR; mode: 2; anchors.top:    parent.top;    anchors.right: parent.right; anchors.topMargin:    -4; anchors.rightMargin: -4 }
-                ResizeHandle { id: resizeTL; mode: 3; anchors.top:    parent.top;    anchors.left:  parent.left;  anchors.topMargin:    -4; anchors.leftMargin:  -4 }
+                ResizeHandle {
+                  theme: root.theme
+                  id: resizeBR; mode: 0; anchors.bottom: parent.bottom; anchors.right: parent.right; anchors.bottomMargin: -4; anchors.rightMargin: -4 }
+                ResizeHandle {
+                  theme: root.theme
+                  id: resizeBL; mode: 1; anchors.bottom: parent.bottom; anchors.left:  parent.left;  anchors.bottomMargin: -4; anchors.leftMargin:  -4 }
+                ResizeHandle {
+                  theme: root.theme
+                  id: resizeTR; mode: 2; anchors.top:    parent.top;    anchors.right: parent.right; anchors.topMargin:    -4; anchors.rightMargin: -4 }
+                ResizeHandle {
+                  theme: root.theme
+                  id: resizeTL; mode: 3; anchors.top:    parent.top;    anchors.left:  parent.left;  anchors.topMargin:    -4; anchors.leftMargin:  -4 }
             }
         }
     }

@@ -3,17 +3,17 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 700 * Style.uiScaleRatio
-  property real contentPreferredHeight: 500 * Style.uiScaleRatio
+  property real contentPreferredWidth: 700 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 500 * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
   anchors.fill: parent
 
@@ -131,36 +131,36 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginL
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginL
 
       // Header
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusL
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusL
 
         // LIST VIEW
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           visible: root.viewMode === "list"
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             
             AtmoIcon {
               icon: "sticky-note"
-              pointSize: Style.fontSizeL
+              pointSize: root.theme.fontSizeL
             }
 
             NText {
               text: pluginApi?.tr("panel.header.title") || "Notes"
-              font.pointSize: Style.fontSizeL
+              font.pointSize: root.theme.fontSizeL
               font.weight: Font.Medium
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
             }
             Item { Layout.fillWidth: true }
             NButton {
@@ -178,9 +178,9 @@ Item {
               
               NText {
                 text: pluginApi?.tr("panel.list.empty_message") || "No notes yet"
-                color: AtmoColor.mOnSurfaceVariant
+                color: root.theme.mOnSurfaceVariant
                 anchors.centerIn: parent
-                font.pointSize: Style.fontSizeM
+                font.pointSize: root.theme.fontSizeM
               }
           }
 
@@ -194,16 +194,16 @@ Item {
             ListView {
               id: notesList
               model: root.notesModel
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               boundsBehavior: Flickable.StopAtBounds
               flickableDirection: Flickable.VerticalFlick
               
               delegate: Rectangle {
                 required property var model
                 width: ListView.view.width
-                height: cardContent.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurface
-                radius: Style.radiusS
+                height: cardContent.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurface
+                radius: root.theme.radiusS
                 
                 // Hover effect
                 property bool hovered: false
@@ -222,37 +222,37 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         
                         RowLayout {
                              Layout.fillWidth: true
-                             spacing: Style.marginS
+                             spacing: root.theme.marginS
                              NText {
                                 text: model.title
                                 font.weight: Font.Medium
-                                font.pointSize: Style.fontSizeM
-                                color: parent.parent.parent.hovered ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+                                font.pointSize: root.theme.fontSizeM
+                                color: parent.parent.parent.hovered ? root.theme.mPrimary : root.theme.mOnSurface
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                               }
 
                               NText {
                                 text: new Date(model.modifiedAt).toLocaleDateString()
-                                font.pointSize: Style.fontSizeS
-                                color: AtmoColor.mOnSurfaceVariant
+                                font.pointSize: root.theme.fontSizeS
+                                color: root.theme.mOnSurfaceVariant
                               }
                         }
 
                         // Preview content (one line)
                         NText {
                             text: model.content.replace(/\n/g, " ")
-                            font.pointSize: Style.fontSizeS
-                            color: AtmoColor.mOnSurfaceVariant
+                            font.pointSize: root.theme.fontSizeS
+                            color: root.theme.mOnSurfaceVariant
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                             maximumLineCount: 1
@@ -265,10 +265,10 @@ Item {
                         tooltipApi: root.pluginApi
                         icon: "circle-x"
                         tooltipText: pluginApi?.tr("panel.editor.delete_button") || "Delete"
-                        color: AtmoColor.mError
-                        implicitWidth: Style.baseWidgetSize * 0.8
-                        implicitHeight: Style.baseWidgetSize * 0.8
-                        radius: Style.radiusM
+                        color: root.theme.mError
+                        implicitWidth: root.theme.baseWidgetSize * 0.8
+                        implicitHeight: root.theme.baseWidgetSize * 0.8
+                        radius: root.theme.radiusM
                         opacity: 0.7
                         
                         onEntered: opacity = 1.0
@@ -284,13 +284,13 @@ Item {
         // EDIT VIEW
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           visible: root.viewMode === "edit"
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           // Toolbar
           RowLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             
             AtmoIconButton {
               icon: "arrow-left"
@@ -302,9 +302,9 @@ Item {
             
             NText {
               text: root.currentNote && root.currentNote.id ? "Edit Note" : "New Note"
-              font.pointSize: Style.fontSizeL
+              font.pointSize: root.theme.fontSizeL
               font.weight: Font.Medium
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
             }
             
             Item { Layout.fillWidth: true }
@@ -312,7 +312,7 @@ Item {
             NButton {
               text: pluginApi?.tr("panel.editor.delete_button") || "Delete"
               visible: root.currentNote && root.currentNote.id !== null
-              backgroundColor: AtmoColor.mError
+              backgroundColor: root.theme.mError
               onClicked: deleteCurrentNote()
             }
             
@@ -334,22 +334,22 @@ Item {
           Rectangle {
               Layout.fillWidth: true
               Layout.fillHeight: true
-              color: AtmoColor.mSurface
-              radius: Style.radiusM
+              color: root.theme.mSurface
+              radius: root.theme.radiusM
               
               ScrollView {
                 anchors.fill: parent
-                anchors.margins: Style.marginS
+                anchors.margins: root.theme.marginS
                 
                 TextArea {
                     id: contentInput
                     width: parent.width
                     placeholderText: pluginApi?.tr("panel.editor.content_placeholder") || "Content"
-                    placeholderTextColor: AtmoColor.mOnSurfaceVariant
+                    placeholderTextColor: root.theme.mOnSurfaceVariant
                     text: root.currentNote ? root.currentNote.content : ""
                     wrapMode: TextEdit.Wrap
-                    color: AtmoColor.mOnSurface
-                    font.pointSize: Style.fontSizeM
+                    color: root.theme.mOnSurface
+                    font.pointSize: root.theme.fontSizeM
                     background: null // Remove default background
                     selectByMouse: true
                 }

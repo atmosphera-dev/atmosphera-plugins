@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -21,8 +22,8 @@ Item {
     readonly property string screenName: screen?.name ?? ""
     readonly property string resolvedBarPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isBarVertical: root.layout?.barIsVertical ?? (resolvedBarPosition === "left" || resolvedBarPosition === "right")
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-    readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+    readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
     // Settings tie-ins
     readonly property real catSize: settingsConsumer?.catSize ?? 1.0
@@ -49,11 +50,11 @@ Item {
 
     function resolveColor(key) {
         switch (key) {
-            case "primary":   return AtmoColor.mPrimary
-            case "secondary": return AtmoColor.mSecondary
-            case "tertiary":  return AtmoColor.mTertiary
-            case "error":     return AtmoColor.mError
-            default:          return AtmoColor.mOnSurface
+            case "primary":   return root.theme.mPrimary
+            case "secondary": return root.theme.mSecondary
+            case "tertiary":  return root.theme.mTertiary
+            case "error":     return root.theme.mError
+            default:          return root.theme.mOnSurface
         }
     }
 
@@ -83,24 +84,24 @@ Item {
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        radius: Style.radiusL
+        radius: root.theme.radiusL
 
         Behavior on width {
-            NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic }
         }
         Behavior on height {
-            NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic }
         }
-        color: mouseArea.containsMouse ? AtmoColor.mHover : (root.paused ? root.resolvedCatColor : Style.capsuleColor)
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        color: mouseArea.containsMouse ? root.theme.mHover : (root.paused ? root.resolvedCatColor : root.theme.capsuleColor)
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         Behavior on color {
-            ColorAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic }
         }
 
         Text {
@@ -112,14 +113,14 @@ Item {
             font.family: bongoFont.name
             font.pixelSize: root.capsuleHeight * root.activeCatSize
             font.weight: Font.Thin
-            color: mouseArea.containsMouse ? AtmoColor.mOnHover : (root.paused ? AtmoColor.mSurface : root.resolvedCatColor)
+            color: mouseArea.containsMouse ? root.theme.mOnHover : (root.paused ? root.theme.mSurface : root.resolvedCatColor)
             text: (root.paused || root.waiting) ? root.sleepGlyph : (root.blinking ? root.blinkGlyph : (root.glyphMap[root.catState] ?? "bc"))
 
             Behavior on anchors.horizontalCenterOffset {
-                NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic }
             }
             Behavior on anchors.verticalCenterOffset {
-                NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic }
             }
         }
 
@@ -138,7 +139,7 @@ Item {
                 : (parent.height - height) / 2
 
             Behavior on opacity {
-                NumberAnimation { duration: Style.animationFast; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: root.theme.animationFast; easing.type: Easing.OutCubic }
             }
         }
 

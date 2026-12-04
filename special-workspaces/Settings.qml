@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Explicit field intents only; the selected session owns Apply/Reset.
@@ -81,7 +82,7 @@ ColumnLayout {
   // Track which workspace rows are expanded
   property var expandedIndices: ({})
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   Component.onCompleted: {
     loadWorkspaces();
@@ -168,13 +169,13 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.title")
-    pointSize: Style.fontSizeL
+    pointSize: root.theme.fontSizeL
     font.bold: true
   }
 
   NText {
     text: pluginApi?.tr("settings.description")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     Layout.fillWidth: true
     wrapMode: Text.Wrap
   }
@@ -183,7 +184,7 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.drawer.title")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.bold: true
   }
 
@@ -200,12 +201,12 @@ ColumnLayout {
 
   RowLayout {
     visible: root.drawer
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     AtmoIcon {
       Layout.alignment: Qt.AlignVCenter
       icon: root.mainIcon
-      pointSize: Style.fontSizeXL
+      pointSize: root.theme.fontSizeXL
     }
 
     NPluginSettingsField {
@@ -311,7 +312,7 @@ ColumnLayout {
   ColumnLayout {
     visible: root.drawer
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.drawer.borderRadius.label")
@@ -338,7 +339,7 @@ ColumnLayout {
   ColumnLayout {
     visible: root.drawer
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.drawer.size.label")
@@ -434,7 +435,7 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.workspaces.title")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.bold: true
   }
 
@@ -463,7 +464,7 @@ ColumnLayout {
         required property int index
 
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         readonly property var ws: {
           void root.workspacesRevision;
@@ -475,12 +476,12 @@ ColumnLayout {
         // ── Collapsed row (always visible) ──
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             Layout.alignment: Qt.AlignVCenter
             icon: wsRow.ws ? wsRow.ws.icon : "star"
-            pointSize: Style.fontSizeXL
+            pointSize: root.theme.fontSizeXL
           }
 
           NTextInput {
@@ -558,8 +559,8 @@ ColumnLayout {
         ColumnLayout {
           visible: wsRow.wsExpanded
           Layout.fillWidth: true
-          Layout.leftMargin: Style.marginL
-          spacing: Style.marginM
+          Layout.leftMargin: root.theme.marginL
+          spacing: root.theme.marginM
 
           NColorChoice {
             tooltipApi: root.pluginApi
@@ -600,7 +601,7 @@ ColumnLayout {
 
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NLabel {
               label: pluginApi?.tr("settings.workspaces.size.label")
@@ -636,7 +637,7 @@ ColumnLayout {
 
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NLabel {
               label: pluginApi?.tr("settings.workspaces.borderRadius.label")

@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 import "../utils/markdown.js" as Markdown
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   required property string noteId
@@ -52,29 +52,29 @@ Item {
 
   Rectangle {
     id: dialog
-    width: Math.min(parent.width - (Style.marginL * 2), 1120 * Style.uiScaleRatio)
-    height: Math.min(parent.height - (Style.marginL * 2), 820 * Style.uiScaleRatio)
+    width: Math.min(parent.width - (root.theme.marginL * 2), 1120 * root.theme.uiScaleRatio)
+    height: Math.min(parent.height - (root.theme.marginL * 2), 820 * root.theme.uiScaleRatio)
     anchors.centerIn: parent
-    radius: Style.radiusL
+    radius: root.theme.radiusL
     color: root.noteColor || "#FFF9C4"
-    border.width: Style.borderS
+    border.width: root.theme.borderS
     border.color: Qt.darker(root.noteColor || "#FFF9C4", 1.08)
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         Item { Layout.fillWidth: true }
 
         AtmoIconButton {
           icon: root.editing ? "check" : "pencil"
-          baseSize: 34 * Style.uiScaleRatio
-          customRadius: Style.iRadiusL
+          baseSize: 34 * root.theme.uiScaleRatio
+          customRadius: root.theme.iRadiusL
           colorBg: Qt.rgba(0, 0, 0, 0.06)
           colorBgHover: Qt.rgba(0, 0, 0, 0.12)
           colorFg: "#37474F"
@@ -93,8 +93,8 @@ Item {
 
         AtmoIconButton {
           icon: "arrow-down-right"
-          baseSize: 34 * Style.uiScaleRatio
-          customRadius: Style.iRadiusL
+          baseSize: 34 * root.theme.uiScaleRatio
+          customRadius: root.theme.iRadiusL
           colorBg: Qt.rgba(0, 0, 0, 0.06)
           colorBgHover: Qt.rgba(0, 0, 0, 0.12)
           colorFg: "#37474F"
@@ -109,11 +109,11 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Style.radiusM
+        radius: root.theme.radiusM
         color: Qt.rgba(1, 1, 1, 0.28)
-        border.width: root.editing ? Style.borderM : Style.borderS
+        border.width: root.editing ? root.theme.borderM : root.theme.borderS
         border.color: root.editing
-          ? (editor.activeFocus ? Qt.darker(AtmoColor.mPrimary, 1.35) : AtmoColor.mPrimary)
+          ? (editor.activeFocus ? Qt.darker(root.theme.mPrimary, 1.35) : root.theme.mPrimary)
           : Qt.rgba(0, 0, 0, 0.08)
 
         Behavior on border.color { ColorAnimation { duration: 150 } }
@@ -121,7 +121,7 @@ Item {
 
         Item {
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
 
           NScrollView {
             id: previewScrollView
@@ -136,8 +136,8 @@ Item {
               width: previewScrollView.availableWidth
               text: Markdown.render(root.content || "", { noteColor: root.noteColor || "#FFF9C4" })
               format: "rich"
-              pointSize: Style.fontSizeM
-              fontScale: Style.uiScaleRatio
+              pointSize: root.theme.fontSizeM
+              fontScale: root.theme.uiScaleRatio
               color: "#37474F"
               wrapMode: TextEdit.Wrap
               selectByMouse: true
@@ -157,7 +157,7 @@ Item {
               id: editor
               height: Math.max(editorScrollView.height, contentHeight)
               color: "#3E2723"
-              font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+              font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
               wrapMode: TextArea.Wrap
               selectByMouse: true
               selectByKeyboard: true
@@ -219,7 +219,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: root.pluginApi?.tr("editor.hint")
         visible: root.editing
-        font.pointSize: (Style.fontSizeXS - 1) * Style.uiScaleRatio
+        font.pointSize: (root.theme.fontSizeXS - 1) * root.theme.uiScaleRatio
         color: Qt.rgba(0, 0, 0, 0.35)
       }
     }

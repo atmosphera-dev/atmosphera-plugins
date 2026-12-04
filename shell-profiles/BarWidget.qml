@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API
@@ -22,21 +23,21 @@ Item {
   readonly property string screenName: screen?.name ?? ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   // Settings with defaults from manifest
   readonly property string widgetIcon: pluginApi?.pluginSettings?.icon || pluginApi?.manifest?.metadata?.defaultSettings?.icon || "bookmark"
 
   readonly property string iconColorKey: pluginApi?.pluginSettings?.iconColor || pluginApi?.manifest?.metadata?.defaultSettings?.iconColor || "primary"
 
-  readonly property color resolvedIconColor: AtmoColor.resolveColorKeyOptional(iconColorKey)
+  readonly property color resolvedIconColor: root.theme.resolveColorKeyOptional(iconColorKey)
 
-  readonly property color iconColor: mouseArea.containsMouse ? AtmoColor.mOnHover : (resolvedIconColor.a > 0 ? resolvedIconColor : AtmoColor.mOnSurface)
+  readonly property color iconColor: mouseArea.containsMouse ? root.theme.mOnHover : (resolvedIconColor.a > 0 ? resolvedIconColor : root.theme.mOnSurface)
 
   // Content dimensions
-  readonly property real contentWidth: root.layout?.capsuleHeight ?? Style.capsuleHeight
-  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentWidth: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -46,19 +47,19 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     RowLayout {
       id: content
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: root.widgetIcon
@@ -66,9 +67,9 @@ Item {
         applyUiScale: true
 
         Behavior on color {
-          enabled: !AtmoColor.isTransitioning
+          enabled: !root.theme.isTransitioning
           ColorAnimation {
-            duration: Style.animationFast
+            duration: root.theme.animationFast
             easing.type: Easing.InOutQuad
           }
         }

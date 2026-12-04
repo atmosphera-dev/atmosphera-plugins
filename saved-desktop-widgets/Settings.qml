@@ -7,6 +7,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -52,7 +53,7 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: !root.sharedContent
     text: pluginApi?.tr("settings.list.shared")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.WordWrap
   }
 
@@ -63,10 +64,10 @@ ColumnLayout {
     NListView {
       id: listView
       anchors.fill: parent
-      anchors.margins: Style.marginS
+      anchors.margins: root.theme.marginS
       model: Object.keys(root.wallpaperMonitorWidgets)
 
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       delegate: RowLayout {
         id: wallpaperField
@@ -114,7 +115,7 @@ ColumnLayout {
     text: pluginApi?.tr("settings.tool_row.nuke.text")
     icon: "x"
     tooltipText: pluginApi?.tr("settings.tool_row.nuke.tooltip")
-    backgroundColor: AtmoColor.mError
+    backgroundColor: root.theme.mError
     enabled: root.sharedContent
 
     onClicked: {

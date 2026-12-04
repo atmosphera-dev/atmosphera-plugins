@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 import "../utils/utils.js" as U
 import "../utils"
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property var mainInstance: null
@@ -47,20 +47,20 @@ Item {
     Column {
         id: contentCol
         width: parent.width
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         Row {
             width: parent.width
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             AtmoIcon {
                 icon: "qrcode"
-                color: AtmoColor.mPrimary
+                color: root.theme.mPrimary
                 anchors.verticalCenter: parent.verticalCenter
             }
             NText {
                 text: pluginApi?.tr("tools.qr")
-                color: AtmoColor.mPrimary
+                color: root.theme.mPrimary
                 font.weight: Font.Bold
-                pointSize: Style.fontSizeS
+                pointSize: root.theme.fontSizeS
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -68,13 +68,13 @@ Item {
             width: parent.width
             height: Math.min(
                 qrThumb.implicitHeight * (parent.width / Math.max(qrThumb.implicitWidth, 1)),
-                160 * Style.uiScaleRatio
+                160 * root.theme.uiScaleRatio
             )
-            radius: Style.radiusM
+            radius: root.theme.radiusM
             color: "transparent"
             clip: true
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
             visible: root.qrCapturePath !== "" && root.qrResult !== "" && qrThumb.status === Image.Ready
             Image {
                 id: qrThumb
@@ -89,15 +89,15 @@ Item {
         }
         Rectangle {
             height: 26
-            width: qrBadge.implicitWidth + Style.marginM * 2
-            radius: Style.radiusS
-            color: Qt.alpha(AtmoColor.mPrimary, 0.15)
+            width: qrBadge.implicitWidth + root.theme.marginM * 2
+            radius: root.theme.radiusS
+            color: Qt.alpha(root.theme.mPrimary, 0.15)
             NText {
                 id: qrBadge
                 anchors.centerIn: parent
                 font.weight: Font.Bold
-                pointSize: Style.fontSizeXS
-                color: AtmoColor.mPrimary
+                pointSize: root.theme.fontSizeXS
+                color: root.theme.mPrimary
                 text: root.qrType === "url" ? "🔗 URL"
                     : root.qrType === "wifi" ? "📶 WiFi"
                     : root.qrType === "contact" ? "👤 Contact"
@@ -108,54 +108,54 @@ Item {
         }
         Column {
             width: parent.width
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             visible: root.qrType === "wifi"
             Rectangle {
                 width: parent.width
                 height: 38
-                radius: Style.radiusM
-                color: AtmoColor.mSurface
-                border.color: Style.capsuleBorderColor
-                border.width: Style.capsuleBorderWidth
+                radius: root.theme.radiusM
+                color: root.theme.mSurface
+                border.color: root.theme.capsuleBorderColor
+                border.width: root.theme.capsuleBorderWidth
                 Row {
                     anchors.fill: parent
-                    anchors.margins: Style.marginS
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginS
+                    spacing: root.theme.marginS
                     AtmoIcon {
                         icon: "wifi"
-                        color: AtmoColor.mPrimary
+                        color: root.theme.mPrimary
                     }
                     NText {
                         text: root.qrWifiName || "Unknown"
-                        color: AtmoColor.mOnSurface
+                        color: root.theme.mOnSurface
                         font.weight: Font.Bold
-                        pointSize: Style.fontSizeS
+                        pointSize: root.theme.fontSizeS
                     }
                 }
             }
             Rectangle {
                 width: parent.width
                 height: 38
-                radius: Style.radiusM
-                color: wph.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface
-                border.color: Style.capsuleBorderColor
-                border.width: Style.capsuleBorderWidth
+                radius: root.theme.radiusM
+                color: wph.containsMouse ? root.theme.mHover : root.theme.mSurface
+                border.color: root.theme.capsuleBorderColor
+                border.width: root.theme.capsuleBorderWidth
                 Row {
                     anchors.fill: parent
-                    anchors.margins: Style.marginS
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginS
+                    spacing: root.theme.marginS
                     AtmoIcon {
                         icon: "key"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: root.theme.mOnSurfaceVariant
                     }
                     NText {
                         text: root.qrWifiPass ? "••••••••" : pluginApi?.tr("panel.noPassword")
-                        color: AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: root.theme.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
                     }
                     AtmoIcon {
                         icon: "copy"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: root.theme.mOnSurfaceVariant
                     }
                 }
                 MouseArea {
@@ -173,17 +173,17 @@ Item {
         }
         Rectangle {
             width: parent.width
-            height: 120 * Style.uiScaleRatio
-            radius: Style.radiusM
-            color: AtmoColor.mSurface
+            height: 120 * root.theme.uiScaleRatio
+            radius: root.theme.radiusM
+            color: root.theme.mSurface
             clip: true
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
             visible: root.qrType !== "wifi"
             Flickable {
                 id: qrFlick
                 anchors.fill: parent
-                anchors.margins: Style.marginS
+                anchors.margins: root.theme.marginS
                 contentHeight: qrText.implicitHeight
                 clip: true
                 interactive: qrText.implicitHeight > qrFlick.height
@@ -192,11 +192,11 @@ Item {
                     width: qrFlick.width
                     text: root.qrResult
                     wrapMode: TextEdit.WordWrap
-                    color: AtmoColor.mOnSurface
-                    font.pointSize: Style.fontSizeS
+                    color: root.theme.mOnSurface
+                    font.pointSize: root.theme.fontSizeS
                     selectByMouse: true
-                    selectionColor: AtmoColor.mPrimary
-                    selectedTextColor: AtmoColor.mOnPrimary
+                    selectionColor: root.theme.mPrimary
+                    selectedTextColor: root.theme.mOnPrimary
                     WheelHandler {
                         onWheel: event => {
                             qrFlick.flick(0, event.angleDelta.y * 5)
@@ -208,30 +208,30 @@ Item {
         }
         Row {
             width: parent.width
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             Rectangle {
                 width: parent.width - 46
                 height: 38
-                radius: Style.radiusM
-                color: qah.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurface
-                border.color: AtmoColor.mPrimary
-                border.width: Style.capsuleBorderWidth
+                radius: root.theme.radiusM
+                color: qah.containsMouse ? root.theme.mPrimary : root.theme.mSurface
+                border.color: root.theme.mPrimary
+                border.width: root.theme.capsuleBorderWidth
                 Row {
                     anchors.centerIn: parent
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
                     AtmoIcon {
                         icon: root.qrType === "url" ? "external-link"
                             : root.qrType === "email" ? "mail"
                             : "copy"
-                        color: qah.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary
+                        color: qah.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary
                     }
                     NText {
                         text: root.qrType === "url" ? pluginApi?.tr("panel.openUrl")
                             : root.qrType === "email" ? pluginApi?.tr("panel.composeEmail")
                             : pluginApi?.tr("panel.copy")
-                        color: qah.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary
+                        color: qah.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary
                         font.weight: Font.Bold
-                        pointSize: Style.fontSizeS
+                        pointSize: root.theme.fontSizeS
                     }
                 }
                 MouseArea {
@@ -252,14 +252,14 @@ Item {
             Rectangle {
                 width: 38
                 height: 38
-                radius: Style.radiusM
-                color: qch.containsMouse ? Qt.alpha(AtmoColor.mError, 0.15) : AtmoColor.mSurface
-                border.color: qch.containsMouse ? AtmoColor.mError : Style.capsuleBorderColor
-                border.width: Style.capsuleBorderWidth
+                radius: root.theme.radiusM
+                color: qch.containsMouse ? Qt.alpha(root.theme.mError, 0.15) : root.theme.mSurface
+                border.color: qch.containsMouse ? root.theme.mError : root.theme.capsuleBorderColor
+                border.width: root.theme.capsuleBorderWidth
                 AtmoIcon {
                     anchors.centerIn: parent
                     icon: "trash"
-                    color: qch.containsMouse ? (AtmoColor.mError || "#f44336") : AtmoColor.mOnSurfaceVariant
+                    color: qch.containsMouse ? (root.theme.mError || "#f44336") : root.theme.mOnSurfaceVariant
                 }
                 MouseArea {
                     id: qch

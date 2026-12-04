@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var showCountInBarField: pluginApi?.field("showCountInBar") ?? null
@@ -11,7 +11,7 @@ ColumnLayout {
   // Local state
   readonly property bool showCount: root.showCountInBarField?.value ?? true
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NPluginSettingsField {
     field: root.showCountInBarField

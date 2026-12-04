@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API
@@ -15,8 +16,8 @@ Item {
   readonly property bool allowAttach: true
 
   // Preferred dimensions
-  property real contentPreferredWidth: Math.round(380 * Style.uiScaleRatio)
-  property real contentPreferredHeight: Math.round(480 * Style.uiScaleRatio)
+  property real contentPreferredWidth: Math.round(380 * root.theme.uiScaleRatio)
+  property real contentPreferredHeight: Math.round(480 * root.theme.uiScaleRatio)
 
   // Shortcut to service
   readonly property var service: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
@@ -37,25 +38,25 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // ── Header ──────────────────────────────────────────────────────────────
       NBox {
         id: headerBox
         Layout.fillWidth: true
-        Layout.preferredHeight: headerRow.implicitHeight + Style.margin2M
+        Layout.preferredHeight: headerRow.implicitHeight + root.theme.margin2M
 
         RowLayout {
           id: headerRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: pluginApi?.pluginSettings?.icon || "bookmark"
-            pointSize: Style.fontSizeXXL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXXL
+            color: root.theme.mPrimary
           }
 
           NLabel {
@@ -67,7 +68,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "settings"
             tooltipText: I18n.tr("tooltips.open-settings")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: root.pluginApi?.openSettings(root)
           }
 
@@ -75,7 +76,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: pluginApi?.closePanel(pluginApi.panelOpenScreen)
           }
         }
@@ -84,13 +85,13 @@ Item {
       // ── Save bar ─────────────────────────────────────────────────────────────
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: saveRow.implicitHeight + Style.margin2M
+        Layout.preferredHeight: saveRow.implicitHeight + root.theme.margin2M
 
         RowLayout {
           id: saveRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           NTextInput {
             id: saveInput
@@ -127,11 +128,11 @@ Item {
       NText {
         id: saveError
         visible: text !== ""
-        color: AtmoColor.mError
-        pointSize: Style.fontSizeS
+        color: root.theme.mError
+        pointSize: root.theme.fontSizeS
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
-        Layout.leftMargin: Style.marginS
+        Layout.leftMargin: root.theme.marginS
       }
 
       // ── Search filter ─────────────────────────────────────────────────────────
@@ -152,39 +153,39 @@ Item {
         horizontalPolicy: ScrollBar.AlwaysOff
         verticalPolicy: ScrollBar.AsNeeded
         reserveScrollbarSpace: false
-        gradientColor: AtmoColor.mSurface
+        gradientColor: root.theme.mSurface
 
         ColumnLayout {
           id: listColumn
           width: profileScrollView.availableWidth
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           // Empty state
           Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: emptyCol.implicitHeight + Style.margin2XL
+            Layout.preferredHeight: emptyCol.implicitHeight + root.theme.margin2XL
             visible: (service?.profiles?.length ?? 0) === 0
 
             ColumnLayout {
               id: emptyCol
               anchors.centerIn: parent
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               AtmoIcon {
                 icon: "bookmark-off"
-                pointSize: Style.fontSizeXXL * 2
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXL * 2
+                color: root.theme.mOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
               }
 
               NText {
                 text: pluginApi?.tr("panel.empty")
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
-                Layout.maximumWidth: Math.round(260 * Style.uiScaleRatio)
+                Layout.maximumWidth: Math.round(260 * root.theme.uiScaleRatio)
               }
             }
           }

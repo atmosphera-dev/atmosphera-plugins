@@ -2,9 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
@@ -17,8 +17,8 @@ Item {
     
     // Dynamic theme colors fallback if user does not supply custom
     property bool useCustomColors: cfg.useCustomColors ?? def.useCustomColors ?? false
-    readonly property color  pillColor:    useCustomColors ? (cfg.pillColor || def.pillColor || AtmoColor.mPrimary) : AtmoColor.mPrimary
-    readonly property color  pillBg:       useCustomColors ? (cfg.pillBg    || def.pillBg    || AtmoColor.mSurface) : AtmoColor.mSurface
+    readonly property color  pillColor:    useCustomColors ? (cfg.pillColor || def.pillColor || root.theme.mPrimary) : root.theme.mPrimary
+    readonly property color  pillBg:       useCustomColors ? (cfg.pillBg    || def.pillBg    || root.theme.mSurface) : root.theme.mSurface
     
     readonly property string position:     cfg.position    || def.position    || "bottom"
     readonly property int    marginPx:     cfg.marginPx    ?? def.marginPx    ?? 60

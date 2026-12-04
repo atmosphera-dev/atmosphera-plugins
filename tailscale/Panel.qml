@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -8,6 +10,7 @@ import qs.Widgets
 import qs.Portals
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -320,8 +323,8 @@ Item {
     sortedPeerList.length > 0 &&
     filteredPeerList.length === 0
 
-  property real contentPreferredWidth: panelReady ? 400 * Style.uiScaleRatio : 0
-  property real contentPreferredHeight: panelReady ? Math.min(620, 310 + sortedPeerList.length * 48) * Style.uiScaleRatio : 0
+  property real contentPreferredWidth: panelReady ? 400 * root.theme.uiScaleRatio : 0
+  property real contentPreferredHeight: panelReady ? Math.min(620, 310 + sortedPeerList.length * 48) * root.theme.uiScaleRatio : 0
 
   anchors.fill: parent
 
@@ -335,9 +338,9 @@ Item {
       id: mainContainer
       anchors {
         fill: parent
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NBox {
         Layout.fillWidth: true
@@ -345,25 +348,25 @@ Item {
 
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
           clip: true
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
               icon: "network"
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mPrimary
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mPrimary
             }
 
             NText {
               text: pluginApi?.tr("panel.title")
-              pointSize: Style.fontSizeL
-              font.weight: Style.fontWeightBold
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeL
+              font.weight: root.theme.fontWeightBold
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
             }
 
@@ -371,8 +374,8 @@ Item {
               text: mainInstance?.tailscaleRunning
                 ? (mainInstance?.peerList?.length || 0) + " " + (pluginApi?.tr("panel.peers"))
                 : (mainInstance?.needsLogin ? pluginApi?.tr("panel.not-authenticated") : pluginApi?.tr("panel.not-connected"))
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
             }
           }
 
@@ -380,8 +383,8 @@ Item {
             Layout.fillWidth: true
             text: mainInstance?.tailscaleIp || ""
             visible: (mainInstance?.tailscaleRunning ?? false) && (mainInstance?.tailscaleIp ?? false)
-            pointSize: Style.fontSizeS
-            color: mainIpMouseArea.containsMouse ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: mainIpMouseArea.containsMouse ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             font.family: Settings.data.ui.fontFixed
 
             MouseArea {
@@ -416,23 +419,23 @@ Item {
           // Exit node status
           Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: exitNodeLayout.implicitHeight + Style.marginS * 2
+            Layout.preferredHeight: exitNodeLayout.implicitHeight + root.theme.marginS * 2
             visible: mainInstance?.exitNodeStatus !== null && mainInstance?.exitNodeStatus !== undefined
-            color: Qt.alpha(AtmoColor.mPrimary, 0.1)
-            radius: Style.radiusS
+            color: Qt.alpha(root.theme.mPrimary, 0.1)
+            radius: root.theme.radiusS
             border.width: 1
-            border.color: Qt.alpha(AtmoColor.mPrimary, 0.3)
+            border.color: Qt.alpha(root.theme.mPrimary, 0.3)
 
             RowLayout {
               id: exitNodeLayout
               anchors.fill: parent
-              anchors.margins: Style.marginS
-              spacing: Style.marginS
+              anchors.margins: root.theme.marginS
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 icon: "globe"
-                pointSize: Style.fontSizeS
-                color: mainInstance?.exitNodeStatus?.Online ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: mainInstance?.exitNodeStatus?.Online ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
               }
 
               ColumnLayout {
@@ -441,9 +444,9 @@ Item {
 
                 NText {
                   text: pluginApi?.tr("panel.exit-node.active")
-                  pointSize: Style.fontSizeXS
-                  font.weight: Style.fontWeightMedium
-                  color: AtmoColor.mPrimary
+                  pointSize: root.theme.fontSizeXS
+                  font.weight: root.theme.fontWeightMedium
+                  color: root.theme.mPrimary
                 }
 
                 NText {
@@ -454,8 +457,8 @@ Item {
                     var status = mainInstance.exitNodeStatus.Online ? pluginApi?.tr("panel.exit-node.online") : pluginApi?.tr("panel.exit-node.offline")
                     return ipv4 ? ipv4 + " • " + status : status
                   }
-                  pointSize: Style.fontSizeXS
-                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeXS
+                  color: root.theme.mOnSurfaceVariant
                   font.family: Settings.data.ui.fontFixed
                   wrapMode: Text.Wrap
                 }
@@ -466,41 +469,41 @@ Item {
           // Warning banner for missing terminal configuration
           Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: terminalWarningLayout.implicitHeight + Style.marginM * 2
+            Layout.preferredHeight: terminalWarningLayout.implicitHeight + root.theme.marginM * 2
             visible: !root.isTerminalConfigured
-            color: Qt.alpha(AtmoColor.mError, 0.1)
-            radius: Style.radiusM
+            color: Qt.alpha(root.theme.mError, 0.1)
+            radius: root.theme.radiusM
             border.width: 1
-            border.color: Qt.alpha(AtmoColor.mError, 0.3)
+            border.color: Qt.alpha(root.theme.mError, 0.3)
 
             RowLayout {
               id: terminalWarningLayout
               anchors.fill: parent
-              anchors.margins: Style.marginM
-              spacing: Style.marginS
+              anchors.margins: root.theme.marginM
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 icon: "alert-circle"
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mError
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mError
               }
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 NText {
                   text: pluginApi?.tr("panel.terminal-warning.title")
-                  pointSize: Style.fontSizeS
-                  font.weight: Style.fontWeightMedium
-                  color: AtmoColor.mError
+                  pointSize: root.theme.fontSizeS
+                  font.weight: root.theme.fontWeightMedium
+                  color: root.theme.mError
                 }
 
                 NText {
                   Layout.fillWidth: true
                   text: pluginApi?.tr("panel.terminal-warning.message")
-                  pointSize: Style.fontSizeXS
-                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeXS
+                  color: root.theme.mOnSurfaceVariant
                   wrapMode: Text.Wrap
                 }
               }
@@ -527,7 +530,7 @@ Item {
           Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: Qt.alpha(AtmoColor.mOnSurface, 0.1)
+            color: Qt.alpha(root.theme.mOnSurface, 0.1)
             visible: (root.mainInstance?.tailscaleRunning ?? false) && root.sortedPeerList.length > 0
           }
 
@@ -545,27 +548,28 @@ Item {
             opacity: enabled ? 1.0 : 0.4
 
             Behavior on opacity {
-              NumberAnimation { duration: Style.animationFast }
+              NumberAnimation { duration: root.theme.animationFast }
             }
 
               ColumnLayout {
               id: peerListColumn
               width: peerFlickable.width
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               Repeater {
                 model: root.filteredPeerList
 
                 delegate: ItemDelegate {
+                  required property var modelData
                   id: peerDelegate
                   Layout.fillWidth: true
                   Layout.preferredWidth: peerFlickable.width
                   implicitWidth: peerFlickable.width
                   implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
-                  topPadding: Style.marginS
-                  bottomPadding: Style.marginS
-                  leftPadding: Style.marginL
-                  rightPadding: Style.marginL
+                  topPadding: root.theme.marginS
+                  bottomPadding: root.theme.marginS
+                  leftPadding: root.theme.marginL
+                  rightPadding: root.theme.marginL
 
                   readonly property var peerData: modelData
                   readonly property string peerIp: filterIPv4(peerData.TailscaleIPs)[0] || ""
@@ -575,19 +579,19 @@ Item {
 
                   background: Rectangle {
                     anchors.fill: parent
-                    color: peerDelegate.hovered ? Qt.alpha(AtmoColor.mPrimary, 0.1) : "transparent"
-                    radius: Style.radiusM
+                    color: peerDelegate.hovered ? Qt.alpha(root.theme.mPrimary, 0.1) : "transparent"
+                    radius: root.theme.radiusM
                     border.width: peerDelegate.hovered ? 1 : 0
-                    border.color: Qt.alpha(AtmoColor.mPrimary, 0.3)
+                    border.color: Qt.alpha(root.theme.mPrimary, 0.3)
                   }
 
                   contentItem: RowLayout {
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     AtmoIcon {
                       icon: root.getOSIcon(peerDelegate.peerData.OS)
-                      pointSize: Style.fontSizeM
-                      color: peerDelegate.peerOnline ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeM
+                      color: peerDelegate.peerOnline ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                     }
 
                     ColumnLayout {
@@ -596,16 +600,16 @@ Item {
 
                       NText {
                         text: peerDelegate.peerHostname
-                        color: AtmoColor.mOnSurface
-                        font.weight: Style.fontWeightMedium
+                        color: root.theme.mOnSurface
+                        font.weight: root.theme.fontWeightMedium
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                       }
 
                       NText {
                         text: peerDelegate.peerTsName
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         visible: peerDelegate.peerTsName !== "" && peerDelegate.peerTsName !== peerDelegate.peerHostname
@@ -614,16 +618,16 @@ Item {
 
                     AtmoIcon {
                       icon: "globe"
-                      pointSize: Style.fontSizeS
-                      color: peerDelegate.peerData.ExitNode ? AtmoColor.mPrimary : Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.4)
+                      pointSize: root.theme.fontSizeS
+                      color: peerDelegate.peerData.ExitNode ? root.theme.mPrimary : Qt.alpha(root.theme.mOnSurfaceVariant, 0.4)
                       visible: peerDelegate.peerData.ExitNode || peerDelegate.peerData.ExitNodeOption
                       Layout.alignment: Qt.AlignRight
                     }
 
                     NText {
                       text: peerDelegate.peerIp
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurfaceVariant
                       font.family: Settings.data.ui.fontFixed
                       visible: peerDelegate.peerIp !== ""
                       Layout.alignment: Qt.AlignRight
@@ -646,11 +650,11 @@ Item {
               NText {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: Style.marginL
+                Layout.topMargin: root.theme.marginL
                 text: root.searchHasNoResults ? root.pluginApi?.tr("panel.no-search-results") : root.pluginApi?.tr("panel.no-peers")
                 visible: !(root.mainInstance?.tailscaleRunning ?? false) || root.sortedPeerList.length === 0 || root.searchHasNoResults
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignHCenter
               }
             }
@@ -694,8 +698,8 @@ Item {
         visible: mainInstance?.needsLogin ?? false
         text: pluginApi?.tr("context.login")
         icon: "login"
-        backgroundColor: AtmoColor.mPrimary
-        textColor: AtmoColor.mOnPrimary
+        backgroundColor: root.theme.mPrimary
+        textColor: root.theme.mOnPrimary
         enabled: mainInstance?.tailscaleInstalled ?? false
         onClicked: {
           if (mainInstance) {
@@ -711,8 +715,8 @@ Item {
           ? pluginApi?.tr("context.disconnect")
           : pluginApi?.tr("context.connect")
         icon: mainInstance?.tailscaleRunning ? "plug-x" : "plug"
-        backgroundColor: mainInstance?.tailscaleRunning ? AtmoColor.mError : AtmoColor.mPrimary
-        textColor: mainInstance?.tailscaleRunning ? AtmoColor.mOnError : AtmoColor.mOnPrimary
+        backgroundColor: mainInstance?.tailscaleRunning ? root.theme.mError : root.theme.mPrimary
+        textColor: mainInstance?.tailscaleRunning ? root.theme.mOnError : root.theme.mOnPrimary
         enabled: mainInstance?.tailscaleInstalled ?? false
         onClicked: {
           if (mainInstance) {

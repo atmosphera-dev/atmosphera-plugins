@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -7,6 +9,7 @@ import qs.Services.Compositor
 import qs.Widgets
 
 PanelWindow {
+  readonly property var theme: pluginApi?.theme ?? null
   id: win
 
   property var pluginApi: null
@@ -220,7 +223,7 @@ PanelWindow {
 
     Rectangle {
       anchors.fill: parent
-      color: AtmoColor.mSurface
+      color: win.theme.mSurface
       opacity: overlayTint
     }
 
@@ -321,10 +324,13 @@ PanelWindow {
     id: btnDelegate
 
     Rectangle {
+      required property int index
+      required property string actionId
+      required property string iconImg
       id: delegateRoot
       width: btnW
       height: btnH
-      radius: Style.iRadiusL
+      radius: win.theme.iRadiusL
       readonly property bool effectiveHover: !win.keyboardActive && btnMouseArea.containsMouse
       readonly property bool isKeyboardFocused: win.keyboardActive && win.selectedIndex === index
       readonly property bool isActiveState: effectiveHover || isKeyboardFocused
@@ -335,7 +341,7 @@ PanelWindow {
         return Qt.hsla(c.hslHue, newSat, c.hslLightness, c.hslAlpha);
       }
 
-      color: isActiveState ? desaturateColor(AtmoColor.resolveColorKey(pluginApi?.pluginSettings?.hoverColor ?? "primary"), hoverDesat) : Qt.rgba(0, 0, 0, pluginApi?.pluginSettings?.buttonOpacity ?? 0.75)
+      color: isActiveState ? desaturateColor(win.theme.resolveColorKey(pluginApi?.pluginSettings?.hoverColor ?? "primary"), hoverDesat) : Qt.rgba(0, 0, 0, pluginApi?.pluginSettings?.buttonOpacity ?? 0.75)
 
       Behavior on color {
         ColorAnimation {
@@ -398,7 +404,7 @@ PanelWindow {
 
       Column {
         anchors.centerIn: parent
-        spacing: Style.marginXL
+        spacing: win.theme.marginXL
 
         Image {
           id: btnIcon

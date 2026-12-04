@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -27,37 +28,37 @@ Item {
 
   readonly property int noteCount: getIntValue(pluginApi?.pluginSettings?.count, 0)
 
-  readonly property real contentWidth: barIsVertical ? (root.layout?.capsuleHeight ?? Style.capsuleHeight) : contentRow.implicitWidth + Style.marginM * 2
-  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentWidth: barIsVertical ? (root.layout?.capsuleHeight ?? root.theme.capsuleHeight) : contentRow.implicitWidth + root.theme.marginM * 2
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
 
     RowLayout {
       id: contentRow
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: "paperclip"
         applyUiScale: false
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
       }
 
       NText {
         visible: !barIsVertical && root.showCount
         text: root.noteCount.toString()
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-        font.pointSize: root.layout?.barFontSize ?? Style.barFontSize
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
+        font.pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
         font.weight: Font.Medium
       }
     }

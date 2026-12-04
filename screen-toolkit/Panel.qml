@@ -9,12 +9,13 @@ import "widgets"
 import "utils/utils.js" as U
 import "utils"
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     readonly property var  geometryPlaceholder:  panelContainer
     readonly property bool allowAttach:          true
-    property real contentPreferredWidth:         340 * Style.uiScaleRatio
-    property real contentPreferredHeight:        mainCol.implicitHeight + Style.marginL * 2
+    property real contentPreferredWidth:         340 * root.theme.uiScaleRatio
+    property real contentPreferredHeight:        mainCol.implicitHeight + root.theme.marginL * 2
     anchors.fill: parent
     property bool _settingsLoading: false
     onPluginApiChanged: {
@@ -183,18 +184,18 @@ Item {
         Column {
             id: mainCol
             anchors { left: parent.left; right: parent.right; top: parent.top }
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
             Row {
-                width: parent.width; spacing: Style.marginS
-                AtmoIcon { icon: "crosshair"; color: AtmoColor.mPrimary; anchors.verticalCenter: parent.verticalCenter }
-                NText { text: pluginApi?.tr("panel.title"); pointSize: Style.fontSizeL; font.weight: Font.Bold; color: AtmoColor.mOnSurface; anchors.verticalCenter: parent.verticalCenter }
+                width: parent.width; spacing: root.theme.marginS
+                AtmoIcon { icon: "crosshair"; color: root.theme.mPrimary; anchors.verticalCenter: parent.verticalCenter }
+                NText { text: pluginApi?.tr("panel.title"); pointSize: root.theme.fontSizeL; font.weight: Font.Bold; color: root.theme.mOnSurface; anchors.verticalCenter: parent.verticalCenter }
             }
             Rectangle {
                 id: toolBar
                 width: parent.width
-                height: toolsCol.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant; radius: Style.radiusL; focus: true
+                height: toolsCol.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant; radius: root.theme.radiusL; focus: true
                 Component.onCompleted: forceActiveFocus()
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Left)       { root.focusedTool = root.focusedTool < 0 ? 0 : (root.focusedTool + 9) % 10; event.accepted = true }
@@ -205,15 +206,16 @@ Item {
                 }
                 Column {
                     id: toolsCol
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Style.marginM }
-                    spacing: Style.marginS
-                    readonly property int btnSize: Math.floor((width - Style.marginS * 4) / 5)
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: root.theme.marginM }
+                    spacing: root.theme.marginS
+                    readonly property int btnSize: Math.floor((width - root.theme.marginS * 4) / 5)
                     Row {
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         anchors.horizontalCenter: parent.horizontalCenter
                         Repeater {
                             model: root.toolDefs.slice(0, 5)
                             delegate: ToolBtn {
+                              theme: root.theme
                               required property int index
                               required property var modelData
                                 tooltipApi: root.pluginApi
@@ -234,11 +236,12 @@ Item {
                         }
                     }
                     Row {
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         anchors.horizontalCenter: parent.horizontalCenter
                         Repeater {
                             model: root.toolDefs.slice(5, 10)
                             delegate: ToolBtn {
+                              theme: root.theme
                               required property int index
                               required property var modelData
                                 tooltipApi: root.pluginApi
@@ -261,18 +264,18 @@ Item {
             }
             Rectangle {
                 width: parent.width; height: 56
-                color: AtmoColor.mSurfaceVariant; radius: Style.radiusL
+                color: root.theme.mSurfaceVariant; radius: root.theme.radiusL
                 visible: root.isRunning
                 Row {
-                    anchors.centerIn: parent; spacing: Style.marginM
+                    anchors.centerIn: parent; spacing: root.theme.marginM
                     AtmoIcon {
-                        icon: "loader"; color: AtmoColor.mPrimary
+                        icon: "loader"; color: root.theme.mPrimary
                         RotationAnimation on rotation {
                             running: root.isRunning
                             from: 0; to: 360; duration: 1000; loops: Animation.Infinite
                         }
                     }
-                    NText { text: pluginApi?.tr("panel.running"); color: AtmoColor.mOnSurfaceVariant }
+                    NText { text: pluginApi?.tr("panel.running"); color: root.theme.mOnSurfaceVariant }
                 }
             }
             Rectangle {
@@ -280,16 +283,16 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; height: 38; radius: Style.radiusM
-                color: recPanelStopBtn.containsMouse ? AtmoColor.mError : AtmoColor.mSurfaceVariant
+                width: parent.width; height: 38; radius: root.theme.radiusM
+                color: recPanelStopBtn.containsMouse ? root.theme.mError : root.theme.mSurfaceVariant
                 Row {
-                    anchors.centerIn: parent; spacing: Style.marginS
+                    anchors.centerIn: parent; spacing: root.theme.marginS
                     Rectangle {
-                        width: Style.marginM; height: Style.marginM; radius: Style.radiusXXXS
-                        color: recPanelStopBtn.containsMouse ? "white" : AtmoColor.mError
+                        width: root.theme.marginM; height: root.theme.marginM; radius: root.theme.radiusXXXS
+                        color: recPanelStopBtn.containsMouse ? "white" : root.theme.mError
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    NText { text: pluginApi?.tr("record.stop"); color: recPanelStopBtn.containsMouse ? "white" : AtmoColor.mOnSurface; font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                    NText { text: pluginApi?.tr("record.stop"); color: recPanelStopBtn.containsMouse ? "white" : root.theme.mOnSurface; font.weight: Font.Bold; pointSize: root.theme.fontSizeS }
                 }
                 MouseArea { id: recPanelStopBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.mainInstance?.runRecordStop() }
             }
@@ -298,16 +301,16 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; height: 38; radius: Style.radiusM
-                color: AtmoColor.mSurfaceVariant
+                width: parent.width; height: 38; radius: root.theme.radiusM
+                color: root.theme.mSurfaceVariant
                 Row {
-                    anchors.centerIn: parent; spacing: Style.marginS
-                    AtmoIcon { icon: "loader"; color: AtmoColor.mOnSurface; anchors.verticalCenter: parent.verticalCenter
+                    anchors.centerIn: parent; spacing: root.theme.marginS
+                    AtmoIcon { icon: "loader"; color: root.theme.mOnSurface; anchors.verticalCenter: parent.verticalCenter
                         RotationAnimation on rotation { running: root.isConverting; from: 0; to: 360; duration: 1000; loops: Animation.Infinite }
                     }
                     NText {
                         text: root.recordFormat === "mp4" ? pluginApi?.tr("record.savingMp4") : pluginApi?.tr("record.convertingGif")
-                        color: AtmoColor.mOnSurface; pointSize: Style.fontSizeS; anchors.verticalCenter: parent.verticalCenter
+                        color: root.theme.mOnSurface; pointSize: root.theme.fontSizeS; anchors.verticalCenter: parent.verticalCenter
                     }
                 }
             }
@@ -316,10 +319,10 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; spacing: Style.marginS
+                width: parent.width; spacing: root.theme.marginS
                 Rectangle {
                     width: parent.width; height: Math.round(parent.width * 9 / 16)
-                    radius: Style.radiusM; color: AtmoColor.mSurfaceVariant; clip: true
+                    radius: root.theme.radiusM; color: root.theme.mSurfaceVariant; clip: true
                     AnimatedImage {
                         anchors.fill: parent
                         visible: root.recordFormat === "gif" && root.recordPath !== ""
@@ -334,27 +337,27 @@ Item {
                     }
                 }
                 Row {
-                    width: parent.width; spacing: Style.marginS
+                    width: parent.width; spacing: root.theme.marginS
                     Rectangle {
-                        height: 38; radius: Style.radiusM; width: parent.width - 44 - Style.marginS
-                        color: recSaveBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
+                        height: 38; radius: root.theme.radiusM; width: parent.width - 44 - root.theme.marginS
+                        color: recSaveBtn.containsMouse ? root.theme.mPrimary : root.theme.mSurfaceVariant
                         Row {
-                            anchors.centerIn: parent; spacing: Style.marginS
-                            AtmoIcon { icon: "device-floppy"; color: recSaveBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; anchors.verticalCenter: parent.verticalCenter }
+                            anchors.centerIn: parent; spacing: root.theme.marginS
+                            AtmoIcon { icon: "device-floppy"; color: recSaveBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface; anchors.verticalCenter: parent.verticalCenter }
                             NText {
                                 text: root.recordFormat === "mp4" ? pluginApi?.tr("record.saveMp4") : pluginApi?.tr("record.saveGif")
-                                color: recSaveBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
-                                font.weight: Font.Bold; pointSize: Style.fontSizeS; anchors.verticalCenter: parent.verticalCenter
+                                color: recSaveBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface
+                                font.weight: Font.Bold; pointSize: root.theme.fontSizeS; anchors.verticalCenter: parent.verticalCenter
                             }
                         }
                         MouseArea { id: recSaveBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.mainInstance?.runRecordSave() }
                     }
                     Rectangle {
-                        width: 38; height: 38; radius: Style.radiusM
-                        color: recDiscardBtn.containsMouse ? AtmoColor.mError : AtmoColor.mSurface
-                        border.color: recDiscardBtn.containsMouse ? AtmoColor.mError : Style.capsuleBorderColor
-                        border.width: Style.capsuleBorderWidth
-                        AtmoIcon { anchors.centerIn: parent; icon: "trash"; color: recDiscardBtn.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant }
+                        width: 38; height: 38; radius: root.theme.radiusM
+                        color: recDiscardBtn.containsMouse ? root.theme.mError : root.theme.mSurface
+                        border.color: recDiscardBtn.containsMouse ? root.theme.mError : root.theme.capsuleBorderColor
+                        border.width: root.theme.capsuleBorderWidth
+                        AtmoIcon { anchors.centerIn: parent; icon: "trash"; color: recDiscardBtn.containsMouse ? root.theme.mError : root.theme.mOnSurfaceVariant }
                         MouseArea {
                             id: recDiscardBtn
                             anchors.fill: parent
@@ -372,14 +375,14 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; spacing: Style.marginS
+                width: parent.width; spacing: root.theme.marginS
                 Rectangle {
-                    width: (parent.width - Style.marginS * 2) / 3; height: 38; radius: Style.radiusM
-                    color: annotRegionBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurface
-                    border.color: AtmoColor.mPrimary; border.width: Style.capsuleBorderWidth
-                    Row { anchors.centerIn: parent; spacing: Style.marginXS
-                        AtmoIcon { icon: "crop"; color: annotRegionBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary; scale: 0.85 }
-                        NText { text: pluginApi?.tr("annotate.region"); color: annotRegionBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary; font.weight: Font.Bold; pointSize: Style.fontSizeXS }
+                    width: (parent.width - root.theme.marginS * 2) / 3; height: 38; radius: root.theme.radiusM
+                    color: annotRegionBtn.containsMouse ? root.theme.mPrimary : root.theme.mSurface
+                    border.color: root.theme.mPrimary; border.width: root.theme.capsuleBorderWidth
+                    Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                        AtmoIcon { icon: "crop"; color: annotRegionBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary; scale: 0.85 }
+                        NText { text: pluginApi?.tr("annotate.region"); color: annotRegionBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary; font.weight: Font.Bold; pointSize: root.theme.fontSizeXS }
                     }
                     MouseArea {
                         id: annotRegionBtn
@@ -392,20 +395,20 @@ Item {
                     }
                 }
                 Rectangle {
-                    width: (parent.width - Style.marginS * 2) / 3; height: 38; radius: Style.radiusM
+                    width: (parent.width - root.theme.marginS * 2) / 3; height: 38; radius: root.theme.radiusM
                     enabled: root._isHyprland
-                    color: !enabled ? AtmoColor.mSurfaceVariant : (annotWinBtn.containsMouse ? AtmoColor.mSurfaceVariant : AtmoColor.mSurface)
-                    border.color: Style.capsuleBorderColor; border.width: Style.capsuleBorderWidth; opacity: enabled ? 1.0 : 0.5
-                    Row { anchors.centerIn: parent; spacing: Style.marginXS
+                    color: !enabled ? root.theme.mSurfaceVariant : (annotWinBtn.containsMouse ? root.theme.mSurfaceVariant : root.theme.mSurface)
+                    border.color: root.theme.capsuleBorderColor; border.width: root.theme.capsuleBorderWidth; opacity: enabled ? 1.0 : 0.5
+                    Row { anchors.centerIn: parent; spacing: root.theme.marginXS
                         AtmoIcon {
                             icon: "app-window"
-                            color: !parent.parent.enabled ? AtmoColor.mOnSurfaceVariant : (annotWinBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant)
+                            color: !parent.parent.enabled ? root.theme.mOnSurfaceVariant : (annotWinBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant)
                             scale: 0.85
                         }
                         NText {
                             text: pluginApi?.tr("annotate.window")
-                            color: !parent.parent.enabled ? AtmoColor.mOnSurfaceVariant : (annotWinBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant)
-                            font.weight: Font.Bold; pointSize: Style.fontSizeXS
+                            color: !parent.parent.enabled ? root.theme.mOnSurfaceVariant : (annotWinBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant)
+                            font.weight: Font.Bold; pointSize: root.theme.fontSizeXS
                         }
                     }
                     MouseArea {
@@ -419,12 +422,12 @@ Item {
                     }
                 }
                 Rectangle {
-                    width: (parent.width - Style.marginS * 2) / 3; height: 38; radius: Style.radiusM
-                    color: annotFsBtn.containsMouse ? AtmoColor.mSurfaceVariant : AtmoColor.mSurface
-                    border.color: Style.capsuleBorderColor; border.width: Style.capsuleBorderWidth
-                    Row { anchors.centerIn: parent; spacing: Style.marginXS
-                        AtmoIcon { icon: "maximize"; color: annotFsBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant; scale: 0.85 }
-                        NText { text: pluginApi?.tr("annotate.fullscreen"); color: annotFsBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant; font.weight: Font.Bold; pointSize: Style.fontSizeXS }
+                    width: (parent.width - root.theme.marginS * 2) / 3; height: 38; radius: root.theme.radiusM
+                    color: annotFsBtn.containsMouse ? root.theme.mSurfaceVariant : root.theme.mSurface
+                    border.color: root.theme.capsuleBorderColor; border.width: root.theme.capsuleBorderWidth
+                    Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                        AtmoIcon { icon: "maximize"; color: annotFsBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant; scale: 0.85 }
+                        NText { text: pluginApi?.tr("annotate.fullscreen"); color: annotFsBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant; font.weight: Font.Bold; pointSize: root.theme.fontSizeXS }
                     }
                     MouseArea {
                         id: annotFsBtn
@@ -442,40 +445,40 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; spacing: Style.marginS
+                width: parent.width; spacing: root.theme.marginS
                 Row {
-                    width: parent.width; spacing: Style.marginS
+                    width: parent.width; spacing: root.theme.marginS
                     visible: root.installedLangs.length > 0
-                    NText { id: langLabel; text: pluginApi?.tr("panel.lang"); color: AtmoColor.mOnSurface; pointSize: Style.fontSizeS; anchors.verticalCenter: parent.verticalCenter }
+                    NText { id: langLabel; text: pluginApi?.tr("panel.lang"); color: root.theme.mOnSurface; pointSize: root.theme.fontSizeS; anchors.verticalCenter: parent.verticalCenter }
                     Flow {
                         visible: root.installedLangs.length <= 4
-                        width: parent.width - langLabel.implicitWidth - scanBtnInline.width - Style.marginS * 2
-                        spacing: Style.marginXS; anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - langLabel.implicitWidth - scanBtnInline.width - root.theme.marginS * 2
+                        spacing: root.theme.marginXS; anchors.verticalCenter: parent.verticalCenter
                         Repeater {
                             model: root.installedLangs
                             delegate: Rectangle {
                               required property var modelData
-                                height: 24; width: chipLangText.implicitWidth + Style.marginM * 2; radius: Style.radiusS
-                                color: root.selectedOcrLang === modelData ? AtmoColor.mPrimary : (chipMA.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
-                                NText { id: chipLangText; anchors.centerIn: parent; text: modelData.toUpperCase(); color: root.selectedOcrLang === modelData ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS; font.weight: root.selectedOcrLang === modelData ? Font.Bold : Font.Normal }
+                                height: 24; width: chipLangText.implicitWidth + root.theme.marginM * 2; radius: root.theme.radiusS
+                                color: root.selectedOcrLang === modelData ? root.theme.mPrimary : (chipMA.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant)
+                                NText { id: chipLangText; anchors.centerIn: parent; text: modelData.toUpperCase(); color: root.selectedOcrLang === modelData ? root.theme.mOnPrimary : root.theme.mOnSurface; pointSize: root.theme.fontSizeXS; font.weight: root.selectedOcrLang === modelData ? Font.Bold : Font.Normal }
                                 MouseArea { id: chipMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.selectedOcrLang = modelData }
                             }
                         }
                     }
                     NComboBox {
                         visible: root.installedLangs.length > 4
-                        width: parent.width - langLabel.implicitWidth - scanBtnInline.width - Style.marginS * 2
+                        width: parent.width - langLabel.implicitWidth - scanBtnInline.width - root.theme.marginS * 2
                         model: root.ocrLangModel; currentKey: root.selectedOcrLang; minimumWidth: 100; popupHeight: 220
                         onSelected: function(key) { root.selectedOcrLang = key }
                     }
                     Rectangle {
-                        id: scanBtnInline; height: 26; width: _scanRow.implicitWidth + Style.marginM * 2; radius: Style.radiusS
-                        color: scanBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurface
-                        border.color: AtmoColor.mPrimary; border.width: Style.capsuleBorderWidth
+                        id: scanBtnInline; height: 26; width: _scanRow.implicitWidth + root.theme.marginM * 2; radius: root.theme.radiusS
+                        color: scanBtn.containsMouse ? root.theme.mPrimary : root.theme.mSurface
+                        border.color: root.theme.mPrimary; border.width: root.theme.capsuleBorderWidth
                         anchors.verticalCenter: parent.verticalCenter
-                        Row { id: _scanRow; anchors.centerIn: parent; spacing: Style.marginXS
-                            AtmoIcon { icon: "scan"; color: scanBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary; scale: 0.8 }
-                            NText { text: pluginApi?.tr("panel.scan"); color: scanBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary; font.weight: Font.Bold; pointSize: Style.fontSizeXS }
+                        Row { id: _scanRow; anchors.centerIn: parent; spacing: root.theme.marginXS
+                            AtmoIcon { icon: "scan"; color: scanBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary; scale: 0.8 }
+                            NText { text: pluginApi?.tr("panel.scan"); color: scanBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary; font.weight: Font.Bold; pointSize: root.theme.fontSizeXS }
                         }
                         MouseArea { id: scanBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.mainInstance?.runOcr(root.selectedOcrLang, pluginApi) }
                     }
@@ -486,14 +489,14 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; spacing: Style.marginS
+                width: parent.width; spacing: root.theme.marginS
                 Rectangle {
-                    width: (parent.width - Style.marginS) / 2; height: 38; radius: Style.radiusM
-                    color: pinScreenBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurface
-                    border.color: AtmoColor.mPrimary; border.width: Style.capsuleBorderWidth
-                    Row { anchors.centerIn: parent; spacing: Style.marginS
-                        AtmoIcon { icon: "crosshair"; color: pinScreenBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary }
-                        NText { text: pluginApi?.tr("panel.pinCapture"); color: pinScreenBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary; font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                    width: (parent.width - root.theme.marginS) / 2; height: 38; radius: root.theme.radiusM
+                    color: pinScreenBtn.containsMouse ? root.theme.mPrimary : root.theme.mSurface
+                    border.color: root.theme.mPrimary; border.width: root.theme.capsuleBorderWidth
+                    Row { anchors.centerIn: parent; spacing: root.theme.marginS
+                        AtmoIcon { icon: "crosshair"; color: pinScreenBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary }
+                        NText { text: pluginApi?.tr("panel.pinCapture"); color: pinScreenBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary; font.weight: Font.Bold; pointSize: root.theme.fontSizeS }
                     }
                     MouseArea {
                         id: pinScreenBtn
@@ -506,12 +509,12 @@ Item {
                     }
                 }
                 Rectangle {
-                    width: (parent.width - Style.marginS) / 2; height: 38; radius: Style.radiusM
-                    color: pinFileBtn.containsMouse ? AtmoColor.mSurfaceVariant : AtmoColor.mSurface
-                    border.color: Style.capsuleBorderColor; border.width: Style.capsuleBorderWidth
-                    Row { anchors.centerIn: parent; spacing: Style.marginS
-                        AtmoIcon { icon: "folder-open"; color: pinFileBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant }
-                        NText { text: pluginApi?.tr("panel.pinFile"); color: pinFileBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant; font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                    width: (parent.width - root.theme.marginS) / 2; height: 38; radius: root.theme.radiusM
+                    color: pinFileBtn.containsMouse ? root.theme.mSurfaceVariant : root.theme.mSurface
+                    border.color: root.theme.capsuleBorderColor; border.width: root.theme.capsuleBorderWidth
+                    Row { anchors.centerIn: parent; spacing: root.theme.marginS
+                        AtmoIcon { icon: "folder-open"; color: pinFileBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant }
+                        NText { text: pluginApi?.tr("panel.pinFile"); color: pinFileBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant; font.weight: Font.Bold; pointSize: root.theme.fontSizeS }
                     }
                     MouseArea {
                         id: pinFileBtn
@@ -529,10 +532,10 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; spacing: Style.marginS
+                width: parent.width; spacing: root.theme.marginS
                 Flow {
-                    width: parent.width; spacing: Style.marginS
-                    NText { text: pluginApi?.tr("panel.format"); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS; height: 26; verticalAlignment: Text.AlignVCenter }
+                    width: parent.width; spacing: root.theme.marginS
+                    NText { text: pluginApi?.tr("panel.format"); color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS; height: 26; verticalAlignment: Text.AlignVCenter }
                     Repeater {
                         model: [
                             { id: "gif", label: "GIF", hint: "· " + (pluginApi?.pluginSettings?.gifMaxSeconds ?? 30) + "s" },
@@ -540,25 +543,25 @@ Item {
                         ]
                         delegate: Rectangle {
                           required property var modelData
-                            height: 26; width: fmtLabel.implicitWidth + (modelData.hint !== "" ? fmtHint.implicitWidth + Style.marginXS : 0) + Style.marginM * 2 + Style.marginS; radius: Style.radiusS
-                            color: root.selectedRecordFormat === modelData.id ? AtmoColor.mPrimary : (fmtArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
-                            Row { anchors.centerIn: parent; spacing: Style.marginXS
-                                NText { id: fmtLabel; text: modelData.label; color: root.selectedRecordFormat === modelData.id ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS; font.weight: root.selectedRecordFormat === modelData.id ? Font.Bold : Font.Normal }
-                                NText { id: fmtHint; visible: modelData.hint !== ""; text: modelData.hint; color: root.selectedRecordFormat === modelData.id ? Qt.rgba(1,1,1,0.65) : AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS }
+                            height: 26; width: fmtLabel.implicitWidth + (modelData.hint !== "" ? fmtHint.implicitWidth + root.theme.marginXS : 0) + root.theme.marginM * 2 + root.theme.marginS; radius: root.theme.radiusS
+                            color: root.selectedRecordFormat === modelData.id ? root.theme.mPrimary : (fmtArea.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant)
+                            Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                                NText { id: fmtLabel; text: modelData.label; color: root.selectedRecordFormat === modelData.id ? root.theme.mOnPrimary : root.theme.mOnSurface; pointSize: root.theme.fontSizeXS; font.weight: root.selectedRecordFormat === modelData.id ? Font.Bold : Font.Normal }
+                                NText { id: fmtHint; visible: modelData.hint !== ""; text: modelData.hint; color: root.selectedRecordFormat === modelData.id ? Qt.rgba(1,1,1,0.65) : root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS }
                             }
                             MouseArea { id: fmtArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.selectedRecordFormat = modelData.id }
                         }
                     }
                 }
                 Flow {
-                    width: parent.width; spacing: Style.marginS
-                    NText { text: pluginApi?.tr("panel.audio"); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS; height: 26; verticalAlignment: Text.AlignVCenter }
+                    width: parent.width; spacing: root.theme.marginS
+                    NText { text: pluginApi?.tr("panel.audio"); color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS; height: 26; verticalAlignment: Text.AlignVCenter }
                     Rectangle {
-                        height: 26; width: audioOutIcon.implicitWidth + audioOutLabel.implicitWidth + Style.marginM * 2 + Style.marginS + Style.marginXS; radius: Style.radiusS
-                        color: root.recordAudioOutput ? AtmoColor.mPrimary : (audioOutArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
-                        Row { anchors.centerIn: parent; spacing: Style.marginXS
-                            AtmoIcon { id: audioOutIcon; icon: root.recordAudioOutput ? "volume" : "volume-off"; color: root.recordAudioOutput ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
-                            NText { id: audioOutLabel; text: pluginApi?.tr("panel.system"); color: root.recordAudioOutput ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS; font.weight: root.recordAudioOutput ? Font.Bold : Font.Normal }
+                        height: 26; width: audioOutIcon.implicitWidth + audioOutLabel.implicitWidth + root.theme.marginM * 2 + root.theme.marginS + root.theme.marginXS; radius: root.theme.radiusS
+                        color: root.recordAudioOutput ? root.theme.mPrimary : (audioOutArea.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant)
+                        Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                            AtmoIcon { id: audioOutIcon; icon: root.recordAudioOutput ? "volume" : "volume-off"; color: root.recordAudioOutput ? root.theme.mOnPrimary : root.theme.mOnSurface; scale: 0.8 }
+                            NText { id: audioOutLabel; text: pluginApi?.tr("panel.system"); color: root.recordAudioOutput ? root.theme.mOnPrimary : root.theme.mOnSurface; pointSize: root.theme.fontSizeXS; font.weight: root.recordAudioOutput ? Font.Bold : Font.Normal }
                         }
                         MouseArea {
                             id: audioOutArea
@@ -571,11 +574,11 @@ Item {
                         }
                     }
                     Rectangle {
-                        height: 26; width: micIcon.implicitWidth + micLabel.implicitWidth + Style.marginM * 2 + Style.marginS + Style.marginXS; radius: Style.radiusS
-                        color: root.recordAudioInput ? AtmoColor.mPrimary : (micArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
-                        Row { anchors.centerIn: parent; spacing: Style.marginXS
-                            AtmoIcon { id: micIcon; icon: root.recordAudioInput ? "microphone" : "microphone-off"; color: root.recordAudioInput ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
-                            NText { id: micLabel; text: pluginApi?.tr("panel.mic"); color: root.recordAudioInput ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS; font.weight: root.recordAudioInput ? Font.Bold : Font.Normal }
+                        height: 26; width: micIcon.implicitWidth + micLabel.implicitWidth + root.theme.marginM * 2 + root.theme.marginS + root.theme.marginXS; radius: root.theme.radiusS
+                        color: root.recordAudioInput ? root.theme.mPrimary : (micArea.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant)
+                        Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                            AtmoIcon { id: micIcon; icon: root.recordAudioInput ? "microphone" : "microphone-off"; color: root.recordAudioInput ? root.theme.mOnPrimary : root.theme.mOnSurface; scale: 0.8 }
+                            NText { id: micLabel; text: pluginApi?.tr("panel.mic"); color: root.recordAudioInput ? root.theme.mOnPrimary : root.theme.mOnSurface; pointSize: root.theme.fontSizeXS; font.weight: root.recordAudioInput ? Font.Bold : Font.Normal }
                         }
                         MouseArea {
                             id: micArea
@@ -588,11 +591,11 @@ Item {
                         }
                     }
                     Rectangle {
-                        height: 26; width: cursorIcon.implicitWidth + cursorLabel.implicitWidth + Style.marginM * 2 + Style.marginS + Style.marginXS; radius: Style.radiusS
-                        color: root.recordCursor ? AtmoColor.mPrimary : (cursorArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
-                        Row { anchors.centerIn: parent; spacing: Style.marginXS
-                            AtmoIcon { id: cursorIcon; icon: "pointer"; color: root.recordCursor ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
-                            NText { id: cursorLabel; text: pluginApi?.tr("panel.cursor"); color: root.recordCursor ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS; font.weight: root.recordCursor ? Font.Bold : Font.Normal }
+                        height: 26; width: cursorIcon.implicitWidth + cursorLabel.implicitWidth + root.theme.marginM * 2 + root.theme.marginS + root.theme.marginXS; radius: root.theme.radiusS
+                        color: root.recordCursor ? root.theme.mPrimary : (cursorArea.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant)
+                        Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                            AtmoIcon { id: cursorIcon; icon: "pointer"; color: root.recordCursor ? root.theme.mOnPrimary : root.theme.mOnSurface; scale: 0.8 }
+                            NText { id: cursorLabel; text: pluginApi?.tr("panel.cursor"); color: root.recordCursor ? root.theme.mOnPrimary : root.theme.mOnSurface; pointSize: root.theme.fontSizeXS; font.weight: root.recordCursor ? Font.Bold : Font.Normal }
                         }
                         MouseArea {
                             id: cursorArea
@@ -606,14 +609,14 @@ Item {
                     }
                 }
                 Row {
-                    width: parent.width; spacing: Style.marginS
+                    width: parent.width; spacing: root.theme.marginS
                     Rectangle {
-                        width: (parent.width - Style.marginS) / 2; height: 38; radius: Style.radiusM
-                        color: recRegionBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurface
-                        border.color: AtmoColor.mPrimary; border.width: Style.capsuleBorderWidth
-                        Row { anchors.centerIn: parent; spacing: Style.marginXS
-                            AtmoIcon { icon: "crop"; color: recRegionBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary; scale: 0.85 }
-                            NText { text: pluginApi?.tr("record.region"); color: recRegionBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary; font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                        width: (parent.width - root.theme.marginS) / 2; height: 38; radius: root.theme.radiusM
+                        color: recRegionBtn.containsMouse ? root.theme.mPrimary : root.theme.mSurface
+                        border.color: root.theme.mPrimary; border.width: root.theme.capsuleBorderWidth
+                        Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                            AtmoIcon { icon: "crop"; color: recRegionBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary; scale: 0.85 }
+                            NText { text: pluginApi?.tr("record.region"); color: recRegionBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary; font.weight: Font.Bold; pointSize: root.theme.fontSizeS }
                         }
                         MouseArea {
                             id: recRegionBtn
@@ -626,12 +629,12 @@ Item {
                         }
                     }
                     Rectangle {
-                        width: (parent.width - Style.marginS) / 2; height: 38; radius: Style.radiusM
-                        color: recFsBtn.containsMouse ? AtmoColor.mSurfaceVariant : AtmoColor.mSurface
-                        border.color: Style.capsuleBorderColor; border.width: Style.capsuleBorderWidth
-                        Row { anchors.centerIn: parent; spacing: Style.marginXS
-                            AtmoIcon { icon: "maximize"; color: recFsBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant; scale: 0.85 }
-                            NText { text: pluginApi?.tr("annotate.fullscreen"); color: recFsBtn.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant; font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                        width: (parent.width - root.theme.marginS) / 2; height: 38; radius: root.theme.radiusM
+                        color: recFsBtn.containsMouse ? root.theme.mSurfaceVariant : root.theme.mSurface
+                        border.color: root.theme.capsuleBorderColor; border.width: root.theme.capsuleBorderWidth
+                        Row { anchors.centerIn: parent; spacing: root.theme.marginXS
+                            AtmoIcon { icon: "maximize"; color: recFsBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant; scale: 0.85 }
+                            NText { text: pluginApi?.tr("annotate.fullscreen"); color: recFsBtn.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant; font.weight: Font.Bold; pointSize: root.theme.fontSizeS }
                         }
                         MouseArea {
                             id: recFsBtn
@@ -650,20 +653,20 @@ Item {
                 visible: _shown
                 opacity: _shown ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                width: parent.width; spacing: Style.marginM
+                width: parent.width; spacing: root.theme.marginM
                 Row {
-                    width: parent.width; spacing: Style.marginS
-                    AtmoIcon { icon: "camera"; color: AtmoColor.mPrimary; anchors.verticalCenter: parent.verticalCenter }
-                    NText { text: pluginApi?.tr("mirror.title"); color: AtmoColor.mOnSurface; font.weight: Font.Bold; pointSize: Style.fontSizeS; anchors.verticalCenter: parent.verticalCenter }
+                    width: parent.width; spacing: root.theme.marginS
+                    AtmoIcon { icon: "camera"; color: root.theme.mPrimary; anchors.verticalCenter: parent.verticalCenter }
+                    NText { text: pluginApi?.tr("mirror.title"); color: root.theme.mOnSurface; font.weight: Font.Bold; pointSize: root.theme.fontSizeS; anchors.verticalCenter: parent.verticalCenter }
                 }
-                NText { width: parent.width; wrapMode: Text.WordWrap; text: pluginApi?.tr("mirror.hint"); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS }
+                NText { width: parent.width; wrapMode: Text.WordWrap; text: pluginApi?.tr("mirror.hint"); color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS }
                 Rectangle {
-                    width: parent.width; height: 38; radius: Style.radiusM
-                    color: root.mirrorActive ? AtmoColor.mError : (mirrorToggleBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurface)
-                    border.color: root.mirrorActive ? AtmoColor.mError : AtmoColor.mPrimary; border.width: Style.capsuleBorderWidth
-                    Row { anchors.centerIn: parent; spacing: Style.marginS
-                        AtmoIcon { icon: root.mirrorActive ? "camera-off" : "camera"; color: root.mirrorActive ? AtmoColor.mOnError : (mirrorToggleBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary) }
-                        NText { text: root.mirrorActive ? pluginApi?.tr("mirror.close") : pluginApi?.tr("mirror.open"); color: root.mirrorActive ? AtmoColor.mOnError : (mirrorToggleBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary); font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                    width: parent.width; height: 38; radius: root.theme.radiusM
+                    color: root.mirrorActive ? root.theme.mError : (mirrorToggleBtn.containsMouse ? root.theme.mPrimary : root.theme.mSurface)
+                    border.color: root.mirrorActive ? root.theme.mError : root.theme.mPrimary; border.width: root.theme.capsuleBorderWidth
+                    Row { anchors.centerIn: parent; spacing: root.theme.marginS
+                        AtmoIcon { icon: root.mirrorActive ? "camera-off" : "camera"; color: root.mirrorActive ? root.theme.mOnError : (mirrorToggleBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary) }
+                        NText { text: root.mirrorActive ? pluginApi?.tr("mirror.close") : pluginApi?.tr("mirror.open"); color: root.mirrorActive ? root.theme.mOnError : (mirrorToggleBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary); font.weight: Font.Bold; pointSize: root.theme.fontSizeS }
                     }
                     MouseArea { id: mirrorToggleBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.mainInstance?.runMirrorClose() }
                 }
@@ -707,6 +710,7 @@ Item {
         }
     }
     component ToolBtn: Item {
+        property var theme
         id: btn
         property var tooltipApi: null
         property string icon:      ""
@@ -718,20 +722,20 @@ Item {
         property bool   recording: false
         property bool   hasResult: false
         readonly property bool  _accented:    recording || active || focused
-        readonly property color _accentColor: recording ? AtmoColor.mError
-                                            : active    ? AtmoColor.mPrimary
-                                            :             AtmoColor.mSecondary
+        readonly property color _accentColor: recording ? btn.theme.mError
+                                            : active    ? btn.theme.mPrimary
+                                            :             btn.theme.mSecondary
         signal triggered()
         Column {
-            anchors.centerIn: parent; spacing: Style.marginXS
+            anchors.centerIn: parent; spacing: btn.theme.marginXS
             Rectangle {
                 width:  Math.min(btn.width - 8, 42)
                 height: Math.min(btn.width - 8, 42)
-                radius: Style.radiusM
+                radius: btn.theme.radiusM
                 anchors.horizontalCenter: parent.horizontalCenter
-                color:        ba.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface
+                color:        ba.containsMouse ? btn.theme.mHover : btn.theme.mSurface
                 border.color: btn._accented ? btn._accentColor
-                            : ba.containsMouse ? AtmoColor.mOnSurfaceVariant
+                            : ba.containsMouse ? btn.theme.mOnSurfaceVariant
                             : "transparent"
                 border.width: btn._accented ? 2 : ba.containsMouse ? 1 : 0
                 clip: true
@@ -743,7 +747,7 @@ Item {
                 }
                 Rectangle {
                     anchors.fill: parent; radius: parent.radius
-                    color: AtmoColor.mError; visible: btn.recording; opacity: 0
+                    color: btn.theme.mError; visible: btn.recording; opacity: 0
                     SequentialAnimation on opacity {
                         running: btn.recording; loops: Animation.Infinite
                         NumberAnimation { to: 0.05; duration: 600 }
@@ -769,15 +773,15 @@ Item {
                 AtmoIcon {
                     anchors.centerIn: parent; icon: btn.icon
                     color: btn._accented ? btn._accentColor
-                         : ba.containsMouse ? AtmoColor.mOnHover
-                         : AtmoColor.mOnSurface
+                         : ba.containsMouse ? btn.theme.mOnHover
+                         : btn.theme.mOnSurface
                     Behavior on color { ColorAnimation { duration: 120 } }
                 }
                 Rectangle {
                     width: 8; height: 8; radius: 4
                     color: btn._accentColor
-                    border.color: AtmoColor.mSurface
-                    border.width: Style.borderM
+                    border.color: btn.theme.mSurface
+                    border.width: btn.theme.borderM
                     anchors.top:         parent.top
                     anchors.right:       parent.right
                     anchors.topMargin:   3
@@ -801,8 +805,8 @@ Item {
                 }
             }
             NText {
-                text: btn.label; pointSize: Style.fontSizeXS
-                color:   (ba.containsMouse || btn._accented) ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+                text: btn.label; pointSize: btn.theme.fontSizeXS
+                color:   (ba.containsMouse || btn._accented) ? btn.theme.mOnSurface : btn.theme.mOnSurfaceVariant
                 font.weight: btn.active ? Font.Bold : Font.Normal
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: btn.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight

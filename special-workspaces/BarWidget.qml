@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -7,6 +9,7 @@ import qs.Services.Compositor
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -46,10 +49,10 @@ Item {
     // Visibility settings
     readonly property bool hideEmpty: cfg.hideEmptyWorkspaces ?? defaults.hideEmptyWorkspaces
 
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     readonly property real mainPillSize: Math.round(capsuleHeight * primarySize / 2) * 2
-    readonly property real mainIconSize: Style.toOdd(mainPillSize * 0.55)
-    readonly property real pillSpacing: Style.marginXS
+    readonly property real mainIconSize: root.theme.toOdd(mainPillSize * 0.55)
+    readonly property real pillSpacing: root.theme.marginXS
 
     readonly property var configuredWorkspaces: {
         var list = cfg.workspaces ?? defaults.workspaces;
@@ -125,17 +128,18 @@ Item {
     implicitWidth: isVertical ? capsuleHeight : fullSize
     implicitHeight: isVertical ? fullSize : capsuleHeight
 
-    Behavior on implicitWidth { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
-    Behavior on implicitHeight { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
+    Behavior on implicitWidth { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
+    Behavior on implicitHeight { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
 
     opacity: hasActiveWorkspaces ? 1.0 : 0.3
-    Behavior on opacity { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.InOutQuad } }
+    Behavior on opacity { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.InOutQuad } }
 
     clip: false
 
     // --- Components ---
 
     component MainButton: Rectangle {
+        property var theme
         id: mainBtn
         readonly property bool hasPill: root.priShowPill
 
@@ -144,34 +148,34 @@ Item {
         radius: root.mainPillSize / 2 * root.primaryBorderRadius
         visible: root.showDrawer
         color: {
-            if (mainBtnMouse.containsMouse) return hasPill ? AtmoColor.mHover : AtmoColor.mTertiary;
+            if (mainBtnMouse.containsMouse) return hasPill ? mainBtn.theme.mHover : mainBtn.theme.mTertiary;
             if (root.expanded) {
-                if (root.primaryFocusColor === "none") return AtmoColor.mOnSurface;
-                return AtmoColor.resolveColorKey(root.primaryFocusColor);
+                if (root.primaryFocusColor === "none") return mainBtn.theme.mOnSurface;
+                return mainBtn.theme.resolveColorKey(root.primaryFocusColor);
             }
             if (!hasPill) return "transparent";
-            if (root.priPillColor === "none") return AtmoColor.mOnSurface;
-            return AtmoColor.resolveColorKey(root.priPillColor);
+            if (root.priPillColor === "none") return mainBtn.theme.mOnSurface;
+            return mainBtn.theme.resolveColorKey(root.priPillColor);
         }
 
-        Behavior on color { ColorAnimation { duration: Style.animationFast } }
+        Behavior on color { ColorAnimation { duration: mainBtn.theme.animationFast } }
 
         AtmoIcon {
             icon: root.mainIcon
             pointSize: root.mainIconSize
             applyUiScale: false
             color: {
-                if (mainBtnMouse.containsMouse) return mainBtn.hasPill ? AtmoColor.mOnHover : AtmoColor.mOnTertiary;
-                if (root.priSymbolColor !== "none") return AtmoColor.resolveColorKey(root.priSymbolColor);
+                if (mainBtnMouse.containsMouse) return mainBtn.hasPill ? mainBtn.theme.mOnHover : mainBtn.theme.mOnTertiary;
+                if (root.priSymbolColor !== "none") return mainBtn.theme.resolveColorKey(root.priSymbolColor);
                 if (root.expanded) {
-                    if (root.primaryFocusColor === "none") return AtmoColor.mSurface;
-                    return AtmoColor.resolveOnColorKey(root.primaryFocusColor);
+                    if (root.primaryFocusColor === "none") return mainBtn.theme.mSurface;
+                    return mainBtn.theme.resolveOnColorKey(root.primaryFocusColor);
                 }
                 if (mainBtn.hasPill) {
-                    if (root.priPillColor === "none") return AtmoColor.mSurface;
-                    return AtmoColor.resolveOnColorKey(root.priPillColor);
+                    if (root.priPillColor === "none") return mainBtn.theme.mSurface;
+                    return mainBtn.theme.resolveOnColorKey(root.priPillColor);
                 }
-                return AtmoColor.mOnSurface;
+                return mainBtn.theme.mOnSurface;
             }
             anchors.centerIn: parent
         }
@@ -206,12 +210,13 @@ Item {
     }
 
     component WorkspacePill: Rectangle {
+        property var theme
         id: wsPill
         required property var modelData
 
         readonly property bool hasPill: modelData.showPill ?? true
         readonly property real wsPillSize: Math.round(root.capsuleHeight * (modelData.size ?? 0.9) / 2) * 2
-        readonly property real wsIconSize: Style.toOdd(wsPillSize * 0.55)
+        readonly property real wsIconSize: wsPill.theme.toOdd(wsPillSize * 0.55)
         readonly property real wsBorderRadius: modelData.borderRadius ?? 1.0
         readonly property string wsSymbolColor: modelData.symbolColor ?? "none"
         readonly property string wsPillColor: modelData.pillColor ?? "primary"
@@ -221,14 +226,14 @@ Item {
         implicitHeight: wsPillSize
         radius: wsPillSize / 2 * wsBorderRadius
         color: {
-            if (wsPillMouse.containsMouse) return hasPill ? AtmoColor.mHover : AtmoColor.mTertiary;
+            if (wsPillMouse.containsMouse) return hasPill ? wsPill.theme.mHover : wsPill.theme.mTertiary;
             if (isFocused) {
-                if (wsFocusColor === "none") return AtmoColor.mOnSurface;
-                return AtmoColor.resolveColorKey(wsFocusColor);
+                if (wsFocusColor === "none") return wsPill.theme.mOnSurface;
+                return wsPill.theme.resolveColorKey(wsFocusColor);
             }
             if (!hasPill) return "transparent";
-            if (wsPillColor === "none") return AtmoColor.mOnSurface;
-            return AtmoColor.resolveColorKey(wsPillColor);
+            if (wsPillColor === "none") return wsPill.theme.mOnSurface;
+            return wsPill.theme.resolveColorKey(wsPillColor);
         }
 
         readonly property bool isActive: root.activeWorkspaceNames[modelData.name] === true
@@ -236,25 +241,25 @@ Item {
 
         opacity: isActive ? 1.0 : 0.2
 
-        Behavior on color { ColorAnimation { duration: Style.animationFast } }
+        Behavior on color { ColorAnimation { duration: wsPill.theme.animationFast } }
 
         AtmoIcon {
             icon: wsPill.modelData.icon
             pointSize: wsPill.wsIconSize
             applyUiScale: false
             color: {
-                if (wsPillMouse.containsMouse) return wsPill.hasPill ? AtmoColor.mOnHover : AtmoColor.mOnTertiary;
-                if (!wsPill.isActive) return AtmoColor.mOnSurface;
-                if (wsPill.wsSymbolColor !== "none") return AtmoColor.resolveColorKey(wsPill.wsSymbolColor);
+                if (wsPillMouse.containsMouse) return wsPill.hasPill ? wsPill.theme.mOnHover : wsPill.theme.mOnTertiary;
+                if (!wsPill.isActive) return wsPill.theme.mOnSurface;
+                if (wsPill.wsSymbolColor !== "none") return wsPill.theme.resolveColorKey(wsPill.wsSymbolColor);
                 if (wsPill.isFocused) {
-                    if (wsPill.wsFocusColor === "none") return AtmoColor.mSurface;
-                    return AtmoColor.resolveOnColorKey(wsPill.wsFocusColor);
+                    if (wsPill.wsFocusColor === "none") return wsPill.theme.mSurface;
+                    return wsPill.theme.resolveOnColorKey(wsPill.wsFocusColor);
                 }
                 if (wsPill.hasPill) {
-                    if (wsPill.wsPillColor === "none") return AtmoColor.mSurface;
-                    return AtmoColor.resolveOnColorKey(wsPill.wsPillColor);
+                    if (wsPill.wsPillColor === "none") return wsPill.theme.mSurface;
+                    return wsPill.theme.resolveOnColorKey(wsPill.wsPillColor);
                 }
-                return AtmoColor.mOnSurface;
+                return wsPill.theme.mOnSurface;
             }
             anchors.centerIn: parent
         }
@@ -274,7 +279,7 @@ Item {
             }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Style.animationFast } }
+        Behavior on opacity { NumberAnimation { duration: wsPill.theme.animationFast } }
     }
 
     // --- Context Menu ---
@@ -286,10 +291,13 @@ Item {
         anchors.centerIn: parent
         spacing: root.pillSpacing
         layoutDirection: root.expandDirection === "left" ? Qt.RightToLeft : Qt.LeftToRight
-        MainButton { Layout.alignment: Qt.AlignVCenter }
+        MainButton {
+          theme: root.theme
+          Layout.alignment: Qt.AlignVCenter }
         Repeater {
             model: root.configuredWorkspaces
             WorkspacePill {
+                theme: root.theme
                 visible: (!root.needsPanel && (!root.showDrawer || root.expanded)) && (!root.hideEmpty || root.activeWorkspaceNames[modelData.name] === true)
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -304,14 +312,18 @@ Item {
         Repeater {
             model: root.configuredWorkspaces
             WorkspacePill {
+                theme: root.theme
                 visible: (!root.needsPanel && (!root.showDrawer || root.expanded)) && root.expandDirection === "up" && (!root.hideEmpty || root.activeWorkspaceNames[modelData.name] === true)
                 Layout.alignment: Qt.AlignHCenter
             }
         }
-        MainButton { Layout.alignment: Qt.AlignHCenter }
+        MainButton {
+          theme: root.theme
+          Layout.alignment: Qt.AlignHCenter }
         Repeater {
             model: root.configuredWorkspaces
             WorkspacePill {
+                theme: root.theme
                 visible: (!root.needsPanel && (!root.showDrawer || root.expanded)) && root.expandDirection === "down" && (!root.hideEmpty || root.activeWorkspaceNames[modelData.name] === true)
                 Layout.alignment: Qt.AlignHCenter
             }

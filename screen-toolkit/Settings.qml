@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   NText {
@@ -22,7 +24,7 @@ ColumnLayout {
   readonly property var recordCopyToClipboardField: pluginApi?.field("recordCopyToClipboard") ?? null
   readonly property var gifMaxSecondsField: pluginApi?.field("gifMaxSeconds") ?? null
   readonly property var searchEngineUrlField: pluginApi?.field("searchEngineUrl") ?? null
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   readonly property string screenshotPath: root.screenshotPathField?.value || ""
   readonly property string videoPath: root.videoPathField?.value || ""
@@ -93,8 +95,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   // ── Filename format ───────────────────────────────────────────────────────
@@ -102,17 +104,17 @@ ColumnLayout {
     field: root.filenameFormatField
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       ColumnLayout {
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
         NLabel {
           label: pluginApi?.tr("settings.filenameFormat")
         }
         NText {
           text: pluginApi?.tr("settings.filenameFormatDesc")
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant
           wrapMode: Text.WordWrap
           Layout.fillWidth: true
         }
@@ -120,7 +122,7 @@ ColumnLayout {
 
       Flow {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         readonly property var tokens: [
           {
             label: pluginApi?.tr("settings.filenameTokens.year"),
@@ -150,10 +152,11 @@ ColumnLayout {
         Repeater {
           model: parent.tokens
           delegate: Rectangle {
+            required property var modelData
             height: 28
-            width: tokenRow.implicitWidth + Style.marginM * 2
-            radius: Style.radiusM
-            color: tokenMA.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
+            width: tokenRow.implicitWidth + root.theme.marginM * 2
+            radius: root.theme.radiusM
+            color: tokenMA.containsMouse ? root.theme.mPrimary : root.theme.mSurfaceVariant
             Behavior on color {
               ColorAnimation {
                 duration: 120
@@ -162,18 +165,18 @@ ColumnLayout {
             Row {
               id: tokenRow
               anchors.centerIn: parent
-              spacing: Style.marginXS
+              spacing: root.theme.marginXS
               NText {
                 text: modelData.label
-                pointSize: Style.fontSizeXS
+                pointSize: root.theme.fontSizeXS
                 font.weight: Font.Medium
-                color: tokenMA.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                color: tokenMA.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface
                 anchors.verticalCenter: parent.verticalCenter
               }
               NText {
                 text: modelData.value
-                pointSize: Style.fontSizeXS
-                color: tokenMA.containsMouse ? Qt.rgba(1, 1, 1, 0.65) : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXS
+                color: tokenMA.containsMouse ? Qt.rgba(1, 1, 1, 0.65) : root.theme.mOnSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
               }
             }
@@ -208,9 +211,9 @@ ColumnLayout {
 
       Rectangle {
         Layout.fillWidth: true
-        height: previewRow.implicitHeight + Style.marginM * 2
-        radius: Style.radiusM
-        color: AtmoColor.mSurfaceVariant
+        height: previewRow.implicitHeight + root.theme.marginM * 2
+        radius: root.theme.radiusM
+        color: root.theme.mSurfaceVariant
         opacity: 0.7
         Row {
           id: previewRow
@@ -218,23 +221,23 @@ ColumnLayout {
             left: parent.left
             right: parent.right
             verticalCenter: parent.verticalCenter
-            leftMargin: Style.marginM
-            rightMargin: Style.marginM
+            leftMargin: root.theme.marginM
+            rightMargin: root.theme.marginM
           }
-          spacing: Style.marginS
+          spacing: root.theme.marginS
           AtmoIcon {
             icon: "file"
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             scale: 0.85
             anchors.verticalCenter: parent.verticalCenter
           }
           NText {
             text: root.buildPreview(root.filenameFormat) + ".ext"
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurface
             font.family: "monospace"
             elide: Text.ElideRight
-            width: parent.width - Style.marginM * 2
+            width: parent.width - root.theme.marginM * 2
             anchors.verticalCenter: parent.verticalCenter
           }
         }
@@ -244,20 +247,20 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   // ── Share ─────────────────────────────────────────────────────────────────
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     RowLayout {
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       AtmoIcon {
         icon: "share"
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
       }
       NLabel {
         label: pluginApi?.tr("settings.shareSection")
@@ -282,7 +285,7 @@ ColumnLayout {
     // Expiry — only relevant when API key is set
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       opacity: root.x02ApiKey.trim() !== "" ? 1.0 : 0.4
 
       NLabel {
@@ -291,8 +294,8 @@ ColumnLayout {
 
       NText {
         text: pluginApi?.tr("settings.x02ExpiryDesc")
-        pointSize: Style.fontSizeXS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
       }
@@ -301,7 +304,7 @@ ColumnLayout {
         field: root.x02ExpiryField
         Flow {
           Layout.fillWidth: true
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           readonly property var expiryDefs: [
             {
@@ -329,11 +332,12 @@ ColumnLayout {
           Repeater {
             model: parent.expiryDefs
             delegate: Rectangle {
+              required property var modelData
               height: 28
-              width: _expLabel.implicitWidth + Style.marginM * 2
-              radius: Style.radiusM
+              width: _expLabel.implicitWidth + root.theme.marginM * 2
+              radius: root.theme.radiusM
               enabled: root.x02ApiKey.trim() !== ""
-              color: root.x02Expiry === modelData.id ? AtmoColor.mPrimary : (_expMA.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant)
+              color: root.x02Expiry === modelData.id ? root.theme.mPrimary : (_expMA.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant)
               Behavior on color {
                 ColorAnimation {
                   duration: 120
@@ -343,9 +347,9 @@ ColumnLayout {
                 id: _expLabel
                 anchors.centerIn: parent
                 text: modelData.label
-                pointSize: Style.fontSizeXS
+                pointSize: root.theme.fontSizeXS
                 font.weight: root.x02Expiry === modelData.id ? Font.Bold : Font.Normal
-                color: root.x02Expiry === modelData.id ? AtmoColor.mOnPrimary : (_expMA.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface)
+                color: root.x02Expiry === modelData.id ? root.theme.mOnPrimary : (_expMA.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface)
               }
               MouseArea {
                 id: _expMA
@@ -377,8 +381,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   // ── Recording ─────────────────────────────────────────────────────────────
@@ -431,20 +435,20 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   // ── OCR ───────────────────────────────────────────────────────────────────
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     RowLayout {
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       AtmoIcon {
         icon: "scan"
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
       }
       NLabel {
         label: pluginApi?.tr("settings.ocrSection")
