@@ -47,7 +47,42 @@ def until(check, what):
     raise AssertionError(what)
 
 
-def seed(profile, catalog, keys, preview=False, live_preview=False):
+def workspace_fixture(folder, manifest, clock):
+    entries = manifest["entryPoints"]
+    entries["barWidget"] = "EdgePiece.qml"
+    entries["desktopWidget" if clock else "controlCenterWidget"] = "LoosePiece.qml"
+    for path, text, width, height in (
+        (entries["barWidget"], "09:41" if clock else "18 degrees", 76, 25),
+        (entries["panel"], "Calendar" if clock else "Forecast", 246 if clock else 212, 166 if clock else 120),
+        ("LoosePiece.qml", "09:41" if clock else "Weather", 176 if clock else 130, 84 if clock else 68),
+    ):
+        bar = path == entries["barWidget"]
+        edge = ('readonly property bool vertical: pluginApi?.layoutFor(piece)?.barIsVertical ?? false'
+                if bar else 'readonly property bool vertical: false')
+        (folder / path).write_text(f'''import QtQuick
+Rectangle {{
+  id: piece
+  objectName: "m9WorkspacePiece"
+  property var pluginApi
+  readonly property url sourceFile: Qt.resolvedUrl({json.dumps(path)})
+  Component.onDestruction: console.info("m9-workspace-piece-destroyed " + sourceFile)
+  {edge}
+  implicitWidth: vertical ? {height} : {width}
+  implicitHeight: vertical ? {width} : {height}
+  radius: 8
+  color: "{'#282d35' if clock else '#293341'}"
+  Text {{
+    anchors.centerIn: parent
+    rotation: piece.vertical ? 90 : 0
+    text: {json.dumps(text)}
+    color: "#f5f5f7"
+    font.pixelSize: 13
+  }}
+}}
+''')
+
+
+def seed(profile, catalog, keys, preview=False, live_preview=False, workspace=False):
     settings = profile / "config" / "plugins.json"
     state = json.loads(settings.read_text())
     inventory = json.loads((catalog / "registry.json").read_text())
@@ -93,6 +128,9 @@ def seed(profile, catalog, keys, preview=False, live_preview=False):
                      f'  Component.onCompleted: console.info("{ADMITTED_CONSTRUCTION} " + panel.previewSource)\n'
                      '  Component.onDestruction: console.info("m9-preview-content-destroyed " + panel.previewSource + " " + (probe.text().length > 0))\n}\n')
         (folder / "SpecialPanel.qml").write_text(panel)
+        if workspace and plugin in ("playground-example-clock", "playground-test-renderer"):
+            workspace_fixture(folder, manifest, plugin == "playground-example-clock")
+            put_json(folder / "manifest.json", manifest)
         (folder / "preview.png").write_bytes(preview_image())
         if direct:
             continue
@@ -162,7 +200,7 @@ def run(args):
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
     live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply")
     preview = live or args.case == "preview"
-    seed(profile, catalog, keys, preview=preview, live_preview=live)
+    seed(profile, catalog, keys, preview=preview, live_preview=live, workspace=args.case in ("workspace", "focus"))
     seed_editor_preferences(profile)
     owner = keys[NAMES[0]]
     shell = profile / "shell"
@@ -368,9 +406,16 @@ def run(args):
 
     log = profile / "launch.log"
     recovery = None
+    workspace_failures = None
     with launch(log) as first_pid:
         cold_ready(log)
-        if preview:
+        if args.case == "focus":
+            win = fullscreen_editor()
+            check_focus_pair(call, probe_json, windows, win)
+        elif args.case == "workspace":
+            win = fullscreen_editor()
+            workspace_failures = check_workspace(call, probe_json, win, capture, geometry, profile, log, action)
+        elif preview:
             win = fullscreen_editor()
             if live:
                 recovery = check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry)
@@ -465,6 +510,11 @@ def run(args):
             until(lambda: call("m9Editor", "panelOpen") == "true", "saved panel route no longer opens the panel")
             require(not windows(), "saved panel action opened a second editor")
             print("PASS window: normal and fullscreen frame, rendered searchable picker, isolated Add, same owner on reopen and saved panel")
+    if workspace_failures is not None:
+        require(not capture_failures, "; ".join(capture_failures))
+        require(not workspace_failures, f"M9_WORKSPACE_MOCK: {', '.join(workspace_failures)}")
+        print("PASS workspace mock: header, canvas, four bars, central islands and pointer selection")
+        return
     if recovery:
         recover_after_join(first_pid, recovery)
     if args.expect == "green" and not preview:
@@ -505,6 +555,245 @@ def fixture_input(gesture, *args):
 
 def click_fixture_point(point):
     fixture_input("click", *point)
+
+
+def focus_pill_from_pointer(probe_json):
+    # Start from the pressed pill's mouse focus. Forward traversal round the
+    # whole window is not a test of this control; the source editor accepts Tab.
+    until(lambda: (pill := probe_json("focusTrace"))["pillFocus"] and not pill["pillVisual"],
+          "mouse press did not leave the first pill focused")
+    fixture_input("key", "tab")
+    until(lambda: not probe_json("focusTrace")["pillFocus"], "Tab did not advance from the first pill")
+    fixture_input("key", "shift-tab")
+    return until(lambda: (data := probe_json("focusTrace")) and data["pillFocus"] and data["pillVisual"]
+                 and data["pillIcon"] and not data["pillHover"] and data,
+                 "Shift+Tab did not expose the first pill's remove action")
+
+
+def check_focus_pair(call, probe_json, windows, win):
+    def center(box):
+        x, y, w, h = box
+        return round(x + w / 2), round(y + h / 2)
+
+    require(any(row["id"] == win and row["is_focused"] for row in windows()), "focus fixture window inactive")
+    for name in ("Zebra Clock", "Amber Renderer"):
+        require(call("m9Editor", "addFixturePlugin", name) == "true", f"could not add {name}")
+
+    def ready():
+        state = probe_json("workspaceMock")
+        return state if len(state["islands"]) == 12 and all(row["loaded"] for row in state["islands"]) else None
+
+    state = until(ready, "focus fixture previews not loaded")
+    top = next(row for row in state["islands"] if row["edge"] == "top" and row["index"] == 0)
+    click_fixture_point(center(top["box"]))
+    until(lambda: probe_json("workspaceMock")["opened"] == "EdgePiece.qml", "focus fixture source not opened")
+    fixture_input("move", *center(state["pill"]))
+    fixture_input("button", "down")
+    try:
+        until(lambda: probe_json("pillGeometry")["down"], "focus fixture pill did not press")
+        fixture_input("move", *center(state["canvas"]))
+    finally:
+        fixture_input("button", "up")
+    trace = focus_pill_from_pointer(probe_json)
+    print(f"PASS focus: non-hover keyboard remove affordance {json.dumps(trace)}")
+
+
+def check_workspace(call, probe_json, win, capture, geometry, profile, log, action):
+    failures = []
+    before = installed_state(profile)
+    boxes = geometry("workspace fullscreen")
+    capture("workspace-empty", win)
+    for name in ("Zebra Clock", "Amber Renderer"):
+        require(call("m9Editor", "addFixturePlugin", name) == "true", f"could not add {name}")
+
+    def loaded():
+        state = probe_json("workspaceMock")
+        require(state is not None, "workspace probe did not return a state; check the shell log")
+        return state if len(state["islands"]) == 12 and all(row["loaded"] for row in state["islands"]) else None
+
+    state = until(loaded, "workspace did not mount two complete fixture plugins")
+    print(f"WORKSPACE {json.dumps(state)}")
+    islands = state["islands"]
+    require(installed_state(profile) == before, "workspace fixture changed native state")
+    if abs(boxes["TitleBand"][0] - 24) > 1:
+        failures.append("title-inset")
+    if abs(boxes["TopBar"][0] - boxes["Workspace"][0] - 24) > 1:
+        failures.append("workspace-inset")
+    if state["reset"][3] != 32 or state["resetColor"] == state["textColor"]:
+        failures.append("quiet-reset")
+    if not state["radial"]:
+        failures.append("canvas-light")
+    for edge in ("top", "left", "right", "bottom"):
+        a, b = sorted((row for row in islands if row["edge"] == edge), key=lambda row: row["index"])
+        along = 1 if edge in ("left", "right") else 0
+        cross = 1 - along
+        u, v = a["box"], b["box"]
+        gap = v[along] - u[along] - u[2 + along]
+        require(abs(u[cross] + u[2 + cross] / 2 - v[cross] - v[2 + cross] / 2) <= 1,
+                f"{edge} bar widgets do not share a centerline: {u}, {v}")
+        if abs(gap - 6) > 1:
+            failures.append(f"{edge}-bar-gap")
+
+    central = [row for row in islands if not row["edge"]]
+    require(len(central) == 4, "workspace did not expose all four central instances")
+    for i, row in enumerate(central):
+        x, y, width, height = row["box"]
+        cx, cy, cw, ch = state["canvas"]
+        require(cx <= x and cy <= y and x + width <= cx + cw and y + height <= cy + ch,
+                f"initial island outside canvas: {row['id']}")
+        for other in central[:i]:
+            ox, oy, ow, oh = other["box"]
+            require(x >= ox + ow or ox >= x + width or y >= oy + oh or oy >= y + height,
+                    f"initial islands overlap: {row['id']} and {other['id']}")
+
+    def center(box):
+        a, b, c, d = box
+        return round(a + c / 2), round(b + d / 2)
+
+    fixture_input("move", *center(state["pill"]))
+    pill = until(lambda: (p if (p := probe_json("pillGeometry"))["hovered"] and p["icon"] else None),
+                 "pill remove icon did not appear on real hover")
+    _, _, width, _ = pill["pill"]
+    label_left = pill["label"][0]
+    icon_right = width - pill["icon"][0] - pill["icon"][2]
+    icon_left = pill["icon"][0] - (label_left + pill["label"][2])
+    print(f"WORKSPACE PILL hover: {json.dumps(pill)}; gaps={[label_left, icon_left, icon_right]}")
+    if (max(label_left, icon_left, icon_right) - min(label_left, icon_left, icon_right) > 1
+            or label_left < 13 or pill["background"] != pill["restTone"]):
+        failures.append("pill-seat")
+    capture("workspace-hover", win)
+
+    top = next(row for row in islands if row["edge"] == "top" and row["index"] == 0)
+    fixture_input("move", *center(top["box"]))
+    fixture_input("button", "down")
+    fixture_input("button", "up")
+
+    def selected():
+        current = loaded()
+        return current if current and current["opened"] == "EdgePiece.qml" else None
+
+    state = until(selected, "clicking the bar did not open the nonstandard source path")
+    require({row["edge"] for row in state["islands"] if row["selected"] and row["ring"]}
+            == {"top", "left", "right", "bottom"}, "the selected source did not ring all four copies")
+    capture("workspace-selected", win)
+
+    # Spread these fixtures the same way a user would, not with a product
+    # auto-layout that would conflict with free placement (E16).
+    x, y, w, h = state["canvas"]
+    destinations = ((.29, .28), (.75, .62), (.70, .29), (.26, .72))
+    for row, (u, v) in zip(reversed(central), destinations):
+        drag_x, drag_y = center(row["box"])
+        end = round(x + u * w), round(y + v * h)
+        fixture_input("move", drag_x, drag_y)
+        fixture_input("button", "down")
+        fixture_input("move", (drag_x + end[0]) // 2, (drag_y + end[1]) // 2)
+        fixture_input("move", *end)
+        fixture_input("button", "up")
+        after = probe_json("workspaceMock")
+        by_id = {piece["id"]: piece["box"] for piece in after["islands"]}
+        if by_id[row["id"]] == row["box"]:
+            failures.append("central-drag")
+            break
+        require(all(by_id[piece["id"]] == piece["box"] for piece in state["islands"] if piece["id"] != row["id"]),
+                "drag moved a different island")
+        require(after["opened"] == state["opened"] and installed_state(profile) == before,
+                "drag changed the selected document or native state")
+        require(all(abs(a - b) <= 2 for a, b in zip(center(by_id[row["id"]]), end)),
+                f"island did not land at the released point: {by_id[row['id']]} vs {end}")
+        state = after
+    capture("workspace-spread", win)
+    print("PASS workspace prerequisites: loaded 12 islands, distinct central seats; actual bar click opens source and rings all 4 copies")
+    if not failures:
+        check_workspace_retention(call, probe_json, win, capture, geometry, profile, log, action, state, before, center)
+    return failures
+
+
+def check_workspace_retention(call, probe_json, win, capture, geometry, profile, log, action, state, before, center):
+    require(call("m9Editor", "workspaceBoundsUnits") == "PASS", "boundedPosition unit cases failed")
+
+    def pill_in_state(hovered, down, focused):
+        data = probe_json("pillGeometry")
+        if (data["hovered"], data["down"], data["focused"]) != (hovered, down, focused):
+            return None
+        _, _, width, height = data["pill"]
+        lx, ly, lw, lh = data["label"]
+        ix, iy, iw, ih = data["icon"]
+        gaps = (lx, ix - lx - lw, width - ix - iw)
+        require(data["lineCount"] == 1 and min(gaps) >= data["padding"] - 1 and max(gaps) - min(gaps) <= 1,
+                f"uneven pill state padding: {data}")
+        require(min(ly, iy, height - ly - lh, height - iy - ih) > 0, f"pill content touches edge: {data}")
+        print(f"WORKSPACE PILL focused={focused} down={down}: {json.dumps(data)}")
+        return data
+
+    fixture_input("move", *center(state["pill"]))
+    fixture_input("button", "down")
+    try:
+        until(lambda: pill_in_state(True, True, False), "actual pill press did not render")
+        capture("workspace-pressed", win)
+        fixture_input("move", *center(state["canvas"]))
+    finally:
+        fixture_input("button", "up")
+
+    focus_pill_from_pointer(probe_json)
+    until(lambda: pill_in_state(False, False, True), "keyboard focus geometry missing")
+    capture("workspace-keyboard", win)
+
+    central = {row["id"]: row for row in state["islands"] if not row["edge"]}
+    require(all(row["manual"] for row in central.values()), "drag did not save positions")
+
+    def layout_matches(*, restored):
+        current = probe_json("workspaceMock")
+        x, y, width, height = current["canvas"]
+        clamped = False
+        for row in current["islands"]:
+            old = central.get(row["id"])
+            if not old:
+                continue
+            require(row["manual"] == old["manual"], "viewport resize overwrote the remembered drag position")
+            px, py = old["manual"]
+            bx, by, bw, bh = row["box"]
+            cx, cy = min(px, max(0, width - bw)), min(py, max(0, height - bh))
+            if abs(bx - x - cx) > 1 or abs(by - y - cy) > 1:
+                return None
+            clamped |= (px, py) != (cx, cy)
+            if restored and row["box"] != old["box"]:
+                return None
+        return current if clamped != restored else None
+
+    action("fullscreen-window", win)
+    until(lambda: call("m9Editor", "fullscreen") == "false", "did not leave fullscreen")
+    action("set-window-width", win, "1000")
+    action("set-window-height", win, "500")
+    geometry("workspace shrunk", lambda data: data["Canvas"][2] < state["canvas"][2])
+    until(lambda: layout_matches(restored=False), "an island did not visibly clamp on viewport shrink")
+    capture("workspace-shrunk", win)
+    action("fullscreen-window", win)
+    until(lambda: call("m9Editor", "fullscreen") == "true", "did not return to fullscreen")
+    restored = until(lambda: layout_matches(restored=True), "resizing back did not restore drawn island positions")
+
+    sources = [row["source"] for row in restored["islands"]]
+    paths = [Path(unquote(urlsplit(source).path)) for source in sources]
+    roots = {path.parent for path in paths}
+    print(f"WORKSPACE serving profile={profile}, roots={roots}, absent={[path for path in paths if not path.is_file()]}")
+    require(len(roots) == 2 and all(path.is_file() and path.is_relative_to(profile) and
+                path.parent.parent.parent.name == "preview" for path in paths), "missing exact serving preview roots")
+    action("focus-window", win)
+    fixture_input("move", *center(restored["reset"]))
+    until(lambda: probe_json("workspaceMock")["resetHovered"], "pointer did not reach Reset after restoring fullscreen")
+    fixture_input("button", "down")
+    fixture_input("button", "up")
+
+    def reset_finished():
+        current = probe_json("workspaceMock")
+        return current and not (current["pill"] or current["islands"] or current["opened"] or any(root.exists() for root in roots))
+
+    until(reset_finished, "Reset left workspace state or serving preview roots behind")
+    require(all(log.read_text().count("m9-workspace-piece-destroyed " + source) == sources.count(source)
+                for source in set(sources)), "Reset did not destroy every mounted fixture instance")
+    require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
+            "Reset changed installed/native state")
+    capture("workspace-reset", win)
+    print("PASS workspace states: bounds units, real press and Tab, shrink/restore, Reset with both exact preview roots pruned")
 
 
 def check_code_geometry(state):
@@ -665,7 +954,12 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
     def open_list(title):
         target = until(lambda: probe_json("filesTarget"), "no Files target")
         require(target["button"] and not target["popup"], f"Files button not reachable: {target}")
-        click_fixture_point(target["point"])
+        action("focus-window", win)
+        fixture_input("move", *target["point"])
+        until(lambda: (hit := probe_json("filesTarget")) and hit["hovered"] and hit["point"] == target["point"],
+              f"pointer did not reach the Files button: {target}")
+        fixture_input("button", "down")
+        fixture_input("button", "up")
         return settled(title)
 
     def dismiss():
@@ -979,10 +1273,11 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
     if args.case in ("code-tabs", "files"):
         require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
                 "opening source changed installed/native state")
-    final = until(lambda: probe_json("watchPreview"), "no serving preview before removal")
+    # Sample and remove in the same IPC turn. A queued preview request can
+    # invalidate a separate read between two IPC calls (notably after Delete).
+    final = until(lambda: probe_json("releasePreview"), "no serving preview at removal")
     if final != promoted[-1]:
         promoted.append(final)
-    require(probe_json("releasePreview") == promoted[-1], "serving receipt changed at removal")
     check_release(promoted, profile, log)
     if recovery:
         action("close-window", win)
@@ -996,7 +1291,7 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply"), default="window")
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus"), default="window")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")

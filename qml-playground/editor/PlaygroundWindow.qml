@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls.Basic as Basic
 import QtQuick.Layouts
 import Quickshell
-import qs.Widgets
 import "Documents.js" as Documents
 import "Drafts.js" as Drafts
 import "../EditorFiles.js" as EditorFiles
@@ -35,6 +35,8 @@ FloatingWindow {
   readonly property var openedFile: documents.tabs[openedIndex] ?? null
   readonly property var openedDraft: draftState(openedFile?.key)
   readonly property real scale: theme.uiScaleRatio
+  // 24 px at scale 1; the island theme exposes XL and S, not XXL.
+  readonly property real workspaceInset: theme.marginXL + theme.marginS
 
   title: tr("editor.title")
   visible: false
@@ -265,7 +267,7 @@ FloatingWindow {
       objectName: "playgroundTitleBand"
       Layout.fillWidth: true
       Layout.preferredHeight: 55 * root.scale
-      Layout.leftMargin: root.theme.margin2S
+      Layout.leftMargin: root.workspaceInset
       Layout.rightMargin: root.theme.marginL
       spacing: root.theme.marginL
 
@@ -296,6 +298,7 @@ FloatingWindow {
               required property var modelData
               theme: root.theme
               label: modelData.name
+              current: root.openedFile?.key === modelData.pluginId
               removeLabel: root.tr("editor.remove", {plugin: label})
               onRemoved: root.removePlugin(modelData.pluginId)
             }
@@ -312,17 +315,38 @@ FloatingWindow {
         }
       }
 
-      NButton {
+      Basic.Button {
+        id: reset
         objectName: "playgroundReset"
         text: root.tr("editor.reset")
-        keyboardAccessible: true
-        outlined: true
-        backgroundColor: root.theme.mOnSurface
+        implicitHeight: 32 * root.scale
+        padding: 0
+        leftPadding: root.theme.marginL
+        rightPadding: root.theme.marginL
+        hoverEnabled: true
         enabled: root.workspacePlugins.length > 0
         onClicked: root.resetWorkspace()
+        readonly property color foreground: hovered || down ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
+
+        background: Rectangle {
+          radius: root.theme.radiusXS
+          color: reset.down || reset.hovered ? root.theme.mHover : "transparent"
+          border.color: reset.visualFocus ? root.theme.mPrimary : root.theme.mOutline
+          border.width: root.theme.borderS
+        }
+
+        contentItem: Text {
+          text: reset.text
+          color: reset.foreground
+          opacity: reset.enabled ? 1 : 0.6
+          font.pixelSize: 13 * root.scale
+          horizontalAlignment: Text.AlignHCenter
+          verticalAlignment: Text.AlignVCenter
+        }
       }
 
       WindowIconButton {
+        objectName: "playgroundFullscreen"
         theme: root.theme
         iconName: root.fullscreen ? "minimize" : "maximize"
         label: root.tr(root.fullscreen ? "editor.normal" : "editor.fullscreen")
@@ -351,6 +375,7 @@ FloatingWindow {
       Workspace {
         id: workspace
         theme: root.theme
+        inset: root.workspaceInset
         tr: root.tr
         previewEntries: root.previewEntries
         stagePreview: root.stagePreview

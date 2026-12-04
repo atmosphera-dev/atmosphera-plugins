@@ -16,6 +16,8 @@ FocusScope {
   required property string file
   required property string edge
   required property rect workArea
+  required property Item movementPlane
+  required property IslandPlacement placement
   property real thickness: 0
   property int localIndex: 0
   property int localCount: 1
@@ -26,6 +28,10 @@ FocusScope {
   readonly property string stateLabel: statusText()
   readonly property real captionHeight: stateLabel && !bar ? caption.implicitHeight + 2 * theme.marginXS : 0
   property var attempt: ({status: "waiting", serving: null, errors: []})
+  property var manualPosition: null
+  readonly property real maxX: Math.max(0, workArea.width - width)
+  readonly property real maxY: Math.max(0, workArea.height - height)
+  readonly property rect initialRect: placement ? placement.rectFor(seat) : Qt.rect(0, 0, width, height)
 
   signal activated(string pluginKey, string file)
   objectName: "playgroundIsland"
@@ -42,6 +48,27 @@ FocusScope {
   function openFile() {
     forceActiveFocus(Qt.OtherFocusReason);
     activated(pluginKey, file);
+  }
+
+  function boundedPosition(point) {
+    return Qt.point(Math.min(maxX, Math.max(0, point.x)), Math.min(maxY, Math.max(0, point.y)));
+  }
+
+  // The layout owns default seats. Only a manually placed point is clamped;
+  // clamping the seats independently would stack entire rows on overflow.
+  Binding on x { when: !root.bar; value: root.displayPosition.x }
+  Binding on y { when: !root.bar; value: root.displayPosition.y }
+  readonly property point displayPosition: bar ? Qt.point(0, 0)
+    : manualPosition ? boundedPosition(manualPosition) : Qt.point(initialRect.x, initialRect.y)
+
+  // The noninteractive seat lives as long as its frame and reserves the same
+  // space even after a drag, so moving one island never repositions another.
+  Item {
+    id: seat
+    parent: root.placement?.seatParent ?? root
+    width: root.width
+    height: root.height
+    visible: !!root.placement && root.visible
   }
 
   function fallbackWidth() {
@@ -139,13 +166,42 @@ FocusScope {
     anchors.fill: parent
     acceptedButtons: Qt.AllButtons
     hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
+    cursorShape: root.bar ? Qt.PointingHandCursor : drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+    drag.target: root.movementPlane && (pressedButtons & Qt.LeftButton) ? dragPosition : null
+    drag.maximumX: root.maxX
+    drag.maximumY: root.maxY
+    drag.minimumX: 0
+    drag.minimumY: 0
+    drag.smoothed: false
+    onPressed: event => {
+      if (!root.bar && event.button === Qt.LeftButton)
+        dragPosition.setPosition(root.displayPosition);
+    }
+    onPositionChanged: {
+      if (drag.active)
+        root.manualPosition = Qt.point(dragPosition.x, dragPosition.y);
+    }
     onClicked: event => { if (event.button === Qt.LeftButton) root.openFile(); }
     onWheel: event => { event.accepted = true; }
   }
 
+  // Let MouseArea own drag threshold/grab/click arbitration without writing to
+  // the frame's x/y bindings. Its target lives in the stable canvas coordinates.
+  Item {
+    id: dragPosition
+    visible: false
+    parent: root.movementPlane ?? root
+
+    function setPosition(point) {
+      x = point.x;
+      y = point.y;
+    }
+  }
+
   Rectangle {
+    objectName: "playgroundIslandRing"
     anchors.fill: parent
+    anchors.margins: root.bar ? 0 : -(root.theme.marginXXS + root.theme.borderS)
     visible: root.selected || root.activeFocus || input.containsMouse
     color: "transparent"
     radius: root.bar ? root.theme.radiusXS : root.theme.radiusL

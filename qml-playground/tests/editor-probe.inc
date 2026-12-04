@@ -224,7 +224,8 @@
       const pos = button?.visible ? button.mapToItem(win.contentItem, button.width / 2, button.height / 2)
         : pane.mapToItem(win.contentItem, pane.width - tabs.height, tabs.height / 2);
       return JSON.stringify({button: !!button?.visible, popup: !!popup?.visible,
-        focused: !!button?.activeFocus, point: [Math.round(pos.x), Math.round(pos.y)]});
+        focused: !!button?.activeFocus, hovered: !!button?.hovered,
+        point: [Math.round(pos.x), Math.round(pos.y)]});
     }
     function filesState(): string {
       const win = editorFixture.window();
@@ -418,6 +419,45 @@
     function pill(): string {
       return editorFixture.find(editorFixture.window()?.contentItem, "playgroundPill")?.label ?? "";
     }
+    function workspaceMock(): string {
+      const win = editorFixture.window();
+      const content = win?.contentItem;
+      const workspace = editorFixture.find(content, "playgroundWorkspace");
+      const canvas = editorFixture.find(workspace, "playgroundCanvas");
+      const pill = editorFixture.find(content, "playgroundPill");
+      const reset = editorFixture.find(content, "playgroundReset");
+      function box(item) {
+        const p = item.mapToItem(content, 0, 0);
+        return [p.x, p.y, item.width, item.height];
+      }
+      const islands = [];
+      for (const frames of workspace.frames.values())
+        for (const island of frames.values()) {
+          const ring = editorFixture.find(island, "playgroundIslandRing") ?? island.children[island.children.length - 1];
+          const piece = editorFixture.find(island, "m9WorkspacePiece");
+          islands.push({id: island.hostId, edge: island.edge, index: island.localIndex, box: box(island),
+            loaded: island.attempt.status === "loaded", selected: island.selected, ring: ring.visible,
+            manual: island["manualPosition"] ? [island.manualPosition.x, island.manualPosition.y] : null,
+            source: String(piece?.sourceFile ?? "")});
+        }
+      return JSON.stringify({canvas: box(canvas), pill: pill ? box(pill) : null, reset: box(reset), islands,
+        resetHovered: !!reset["hovered"],
+        resetColor: String(reset["foreground"] ?? reset["backgroundColor"]), textColor: String(workspace.theme.mOnSurface),
+        radial: !!editorFixture.find(canvas, "playgroundCanvasLight"), opened: win.openedFile?.file ?? ""});
+    }
+    function workspaceBoundsUnits(): string {
+      const canvas = editorFixture.find(editorFixture.window()?.contentItem, "playgroundWorkspace");
+      const frames = canvas?.frames.values().next().value;
+      const island = Array.from(frames?.values() ?? []).find(row => !row.edge);
+      if (!island || typeof island["boundedPosition"] !== "function" || island.maxX < 2 || island.maxY < 2)
+        return "no bounded island";
+      const same = (x, y, a, b) => {
+        const result = island.boundedPosition(Qt.point(x, y));
+        return result.x === a && result.y === b;
+      };
+      return same(1, 2, 1, 2) && same(island.maxX, 0, island.maxX, 0)
+        && same(-100, -50, 0, 0) && same(1e5, 1e5, island.maxX, island.maxY) ? "PASS" : "wrong bounded point";
+    }
     function pillGeometry(): string {
       const win = editorFixture.window();
       const pill = editorFixture.find(win?.contentItem, "playgroundPill");
@@ -429,8 +469,17 @@
         return [pt.x, pt.y, item.width, item.height];
       }
       return JSON.stringify({pill: box(pill, win.contentItem), label: box(label, pill),
-        icon: icon?.visible ? box(icon, pill) : null, lineCount: label.lineCount,
-        hovered: pill.hovered, down: pill.down, focused: pill.visualFocus, padding: pill.leftPadding});
+         icon: icon?.visible ? box(icon, pill) : null, lineCount: label.lineCount,
+         hovered: pill.hovered, down: pill.down, focused: pill.visualFocus, padding: pill.leftPadding,
+         background: String(pill.background.color), restTone: String(pill.theme.mSurfaceVariant)});
+    }
+    function focusTrace(): string {
+      const win = editorFixture.window();
+      const pill = editorFixture.find(win?.contentItem, "playgroundPill");
+      const icon = editorFixture.find(pill, "playgroundPillRemoveIcon");
+      return JSON.stringify({source: !!editorFixture.find(win?.contentItem, "playgroundCodeText")?.activeFocus,
+        pillLabel: pill?.label, pillFocus: pill?.activeFocus, pillVisual: pill?.visualFocus,
+        pillHover: pill?.hovered, pillIcon: !!icon?.visible, reason: pill?.focusReason});
     }
     function targetUnchanged(): bool {
       const backend = editorFixture.engine();

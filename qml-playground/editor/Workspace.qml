@@ -1,12 +1,14 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import "../Preview.js" as Preview
 
 Rectangle {
   id: root
 
   required property var theme
+  required property real inset
   required property var tr
   required property var previewEntries
   required property var stagePreview
@@ -172,6 +174,8 @@ Rectangle {
       surfaceOwner: root
       thickness: vertical ? root.verticalBarSize : root.horizontalBarSize
       workArea: Qt.rect(0, 0, canvas.width, canvas.height)
+      movementPlane: bar ? null : centerLane
+      placement: bar ? null : centerPlacement
       width: Math.min(implicitWidth, canvas.width)
       height: Math.min(implicitHeight, canvas.height)
       selected: root.openedFile?.key === pluginKey && root.openedFile?.file === file
@@ -182,7 +186,7 @@ Rectangle {
 
   Rectangle {
     anchors.fill: parent
-    anchors.margins: root.theme.margin2S
+    anchors.margins: root.inset
     radius: root.theme.radiusL
     color: root.theme.mSurface
     border.color: root.theme.mOutline
@@ -204,7 +208,7 @@ Rectangle {
         Row {
           id: topLane
           anchors.centerIn: parent
-          spacing: root.theme.marginXS
+          spacing: root.theme.marginS
         }
       }
 
@@ -217,26 +221,51 @@ Rectangle {
         Column {
           id: leftLane
           anchors.centerIn: parent
-          spacing: root.theme.marginXS
+          spacing: root.theme.marginS
         }
       }
 
-      Rectangle {
+      Item {
         id: canvas
         objectName: "playgroundCanvas"
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: root.theme.radiusM
-        gradient: Gradient {
-          GradientStop { position: 0; color: Qt.tint(root.theme.mSurface, Qt.alpha(root.theme.mPrimary, 0.15)) }
-          GradientStop { position: 1; color: Qt.darker(root.theme.mSurface, 1.4) }
+        clip: true
+
+        Shape {
+          objectName: "playgroundCanvasLight"
+          anchors.fill: parent
+          preferredRendererType: Shape.CurveRenderer
+
+          ShapePath {
+            strokeWidth: -1
+            // Scale the fill ellipse, not the rounded path.
+            fillTransform: Qt.matrix4x4(canvas.width * 1.2, 0, 0, canvas.width * 0.2,
+              0, canvas.height * 1.4, 0, canvas.height * 0.1,
+              0, 0, 1, 0,
+              0, 0, 0, 1)
+            fillGradient: RadialGradient {
+              centerX: 0
+              centerY: 0
+              focalX: centerX
+              focalY: centerY
+              centerRadius: 1
+              GradientStop { position: 0; color: Qt.tint(Qt.lighter(root.theme.mSurface, 1.4), Qt.alpha(root.theme.mPrimary, 0.15)) }
+              GradientStop { position: 0.45; color: Qt.tint(Qt.darker(root.theme.mSurface, 1.45), Qt.alpha(root.theme.mPrimary, 0.12)) }
+              GradientStop { position: 1; color: Qt.tint(Qt.darker(root.theme.mSurface, 2), Qt.alpha(root.theme.mPrimary, 0.05)) }
+            }
+            PathRectangle { width: canvas.width; height: canvas.height; radius: root.theme.radiusM }
+          }
         }
 
-        Flow {
+        Item {
           id: centerLane
-          anchors.centerIn: parent
-          width: Math.min(implicitWidth, canvas.width)
-          spacing: root.theme.marginS
+          anchors.fill: parent
+
+          IslandPlacement {
+            id: centerPlacement
+            spacing: root.theme.marginS
+          }
         }
       }
 
@@ -249,7 +278,7 @@ Rectangle {
         Column {
           id: rightLane
           anchors.centerIn: parent
-          spacing: root.theme.marginXS
+          spacing: root.theme.marginS
         }
       }
 
@@ -263,7 +292,7 @@ Rectangle {
         Row {
           id: bottomLane
           anchors.centerIn: parent
-          spacing: root.theme.marginXS
+          spacing: root.theme.marginS
         }
       }
     }

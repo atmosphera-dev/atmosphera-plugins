@@ -10,57 +10,58 @@ Button {
   required property var theme
   required property string label
   required property string removeLabel
+  required property bool current
   readonly property real uiScale: theme.uiScaleRatio
+  readonly property real seatPadding: theme.marginL + theme.borderS
+  readonly property real glyphSize: 16 * uiScale
+  readonly property bool showRemove: hovered || visualFocus || down
+  readonly property color foreground: down ? theme.mOnHover : current ? theme.mOnPrimary : theme.mOnSurface
   signal removed
 
   objectName: "playgroundPill"
   implicitHeight: 32 * uiScale
   padding: 0
-  leftPadding: theme.marginL
-  rightPadding: theme.marginL
+  leftPadding: seatPadding
+  rightPadding: showRemove ? 0 : seatPadding
   hoverEnabled: true
   Accessible.name: removeLabel
   onClicked: removed()
 
   background: Rectangle {
     radius: height / 2
-    color: root.down || root.hovered ? root.theme.mHover : root.theme.mPrimary
-    border.color: root.theme.mOnPrimary
-    border.width: root.visualFocus ? root.theme.borderS : 0
+    color: root.down ? root.theme.mHover : root.current ? root.theme.mPrimary : root.theme.mSurfaceVariant
+    border.color: root.visualFocus ? root.foreground : root.current ? root.theme.mPrimary : root.theme.mOutline
+    border.width: root.visualFocus ? 2 * root.theme.borderS : root.theme.borderS
   }
 
-  contentItem: Item {
-    implicitWidth: content.implicitWidth
-    implicitHeight: content.implicitHeight
+  contentItem: RowLayout {
+    spacing: 0
 
-    RowLayout {
-      id: content
-      anchors.centerIn: parent
-      spacing: root.theme.marginL
+    Text {
+      objectName: "playgroundPillLabel"
+      Layout.alignment: Qt.AlignVCenter
+      Layout.maximumWidth: 220 * root.uiScale
+      text: root.label
+      elide: Text.ElideRight
+      font.pixelSize: 13 * root.uiScale
+      font.weight: root.current ? root.theme.fontWeightMedium : Font.Normal
+      color: root.foreground
+    }
 
-      Text {
-        objectName: "playgroundPillLabel"
-        Layout.alignment: Qt.AlignVCenter
-        Layout.maximumWidth: 220 * root.uiScale
-        text: root.label
-        elide: Text.ElideRight
-        font.pixelSize: 13 * root.uiScale
-        font.weight: root.theme.fontWeightMedium
-        color: root.down || root.hovered ? root.theme.mOnHover : root.theme.mOnPrimary
-      }
+    Item {
+      objectName: "playgroundPillRemoveSlot"
+      Layout.fillHeight: true
+      implicitWidth: removeIcon.implicitWidth + 2 * root.seatPadding
+      visible: root.showRemove
 
-      Loader {
-        Layout.alignment: Qt.AlignVCenter
-        active: root.hovered || root.visualFocus || root.down
-        visible: active
-
-        sourceComponent: AtmoIcon {
-          objectName: "playgroundPillRemoveIcon"
-          icon: "x"
-          pointSize: 16 * root.uiScale
-          applyUiScale: false
-          color: root.down || root.hovered ? root.theme.mOnHover : root.theme.mOnPrimary
-        }
+      AtmoIcon {
+        id: removeIcon
+        objectName: "playgroundPillRemoveIcon"
+        anchors.centerIn: parent
+        icon: "x"
+        pointSize: root.glyphSize
+        applyUiScale: false
+        color: root.foreground
       }
     }
   }
