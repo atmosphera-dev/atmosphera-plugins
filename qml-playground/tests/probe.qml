@@ -81,6 +81,12 @@ ShellRoot {
         return versionNames(phase === "version-names-resume");
       if (phase === "drafts" || phase === "drafts-resume" || phase === "drafts-applied")
         return drafts(phase);
+      if (phase === "draft-refusal")
+        return draftRefusal();
+      if (phase === "draft-refusal-resume")
+        return resumeRefusedDraft();
+      if (phase === "draft-catch-up")
+        return draftCatchUp();
       throw new Error("Unknown phase " + phase);
     }).then(() => Qt.exit(0), error => {
       console.error("PLAYGROUND_FAIL: " + error.message);
@@ -205,6 +211,89 @@ ShellRoot {
       check(receipt.ok, receipt.error || "Backend operation failed");
       return receipt.value;
     });
+  }
+
+  function draftCandidateRef(key) { return "refs/playground/draft/" + slot(key); }
+
+  function draftRefusal() {
+    const engine = backend();
+    const path = dir(clean);
+    let draft;
+    return result(engine.recordDraft(clean, "Value.qml", qml("retry me"))).then(value => {
+      draft = value;
+      return dirtySettings(clean);
+    }).then(() => {
+      const apply = engine.applyDraft(clean, draft.id, draft.generation);
+      return waitFor(() => popup.discardPending, "draft Apply prompts for dirty Settings").then(() => {
+        popup.keepEditing();
+        return apply;
+      });
+    }).then(receipt => {
+      check(!receipt.ok && dir(clean) === path && value(clean) === "shipped" && !Registry.workingCopySelection(clean),
+        "refused Apply changed native selection");
+      return Promise.all([ref(branch(clean)), ref(draftCandidateRef(clean)), result(engine.recoverDraft(clean))]);
+    }).then(([head, candidate, recovered]) => {
+      check(head === draft.base && candidate !== head && recovered?.generation === draft.generation,
+        "refused candidate advanced history or lost its durable generation");
+      console.log("PLAYGROUND_BOUNDARY: refused draft " + candidate);
+      pass(23);
+    });
+  }
+
+  function resumeRefusedDraft() {
+    const engine = backend();
+    const expected = Quickshell.env("PLAYGROUND_EXPECTED_MERGE");
+    const journal = oldApi().dataDir + "/drafts/" + slot(clean);
+    let draft;
+    check(!Registry.workingCopySelection(clean) && value(clean) === "shipped", "cold load published the refused draft");
+    return result(engine.recoverDraft(clean)).then(recovered => {
+      check(recovered?.changes["Value.qml"] === qml("retry me"), "cold load lost the refused draft");
+      draft = recovered;
+      return fixture(["/usr/bin/chmod", "500", journal]);
+    }).then(() => engine.applyDraft(clean, draft.id, draft.generation)).then(receipt => {
+      check(dir(clean).endsWith(expected.slice(0, 12)) && value(clean) === "retry me", "retry did not serve the exact refused commit");
+      check(receipt.ok, "Accepted draft reported as failed after journal clear refusal");
+      return result(engine.recoverDraft(clean));
+    }).then(recovered => {
+      check(!recovered, "accepted generation reappeared after journal clear refusal");
+      return Promise.all([ref(branch(clean)), git(["rev-list", "--count", branch(clean)])]);
+    }).then(([head, count]) => {
+      check(head === expected && count.text === "2", "retry duplicated the history row");
+    }).then(() => fixture(["/usr/bin/chmod", "700", journal]), error =>
+      fixture(["/usr/bin/chmod", "700", journal]).then(() => { throw error; })).then(() => {
+      pass(24);
+    });
+  }
+
+  function draftCatchUp() {
+    const engine = backend();
+    let draft;
+    return result(engine.recordDraft(clean, "Value.qml", qml("local text"))).then(value => {
+      draft = value;
+      return update(clean);
+    }).then(() => waitFor(() => upstream(clean) === "new" && !engine.busyPlugins[clean], "unclaimed installed update"))
+      .then(() => {
+        check(!Registry.workingCopySelection(clean) && value(clean) === "shipped", "local-only edit claimed a native selection");
+        return engine.applyDraft(clean, draft.id, draft.generation);
+      }).then(receipt => {
+        check(receipt.ok, "Disjoint installed update blocked first Apply");
+        check(value(clean) === "local text" && upstream(clean) === "new" && dir(clean) === receipt.value,
+          "first Apply lost local text or installed upstream bytes");
+        return Promise.all([ref(branch(clean)), ref(tag(clean, "1.1.0"))]);
+      }).then(([head, shipped]) => git(["merge-base", "--is-ancestor", shipped, head]))
+      .then(() => result(engine.recordDraft(collide, "Value.qml", qml("keep my text"))))
+      .then(value => {
+        draft = value;
+        return update(collide);
+      }).then(() => waitFor(() => value(collide) === "shipped conflict", "overlapping installed update"))
+      .then(() => engine.applyDraft(collide, draft.id, draft.generation)).then(receipt => {
+        check(!receipt.ok && !Registry.workingCopySelection(collide) && value(collide) === "shipped conflict",
+          "overlapping update was silently overwritten");
+        return result(engine.recoverDraft(collide));
+      }).then(recovered => {
+        check(recovered?.changes["Value.qml"] === qml("keep my text"), "overlapping update lost draft text");
+        pass(25);
+      });
   }
   function update(key) {
     return waitFor(() => Service.findAvailablePlugin(key), "catalog update entry").then(() =>

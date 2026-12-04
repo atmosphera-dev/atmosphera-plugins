@@ -220,6 +220,16 @@ def test(shell, work, output, socket, case, payload, expect):
                 run(case + "-resume", [21])
                 run(case + "-applied", [22])
             return
+        if case == "draft-refusal":
+            trace = run(case, [23])
+            witness = re.search(r"PLAYGROUND_BOUNDARY: refused draft ([0-9a-f]{40})", trace)
+            require(witness, "no refused draft commit witness")
+            run(case + "-resume", [24], expected_merge=witness[1],
+                missing="Accepted draft reported as failed after journal clear refusal" if expect == "red" else "")
+            return
+        if case == "draft-catch-up":
+            run(case, [25], missing="Disjoint installed update blocked first Apply" if expect == "red" else "")
+            return
         if case == "version-names":
             run(case, [18], missing="Version naming unavailable" if expect == "red" else "")
             if expect == "green":
@@ -269,14 +279,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=[*RECEIPTS, "version-names", "drafts"], help="run just one regression")
+    parser.add_argument("--case", choices=[*RECEIPTS, "version-names", "drafts", "draft-refusal", "draft-catch-up"], help="run just one regression")
     parser.add_argument("--payload", type=Path, default=HERE.parent, help="exact Playground payload for the fixture")
     parser.add_argument("--expect", choices=("red", "green"), default="green")
     parser.add_argument("--guest-uuid", default=UUID, help="UUID read from the acquired pool domain")
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
     payload = args.payload.resolve()
-    if args.expect == "red" and args.case not in ("version-names", "drafts"):
+    if args.expect == "red" and args.case not in ("version-names", "drafts", "draft-refusal", "draft-catch-up"):
         parser.error("Red mode requires a named failing-first case")
     if (Path.home() != Path("/home/tester") or os.getuid() != 1000 or not HERE.is_relative_to(ROOT)
             or not shell.is_relative_to(ROOT) or not (shell / "shell.qml").is_file()
@@ -291,7 +301,7 @@ def main():
     if len(sockets) != 1 or not Path("/run/user/1000/wayland-1").is_socket():
         parser.error("Expected one guest Niri socket and wayland-1")
     output.mkdir(parents=True)
-    cases = [args.case] if args.case else [None, *RECEIPTS, "version-names", "drafts"]
+    cases = [args.case] if args.case else [None, *RECEIPTS, "version-names", "drafts", "draft-refusal", "draft-catch-up"]
     failures = []
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:

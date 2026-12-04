@@ -182,6 +182,25 @@ function open(run, fs, data) {
       }));
     }
 
+    function carryDraft(draft, base) {
+      if (draft.base === base)
+        return Promise.resolve(draft);
+      // A draft contains whole files, so carrying a changed path verbatim
+      // would overwrite upstream edits. Compare the immutable Git entries,
+      // including mode changes and file/directory replacements.
+      const entry = (hash, rel) => git(["--literal-pathspecs", "ls-tree", "-r", "-z", hash, "--", rel])
+        .then(result => result.text);
+      return validateDraftChanges(draft).then(() => serial(Object.keys(draft.changes), rel =>
+        Promise.all([entry(draft.base, rel), entry(base, rel)]).then(([before, after]) => {
+          if (before !== after)
+            throw new Error("The applied version also changed " + rel);
+        }))).then(() => Object.assign({}, draft, {base}));
+    }
+
+    function advanceLocalFork(hash) {
+      return work(["merge", "--ff-only", hash]);
+    }
+
     function draftCandidate(draft) {
       const marker = "Playground-Draft: " + draft.id + " " + draft.generation;
       return resolveRef(draftRef).then(hash => hash ? text(git(["show", "-s", "--format=%P%n%b", hash]))
@@ -216,7 +235,7 @@ function open(run, fs, data) {
           return;
         if (current !== draft.base)
           throw new Error("The applied version changed while accepting an edit");
-        return work(["merge", "--ff-only", hash]);
+        return advanceLocalFork(hash);
       });
     }
 
@@ -293,7 +312,7 @@ function open(run, fs, data) {
       files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),
       read: rel => fs(["read", edit, rel]).then(result => JSON.parse(result.text)),
       listTree, shippedPath, nextDraftId, recordDraft, recoverDraft, stageDraftGeneration,
-      validateDraftChanges, draftCandidate, saveBatch, acceptBatch,
+       validateDraftChanges, carryDraft, advanceLocalFork, draftCandidate, saveBatch, acceptBatch,
       save: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
         .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel]))
         .then(() => work(["--literal-pathspecs", "diff", "--cached", "--quiet", "--", rel], [1]))

@@ -664,33 +664,52 @@ Item {
   }
 
   function _acceptDraft(key, repo, draft, hash) {
-    return repo.acceptBatch(draft, hash).then(() => repo.recordDraft(null)).then(() => root.draftChanged(key));
+    return repo.acceptBatch(draft, hash).then(() => repo.recordDraft(null).catch(error => {
+      // The matching persisted selection and candidate witness completion.
+      // Cleanup can be retried after restart; it cannot undo a native receipt.
+      root._report(key, error.message);
+    })).then(() => root.draftChanged(key));
   }
 
-  function _checkDraftBase(key, repo) {
+  function _checkDraftBase(key, repo, draft) {
     if (root._events[key]?.length || root.conflict(key) || root.updatePaused(key))
       throw new Error("An installed update has not been mixed into this version");
-    const manifest = Registry.getPluginManifest(key);
-    return repo.captureUpdate(Registry.getInstalledPluginDir(key), manifest.version, 0).then(receipt => {
-      const meta = root._upstream[key];
-      if (meta?.tip !== receipt.tip)
-        root._meta(key, Object.assign({}, meta, receipt, {pending: true}));
-      return repo.contains(receipt.tip);
-    }).then(merged => {
-      if (!merged || root._events[key]?.length)
+    const version = Registry.getPluginManifest(key).version;
+    const directory = Registry.getInstalledPluginDir(key);
+    const selected = root.isForked(key);
+    // Only a local-only fork cannot have claimed activations. For selected
+    // forks the normal interceptor exclusively orders captures and acks.
+    const capture = selected ? repo.captureTip() : repo.captureUpdate(directory, version, 0);
+    return capture.then(receipt => {
+      if (root._events[key]?.length || receipt.version !== Registry.getPluginManifest(key)?.version
+          || directory !== Registry.getInstalledPluginDir(key))
         throw new Error("An installed update has not been mixed into this version");
+      if (!selected)
+        return repo.carryDraft(draft, receipt.tip).then(carried =>
+          repo.advanceLocalFork(receipt.tip).then(() => ({draft: carried, receipt})));
+      return repo.contains(receipt.tip).then(merged => {
+        if (!merged || root._events[key]?.length)
+          throw new Error("An installed update has not been mixed into this version");
+        return repo.head().then(base => repo.carryDraft(draft, base)).then(carried => ({draft: carried, receipt}));
+      });
+    }).then(prepared => {
+      // A crash after advancing a local head leaves the old journal valid:
+      // startup does not serve local-only heads, and carry is checked again.
+      if (prepared.draft === draft)
+        return prepared;
+      return root._writeDraft(key, repo, prepared.draft).then(() => prepared);
     });
   }
 
   function applyDraft(key, id, generation, notify) {
-    return _operation(key, repo => root._draftGeneration(key, repo, id, generation).then(draft =>
-      root._checkDraftBase(key, repo).then(() => repo.saveBatch(draft)).then(hash => {
+    return _operation(key, repo => root._draftGeneration(key, repo, id, generation)
+      .then(draft => root._checkDraftBase(key, repo, draft)).then(({draft, receipt}) => repo.saveBatch(draft).then(hash => {
         if (!hash)
           return repo.recordDraft(null).then(() => {
             root.draftChanged(key);
             return root._appliedDirectory(key);
           });
-        const meta = Object.assign({}, root._upstream[key], {pending: false, merging: null});
+        const meta = Object.assign({}, receipt, {pending: false, merging: null});
         return root._publish(key, repo, hash, meta, notify).then(path =>
           root._acceptDraft(key, repo, draft, hash).then(() => path));
       })), false, false, notify, true);
