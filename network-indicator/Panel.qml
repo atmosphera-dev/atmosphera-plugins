@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -6,6 +8,7 @@ import qs.Services.System
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -17,12 +20,12 @@ Item {
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
   property string iconType: cfg.iconType ?? defaults.iconType ?? "arrow"
 
-  property real contentPreferredWidth: 400 * Style.uiScaleRatio
-  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + Style.marginL * 2, 600 * Style.uiScaleRatio)
+  property real contentPreferredWidth: 400 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + root.theme.marginL * 2, 600 * root.theme.uiScaleRatio)
 
   property bool useCustomColors: cfg.useCustomColors ?? defaults.useCustomColors
-  property color colorTx: root.useCustomColors && cfg.colorTx || AtmoColor.mSecondary
-  property color colorRx: root.useCustomColors && cfg.colorRx || AtmoColor.mPrimary
+  property color colorTx: root.useCustomColors && cfg.colorTx || root.theme.mSecondary
+  property color colorRx: root.useCustomColors && cfg.colorRx || root.theme.mPrimary
 
   anchors.fill: parent
 
@@ -40,27 +43,27 @@ Item {
       id: contentColumn
 
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // ── Header ──
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
           icon: "activity"
-          pointSize: Style.fontSizeXL
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeXL
+          color: root.theme.mPrimary
           Layout.alignment: Qt.AlignVCenter
         }
 
         NText {
           text: root.pluginApi?.tr("panel.title")
-          pointSize: Style.fontSizeL
+          pointSize: root.theme.fontSizeL
           font.weight: Font.Bold
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
           Layout.alignment: Qt.AlignVCenter
         }
 
@@ -70,8 +73,8 @@ Item {
 
         NText {
           text: `Interval ${(SystemStatService.networkIntervalMs / 1000)}s`
-          pointSize: Style.fontSizeXXS
-          color: Qt.alpha(AtmoColor.mOnSurface, 0.5)
+          pointSize: root.theme.fontSizeXXS
+          color: Qt.alpha(root.theme.mOnSurface, 0.5)
           Layout.alignment: Qt.AlignVCenter
         }
 
@@ -100,12 +103,13 @@ Item {
 
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: rxGraph.implicitHeight + Style.marginS * 2
+        Layout.preferredHeight: rxGraph.implicitHeight + root.theme.marginS * 2
 
         NetworkGraph {
+          theme: root.theme
           id: rxGraph
           anchors.fill: parent
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
 
           label: root.pluginApi?.tr("panel.download")
           iconName: root.iconType + "-down"
@@ -120,12 +124,13 @@ Item {
 
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: txGraph.implicitHeight + Style.marginS * 2
+        Layout.preferredHeight: txGraph.implicitHeight + root.theme.marginS * 2
 
         NetworkGraph {
+          theme: root.theme
           id: txGraph
           anchors.fill: parent
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
 
           label: root.pluginApi?.tr("panel.upload")
           iconName: root.iconType + "-up"
@@ -139,6 +144,7 @@ Item {
   }
 
   component NetworkGraph: ColumnLayout {
+    property var theme
     id: graphRoot
 
     required property string label
@@ -168,9 +174,9 @@ Item {
 
     readonly property real yTickHigh: graphRoot.maxValue > 0 ? graphRoot.maxValue * 0.66 : 0
     readonly property real yTickLow: graphRoot.maxValue > 0 ? graphRoot.maxValue * 0.33 : 0
-    readonly property real yAxisWidth: yAxisSizer.width + Style.marginXL
+    readonly property real yAxisWidth: yAxisSizer.width + graphRoot.theme.marginXL
 
-    spacing: Style.marginXS
+    spacing: graphRoot.theme.marginXS
 
     // Hidden text to measure the widest Y-axis label.
     // TODO: find a better way.
@@ -178,22 +184,22 @@ Item {
       id: yAxisSizer
       visible: false
       text: graphRoot.formatSpeed(graphRoot.yTickHigh)
-      pointSize: Style.fontSizeXS * 0.8
+      pointSize: graphRoot.theme.fontSizeXS * 0.8
     }
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginXS
+      spacing: graphRoot.theme.marginXS
 
       AtmoIcon {
         icon: graphRoot.iconName
-        pointSize: Style.fontSizeXS
+        pointSize: graphRoot.theme.fontSizeXS
         color: graphRoot.accentColor
       }
 
       NText {
         text: graphRoot.label
-        pointSize: Style.fontSizeXS
+        pointSize: graphRoot.theme.fontSizeXS
         color: graphRoot.accentColor
         font.weight: Font.Medium
       }
@@ -204,7 +210,7 @@ Item {
 
       NText {
         text: graphRoot.formatSpeed(graphRoot.currentSpeed)
-        pointSize: Style.fontSizeXS
+        pointSize: graphRoot.theme.fontSizeXS
         color: graphRoot.accentColor
         font.family: Settings.data.ui.fontFixed
       }
@@ -212,7 +218,7 @@ Item {
 
     Item {
       Layout.fillWidth: true
-      implicitHeight: 120 * Style.uiScaleRatio
+      implicitHeight: 120 * graphRoot.theme.uiScaleRatio
 
       Item {
         id: graphArea
@@ -229,7 +235,7 @@ Item {
           minValue: 0
           maxValue: graphRoot.maxValue
           color: graphRoot.accentColor
-          strokeWidth: Math.max(1, Style.uiScaleRatio)
+          strokeWidth: Math.max(1, graphRoot.theme.uiScaleRatio)
           fill: true
           fillOpacity: 0.15
           updateInterval: SystemStatService.networkIntervalMs
@@ -261,25 +267,25 @@ Item {
               id: horizontalLineYLabel
               anchors.left: parent.left
               anchors.right: yLabel.left
-              anchors.rightMargin: Style.marginXS
+              anchors.rightMargin: graphRoot.theme.marginXS
               height: 1
-              color: Qt.alpha(AtmoColor.mOnSurface, 0.08)
+              color: Qt.alpha(graphRoot.theme.mOnSurface, 0.08)
             }
 
             Rectangle {
               id: yLabel
               anchors.right: parent.right
               y: -height / 2
-              implicitWidth: yLabelText.implicitWidth + Style.marginXS * 2
+              implicitWidth: yLabelText.implicitWidth + graphRoot.theme.marginXS * 2
               implicitHeight: yLabelText.implicitHeight + 2
-              radius: Style.radiusXS
+              radius: graphRoot.theme.radiusXS
               color: Qt.alpha(graphRoot.accentColor, 0.10)
 
               NText {
                 id: yLabelText
                 anchors.centerIn: parent
                 text: graphRoot.formatSpeed(modelData.value)
-                pointSize: Style.fontSizeXS * 0.8
+                pointSize: graphRoot.theme.fontSizeXS * 0.8
                 color: Qt.alpha(graphRoot.accentColor, 0.7)
               }
             }
@@ -314,9 +320,9 @@ Item {
                 return 0;
               return (hover.idx / (n - 1)) * parent.width - width / 2;
             }
-            width: Style.borderS
+            width: graphRoot.theme.borderS
             height: parent.height
-            color: Qt.alpha(AtmoColor.mOnSurface, 0.25)
+            color: Qt.alpha(graphRoot.theme.mOnSurface, 0.25)
 
             Rectangle {
               readonly property real posX: -implicitWidth / 2
@@ -329,21 +335,21 @@ Item {
               }
 
               x: Math.max(-parent.x, Math.min(hover.width - parent.x - implicitWidth, posX))
-              y: Style.marginXS
+              y: graphRoot.theme.marginXS
 
-              implicitWidth: bubbleText.implicitWidth + Style.marginS * 2
-              implicitHeight: bubbleText.implicitHeight + Style.marginXS * 2
-              radius: Style.radiusS
-              color: AtmoColor.mSurfaceVariant
-              border.color: Qt.alpha(AtmoColor.mOnSurface, 0.15)
-              border.width: Style.borderS
+              implicitWidth: bubbleText.implicitWidth + graphRoot.theme.marginS * 2
+              implicitHeight: bubbleText.implicitHeight + graphRoot.theme.marginXS * 2
+              radius: graphRoot.theme.radiusS
+              color: graphRoot.theme.mSurfaceVariant
+              border.color: Qt.alpha(graphRoot.theme.mOnSurface, 0.15)
+              border.width: graphRoot.theme.borderS
 
               NText {
                 id: bubbleText
                 anchors.centerIn: parent
                 text: parent._label
-                pointSize: Style.fontSizeXS
-                color: AtmoColor.mOnSurface
+                pointSize: graphRoot.theme.fontSizeXS
+                color: graphRoot.theme.mOnSurface
               }
             }
           }

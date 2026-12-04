@@ -1,16 +1,17 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+    id: themeRoot
+    property var theme
     property bool expanded: false
 
     width: ListView.view.width - (ListView.view.ScrollBar.vertical ? 10 : 0)
-    height: contentLayout.implicitHeight + (2 * Style.marginM)
-    color: AtmoColor.mSurfaceVariant
-    radius: Style.radiusM
+    height: contentLayout.implicitHeight + (2 * themeRoot.theme.marginM)
+    color: themeRoot.theme.mSurfaceVariant
+    radius: themeRoot.theme.radiusM
 
     signal requestRun(string repo, string tag)
     signal requestRemove(string id)
@@ -18,7 +19,7 @@ Rectangle {
     ColumnLayout {
         id: contentLayout
         anchors.fill: parent
-        anchors.margins: Style.marginM
+        anchors.margins: themeRoot.theme.marginM
         spacing: 0
 
         // Header Section
@@ -36,7 +37,7 @@ Rectangle {
             RowLayout {
                 id: headerRow
                 anchors.fill: parent
-                spacing: Style.marginM
+                spacing: themeRoot.theme.marginM
 
                 AtmoIcon {
                     icon: "photo"
@@ -54,7 +55,7 @@ Rectangle {
                         textFormat: Text.PlainText
                         text: "" + model.repository + ":" + model.tag
                         font.bold: true
-                        color: AtmoColor.mOnSurface
+                        color: themeRoot.theme.mOnSurface
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -62,7 +63,7 @@ Rectangle {
                     Text {
                         textFormat: Text.PlainText
                         text: "" + model.size + " • " + model.created
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: themeRoot.theme.mOnSurfaceVariant
                         font.pixelSize: 11
                         Layout.fillWidth: true
                     }
@@ -114,7 +115,7 @@ Rectangle {
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
-                    color: AtmoColor.mOutline
+                    color: themeRoot.theme.mOutline
                     opacity: 0.2
                 }
 
@@ -126,13 +127,13 @@ Rectangle {
 
                     Text {
                         text: "Image ID:"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: themeRoot.theme.mOnSurfaceVariant
                         font.bold: true
                     }
                     Text {
                         textFormat: Text.PlainText
                         text: model.id
-                        color: AtmoColor.mOnSurface
+                        color: themeRoot.theme.mOnSurface
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         font.family: "Monospace"
@@ -140,25 +141,25 @@ Rectangle {
 
                     Text {
                         text: "Size:"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: themeRoot.theme.mOnSurfaceVariant
                         font.bold: true
                     }
                     Text {
                         textFormat: Text.PlainText
                         text: model.size
-                        color: AtmoColor.mOnSurface
+                        color: themeRoot.theme.mOnSurface
                         Layout.fillWidth: true
                     }
 
                     Text {
                         text: "Created:"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: themeRoot.theme.mOnSurfaceVariant
                         font.bold: true
                     }
                     Text {
                         textFormat: Text.PlainText
                         text: model.created
-                        color: AtmoColor.mOnSurface
+                        color: themeRoot.theme.mOnSurface
                         Layout.fillWidth: true
                     }
                 }

@@ -1,16 +1,18 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 FocusScope {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 360 * Style.uiScaleRatio
-    property real contentPreferredHeight: Math.ceil(panelCard.implicitHeight + (Style.marginM * 2))
+    property real contentPreferredWidth: 360 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: Math.ceil(panelCard.implicitHeight + (root.theme.marginM * 2))
     readonly property bool allowAttach: true
 
     anchors.fill: parent
@@ -75,38 +77,38 @@ FocusScope {
 
     function buttonFill(buttonData, hovered, active) {
         if (active) {
-            if (buttonData.tone === "accent") return Qt.darker(AtmoColor.mPrimary, 1.12);
-            if (buttonData.tone === "danger") return Qt.alpha(AtmoColor.mError, 0.22);
-            if (buttonData.tone === "operator") return Qt.alpha(AtmoColor.mPrimary, 0.28);
-            return Qt.alpha(AtmoColor.mOnSurface, 0.16);
+            if (buttonData.tone === "accent") return Qt.darker(root.theme.mPrimary, 1.12);
+            if (buttonData.tone === "danger") return Qt.alpha(root.theme.mError, 0.22);
+            if (buttonData.tone === "operator") return Qt.alpha(root.theme.mPrimary, 0.28);
+            return Qt.alpha(root.theme.mOnSurface, 0.16);
         }
         if (buttonData.tone === "accent") {
-            return hovered ? Qt.darker(AtmoColor.mPrimary, 1.05) : AtmoColor.mPrimary;
+            return hovered ? Qt.darker(root.theme.mPrimary, 1.05) : root.theme.mPrimary;
         }
         if (buttonData.tone === "danger") {
-            return hovered ? Qt.alpha(AtmoColor.mError, 0.18) : Qt.alpha(AtmoColor.mError, 0.12);
+            return hovered ? Qt.alpha(root.theme.mError, 0.18) : Qt.alpha(root.theme.mError, 0.12);
         }
         if (buttonData.tone === "operator") {
-            return hovered ? Qt.alpha(AtmoColor.mPrimary, 0.22) : Qt.alpha(AtmoColor.mPrimary, 0.15);
+            return hovered ? Qt.alpha(root.theme.mPrimary, 0.22) : Qt.alpha(root.theme.mPrimary, 0.15);
         }
-        return hovered ? Qt.alpha(AtmoColor.mOnSurface, 0.10) : AtmoColor.mSurfaceVariant;
+        return hovered ? Qt.alpha(root.theme.mOnSurface, 0.10) : root.theme.mSurfaceVariant;
     }
 
     function buttonBorder(buttonData, hovered, active) {
         if (active) {
-            if (buttonData.tone === "danger") return Qt.alpha(AtmoColor.mError, 0.85);
-            return AtmoColor.mPrimary;
+            if (buttonData.tone === "danger") return Qt.alpha(root.theme.mError, 0.85);
+            return root.theme.mPrimary;
         }
-        if (buttonData.tone === "accent") return AtmoColor.mPrimary;
-        if (buttonData.tone === "danger") return Qt.alpha(AtmoColor.mError, 0.65);
-        return hovered ? AtmoColor.mPrimary : Qt.alpha(AtmoColor.mOutline, 0.7);
+        if (buttonData.tone === "accent") return root.theme.mPrimary;
+        if (buttonData.tone === "danger") return Qt.alpha(root.theme.mError, 0.65);
+        return hovered ? root.theme.mPrimary : Qt.alpha(root.theme.mOutline, 0.7);
     }
 
     function buttonTextColor(buttonData) {
-        if (buttonData.tone === "accent") return AtmoColor.mOnPrimary;
-        if (buttonData.tone === "danger") return AtmoColor.mError;
-        if (buttonData.tone === "operator") return AtmoColor.mPrimary;
-        return AtmoColor.mOnSurface;
+        if (buttonData.tone === "accent") return root.theme.mOnPrimary;
+        if (buttonData.tone === "danger") return root.theme.mError;
+        if (buttonData.tone === "operator") return root.theme.mPrimary;
+        return root.theme.mOnSurface;
     }
 
     Rectangle {
@@ -116,92 +118,92 @@ FocusScope {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             NBox {
                 id: panelCard
                 Layout.fillWidth: true
-                implicitHeight: Math.ceil(cardContent.implicitHeight + (Style.marginM * 2))
+                implicitHeight: Math.ceil(cardContent.implicitHeight + (root.theme.marginM * 2))
 
                 ColumnLayout {
                     id: cardContent
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         AtmoIcon {
                             icon: "calculator"
-                            pointSize: Style.fontSizeL
-                            color: AtmoColor.mPrimary
+                            pointSize: root.theme.fontSizeL
+                            color: root.theme.mPrimary
                             Layout.alignment: Qt.AlignVCenter
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
 
                             NText {
                                 text: pluginApi?.tr("panel.title")
-                                pointSize: Style.fontSizeL
+                                pointSize: root.theme.fontSizeL
                                 font.bold: true
-                                color: AtmoColor.mOnSurface
+                                color: root.theme.mOnSurface
                             }
 
                             NText {
                                 Layout.fillWidth: true
                                 text: pluginApi?.tr("panel.subtitle")
-                                color: Qt.alpha(AtmoColor.mOnSurface, 0.68)
+                                color: Qt.alpha(root.theme.mOnSurface, 0.68)
                             }
                         }
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round((expressionLabel.visible ? 92 : 72) * Style.uiScaleRatio)
+                        Layout.preferredHeight: Math.round((expressionLabel.visible ? 92 : 72) * root.theme.uiScaleRatio)
                         Layout.minimumHeight: Layout.preferredHeight
-                        radius: Style.radiusL
-                        color: Qt.alpha(AtmoColor.mPrimary, 0.08)
-                        border.color: root.activeFocus ? Qt.alpha(AtmoColor.mPrimary, 0.8) : Qt.alpha(AtmoColor.mOutline, 0.65)
-                        border.width: Style.borderS
+                        radius: root.theme.radiusL
+                        color: Qt.alpha(root.theme.mPrimary, 0.08)
+                        border.color: root.activeFocus ? Qt.alpha(root.theme.mPrimary, 0.8) : Qt.alpha(root.theme.mOutline, 0.65)
+                        border.width: root.theme.borderS
 
                         ColumnLayout {
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginS
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginS
 
                             NText {
                                 id: expressionLabel
                                 Layout.fillWidth: true
                                 text: mainInst?.expressionText ?? ""
                                 visible: text !== ""
-                                pointSize: Style.fontSizeS
-                                color: Qt.alpha(AtmoColor.mOnSurface, 0.68)
+                                pointSize: root.theme.fontSizeS
+                                color: Qt.alpha(root.theme.mOnSurface, 0.68)
                                 elide: Text.ElideLeft
                                 horizontalAlignment: Text.AlignRight
                             }
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 NText {
                                     Layout.fillWidth: true
                                     text: mainInst?.displayText ?? "0"
-                                    pointSize: Math.round(Style.fontSizeL * 1.85)
+                                    pointSize: Math.round(root.theme.fontSizeL * 1.85)
                                     font.bold: true
-                                    color: (mainInst?.errorState ?? false) ? AtmoColor.mError : AtmoColor.mOnSurface
+                                    color: (mainInst?.errorState ?? false) ? root.theme.mError : root.theme.mOnSurface
                                     elide: Text.ElideLeft
                                     horizontalAlignment: Text.AlignRight
                                 }
 
                                 Item {
-                                    Layout.preferredWidth: copyIcon.implicitWidth + Style.marginS
+                                    Layout.preferredWidth: copyIcon.implicitWidth + root.theme.marginS
                                     Layout.preferredHeight: copyIcon.implicitHeight
                                     Layout.alignment: Qt.AlignVCenter
                                     visible: mainInst?.hasCopyableResult ?? false
@@ -210,10 +212,10 @@ FocusScope {
                                         id: copyIcon
                                         anchors.centerIn: parent
                                         icon: "copy"
-                                        pointSize: Style.fontSizeM
-                                        color: copyMouse.containsMouse ? AtmoColor.mPrimary : Qt.alpha(AtmoColor.mOnSurface, 0.55)
+                                        pointSize: root.theme.fontSizeM
+                                        color: copyMouse.containsMouse ? root.theme.mPrimary : Qt.alpha(root.theme.mOnSurface, 0.55)
 
-                                        Behavior on color { ColorAnimation { duration: Style.animationFast } }
+                                        Behavior on color { ColorAnimation { duration: root.theme.animationFast } }
                                     }
 
                                     MouseArea {
@@ -233,8 +235,8 @@ FocusScope {
                     GridLayout {
                         Layout.fillWidth: true
                         columns: 4
-                        rowSpacing: Style.marginS
-                        columnSpacing: Style.marginS
+                        rowSpacing: root.theme.marginS
+                        columnSpacing: root.theme.marginS
 
                         Repeater {
                             model: root.buttonModel
@@ -244,24 +246,24 @@ FocusScope {
 
                                 Layout.fillWidth: true
                                 Layout.columnSpan: modelData.span
-                                Layout.preferredHeight: Math.round((modelData.action === "equals" ? 58 : 52) * Style.uiScaleRatio)
+                                Layout.preferredHeight: Math.round((modelData.action === "equals" ? 58 : 52) * root.theme.uiScaleRatio)
                                 Layout.minimumHeight: Layout.preferredHeight
 
                                 readonly property bool isFlashed: root.flashedAction === modelData.action
-                                radius: Style.radiusL
+                                radius: root.theme.radiusL
                                 color: root.buttonFill(modelData, buttonMouse.containsMouse, isFlashed)
                                 border.color: root.buttonBorder(modelData, buttonMouse.containsMouse, isFlashed)
-                                border.width: Style.borderS
+                                border.width: root.theme.borderS
                                 scale: isFlashed ? 0.96 : 1.0
 
-                                Behavior on color { ColorAnimation { duration: Style.animationFast } }
-                                Behavior on border.color { ColorAnimation { duration: Style.animationFast } }
+                                Behavior on color { ColorAnimation { duration: root.theme.animationFast } }
+                                Behavior on border.color { ColorAnimation { duration: root.theme.animationFast } }
                                 Behavior on scale { NumberAnimation { duration: 90 } }
 
                                 NText {
                                     anchors.centerIn: parent
                                     text: modelData.label
-                                    pointSize: modelData.action === "equals" ? Style.fontSizeL : Style.fontSizeM
+                                    pointSize: modelData.action === "equals" ? root.theme.fontSizeL : root.theme.fontSizeM
                                     font.bold: true
                                     color: root.buttonTextColor(modelData)
                                 }

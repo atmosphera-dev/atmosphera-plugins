@@ -23,7 +23,7 @@
       "author": "Atmosphera",
       "description": "Spatial overview map of niri windows and workspaces. Click tiles to focus, click rows to switch, or drag a window to move it.",
       "license": "GPL-3.0",
-      "version": "1.0.28",
+      "version": "1.0.29",
       "tags": [
         "Panel",
         "Niri",
@@ -1262,7 +1262,7 @@
       "author": "MannuVilasara",
       "description": "Manage Docker containers, images, volumes & networks",
       "license": "MIT",
-      "version": "2.2.11",
+      "version": "2.2.12",
       "tags": [
         "Bar",
         "Panel",
@@ -1280,7 +1280,7 @@
       "author": "Mathew-D",
       "description": "Mirror one monitor to another using wl-mirror.",
       "license": "MIT",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "tags": [
         "Bar",
         "Panel",
@@ -1299,7 +1299,7 @@
       "author": "cmptr",
       "description": "Shows AI coding assistant usage stats in the bar with detail panel (Claude Code, Codex, Copilot, Gemini, OpenRouter, Zen)",
       "license": "MIT",
-      "version": "0.3.14",
+      "version": "0.3.15",
       "tags": [
         "Bar",
         "Productivity",
@@ -1317,7 +1317,7 @@
       "author": "Screamified",
       "description": "A Modern looking clock desktop widget that will tell you the time. (duh)",
       "license": "MIT",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Desktop",
         "Fun"
@@ -1335,7 +1335,7 @@
       "author": "ToRvaLDz",
       "description": "Switch monitor profiles from the bar. Shows the active profile and lets you switch between saved configurations.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "System",
@@ -1353,7 +1353,7 @@
       "author": "Mathew-D",
       "description": "Arrange multiple displays visually and change their resolutions from a Noctalia panel.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -1374,7 +1374,7 @@
       "author": "Ido Perlmuter",
       "description": "MPD plugin for Noctalia",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "Audio",
@@ -1392,7 +1392,7 @@
       "author": "DBeidachazi",
       "description": "Display synchronized lyrics from MPRIS-compatible music players (e.g., go-musicfox) in the bar.",
       "license": "MIT",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Bar",
         "Music"
@@ -1409,7 +1409,7 @@
       "author": "spiros132",
       "description": "A plugin that allows having video wallpapers using mpvpaper.",
       "license": "MIT",
-      "version": "1.6.22",
+      "version": "1.6.23",
       "tags": [
         "Bar",
         "Panel",
@@ -1428,7 +1428,7 @@
       "author": "OCSPG",
       "description": "Control Mullvad VPN from the bar: connect/disconnect, pick relays, toggle lockdown mode, multihop and more.",
       "license": "MIT",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "tags": [
         "Bar",
         "Network",
@@ -1446,7 +1446,7 @@
       "author": "kevichi7",
       "description": "Search YouTube, play audio in the background with mpv, and save favorites into a persistent library.",
       "license": "MIT",
-      "version": "1.2.20",
+      "version": "1.2.21",
       "tags": [
         "Bar",
         "Panel",
@@ -1466,7 +1466,7 @@
       "author": "Cleboost",
       "description": "Show NetBird VPN status in the menu bar.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Network",
@@ -1484,7 +1484,7 @@
       "author": "tonigineer",
       "description": "A `lively` network traffic indicator.",
       "license": "MIT",
-      "version": "2.0.10",
+      "version": "2.0.11",
       "tags": [
         "Bar",
         "Network",
@@ -1502,7 +1502,7 @@
       "author": "nZO",
       "description": "Connect to VPN via NetworkManager",
       "license": "MIT",
-      "version": "1.3.12",
+      "version": "1.3.13",
       "tags": [
         "Bar",
         "Panel",
@@ -1520,7 +1520,7 @@
       "author": "LazarH",
       "description": "Display scrolling news headlines from various sources using NewsAPI.org",
       "license": "MIT",
-      "version": "1.2.18",
+      "version": "1.2.19",
       "tags": [
         "Bar",
         "Panel",
@@ -1539,7 +1539,7 @@
       "author": "Duncan-Rose",
       "description": "Pick a KDL animation preset and write it as an include into your niri config",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Fun",
         "Niri",
@@ -1558,7 +1558,7 @@
       "author": "pir0c0pter0",
       "description": "Automatically redistributes niri column widths evenly when windows open or close",
       "license": "MIT",
-      "version": "1.4.12",
+      "version": "1.4.13",
       "tags": [
         "Bar",
         "Utility",
@@ -1577,7 +1577,7 @@
       "author": "adrlau",
       "description": "Manage niri outputs: scale, mode, and more.",
       "license": "MIT",
-      "version": "1.1.7",
+      "version": "1.1.8",
       "tags": [
         "Utility",
         "Bar",
@@ -1612,7 +1612,7 @@
       "author": "J Pablo Puerta <ews@folksonomy.com>",
       "description": "Tracks off-screen windows in niri ribbon",
       "license": "MIT",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "tags": [
         "Utility",
         "Bar",
@@ -1631,7 +1631,7 @@
       "author": "jfreed-dev",
       "description": "Idle-aware terminal screensaver for niri, driven by TerminalTextEffects.",
       "license": "GPL-3.0-only",
-      "version": "0.8.15",
+      "version": "0.8.16",
       "tags": [
         "Bar",
         "Utility",
@@ -1684,7 +1684,7 @@
       "author": "pir0c0pter0",
       "description": "Theme-aware calculator plugin for Noctalia on Niri with bar widget, floating panel and keyboard support",
       "license": "MIT",
-      "version": "1.1.15",
+      "version": "1.1.16",
       "tags": [
         "Bar",
         "Panel",

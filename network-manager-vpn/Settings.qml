@@ -8,6 +8,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -62,8 +63,8 @@ ColumnLayout {
     text: root.pluginApi?.tr("settings.shared-effect")
     Layout.fillWidth: true
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurface
-    pointSize: Style.fontSizeS
+    color: root.theme.mOnSurface
+    pointSize: root.theme.fontSizeS
   }
 
   function saveSettings() {
@@ -128,15 +129,15 @@ ColumnLayout {
 
   NBox {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.preferredHeight: Math.round(vpnSection.implicitHeight + Style.marginL * 2)
+    Layout.topMargin: root.theme.marginM
+    Layout.preferredHeight: Math.round(vpnSection.implicitHeight + root.theme.marginL * 2)
 
     ColumnLayout {
       id: vpnSection
 
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NLabel {
         label: pluginApi?.tr("settings.vpnConnections")
@@ -146,9 +147,9 @@ ColumnLayout {
       NText {
         visible: root.vpnList.length === 0
         text: pluginApi?.tr("settings.noVpnConnections")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
-        Layout.leftMargin: Style.marginXS
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
+        Layout.leftMargin: root.theme.marginXS
       }
 
       NText {
@@ -156,7 +157,7 @@ ColumnLayout {
         visible: root.deleteBusy
         text: root.pluginApi?.tr("common.actionBusy") ?? ""
         wrapMode: Text.WordWrap
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
       }
 
       Repeater {
@@ -169,29 +170,29 @@ ColumnLayout {
           readonly property bool confirmingDelete: root.pendingDeleteUuid === modelData.uuid
 
           Layout.fillWidth: true
-          Layout.leftMargin: Style.marginXS
-          Layout.rightMargin: Style.marginXS
-          implicitHeight: Math.round(rowContent.implicitHeight + Style.marginL)
-          color: vpnRow.confirmingDelete ? Qt.alpha(AtmoColor.mError, 0.12) : AtmoColor.mSurface
+          Layout.leftMargin: root.theme.marginXS
+          Layout.rightMargin: root.theme.marginXS
+          implicitHeight: Math.round(rowContent.implicitHeight + root.theme.marginL)
+          color: vpnRow.confirmingDelete ? Qt.alpha(root.theme.mError, 0.12) : root.theme.mSurface
 
           ColumnLayout {
             id: rowContent
 
             anchors.fill: parent
-            anchors.leftMargin: Style.marginM
-            anchors.rightMargin: Style.marginM
-            anchors.topMargin: Style.marginS
-            anchors.bottomMargin: Style.marginS
-            spacing: Style.marginS
+            anchors.leftMargin: root.theme.marginM
+            anchors.rightMargin: root.theme.marginM
+            anchors.topMargin: root.theme.marginS
+            anchors.bottomMargin: root.theme.marginS
+            spacing: root.theme.marginS
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 icon: "router"
-                pointSize: Style.fontSizeXXL
-                color: modelData.connected ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXL
+                color: modelData.connected ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
               }
 
               ColumnLayout {
@@ -200,17 +201,17 @@ ColumnLayout {
 
                 NText {
                   text: modelData.name
-                  pointSize: Style.fontSizeM
-                  font.weight: Style.fontWeightMedium
-                  color: AtmoColor.mOnSurface
+                  pointSize: root.theme.fontSizeM
+                  font.weight: root.theme.fontWeightMedium
+                  color: root.theme.mOnSurface
                   elide: Text.ElideRight
                   Layout.fillWidth: true
                 }
 
                 NText {
                   text: modelData.type || "vpn"
-                  pointSize: Style.fontSizeXXS
-                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeXXS
+                  color: root.theme.mOnSurfaceVariant
                 }
               }
 
@@ -219,7 +220,7 @@ ColumnLayout {
                 visible: !vpnRow.confirmingDelete
                 icon: "edit"
                 tooltipText: pluginApi?.tr("common.edit")
-                baseSize: Style.baseWidgetSize * 0.75
+                baseSize: root.theme.baseWidgetSize * 0.75
                 onClicked: {
                   main.editConnection(modelData.uuid);
                   close();
@@ -231,7 +232,7 @@ ColumnLayout {
                 visible: !vpnRow.confirmingDelete
                 icon: "trash-x"
                 tooltipText: pluginApi?.tr("common.delete")
-                baseSize: Style.baseWidgetSize * 0.75
+                baseSize: root.theme.baseWidgetSize * 0.75
                 onClicked: {
                   root.pendingDeleteUuid = modelData.uuid;
                   root.pendingDeleteName = modelData.name;
@@ -241,8 +242,8 @@ ColumnLayout {
               NButton {
                 visible: vpnRow.confirmingDelete
                 text: pluginApi?.tr("common.delete")
-                fontSize: Style.fontSizeXS
-                backgroundColor: AtmoColor.mError
+                fontSize: root.theme.fontSizeXS
+                backgroundColor: root.theme.mError
                 outlined: false
                 onClicked: root.confirmRemoval()
               }
@@ -250,7 +251,7 @@ ColumnLayout {
               NButton {
                 visible: vpnRow.confirmingDelete
                 text: pluginApi?.tr("common.cancel")
-                fontSize: Style.fontSizeXS
+                fontSize: root.theme.fontSizeXS
                 outlined: true
                 onClicked: {
                   root.pendingDeleteUuid = "";
@@ -264,8 +265,8 @@ ColumnLayout {
 
       RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginXS
-        spacing: Style.marginS
+        Layout.topMargin: root.theme.marginXS
+        spacing: root.theme.marginS
 
         Item {
           Layout.fillWidth: true
@@ -274,7 +275,7 @@ ColumnLayout {
         NButton {
           text: pluginApi?.tr("settings.addVpn")
           icon: "add"
-          fontSize: Style.fontSizeS
+          fontSize: root.theme.fontSizeS
           outlined: true
           onClicked: {
             main.addConnection("vpn");
@@ -285,7 +286,7 @@ ColumnLayout {
         NButton {
           text: pluginApi?.tr("settings.addWireguard")
           icon: "add"
-          fontSize: Style.fontSizeS
+          fontSize: root.theme.fontSizeS
           outlined: true
           onClicked: {
             main.addConnection("wireguard");

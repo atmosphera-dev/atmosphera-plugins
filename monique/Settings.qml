@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -18,7 +19,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -29,21 +30,21 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.title")
-    font.pointSize: Style.fontSizeXL
+    font.pointSize: root.theme.fontSizeXL
     font.bold: true
   }
 
   NText {
     text: pluginApi?.tr("settings.description")
-    color: AtmoColor.mSecondary
+    color: root.theme.mSecondary
     Layout.fillWidth: true
     wrapMode: Text.Wrap
   }
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -58,8 +59,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -75,8 +76,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {

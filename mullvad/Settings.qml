@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var refreshIntervalField: pluginApi?.field("refreshInterval") ?? null
@@ -15,7 +16,7 @@ ColumnLayout {
   readonly property var confirmDisconnectInLockdownField: pluginApi?.field("confirmDisconnectInLockdown") ?? null
   readonly property var expiryWarningDaysField: pluginApi?.field("expiryWarningDays") ?? null
   readonly property var favoriteCountriesField: pluginApi?.field("favoriteCountries") ?? null
-  spacing: Style.marginS
+  spacing: root.theme.marginS
 
   // cfg -> defaults -> hardcoded fallback chain (per AGENTS.md)
   readonly property var cfg: pluginApi?.pluginSettings || ({})

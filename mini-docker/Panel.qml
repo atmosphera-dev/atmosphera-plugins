@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -5,18 +7,18 @@ import Quickshell
 import Quickshell.Io
 import "dockerUtils.js" as DockerUtils
 import "Components"
-import qs.Commons
 import qs.Services.System
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
-    property real contentPreferredWidth: 850 * Style.uiScaleRatio
-    property real contentPreferredHeight: 600 * Style.uiScaleRatio
+    property real contentPreferredWidth: 850 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 600 * root.theme.uiScaleRatio
     property bool sidebarExpanded: false
     property int currentTabIndex: 0
     property var _cachedContainers: []
@@ -114,11 +116,11 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            color: AtmoColor.mSurface
-            radius: Style.radiusL
-            border.color: AtmoColor.mOutline
-            border.width: Style.borderS
+            anchors.margins: root.theme.marginL
+            color: root.theme.mSurface
+            radius: root.theme.radiusL
+            border.color: root.theme.mOutline
+            border.width: root.theme.borderS
             clip: true
 
             RowLayout {
@@ -128,28 +130,36 @@ Item {
                 // Sidebar
                 Rectangle {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: root.sidebarExpanded ? 200 * Style.uiScaleRatio : 56 * Style.uiScaleRatio
-                    color: AtmoColor.mSurfaceVariant
+                    Layout.preferredWidth: root.sidebarExpanded ? 200 * root.theme.uiScaleRatio : 56 * root.theme.uiScaleRatio
+                    color: root.theme.mSurfaceVariant
                     clip: true
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: Style.marginS
-                        spacing: Style.marginS
+                        anchors.margins: root.theme.marginS
+                        spacing: root.theme.marginS
 
                         NButton {
                             icon: root.sidebarExpanded ? "layout-sidebar-right-expand" : "layout-sidebar-left-expand"
-                            Layout.preferredWidth: 40 * Style.uiScaleRatio
-                            Layout.preferredHeight: 40 * Style.uiScaleRatio
+                            Layout.preferredWidth: 40 * root.theme.uiScaleRatio
+                            Layout.preferredHeight: 40 * root.theme.uiScaleRatio
                             onClicked: root.sidebarExpanded = !root.sidebarExpanded
                         }
 
-                        Item { height: Style.marginS; width: 1 }
+                        Item { height: root.theme.marginS; width: 1 }
 
-                        SidebarItem { iconName: "brand-docker"; itemText: "Containers"; idx: 0 }
-                        SidebarItem { iconName: "photo"; itemText: "Images"; idx: 1 }
-                        SidebarItem { iconName: "database"; itemText: "Volumes"; idx: 2 }
-                        SidebarItem { iconName: "network"; itemText: "Networks"; idx: 3 }
+                        SidebarItem {
+                          theme: root.theme
+                          iconName: "brand-docker"; itemText: "Containers"; idx: 0 }
+                        SidebarItem {
+                          theme: root.theme
+                          iconName: "photo"; itemText: "Images"; idx: 1 }
+                        SidebarItem {
+                          theme: root.theme
+                          iconName: "database"; itemText: "Volumes"; idx: 2 }
+                        SidebarItem {
+                          theme: root.theme
+                          iconName: "network"; itemText: "Networks"; idx: 3 }
 
                         Item { Layout.fillHeight: true }
                     }
@@ -159,7 +169,7 @@ Item {
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         width: 1
-                        color: AtmoColor.mOutline
+                        color: root.theme.mOutline
                         opacity: 0.5
                     }
 
@@ -177,13 +187,13 @@ Item {
                     // Header
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 60 * Style.uiScaleRatio
+                        Layout.preferredHeight: 60 * root.theme.uiScaleRatio
                         color: "transparent"
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.margins: Style.marginL
-                            spacing: Style.marginM
+                            anchors.margins: root.theme.marginL
+                            spacing: root.theme.marginM
 
                             Text {
                                 textFormat: Text.PlainText
@@ -195,7 +205,7 @@ Item {
                                 }
                                 font.bold: true
                                 font.pixelSize: 20
-                                color: AtmoColor.mOnSurface
+                                color: root.theme.mOnSurface
                             }
 
                             Item { Layout.fillWidth: true }
@@ -218,16 +228,17 @@ Item {
                             ListView {
                                 id: containersList
                                 anchors.fill: parent
-                                anchors.margins: Style.marginM
+                                anchors.margins: root.theme.marginM
                                 model: containersModel
                                 delegate: ContainerDelegate {
+                                    theme: root.theme
                                     width: ListView.view.width - (ListView.view.ScrollBar.vertical ? 10 : 0)
                                     onRequestStart: (id) => startContainer(id)
                                     onRequestStop: (id) => stopContainer(id)
                                     onRequestRestart: (id) => restartContainer(id)
                                     onRequestRemove: (id) => removeContainer(id)
                                 }
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
                                 clip: true
                                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded; active: containersList.moving }
                             }
@@ -235,7 +246,7 @@ Item {
                                 anchors.centerIn: parent
                                 visible: containersModel.count === 0
                                 text: "No containers found"
-                                color: AtmoColor.mOnSurfaceVariant
+                                color: root.theme.mOnSurfaceVariant
                             }
                         }
 
@@ -244,14 +255,15 @@ Item {
                             ListView {
                                 id: imagesList
                                 anchors.fill: parent
-                                anchors.margins: Style.marginM
+                                anchors.margins: root.theme.marginM
                                 model: imagesModel
                                 delegate: ImageDelegate {
+                                    theme: root.theme
                                     width: ListView.view.width - (ListView.view.ScrollBar.vertical ? 10 : 0)
                                     onRequestRun: (repo, tag) => attemptRunImage(repo, tag)
                                     onRequestRemove: (id) => removeImage(id)
                                 }
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
                                 clip: true
                                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded; active: imagesList.moving }
                             }
@@ -259,7 +271,7 @@ Item {
                                 anchors.centerIn: parent
                                 visible: imagesModel.count === 0
                                 text: "No images found"
-                                color: AtmoColor.mOnSurfaceVariant
+                                color: root.theme.mOnSurfaceVariant
                             }
                         }
 
@@ -268,13 +280,14 @@ Item {
                             ListView {
                                 id: volumesList
                                 anchors.fill: parent
-                                anchors.margins: Style.marginM
+                                anchors.margins: root.theme.marginM
                                 model: volumesModel
                                 delegate: VolumeDelegate {
+                                    theme: root.theme
                                     width: ListView.view.width - (ListView.view.ScrollBar.vertical ? 10 : 0)
                                     onRequestRemove: (name) => removeVolume(name)
                                 }
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
                                 clip: true
                                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded; active: volumesList.moving }
                             }
@@ -282,7 +295,7 @@ Item {
                                 anchors.centerIn: parent
                                 visible: volumesModel.count === 0
                                 text: "No volumes found"
-                                color: AtmoColor.mOnSurfaceVariant
+                                color: root.theme.mOnSurfaceVariant
                             }
                         }
 
@@ -291,13 +304,14 @@ Item {
                             ListView {
                                 id: networksList
                                 anchors.fill: parent
-                                anchors.margins: Style.marginM
+                                anchors.margins: root.theme.marginM
                                 model: networksModel
                                 delegate: NetworkDelegate {
+                                    theme: root.theme
                                     width: ListView.view.width - (ListView.view.ScrollBar.vertical ? 10 : 0)
                                     onRequestRemove: (id) => removeNetwork(id)
                                 }
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
                                 clip: true
                                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded; active: networksList.moving }
                             }
@@ -305,7 +319,7 @@ Item {
                                 anchors.centerIn: parent
                                 visible: networksModel.count === 0
                                 text: "No networks found"
-                                color: AtmoColor.mOnSurfaceVariant
+                                color: root.theme.mOnSurfaceVariant
                             }
                         }
                     }
@@ -424,21 +438,22 @@ Item {
     }
 
     component SidebarItem: Rectangle {
+        property var theme
         id: sideItem
         property string iconName
         property string itemText
         property int idx
         Layout.fillWidth: true
-        Layout.preferredHeight: 40 * Style.uiScaleRatio
-        color: root.currentTabIndex === idx ? AtmoColor.mSurface : "transparent"
-        radius: Style.radiusS
+        Layout.preferredHeight: 40 * sideItem.theme.uiScaleRatio
+        color: root.currentTabIndex === idx ? sideItem.theme.mSurface : "transparent"
+        radius: sideItem.theme.radiusS
 
         Rectangle {
             visible: root.currentTabIndex === idx
             width: 3
             height: 16
             radius: 2
-            color: AtmoColor.mPrimary
+            color: sideItem.theme.mPrimary
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             anchors.leftMargin: 4
@@ -451,7 +466,7 @@ Item {
 
             AtmoIcon {
                 icon: iconName
-                color: AtmoColor.mOnSurface
+                color: sideItem.theme.mOnSurface
                 Layout.preferredWidth: 24
                 Layout.preferredHeight: 24
             }
@@ -459,7 +474,7 @@ Item {
             Text {
                 textFormat: Text.PlainText
                 text: sideItem.itemText
-                color: AtmoColor.mOnSurface
+                color: sideItem.theme.mOnSurface
                 font.weight: root.currentTabIndex === idx ? Font.DemiBold : Font.Normal
                 opacity: root.sidebarExpanded ? 1 : 0
                 Layout.fillWidth: true

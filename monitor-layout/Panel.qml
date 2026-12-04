@@ -1,18 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 1320 * Style.uiScaleRatio
-  property real contentPreferredHeight: 660 * Style.uiScaleRatio
+  property real contentPreferredWidth: 1320 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 660 * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
 
   readonly property var mainInstance: pluginApi?.mainInstance
@@ -21,7 +23,7 @@ Item {
   readonly property string selectedOutputId: mainInstance ? mainInstance.selectedOutputId : ""
 
   property int activeTab: 0 // 0 = Control, 1 = Configuration
-  property real scenePadding: 28 * Style.uiScaleRatio
+  property real scenePadding: 28 * root.theme.uiScaleRatio
   readonly property var sceneBounds: computeSceneBounds(outputs)
   readonly property real sceneScale: computeSceneScale()
   property string editPosX: ""
@@ -94,11 +96,11 @@ Item {
   }
 
   function outputWidth(output) {
-    return Math.max(24 * Style.uiScaleRatio, layoutOutputWidth(output) * sceneScale);
+    return Math.max(24 * root.theme.uiScaleRatio, layoutOutputWidth(output) * sceneScale);
   }
 
   function outputHeight(output) {
-    return Math.max(16 * Style.uiScaleRatio, layoutOutputHeight(output) * sceneScale);
+    return Math.max(16 * root.theme.uiScaleRatio, layoutOutputHeight(output) * sceneScale);
   }
 
   function layoutOutputWidth(output) {
@@ -201,13 +203,13 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginL
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginL
 
       // Tab bar
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NButton {
           text: pluginApi?.tr("panel.tabControl")
@@ -232,7 +234,7 @@ Item {
 
         RowLayout {
           anchors.fill: parent
-          spacing: Style.marginL
+          spacing: root.theme.marginL
 
           NBox {
             Layout.fillWidth: true
@@ -240,20 +242,20 @@ Item {
 
             ColumnLayout {
               anchors.fill: parent
-              anchors.margins: Style.marginM
-              spacing: Style.marginM
+              anchors.margins: root.theme.marginM
+              spacing: root.theme.marginM
 
               NText {
                 text: pluginApi?.tr("panel.canvasTitle")
-                pointSize: Style.fontSizeL
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeL
+                font.weight: root.theme.fontWeightBold
+                color: root.theme.mOnSurface
               }
 
               NText {
                 text: pluginApi?.tr("panel.dragHint")
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 maximumLineCount: 2
@@ -269,14 +271,14 @@ Item {
                 NBox {
                   id: sceneFrame
                   anchors.fill: parent
-                  border.color: AtmoColor.mOutline
-                  border.width: Style.borderS
+                  border.color: root.theme.mOutline
+                  border.width: root.theme.borderS
                 }
 
                 Canvas {
                   id: sceneBackground
                   anchors.fill: parent
-                  anchors.margins: Style.borderS
+                  anchors.margins: root.theme.borderS
                   onPaint: {
                     var ctx = getContext("2d");
                     ctx.reset();
@@ -288,14 +290,14 @@ Item {
                     var innerWidth = width - (root.scenePadding * 2);
                     var innerHeight = height - (root.scenePadding * 2);
 
-                    ctx.fillStyle = Qt.alpha(AtmoColor.mSurfaceVariant, 0.45);
+                    ctx.fillStyle = Qt.alpha(root.theme.mSurfaceVariant, 0.45);
                     ctx.fillRect(0, 0, width, height);
 
-                    ctx.strokeStyle = Qt.alpha(AtmoColor.mOutline, 0.16);
+                    ctx.strokeStyle = Qt.alpha(root.theme.mOutline, 0.16);
                     ctx.lineWidth = 1;
 
                     var columnCount = 16;
-                    var columnStep = Math.max(40 * Style.uiScaleRatio, innerWidth / columnCount);
+                    var columnStep = Math.max(40 * root.theme.uiScaleRatio, innerWidth / columnCount);
                     for (var column = 0; column < columnCount; column++) {
                       var columnX = innerX + (column * columnStep);
                       ctx.beginPath();
@@ -305,7 +307,7 @@ Item {
                     }
 
                     var rowCount = 10;
-                    var rowStep = Math.max(32 * Style.uiScaleRatio, innerHeight / rowCount);
+                    var rowStep = Math.max(32 * root.theme.uiScaleRatio, innerHeight / rowCount);
                     for (var row = 0; row < rowCount; row++) {
                       var rowY = innerY + (row * rowStep);
                       ctx.beginPath();
@@ -340,8 +342,8 @@ Item {
                   anchors.centerIn: parent
                   visible: outputs.length === 0
                   text: pluginApi?.tr("panel.empty")
-                  pointSize: Style.fontSizeM
-                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeM
+                  color: root.theme.mOnSurfaceVariant
                 }
 
                 Repeater {
@@ -358,7 +360,7 @@ Item {
                     property bool dragging: false
                     property real dragOffsetSceneX: 0
                     property real dragOffsetSceneY: 0
-                    property real badgeHeight: Math.max(26 * Style.uiScaleRatio, height * 0.18)
+                    property real badgeHeight: Math.max(26 * root.theme.uiScaleRatio, height * 0.18)
 
                     x: root.layoutToCanvasX(outputData.x) + dragOffsetSceneX
                     y: root.layoutToCanvasY(outputData.y) + dragOffsetSceneY
@@ -369,17 +371,17 @@ Item {
 
                     NBox {
                       anchors.fill: parent
-                      border.color: outputData.outputId === root.selectedOutputId ? AtmoColor.mPrimary : AtmoColor.mOutline
+                      border.color: outputData.outputId === root.selectedOutputId ? root.theme.mPrimary : root.theme.mOutline
                       border.width: outputData.outputId === root.selectedOutputId ? 2 : 1
 
                       NBox {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        anchors.margins: Style.marginXS
+                        anchors.margins: root.theme.marginXS
                         height: outputTile.badgeHeight
-                        border.color: outputData.outputId === root.selectedOutputId ? AtmoColor.mPrimary : Qt.alpha(AtmoColor.mOutline, 0.55)
-                        border.width: Style.borderS
+                        border.color: outputData.outputId === root.selectedOutputId ? root.theme.mPrimary : Qt.alpha(root.theme.mOutline, 0.55)
+                        border.width: root.theme.borderS
                       }
                     }
 
@@ -387,14 +389,14 @@ Item {
                       anchors.left: parent.left
                       anchors.right: parent.right
                       anchors.top: parent.top
-                      anchors.topMargin: Style.marginXS
-                      anchors.leftMargin: Style.marginS
-                      anchors.rightMargin: Style.marginS
+                      anchors.topMargin: root.theme.marginXS
+                      anchors.leftMargin: root.theme.marginS
+                      anchors.rightMargin: root.theme.marginS
                       height: outputTile.badgeHeight
                       text: outputData.name
-                      pointSize: Style.fontSizeXS
-                      font.weight: Style.fontWeightBold
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeXS
+                      font.weight: root.theme.fontWeightBold
+                      color: root.theme.mOnSurface
                       horizontalAlignment: Text.AlignHCenter
                       verticalAlignment: Text.AlignVCenter
                       elide: Text.ElideRight
@@ -404,30 +406,30 @@ Item {
                       anchors.left: parent.left
                       anchors.right: parent.right
                       anchors.top: parent.top
-                      anchors.topMargin: outputTile.badgeHeight + (Style.marginS * 2)
-                      anchors.leftMargin: Style.marginS
-                      anchors.rightMargin: Style.marginS
+                      anchors.topMargin: outputTile.badgeHeight + (root.theme.marginS * 2)
+                      anchors.leftMargin: root.theme.marginS
+                      anchors.rightMargin: root.theme.marginS
                       text: outputData.resolutionLabel
-                      pointSize: Style.fontSizeXXS
-                      color: AtmoColor.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeXXS
+                      color: root.theme.mOnSurfaceVariant
                       horizontalAlignment: Text.AlignHCenter
                       elide: Text.ElideRight
-                      visible: outputTile.height > (outputTile.badgeHeight + (Style.marginL * 2))
+                      visible: outputTile.height > (outputTile.badgeHeight + (root.theme.marginL * 2))
                     }
 
                     NText {
                       anchors.left: parent.left
                       anchors.right: parent.right
                       anchors.bottom: parent.bottom
-                      anchors.bottomMargin: Style.marginXS
-                      anchors.leftMargin: Style.marginS
-                      anchors.rightMargin: Style.marginS
+                      anchors.bottomMargin: root.theme.marginXS
+                      anchors.leftMargin: root.theme.marginS
+                      anchors.rightMargin: root.theme.marginS
                       text: outputData.x + ", " + outputData.y
-                      pointSize: Style.fontSizeXXS
-                      color: AtmoColor.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeXXS
+                      color: root.theme.mOnSurfaceVariant
                       horizontalAlignment: Text.AlignHCenter
                       elide: Text.ElideRight
-                      visible: outputTile.height > (outputTile.badgeHeight + (Style.marginL * 3))
+                      visible: outputTile.height > (outputTile.badgeHeight + (root.theme.marginL * 3))
                     }
 
                     MouseArea {
@@ -497,28 +499,28 @@ Item {
           }
 
           NBox {
-            Layout.preferredWidth: 320 * Style.uiScaleRatio
-            Layout.minimumWidth: 320 * Style.uiScaleRatio
-            Layout.maximumWidth: 320 * Style.uiScaleRatio
+            Layout.preferredWidth: 320 * root.theme.uiScaleRatio
+            Layout.minimumWidth: 320 * root.theme.uiScaleRatio
+            Layout.maximumWidth: 320 * root.theme.uiScaleRatio
             Layout.fillHeight: true
 
             ColumnLayout {
               anchors.fill: parent
-              anchors.margins: Style.marginM
-              spacing: Style.marginM
+              anchors.margins: root.theme.marginM
+              spacing: root.theme.marginM
 
               NText {
                 text: pluginApi?.tr("panel.inspectorTitle")
-                pointSize: Style.fontSizeL
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeL
+                font.weight: root.theme.fontWeightBold
+                color: root.theme.mOnSurface
               }
 
               NText {
                 visible: !selectedOutput
                 text: pluginApi?.tr("panel.selectionHint")
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
                 wrapMode: Text.WordWrap
               }
 
@@ -533,28 +535,28 @@ Item {
 
                 ColumnLayout {
                   width: parent.width
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
 
                   NText {
                     text: selectedOutput ? selectedOutput.name : ""
-                    pointSize: Style.fontSizeM
-                    font.weight: Style.fontWeightBold
-                    color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeM
+                    font.weight: root.theme.fontWeightBold
+                    color: root.theme.mOnSurface
                   }
 
                   NText {
                     Layout.fillWidth: true
                     text: selectedOutput && selectedOutput.description !== "" ? selectedOutput.description : "-"
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                     wrapMode: Text.NoWrap
                     elide: Text.ElideRight
                   }
 
                   NText {
                     text: pluginApi?.tr("panel.resolution")
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                   }
 
                   Item {
@@ -578,20 +580,20 @@ Item {
 
                   NText {
                     text: root.resolutionSummary(selectedOutput)
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                     wrapMode: Text.WordWrap
                   }
 
                   NText {
                     text: pluginApi?.tr("panel.position")
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                   }
 
                   RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NTextInput {
                       tooltipApi: root.pluginApi
@@ -620,13 +622,13 @@ Item {
 
                   NText {
                     text: pluginApi?.tr("panel.scale")
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                   }
 
                   RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NTextInput {
                       id: scaleInput
@@ -646,22 +648,22 @@ Item {
 
                   NText {
                     text: pluginApi?.tr("panel.scaleDesc")
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                   }
 
                   NText {
                     text: pluginApi?.tr("panel.transform") + ": " + (selectedOutput ? selectedOutput.transform : "")
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                   }
 
                   NText {
                     text: pluginApi?.tr("panel.backend") + ": " + (mainInstance ? mainInstance.backendId : "")
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                   }
 
                 }
@@ -670,8 +672,8 @@ Item {
               NText {
                 visible: mainInstance && mainInstance.statusText !== ""
                 text: mainInstance ? mainInstance.statusText : ""
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mPrimary
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mPrimary
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
               }
@@ -679,8 +681,8 @@ Item {
               NText {
                 visible: mainInstance && mainInstance.errorText !== ""
                 text: mainInstance ? mainInstance.errorText : ""
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mError
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mError
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
               }
@@ -688,8 +690,8 @@ Item {
               NText {
                 visible: mainInstance && mainInstance.hasPendingChanges
                 text: pluginApi?.tr("panel.pendingChanges")
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mPrimary
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mPrimary
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
               }
@@ -730,20 +732,20 @@ Item {
 
           ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             NText {
               text: pluginApi?.tr("panel.configTitle")
-              pointSize: Style.fontSizeL
-              font.weight: Style.fontWeightBold
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeL
+              font.weight: root.theme.fontWeightBold
+              color: root.theme.mOnSurface
             }
 
             NText {
               text: pluginApi?.tr("panel.configDescription")
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
               wrapMode: Text.WordWrap
               Layout.fillWidth: true
             }
@@ -751,8 +753,8 @@ Item {
             NText {
               visible: mainInstance && mainInstance.errorText !== ""
               text: mainInstance ? mainInstance.errorText : ""
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mError
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mError
               wrapMode: Text.WordWrap
               Layout.fillWidth: true
             }
@@ -767,14 +769,14 @@ Item {
                 verticalPolicy: ScrollBar.AsNeeded
 
                 NBox {
-                  width: parent.width - 12 * Style.uiScaleRatio
-                  border.color: AtmoColor.mOutline
-                  border.width: Style.borderS
+                  width: parent.width - 12 * root.theme.uiScaleRatio
+                  border.color: root.theme.mOutline
+                  border.width: root.theme.borderS
 
                   ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     NText {
                       text: {
@@ -783,9 +785,9 @@ Item {
                         if (cfg.error) return cfg.error;
                         return cfg.content || "";
                       }
-                      pointSize: Style.fontSizeS
+                      pointSize: root.theme.fontSizeS
                       font.family: "Monospace"
-                      color: AtmoColor.mOnSurfaceVariant
+                      color: root.theme.mOnSurfaceVariant
                       wrapMode: Text.Wrap
                       textFormat: Text.PlainText
                       Layout.fillWidth: true
@@ -798,7 +800,7 @@ Item {
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               NButton {
                 Layout.fillWidth: true

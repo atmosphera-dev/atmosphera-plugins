@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import "MapGeometry.js" as MapGeometry
 import QtQuick.Effects
@@ -8,6 +10,7 @@ import qs.Widgets
 // Spatial niri overview. MapGeometry owns the fitted rows and tiles used
 // for both painting and drop hit testing.
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var screen: null
@@ -36,7 +39,7 @@ Item {
   property real _faviconCap: sizeKey === "large" ? 32 : 16
   property real _hoverPointSize: sizeKey === "compact" ? 8 : (sizeKey === "large" ? 11 : 9)
   readonly property int _hoverMaxLines: 2
-  readonly property real _maxRowHeight: (sizeKey === "compact" ? 64 : sizeKey === "large" ? 120 : 80) * Style.uiScaleRatio
+  readonly property real _maxRowHeight: (sizeKey === "compact" ? 64 : sizeKey === "large" ? 120 : 80) * root.theme.uiScaleRatio
   // Measure the actual NText font, including font/UI scale and line spacing.
   // This reservation never depends on the hovered text or its visibility.
   readonly property real _infoStripH: Math.ceil(infoMeasure.implicitHeight)
@@ -50,12 +53,12 @@ Item {
 
   Behavior on _faviconCap {
     NumberAnimation {
-      duration: Style.animationNormal
+      duration: root.theme.animationNormal
     }
   }
   Behavior on _hoverPointSize {
     NumberAnimation {
-      duration: Style.animationNormal
+      duration: root.theme.animationNormal
     }
   }
 
@@ -289,8 +292,8 @@ Item {
   }
 
   readonly property var _layout: MapGeometry.fitLayout(_workspaceOrder, _windows, screen?.height || 960, budget, _maxRowHeight,
-    {leftInset: _barWidth + Style.marginM, infoHeight: _infoStripH, infoWidth: hoverInfo ? infoMeasure.implicitWidth * 5 : 0,
-      emptyWidth: emptyLabel.implicitWidth + 2 * Style.marginL},
+    {leftInset: _barWidth + root.theme.marginM, infoHeight: _infoStripH, infoWidth: hoverInfo ? infoMeasure.implicitWidth * 5 : 0,
+      emptyWidth: emptyLabel.implicitWidth + 2 * root.theme.marginL},
     _dragging, _rowAtPress?.workspaceId)
   readonly property real renderedW: _layout.width
   readonly property real renderedH: _layout.height + _phantomH
@@ -356,6 +359,8 @@ Item {
         model: root.workspaceOrder()
 
         Item {
+                                                                        required property int index
+                                                                        required property var modelData
           // Row band — hover feedback only (no always-on highlight; the
           // current workspace is marked by the indicator bar alone)
           Rectangle {
@@ -364,7 +369,7 @@ Item {
             y: root.workspaceRowY(index)
             width: root.renderedW
             height: root.workspaceRowHeight(index)
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
             opacity: 0.07
             z: -1
           }
@@ -376,9 +381,9 @@ Item {
             y: root.workspaceRowY(index)
             width: root.renderedW
             height: root.workspaceRowHeight(index)
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
             opacity: 0.12
-            border.color: AtmoColor.mPrimary
+            border.color: root.theme.mPrimary
             border.width: 2
             z: 5
           }
@@ -389,7 +394,7 @@ Item {
             y: root.workspaceRowY(index)
             width: root._barWidth
             height: root.workspaceRowHeight(index)
-            color: modelData.id === root.mapFacade.mapState.focusedWorkspaceId ? AtmoColor.mPrimary : AtmoColor.mOutline
+            color: modelData.id === root.mapFacade.mapState.focusedWorkspaceId ? root.theme.mPrimary : root.theme.mOutline
             z: 10
           }
 
@@ -417,6 +422,7 @@ Item {
         model: root._windows
 
         Item {
+          required property var modelData
           id: winRect
 
           readonly property var _lay: modelData.layout
@@ -448,7 +454,7 @@ Item {
           // Visual hierarchy: urgent (mError) > focused global (primary,
           // strongest fill) > secondary (active in workspace or in active
           // column) > normal
-          readonly property color winColor: modelData.isUrgent ? AtmoColor.mError : (_secondary ? AtmoColor.mSecondary : AtmoColor.mPrimary)
+          readonly property color winColor: modelData.isUrgent ? root.theme.mError : (_secondary ? root.theme.mSecondary : root.theme.mPrimary)
           // Hover is STATE-DRIVEN: hoveredWinId is the single source of
           // truth — tile color, corner-button colors, icon wash and the
           // info line all derive from it, so setting hoveredWinId
@@ -481,12 +487,12 @@ Item {
           function _lum(c) {
             return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
           }
-          readonly property color _tileBg: _hovered ? AtmoColor.mTertiary : winColor
+          readonly property color _tileBg: _hovered ? root.theme.mTertiary : winColor
           readonly property real _tileBgOpacity: _hovered ? 1.0 : (winRect._current ? 1.0 : (_secondary ? 0.3 : 0.15))
-          readonly property real _bgLum: _tileBgOpacity * _lum(_tileBg) + (1 - _tileBgOpacity) * _lum(AtmoColor.mSurface)
-          readonly property color _contrastColor: _bgLum > 0.5 ? AtmoColor.mSurface : AtmoColor.mOnSurface
+          readonly property real _bgLum: _tileBgOpacity * _lum(_tileBg) + (1 - _tileBgOpacity) * _lum(root.theme.mSurface)
+          readonly property color _contrastColor: _bgLum > 0.5 ? root.theme.mSurface : root.theme.mOnSurface
           // Shared by the tile's corner buttons: 50% mOnTertiary preview
-          readonly property color _onTertiaryHalf: Qt.rgba(AtmoColor.mOnTertiary.r, AtmoColor.mOnTertiary.g, AtmoColor.mOnTertiary.b, 0.5)
+          readonly property color _onTertiaryHalf: Qt.rgba(root.theme.mOnTertiary.r, root.theme.mOnTertiary.g, root.theme.mOnTertiary.b, 0.5)
 
           // Icon selection: foreground-app icon for terminal tiles when the
           // bridge resolved one (and the setting allows), else the window's
@@ -511,14 +517,14 @@ Item {
           // empty outline slot (the ghost carries the window's identity).
           Rectangle {
             anchors.fill: parent
-            color: winRect._dragged ? "transparent" : (winRect._hovered ? AtmoColor.mTertiary : winRect.winColor)
+            color: winRect._dragged ? "transparent" : (winRect._hovered ? root.theme.mTertiary : winRect.winColor)
             opacity: winRect._dragDim * (winRect._dragged ? 1.0 : (winRect._hovered ? 1.0 : (winRect._current ? 1.0 : (winRect._secondary ? 0.3 : 0.15))))
             Behavior on opacity {
               NumberAnimation {
                 duration: 150
               }
             }
-            border.color: winRect._dragged ? AtmoColor.mOutline : (winRect._hovered ? AtmoColor.mTertiary : winRect.winColor)
+            border.color: winRect._dragged ? root.theme.mOutline : (winRect._hovered ? root.theme.mTertiary : winRect.winColor)
             border.width: winRect._dragged ? 1 : ((winRect._current || winRect._secondary || winRect._hovered) ? 2 : 1)
           }
 
@@ -538,7 +544,7 @@ Item {
             property real _reveal: _inputReady ? 1 : 0
             Behavior on _reveal {
               NumberAnimation {
-                duration: Style.animationFast
+                duration: root.theme.animationFast
               }
             }
             visible: !root.hideIcons && !winRect._dragged && _reveal > 0
@@ -560,7 +566,7 @@ Item {
               layer.textureSize: root._textureSize(baseIcon.pixelSize)
               layer.smooth: true
               layer.effect: ShaderEffect {
-                property color targetColor: AtmoColor.mOnSurface
+                property color targetColor: root.theme.mOnSurface
                 // Mask mode (4.0): flat washed-out color, alpha from luminance —
                 // dark icon backgrounds vanish, every icon reads as a uniform
                 // soft watermark regardless of its original colors
@@ -633,7 +639,7 @@ Item {
             layer.textureSize: root._textureSize(winRect._faviconW)
             layer.smooth: true
             layer.effect: ShaderEffect {
-              property color targetColor: AtmoColor.mOnSurface
+              property color targetColor: root.theme.mOnSurface
               property real colorizeMode: 4.0
               property real blendStrength: 0.0
               property real hueAdjustment: 0.0
@@ -760,14 +766,14 @@ Item {
               icon: (winRect._audio && winRect._audio.playing) ? Icon.mediaPause : Icon.mediaPlay
               pointSize: Math.max(5, playButton._box * 0.33)
               applyUiScale: false
-              color: playArea.containsMouse ? AtmoColor.mOnTertiary : ((winRect._hovered || winRect._current) ? winRect._onTertiaryHalf : winRect._contrastColor)
+              color: playArea.containsMouse ? root.theme.mOnTertiary : ((winRect._hovered || winRect._current) ? winRect._onTertiaryHalf : winRect._contrastColor)
               opacity: (winRect._current || winRect._hovered) ? 1.0 : 0.75
 
               layer.enabled: !(winRect._current || winRect._hovered)
               layer.textureSize: root._textureSize(baseIcon.pixelSize)
               layer.smooth: true
               layer.effect: ShaderEffect {
-                property color targetColor: AtmoColor.mOnSurface
+                property color targetColor: root.theme.mOnSurface
                 property real colorizeMode: 4.0
                 property real blendStrength: 0.0
                 property real hueAdjustment: 0.0
@@ -820,14 +826,14 @@ Item {
               // Icon hover -> mOnTertiary full; active/hovered tile ->
               // same color at 50% opacity (softer preview of the armed
               // state); otherwise luminance-derived contrast
-              color: audioArea.containsMouse ? AtmoColor.mOnTertiary : ((winRect._hovered || winRect._current) ? winRect._onTertiaryHalf : winRect._contrastColor)
+              color: audioArea.containsMouse ? root.theme.mOnTertiary : ((winRect._hovered || winRect._current) ? winRect._onTertiaryHalf : winRect._contrastColor)
               opacity: (winRect._current || winRect._hovered) ? 1.0 : 0.75
 
               layer.enabled: !(winRect._current || winRect._hovered)
               layer.textureSize: root._textureSize(baseIcon.pixelSize)
               layer.smooth: true
               layer.effect: ShaderEffect {
-                property color targetColor: AtmoColor.mOnSurface
+                property color targetColor: root.theme.mOnSurface
                 property real colorizeMode: 4.0
                 property real blendStrength: 0.0
                 property real hueAdjustment: 0.0
@@ -869,14 +875,14 @@ Item {
         Column {
           id: infoLines
           visible: root.hoverInfo && root._infoLines.length > 0
-          width: parent.width - 2 * Math.min(parent.width / 4, root._barWidth + Style.marginM)
+          width: parent.width - 2 * Math.min(parent.width / 4, root._barWidth + root.theme.marginM)
           anchors.centerIn: parent
           Repeater {
             model: root._infoLines
             NText {
               required property var modelData
               text: modelData.text
-              color: AtmoColor.mOnSurfaceVariant
+              color: root.theme.mOnSurfaceVariant
               pointSize: root._hoverPointSize
               width: infoLines.width
               maximumLineCount: 1
@@ -916,8 +922,8 @@ Item {
       Rectangle {
         anchors.fill: parent
         radius: 6
-        color: AtmoColor.mSurface
-        border.color: AtmoColor.mPrimary
+        color: root.theme.mSurface
+        border.color: root.theme.mPrimary
         border.width: 2
         opacity: 0.92
       }
@@ -951,9 +957,9 @@ Item {
       Rectangle {
         anchors.centerIn: parent
         anchors.alignWhenCentered: false
-        width: seamBox.width || Style.borderM
-        height: seamBox.height || Style.borderM
-        color: AtmoColor.mPrimary
+        width: seamBox.width || root.theme.borderM
+        height: seamBox.height || root.theme.borderM
+        color: root.theme.mPrimary
       }
     }
   }
@@ -971,7 +977,7 @@ Item {
     // Soft band — clearly visible, brighter when it's the drop target
     Rectangle {
       anchors.fill: parent
-      color: AtmoColor.mPrimary
+      color: root.theme.mPrimary
       opacity: root._dropMove?.insertAtIndex === 1 ? 0.32 : 0.16
       Behavior on opacity {
         NumberAnimation {
@@ -985,7 +991,7 @@ Item {
       y: 0
       width: parent.width
       height: 2
-      color: AtmoColor.mPrimary
+      color: root.theme.mPrimary
       opacity: root._dropMove?.insertAtIndex === 1 ? 1.0 : 0.6
     }
     // Left indicator bar (same as real rows)
@@ -994,7 +1000,7 @@ Item {
       y: 0
       width: root._barWidth
       height: parent.height
-      color: AtmoColor.mPrimary
+      color: root.theme.mPrimary
       opacity: root._dropMove?.insertAtIndex === 1 ? 1.0 : 0.6
     }
   }
@@ -1004,6 +1010,6 @@ Item {
     visible: root.mapFacade.mapState.ready && root._windows.length === 0
     anchors.centerIn: parent
     text: "No windows"
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
 }

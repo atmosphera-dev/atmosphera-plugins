@@ -1,21 +1,21 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import qs.Commons
 import qs.Widgets
 import "../dockerUtils.js" as DockerUtils
 
 Rectangle {
+    property var theme
     id: containerDelegate
     property var containerData: model
     property bool expanded: false
 
     width: ListView.view.width - (ListView.view.ScrollBar.vertical ? 10 : 0)
     // Implicit height of layout + margins
-    height: contentLayout.implicitHeight + (2 * Style.marginM)
+    height: contentLayout.implicitHeight + (2 * containerDelegate.theme.marginM)
     
-    color: AtmoColor.mSurfaceVariant
-    radius: Style.radiusM
+    color: containerDelegate.theme.mSurfaceVariant
+    radius: containerDelegate.theme.radiusM
 
     signal requestStart(string id)
     signal requestStop(string id)
@@ -25,7 +25,7 @@ Rectangle {
     ColumnLayout {
         id: contentLayout
         anchors.fill: parent
-        anchors.margins: Style.marginM
+        anchors.margins: containerDelegate.theme.marginM
         spacing: 0
 
         // Header Section
@@ -43,7 +43,7 @@ Rectangle {
             RowLayout {
                 id: headerRow
                 anchors.fill: parent
-                spacing: Style.marginM
+                spacing: containerDelegate.theme.marginM
 
                 Rectangle {
                     width: 10
@@ -60,7 +60,7 @@ Rectangle {
                         textFormat: Text.PlainText
                         text: "" + model.name
                         font.bold: true
-                        color: AtmoColor.mOnSurface
+                        color: containerDelegate.theme.mOnSurface
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -68,7 +68,7 @@ Rectangle {
                     Text {
                         textFormat: Text.PlainText
                         text: "" + model.image + " (" + model.status + ")"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: containerDelegate.theme.mOnSurfaceVariant
                         font.pixelSize: 11
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -129,7 +129,7 @@ Rectangle {
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
-                    color: AtmoColor.mOutline
+                    color: containerDelegate.theme.mOutline
                     opacity: 0.2
                 }
 
@@ -141,13 +141,13 @@ Rectangle {
 
                     Text {
                         text: "Container ID:"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: containerDelegate.theme.mOnSurfaceVariant
                         font.bold: true
                     }
                     Text {
                         textFormat: Text.PlainText
                         text: model.id
-                        color: AtmoColor.mOnSurface
+                        color: containerDelegate.theme.mOnSurface
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         font.family: "Monospace"
@@ -155,26 +155,26 @@ Rectangle {
 
                     Text {
                         text: "Image:"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: containerDelegate.theme.mOnSurfaceVariant
                         font.bold: true
                     }
                     Text {
                         textFormat: Text.PlainText
                         text: model.image
-                        color: AtmoColor.mOnSurface
+                        color: containerDelegate.theme.mOnSurface
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }
 
                     Text {
                         text: "Command:"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: containerDelegate.theme.mOnSurfaceVariant
                         font.bold: true
                     }
                     Text {
                         textFormat: Text.PlainText
                         text: model.command || "N/A"
-                        color: AtmoColor.mOnSurface
+                        color: containerDelegate.theme.mOnSurface
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         font.family: "Monospace"
@@ -182,13 +182,13 @@ Rectangle {
 
                     Text {
                         text: "State:"
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: containerDelegate.theme.mOnSurfaceVariant
                         font.bold: true
                     }
                     Text {
                         textFormat: Text.PlainText
                         text: model.state
-                        color: AtmoColor.mOnSurface
+                        color: containerDelegate.theme.mOnSurface
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,6 +8,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+	readonly property var theme: pluginApi?.theme ?? null
 	id: root
 	property var pluginApi: null
 	property ShellScreen screen
@@ -18,8 +21,8 @@ Item {
 	readonly property var geometryPlaceholder: panelContainer
 	readonly property bool allowAttach: true
 
-	property real contentPreferredWidth: 380 * Style.uiScaleRatio
-	property real contentPreferredHeight: contentColumn.implicitHeight + Style.marginL * 2
+	property real contentPreferredWidth: 380 * root.theme.uiScaleRatio
+	property real contentPreferredHeight: contentColumn.implicitHeight + root.theme.marginL * 2
 
 	anchors.fill: parent
 
@@ -70,40 +73,41 @@ Item {
 	ColumnLayout {
 		id: contentColumn
 		anchors.fill: parent
-		anchors.margins: Style.marginL
-		spacing: Style.marginL
+		anchors.margins: root.theme.marginL
+		spacing: root.theme.marginL
 
 		// ─── Header ───
 		ColumnLayout {
 			Layout.fillWidth: true
-			spacing: Style.marginS
+			spacing: root.theme.marginS
 
 			RowLayout {
 				Layout.fillWidth: true
-				spacing: Style.marginL
+				spacing: root.theme.marginL
 
 				MullvadIcon {
-					pointSize: Style.fontSizeXL
+					theme: root.theme
+					pointSize: root.theme.fontSizeXL
 					crossed: root.vpnState === "error" || !root.installed
 					color: {
-						if (root.vpnState === "connected") return AtmoColor.mPrimary
-						if (root.locked) return AtmoColor.mError
-						return AtmoColor.mOnSurface
+						if (root.vpnState === "connected") return root.theme.mPrimary
+						if (root.locked) return root.theme.mError
+						return root.theme.mOnSurface
 					}
 				}
 
 				ColumnLayout {
 					Layout.fillWidth: true
-					spacing: Style.marginXXS
+					spacing: root.theme.marginXXS
 					NText {
 						text: root._stateLabel()
-						pointSize: Style.fontSizeL
-						color: AtmoColor.mOnSurface
+						pointSize: root.theme.fontSizeL
+						color: root.theme.mOnSurface
 					}
 					NText {
 						Layout.fillWidth: true
-						pointSize: Style.fontSizeS
-						color: AtmoColor.mOnSurfaceVariant
+						pointSize: root.theme.fontSizeS
+						color: root.theme.mOnSurfaceVariant
 						wrapMode: Text.Wrap
 						// Read every property upfront so QML's binding tracker
 						// registers them all as dependencies (otherwise props
@@ -143,8 +147,8 @@ Item {
 						visible: !!(root.main?.currentLocation?.ipv4)
 						text: root.main?.currentLocation?.ipv4 || ""
 						font.family: Settings.data.ui.fontFixed
-						pointSize: Style.fontSizeS
-						color: AtmoColor.mOnSurfaceVariant
+						pointSize: root.theme.fontSizeS
+						color: root.theme.mOnSurfaceVariant
 						MouseArea {
 							anchors.fill: parent
 							cursorShape: Qt.PointingHandCursor
@@ -170,17 +174,17 @@ Item {
 			Rectangle {
 				visible: root.installed && root.main?.accountDaysLeft !== undefined && root.main.accountDaysLeft <= (root.main?.expiryWarningDays ?? 7)
 				Layout.fillWidth: true
-				Layout.preferredHeight: expiryText.implicitHeight + Style.marginS * 2
-				color: AtmoColor.mError
-				radius: Style.radiusS
+				Layout.preferredHeight: expiryText.implicitHeight + root.theme.marginS * 2
+				color: root.theme.mError
+				radius: root.theme.radiusS
 				NText {
 					id: expiryText
 					anchors.fill: parent
-					anchors.margins: Style.marginS
+					anchors.margins: root.theme.marginS
 					text: (root.main?.accountDaysLeft ?? 0) <= 0
 						? pluginApi?.tr("account.expired")
 						: pluginApi?.tr("account.expires-in", { days: root.main?.accountDaysLeft ?? 0 })
-					color: AtmoColor.mOnError
+					color: root.theme.mOnError
 					wrapMode: Text.Wrap
 				}
 			}
@@ -189,7 +193,7 @@ Item {
 		// ─── Quick toggles ───
 		ColumnLayout {
 			Layout.fillWidth: true
-			spacing: Style.marginM
+			spacing: root.theme.marginM
 
 			NToggle {
 				Layout.fillWidth: true
@@ -219,7 +223,7 @@ Item {
 		// ─── Relay picker ───
 		ColumnLayout {
 			Layout.fillWidth: true
-			spacing: Style.marginS
+			spacing: root.theme.marginS
 
 			RowLayout {
 				Layout.fillWidth: true
@@ -253,36 +257,38 @@ Item {
 				Layout.preferredHeight: 160
 				clip: true
 				model: relayModel
-				spacing: Style.marginXXS
+				spacing: root.theme.marginXXS
 				horizontalPolicy: ScrollBar.AlwaysOff
 				verticalPolicy: ScrollBar.AsNeeded
 
 				delegate: Rectangle {
+					required property int index
+					required property var model
 					width: relayListView.width
-					height: rowText.implicitHeight + Style.marginS * 2
-					color: rowMouse.containsMouse ? AtmoColor.mHover :
-						(model.isCurrent ? AtmoColor.mPrimary : "transparent")
-					radius: Style.radiusS
+					height: rowText.implicitHeight + root.theme.marginS * 2
+					color: rowMouse.containsMouse ? root.theme.mHover :
+						(model.isCurrent ? root.theme.mPrimary : "transparent")
+					radius: root.theme.radiusS
 
 					RowLayout {
 						anchors.fill: parent
-						anchors.leftMargin: Style.marginM
-						anchors.rightMargin: Style.marginM
-						spacing: Style.marginS
+						anchors.leftMargin: root.theme.marginM
+						anchors.rightMargin: root.theme.marginM
+						spacing: root.theme.marginS
 
 						NText {
 							id: rowText
 							Layout.fillWidth: true
 							text: model.label
-							pointSize: Style.fontSizeS
-							color: model.isCurrent ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+							pointSize: root.theme.fontSizeS
+							color: model.isCurrent ? root.theme.mOnPrimary : root.theme.mOnSurface
 							elide: Text.ElideRight
 						}
 						NText {
 							visible: model.kind === "country"
 							text: String(model.count)
-							pointSize: Style.fontSizeXS
-							color: AtmoColor.mOnSurfaceVariant
+							pointSize: root.theme.fontSizeXS
+							color: root.theme.mOnSurfaceVariant
 						}
 					}
 
@@ -301,7 +307,7 @@ Item {
 					text: (root.main?.relayList?.length ?? 0) === 0
 						? pluginApi?.tr("relay.loading")
 						: pluginApi?.tr("relay.no-results")
-					color: AtmoColor.mOnSurfaceVariant
+					color: root.theme.mOnSurfaceVariant
 				}
 			}
 		}
@@ -314,7 +320,7 @@ Item {
 
 			ColumnLayout {
 				Layout.fillWidth: true
-				spacing: Style.marginXS
+				spacing: root.theme.marginXS
 
 				NToggle {
 					Layout.fillWidth: true

@@ -1,13 +1,15 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 import "MusicUtils.js" as MusicUtils
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -61,32 +63,32 @@ Item {
       ?? defaults.showPanelHeader
       ?? true
   readonly property real panelSectionSpacing: panelDensity === "compact"
-      ? Style.marginS
-      : (panelDensity === "roomy" ? Style.marginL : Style.marginM)
+      ? root.theme.marginS
+      : (panelDensity === "roomy" ? root.theme.marginL : root.theme.marginM)
   readonly property real panelCardPadding: panelDensity === "compact"
-      ? Style.marginL
-      : (panelDensity === "roomy" ? Style.marginXL : Style.marginL)
+      ? root.theme.marginL
+      : (panelDensity === "roomy" ? root.theme.marginXL : root.theme.marginL)
   readonly property real panelCardSpacing: panelDensity === "compact"
-      ? Style.marginXS
-      : (panelDensity === "roomy" ? Style.marginM : Style.marginS)
+      ? root.theme.marginXS
+      : (panelDensity === "roomy" ? root.theme.marginM : root.theme.marginS)
   readonly property real panelCardHeaderSpacing: panelDensity === "compact"
-      ? Style.marginS
-      : (panelDensity === "roomy" ? Style.marginL : Style.marginM)
+      ? root.theme.marginS
+      : (panelDensity === "roomy" ? root.theme.marginL : root.theme.marginM)
   readonly property real panelCardRadius: panelDensity === "compact"
-      ? Style.radiusM
-      : (panelDensity === "roomy" ? (Style.radiusL + Style.marginXS) : Style.radiusL)
+      ? root.theme.radiusM
+      : (panelDensity === "roomy" ? (root.theme.radiusL + root.theme.marginXS) : root.theme.radiusL)
   readonly property real panelTitleSize: panelDensity === "compact"
-      ? Style.fontSizeS
-      : (panelDensity === "roomy" ? Style.fontSizeL : Style.fontSizeM)
+      ? root.theme.fontSizeS
+      : (panelDensity === "roomy" ? root.theme.fontSizeL : root.theme.fontSizeM)
   readonly property real panelBodySize: panelDensity === "compact"
-      ? Style.fontSizeXS
-      : (panelDensity === "roomy" ? Style.fontSizeM : Style.fontSizeS)
+      ? root.theme.fontSizeXS
+      : (panelDensity === "roomy" ? root.theme.fontSizeM : root.theme.fontSizeS)
   readonly property real panelButtonSize: panelDensity === "compact"
-      ? Style.fontSizeXS
-      : (panelDensity === "roomy" ? Style.fontSizeM : Style.fontSizeS)
+      ? root.theme.fontSizeXS
+      : (panelDensity === "roomy" ? root.theme.fontSizeM : root.theme.fontSizeS)
   readonly property real panelBadgeSize: panelDensity === "compact"
-      ? Style.fontSizeXS
-      : (panelDensity === "roomy" ? Style.fontSizeS : Style.fontSizeXS)
+      ? root.theme.fontSizeXS
+      : (panelDensity === "roomy" ? root.theme.fontSizeS : root.theme.fontSizeXS)
   readonly property bool showPanelNowPlaying: pluginApi?.pluginSettings?.showPanelNowPlaying
       ?? defaults.showPanelNowPlaying
       ?? true
@@ -117,11 +119,11 @@ Item {
   readonly property bool showPanelStatusBanner: pluginApi?.pluginSettings?.showPanelStatusBanner
       ?? defaults.showPanelStatusBanner
       ?? true
-  readonly property real previewPaneMinWidth: Math.round(240 * Style.uiScaleRatio)
-  readonly property real previewPaneMaxWidthCap: Math.round(420 * Style.uiScaleRatio)
+  readonly property real previewPaneMinWidth: Math.round(240 * root.theme.uiScaleRatio)
+  readonly property real previewPaneMaxWidthCap: Math.round(420 * root.theme.uiScaleRatio)
 
-  property real contentPreferredWidth: 820 * Style.uiScaleRatio
-  property real contentPreferredHeight: 820 * Style.uiScaleRatio
+  property real contentPreferredWidth: 820 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 820 * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
 
   property string activeTab: "search"
@@ -1055,7 +1057,7 @@ Item {
       var availableWidth = panelTabsRow?.width || 0;
       var fallbackWidth = availableWidth > 0
           ? Math.round(availableWidth * 0.34)
-          : Math.round(320 * Style.uiScaleRatio);
+          : Math.round(320 * root.theme.uiScaleRatio);
       preferredPreviewPaneWidth = fallbackWidth;
       previewPaneWidth = clampPreviewPaneWidth(preferredPreviewPaneWidth);
       return;
@@ -1069,24 +1071,25 @@ Item {
   }
 
   component ProviderChip: Rectangle {
+    property var theme
     id: chip
 
     property string providerKey: "youtube"
     readonly property bool active: (root.mainInstance?.currentProvider || "youtube") === providerKey
 
-    radius: Style.radiusM
-    color: active ? Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16)) : AtmoColor.mSurfaceVariant
+    radius: chip.theme.radiusM
+    color: active ? Qt.tint(chip.theme.mSurfaceVariant, Qt.alpha(chip.theme.mPrimary, 0.16)) : chip.theme.mSurfaceVariant
     border.width: 1
-    border.color: active ? AtmoColor.mPrimary : Qt.alpha((AtmoColor.mOutline || AtmoColor.mOnSurfaceVariant || "#888888"), 0.35)
-    implicitWidth: providerLabelText.implicitWidth + (Style.marginL * 2)
-    implicitHeight: providerLabelText.implicitHeight + (Style.marginS * 2)
+    border.color: active ? chip.theme.mPrimary : Qt.alpha((chip.theme.mOutline || chip.theme.mOnSurfaceVariant || "#888888"), 0.35)
+    implicitWidth: providerLabelText.implicitWidth + (chip.theme.marginL * 2)
+    implicitHeight: providerLabelText.implicitHeight + (chip.theme.marginS * 2)
 
     NText {
       id: providerLabelText
       anchors.centerIn: parent
       text: root.providerLabel(chip.providerKey)
-      color: AtmoColor.mOnSurface
-      pointSize: Style.fontSizeS
+      color: chip.theme.mOnSurface
+      pointSize: chip.theme.fontSizeS
       font.weight: chip.active ? Font.DemiBold : Font.Normal
     }
 
@@ -1099,6 +1102,7 @@ Item {
   }
 
   component TrackCard: Rectangle {
+    property var theme
     id: card
 
     property var entry: null
@@ -1112,11 +1116,11 @@ Item {
 
     Layout.fillWidth: true
     radius: root.panelCardRadius
-    color: current ? (AtmoColor.mSurface || AtmoColor.mSurfaceVariant) : AtmoColor.mSurfaceVariant
-    border.width: (current || previewSelected) ? Style.borderS : 0
+    color: current ? (card.theme.mSurface || card.theme.mSurfaceVariant) : card.theme.mSurfaceVariant
+    border.width: (current || previewSelected) ? card.theme.borderS : 0
     border.color: current
-        ? (AtmoColor.mPrimary || AtmoColor.mOnSurface)
-        : (previewSelected ? Qt.alpha((AtmoColor.mPrimary || AtmoColor.mOnSurface), 0.5) : "transparent")
+        ? (card.theme.mPrimary || card.theme.mOnSurface)
+        : (previewSelected ? Qt.alpha((card.theme.mPrimary || card.theme.mOnSurface), 0.5) : "transparent")
     implicitHeight: content.implicitHeight + (root.panelCardPadding * 2)
 
     ColumnLayout {
@@ -1136,12 +1140,12 @@ Item {
 
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Math.max(Style.marginXXS, Math.round(root.panelCardSpacing * 0.5))
+            spacing: Math.max(card.theme.marginXXS, Math.round(root.panelCardSpacing * 0.5))
 
             NText {
               Layout.fillWidth: true
               text: normalized.title
-              color: AtmoColor.mOnSurface
+              color: card.theme.mOnSurface
               pointSize: root.panelTitleSize
               font.weight: Font.DemiBold
               elide: Text.ElideRight
@@ -1151,7 +1155,7 @@ Item {
               Layout.fillWidth: true
               text: root.entrySummary(normalized, section)
               visible: text.length > 0
-              color: AtmoColor.mOnSurfaceVariant
+              color: card.theme.mOnSurfaceVariant
               pointSize: root.panelBodySize
               wrapMode: Text.Wrap
             }
@@ -1159,16 +1163,16 @@ Item {
 
           Rectangle {
             visible: saved
-            radius: Style.radiusM
-            color: current ? Qt.alpha(AtmoColor.mPrimary, 0.16) : Qt.alpha(AtmoColor.mPrimary, 0.12)
-            implicitWidth: savedLabel.implicitWidth + (Style.marginM * 2)
-            implicitHeight: savedLabel.implicitHeight + (Style.marginXS * 2)
+            radius: card.theme.radiusM
+            color: current ? Qt.alpha(card.theme.mPrimary, 0.16) : Qt.alpha(card.theme.mPrimary, 0.12)
+            implicitWidth: savedLabel.implicitWidth + (card.theme.marginM * 2)
+            implicitHeight: savedLabel.implicitHeight + (card.theme.marginXS * 2)
 
             NText {
               id: savedLabel
               anchors.centerIn: parent
               text: root.pluginApi?.tr("panel.savedLabel")
-              color: AtmoColor.mPrimary
+              color: card.theme.mPrimary
               pointSize: root.panelBadgeSize
               font.weight: Font.DemiBold
             }
@@ -1251,6 +1255,7 @@ Item {
   }
 
   component LibraryBrowseCard: Rectangle {
+    property var theme
     id: browseCard
 
     property string title: ""
@@ -1264,7 +1269,7 @@ Item {
 
     Layout.fillWidth: true
     radius: root.panelCardRadius
-    color: AtmoColor.mSurfaceVariant
+    color: browseCard.theme.mSurfaceVariant
     implicitHeight: browseContent.implicitHeight + (root.panelCardPadding * 2)
 
     ColumnLayout {
@@ -1279,29 +1284,29 @@ Item {
 
         Rectangle {
           visible: browseCard.iconText.length > 0
-          radius: Style.radiusM
-          color: Qt.alpha(AtmoColor.mPrimary, 0.14)
-          implicitWidth: Math.max(iconLabel.implicitWidth, Math.round(24 * Style.uiScaleRatio)) + Style.marginS
-          implicitHeight: Math.max(iconLabel.implicitHeight, Math.round(24 * Style.uiScaleRatio)) + Style.marginXS
+          radius: browseCard.theme.radiusM
+          color: Qt.alpha(browseCard.theme.mPrimary, 0.14)
+          implicitWidth: Math.max(iconLabel.implicitWidth, Math.round(24 * browseCard.theme.uiScaleRatio)) + browseCard.theme.marginS
+          implicitHeight: Math.max(iconLabel.implicitHeight, Math.round(24 * browseCard.theme.uiScaleRatio)) + browseCard.theme.marginXS
 
           NText {
             id: iconLabel
             anchors.centerIn: parent
             text: browseCard.iconText
-            color: AtmoColor.mPrimary
-            pointSize: Style.fontSizeS
+            color: browseCard.theme.mPrimary
+            pointSize: browseCard.theme.fontSizeS
             font.weight: Font.DemiBold
           }
         }
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Math.max(Style.marginXXS, Math.round(root.panelCardSpacing * 0.5))
+          spacing: Math.max(browseCard.theme.marginXXS, Math.round(root.panelCardSpacing * 0.5))
 
           NText {
             Layout.fillWidth: true
             text: browseCard.title
-            color: AtmoColor.mOnSurface
+            color: browseCard.theme.mOnSurface
             pointSize: root.panelTitleSize
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
@@ -1311,7 +1316,7 @@ Item {
             Layout.fillWidth: true
             visible: browseCard.description.length > 0
             text: browseCard.description
-            color: AtmoColor.mOnSurfaceVariant
+            color: browseCard.theme.mOnSurfaceVariant
             pointSize: root.panelBodySize
             wrapMode: Text.Wrap
           }
@@ -1319,16 +1324,16 @@ Item {
 
         Rectangle {
           visible: browseCard.accentText.length > 0
-          radius: Style.radiusM
-          color: Qt.alpha(AtmoColor.mPrimary, 0.18)
-          implicitWidth: accentLabel.implicitWidth + (Style.marginM * 2)
-          implicitHeight: accentLabel.implicitHeight + (Style.marginXS * 2)
+          radius: browseCard.theme.radiusM
+          color: Qt.alpha(browseCard.theme.mPrimary, 0.18)
+          implicitWidth: accentLabel.implicitWidth + (browseCard.theme.marginM * 2)
+          implicitHeight: accentLabel.implicitHeight + (browseCard.theme.marginXS * 2)
 
           NText {
             id: accentLabel
             anchors.centerIn: parent
             text: browseCard.accentText
-            color: AtmoColor.mPrimary
+            color: browseCard.theme.mPrimary
             pointSize: root.panelBodySize
             font.weight: Font.DemiBold
           }
@@ -1367,26 +1372,26 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
+      anchors.margins: root.theme.marginM
       spacing: root.panelSectionSpacing
 
       Rectangle {
         visible: root.showPanelHeader
         Layout.fillWidth: true
-        radius: Style.radiusL
-        color: AtmoColor.mSurfaceVariant
-        implicitHeight: headerContent.implicitHeight + (Style.marginL * 2)
+        radius: root.theme.radiusL
+        color: root.theme.mSurfaceVariant
+        implicitHeight: headerContent.implicitHeight + (root.theme.marginL * 2)
 
         RowLayout {
           id: headerContent
           anchors.fill: parent
-          anchors.margins: Style.marginL
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginL
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: "music"
-            pointSize: Style.fontSizeXXL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXXL
+            color: root.theme.mPrimary
           }
 
           ColumnLayout {
@@ -1395,16 +1400,16 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.title")
-              color: AtmoColor.mOnSurface
-              pointSize: Style.fontSizeL
+              color: root.theme.mOnSurface
+              pointSize: root.theme.fontSizeL
               font.weight: Font.Bold
             }
 
             NText {
               Layout.fillWidth: true
               text: pluginApi?.tr("panel.subtitle")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
               wrapMode: Text.Wrap
             }
           }
@@ -1412,7 +1417,7 @@ Item {
           NButton {
             text: pluginApi?.tr("panel.openLauncher")
             icon: "search"
-            fontSize: Style.fontSizeS
+            fontSize: root.theme.fontSizeS
             onClicked: {
               root.closePanel();
               mainInstance?.openLauncher();
@@ -1438,19 +1443,19 @@ Item {
       Rectangle {
         visible: root.showPanelNowPlaying
         Layout.fillWidth: true
-        radius: Style.radiusL
-        color: AtmoColor.mSurfaceVariant
-        implicitHeight: playbackColumn.implicitHeight + (Style.marginL * 2)
+        radius: root.theme.radiusL
+        color: root.theme.mSurfaceVariant
+        implicitHeight: playbackColumn.implicitHeight + (root.theme.marginL * 2)
 
         ColumnLayout {
           id: playbackColumn
           anchors.fill: parent
-          anchors.margins: Style.marginL
+          anchors.margins: root.theme.marginL
           spacing: root.panelCardSpacing
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             ColumnLayout {
               Layout.fillWidth: true
@@ -1458,8 +1463,8 @@ Item {
 
               NText {
                 text: pluginApi?.tr("panel.nowPlaying")
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
                 font.weight: Font.DemiBold
               }
 
@@ -1471,8 +1476,8 @@ Item {
                   }
                   return (mainInstance?.currentTitle || "").trim() || pluginApi?.tr("panel.nothingPlaying");
                 }
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
               }
@@ -1496,8 +1501,8 @@ Item {
                   }
                   return parts.join(" • ");
                 }
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
                 wrapMode: Text.Wrap
               }
             }
@@ -1505,7 +1510,7 @@ Item {
             NButton {
               text: mainInstance?.isPaused === true ? pluginApi?.tr("panel.resume") : pluginApi?.tr("panel.pause")
               icon: mainInstance?.isPaused === true ? "player-play-filled" : "player-pause-filled"
-              fontSize: Style.fontSizeS
+              fontSize: root.theme.fontSizeS
               enabled: mainInstance?.isPlaying === true
               onClicked: mainInstance?.togglePause()
             }
@@ -1513,7 +1518,7 @@ Item {
             NButton {
               text: pluginApi?.tr("panel.stop")
               icon: "player-stop-filled"
-              fontSize: Style.fontSizeS
+              fontSize: root.theme.fontSizeS
               enabled: root.hasPlayback
               onClicked: mainInstance?.stopPlayback()
             }
@@ -1561,12 +1566,12 @@ Item {
           RowLayout {
             visible: root.showPanelPlaybackProgress
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NText {
               text: MusicUtils.formatDuration(root.effectiveSeekPosition())
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
             }
 
             Item {
@@ -1575,19 +1580,19 @@ Item {
 
             NText {
               text: MusicUtils.formatDuration(mainInstance?.currentDuration || 0)
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
             }
           }
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NButton {
               text: pluginApi?.tr("panel.saveCurrent")
               icon: "bookmark-plus"
-              fontSize: Style.fontSizeS
+              fontSize: root.theme.fontSizeS
               enabled: root.hasPlayback && mainInstance?.findSavedEntry({
                                                      "id": mainInstance?.currentEntryId || "",
                                                      "url": mainInstance?.currentUrl || ""
@@ -1605,7 +1610,7 @@ Item {
             NButton {
               text: pluginApi?.tr("panel.saveCurrentMp3")
               icon: "download"
-              fontSize: Style.fontSizeS
+              fontSize: root.theme.fontSizeS
               enabled: root.hasPlayback && root.isRemoteEntry({
                                                "url": mainInstance?.currentUrl || "",
                                                "provider": mainInstance?.currentProvider || ""
@@ -1616,7 +1621,7 @@ Item {
             NButton {
               text: pluginApi?.tr("panel.refresh")
               icon: "refresh"
-              fontSize: Style.fontSizeS
+              fontSize: root.theme.fontSizeS
               onClicked: mainInstance?.refreshStatus(true)
             }
 
@@ -1631,8 +1636,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: (mainInstance?.playbackStartingMessage || "").trim()
                 visible: mainInstance?.playbackStarting === true && text.length > 0
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
                 wrapMode: Text.NoWrap
                 elide: Text.ElideRight
               }
@@ -1640,39 +1645,39 @@ Item {
 
             RowLayout {
               visible: root.hasPlayback && root.showPanelSpeedControls
-              spacing: Math.max(2, Math.round(Style.marginXS * 0.5))
+              spacing: Math.max(2, Math.round(root.theme.marginXS * 0.5))
 
               NButton {
                 text: "-"
                 backgroundColor: "transparent"
-                textColor: AtmoColor.mOnSurfaceVariant
+                textColor: root.theme.mOnSurfaceVariant
                 outlined: false
                 enabled: mainInstance?.isPlaying === true && mainInstance?.speedBusy !== true
-                implicitWidth: Math.round(24 * Style.uiScaleRatio)
-                implicitHeight: Math.round(24 * Style.uiScaleRatio)
+                implicitWidth: Math.round(24 * root.theme.uiScaleRatio)
+                implicitHeight: Math.round(24 * root.theme.uiScaleRatio)
                 onClicked: mainInstance?.adjustSpeed(-0.05)
               }
 
               Rectangle {
-                radius: Style.radiusM
-                color: AtmoColor.mPrimary
-                implicitHeight: Math.round(24 * Style.uiScaleRatio)
-                implicitWidth: Math.max(speedChipLabel.implicitWidth, speedChipWidthReference.implicitWidth) + Math.round(18 * Style.uiScaleRatio)
+                radius: root.theme.radiusM
+                color: root.theme.mPrimary
+                implicitHeight: Math.round(24 * root.theme.uiScaleRatio)
+                implicitWidth: Math.max(speedChipLabel.implicitWidth, speedChipWidthReference.implicitWidth) + Math.round(18 * root.theme.uiScaleRatio)
                 opacity: mainInstance?.speedBusy === true ? 0.75 : 1
 
                 NText {
                   id: speedChipLabel
                   anchors.centerIn: parent
                   text: root.formatSpeed(mainInstance?.currentSpeed || 1)
-                  pointSize: Style.fontSizeS
-                  color: AtmoColor.mOnPrimary
+                  pointSize: root.theme.fontSizeS
+                  color: root.theme.mOnPrimary
                 }
 
                 NText {
                   id: speedChipWidthReference
                   visible: false
                   text: root.formatSpeed(4)
-                  pointSize: Style.fontSizeS
+                  pointSize: root.theme.fontSizeS
                 }
 
                 MouseArea {
@@ -1695,11 +1700,11 @@ Item {
               NButton {
                 text: "+"
                 backgroundColor: "transparent"
-                textColor: AtmoColor.mOnSurfaceVariant
+                textColor: root.theme.mOnSurfaceVariant
                 outlined: false
                 enabled: mainInstance?.isPlaying === true && mainInstance?.speedBusy !== true
-                implicitWidth: Math.round(24 * Style.uiScaleRatio)
-                implicitHeight: Math.round(24 * Style.uiScaleRatio)
+                implicitWidth: Math.round(24 * root.theme.uiScaleRatio)
+                implicitHeight: Math.round(24 * root.theme.uiScaleRatio)
                 onClicked: mainInstance?.adjustSpeed(0.05)
               }
             }
@@ -1711,17 +1716,17 @@ Item {
         visible: root.showPanelStatusBanner
             && ((mainInstance?.lastError || "").trim().length > 0 || (mainInstance?.lastNotice || "").trim().length > 0)
         Layout.fillWidth: true
-        radius: Style.radiusM
-        color: (mainInstance?.lastError || "").trim().length > 0 ? Qt.alpha(AtmoColor.mError, 0.14) : Qt.alpha(AtmoColor.mPrimary, 0.12)
-        implicitHeight: statusText.implicitHeight + (Style.marginM * 2)
+        radius: root.theme.radiusM
+        color: (mainInstance?.lastError || "").trim().length > 0 ? Qt.alpha(root.theme.mError, 0.14) : Qt.alpha(root.theme.mPrimary, 0.12)
+        implicitHeight: statusText.implicitHeight + (root.theme.marginM * 2)
 
         NText {
           id: statusText
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           text: (mainInstance?.lastError || "").trim().length > 0 ? (mainInstance?.lastError || "").trim() : (mainInstance?.lastNotice || "").trim()
-          color: (mainInstance?.lastError || "").trim().length > 0 ? AtmoColor.mError : AtmoColor.mOnSurface
-          pointSize: Style.fontSizeS
+          color: (mainInstance?.lastError || "").trim().length > 0 ? root.theme.mError : root.theme.mOnSurface
+          pointSize: root.theme.fontSizeS
           wrapMode: Text.Wrap
         }
       }
@@ -1729,14 +1734,14 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Style.radiusL
-        color: AtmoColor.mSurfaceVariant
+        radius: root.theme.radiusL
+        color: root.theme.mSurfaceVariant
         clip: true
 
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           NTabBar {
             id: tabBar
@@ -1770,7 +1775,7 @@ Item {
             id: panelTabsRow
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             onWidthChanged: root.ensurePreviewPaneWidth(false)
 
@@ -1789,11 +1794,11 @@ Item {
 
                 ColumnLayout {
                   anchors.fill: parent
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
 
                 RowLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   NTextInput {
                     id: searchInput
@@ -1814,7 +1819,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.search")
                     icon: "search"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: !root.searchBusy
                     onClicked: root.performSearch(true)
                   }
@@ -1822,12 +1827,18 @@ Item {
 
                 RowLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
                   visible: root.showPanelProviderChips
 
-                  ProviderChip { providerKey: "youtube" }
-                  ProviderChip { providerKey: "soundcloud" }
-                  ProviderChip { providerKey: "local" }
+                  ProviderChip {
+                    theme: root.theme
+                    providerKey: "youtube" }
+                  ProviderChip {
+                    theme: root.theme
+                    providerKey: "soundcloud" }
+                  ProviderChip {
+                    theme: root.theme
+                    providerKey: "local" }
 
                   Item { Layout.fillWidth: true }
                 }
@@ -1840,21 +1851,21 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.playUrl")
                     icon: "player-play-filled"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     onClicked: root.mainInstance?.playUrl(root.trimmedSearchText(), pluginApi?.tr("common.customUrl"), root.pluginApi.settingsContext)
                   }
 
                   NButton {
                     text: pluginApi?.tr("panel.saveUrl")
                     icon: "bookmark-plus"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     onClicked: root.mainInstance?.saveUrl(root.trimmedSearchText())
                   }
 
                   NButton {
                     text: pluginApi?.tr("panel.queueUrl")
                     icon: "list"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     onClicked: root.mainInstance?.enqueueUrl(root.trimmedSearchText(), pluginApi?.tr("common.queuedUrl"))
                   }
                 }
@@ -1863,39 +1874,39 @@ Item {
                   id: searchScroll
                   Layout.fillWidth: true
                   Layout.fillHeight: true
-                  Layout.bottomMargin: Style.marginS
+                  Layout.bottomMargin: root.theme.marginS
                   horizontalPolicy: ScrollBar.AlwaysOff
                   verticalPolicy: ScrollBar.AsNeeded
                   reserveScrollbarSpace: false
-                  gradientColor: AtmoColor.mSurfaceVariant
-                  bottomPadding: Style.marginS
+                  gradientColor: root.theme.mSurfaceVariant
+                  bottomPadding: root.theme.marginS
 
                   ColumnLayout {
                     width: searchScroll.availableWidth
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     Rectangle {
                       visible: root.searchBusy
                       Layout.fillWidth: true
-                      radius: Style.radiusL
-                      color: Qt.alpha(AtmoColor.mPrimary, 0.08)
-                      implicitHeight: loadingRow.implicitHeight + (Style.marginL * 2)
+                      radius: root.theme.radiusL
+                      color: Qt.alpha(root.theme.mPrimary, 0.08)
+                      implicitHeight: loadingRow.implicitHeight + (root.theme.marginL * 2)
 
                       RowLayout {
                         id: loadingRow
                         anchors.centerIn: parent
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NBusyIndicator {
                           running: root.searchBusy
-                          color: AtmoColor.mPrimary
-                          size: Style.baseWidgetSize * 0.75
+                          color: root.theme.mPrimary
+                          size: root.theme.baseWidgetSize * 0.75
                         }
 
                         NText {
                           text: pluginApi?.tr("panel.searching", {"provider": root.providerLabel(root.runningSearchProvider || root.parseSearchProviderQuery(root.trimmedSearchText()).provider)})
-                          color: AtmoColor.mOnSurface
-                          pointSize: Style.fontSizeS
+                          color: root.theme.mOnSurface
+                          pointSize: root.theme.fontSizeS
                         }
                       }
                     }
@@ -1903,17 +1914,17 @@ Item {
                     Rectangle {
                       visible: !root.searchBusy && (root.searchError || "").trim().length > 0
                       Layout.fillWidth: true
-                      radius: Style.radiusL
-                      color: Qt.alpha(AtmoColor.mError, 0.12)
-                      implicitHeight: searchErrorText.implicitHeight + (Style.marginL * 2)
+                      radius: root.theme.radiusL
+                      color: Qt.alpha(root.theme.mError, 0.12)
+                      implicitHeight: searchErrorText.implicitHeight + (root.theme.marginL * 2)
 
                       NText {
                         id: searchErrorText
                         anchors.fill: parent
-                        anchors.margins: Style.marginL
+                        anchors.margins: root.theme.marginL
                         text: root.searchError
-                        color: AtmoColor.mError
-                        pointSize: Style.fontSizeS
+                        color: root.theme.mError
+                        pointSize: root.theme.fontSizeS
                         wrapMode: Text.Wrap
                       }
                     }
@@ -1921,17 +1932,17 @@ Item {
                     Rectangle {
                       visible: !root.searchBusy && !root.looksLikeUrl(root.trimmedSearchText()) && root.trimmedSearchText().length > 0 && root.parseSearchProviderQuery(root.trimmedSearchText()).query.length > 0 && root.parseSearchProviderQuery(root.trimmedSearchText()).query.length < 2
                       Layout.fillWidth: true
-                      radius: Style.radiusL
-                      color: Qt.alpha(AtmoColor.mSurface, 0.6)
-                      implicitHeight: shortSearchText.implicitHeight + (Style.marginL * 2)
+                      radius: root.theme.radiusL
+                      color: Qt.alpha(root.theme.mSurface, 0.6)
+                      implicitHeight: shortSearchText.implicitHeight + (root.theme.marginL * 2)
 
                       NText {
                         id: shortSearchText
                         anchors.fill: parent
-                        anchors.margins: Style.marginL
+                        anchors.margins: root.theme.marginL
                         text: pluginApi?.tr("panel.typeMore", {"provider": root.providerLabel(root.parseSearchProviderQuery(root.trimmedSearchText()).provider)})
-                        color: AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: root.theme.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
                         wrapMode: Text.Wrap
                       }
                     }
@@ -1941,29 +1952,29 @@ Item {
                           && !root.searchBusy
                           && root.trimmedSearchText().length === 0
                       Layout.fillWidth: true
-                      radius: Style.radiusL
-                      color: Qt.alpha(AtmoColor.mSurface, 0.6)
-                      implicitHeight: helperColumn.implicitHeight + (Style.marginL * 2)
+                      radius: root.theme.radiusL
+                      color: Qt.alpha(root.theme.mSurface, 0.6)
+                      implicitHeight: helperColumn.implicitHeight + (root.theme.marginL * 2)
 
                       ColumnLayout {
                         id: helperColumn
                         anchors.fill: parent
-                        anchors.margins: Style.marginL
-                        spacing: Style.marginS
+                        anchors.margins: root.theme.marginL
+                        spacing: root.theme.marginS
 
                         NText {
                           Layout.fillWidth: true
                           text: pluginApi?.tr("panel.searchHint", {"provider": root.providerLabel(mainInstance?.currentProvider || "youtube")})
-                          color: AtmoColor.mOnSurface
-                          pointSize: Style.fontSizeS
+                          color: root.theme.mOnSurface
+                          pointSize: root.theme.fontSizeS
                           wrapMode: Text.Wrap
                         }
 
                         NText {
                           Layout.fillWidth: true
                           text: pluginApi?.tr("panel.helperHint")
-                          color: AtmoColor.mOnSurfaceVariant
-                          pointSize: Style.fontSizeXS
+                          color: root.theme.mOnSurfaceVariant
+                          pointSize: root.theme.fontSizeXS
                           wrapMode: Text.Wrap
                         }
                       }
@@ -1976,8 +1987,8 @@ Item {
                           && root.trimmedSearchText().length === 0
                           && root.recentLibraryEntries.length > 0
                       text: pluginApi?.tr("panel.recentTracks")
-                      color: AtmoColor.mOnSurface
-                      pointSize: Style.fontSizeM
+                      color: root.theme.mOnSurface
+                      pointSize: root.theme.fontSizeM
                       font.weight: Font.DemiBold
                     }
 
@@ -1989,6 +2000,8 @@ Item {
                           : []
 
                       delegate: TrackCard {
+                        required property var modelData
+                        theme: root.theme
                         entry: modelData
                         section: "library"
                       }
@@ -1998,8 +2011,8 @@ Item {
                       Layout.fillWidth: true
                       visible: !root.searchBusy && root.trimmedSearchText().length > 0 && !root.looksLikeUrl(root.trimmedSearchText()) && root.parseSearchProviderQuery(root.trimmedSearchText()).query.length >= 2 && root.searchResults.length === 0 && (root.searchError || "").trim().length === 0
                       text: pluginApi?.tr("panel.noSearchResults", {"query": root.parseSearchProviderQuery(root.trimmedSearchText()).query})
-                      color: AtmoColor.mOnSurfaceVariant
-                      pointSize: Style.fontSizeS
+                      color: root.theme.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeS
                       wrapMode: Text.Wrap
                     }
 
@@ -2007,6 +2020,8 @@ Item {
                       model: !root.searchBusy && root.trimmedSearchText().length > 0 && !root.looksLikeUrl(root.trimmedSearchText()) ? root.searchResults : []
 
                       delegate: TrackCard {
+                        required property var modelData
+                        theme: root.theme
                         entry: modelData
                         section: "search"
                       }
@@ -2078,7 +2093,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.playSaved")
                     icon: "player-play-filled"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     visible: !root.hasLibrarySelection() && root.librarySection === "tracks"
                     enabled: (mainInstance?.visibleLibraryEntries() || []).length > 0
                     onClicked: root.mainInstance?.autoplaySavedTracks(false, root.pluginApi.settingsContext)
@@ -2087,7 +2102,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.shuffleSaved")
                     icon: "arrows-shuffle"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     visible: !root.hasLibrarySelection() && root.librarySection === "tracks"
                     enabled: (mainInstance?.visibleLibraryEntries() || []).length > 0
                     onClicked: root.mainInstance?.autoplaySavedTracks(true, root.pluginApi.settingsContext)
@@ -2096,7 +2111,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.backAction")
                     icon: "arrow-left"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     visible: root.hasLibrarySelection()
                     onClicked: root.clearLibrarySelection()
                   }
@@ -2104,7 +2119,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.playAction")
                     icon: "player-play-filled"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     visible: root.hasLibrarySelection()
                     enabled: root.activeLibrarySelectionList.length > 0
                     onClicked: root.playCurrentLibrarySelection(false)
@@ -2113,7 +2128,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.shuffleAction")
                     icon: "arrows-shuffle"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     visible: root.hasLibrarySelection()
                     enabled: root.activeLibrarySelectionList.length > 0
                     onClicked: root.playCurrentLibrarySelection(true)
@@ -2122,7 +2137,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.queueAction")
                     icon: "list"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     visible: root.hasLibrarySelection()
                     enabled: root.activeLibrarySelectionList.length > 0
                     onClicked: root.queueCurrentLibrarySelection(false)
@@ -2148,14 +2163,14 @@ Item {
                     }
                     return pluginApi?.tr("panel.savedCount", {"count": root.filteredLibraryEntries.length});
                   }
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                 }
 
                 Item {
                   Layout.fillWidth: true
                   Layout.fillHeight: true
-                  Layout.bottomMargin: Style.marginS
+                  Layout.bottomMargin: root.theme.marginS
 
                   NText {
                     anchors.left: parent.left
@@ -2166,8 +2181,8 @@ Item {
                     text: root.hasLibrarySelection()
                         ? pluginApi?.tr("panel.emptyScopedLibrary")
                         : pluginApi?.tr("panel.emptyLibrary")
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
                     wrapMode: Text.Wrap
                   }
 
@@ -2176,20 +2191,22 @@ Item {
                     anchors.fill: parent
                     visible: (root.hasLibrarySelection() || root.librarySection === "tracks")
                         && root.activeLibraryTrackList.length > 0
-                    spacing: Style.marginM
-                    cacheBuffer: Math.round(1000 * Style.uiScaleRatio)
+                    spacing: root.theme.marginM
+                    cacheBuffer: Math.round(1000 * root.theme.uiScaleRatio)
                     boundsBehavior: Flickable.StopAtBounds
                     model: root.activeLibraryTrackList
                     verticalPolicy: ScrollBar.AsNeeded
                     horizontalPolicy: ScrollBar.AlwaysOff
                     reserveScrollbarSpace: false
-                    gradientColor: AtmoColor.mSurfaceVariant
+                    gradientColor: root.theme.mSurfaceVariant
 
                     delegate: Item {
+                      required property var modelData
                       width: libraryTrackList.availableWidth
                       implicitHeight: libraryTrackCard.implicitHeight
 
                       TrackCard {
+                        theme: root.theme
                         id: libraryTrackCard
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -2205,8 +2222,8 @@ Item {
                     anchors.top: parent.top
                     visible: !root.hasLibrarySelection() && root.librarySection === "playlists" && root.filteredPlaylistEntries.length === 0
                     text: pluginApi?.tr("panel.emptyPlaylists")
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
                     wrapMode: Text.Wrap
                   }
 
@@ -2216,8 +2233,8 @@ Item {
                     anchors.top: parent.top
                     visible: !root.hasLibrarySelection() && root.librarySection === "artists" && root.filteredArtistStats.length === 0
                     text: pluginApi?.tr("panel.emptyArtists")
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
                     wrapMode: Text.Wrap
                   }
 
@@ -2227,8 +2244,8 @@ Item {
                     anchors.top: parent.top
                     visible: !root.hasLibrarySelection() && root.librarySection === "tags" && root.filteredTagStats.length === 0
                     text: pluginApi?.tr("panel.emptyTags")
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
                     wrapMode: Text.Wrap
                   }
 
@@ -2243,17 +2260,19 @@ Item {
                     horizontalPolicy: ScrollBar.AlwaysOff
                     verticalPolicy: ScrollBar.AsNeeded
                     reserveScrollbarSpace: false
-                    gradientColor: AtmoColor.mSurfaceVariant
-                    bottomPadding: Style.marginS
+                    gradientColor: root.theme.mSurfaceVariant
+                    bottomPadding: root.theme.marginS
 
                     ColumnLayout {
                       width: libraryBrowseScroll.availableWidth
-                      spacing: Style.marginM
+                      spacing: root.theme.marginM
 
                       Repeater {
                         model: root.librarySection === "playlists" ? root.filteredPlaylistEntries : []
 
                         delegate: LibraryBrowseCard {
+                          required property var modelData
+                          theme: root.theme
                           title: modelData?.name || pluginApi?.tr("playlists.untitled")
                           description: {
                             var parts = [pluginApi?.tr("playlists.trackCount", {"count": root.playlistEntryCount(modelData)})];
@@ -2300,6 +2319,8 @@ Item {
                         model: root.librarySection === "artists" ? root.filteredArtistStats : []
 
                         delegate: LibraryBrowseCard {
+                          required property var modelData
+                          theme: root.theme
                           title: modelData?.name || ""
                           description: {
                             var parts = [pluginApi?.tr("library.trackCount", {"count": Number(modelData?.count || 0)})];
@@ -2325,6 +2346,8 @@ Item {
                         model: root.librarySection === "tags" ? root.filteredTagStats : []
 
                         delegate: LibraryBrowseCard {
+                          required property var modelData
+                          theme: root.theme
                           title: "#" + (modelData?.tag || "")
                           description: pluginApi?.tr("library.trackCount", {"count": Number(modelData?.count || 0)})
                           accentText: String(Number(modelData?.count || 0))
@@ -2349,7 +2372,7 @@ Item {
 
               ColumnLayout {
                 anchors.fill: parent
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 RowLayout {
                   Layout.fillWidth: true
@@ -2359,7 +2382,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.startQueue")
                     icon: "player-play-filled"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: (mainInstance?.queueEntries || []).length > 0
                     onClicked: root.mainInstance?.startQueue(root.pluginApi.settingsContext)
                   }
@@ -2367,7 +2390,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.skipQueue")
                     icon: "player-skip-forward"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: (mainInstance?.queueEntries || []).length > 0
                     onClicked: root.mainInstance?.skipQueue(root.pluginApi.settingsContext)
                   }
@@ -2375,7 +2398,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.clearQueue")
                     icon: "trash"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: (mainInstance?.queueEntries || []).length > 0
                     onClicked: root.mainInstance?.clearQueue()
                   }
@@ -2388,14 +2411,14 @@ Item {
                 NText {
                   Layout.fillWidth: true
                   text: pluginApi?.tr("panel.queueCount", {"count": (mainInstance?.queueEntries || []).length})
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                 }
 
                 Item {
                   Layout.fillWidth: true
                   Layout.fillHeight: true
-                  Layout.bottomMargin: Style.marginS
+                  Layout.bottomMargin: root.theme.marginS
 
                   NText {
                     anchors.left: parent.left
@@ -2403,8 +2426,8 @@ Item {
                     anchors.top: parent.top
                     visible: (mainInstance?.queueEntries || []).length === 0
                     text: pluginApi?.tr("panel.emptyQueue")
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
                     wrapMode: Text.Wrap
                   }
 
@@ -2412,20 +2435,22 @@ Item {
                     id: queueList
                     anchors.fill: parent
                     visible: (mainInstance?.queueEntries || []).length > 0
-                    spacing: Style.marginM
-                    cacheBuffer: Math.round(800 * Style.uiScaleRatio)
+                    spacing: root.theme.marginM
+                    cacheBuffer: Math.round(800 * root.theme.uiScaleRatio)
                     boundsBehavior: Flickable.StopAtBounds
                     model: mainInstance?.queueEntries || []
                     verticalPolicy: ScrollBar.AsNeeded
                     horizontalPolicy: ScrollBar.AlwaysOff
                     reserveScrollbarSpace: false
-                    gradientColor: AtmoColor.mSurfaceVariant
+                    gradientColor: root.theme.mSurfaceVariant
 
                     delegate: Item {
+                      required property var modelData
                       width: queueList.availableWidth
                       implicitHeight: queueCard.implicitHeight
 
                       TrackCard {
+                        theme: root.theme
                         id: queueCard
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -2455,22 +2480,22 @@ Item {
 
             Item {
               visible: root.showPanelPreview && !!root.panelPreviewItem
-              Layout.preferredWidth: Math.round(10 * Style.uiScaleRatio)
+              Layout.preferredWidth: Math.round(10 * root.theme.uiScaleRatio)
               Layout.fillHeight: true
 
               Rectangle {
-                width: Math.max(2, Math.round(3 * Style.uiScaleRatio))
+                width: Math.max(2, Math.round(3 * root.theme.uiScaleRatio))
                 radius: width / 2
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.topMargin: Style.marginM
-                anchors.bottomMargin: Style.marginM
+                anchors.topMargin: root.theme.marginM
+                anchors.bottomMargin: root.theme.marginM
                 color: splitterMouseArea.pressed
-                    ? Qt.alpha(AtmoColor.mPrimary, 0.65)
+                    ? Qt.alpha(root.theme.mPrimary, 0.65)
                     : (splitterMouseArea.containsMouse
-                        ? Qt.alpha(AtmoColor.mPrimary, 0.38)
-                        : Qt.alpha((AtmoColor.mOutline || AtmoColor.mOnSurfaceVariant || "#888888"), 0.28))
+                        ? Qt.alpha(root.theme.mPrimary, 0.38)
+                        : Qt.alpha((root.theme.mOutline || root.theme.mOnSurfaceVariant || "#888888"), 0.28))
               }
 
               MouseArea {
@@ -2508,9 +2533,9 @@ Item {
               Layout.maximumWidth: root.previewPaneMaxWidthCap
               Layout.fillHeight: true
               radius: root.panelCardRadius
-              color: Qt.alpha(AtmoColor.mSurface, 0.55)
-              border.width: Style.borderS
-              border.color: Qt.alpha((AtmoColor.mOutline || AtmoColor.mOnSurfaceVariant || "#888888"), 0.24)
+              color: Qt.alpha(root.theme.mSurface, 0.55)
+              border.width: root.theme.borderS
+              border.color: Qt.alpha((root.theme.mOutline || root.theme.mOnSurfaceVariant || "#888888"), 0.24)
               clip: true
               readonly property bool showPreviewPlaybackActions: !root.showPanelNowPlaying
                   && root.hasPlayback
@@ -2518,13 +2543,13 @@ Item {
 
               ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginM
-                spacing: Style.marginS
+                anchors.margins: root.theme.marginM
+                spacing: root.theme.marginS
 
                 RowLayout {
                   id: previewHeader
                   Layout.fillWidth: true
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   Item {
                     Layout.fillWidth: true
@@ -2555,12 +2580,12 @@ Item {
                   Layout.fillWidth: true
                   visible: previewPane.showPreviewPlaybackActions
                   width: parent.width
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   NButton {
                     text: mainInstance?.isPaused === true ? pluginApi?.tr("panel.resume") : pluginApi?.tr("panel.pause")
                     icon: mainInstance?.isPaused === true ? "player-play-filled" : "player-pause-filled"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: mainInstance?.isPlaying === true
                     onClicked: mainInstance?.togglePause()
                   }
@@ -2568,7 +2593,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.stop")
                     icon: "player-stop-filled"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: root.hasPlayback
                     onClicked: mainInstance?.stopPlayback()
                   }
@@ -2581,8 +2606,8 @@ Item {
                       && mainInstance?.playbackStarting === true
                       && text.length > 0
                   text: (mainInstance?.playbackStartingMessage || "").trim()
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                   wrapMode: Text.NoWrap
                   elide: Text.ElideRight
                 }
@@ -2591,12 +2616,12 @@ Item {
                   Layout.fillWidth: true
                   visible: previewPane.showPreviewPlaybackActions
                   width: parent.width
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   NButton {
                     text: pluginApi?.tr("panel.saveCurrent")
                     icon: "bookmark-plus"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: root.hasPlayback && mainInstance?.findSavedEntry({
                                                            "id": mainInstance?.currentEntryId || "",
                                                            "url": mainInstance?.currentUrl || ""
@@ -2614,7 +2639,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.saveCurrentMp3")
                     icon: "download"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: root.hasPlayback && root.isRemoteEntry({
                                                      "url": mainInstance?.currentUrl || "",
                                                      "provider": mainInstance?.currentProvider || ""
@@ -2625,7 +2650,7 @@ Item {
                   NButton {
                     text: pluginApi?.tr("panel.refresh")
                     icon: "refresh"
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     onClicked: mainInstance?.refreshStatus(true)
                   }
                 }
