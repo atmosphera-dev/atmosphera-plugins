@@ -10,8 +10,14 @@ FloatingWindow {
   required property var theme
   required property var tr
   required property var installedPlugins
+  required property var previewEntries
+  required property var stagePreview
+  required property var previewCurrent
+  required property var readFile
   property var workspacePlugins: []
   property alias pickerWindow: picker
+  readonly property alias previewOwner: workspace
+  property var openedFile: null
   readonly property real scale: theme.uiScaleRatio
 
   title: tr("editor.title")
@@ -21,8 +27,13 @@ FloatingWindow {
   minimumSize: Qt.size(720 * scale, 480 * scale)
   color: theme.mSurface
   onVisibleChanged: {
-    if (!visible)
+    if (!visible) {
       picker.closePicker();
+      workspace.clear();
+    } else {
+      for (const plugin of workspacePlugins)
+        workspace.load(plugin);
+    }
   }
 
   function toggle() {
@@ -35,15 +46,37 @@ FloatingWindow {
     if (workspacePlugins.some(row => row.pluginId === plugin.pluginId))
       return false;
     workspacePlugins = workspacePlugins.concat([plugin]);
+    if (visible)
+      workspace.load(plugin);
     return true;
   }
 
   function removePlugin(pluginId) {
+    workspace.remove(pluginId);
+    if (openedFile?.key === pluginId)
+      openedFile = null;
     workspacePlugins = workspacePlugins.filter(row => row.pluginId !== pluginId);
   }
 
   function resetWorkspace() {
+    workspace.clear();
+    openedFile = null;
     workspacePlugins = [];
+  }
+
+  function refreshPreview(key) {
+    const plugin = workspacePlugins.find(row => row.pluginId === key);
+    if (visible && plugin)
+      workspace.schedule(plugin);
+  }
+
+  function openFile(key, file) {
+    const opening = {key, file};
+    openedFile = opening;
+    readFile(key, file).then(result => {
+      if (openedFile === opening && result.ok)
+        openedFile = {key, file, text: result.value};
+    });
   }
 
   AddPluginWindow {
@@ -146,7 +179,14 @@ FloatingWindow {
       spacing: 0
 
       Workspace {
+        id: workspace
         theme: root.theme
+        tr: root.tr
+        previewEntries: root.previewEntries
+        stagePreview: root.stagePreview
+        previewCurrent: root.previewCurrent
+        openedFile: root.openedFile
+        onFileRequested: (key, file) => root.openFile(key, file)
         Layout.fillWidth: true
         Layout.fillHeight: true
       }

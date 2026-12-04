@@ -71,6 +71,73 @@
       return true;
     }
     function inspectionResults(): string { return JSON.stringify(editorFixture.inspections); }
+    function previewUnits(): string {
+      let pruned = 0;
+      const held = M9Preview.retainRevision(() => ++pruned);
+      const first = held.retain(), second = held.retain();
+      held.finish();
+      first();
+      first();
+      if (pruned !== 0) return "early prune";
+      second();
+      held.finish();
+      if (pruned !== 1) return "prune count";
+      const parts = M9Preview.parts({barWidget: "Special.qml", main: "Main.qml", panel: "Panel.qml"});
+      if (parts.map(part => part.edge).join(",") !== "top,left,right,bottom," || parts[4].role !== "panel")
+        return "parts";
+      const state = {viewId: "view", requestId: "request", status: "loading"};
+      const receipt = {viewId: "view", requestId: "request", outcome: "failed", servingRevisionId: "old",
+        entries: [{errors: [{relativeFile: "Nested.qml", line: 4}]}]};
+      const failed = M9Preview.attempt(state, receipt);
+      if (M9Preview.attempt(state, Object.assign({}, receipt, {requestId: "stale"})) !== state
+          || failed.serving !== "old" || failed.errors[0].relativeFile !== "Nested.qml"
+          || M9Preview.appliedGate([failed]) || !M9Preview.appliedGate([{status: "static-refusal"}]))
+        return "receipt";
+      return "PASS";
+    }
+    function releasePreview(): bool {
+      const win = editorFixture.window();
+      const item = editorFixture.find(win.contentItem, "m9AdmittedPanel");
+      let host = item;
+      while (host && host.objectName !== "playgroundSurfaceHost") host = host.parent;
+      if (!host) return false;
+      let observed = false;
+      host.releaseAcknowledged.connect(() => {
+        observed = !!editorFixture.find(host, "m9AdmittedPanel");
+        if (observed) console.info("m9-preview-ack-mounted");
+      });
+      win.removePlugin(editorFixture.engine().editorPlugins()[0].pluginId);
+      return observed;
+    }
+    function livePreview(): string {
+      const win = editorFixture.window();
+      const rows = editorFixture.engine().editorPlugins();
+      const owner = win["previewOwner"] ?? win.contentItem;
+      const scoped = key => Service.pluginSurfaces(key, owner).map(row =>
+        [row.entryPoint, row.status, row.visible, row.revisionId]);
+      const item = editorFixture.find(win.contentItem, "m9AdmittedPanel");
+      const native = [];
+      for (const row of rows)
+        for (const surface of Service.pluginSurfaces(row.pluginId))
+          if (surface.entryPoint === "panel") native.push(surface.viewId);
+      return JSON.stringify({pills: win.workspacePlugins.length, admitted: scoped(rows[0].pluginId),
+         refused: scoped(rows[1].pluginId), native, content: !!item?.visible && item.width > 0 && item.height > 0});
+    }
+    function refusalGeometry(): string {
+      const win = editorFixture.window();
+      const workspace = win["previewOwner"];
+      const refused = editorFixture.engine().editorPlugins()[1].pluginId;
+      const frame = workspace?.frames.get(refused)?.values().next().value;
+      if (!frame)
+        return "null";
+      const label = frame.children.find(item => item.visible && item["text"] === "No live preview. Click to edit.");
+      if (!label || frame.attempt.status !== "static-refusal" || frame.attempt.serving)
+        return "null";
+      const offset = label.mapToItem(frame, 0, 0);
+      const point = frame.mapToItem(win.contentItem, 0, 0);
+      return JSON.stringify({pane: [point.x, point.y, frame.width, frame.height],
+        caption: [offset.x, offset.y, label.width, label.height]});
+    }
     function startupPreferences(): bool {
       return !Settings.shouldOpenSetupWizard && !Settings.data.general.showChangelogOnStartup;
     }

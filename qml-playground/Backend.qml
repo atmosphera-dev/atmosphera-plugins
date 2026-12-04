@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Services.Plugins
 import "Repository.js" as Repository
+import "Preview.js" as Preview
 
 Item {
   id: root
@@ -28,7 +29,7 @@ Item {
   property var _draftBuffers: new Map()
   property var _operationQueue: new Map()
   property int _previewSequence: 0
-  readonly property var _previewRoles: ["barWidget", "panel", "desktopWidget", "controlCenterWidget"]
+  readonly property var _previewRoles: Preview.roles
   property int _requestSequence: 0
   property bool _started: false
   property bool _registered: false
@@ -544,6 +545,64 @@ Item {
     });
   }
 
+  function previewEntries(key) {
+    return Object.assign({}, Registry.getPluginManifest(key)?.entryPoints);
+  }
+
+  function previewCurrent(key, staged) {
+    return _eligible(key) && staged.directory === _appliedDirectory(key)
+      && staged.declaration === Preview.declaration(previewEntries(key));
+  }
+
+  function _previewDraftChanges(draft, entries) {
+    const changes = Object.assign(Object.create(null), draft.changes);
+    if (typeof entries.main === "string")
+      delete changes[entries.main];
+    return changes;
+  }
+
+  function _previewExclusions(entries) {
+    return Object.keys(entries).filter(name => !_previewRoles.includes(name))
+      .map(name => entries[name]).filter(name => typeof name === "string" && !!name);
+  }
+
+  function _previewRelease(remove) {
+    let release;
+    return () => release || (release = remove().catch(error => {
+      release = undefined;
+      throw error;
+    }));
+  }
+
+  // Capture and inspect a private generation in the same per-plugin queue as
+  // writes. Only this frozen root can be handed to the island hosts.
+  function stageIslandPreview(key) {
+    return _operation(key, repo => {
+      const entries = root.previewEntries(key);
+      const directory = root._appliedDirectory(key);
+      const generation = ++root._previewSequence;
+      const declaration = Preview.declaration(entries);
+      const excluded = root._previewExclusions(entries);
+      return root._recoverDraft(key, repo).then(draft => {
+        const path = draft ? repo.stageDraftGeneration(draft, root._previewDraftChanges(draft, entries))
+          : repo.stageAppliedPreview(directory);
+        return path.then(revision => {
+          const release = root._previewRelease(() => draft ? repo.removeWorktree(revision)
+            : root._fs(["remove-preview", revision]));
+          const roles = root._previewRoles.filter(role => typeof entries[role] === "string" && !!entries[role]);
+          return Promise.all(roles.map(role => root._inspectPreviewRevision(revision, entries[role], excluded, generation)
+            .then(receipt => [role, receipt], () => [role, {admitted: false, reason: "unknown", file: entries[role], generation}]))
+          ).then(results => {
+            const admissions = {};
+            for (const [role, receipt] of results)
+              admissions[role] = receipt;
+            return {root: revision, release, directory, generation, declaration, admissions};
+          });
+        });
+      });
+    }, false, true, undefined, true);
+  }
+
   // Inspect only. These receipts intentionally do not confer a mountable
   // root: installed versions can be replaced/pruned outside this operation.
   function inspectPreviewTree(key, role) {
@@ -555,8 +614,7 @@ Item {
       const generation = ++root._previewSequence;
       if (!root._previewRoles.includes(selected) || typeof entry !== "string" || !entry)
         return {admitted: false, reason: "entry-role", file: "", generation};
-      const excluded = Object.keys(entries).filter(name => !root._previewRoles.includes(name))
-        .map(name => entries[name]).filter(name => typeof name === "string" && !!name);
+      const excluded = root._previewExclusions(entries);
       return root._inspectPreviewRevision(directory, entry, excluded, generation).then(receipt => {
         if (directory !== root._appliedDirectory(key))
           return {admitted: false, reason: "changed", file: entry, generation};
@@ -693,17 +751,9 @@ Item {
 
   function stageDraftGeneration(key, id, generation) {
     return _operation(key, repo => root._draftGeneration(key, repo, id, generation).then(draft => {
-      const changes = Object.assign(Object.create(null), draft.changes);
-      const main = Registry.getPluginManifest(key)?.entryPoints?.main;
-      if (typeof main === "string")
-        delete changes[main];
-      return repo.stageDraftGeneration(draft, changes).then(path => {
-        let release;
-        return {root: path, release: () => release || (release = repo.removeWorktree(path).catch(error => {
-          release = undefined;
-          throw error;
-        }))};
-      });
+      const changes = root._previewDraftChanges(draft, root.previewEntries(key));
+      return repo.stageDraftGeneration(draft, changes).then(path => ({root: path,
+        release: root._previewRelease(() => repo.removeWorktree(path))}));
     }), false, true, undefined, true);
   }
 

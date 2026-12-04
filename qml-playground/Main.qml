@@ -22,7 +22,17 @@ Item {
       theme: root.pluginApi.theme
       tr: (key, args) => root.pluginApi.tr(key, args || {})
       installedPlugins: () => engine.editorPlugins()
+      previewEntries: key => engine.previewEntries(key)
+      stagePreview: key => engine.stageIslandPreview(key)
+      previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
+      readFile: (key, file) => engine.readFile(key, file)
     }
+  }
+
+  Connections {
+    target: engine
+    function onDraftChanged(pluginId) { root.editorWindow?.refreshPreview(pluginId); }
+    function onHistoryChanged(pluginId) { root.editorWindow?.refreshPreview(pluginId); }
   }
 
   function toggleEditor() {

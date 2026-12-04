@@ -81,6 +81,40 @@ class FilesystemTests(unittest.TestCase):
             self.assertEqual(json.loads(result.stdout), expected)
         self.assertIn("symlink", self.fs("read-optional", self.root, "Link.qml").stderr)
 
+    def test_applied_preview_snapshot_keeps_independent_bytes_until_released(self):
+        installed = self.root / "installed"
+        (installed / "Parts").mkdir(parents=True)
+        entry = installed / "Parts" / "Nonstandard.qml"
+        entry.write_bytes(b"old")
+        (installed / ".git").touch()
+        first = self.root / "applied-1"
+        second = self.root / "applied-2"
+        copied = self.fs("copy-preview", installed, str(first))
+        self.assertEqual(copied.returncode, 0, copied.stderr)
+        entry.write_bytes(b"new")
+        self.assertNotEqual(self.fs("copy-preview", installed, str(first)).returncode, 0)
+        self.assertEqual(self.fs("copy-preview", installed, str(second)).returncode, 0)
+        self.assertFalse((first / ".git").exists())
+        self.assertEqual((first / "Parts" / entry.name).read_bytes(), b"old")
+        self.assertEqual((second / "Parts" / entry.name).read_bytes(), b"new")
+        self.assertEqual(self.fs("remove-preview", first).returncode, 0)
+        self.assertFalse(first.exists())
+        self.assertTrue(second.is_dir())
+        self.assertEqual(entry.read_bytes(), b"new")
+
+    def test_applied_preview_rejects_links_and_cleans_only_its_staging_directory(self):
+        installed = self.root / "installed"
+        installed.mkdir()
+        outside = self.root / "outside.qml"
+        outside.write_bytes(b"unchanged")
+        (installed / "Entry.qml").symlink_to(outside)
+        destination = self.root / "applied-1"
+        result = self.fs("copy-preview", installed, str(destination))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(destination.exists())
+        self.assertTrue((installed / "Entry.qml").is_symlink())
+        self.assertEqual(outside.read_bytes(), b"unchanged")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

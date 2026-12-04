@@ -157,6 +157,14 @@ function open(run, fs, data) {
           removeWorktree(dir).then(() => { throw error; })));
     }
 
+    function stageAppliedPreview(directory) {
+      return fs(["mkdir", previews]).then(() => fs(["sequence", data + "/preview-sequence-" + name]))
+        .then(result => {
+          const path = previews + "/applied-" + result.text.trim();
+          return fs(["copy-preview", directory, path]).then(() => path);
+        });
+    }
+
     function listTree(hash, rel) {
       const args = rel === undefined ? [] : ["--", rel];
       return git(["--literal-pathspecs", "ls-tree", "-r", "--name-only", "-z", hash].concat(args))
@@ -297,6 +305,7 @@ function open(run, fs, data) {
           .then(() => receipt)),
       revision: hash => detached(revisions, hash, "sequence-"),
       removeWorktree,
+      stageAppliedPreview,
       retain: keep => revisionList().then(paths => serial(paths.filter(dir => !keep.includes(dir)), removeWorktree)),
       drop: () => revisionList().then(paths => serial(paths, removeWorktree))
         .then(() => git(["worktree", "list", "--porcelain", "-z"]))

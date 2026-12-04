@@ -1,16 +1,166 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import "../Preview.js" as Preview
 
 Rectangle {
   id: root
 
   required property var theme
+  required property var tr
+  required property var previewEntries
+  required property var stagePreview
+  required property var previewCurrent
+  required property var openedFile
+  readonly property var frames: new Map()
+  readonly property var tickets: new Map()
+  readonly property var pending: new Map()
+  signal fileRequested(string key, string file)
   readonly property real uiScale: theme.uiScaleRatio
   readonly property real horizontalBarSize: 31 * uiScale
   readonly property real verticalBarSize: 33 * uiScale
 
   objectName: "playgroundWorkspace"
   color: theme.mSurfaceVariant
+
+  function lanes() {
+    return {top: topLane, bottom: bottomLane, left: leftLane, right: rightLane, "": centerLane};
+  }
+
+  function reviseFrames(plugin) {
+    const key = plugin.pluginId;
+    const remaining = frames.get(key) ?? new Map();
+    const next = new Map();
+    const byEdge = lanes();
+    for (const part of Preview.parts(previewEntries(key))) {
+      const id = part.role + ":" + part.edge;
+      const existing = remaining.get(id);
+      remaining.delete(id);
+      if (existing && existing.file === part.file) {
+        next.set(id, existing);
+        continue;
+      }
+      if (existing)
+        retireFrame(existing);
+      const item = island.createObject(byEdge[part.edge], {pluginKey: key, pluginName: plugin.name,
+        role: part.role, edge: part.edge, file: part.file});
+      if (item)
+        next.set(id, item);
+    }
+    for (const item of remaining.values())
+      retireFrame(item);
+    frames.set(key, next);
+    reindex();
+    return next;
+  }
+
+  function reindex() {
+    const counts = {};
+    for (const neighbors of frames.values()) {
+      for (const item of neighbors.values()) {
+        item.localIndex = counts[item.edge] ?? 0;
+        counts[item.edge] = item.localIndex + 1;
+      }
+    }
+    for (const neighbors of frames.values())
+      for (const item of neighbors.values())
+        item.localCount = counts[item.edge];
+  }
+
+  function retireFrame(item) {
+    item.release();
+    item.visible = false;
+    item.destroy();
+  }
+
+  function schedule(plugin) {
+    tickets.delete(plugin.pluginId);
+    pending.set(plugin.pluginId, plugin);
+    reloadTimer.restart();
+  }
+
+  function flush() {
+    const plugins = Array.from(pending.values());
+    pending.clear();
+    for (const plugin of plugins)
+      load(plugin);
+  }
+
+  function load(plugin) {
+    const key = plugin.pluginId;
+    const current = reviseFrames(plugin);
+    const ticket = {};
+    const liveTickets = tickets;
+    liveTickets.set(key, ticket);
+    stagePreview(key).then(result => {
+      if (!result.ok) {
+        if (liveTickets.get(key) === ticket)
+          for (const item of current.values())
+            item.refuse();
+        return;
+      }
+      const staged = result.value;
+      const hold = Preview.retainRevision(() => staged.release().catch(error => console.warn("Playground preview cleanup: " + error)));
+      try {
+        if (liveTickets.get(key) !== ticket)
+          return;
+        if (!root.previewCurrent(key, staged)) {
+          root.schedule(plugin);
+          return;
+        }
+        for (const item of current.values()) {
+          if (staged.admissions[item.role]?.admitted && root.previewEntries(key)[item.role] === item.file)
+            item.mount(staged, hold);
+          else
+            item.refuse();
+        }
+      } finally {
+        hold.finish();
+      }
+    });
+  }
+
+  function remove(key) {
+    pending.delete(key);
+    tickets.delete(key);
+    const old = frames.get(key);
+    frames.delete(key);
+    if (old)
+      for (const item of old.values())
+        retireFrame(item);
+    reindex();
+  }
+
+  function clear() {
+    reloadTimer.stop();
+    pending.clear();
+    for (const key of Array.from(frames.keys()))
+      remove(key);
+  }
+
+  Component.onDestruction: tickets.clear()
+
+  Timer {
+    id: reloadTimer
+    interval: 200
+    onTriggered: root.flush()
+  }
+
+  Component {
+    id: island
+
+    IslandFrame {
+      theme: root.theme
+      tr: root.tr
+      surfaceOwner: root
+      thickness: vertical ? root.verticalBarSize : root.horizontalBarSize
+      workArea: Qt.rect(0, 0, canvas.width, canvas.height)
+      width: Math.min(implicitWidth, canvas.width)
+      height: Math.min(implicitHeight, canvas.height)
+      selected: root.openedFile?.key === pluginKey && root.openedFile?.file === file
+      onActivated: (plugin, path) => root.fileRequested(plugin, path)
+    }
+  }
 
   Rectangle {
     anchors.fill: parent
@@ -31,15 +181,30 @@ Rectangle {
         Layout.columnSpan: 3
         Layout.fillWidth: true
         Layout.preferredHeight: root.horizontalBarSize
+        clip: true
+
+        Row {
+          id: topLane
+          anchors.centerIn: parent
+          spacing: root.theme.marginXS
+        }
       }
 
       Item {
         objectName: "playgroundLeftBar"
         Layout.fillHeight: true
         Layout.preferredWidth: root.verticalBarSize
+        clip: true
+
+        Column {
+          id: leftLane
+          anchors.centerIn: parent
+          spacing: root.theme.marginXS
+        }
       }
 
       Rectangle {
+        id: canvas
         objectName: "playgroundCanvas"
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -48,12 +213,26 @@ Rectangle {
           GradientStop { position: 0; color: Qt.tint(root.theme.mSurface, Qt.alpha(root.theme.mPrimary, 0.15)) }
           GradientStop { position: 1; color: Qt.darker(root.theme.mSurface, 1.4) }
         }
+
+        Flow {
+          id: centerLane
+          anchors.centerIn: parent
+          width: Math.min(implicitWidth, canvas.width)
+          spacing: root.theme.marginS
+        }
       }
 
       Item {
         objectName: "playgroundRightBar"
         Layout.fillHeight: true
         Layout.preferredWidth: root.verticalBarSize
+        clip: true
+
+        Column {
+          id: rightLane
+          anchors.centerIn: parent
+          spacing: root.theme.marginXS
+        }
       }
 
       Item {
@@ -61,6 +240,13 @@ Rectangle {
         Layout.columnSpan: 3
         Layout.fillWidth: true
         Layout.preferredHeight: root.horizontalBarSize
+        clip: true
+
+        Row {
+          id: bottomLane
+          anchors.centerIn: parent
+          spacing: root.theme.marginXS
+        }
       }
     }
   }

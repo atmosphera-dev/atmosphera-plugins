@@ -18,6 +18,7 @@ PICK_A_PIECE = ("Click any piece on the left: something on a bar, the calendar, 
                 "Its code opens here, and the piece changes as you type.")
 ADD_A_PLUGIN = "Add an installed plugin to set up your workspace."
 REFUSED_CONSTRUCTION = "M9_PREVIEW_REFUSED_PANEL_CONSTRUCTED"
+ADMITTED_CONSTRUCTION = "M9_PREVIEW_ADMITTED_PANEL_CONSTRUCTED"
 
 
 def preview_image():
@@ -43,7 +44,7 @@ def until(check, what):
     raise AssertionError(what)
 
 
-def seed(profile, catalog, keys, preview=False):
+def seed(profile, catalog, keys, preview=False, live_preview=False):
     settings = profile / "config" / "plugins.json"
     state = json.loads(settings.read_text())
     inventory = json.loads((catalog / "registry.json").read_text())
@@ -79,6 +80,12 @@ def seed(profile, catalog, keys, preview=False):
             panel = ("import QtQuick\nimport Quickshell.Io as IO\n"
                      "Item {\n  property var pluginApi\n  IO.Process { running: false }\n"
                      f'  Component.onCompleted: console.info("{REFUSED_CONSTRUCTION}")\n}}\n')
+        if live_preview and plugin == "playground-example-clock":
+            panel = ("import QtQuick\nRectangle {\n  property var pluginApi\n"
+                     '  objectName: "m9AdmittedPanel"\n  implicitWidth: 184\n  implicitHeight: 112\n'
+                     '  color: "#ba187c"\n  Text { anchors.centerIn: parent; text: "Fixture calendar"; color: "white" }\n'
+                     f'  Component.onCompleted: console.info("{ADMITTED_CONSTRUCTION}")\n'
+                     '  Component.onDestruction: console.info("m9-preview-content-destroyed")\n}\n')
         (folder / "SpecialPanel.qml").write_text(panel)
         (folder / "preview.png").write_bytes(preview_image())
         if direct:
@@ -147,7 +154,8 @@ def check_edges(boxes):
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    seed(profile, catalog, keys, preview=args.case == "preview")
+    preview = args.case in ("preview", "live-preview")
+    seed(profile, catalog, keys, preview=preview, live_preview=args.case == "live-preview")
     seed_editor_preferences(profile)
     owner = keys[NAMES[0]]
     shell = profile / "shell"
@@ -157,8 +165,16 @@ def run(args):
     mains = " && ".join(f"main({json.dumps(keys[name])})" for name in NAMES[1:])
     probe = (Path(__file__).with_name("editor-probe.inc").read_text()
              .replace("@OWNER@", owner).replace("@ENGINE_MAINS@", mains))
+    if args.case == "live-preview":
+        preview_js = Path(__file__).with_name("Preview.js")
+        if not preview_js.is_file():
+            preview_js = Path(__file__).parents[1] / "Preview.js"
+        shutil.copyfile(preview_js, shell / "M9Preview.js")
+    else:
+        probe = probe[:probe.index("    function previewUnits():")] + probe[probe.index("    function livePreview():"):]
     require(src.count("ShellRoot {") == 1, "test needs one ShellRoot")
-    entry.write_text(src.replace("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\nimport qs.Services.Plugins\nimport qs.Services.UI\n", 1)
+    imports = 'import "M9Preview.js" as M9Preview\n' if args.case == "live-preview" else ""
+    entry.write_text(src.replace("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\nimport qs.Services.Plugins\nimport qs.Services.UI\n" + imports, 1)
                      .replace("ShellRoot {", "ShellRoot {\n" + probe, 1))
     (profile / "config" / "colorschemes").mkdir()
     socket, = Path("/run/user/1000").glob("niri.wayland-*.sock")
@@ -274,13 +290,16 @@ def run(args):
                   and call("m9Editor", "iconsReady") == "true", "fixture icon pack was not registered by the shell")
             require(call("m9Editor", "startupPreferences") == "true", "editor fixture loaded startup prompt defaults")
             result = ipc("call", "plugin:qml-playground", "toggle")
-            if args.case == "preview":
+            if preview:
                 require(result.returncode == 0, result.stderr)
                 win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
                 action("focus-window", win)
                 action("fullscreen-window", win)
                 until(lambda: call("m9Editor", "fullscreen") == "true", "preview capture window is not fullscreen")
-                check_preview(args, call, probe_json, win, capture)
+                if args.case == "live-preview":
+                    check_live_preview(args, call, probe_json, win, capture, log, profile)
+                else:
+                    check_preview(args, call, probe_json, win, capture)
                 require(not capture_failures, "; ".join(capture_failures))
                 return
             if args.expect == "red":
@@ -369,7 +388,7 @@ def run(args):
             finally:
                 require(process.wait(timeout=20) == 0, "fixture shell did not join cleanly")
                 print("JOINED")
-                if args.case == "preview":
+                if preview:
                     require(REFUSED_CONSTRUCTION not in log.read_text(), "refused panel was constructed")
                     print("PASS preview: refused panel completion marker absent through joined quit")
         if args.expect == "green":
@@ -403,13 +422,67 @@ def check_preview(args, call, probe_json, win, capture):
     print("PASS preview: actual Backend/Command inspects applied bytes before any preview; hero follows workspace")
 
 
+def check_live_preview(args, call, probe_json, win, capture, log, profile):
+    before = installed_state(profile)
+    require(call("m9Editor", "previewUnits") == "PASS", "preview JS units failed")
+    require(call("m9Editor", "inspectFixtures") == "true", "could not start fixture inspections")
+    receipts = until(lambda: probe_json("inspectionResults"), "inspections did not settle")
+    require([row[:3] for row in receipts] == [[True, "", ""], [False, "process", "SpecialPanel.qml"], [True, "", ""]],
+            f"static admission prerequisites not reached: {receipts}")
+    for name in ("Zebra Clock", "Amber Renderer"):
+        require(call("m9Editor", "addFixturePlugin", name) == "true", f"could not add {name}")
+    if args.expect == "red":
+        state = probe_json("livePreview")
+        require(state == {"pills": 2, "admitted": [], "refused": [], "native": [], "content": False}
+                and ADMITTED_CONSTRUCTION not in log.read_text(), f"missing admitted view assertion not reached: {state}")
+        capture("live-preview", win)
+        print("PASS red: both installed rows added and static receipts settled; admitted M8 view is missing")
+        return
+
+    def admitted_visible():
+        state = probe_json("livePreview")
+        if (state and state["content"] and len(state["admitted"]) == 1
+                and state["admitted"][0][:3] == ["panel", "instantiated", True]):
+            return state
+        return None
+
+    state = until(admitted_visible, "admitted M8 view did not render in the editor owner")
+    require(not state["refused"] and not state["native"] and ADMITTED_CONSTRUCTION in log.read_text(),
+            f"missing completion marker or an out-of-owner/refused view appeared: {state}")
+    require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
+            "preview changed installed/native state")
+    boxes = until(lambda: probe_json("refusalGeometry"), "refused pane has no visible caption")
+    _, _, pane_width, pane_height = boxes["pane"]
+    x, y, width, height = boxes["caption"]
+    delta = (x + width / 2 - pane_width / 2, y + height / 2 - pane_height / 2)
+    require(width > 0 and height > 0 and abs(delta[0]) <= 0.5, f"refusal caption is not horizontally centered: {boxes}")
+    require(delta[1] > 0.5 if args.expect == "old-caption" else abs(delta[1]) <= 0.5,
+            f"unexpected refusal caption vertical offset {delta[1]}: {boxes}")
+    (profile / "refusal-geometry.json").write_text(json.dumps(boxes) + "\n")
+    print(f"PASS refusal caption ({args.expect}): center offset {delta}")
+    capture("live-preview", win)
+    if args.capture:
+        pixels = command("magick", str(profile / "live-preview.png"), "-fill", "black", "+opaque", "#ba187c",
+                         "-fill", "white", "-opaque", "#ba187c", "-format", "%[fx:mean*w*h]", "info:", check=True)
+        require(float(pixels.stdout) > 1000, "admitted panel pixels missing from output")
+    require(call("m9Editor", "releasePreview") == "true", "release acknowledgement was not observed")
+    snapshot = state["admitted"][0][3]
+    until(lambda: not list(profile.glob(f"**/preview/*/{snapshot}")), "released preview root was not pruned")
+    messages = log.read_text()
+    require("m9-preview-content-destroyed" in messages
+            and messages.index("m9-preview-ack-mounted") < messages.index("m9-preview-content-destroyed"),
+            "release did not acknowledge mounted content before destruction and pruning")
+    print("PASS release: acknowledgement with mounted content, destruction, then folder absent")
+    print(f"PASS live-preview: owner-scoped panel rendered; no refused/native view: {state}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview"), default="window")
-    parser.add_argument("--expect", choices=("red", "green"), required=True)
+    parser.add_argument("--case", choices=("window", "preview", "live-preview"), default="window")
+    parser.add_argument("--expect", choices=("red", "green", "old-caption"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     args = parser.parse_args()
     require(Path.cwd() == ROOT and Path(os.environ["TMPDIR"]) == ROOT / "tmp", "wrong guest workspace")

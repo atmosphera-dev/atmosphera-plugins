@@ -15,7 +15,13 @@
     "close": "Close",
     "hero-title": "Pick a piece to change",
     "hero-empty": "Add an installed plugin to set up your workspace.",
-    "hero-pick": "Click any piece on the left: something on a bar, the calendar, a desktop widget. Its code opens here, and the piece changes as you type."
+    "hero-pick": "Click any piece on the left: something on a bar, the calendar, a desktop widget. Its code opens here, and the piece changes as you type.",
+    "preview-loading": "Loading preview...",
+    "preview-old-loading": "Showing the previous preview while this one loads",
+    "preview-unavailable": "No live preview. Click to edit.",
+    "preview-old-unavailable": "Showing the previous preview. This edit cannot be previewed.",
+    "preview-error": "This preview could not load",
+    "preview-old-error": "Showing the previous preview. This edit could not load."
   },
   "panel": {
     "title": "QML Playground",
