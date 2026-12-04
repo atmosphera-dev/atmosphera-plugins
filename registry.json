@@ -2875,7 +2875,7 @@
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-10-11",
+      "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",

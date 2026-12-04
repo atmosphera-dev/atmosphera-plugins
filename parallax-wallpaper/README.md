@@ -1,7 +1,8 @@
 # Parallax Wallpaper
 
-> Wallpaper parallax is built into Atmosphera 0.14. This plugin is retired on
-> 0.14 and later; its catalog entry remains for older shells.
+> Wallpaper parallax is built into Atmosphera 0.14. This catalog revision
+> requires Atmosphera 0.14 and is retired there. On an earlier release, use
+> a plugin revision that supports your shell.
 
 A [Noctalia Shell](https://github.com/noctalia/noctalia-shell) plugin that adds a parallax effect to the wallpaper.
 
