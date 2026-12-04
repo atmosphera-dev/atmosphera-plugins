@@ -3,6 +3,7 @@
     readonly property string owner: "@OWNER@"
     property var firstEngine: null
     property var inspections: null
+    property var historyReceipt: null
     readonly property var watchedReleases: new Set()
     function main(key) { return Service.getPluginAPI(key)?.mainInstance; }
     function engine() { return main(owner)?.backend; }
@@ -85,6 +86,25 @@
       const row = editorFixture.engine().editorPlugins().find(plugin => plugin.name === name);
       return !!row && editorFixture.window().addPlugin(row);
     }
+    function applyFixtureOpen(key: string, file: string): void { editorFixture.window().openFile(key, file); }
+    function applyFixtureControl(): string {
+      const win = editorFixture.window();
+      const button = editorFixture.find(win?.contentItem, "playgroundApply");
+      if (!button?.visible)
+        return "null";
+      const center = button.mapToItem(win.contentItem, button.width / 2, button.height / 2);
+      return JSON.stringify({enabled: button.enabled, point: [Math.round(center.x), Math.round(center.y)]});
+    }
+    function applyFixtureHistory(key: string): void {
+      editorFixture.historyReceipt = null;
+      editorFixture.engine().history(key).then(receipt => { editorFixture.historyReceipt = receipt; });
+    }
+    function applyFixtureHistoryReceipt(): string { return JSON.stringify(editorFixture.historyReceipt); }
+    function applyFixtureNative(key: string): string {
+      const api = Service.getPluginAPI(key);
+      return JSON.stringify(api?.mainInstance ? {path: api.pluginDir, value: api.mainInstance.value} : null);
+    }
+    function applyFixtureEnable(key: string): void { Service.enablePlugin(key, true); }
     function inspectFixtures(): bool {
       const engine = editorFixture.engine();
       const rows = engine.editorPlugins();

@@ -160,7 +160,7 @@ def check_edges(boxes):
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    live = args.case in ("live-preview", "code-tabs", "files", "drafts")
+    live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply")
     preview = live or args.case == "preview"
     seed(profile, catalog, keys, preview=preview, live_preview=live)
     seed_editor_preferences(profile)
@@ -855,6 +855,63 @@ def check_draft_input(args, call, probe_json, profile, owner, win, capture, obse
     return key, file, edited, journal, contents, originals, before
 
 
+def check_apply_readback(call, probe_json, profile, owner, observe_promotion, before):
+    source_id = owner.split(":", 1)[0]
+    plugin_id, file = "playground-example-clock", "Value.qml"
+    key = f"{source_id}:{plugin_id}"
+    install = profile / "config" / "plugins" / key / "1.0.0"
+    original = (install / file).read_text()
+    # Edit the actual installed fixture's value through Qt's TextEdit.
+    require('"shipped"' in original, "native reader fixture has no shipped marker")
+    call("m9Editor", "applyFixtureOpen", key, file)
+    state = until(lambda: exact_draft_source(probe_json, key, file, original), "could not read native sibling in the editor")
+    x, y, _, _ = state["boxes"][-1]
+    click_fixture_point((round(x + 8), round(y + 8)))
+    until(lambda: (state := exact_draft_source(probe_json, key, file, original)) and state["sourceFocused"],
+          "native sibling did not take text focus")
+    # From end of document: skip the final newline, space, brace and quote.
+    fixture_input("key", "ctrl-end")
+    for _ in range(4):
+        fixture_input("key", "left")
+    fixture_input("key", "shift-1")
+    edited = original.replace('"shipped"', '"shipped!"')
+    until(lambda: exact_draft_source(probe_json, key, file, edited), "native sibling edit did not reach the source")
+    journal = profile / "config" / "plugins" / owner / "data" / "drafts" / f"{plugin_id}-{source_id}" / "draft.json"
+    until(lambda: journal.is_file() and json.loads(journal.read_text())["changes"] == {file: edited},
+          "native sibling edit was not durable")
+    draft_base = json.loads(journal.read_text())["base"]
+    observe_promotion("native sibling draft")
+    require(installed_state(profile) == before and probe_json_for_key(call, "applyFixtureNative", key) is None,
+            "the disabled plugin loaded or changed during preview")
+
+    def history():
+        call("m9Editor", "applyFixtureHistory", key)
+        return until(lambda: probe_json("applyFixtureHistoryReceipt"), "history read did not settle")
+
+    control = until(lambda: (row := probe_json("applyFixtureControl")) and row["enabled"] and row, "Apply never enabled")
+    click_fixture_point(control["point"])
+    until(lambda: not journal.exists(), "Apply did not clear the applied generation")
+    require(installed_state(profile) == before and probe_json_for_key(call, "applyFixtureNative", key) is None,
+            "Apply enabled or loaded the disabled plugin")
+    after = history()
+    require(after["ok"] and len(after["value"]) == 2 and after["value"][0]["current"]
+            and after["value"][1]["commit"] == draft_base and after["value"][1]["kind"] == "original",
+            f"Apply did not append one current row above the draft's original base: {after}")
+    observe_promotion("native Apply")
+    call("m9Editor", "applyFixtureEnable", key)
+    native = until(lambda: (row := probe_json_for_key(call, "applyFixtureNative", key)) and row.get("value") == "shipped!" and row,
+                   "first native Main did not read the sibling from Apply")
+    native_root = Path(unquote(urlsplit(native["path"]).path))
+    require(native_root != install and native_root.name.endswith(after["value"][0]["commit"][:12])
+            and (native_root / file).read_text() == edited and (install / file).read_text() == original,
+            f"native Main loaded the wrong path or overwrote installed bytes: {native}")
+    print("PASS native Apply: real button, one history row, still disabled until normal enable, first native Main reads edited sibling")
+
+
+def probe_json_for_key(call, method, key):
+    return json.loads(call("m9Editor", method, key) or "null")
+
+
 def check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry):
     before = installed_state(profile)
     check_release_event_units()
@@ -917,6 +974,8 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
     recovery = None
     if args.case == "drafts":
         recovery = check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before)
+    if args.case == "apply":
+        check_apply_readback(call, probe_json, profile, owner, observe_promotion, before)
     if args.case in ("code-tabs", "files"):
         require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
                 "opening source changed installed/native state")
@@ -937,7 +996,7 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts"), default="window")
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply"), default="window")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
