@@ -1,7 +1,7 @@
 {
     "id": "file-search",
     "name": "File Search",
-  "version": "1.0.14",
+  "version": "1.0.15",
     "minNoctaliaVersion": "4.1.2",
   "minAtmospheraVersion": "0.14.0",
     "author": "ericbreh",

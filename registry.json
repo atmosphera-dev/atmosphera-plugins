@@ -6,7 +6,7 @@
       "author": "domovoy#arch",
       "description": "Watch model digests in ~/Digest; highlight new finds and browse their titles and summaries.",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "Digest",
@@ -510,7 +510,7 @@
       "author": "Noctalia Team",
       "description": "Create and manage custom predefined color schemes with a visual color editor.",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Theming",
         "Utility"
@@ -527,7 +527,7 @@
       "author": "elrondforwin",
       "description": "An analog cookie-shaped clock desktop widget. Features a sine-wave cookie background, hour/minute/second hands, dial marks and date bubbless.",
       "license": "GPLv3",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Desktop",
         "Fun"
@@ -544,7 +544,7 @@
       "author": "balor",
       "description": "Currency conversion utility via launcher and bar widget",
       "license": "MIT",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Launcher",
         "Utility"
@@ -561,7 +561,7 @@
       "author": "ronin ck",
       "description": "A custom battery icon.",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "System"
@@ -579,7 +579,7 @@
       "author": "Noctalia Team",
       "description": "Define and run custom shell commands from the launcher",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Launcher"
       ],
@@ -595,7 +595,7 @@
       "author": "spiros132",
       "description": "Custom stickers (images) that you can put on the desktop as desktop widgets.",
       "license": "MIT",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop",
@@ -612,7 +612,7 @@
       "author": "Vikthor",
       "description": "Desktop widget that displays a daily quote with a scramble decode animation",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Desktop",
         "Fun"
@@ -630,7 +630,7 @@
       "author": "DigitallyRefined",
       "description": "Fetches a new daily wallpaper from Bing or NASA",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop",
@@ -648,7 +648,7 @@
       "author": "HAVEKziad",
       "description": "Audio visualizer desktop widget — bars, wave, or mirror. Supports all directions. Transparent, follows color scheme.",
       "license": "MIT",
-      "version": "2.0.6",
+      "version": "2.0.7",
       "tags": [
         "Desktop",
         "Audio"
@@ -665,7 +665,7 @@
       "author": "fstanis",
       "description": "View live display settings from wlr-randr and permanent niri KDL output configuration",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -684,7 +684,7 @@
       "author": "Ben Hilton",
       "description": "An IPC-driven dmenu replacement that lets external scripts present choices through a Noctalia panel.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Panel",
         "Productivity",
@@ -704,7 +704,7 @@
       "author": "Ronin-CK",
       "description": "DNS Manager with custom server support for Noctalia.",
       "license": "MIT",
-      "version": "1.2.5",
+      "version": "1.2.6",
       "tags": [
         "Bar",
         "Network"
@@ -721,7 +721,7 @@
       "author": "Hy4ri",
       "description": "Change the lightbar color of your DualShock 4 or DualSense controller with a color picker and recent color history.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Hardware",
         "Gaming",
@@ -739,7 +739,7 @@
       "author": "Noctalia Team",
       "description": "Lemmy's fancy circular audio visualizer.",
       "license": "MIT",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "tags": [
         "Desktop",
         "Audio"
@@ -756,7 +756,7 @@
       "author": "ericbreh",
       "description": "File search from the launcher.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Launcher",
         "Productivity"
@@ -773,7 +773,7 @@
       "author": "Sergio Mendolia",
       "description": "Search for GIFs on Giphy from the Launcher.",
       "license": "MIT",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
@@ -791,7 +791,7 @@
       "author": "Thomas Philippo",
       "description": "Monitor your git repositories from the Noctalia bar. See open issues and pull requests at a glance, without leaving your desktop.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Development",
         "Bar",
@@ -810,7 +810,7 @@
       "author": "xevrion",
       "description": "Displays your GitHub contribution graph as a desktop widget. Works without a token via your public profile, or with a personal access token for private contributions.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Desktop",
         "Development",
@@ -829,7 +829,7 @@
       "author": "linuxmobile",
       "description": "Display GitHub activity from users you follow and activity on your repos",
       "license": "MIT",
-      "version": "1.3.12",
+      "version": "1.3.13",
       "tags": [
         "Bar",
         "Panel",
@@ -848,7 +848,7 @@
       "author": "vasqs",
       "description": "Habitica dashboard and task scorer for Noctalia Shell with official avatar sprite rendering.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -867,7 +867,7 @@
       "author": "Pozzoo",
       "description": "Monitor and control Home Assistant entities from the bar. Requires qt6-websockets.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Panel",
@@ -885,7 +885,7 @@
       "author": "Noctalia Team",
       "description": "A simple Hello World plugin demonstrating functionalities. For developers only.",
       "license": "MIT",
-      "version": "1.2.16",
+      "version": "1.2.17",
       "tags": [
         "Development"
       ],

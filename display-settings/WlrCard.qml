@@ -1,7 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
 OutputCard {
+  theme: pluginApi?.theme ?? null
   id: root
 
   property var output
@@ -14,6 +17,8 @@ OutputCard {
   Repeater {
     model: root.buildProperties()
     delegate: OutputProperty {
+      required property var modelData
+      theme: root.theme
       Layout.fillWidth: true
       label: modelData.label
       value: modelData.value

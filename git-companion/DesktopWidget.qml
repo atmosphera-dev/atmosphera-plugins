@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   readonly property var cfg: pluginApi?.pluginSettings ?? ({})
@@ -25,23 +25,23 @@ DraggableDesktopWidget {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: Style.marginL
-    spacing: Style.marginS
+    anchors.margins: root.theme.marginL
+    spacing: root.theme.marginS
 
     AtmoIcon {
       Layout.alignment: Qt.AlignHCenter
       icon: root.platform === 'gitlab' ? 'brand-gitlab' : "brand-github"
-      pointSize: Style.fontSizeXXL
+      pointSize: root.theme.fontSizeXXL
     }
     NText {
       Layout.alignment: Qt.AlignHCenter
-      font.pointSize: Style.fontSizeM
+      font.pointSize: root.theme.fontSizeM
       text: root.selectedRepo
     }
     NText {
       Layout.alignment: Qt.AlignHCenter
-      color: AtmoColor.mOnSurfaceVariant
-      font.pointSize: Style.fontSizeS
+      color: root.theme.mOnSurfaceVariant
+      font.pointSize: root.theme.fontSizeS
       text: root.text
     }
   }

@@ -7,6 +7,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  property var theme
   id: root
 
   required property ShellScreen screen
@@ -58,6 +59,7 @@ Item {
     Component {
       id: verticalPillComponent
       BarPillHorizontal {
+        theme: root.theme
         tooltipApi: root.tooltipApi
         barLayout: root.barLayout
         screen: root.screen
@@ -94,6 +96,7 @@ Item {
     Component {
       id: horizontalPillComponent
       BarPillHorizontal {
+        theme: root.theme
         tooltipApi: root.tooltipApi
         barLayout: root.barLayout
         screen: root.screen

@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var platform: pluginApi?.field("platform")
@@ -11,7 +12,7 @@ ColumnLayout {
   readonly property var group: pluginApi?.field("group")
   readonly property var interval: pluginApi?.field("refreshInterval")
   readonly property bool settingsDirty: false
-  spacing: Style.marginL
+  spacing: root.theme.marginL
   NPluginSettingsField {
     field: root.platform
     NComboBox {

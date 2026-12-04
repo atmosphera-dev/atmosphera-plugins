@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
@@ -18,25 +18,25 @@ DraggableDesktopWidget {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: Style.marginL
-    spacing: Style.marginS
+    anchors.margins: root.theme.marginL
+    spacing: root.theme.marginS
 
     AtmoIcon {
       icon: "noctalia"
-      pointSize: Style.fontSizeXXL
+      pointSize: root.theme.fontSizeXXL
       Layout.alignment: Qt.AlignHCenter
     }
 
     NText {
       text: root.message
-      font.pointSize: Style.fontSizeM
+      font.pointSize: root.theme.fontSizeM
       Layout.alignment: Qt.AlignHCenter
     }
 
     NText {
       text: "Desktop Widget"
-      font.pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurfaceVariant
+      font.pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurfaceVariant
       Layout.alignment: Qt.AlignHCenter
     }
   }

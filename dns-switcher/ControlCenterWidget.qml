@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -23,8 +23,8 @@ AtmoIconButton {
 
     property bool isActive: mainInstance?.isCustomDns || false
 
-    colorBg: isActive ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-    colorFg: isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+    colorBg: isActive ? root.theme.mPrimary : root.theme.mSurfaceVariant
+    colorFg: isActive ? root.theme.mOnPrimary : root.theme.mOnSurface
 
     tooltipText: mainInstance?.currentDnsName || pluginApi?.tr("plugin.title") || "DNS Switcher"
 

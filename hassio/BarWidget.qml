@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -59,23 +59,23 @@ AtmoIconButton {
     colorFg: {
         switch (root._status) {
         case "Connected":
-            return AtmoColor.mPrimary;
+            return root.theme.mPrimary;
         case "Connecting":
-            return AtmoColor.mOnError;
+            return root.theme.mOnError;
         case "Disconnected":
-            return AtmoColor.mError;
+            return root.theme.mError;
         case "AuthFailed":
-            return AtmoColor.mError;
+            return root.theme.mError;
         case "Unconfigured":
-            return AtmoColor.mOnSurfaceVariant;
+            return root.theme.mOnSurfaceVariant;
         default:
-            return AtmoColor.mOnSurfaceVariant;
+            return root.theme.mOnSurfaceVariant;
         }
     }
 
-    colorBg: AtmoColor.mSurfaceVariant
-    colorBgHover: AtmoColor.mHover
-    colorFgHover: AtmoColor.mOnHover
+    colorBg: root.theme.mSurfaceVariant
+    colorBgHover: root.theme.mHover
+    colorFgHover: root.theme.mOnHover
     colorBorder: "transparent"
     colorBorderHover: "transparent"
 
@@ -85,7 +85,7 @@ AtmoIconButton {
         status: root._statusLabel
     })
 
-    implicitHeight: root.layout?.barHeight ?? Style.barHeight
+    implicitHeight: root.layout?.barHeight ?? root.theme.barHeight
 
     // Pulse only when actively trying to connect (token present, socket live, not yet authed)
     SequentialAnimation on opacity {

@@ -1,23 +1,23 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 RowLayout {
+  property var theme
   id: root
   property string label: ""
   property string value: ""
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     text: root.label
-    pointSize: Style.fontSizeS; color: AtmoColor.mOnSurfaceVariant
-    Layout.preferredWidth: 120 * Style.uiScaleRatio
+    pointSize: root.theme.fontSizeS; color: root.theme.mOnSurfaceVariant
+    Layout.preferredWidth: 120 * root.theme.uiScaleRatio
   }
   NText {
     text: root.value
-    pointSize: Style.fontSizeS; color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeS; color: root.theme.mOnSurface
     Layout.fillWidth: true
   }
 }

@@ -4,6 +4,8 @@ import qs.Modules.DesktopWidgets
 import qs.Services.Media
 
 DraggableDesktopWidget {
+    required property var pluginApi
+    readonly property var theme: pluginApi.theme
     id: root
     property var widgetSettings: null
 
@@ -33,6 +35,7 @@ DraggableDesktopWidget {
     height: implicitHeight
 
     VisCore {
+        theme: root.theme
         anchors.fill:    parent
         orientation:     root.widgetDirection
         widgetScaleHint: root.widgetScale

@@ -1,34 +1,34 @@
 import QtQuick
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+  property var theme
   id: root
 
   property string label: ""
   property bool active: false
-  property real horizontalPadding: Style.marginM
+  property real horizontalPadding: root.theme.marginM
 
   signal activated()
 
   property bool hovered: false
 
   width: text.implicitWidth + horizontalPadding * 2
-  height: 28 * Style.uiScaleRatio
-  radius: Style.radiusS
+  height: 28 * root.theme.uiScaleRatio
+  radius: root.theme.radiusS
   color: active
-    ? Qt.rgba(AtmoColor.mPrimary.r, AtmoColor.mPrimary.g, AtmoColor.mPrimary.b, 0.18)
-    : hovered ? AtmoColor.mSurface : "transparent"
-  border.color: active ? AtmoColor.mPrimary : AtmoColor.mOutline
-  border.width: Style.borderS
+    ? Qt.rgba(root.theme.mPrimary.r, root.theme.mPrimary.g, root.theme.mPrimary.b, 0.18)
+    : hovered ? root.theme.mSurface : "transparent"
+  border.color: active ? root.theme.mPrimary : root.theme.mOutline
+  border.width: root.theme.borderS
   Behavior on color { ColorAnimation { duration: 100 } }
 
   NText {
     id: text
     anchors.centerIn: parent
     text: root.label
-    pointSize: Style.fontSizeXS
-    color: root.active ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeXS
+    color: root.active ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
     font.weight: root.active ? 600 : 400
   }
 

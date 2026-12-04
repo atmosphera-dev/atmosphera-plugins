@@ -1,7 +1,7 @@
 {
   "id": "daily-quote",
   "name": "Daily Quote",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "minNoctaliaVersion": "4.7.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "Vikthor",

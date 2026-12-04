@@ -1,12 +1,14 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.System
 import qs.Widgets
 
 ColumnLayout {
+	readonly property var theme: pluginApi?.theme ?? null
 	id: root
-	spacing: Style.marginM
+	spacing: root.theme.marginM
 
 	property var pluginApi: null
 	property var widgetSettings: null
@@ -54,24 +56,26 @@ ListView {
     Layout.minimumHeight: root.userQuotes.length > 0 ? 60 : 0
     Layout.maximumHeight: 220
     clip: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     model: root.userQuotes
     visible: root.userQuotes.length > 0
 
     delegate: Rectangle {
+        required property int index
+        required property var modelData
         id: quoteCard
         width: quotesList.width
-        height: quoteContent.height + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusM
+        height: quoteContent.height + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusM
 
         RowLayout {
             id: quoteRow
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Style.marginM
-            spacing: Style.marginS
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginS
 
             ColumnLayout {
                 id: quoteContent
@@ -80,15 +84,15 @@ ListView {
 
                 NText {
                     text: modelData.text
-                    color: AtmoColor.mOnSurface
-                    pointSize: Style.fontSizeS
+                    color: root.theme.mOnSurface
+                    pointSize: root.theme.fontSizeS
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                 }
                 NText {
                     text: modelData.author ? "\u2014 " + modelData.author : ""
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
                     visible: modelData.author && modelData.author !== ""
                     Layout.fillWidth: true
                 }
@@ -96,7 +100,7 @@ ListView {
 
             AtmoIconButton {
                 icon: "close"
-                color: hovering ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+                color: hovering ? root.theme.mError : root.theme.mOnSurfaceVariant
                 Layout.alignment: Qt.AlignTop
                 onClicked: {
                     var quotes = root.userQuotes.slice();
@@ -119,7 +123,7 @@ ListView {
 
 	ColumnLayout {
 		Layout.fillWidth: true
-		spacing: Style.marginS
+		spacing: root.theme.marginS
 
 		NTextInput {
 			id: newQuoteInput
