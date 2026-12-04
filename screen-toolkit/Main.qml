@@ -217,7 +217,7 @@ function clearPaletteResult() {
         function onFailed() {
             root.isRunning  = false
             root.activeTool = ""
-            ToastService.showError(pluginApi?.tr("messages.picker-cancelled"))
+            root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("messages.picker-cancelled") })
         }
     }
     Connections {
@@ -233,7 +233,7 @@ function clearPaletteResult() {
             root.activeTool = ""
             var template = pluginApi?.tr(messageKey)
             var msg = messageArg !== "" ? template.replace("{dep}", messageArg) : template
-            ToastService.showError(msg)
+            root.pluginApi?.showToast?.({ kind: "error", title: msg })
         }
     }
     Connections {
@@ -247,7 +247,7 @@ function clearPaletteResult() {
         function onFailed() {
             root.isRunning  = false
             root.activeTool = ""
-            ToastService.showError(pluginApi?.tr("messages.no-qr"))
+            root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("messages.no-qr") })
         }
     }
     Connections {
@@ -261,7 +261,7 @@ function clearPaletteResult() {
             root.activeTool = ""
             var template = pluginApi?.tr(messageKey)
             var msg = messageArg !== "" ? template.replace("{dep}", messageArg) : template
-            ToastService.showError(msg)
+            root.pluginApi?.showToast?.({ kind: "error", title: msg })
         }
     }
     Connections {
@@ -275,7 +275,7 @@ function clearPaletteResult() {
         function onFailed() {
             root.isRunning  = false
             root.activeTool = ""
-            ToastService.showError(pluginApi?.tr("messages.palette-failed"))
+            root.pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("messages.palette-failed") })
         }
     }
     RegionSelector {
@@ -390,7 +390,7 @@ function clearPaletteResult() {
         annotateRegionState.worker = null
         const policy = worker.actionPolicy
         annotateOverlay.finishCapture(code === 0 ? region : "", screen, policy)
-        if (code !== 0 && policy?.context.current()) ToastService.showError(pluginApi.tr("messages.capture-failed"))
+        if (code !== 0 && policy?.context.current()) root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.capture-failed") })
         root.activeTool = ""
         root.isRunning = false
     }
@@ -434,10 +434,10 @@ function clearPaletteResult() {
                     var pw  = parseInt(wh[0]) || 400
                     var ph  = parseInt(wh[1]) || 300
                     pinOverlay.addPin(imgPath, pw, ph, root._regionScreen)
-                    ToastService.showNotice(pluginApi.tr("messages.pinned"))
+                    root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("messages.pinned") })
                 }
             } else if (code !== 0) {
-                ToastService.showError(pluginApi.tr("messages.capture-failed"))
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.capture-failed") })
             }
         }
     }
@@ -450,9 +450,9 @@ function clearPaletteResult() {
             var path = pinFileProc.stdout.text.trim()
             if (code === 0 && path !== "") {
                 pinOverlay.addPin(path, 600, 400, root._regionScreen)
-                ToastService.showNotice(pluginApi.tr("messages.pinned"))
+                root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("messages.pinned") })
             } else if (code === 2) {
-                ToastService.showError(pluginApi.tr("messages.no-file-picker"))
+                root.pluginApi?.showToast?.({ kind: "error", title: pluginApi.tr("messages.no-file-picker") })
             }
         }
     }

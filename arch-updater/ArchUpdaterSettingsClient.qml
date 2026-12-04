@@ -37,10 +37,10 @@ Item {
     if (_worker)
       _worker.refresh(notify);
   }
-  function update() {
+  function update(notify = backgroundFeedback, completion = () => notify) {
     if (!current)
       return false;
-    return admitUpdate(cfg.updateCmd || defaults.updateCmd || "", actionSettings().toast);
+    return admitUpdate(cfg.updateCmd || defaults.updateCmd || "", actionSettings().toast, notify, completion);
   }
   function refreshAfterUpdate() {
     // A pre-exit query may still be in flight. Replace that read so it cannot

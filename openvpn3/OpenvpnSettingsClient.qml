@@ -61,12 +61,12 @@ Item {
   function isSessionActive(path) { return observation.isSessionActive(path); }
   function clearLogs() { if (current) observation.clearLogs(); }
   function loadConfigDetails(path) { if (current) observation.loadConfigDetails(path); }
-  function connectTo(path) { if (current) observation.connectTo(path, showNotifications); }
-  function disconnectFrom(path) { if (current) observation.disconnectFrom(path, showNotifications); }
-  function restartSession(path) { if (current) observation.restartSession(path, showNotifications); }
-  function importConfig(path, name, persistent) { if (current) observation.importConfig(path, name, persistent, showNotifications); }
-  function renameConfig(path, name) { if (current) observation.renameConfig(path, name, showNotifications); }
-  function deleteConfig(path) { if (current) observation.deleteConfig(path, showNotifications); }
+  function connectTo(path, notify) { if (current) observation.connectTo(path, showNotifications ? notify : null); }
+  function disconnectFrom(path, notify) { if (current) observation.disconnectFrom(path, showNotifications ? notify : null); }
+  function restartSession(path, notify) { if (current) observation.restartSession(path, showNotifications ? notify : null); }
+  function importConfig(path, name, persistent, notify) { if (current) observation.importConfig(path, name, persistent, showNotifications ? notify : null); }
+  function renameConfig(path, name, notify) { if (current) observation.renameConfig(path, name, showNotifications ? notify : null); }
+  function deleteConfig(path, notify) { if (current) observation.deleteConfig(path, showNotifications ? notify : null); }
   property bool _constructed: false
   onCurrentChanged: if (!current && _constructed) retire(root)
   Component.onCompleted: _constructed = true

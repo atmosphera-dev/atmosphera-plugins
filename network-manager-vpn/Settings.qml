@@ -31,7 +31,8 @@ ColumnLayout {
   onPendingDeleteUuidChanged: deleteBusy = false
 
   function confirmRemoval() {
-    const result = main?.removeConnection(pendingDeleteUuid, pluginApi?.runtimeContext);
+    const api = pluginApi;
+    const result = main?.removeConnection(pendingDeleteUuid, api?.runtimeContext, request => api?.showToast?.(root, request));
     deleteBusy = result === "busy";
     if (result !== "accepted") return;
     pendingDeleteUuid = "";

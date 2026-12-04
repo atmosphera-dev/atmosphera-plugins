@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -21,6 +23,10 @@ Item {
     readonly property var _panelToken: ({})
     property bool _constructed: false
     property bool _logsRequested: true
+    function feedbackForPanel() {
+        const api = pluginApi
+        return request => api?.showToast?.(root, request)
+    }
     function syncPanelDemand() {
         if (!_constructed) return;
         if (_panelClient && (_panelClient !== main || !visible)) {
@@ -210,7 +216,7 @@ Item {
                             icon: "plus"
                             enabled: root.importFilePath.trim() !== "" && root.importName.trim() !== ""
                             onClicked: {
-                                if (main) main.importConfig(root.importFilePath.trim(), root.importName.trim(), root.importPersistent)
+                                if (root.main) root.main.importConfig(root.importFilePath.trim(), root.importName.trim(), root.importPersistent, root.feedbackForPanel())
                                 root.showImport = false
                                 root.importFilePath = ""
                                 root.importName = ""
@@ -270,6 +276,7 @@ Item {
                                 model: root.sessionList
 
                                 VpnListItem {
+                                    required property var modelData
                                     pluginApi: root.pluginApi
                                     name: modelData.name
                                     configPath: modelData.configPath
@@ -280,20 +287,20 @@ Item {
                                     isPaused: modelData.isPaused ?? false
                                     stats: main && main.sessionStats ? main.sessionStats[modelData.sessionPath] ?? null : null
                                     onButtonClicked: {
-                                        if (!main) return
-                                        main.disconnectFrom(modelData.sessionPath)
+                                        if (!root.main) return
+                                        root.main.disconnectFrom(modelData.sessionPath, root.feedbackForPanel())
                                     }
                                     onRenameRequested: (path, newName) => {
-                                        if (!main) return
-                                        main.renameConfig(path, newName)
+                                        if (!root.main) return
+                                        root.main.renameConfig(path, newName, root.feedbackForPanel())
                                     }
                                     onDeleteRequested: (path) => {
-                                        if (!main) return
-                                        main.deleteConfig(path)
+                                        if (!root.main) return
+                                        root.main.deleteConfig(path, root.feedbackForPanel())
                                     }
                                     onRestartRequested: (sessionPath) => {
-                                        if (!main) return
-                                        main.restartSession(sessionPath)
+                                        if (!root.main) return
+                                        root.main.restartSession(sessionPath, root.feedbackForPanel())
                                     }
                                 }
                             }
@@ -336,6 +343,7 @@ Item {
                                 }
 
                                 VpnListItem {
+                                    required property var modelData
                                     pluginApi: root.pluginApi
                                     name: modelData.name
                                     configPath: modelData.path
@@ -345,16 +353,16 @@ Item {
                                     isPersistent: main?.configDetails[modelData.path]?.persistent ?? false
                                     details: main?.configDump[modelData.path] ?? null
                                     onButtonClicked: {
-                                        if (!main) return
-                                        main.connectTo(modelData.path)
+                                        if (!root.main) return
+                                        root.main.connectTo(modelData.path, root.feedbackForPanel())
                                     }
                                     onRenameRequested: (path, newName) => {
-                                        if (!main) return
-                                        main.renameConfig(path, newName)
+                                        if (!root.main) return
+                                        root.main.renameConfig(path, newName, root.feedbackForPanel())
                                     }
                                     onDeleteRequested: (path) => {
-                                        if (!main) return
-                                        main.deleteConfig(path)
+                                        if (!root.main) return
+                                        root.main.deleteConfig(path, root.feedbackForPanel())
                                     }
                                     onShowDetailsRequested: (path) => {
                                         if (!main) return
@@ -477,6 +485,7 @@ Item {
                                         model: main?.sessionLogs ?? []
 
                                         delegate: NText {
+                                            required property var modelData
                                             width: parent ? parent.width : 0
                                             text: modelData.raw
                                             pointSize: Style.fontSizeXXS

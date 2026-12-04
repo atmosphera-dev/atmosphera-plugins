@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
   id: root
@@ -28,8 +27,8 @@ Item {
                                               backgroundFeedback: request => {
                                                 if (context.current()) root.pluginApi?.showToast?.(request);
                                               },
-                                              admitUpdate: function (command, toast) {
-                                                return root._admitUpdate(context, command, toast);
+                                              admitUpdate: function (command, toast, notify, completion) {
+                                                return root._admitUpdate(context, command, toast, notify, completion);
                                               },
                                               retire: function (retired) {
                                                 root._settingsConsumers.delete(context);
@@ -48,30 +47,38 @@ Item {
   readonly property bool refreshing: settingsConsumer?.refreshing ?? false
   readonly property bool noctaliaUpdate: settingsConsumer?.noctaliaUpdate ?? false
 
-  // Process to return the repo URL for a package
+  // Serialize package lookups. A query owns both its command and completion,
+  // so submitting another query cannot replace the recipient of stdout.
   Process {
     id: checkRepo
 
-    property string _output: ""
-    property var _callback: null
+    property var _pending: []
+    property var _active: null
+    stdout: StdioCollector { id: repoOutput }
 
-    stdout: SplitParser {
-      onRead: data => checkRepo._output += data + "\n"
+    function finishQuery(output) {
+      const query = _active;
+      _active = null;
+      Qt.callLater(startNextQuery);
+      query?.completed(output);
     }
 
-    onExited: {
-      if (_callback)
-        _callback(_output);
-      _output = "";
-      _callback = null;
-    }
-
-    function run(cmd, callback) {
-      _output = "";
-      _callback = callback;
-      command = cmd;
+    function startNextQuery() {
+      if (_active || _pending.length === 0)
+        return;
+      _active = _pending.shift();
+      command = _active.command;
       running = true;
     }
+
+    function runQuery(cmd, completed) {
+      _pending.push({ command: cmd, completed });
+      Qt.callLater(startNextQuery);
+    }
+
+    onExited: finishQuery(repoOutput.text)
+    // FailedToStart has no exited signal.
+    onRunningChanged: if (!running && _active) finishQuery("")
   }
 
   // Process to return the Homepage for a package
@@ -101,14 +108,14 @@ Item {
     }
   }
 
-  function openURL(source, id) {
+  function openURL(source, id, notify) {
     // Opens the page for the package
     // AUR and Flatpaks have the same URL for all packages but pacman can have multiple repos from which it sources
     // So it also checks the repo from which a package originates to open the correct URL
     var url = "";
     switch (source) {
     case "system":
-      checkRepo.run(["sh", "-c", "LC_ALL=C pacman -Si " + id + " 2>/dev/null | awk '/^Repository/  {print $3; exit}'"], output => {
+      checkRepo.runQuery(["sh", "-c", "LC_ALL=C pacman -Si " + id + " 2>/dev/null | awk '/^Repository/  {print $3; exit}'"], output => {
         var repo = output.trim();
         switch (repo) {
         case "cachyos-znver4":
@@ -131,7 +138,7 @@ Item {
           break;
         default:
           Logger.w("Arch Updater", "Failed to match repo: " + repo);
-          ToastService.showError("Failed to match repo: " + repo);
+          notify?.({ kind: "error", title: "Failed to match repo: " + repo });
           url = "";
           break;
         }
@@ -151,7 +158,7 @@ Item {
       break;
     default:
       Logger.w("Arch Updater", "Unkown source: " + source);
-      ToastService.showError("Unable to open URL\nUnkown source: " + source);
+      notify?.({ kind: "error", title: "Unable to open URL\nUnkown source: " + source });
       break;
     }
   }
@@ -181,15 +188,15 @@ Item {
   // generation nor the originating settings client owns this Process.
   property var _admittedUpdate: null
   readonly property bool updating: _admittedUpdate !== null
-  function _admitUpdate(context, command, toast) {
+  function _admitUpdate(context, command, toast, notify, completion) {
     if (!context.current() || !command)
       return false;
     if (updating) {
       if (toast)
-        ToastService.showNotice("An update command is already running");
+        notify?.({ kind: "notice", title: "An update command is already running" });
       return false;
     }
-    _admittedUpdate = { context, toast };
+    _admittedUpdate = { context, notify: toast ? completion?.() : null };
     Logger.i("Arch Updater", "Updating...");
     runUpdate.command = ["sh", "-c", command];
     runUpdate.running = true;
@@ -203,12 +210,10 @@ Item {
     _admittedUpdate = null;
     if (success) {
       Logger.i("Arch Updater", message);
-      if (admission.toast)
-        ToastService.showNotice(message);
+      admission.notify?.({ kind: "notice", title: message });
     } else {
       Logger.w("Arch Updater", message);
-      if (admission.toast)
-        ToastService.showError(message);
+      admission.notify?.({ kind: "error", title: message });
     }
     if (refreshOrigin && admission.context.current())
       _settingsConsumers.get(admission.context)?.refreshAfterUpdate();

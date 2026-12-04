@@ -199,7 +199,8 @@ Item {
         root.updater?.refresh(request => root.pluginApi?.showToast?.(root, request));
       } else if (action === "update") {
         Logger.d("Arch Updater", "Updating from context menu...");
-        root.updater?.update(); // Update
+        const api = root.pluginApi;
+        root.updater?.update(request => api?.showToast?.(root, request));
       }
     });
   }

@@ -1,15 +1,12 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 QtObject {
     id: root
 
     property var pluginSettings: pluginApi?.pluginSettings ?? ({})
 
-    readonly property var toast: ToastService
-    readonly property bool showNotifications: pluginSettings.showNotifications ?? true
     readonly property int pollInterval: (pluginSettings.pollInterval ?? 5) * 1000
 
     property var pluginApi: null
@@ -315,18 +312,23 @@ QtObject {
     // ==================== Restart ====================
     property var _restartProc: Process {
         property string targetSession: ""
-        property bool notifyErrors: true
+        property var notifyError: null
         onExited: (exitCode) => {
-            if (exitCode !== 0 && notifyErrors)
-                toast.showError(pluginApi?.tr("errors.restart"))
+            root.reportError(_restartProc, exitCode, "errors.restart")
             root._pending = {}
             root.refresh()
         }
     }
 
-    function restartSession(sessionPath, notificationPolicy) {
+    function reportError(process, code, key) {
+        const notify = process.notifyError
+        process.notifyError = null
+        if (code !== 0) notify?.({ kind: "error", title: pluginApi?.tr(key) })
+    }
+
+    function restartSession(sessionPath, notifyError) {
         if (_restartProc.running) return
-        _restartProc.notifyErrors = notificationPolicy === undefined ? showNotifications : notificationPolicy
+        _restartProc.notifyError = notifyError
         _restartProc.targetSession = sessionPath
         _restartProc.command = ["openvpn3", "session-manage", "--path", sessionPath, "--restart"]
         _restartProc.running = true
@@ -335,10 +337,9 @@ QtObject {
     // ==================== Connect ====================
     property var _connectProc: Process {
         property string targetConfig: ""
-        property bool notifyErrors: true
+        property var notifyError: null
         onExited: (exitCode) => {
-            if (exitCode !== 0 && notifyErrors)
-                toast.showError(pluginApi?.tr("errors.connect"))
+            root.reportError(_connectProc, exitCode, "errors.connect")
             root._pending = {}
             root.refresh()
         }
@@ -347,10 +348,9 @@ QtObject {
     // ==================== Disconnect ====================
     property var _disconnectProc: Process {
         property string targetPath: ""
-        property bool notifyErrors: true
+        property var notifyError: null
         onExited: (exitCode) => {
-            if (exitCode !== 0 && notifyErrors)
-                toast.showError(pluginApi?.tr("errors.disconnect"))
+            root.reportError(_disconnectProc, exitCode, "errors.disconnect")
             root._pending = {}
             root.refresh()
         }
@@ -361,11 +361,10 @@ QtObject {
         property string importFilePath: ""
         property string importName: ""
         property bool importPersistent: true
-        property bool notifyErrors: true
+        property var notifyError: null
         command: ["openvpn3", "config-import"]
         onExited: (exitCode) => {
-            if (exitCode !== 0 && notifyErrors)
-                toast.showError(pluginApi?.tr("errors.import"))
+            root.reportError(_importProc, exitCode, "errors.import")
             root._pending = {}
             root.refresh()
         }
@@ -375,10 +374,9 @@ QtObject {
     property var _renameProc: Process {
         property string renameOldPath: ""
         property string renameNewName: ""
-        property bool notifyErrors: true
+        property var notifyError: null
         onExited: (exitCode) => {
-            if (exitCode !== 0 && notifyErrors)
-                toast.showError(pluginApi?.tr("errors.rename"))
+            root.reportError(_renameProc, exitCode, "errors.rename")
             root._pending = {}
             root.refresh()
         }
@@ -387,10 +385,9 @@ QtObject {
     // ==================== Delete ====================
     property var _deleteProc: Process {
         property string targetPath: ""
-        property bool notifyErrors: true
+        property var notifyError: null
         onExited: (exitCode) => {
-            if (exitCode !== 0 && notifyErrors)
-                toast.showError(pluginApi?.tr("errors.delete"))
+            root.reportError(_deleteProc, exitCode, "errors.delete")
             root._pending = {}
             root.refresh()
         }
@@ -447,9 +444,9 @@ QtObject {
         _configProc.running = true
     }
 
-    function connectTo(configPath, notificationPolicy) {
+    function connectTo(configPath, notifyError) {
         if (_connectProc.running) return
-        _connectProc.notifyErrors = notificationPolicy === undefined ? showNotifications : notificationPolicy
+        _connectProc.notifyError = notifyError
         const p = Object.assign({}, _pending)
         p[configPath] = "connect"
         _pending = p
@@ -458,9 +455,9 @@ QtObject {
         _connectProc.running = true
     }
 
-    function disconnectFrom(sessionPath, notificationPolicy) {
+    function disconnectFrom(sessionPath, notifyError) {
         if (_disconnectProc.running) return
-        _disconnectProc.notifyErrors = notificationPolicy === undefined ? showNotifications : notificationPolicy
+        _disconnectProc.notifyError = notifyError
         const p = Object.assign({}, _pending)
         p[sessionPath] = "disconnect"
         _pending = p
@@ -469,9 +466,9 @@ QtObject {
         _disconnectProc.running = true
     }
 
-    function importConfig(filePath, name, persistent, notificationPolicy) {
+    function importConfig(filePath, name, persistent, notifyError) {
         if (_importProc.running) return
-        _importProc.notifyErrors = notificationPolicy === undefined ? showNotifications : notificationPolicy
+        _importProc.notifyError = notifyError
         const p = Object.assign({}, _pending)
         p["import"] = "import"
         _pending = p
@@ -484,9 +481,9 @@ QtObject {
         _importProc.running = true
     }
 
-    function renameConfig(configPath, newName, notificationPolicy) {
+    function renameConfig(configPath, newName, notifyError) {
         if (_renameProc.running) return
-        _renameProc.notifyErrors = notificationPolicy === undefined ? showNotifications : notificationPolicy
+        _renameProc.notifyError = notifyError
         const p = Object.assign({}, _pending)
         p[configPath] = "rename"
         _pending = p
@@ -496,9 +493,9 @@ QtObject {
         _renameProc.running = true
     }
 
-    function deleteConfig(configPath, notificationPolicy) {
+    function deleteConfig(configPath, notifyError) {
         if (_deleteProc.running) return
-        _deleteProc.notifyErrors = notificationPolicy === undefined ? showNotifications : notificationPolicy
+        _deleteProc.notifyError = notifyError
         const p = Object.assign({}, _pending)
         p[configPath] = "delete"
         _pending = p

@@ -1,16 +1,19 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
+import "../utils/Feedback.js" as Feedback
 import "../utils/utils.js" as U
 import "../utils"
 Variants {
     id: measureVariants
     property bool isVisible: false
     property var mainInstance: null
+    readonly property var pluginApi: mainInstance?.pluginApi
     property var actionPolicy: null
     function show(policy) { if (!policy?.context.current()) return false; actionPolicy = policy; isVisible = true }
     function hide() { isVisible = false }
@@ -74,13 +77,16 @@ Variants {
             onExited: (code) => {
                 overlayWin._isShooting = false
                 if (!overlayWin._shotPolicy?.context.current()) return
-                if (overlayWin._shotPolicy === measureVariants.actionPolicy)
-                    measureVariants.isVisible = true
+                 const sameView = overlayWin._shotPolicy === measureVariants.actionPolicy
+                 if (sameView)
+                     measureVariants.isVisible = true
                 if (code === 0) {
                     var savedPath = shotProc.stdout.text.trim()
-                    ToastService.showNotice(_tr("messages.measure-saved"), savedPath, "camera")
+                    Feedback.showCompletion(measureVariants.pluginApi, overlayWin.contentItem, sameView, {
+                        kind: "notice", title: overlayWin._tr("messages.measure-saved"), description: savedPath, icon: "camera"
+                    })
                 } else {
-                    ToastService.showError(_tr("messages.measure-failed"))
+                    Feedback.showCompletion(measureVariants.pluginApi, overlayWin.contentItem, sameView, { kind: "error", title: overlayWin._tr("messages.measure-failed") })
                 }
             }
         }
@@ -313,8 +319,9 @@ Variants {
                     color: acopyBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
                     AtmoIcon { anchors.centerIn: parent; icon: "copy"; color: acopyBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.85 }
                     MouseArea { id: acopyBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: { measureVariants.copyResult(overlayWin.curDist + "px (" + Math.round(overlayWin.curW) + "×" + Math.round(overlayWin.curH) + ")"); ToastService.showNotice(_tr("messages.measure-copied")) }
-                        onEntered: TooltipService.show(acopyBtn, _tr("measure.copyMeasurement")); onExited: TooltipService.hide()
+                        onClicked: { measureVariants.copyResult(overlayWin.curDist + "px (" + Math.round(overlayWin.curW) + "×" + Math.round(overlayWin.curH) + ")"); measureVariants.pluginApi?.showToast?.(overlayWin.contentItem, { kind: "notice", title: overlayWin._tr("messages.measure-copied") }) }
+                        onEntered: measureVariants.pluginApi?.showTooltip?.(acopyBtn, overlayWin._tr("measure.copyMeasurement"))
+                        onExited: measureVariants.pluginApi?.hideTooltip?.(acopyBtn)
                     }
                 }
                 Rectangle {
@@ -323,7 +330,8 @@ Variants {
                     AtmoIcon { anchors.centerIn: parent; icon: "camera"; color: ascreenshotBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.85 }
                     MouseArea { id: ascreenshotBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: overlayWin.doScreenshot(overlayWin.current, "#ffffff")
-                        onEntered: TooltipService.show(ascreenshotBtn, _tr("measure.screenshot")); onExited: TooltipService.hide()
+                        onEntered: measureVariants.pluginApi?.showTooltip?.(ascreenshotBtn, overlayWin._tr("measure.screenshot"))
+                        onExited: measureVariants.pluginApi?.hideTooltip?.(ascreenshotBtn)
                     }
                 }
                 Rectangle {
@@ -331,8 +339,9 @@ Variants {
                     color: pinBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
                     AtmoIcon { anchors.centerIn: parent; icon: "pin"; color: pinBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.85 }
                     MouseArea { id: pinBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: { overlayWin.doPin(); ToastService.showNotice(_tr("messages.measure-pinned")) }
-                        onEntered: TooltipService.show(pinBtn, _tr("measure.pin")); onExited: TooltipService.hide()
+                        onClicked: { overlayWin.doPin(); measureVariants.pluginApi?.showToast?.(overlayWin.contentItem, { kind: "notice", title: overlayWin._tr("messages.measure-pinned") }) }
+                        onEntered: measureVariants.pluginApi?.showTooltip?.(pinBtn, overlayWin._tr("measure.pin"))
+                        onExited: measureVariants.pluginApi?.hideTooltip?.(pinBtn)
                     }
                 }
                 Rectangle {
@@ -341,7 +350,8 @@ Variants {
                     AtmoIcon { anchors.centerIn: parent; icon: "x"; color: discardBtn.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurface; scale: 0.85 }
                     MouseArea { id: discardBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { overlayWin.current = null; if (overlayWin.pinned.length === 0) measureVariants.hide() }
-                        onEntered: TooltipService.show(discardBtn, _tr("measure.discard")); onExited: TooltipService.hide()
+                        onEntered: measureVariants.pluginApi?.showTooltip?.(discardBtn, overlayWin._tr("measure.discard"))
+                        onExited: measureVariants.pluginApi?.hideTooltip?.(discardBtn)
                     }
                 }
             }
@@ -349,6 +359,9 @@ Variants {
         Repeater {
             model: overlayWin.pinned
             delegate: Rectangle {
+                id: pinnedMeasurement
+                required property var modelData
+                required property int index
                 readonly property var mdata: modelData
                 readonly property int myIdx: index
                 readonly property real mw: Math.abs(mdata.x2 - mdata.x1)
@@ -373,19 +386,23 @@ Variants {
                     id: pinnedRow
                     anchors.centerIn: parent
                     spacing: Style.marginS
-                    Rectangle { width: 10; height: 10; radius: 5; color: mdata.color; anchors.verticalCenter: parent.verticalCenter }
+                    Rectangle { width: 10; height: 10; radius: 5; color: pinnedMeasurement.mdata.color; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         spacing: 1; anchors.verticalCenter: parent.verticalCenter
-                        NText { text: mdist + " px"; color: AtmoColor.mOnSurface; font.weight: Font.Bold; pointSize: Style.fontSizeM; anchors.horizontalCenter: parent.horizontalCenter }
-                        NText { text: Math.round(mw) + " × " + Math.round(mh); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS; anchors.horizontalCenter: parent.horizontalCenter }
+                        NText { text: pinnedMeasurement.mdist + " px"; color: AtmoColor.mOnSurface; font.weight: Font.Bold; pointSize: Style.fontSizeM; anchors.horizontalCenter: parent.horizontalCenter }
+                        NText { text: Math.round(pinnedMeasurement.mw) + " × " + Math.round(pinnedMeasurement.mh); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS; anchors.horizontalCenter: parent.horizontalCenter }
                     }
                     Rectangle {
                         width: 26; height: 26; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
                         color: pcopyBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
                         AtmoIcon { anchors.centerIn: parent; icon: "copy"; color: pcopyBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
                         MouseArea { id: pcopyBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: { measureVariants.copyResult(mdist + "px (" + Math.round(mw) + "×" + Math.round(mh) + ")"); ToastService.showNotice(_tr("messages.measure-copied")) }
-                            onEntered: TooltipService.show(pcopyBtn, _tr("measure.copy")); onExited: TooltipService.hide()
+                            onClicked: {
+                                measureVariants.copyResult(pinnedMeasurement.mdist + "px (" + Math.round(pinnedMeasurement.mw) + "×" + Math.round(pinnedMeasurement.mh) + ")")
+                                measureVariants.pluginApi?.showToast?.(overlayWin.contentItem, { kind: "notice", title: overlayWin._tr("messages.measure-copied") })
+                            }
+                            onEntered: measureVariants.pluginApi?.showTooltip?.(pcopyBtn, overlayWin._tr("measure.copy"))
+                            onExited: measureVariants.pluginApi?.hideTooltip?.(pcopyBtn)
                         }
                     }
                     Rectangle {
@@ -393,8 +410,9 @@ Variants {
                         color: pscreenshotBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
                         AtmoIcon { anchors.centerIn: parent; icon: "camera"; color: pscreenshotBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
                         MouseArea { id: pscreenshotBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: overlayWin.doScreenshot(mdata, mdata.color)
-                            onEntered: TooltipService.show(pscreenshotBtn, _tr("measure.screenshot")); onExited: TooltipService.hide()
+                            onClicked: overlayWin.doScreenshot(pinnedMeasurement.mdata, pinnedMeasurement.mdata.color)
+                            onEntered: measureVariants.pluginApi?.showTooltip?.(pscreenshotBtn, overlayWin._tr("measure.screenshot"))
+                            onExited: measureVariants.pluginApi?.hideTooltip?.(pscreenshotBtn)
                         }
                     }
                     Rectangle {
@@ -402,8 +420,9 @@ Variants {
                         color: premoveBtn.containsMouse ? Qt.alpha(AtmoColor.mError, 0.15) : AtmoColor.mSurfaceVariant
                         AtmoIcon { anchors.centerIn: parent; icon: "x"; color: premoveBtn.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurface; scale: 0.8 }
                         MouseArea { id: premoveBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: overlayWin.removePinned(myIdx)
-                            onEntered: TooltipService.show(premoveBtn, _tr("measure.remove")); onExited: TooltipService.hide()
+                            onClicked: overlayWin.removePinned(pinnedMeasurement.myIdx)
+                            onEntered: measureVariants.pluginApi?.showTooltip?.(premoveBtn, overlayWin._tr("measure.remove"))
+                            onExited: measureVariants.pluginApi?.hideTooltip?.(premoveBtn)
                         }
                     }
                 }

@@ -1,8 +1,8 @@
 {
   "id": "launcher-pass",
   "name": "Launcher pass",
-  "version": "1.0.6",
-  "minAtmospheraVersion": "0.11.0",
+  "version": "1.0.7",
+  "minAtmospheraVersion": "0.14.0",
   "minNoctaliaVersion": "4.7.7",
   "author": "Marco Melletti",
   "license": "MIT",

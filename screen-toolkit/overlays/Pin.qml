@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtMultimedia
 import Quickshell
@@ -5,7 +7,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 Item {
     id: root
     property var pluginApi: null
@@ -26,7 +27,7 @@ Item {
     }
     function addPin(imgPath, pw, ph, screen) {
         if (pinsModel.count >= maxPins) {
-            ToastService.showError(pluginApi?.tr("pin.tooMany"))
+            pluginApi?.showToast?.({ kind: "error", title: pluginApi?.tr("pin.tooMany") })
             return
         }
         var offset = _nextPinId * 28
@@ -106,6 +107,8 @@ Item {
                 model: pinsModel
                 delegate: Item {
                     id: pinDelegate
+                    required property int index
+                    required property var model
                     readonly property int _myIndex: index
                     property real   pinW:       model.w
                     property real   pinH:       model.h
@@ -353,8 +356,8 @@ Item {
                                                 else mediaPlayer.pause()
                                             }
                                         }
-                                        onEntered: TooltipService.show(parent, pinDelegate._playing ? root.pluginApi?.tr("pin.pause") : root.pluginApi?.tr("pin.play"))
-                                        onExited:  TooltipService.hide()
+                                        onEntered: root.pluginApi?.showTooltip?.(parent, pinDelegate._playing ? root.pluginApi?.tr("pin.pause") : root.pluginApi?.tr("pin.play"))
+                                        onExited:  root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
                                 Rectangle {
@@ -366,8 +369,8 @@ Item {
                                     MouseArea {
                                         id: muteMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; preventStealing: true
                                         onClicked: pinDelegate._muted = !pinDelegate._muted
-                                        onEntered: TooltipService.show(parent, pinDelegate._muted ? root.pluginApi?.tr("pin.unmute") : root.pluginApi?.tr("pin.mute"))
-                                        onExited:  TooltipService.hide()
+                                        onEntered: root.pluginApi?.showTooltip?.(parent, pinDelegate._muted ? root.pluginApi?.tr("pin.unmute") : root.pluginApi?.tr("pin.mute"))
+                                        onExited:  root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
                                 Rectangle { width: Style.borderS; height: root._stripDivH; radius: Style.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: pinDelegate.fileType === "video" }
@@ -389,11 +392,11 @@ Item {
                                             pinDelegate.fillMode = next
                                             root.updatePin(pinDelegate._myIndex, { fillMode: next })
                                         }
-                                        onEntered: TooltipService.show(parent,
+                                        onEntered: root.pluginApi?.showTooltip?.(parent,
                                             pinDelegate.fillMode === "fit"  ? root.pluginApi?.tr("pin.fillFit")
                                           : pinDelegate.fillMode === "crop" ? root.pluginApi?.tr("pin.fillCrop")
                                           : root.pluginApi?.tr("pin.fillStretch"))
-                                        onExited: TooltipService.hide()
+                                        onExited: root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
                                 Rectangle { width: Style.borderS; height: root._stripDivH; radius: Style.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: pinDelegate.fileType !== "video" }
@@ -405,8 +408,8 @@ Item {
                                     MouseArea {
                                         id: closeMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; preventStealing: true
                                         onClicked: root.removePin(pinDelegate._myIndex)
-                                        onEntered: TooltipService.show(parent, root.pluginApi?.tr("pin.close"))
-                                        onExited:  TooltipService.hide()
+                                        onEntered: root.pluginApi?.showTooltip?.(parent, root.pluginApi?.tr("pin.close"))
+                                        onExited:  root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
                             }
