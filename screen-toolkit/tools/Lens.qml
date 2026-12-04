@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Services.UI
 import "../utils"
 
 Item {
@@ -16,7 +15,7 @@ Item {
     function run(grimX, grimY, grimW, grimH, policy) {
         if (!policy?.context.current() || lensProc.running) return false
         actionPolicy = policy
-        ToastService.showNotice(pluginApi?.tr("messages.lens-uploading"))
+        pluginApi?.showToast?.({ kind: "notice", title: pluginApi?.tr("messages.lens-uploading") })
         lensProc.exec({ command: [
             root.scriptsDir + "lens-upload.sh",
             String(grimX), String(grimY), String(grimW), String(grimH)

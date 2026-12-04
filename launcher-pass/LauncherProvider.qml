@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 
 Item {
   id: root
@@ -22,7 +21,6 @@ Item {
 
   property bool isDetailMode: false
   property var selectedEntry: null
-  property string selectedAction: ""
 
   property bool pinentryActive: false
   property bool restoringFromPinentry: false
@@ -114,34 +112,13 @@ Item {
     }
   }
 
-  Process {
+  ResultProcess {
     id: otpProc
     stdout: StdioCollector {}
-    onExited: function(exitCode, exitStatus) {
-      if (exitCode !== 0) return
-      if (root.selectedAction === "copy") {
-        root.resetDetailMode()
-        launcher.close()
-        ToastService.showNotice(pluginApi?.tr("notification.copied"))
-      } else if (root.selectedAction === "type") {
-        var otp = otpProc.stdout.text.trim()
-        var typeDelay = getSetting("typeDelay", 500)
-        var wtypeDelay = getSetting("wtypeDelay", 12)
-        var escValue = shellEscape(otp)
-        root.resetDetailMode()
-        launcher.close()
-        actionProc.exec(["sh", "-c", "sleep " + (typeDelay / 1000) + " && printf '%s' '" + escValue + "' | wtype -d " + wtypeDelay + " -"])
-      }
-    }
   }
 
-  Process {
+  ResultProcess {
     id: actionProc
-    onExited: function(exitCode, exitStatus) {
-      if (root.selectedAction === "copy" && exitCode === 0) {
-        ToastService.showNotice(pluginApi?.tr("notification.copied"))
-      }
-    }
   }
 
   Timer {
@@ -387,7 +364,7 @@ Item {
       icon: "copy",
       isTablerIcon: true,
       singleLine: true,
-      onActivate: function() { root.copyField(path, null) }
+      onActivate: function(host) { root.copyField(path, null, host?.deferToast?.()) }
     })
 
     results.push({
@@ -406,7 +383,7 @@ Item {
         icon: "copy",
         isTablerIcon: true,
         singleLine: true,
-        onActivate: function() { root.copyOtp(path) }
+        onActivate: function(host) { root.copyOtp(path, host?.deferToast?.()) }
       })
 
       results.push({
@@ -427,7 +404,7 @@ Item {
           icon: "copy",
           isTablerIcon: true,
           singleLine: true,
-          onActivate: function() { root.copyField(path, f) }
+          onActivate: function(host) { root.copyField(path, f, host?.deferToast?.()) }
         })
         results.push({
           name: pluginApi?.tr("action.typeField", { key: f.key }),
@@ -452,52 +429,74 @@ Item {
     showProc.exec(["pass", "show", escapedPath])
   }
 
-  function copyField(path, field) {
-    root.selectedAction = "copy"
+  function showCopied(receipt) {
+    receipt?.show?.({ kind: "notice", title: pluginApi?.tr("notification.copied") })
+  }
+
+  function copyField(path, field, receipt) {
+    const completed = () => root.showCopied(receipt)
     if (field === null) {
       var escapedPath = shellEscape(path)
       root.resetDetailMode()
       launcher.close()
-      actionProc.exec({
+      actionProc.runResult({
         command: ["pass", "-c", escapedPath],
         environment: getPassEnvironment(),
-      })
+      }, completed)
     } else {
       var value = field.value
       var escapedValue = shellEscape(value)
       root.resetDetailMode()
       launcher.close()
-      actionProc.exec(["sh", "-c", "printf '%s' '" + escapedValue + "' | wl-copy"])
+      actionProc.runResult(["sh", "-c", "printf '%s' '" + escapedValue + "' | wl-copy"], completed)
     }
   }
 
   function typeField(path, field) {
     var value = field ? field.value : (root.selectedEntry ? root.selectedEntry.data.password : "")
-    root.selectedAction = "type"
     var typeDelay = getSetting("typeDelay", 500)
     var wtypeDelay = getSetting("wtypeDelay", 12)
     var escapedValue = shellEscape(value)
     root.resetDetailMode()
     launcher.close()
-    actionProc.exec(["sh", "-c", "sleep " + (typeDelay / 1000) + " && printf '%s' '" + escapedValue + "' | wtype -d " + wtypeDelay + " -"])
+    actionProc.runResult(["sh", "-c", "sleep " + (typeDelay / 1000) + " && printf '%s' '" + escapedValue + "' | wtype -d " + wtypeDelay + " -"], null)
   }
 
-  function doOtp(path, actionType) {
-    root.selectedAction = actionType
+  function doOtp(path, actionType, receipt) {
     var escapedPath = shellEscape(path)
     if (actionType === "copy") {
-      otpProc.exec({
+      const origin = launcher
+      otpProc.runResult({
         command: ["pass", "otp", "-c", escapedPath],
         environment: getPassEnvironment(),
-      })
+      }, () => root.finishOtpCopy(origin, receipt))
     } else {
-      otpProc.environment = { "PASSWORD_STORE_DIR": passwordStoreDir }
-      otpProc.exec(["pass", "otp", escapedPath])
+      otpProc.runResult({
+        command: ["pass", "otp", escapedPath],
+        environment: { "PASSWORD_STORE_DIR": passwordStoreDir },
+      }, () => root.finishOtpType(otpProc.stdout.text.trim()))
     }
   }
 
-  function copyOtp(path) {
-    doOtp(path, "copy")
+  function finishOtpCopy(origin, receipt) {
+    if (origin && launcher === origin) {
+      root.resetDetailMode()
+      origin.close()
+    }
+    root.showCopied(receipt)
+  }
+
+  function finishOtpType(otp) {
+    var typeDelay = getSetting("typeDelay", 500)
+    var wtypeDelay = getSetting("wtypeDelay", 12)
+    var escValue = shellEscape(otp)
+    root.resetDetailMode()
+    launcher.close()
+    actionProc.runResult(["sh", "-c", "sleep " + (typeDelay / 1000) + " && printf '%s' '" + escValue + "' | wtype -d " + wtypeDelay + " -"], null)
+  }
+
+  function copyOtp(path, receipt) {
+    doOtp(path, "copy", receipt)
   }
 
   function typeOtp(path) {

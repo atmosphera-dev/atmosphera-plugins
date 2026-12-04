@@ -11,6 +11,9 @@ Item {
     if (_settingsConsumers.has(context)) return _settingsConsumers.get(context);
     var client = clientFactory.createObject(root, {
       settingsContext: context, observation: root,
+      backgroundFeedback: request => {
+        if (context.current()) root.pluginApi?.showToast?.(request);
+      },
       retire: function(retired) { root._settingsConsumers.delete(context); retired.destroy(); }
     });
     _settingsConsumers.set(context, client);

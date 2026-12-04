@@ -169,7 +169,8 @@ DraggableDesktopWidget {
         root.updater?.refresh(request => root.pluginApi?.showToast?.(root, request));
       } else if (mouse.button === Qt.MiddleButton) {
         Logger.d("Arch Updater", "Updating from desktop widget...");
-        root.updater?.update();
+        const api = root.pluginApi;
+        root.updater?.update(request => api?.showToast?.(root, request));
       } else if (mouse.button === Qt.RightButton) {
         Logger.d("Arch Updater", "Opening settings from desktop widget...");
         root.pluginApi?.openSettings(root);

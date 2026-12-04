@@ -4,7 +4,6 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 
 // Universal selection context menu that appears at cursor position
@@ -68,7 +67,7 @@ PanelWindow {
                     contextMenu.anchorItem = anchorPoint;
                     contextMenu.visible = true;
                 } catch (e) {
-                    ToastService.showError(pluginApi?.tr("toast.failed-to-get-cursor-position"));
+                    root.pluginApi?.showToast?.(anchorPoint, { kind: "error", title: root.pluginApi?.tr("toast.failed-to-get-cursor-position") });
                     root.close();
                 }
             } else {

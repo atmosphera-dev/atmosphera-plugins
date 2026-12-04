@@ -1,0 +1,40 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.Commons
+import qs.Services.UI
+
+Item {
+    id: root
+    readonly property ShellScreen output: Quickshell.screens[0] ?? null
+
+    function findCore(item): var {
+        if (item?.launcherCoreRef) return item.launcherCoreRef;
+        for (const child of (item?.children ?? [])) {
+            const core = findCore(child);
+            if (core) return core;
+        }
+        return null;
+    }
+
+    Connections {
+        target: ToastService.host
+        function onRequested(entry) {
+            console.log("CATALOG_ADMIT", JSON.stringify([entry.title, entry.output?.name ?? "", entry.output === root.output]));
+        }
+    }
+
+    IpcHandler {
+        target: "catalogFeedback"
+
+        function state(): string {
+            const active = root.findCore(PanelService.getPanel("launcherPanel", root.output));
+            return JSON.stringify({ output: root.output?.name, settings: Settings.isLoaded,
+                                    open: !!active?.isOpen, destroyed: !active,
+                                    selected: active?.selectedIndex ?? -1,
+                                    rows: (active?.results ?? []).map(r => r.name) });
+        }
+
+        function quit(): void { Qt.quit(); }
+    }
+}

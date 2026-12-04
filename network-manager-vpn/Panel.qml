@@ -22,8 +22,10 @@ Item {
   property bool actionBusy: false
 
   function requestConnection(uuid, connect) {
-    const context = pluginApi?.settingsContext;
-    const result = connect ? main?.connectTo(uuid, context) : main?.disconnectFrom(uuid, context);
+    const api = pluginApi;
+    const context = api?.settingsContext;
+    const notify = request => api?.showToast?.(root, request);
+    const result = connect ? main?.connectTo(uuid, context, notify) : main?.disconnectFrom(uuid, context, notify);
     actionBusy = result === "busy";
   }
 

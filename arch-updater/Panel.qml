@@ -52,7 +52,8 @@ Item {
         root.pluginApi.mainInstance.copy(text, root, root.pluginApi); // Copy text
       } else if (action === "open") {
         Logger.d("Arch Updater", "Open URL");
-        root.pluginApi.mainInstance.openURL(source, packageID); // Open URL
+        const api = root.pluginApi;
+        api.mainInstance.openURL(source, packageID, request => api?.showToast?.(root, request));
       } else if (action === "homepage") {
         Logger.d("Arch Updater", "Open Homepage");
         root.updater?.openHomepage(source, packageID, request => root.pluginApi?.showToast?.(root, request));
@@ -290,7 +291,10 @@ Item {
               text: pluginApi?.tr("panel.update")
               onClicked: {
                 Logger.d("Arch Updater", "Updating from panel...");
-                root.updater?.update();
+                const api = root.pluginApi;
+                const updater = root.updater;
+                // The panel closes on click; only the admission verdict belongs to it.
+                updater?.update(request => api?.showToast?.(root, request), () => updater.backgroundFeedback);
                 pluginApi.closePanel(pluginApi.panelOpenScreen);
               }
             }

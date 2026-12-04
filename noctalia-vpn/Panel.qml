@@ -2257,8 +2257,7 @@ Item {
                                 if (err) { root.main.toastWarn(err); return }
                                 const tag = res && res.leaking ? "LEAKING" : "OK"
                                 const ns = res && res.dns_servers ? res.dns_servers.join(", ") : ""
-                                if (typeof ToastService !== "undefined")
-                                    root.pluginApi?.showToast?.(root, { kind: "notice", title: "DNS " + tag + " · " + ns })
+                                root.pluginApi?.showToast?.(root, { kind: "notice", title: "DNS " + tag + " · " + ns })
                             })
                         }
                     }
@@ -2630,14 +2629,12 @@ Item {
         // we fall back to a TCP probe via the bridge's GetHealth path on save.
         if (p.id) {
             root.main.pingServer(p.id, function(ms) {
-                if (typeof ToastService !== "undefined")
-                    root.pluginApi?.showToast?.(root, { kind: "notice", title: ms > 0
-                                            ? _tr("toast.ping-result", "Ping " + ms + " ms", { ms: ms })
-                                            : _tr("toast.server-unreachable", "Server unreachable") })
+                root.pluginApi?.showToast?.(root, { kind: "notice", title: ms > 0
+                                         ? _tr("toast.ping-result", "Ping " + ms + " ms", { ms: ms })
+                                         : _tr("toast.server-unreachable", "Server unreachable") })
             })
         } else {
-            if (typeof ToastService !== "undefined")
-                root.pluginApi?.showToast?.(root, { kind: "notice", title: _tr("toast.save-first", "Save first to enable a live test") })
+            root.pluginApi?.showToast?.(root, { kind: "notice", title: _tr("toast.save-first", "Save first to enable a live test") })
         }
     }
 
@@ -2703,8 +2700,7 @@ Item {
         // don't have a dedicated DBus method to parse one link. Encourage user
         // to use Subscriptions instead — paste a tiny single-line "URL" of
         // their link by base64-encoding it themselves. Here we just toast.
-        if (typeof ToastService !== "undefined")
-            root.pluginApi?.showToast?.(root, { kind: "notice", title: _tr("toast.share-link-hint",
-                                        "Paste share links via Settings → Subs (base64 or plain list)") })
+        root.pluginApi?.showToast?.(root, { kind: "notice", title: _tr("toast.share-link-hint",
+                                    "Paste share links via Settings → Subs (base64 or plain list)") })
     }
 }

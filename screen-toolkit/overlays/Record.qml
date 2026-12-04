@@ -4,7 +4,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Widgets
-import qs.Services.UI
 import "../utils/utils.js" as U
 import "../utils"
 Item {
@@ -112,7 +111,7 @@ Item {
             _saveToFile()
         } else if (toClipboard) {
             _copyPathToClipboard(root.gifPath)
-            ToastService.showNotice(root.pluginApi?.tr("record.copiedToClipboard"))
+            root.pluginApi?.showToast?.({ kind: "notice", title: root.pluginApi?.tr("record.copiedToClipboard") })
             root.dismiss()
         } else {
             root.recordState = "done"
@@ -173,7 +172,7 @@ Item {
                 }
             } else {
                 root.dismiss()
-                ToastService.showError(root.pluginApi?.tr("record.failed"))
+                root.pluginApi?.showToast?.({ kind: "error", title: root.pluginApi?.tr("record.failed") })
             }
         }
     }
@@ -188,9 +187,9 @@ Item {
                 _handleDone()
             } else {
                 root.dismiss()
-                ToastService.showError(root.format === "mp4"
+                root.pluginApi?.showToast?.({ kind: "error", title: root.format === "mp4"
                     ? root.pluginApi?.tr("record.saveMp4Failed")
-                    : root.pluginApi?.tr("record.saveGifFailed"))
+                    : root.pluginApi?.tr("record.saveGifFailed") })
             }
         }
     }
@@ -206,11 +205,11 @@ Item {
                 var msg = toClipboard
                     ? root.pluginApi?.tr("record.savedAndCopied")
                     : root.pluginApi?.tr("record.saved")
-                ToastService.showNotice(msg, saveProc.savedPath, "device-floppy")
+                root.pluginApi?.showToast?.({ kind: "notice", title: msg, description: saveProc.savedPath, icon: "device-floppy" })
             } else {
-                ToastService.showError(root.format === "mp4"
+                root.pluginApi?.showToast?.({ kind: "error", title: root.format === "mp4"
                     ? root.pluginApi?.tr("record.saveMp4Failed")
-                    : root.pluginApi?.tr("record.saveGifFailed"))
+                    : root.pluginApi?.tr("record.saveGifFailed") })
             }
             if (actionPolicy.api) {
                 var screen = root._primaryScreen
