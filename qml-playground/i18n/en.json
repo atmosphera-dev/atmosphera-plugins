@@ -21,7 +21,9 @@
     "preview-unavailable": "No live preview. Click to edit.",
     "preview-old-unavailable": "Showing the previous preview. This edit cannot be previewed.",
     "preview-error": "This preview could not load",
-    "preview-old-error": "Showing the previous preview. This edit could not load."
+    "preview-old-error": "Showing the previous preview. This edit could not load.",
+    "source-loading": "Opening file...",
+    "source-unavailable": "This file could not be opened. Select the tab to try again."
   },
   "panel": {
     "title": "QML Playground",

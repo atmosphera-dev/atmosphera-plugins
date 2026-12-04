@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Widgets
+import "Documents.js" as Documents
 
 FloatingWindow {
   id: root
@@ -17,7 +18,9 @@ FloatingWindow {
   property var workspacePlugins: []
   property alias pickerWindow: picker
   readonly property alias previewOwner: workspace
-  property var openedFile: null
+  property var documents: Documents.empty()
+  readonly property int openedIndex: Documents.activeIndex(documents)
+  readonly property var openedFile: documents.tabs[openedIndex] ?? null
   readonly property real scale: theme.uiScaleRatio
 
   title: tr("editor.title")
@@ -53,14 +56,13 @@ FloatingWindow {
 
   function removePlugin(pluginId) {
     workspace.remove(pluginId);
-    if (openedFile?.key === pluginId)
-      openedFile = null;
+    documents = Documents.removePlugin(documents, pluginId);
     workspacePlugins = workspacePlugins.filter(row => row.pluginId !== pluginId);
   }
 
   function resetWorkspace() {
     workspace.clear();
-    openedFile = null;
+    documents = Documents.empty();
     workspacePlugins = [];
   }
 
@@ -71,12 +73,18 @@ FloatingWindow {
   }
 
   function openFile(key, file) {
-    const opening = {key, file};
-    openedFile = opening;
-    readFile(key, file).then(result => {
-      if (openedFile === opening && result.ok)
-        openedFile = {key, file, text: result.value};
-    });
+    const plugin = workspacePlugins.find(row => row.pluginId === key);
+    if (!plugin)
+      return;
+    const next = Documents.select(documents, key, file, plugin.name);
+    documents = next.state;
+    if (next.request)
+      readFile(key, file).then(result => root.finishRead(next.request, result),
+                              () => root.finishRead(next.request, {ok: false}));
+  }
+
+  function finishRead(request, result) {
+    documents = Documents.settle(documents, request, result);
   }
 
   AddPluginWindow {
@@ -201,6 +209,9 @@ FloatingWindow {
         theme: root.theme
         tr: root.tr
         hasWorkspacePlugins: root.workspacePlugins.length > 0
+        tabs: root.documents.tabs
+        openedIndex: root.openedIndex
+        onTabRequested: (key, file) => root.openFile(key, file)
         Layout.fillHeight: true
         Layout.preferredWidth: Math.min(820 * root.scale, root.width * 820 / 1920)
       }

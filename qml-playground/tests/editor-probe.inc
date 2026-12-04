@@ -3,6 +3,7 @@
     readonly property string owner: "@OWNER@"
     property var firstEngine: null
     property var inspections: null
+    readonly property var watchedReleases: new Set()
     function main(key) { return Service.getPluginAPI(key)?.mainInstance; }
     function engine() { return main(owner)?.backend; }
     function window() { return main(owner)?.editorWindow; }
@@ -20,6 +21,26 @@
       const picker = window()?.pickerWindow;
       const field = find(picker?.contentItem, "playgroundSearch");
       return picker?.visible && field?.visible ? field.inputItem : null;
+    }
+    function watchPreview() {
+      const item = find(window()?.contentItem, "m9AdmittedPanel");
+      let host = item;
+      while (host && host.objectName !== "playgroundSurfaceHost") host = host.parent;
+      const receipt = host?.receipt;
+      if (receipt?.outcome !== "loaded" || !item.previewSource.endsWith("/" + receipt.servingRevisionId + "/SpecialPanel.qml"))
+        return null;
+      const {pluginKey, viewId, requestId, servingRevisionId: revision} = receipt;
+      const source = item.previewSource;
+      if (!watchedReleases.has(requestId)) {
+        watchedReleases.add(requestId);
+        const observe = () => {
+          host.releaseAcknowledged.disconnect(observe);
+          if (host.receipt?.requestId === requestId && find(host, "m9AdmittedPanel") === item)
+            console.info("m9-preview-ack-mounted " + source);
+        };
+        host.releaseAcknowledged.connect(observe);
+      }
+      return {pluginKey, viewId, requestId, revision, source};
     }
     function geometry() {
       const win = window();
@@ -95,19 +116,12 @@
         return "receipt";
       return "PASS";
     }
-    function releasePreview(): bool {
-      const win = editorFixture.window();
-      const item = editorFixture.find(win.contentItem, "m9AdmittedPanel");
-      let host = item;
-      while (host && host.objectName !== "playgroundSurfaceHost") host = host.parent;
-      if (!host) return false;
-      let observed = false;
-      host.releaseAcknowledged.connect(() => {
-        observed = !!editorFixture.find(host, "m9AdmittedPanel");
-        if (observed) console.info("m9-preview-ack-mounted");
-      });
-      win.removePlugin(editorFixture.engine().editorPlugins()[0].pluginId);
-      return observed;
+    function watchPreview(): string { return JSON.stringify(editorFixture.watchPreview()); }
+    function releasePreview(): string {
+      const current = editorFixture.watchPreview();
+      if (current)
+        editorFixture.window().removePlugin(current.pluginKey);
+      return JSON.stringify(current);
     }
     function livePreview(): string {
       const win = editorFixture.window();
@@ -136,7 +150,66 @@
       const offset = label.mapToItem(frame, 0, 0);
       const point = frame.mapToItem(win.contentItem, 0, 0);
       return JSON.stringify({pane: [point.x, point.y, frame.width, frame.height],
-        caption: [offset.x, offset.y, label.width, label.height]});
+         caption: [offset.x, offset.y, label.width, label.height]});
+    }
+    function codeIslandPoint(name: string): string {
+      const win = editorFixture.window();
+      const row = editorFixture.engine().editorPlugins().find(plugin => plugin.name === name);
+      const frame = win.previewOwner.frames.get(row?.pluginId)?.values().next().value;
+      if (!win.fullscreen || !frame?.visible || frame.width <= 0 || frame.height <= 0)
+        return "null";
+      const point = frame.mapToItem(win.contentItem, frame.width / 2, frame.height / 2);
+      return JSON.stringify([Math.round(point.x), Math.round(point.y)]);
+    }
+    function sourceTabState(): string {
+      const win = editorFixture.window();
+      const pane = editorFixture.find(win.contentItem, "playgroundEditorPane");
+      const hero = editorFixture.find(pane, "playgroundHeroSubtitle");
+      const editor = editorFixture.find(pane, "playgroundCodeText");
+      const tabs = editorFixture.find(pane, "playgroundSourceTabs");
+      const gutter = editorFixture.find(pane, "playgroundCodeGutter");
+      const selected = Array.from(win.previewOwner.frames).filter(([key, frames]) =>
+        Array.from(frames.values()).some(frame => frame.selected)).map(([key]) => key);
+      const box = item => {
+        const point = item.mapToItem(win.contentItem, 0, 0);
+        return [point.x, point.y, item.width, item.height];
+      };
+      return JSON.stringify({opened: win.openedFile, hero: !!hero?.visible,
+        visibleSource: editor?.visible && editor.width > 0 && editor.height > 0 ? editor.text : null,
+        tabs: tabs?.count ?? 0, tabLabel: tabs?.currentItem?.text, selected,
+        readOnly: editor?.readOnly, gutter: gutter?.text,
+        boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, tabs, gutter, editor].map(box) : null});
+    }
+    function documentUnits(): string {
+      const file = "nested/SpecialPanel.qml";
+      const empty = M9Documents.empty();
+      if (empty.tabs.length || M9Documents.activeIndex(empty) !== -1) return "empty";
+      const first = M9Documents.select(empty, "source:clock", file, "Clock");
+      const again = M9Documents.select(first.state, "source:clock", file, "Clock");
+      if (again.request || again.state.tabs.length !== 1 || M9Documents.activeIndex(again.state) !== 0)
+        return "duplicate pending request";
+      const second = M9Documents.select(again.state, "source:weather", file, "Weather");
+      const state = M9Documents.settle(second.state, first.request, {ok: true, value: "<raw>\n"});
+      if (M9Documents.activeIndex(state) !== 1 || state.tabs[0].text !== "<raw>\n" || !state.tabs[1].loading)
+        return "out of order read";
+      if (M9Documents.label(first.state.tabs, first.state.tabs[0]) !== file
+          || M9Documents.label(state.tabs, state.tabs[0]) !== "Clock / " + file) return "ambiguous label";
+      const removed = M9Documents.removePlugin(state, "source:weather");
+      if (removed.tabs.length !== 1 || M9Documents.activeIndex(removed) !== 0
+          || M9Documents.settle(removed, second.request, {ok: true, value: "stale"}) !== removed)
+        return "read after removal";
+      const reopened = M9Documents.select(removed, "source:weather", file, "Weather");
+      if (M9Documents.settle(reopened.state, second.request, {ok: true, value: "stale"}) !== reopened.state
+          || M9Documents.settle(empty, reopened.request, {ok: true, value: "stale"}) !== empty)
+        return "read after reopening or reset";
+      const failed = M9Documents.settle(reopened.state, reopened.request, {ok: false});
+      if (!failed.tabs[1].failed || failed.tabs[1].loading || failed.tabs[1].text !== undefined) return "error state";
+      const retry = M9Documents.select(failed, "source:weather", file, "Weather");
+      const settled = M9Documents.settle(retry.state, retry.request, {ok: true, value: ""});
+      if (!retry.request || retry.request === reopened.request || settled.tabs.length !== 2
+          || settled.tabs[1].text !== "" || settled.tabs[1].failed) return "retry and empty source";
+      if (M9Documents.lineNumbers(1) !== "1" || M9Documents.lineNumbers(3) !== "1\n2\n3") return "gutter";
+      return "PASS";
     }
     function startupPreferences(): bool {
       return !Settings.shouldOpenSetupWizard && !Settings.data.general.showChangelogOnStartup;

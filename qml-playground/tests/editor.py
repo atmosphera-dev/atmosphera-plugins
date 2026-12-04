@@ -8,9 +8,11 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 import time
 import zlib
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from integration import ROOT, NAMES, fixture, put_json, require, setup
 
@@ -81,11 +83,14 @@ def seed(profile, catalog, keys, preview=False, live_preview=False):
                      "Item {\n  property var pluginApi\n  IO.Process { running: false }\n"
                      f'  Component.onCompleted: console.info("{REFUSED_CONSTRUCTION}")\n}}\n')
         if live_preview and plugin == "playground-example-clock":
-            panel = ("import QtQuick\nRectangle {\n  property var pluginApi\n"
+            panel = ("import QtQuick\nimport Quickshell.Io\nRectangle {\n  id: panel\n  property var pluginApi\n"
                      '  objectName: "m9AdmittedPanel"\n  implicitWidth: 184\n  implicitHeight: 112\n'
                      '  color: "#ba187c"\n  Text { anchors.centerIn: parent; text: "Fixture calendar"; color: "white" }\n'
-                     f'  Component.onCompleted: console.info("{ADMITTED_CONSTRUCTION}")\n'
-                     '  Component.onDestruction: console.info("m9-preview-content-destroyed")\n}\n')
+                     '  readonly property string previewSource: Qt.resolvedUrl("SpecialPanel.qml").toString()\n'
+                     '  FileView { id: probe; path: decodeURIComponent(panel.previewSource.slice("file://".length)); '
+                     'preload: false; blockAllReads: true; printErrors: false }\n'
+                     f'  Component.onCompleted: console.info("{ADMITTED_CONSTRUCTION} " + panel.previewSource)\n'
+                     '  Component.onDestruction: console.info("m9-preview-content-destroyed " + panel.previewSource + " " + (probe.text().length > 0))\n}\n')
         (folder / "SpecialPanel.qml").write_text(panel)
         (folder / "preview.png").write_bytes(preview_image())
         if direct:
@@ -154,8 +159,9 @@ def check_edges(boxes):
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    preview = args.case in ("preview", "live-preview")
-    seed(profile, catalog, keys, preview=preview, live_preview=args.case == "live-preview")
+    live = args.case in ("live-preview", "code-tabs")
+    preview = live or args.case == "preview"
+    seed(profile, catalog, keys, preview=preview, live_preview=live)
     seed_editor_preferences(profile)
     owner = keys[NAMES[0]]
     shell = profile / "shell"
@@ -165,7 +171,7 @@ def run(args):
     mains = " && ".join(f"main({json.dumps(keys[name])})" for name in NAMES[1:])
     probe = (Path(__file__).with_name("editor-probe.inc").read_text()
              .replace("@OWNER@", owner).replace("@ENGINE_MAINS@", mains))
-    if args.case == "live-preview":
+    if live:
         preview_js = Path(__file__).with_name("Preview.js")
         if not preview_js.is_file():
             preview_js = Path(__file__).parents[1] / "Preview.js"
@@ -173,7 +179,15 @@ def run(args):
     else:
         probe = probe[:probe.index("    function previewUnits():")] + probe[probe.index("    function livePreview():"):]
     require(src.count("ShellRoot {") == 1, "test needs one ShellRoot")
-    imports = 'import "M9Preview.js" as M9Preview\n' if args.case == "live-preview" else ""
+    imports = 'import "M9Preview.js" as M9Preview\n' if live else ""
+    if args.case == "code-tabs":
+        units = Path(__file__).with_name("Documents.js")
+        if not units.is_file():
+            units = Path(__file__).parents[1] / "editor" / "Documents.js"
+        shutil.copyfile(units, shell / "M9Documents.js")
+        imports += 'import "M9Documents.js" as M9Documents\n'
+    else:
+        probe = probe[:probe.index("    function documentUnits():")] + probe[probe.index("    function startupPreferences():"):]
     entry.write_text(src.replace("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\nimport qs.Services.Plugins\nimport qs.Services.UI\n" + imports, 1)
                      .replace("ShellRoot {", "ShellRoot {\n" + probe, 1))
     (profile / "config" / "colorschemes").mkdir()
@@ -296,11 +310,13 @@ def run(args):
                 action("focus-window", win)
                 action("fullscreen-window", win)
                 until(lambda: call("m9Editor", "fullscreen") == "true", "preview capture window is not fullscreen")
-                if args.case == "live-preview":
-                    check_live_preview(args, call, probe_json, win, capture, log, profile)
+                if live:
+                    check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry)
                 else:
                     check_preview(args, call, probe_json, win, capture)
                 require(not capture_failures, "; ".join(capture_failures))
+                if args.expect == "no-code-tab":
+                    raise AssertionError("M9_CODE_TAB_MISSING: exact source read for both islands but the hero still replaces the editor")
                 return
             if args.expect == "red":
                 targets = ipc("show")
@@ -422,8 +438,124 @@ def check_preview(args, call, probe_json, win, capture):
     print("PASS preview: actual Backend/Command inspects applied bytes before any preview; hero follows workspace")
 
 
-def check_live_preview(args, call, probe_json, win, capture, log, profile):
+def click_fixture_point(point):
+    print(f"INPUT click {point[0]} {point[1]}", flush=True)
+    require(sys.stdin.readline().strip() == "OK", "leased QMP relay rejected click")
+
+
+def check_code_geometry(state):
+    pane, tabs, gutter, code = state["boxes"]
+    require(abs(pane[0] - tabs[0]) <= 1 and abs(pane[1] - tabs[1]) <= 1 and abs(pane[2] - tabs[2]) <= 1,
+            f"tab band does not fill the editor top: {state['boxes']}")
+    require(tabs[1] + tabs[3] < gutter[1] and abs(gutter[1] - code[1]) <= 1
+            and gutter[0] + gutter[2] < code[0], f"code and line gutter do not share an inset row: {state['boxes']}")
+
+
+def check_code_tabs(args, call, win, capture, profile, owner, action, geometry):
+    if args.expect == "green":
+        require(call("m9Editor", "documentUnits") == "PASS", "document JS units failed")
+        print("PASS document units: identity, stale reads, errors, retry, removal, reset, labels, gutter")
+    prefix = owner.split(":", 1)[0]
+    targets = (("Zebra Clock", "playground-example-clock", 1),
+               ("Amber Renderer", "playground-test-renderer", 2),
+               ("Zebra Clock", "playground-example-clock", 2))
+    for number, (name, plugin, count) in enumerate(targets, 1):
+        key, file = f"{prefix}:{plugin}", "SpecialPanel.qml"
+        source = (profile / "config" / "plugins" / key / "1.0.0" / file).read_text()
+        point = until(lambda: json.loads(call("m9Editor", "codeIslandPoint", name) or "null"),
+                      f"no visible click target for {name}")
+        click_fixture_point(point)
+
+        def exact_read():
+            state = json.loads(call("m9Editor", "sourceTabState") or "null")
+            opened = (state or {}).get("opened") or {}
+            return state if (opened.get("key"), opened.get("file"), opened.get("text")) == (key, file, source) else None
+
+        state = until(exact_read, f"{name}: click did not settle with its exact installed source")
+        require(state["selected"] == [key], f"selection ring did not follow the exact document: {state}")
+        print(f"PASS exact read: {name} {file} ({len(source)} characters)")
+        if args.expect == "green":
+            label = file if count == 1 else f"{name} / {file}"
+            lines = "\n".join(str(i) for i in range(1, source.count("\n") + 2))
+            require(not state["hero"] and state["visibleSource"] == source and state["tabs"] == count
+                    and state["tabLabel"] == label and state["readOnly"] and state["gutter"] == lines,
+                    f"{name}: incorrect visible source or tab count: {state}")
+            check_code_geometry(state)
+        else:
+            require(state["hero"] and state["visibleSource"] is None and state["tabs"] == 0,
+                    f"{name}: missing-editor baseline changed: {state}")
+        if number in (1, 2, 3):
+            capture(f"code-tabs-{number}", win)
+    if args.expect == "no-code-tab":
+        return
+    full = geometry("code tabs full")
+    action("fullscreen-window", win)
+    until(lambda: call("m9Editor", "fullscreen") == "false", "code view did not return to a normal window")
+    geometry("code tabs normal", lambda boxes: boxes["TitleBand"][2] < full["TitleBand"][2])
+    check_code_geometry(json.loads(call("m9Editor", "sourceTabState")))
+    capture("code-tabs-normal", win)
+    print("PASS code tabs: exact rendered text; same names from separate installs; repeated click selects")
+
+
+def release_events(messages):
+    markers = {ADMITTED_CONSTRUCTION: "constructed", "m9-preview-ack-mounted": "ack",
+               "m9-preview-content-destroyed": "destroyed"}
+    events = {}
+    for line in messages.splitlines():
+        if "INFO qml: " not in line:
+            continue
+        marker, _, payload = line.split("INFO qml: ", 1)[1].partition(" ")
+        if marker not in markers:
+            continue
+        source, _, detail = payload.partition(" ")
+        require(source, f"preview lifecycle marker omitted its source: {line}")
+        event = markers[marker] if not detail else f"{markers[marker]}:{detail}"
+        events.setdefault(source, []).append(event)
+    return events
+
+
+def check_release_event_units():
+    old, current = "file:///preview/applied-1/SpecialPanel.qml", "file:///preview/applied-2/SpecialPanel.qml"
+    lines = (f"{ADMITTED_CONSTRUCTION} {old}", f"{ADMITTED_CONSTRUCTION} {current}",
+             f"m9-preview-content-destroyed {old} true", f"m9-preview-ack-mounted {current}",
+             f"m9-preview-content-destroyed {current} true")
+    require(release_events("\n".join(f"  INFO qml: {line}" for line in lines)) == {
+        old: ["constructed", "destroyed:true"], current: ["constructed", "ack", "destroyed:true"]},
+        "interleaved release markers did not stay in order per revision")
+
+
+def check_release(initial, removed, profile, log):
+    require(removed and removed["pluginKey"] == initial["pluginKey"], "no serving receipt at removal")
+    expected = {removed["source"]: ["constructed", "ack", "destroyed:true"]}
+    if removed != initial:
+        require(removed["revision"] != initial["revision"] and removed["requestId"] != initial["requestId"],
+                f"replacement reused a preview identity: {initial}, {removed}")
+        # A new generation in the same M8 host retires its predecessor directly.
+        # If the host changed, the old frame must have acknowledged its release.
+        prior = ["constructed"]
+        if removed["viewId"] != initial["viewId"]:
+            prior.append("ack")
+        expected[initial["source"]] = prior + ["destroyed:true"]
+    roots = []
+    for receipt in (initial, removed):
+        url = urlsplit(receipt["source"])
+        source = Path(unquote(url.path))
+        root = source.parent
+        require(url.scheme == "file" and not url.netloc and source.is_relative_to(profile)
+                and root.parent.parent.name == "preview" and root.name == receipt["revision"],
+                f"receipt did not identify the fixture's exact preview root: {receipt}")
+        roots.append(root)
+    until(lambda: not any(root.exists() for root in roots), "released preview roots were not pruned")
+    events = release_events(log.read_text())
+    require(events == expected, f"unexpected release order by preview identity: {events}; receipts: {initial}, {removed}")
+    for receipt in (initial,) if initial == removed else (initial, removed):
+        print(f"PASS release: {receipt['viewId']} {receipt['requestId']} {receipt['revision']}: "
+              f"{events[receipt['source']]} then exact root absent")
+
+
+def check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry):
     before = installed_state(profile)
+    check_release_event_units()
     require(call("m9Editor", "previewUnits") == "PASS", "preview JS units failed")
     require(call("m9Editor", "inspectFixtures") == "true", "could not start fixture inspections")
     receipts = until(lambda: probe_json("inspectionResults"), "inspections did not settle")
@@ -447,6 +579,8 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile):
         return None
 
     state = until(admitted_visible, "admitted M8 view did not render in the editor owner")
+    initial = until(lambda: probe_json("watchPreview"), "admitted content did not match a serving receipt")
+    require(initial["revision"] == state["admitted"][0][3], f"serving receipt and registry differ: {initial}, {state}")
     require(not state["refused"] and not state["native"] and ADMITTED_CONSTRUCTION in log.read_text(),
             f"missing completion marker or an out-of-owner/refused view appeared: {state}")
     require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
@@ -465,14 +599,12 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile):
         pixels = command("magick", str(profile / "live-preview.png"), "-fill", "black", "+opaque", "#ba187c",
                          "-fill", "white", "-opaque", "#ba187c", "-format", "%[fx:mean*w*h]", "info:", check=True)
         require(float(pixels.stdout) > 1000, "admitted panel pixels missing from output")
-    require(call("m9Editor", "releasePreview") == "true", "release acknowledgement was not observed")
-    snapshot = state["admitted"][0][3]
-    until(lambda: not list(profile.glob(f"**/preview/*/{snapshot}")), "released preview root was not pruned")
-    messages = log.read_text()
-    require("m9-preview-content-destroyed" in messages
-            and messages.index("m9-preview-ack-mounted") < messages.index("m9-preview-content-destroyed"),
-            "release did not acknowledge mounted content before destruction and pruning")
-    print("PASS release: acknowledgement with mounted content, destruction, then folder absent")
+    if args.case == "code-tabs":
+        check_code_tabs(args, call, win, capture, profile, owner, action, geometry)
+        require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
+                "opening source changed installed/native state")
+    until(lambda: probe_json("watchPreview"), "no serving preview before removal")
+    check_release(initial, probe_json("releasePreview"), profile, log)
     print(f"PASS live-preview: owner-scoped panel rendered; no refused/native view: {state}")
 
 
@@ -481,8 +613,8 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview"), default="window")
-    parser.add_argument("--expect", choices=("red", "green", "old-caption"), required=True)
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs"), default="window")
+    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     args = parser.parse_args()
     require(Path.cwd() == ROOT and Path(os.environ["TMPDIR"]) == ROOT / "tmp", "wrong guest workspace")
