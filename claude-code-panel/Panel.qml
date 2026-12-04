@@ -10,6 +10,7 @@ import qs.Services.UI
 import "ClaudeLogic.js" as Logic
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -37,7 +38,7 @@ Item {
   property int _panelWidth: pluginApi?.pluginSettings?.panelWidth ?? 620
   property real _panelHeightRatio: pluginApi?.pluginSettings?.panelHeightRatio ?? 0.9
   property real contentPreferredWidth: _panelWidth
-  property real contentPreferredHeight: screen ? (screen.height * _panelHeightRatio) : 720 * Style.uiScaleRatio
+  property real contentPreferredHeight: screen ? (screen.height * _panelHeightRatio) : 720 * root.theme.uiScaleRatio
   property real uiScale: pluginApi?.pluginSettings?.scale ?? 1
 
   anchors.fill: parent
@@ -97,10 +98,10 @@ Item {
   }
 
   function bannerColor() {
-    if (dangerouslySkip || permissionMode === "bypassPermissions") { return AtmoColor.mError; }
-    if (permissionMode === "acceptEdits") { return AtmoColor.mSecondary; }
-    if (permissionMode === "plan") { return AtmoColor.mTertiary; }
-    return AtmoColor.mPrimary;
+    if (dangerouslySkip || permissionMode === "bypassPermissions") { return root.theme.mError; }
+    if (permissionMode === "acceptEdits") { return root.theme.mSecondary; }
+    if (permissionMode === "plan") { return root.theme.mTertiary; }
+    return root.theme.mPrimary;
   }
 
   function bannerText() {
@@ -116,7 +117,7 @@ Item {
   // the Material3 `*Container` slots. We fake them with tinted surfaces so bubbles don't
   // collapse to white (QML's undefined-color fallback).
   function tintOf(base, amount) {
-    if (!base) { return AtmoColor.mSurface; }
+    if (!base) { return root.theme.mSurface; }
     return Qt.rgba(base.r, base.g, base.b, amount);
   }
 
@@ -131,36 +132,37 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginS
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginS
 
       // ----- Header -----
       Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: headerRow.implicitHeight + Style.marginS * 2
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusM
+        Layout.preferredHeight: headerRow.implicitHeight + root.theme.marginS * 2
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusM
 
         RowLayout {
           id: headerRow
           anchors.fill: parent
-          anchors.margins: Style.marginS
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginS
+          spacing: root.theme.marginM
 
           ClaudeLogo {
-            tint: AtmoColor.mPrimary
-            Layout.preferredWidth: Style.fontSizeL * 1.6
-            Layout.preferredHeight: Style.fontSizeL * 1.6
+            theme: root.theme
+            tint: root.theme.mPrimary
+            Layout.preferredWidth: root.theme.fontSizeL * 1.6
+            Layout.preferredHeight: root.theme.fontSizeL * 1.6
           }
 
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.marginXXS
+            spacing: root.theme.marginXXS
             NText {
               text: pluginApi?.tr("panel.title")
               font.weight: Font.Bold
-              pointSize: Style.fontSizeM
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeM
+              color: root.theme.mOnSurface
             }
             NText {
               Layout.fillWidth: true
@@ -174,8 +176,8 @@ Item {
                 if (wd) { parts.push(pluginApi?.tr("panel.cwdValue", { path: wd })); }
                 return parts.join(" · ");
               }
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
           }
 
@@ -191,17 +193,17 @@ Item {
       // ----- Permission banner -----
       Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: bannerRow.implicitHeight + Style.marginS * 2
+        Layout.preferredHeight: bannerRow.implicitHeight + root.theme.marginS * 2
         color: root.tintOf(root.bannerColor(), 0.14)
         border.color: root.bannerColor()
-        border.width: Style.borderS
-        radius: Style.radiusM
+        border.width: root.theme.borderS
+        radius: root.theme.radiusM
 
         RowLayout {
           id: bannerRow
           anchors.fill: parent
-          anchors.margins: Style.marginS
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginS
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: root.dangerouslySkip || root.permissionMode === "bypassPermissions" ? "alert-triangle" : "shield"
@@ -212,14 +214,14 @@ Item {
             text: root.bannerText() || ""
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            color: AtmoColor.mOnSurface
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurface
+            pointSize: root.theme.fontSizeS
           }
           NText {
             text: root.permissionMode
             color: root.bannerColor()
             font.weight: Font.Bold
-            pointSize: Style.fontSizeXS
+            pointSize: root.theme.fontSizeXS
           }
         }
       }
@@ -228,18 +230,18 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         visible: !!(mainInstance && mainInstance.binaryChecked && !mainInstance.binaryAvailable)
-        Layout.preferredHeight: visible ? binaryHelp.implicitHeight + Style.marginS * 2 : 0
+        Layout.preferredHeight: visible ? binaryHelp.implicitHeight + root.theme.marginS * 2 : 0
         color: Qt.rgba(0.9, 0.2, 0.2, 0.15)
-        border.color: AtmoColor.mError
-        radius: Style.radiusM
+        border.color: root.theme.mError
+        radius: root.theme.radiusM
         NText {
           id: binaryHelp
           anchors.fill: parent
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
           text: pluginApi?.tr("panel.acpNotFound")
           wrapMode: Text.WordWrap
-          color: AtmoColor.mOnSurface
-          pointSize: Style.fontSizeXS
+          color: root.theme.mOnSurface
+          pointSize: root.theme.fontSizeXS
         }
       }
 
@@ -247,38 +249,38 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusL
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusL
         clip: true
 
         NListView {
           id: list
           anchors.fill: parent
-          anchors.leftMargin: Style.marginS
-          anchors.rightMargin: Style.marginS
-          anchors.topMargin: Style.marginS
+          anchors.leftMargin: root.theme.marginS
+          anchors.rightMargin: root.theme.marginS
+          anchors.topMargin: root.theme.marginS
           // Width of the scrollbar lane the delegates must NOT paint into.
           // The NListView scrollbar overlays the inside of the list, so any
           // delegate using list.availableWidth would otherwise be drawn under
           // the scrollbar thumb — clicks on a bottom-right widget would land
           // on the scrollbar instead of the widget. Trim delegate width by
           // exactly this amount (see `delegate.width` below).
-          readonly property int _scrollbarLane: Math.round(12 * Style.uiScaleRatio)
+          readonly property int _scrollbarLane: Math.round(12 * root.theme.uiScaleRatio)
           // Small static separation from the input row.
-          anchors.bottomMargin: Style.marginS
+          anchors.bottomMargin: root.theme.marginS
           // The real tail-gap below the last bubble lives *inside* the list,
           // contributed by the last delegate via `MessageBubble.tailGap` —
           // see the `delegate` block below. That keeps the gap inside the
           // conversation container and scrolling with content.
-          readonly property int _tailGap: Math.round(28 * Style.uiScaleRatio)
-          spacing: Style.marginS
+          readonly property int _tailGap: Math.round(28 * root.theme.uiScaleRatio)
+          spacing: root.theme.marginS
           model: mainInstance?.messages || []
           cacheBuffer: 400
           boundsBehavior: Flickable.StopAtBounds
           reserveScrollbarSpace: true
           interactive: true
           verticalPolicy: ScrollBar.AlwaysOn   // make the scrollbar a real, draggable control
-          gradientColor: AtmoColor.mSurfaceVariant
+          gradientColor: root.theme.mSurfaceVariant
           // Disable NListView's custom WheelHandler branch — its smooth-scroll animation
           // stalls on tall conversations and swallows wheel events. `1.0` reroutes wheel to
           // the stock ListView handler, which just works.
@@ -313,6 +315,7 @@ Item {
           }
 
           delegate: MessageBubble {
+            theme: root.theme
             required property int index
             required property var modelData
             // Reserve the scrollbar lane so the bubble (and its bottom-right
@@ -331,20 +334,20 @@ Item {
             visible: !list.stickBottom && list.count > 0
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            anchors.margins: Style.marginS
-            width: jumpRow.implicitWidth + Style.marginM * 2
-            height: jumpRow.implicitHeight + Style.marginS * 2
+            anchors.margins: root.theme.marginS
+            width: jumpRow.implicitWidth + root.theme.marginM * 2
+            height: jumpRow.implicitHeight + root.theme.marginS * 2
             radius: height / 2
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
             opacity: jumpMouse.containsMouse ? 1.0 : 0.85
             z: 10
 
             RowLayout {
               id: jumpRow
               anchors.centerIn: parent
-              spacing: Style.marginXS
-              AtmoIcon { icon: "arrow-down"; color: AtmoColor.mOnPrimary; pointSize: Style.fontSizeXS }
-              NText { text: pluginApi?.tr("panel.jumpToLatest"); color: AtmoColor.mOnPrimary; pointSize: Style.fontSizeXS }
+              spacing: root.theme.marginXS
+              AtmoIcon { icon: "arrow-down"; color: root.theme.mOnPrimary; pointSize: root.theme.fontSizeXS }
+              NText { text: pluginApi?.tr("panel.jumpToLatest"); color: root.theme.mOnPrimary; pointSize: root.theme.fontSizeXS }
             }
             MouseArea {
               id: jumpMouse
@@ -365,9 +368,9 @@ Item {
         color: "transparent"
         Rectangle {
           anchors.fill: parent
-          color: AtmoColor.mPrimary
+          color: root.theme.mPrimary
           opacity: 0.8
-          radius: Style.marginXXS
+          radius: root.theme.marginXXS
           SequentialAnimation on opacity {
             running: parent.visible
             loops: Animation.Infinite
@@ -381,18 +384,18 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         visible: !!(mainInstance && mainInstance.errorMessage !== "")
-        Layout.preferredHeight: visible ? errText.implicitHeight + Style.marginS * 2 : 0
+        Layout.preferredHeight: visible ? errText.implicitHeight + root.theme.marginS * 2 : 0
         color: Qt.rgba(0.9, 0.2, 0.2, 0.15)
-        border.color: AtmoColor.mError
-        radius: Style.radiusM
+        border.color: root.theme.mError
+        radius: root.theme.radiusM
         NText {
           id: errText
           anchors.fill: parent
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
           text: mainInstance?.errorMessage || ""
           wrapMode: Text.Wrap
-          color: AtmoColor.mError
-          pointSize: Style.fontSizeXS
+          color: root.theme.mError
+          pointSize: root.theme.fontSizeXS
         }
       }
 
@@ -401,19 +404,19 @@ Item {
       // `maxInputHeight` then scrolls internally. Ctrl+Enter also submits for muscle-memory.
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Rectangle {
           id: inputBox
           Layout.fillWidth: true
-          readonly property int minInputHeight: Math.round(42 * Style.uiScaleRatio)
-          readonly property int maxInputHeight: Math.round(200 * Style.uiScaleRatio)
-          Layout.preferredHeight: Math.max(minInputHeight, Math.min(maxInputHeight, inputArea.contentHeight + Style.marginS * 2 + 4))
-          radius: Style.radiusM
-          color: AtmoColor.mSurface
-          border.color: inputArea.activeFocus ? AtmoColor.mSecondary : AtmoColor.mOutline
-          border.width: Style.borderS
-          Behavior on border.color { ColorAnimation { duration: Style.animationFast } }
+          readonly property int minInputHeight: Math.round(42 * root.theme.uiScaleRatio)
+          readonly property int maxInputHeight: Math.round(200 * root.theme.uiScaleRatio)
+          Layout.preferredHeight: Math.max(minInputHeight, Math.min(maxInputHeight, inputArea.contentHeight + root.theme.marginS * 2 + 4))
+          radius: root.theme.radiusM
+          color: root.theme.mSurface
+          border.color: inputArea.activeFocus ? root.theme.mSecondary : root.theme.mOutline
+          border.width: root.theme.borderS
+          Behavior on border.color { ColorAnimation { duration: root.theme.animationFast } }
 
           // Slash-command autocomplete popup. Lives inside inputBox so it anchors
           // to the editor; positioned just above it and only visible on demand.
@@ -422,20 +425,20 @@ Item {
             visible: root.slashMenuOpen && root.slashMenuMatches.length > 0
             width: parent.width
             // Row height × entries, clamped. Each row is one entry; ~32 px scaled.
-            readonly property int rowHeight: Math.round(32 * Style.uiScaleRatio)
+            readonly property int rowHeight: Math.round(32 * root.theme.uiScaleRatio)
             readonly property int maxRows: 6
-            height: Math.min(root.slashMenuMatches.length, maxRows) * rowHeight + Style.marginS * 2
-            y: -height - Math.round(4 * Style.uiScaleRatio)
-            radius: Style.radiusM
-            color: AtmoColor.mSurface
-            border.color: AtmoColor.mOutline
-            border.width: Style.borderS
+            height: Math.min(root.slashMenuMatches.length, maxRows) * rowHeight + root.theme.marginS * 2
+            y: -height - Math.round(4 * root.theme.uiScaleRatio)
+            radius: root.theme.radiusM
+            color: root.theme.mSurface
+            border.color: root.theme.mOutline
+            border.width: root.theme.borderS
             z: 1000
 
             ListView {
               id: slashMenuList
               anchors.fill: parent
-              anchors.margins: Style.marginS
+              anchors.margins: root.theme.marginS
               model: root.slashMenuMatches
               currentIndex: root.slashMenuIndex
               clip: true
@@ -453,25 +456,25 @@ Item {
                 width: slashMenuList.width
                 height: slashMenu.rowHeight
                 readonly property bool active: index === root.slashMenuIndex
-                color: active ? Qt.alpha(AtmoColor.mSecondary, 0.18) : "transparent"
-                radius: Style.radiusS
+                color: active ? Qt.alpha(root.theme.mSecondary, 0.18) : "transparent"
+                radius: root.theme.radiusS
 
                 RowLayout {
                   anchors.fill: parent
-                  anchors.leftMargin: Style.marginS
-                  anchors.rightMargin: Style.marginS
-                  spacing: Style.marginS
+                  anchors.leftMargin: root.theme.marginS
+                  anchors.rightMargin: root.theme.marginS
+                  spacing: root.theme.marginS
 
                   NText {
                     text: modelData.cmd
-                    color: AtmoColor.mPrimary
-                    pointSize: Style.fontSizeS
-                    Layout.preferredWidth: Math.round(90 * Style.uiScaleRatio)
+                    color: root.theme.mPrimary
+                    pointSize: root.theme.fontSizeS
+                    Layout.preferredWidth: Math.round(90 * root.theme.uiScaleRatio)
                   }
                   NText {
                     text: modelData.desc
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                   }
@@ -494,7 +497,7 @@ Item {
           Flickable {
             id: inputFlick
             anchors.fill: parent
-            anchors.margins: Style.marginS
+            anchors.margins: root.theme.marginS
             contentWidth: width
             contentHeight: inputArea.contentHeight
             clip: true
@@ -511,10 +514,10 @@ Item {
 
             ScrollBar.vertical: ScrollBar {
               policy: (inputFlick.contentHeight > inputFlick.height) ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-              width: Math.round(5 * Style.uiScaleRatio)
+              width: Math.round(5 * root.theme.uiScaleRatio)
               contentItem: Rectangle {
                 radius: width / 2
-                color: Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.7)
+                color: Qt.alpha(root.theme.mOnSurfaceVariant, 0.7)
               }
             }
 
@@ -525,14 +528,14 @@ Item {
               selectByMouse: true
               persistentSelection: true
               placeholderText: pluginApi?.tr("panel.inputPlaceholder")
-              placeholderTextColor: Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.6)
-              color: AtmoColor.mOnSurface
+              placeholderTextColor: Qt.alpha(root.theme.mOnSurfaceVariant, 0.6)
+              color: root.theme.mOnSurface
               background: null
               topPadding: 0
               bottomPadding: 0
               leftPadding: 0
               rightPadding: 0
-              font.pointSize: Style.fontSizeS * Style.uiScaleRatio
+              font.pointSize: root.theme.fontSizeS * root.theme.uiScaleRatio
               text: mainInstance?.inputText || ""
               onTextChanged: {
                 if (mainInstance && mainInstance.inputText !== text) {
@@ -631,41 +634,42 @@ Item {
   // register and silently nuke the delegate tree — which is why the list went empty).
   // ====================================================================
   component ApprovalBtn: Rectangle {
+    property var theme
     id: btn
     property alias label: btnLbl.text
     property alias numeral: btnNum.text
     property string iconName: "check"
-    property color accent: AtmoColor.mSecondary
+    property color accent: btn.theme.mSecondary
     property string tooltip: ""
     signal clicked
 
-    readonly property int _minW: Math.round(88 * Style.uiScaleRatio)
-    Layout.preferredHeight: btnRow.implicitHeight + Style.marginXS * 2
+    readonly property int _minW: Math.round(88 * btn.theme.uiScaleRatio)
+    Layout.preferredHeight: btnRow.implicitHeight + btn.theme.marginXS * 2
     Layout.minimumWidth: _minW
-    Layout.preferredWidth: btnRow.implicitWidth + Style.marginS * 2
+    Layout.preferredWidth: btnRow.implicitWidth + btn.theme.marginS * 2
     Layout.fillWidth: true
-    radius: Style.radiusS
+    radius: btn.theme.radiusS
     color: btnMouse.containsMouse ? Qt.alpha(accent, 0.30) : Qt.alpha(accent, 0.16)
     border.color: accent
-    border.width: Style.borderS
-    Behavior on color { ColorAnimation { duration: Style.animationFast } }
+    border.width: btn.theme.borderS
+    Behavior on color { ColorAnimation { duration: btn.theme.animationFast } }
 
     RowLayout {
       id: btnRow
       anchors.centerIn: parent
-      spacing: Style.marginXXS
+      spacing: btn.theme.marginXXS
       NText {
         id: btnNum
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeXS
+        color: btn.theme.mOnSurfaceVariant
+        pointSize: btn.theme.fontSizeXS
         font.family: "monospace"
       }
-      AtmoIcon { icon: btn.iconName; color: btn.accent; pointSize: Style.fontSizeXS }
+      AtmoIcon { icon: btn.iconName; color: btn.accent; pointSize: btn.theme.fontSizeXS }
       NText {
         id: btnLbl
-        color: AtmoColor.mOnSurface
+        color: btn.theme.mOnSurface
         font.weight: Font.Medium
-        pointSize: Style.fontSizeXS
+        pointSize: btn.theme.fontSizeXS
         elide: Text.ElideRight
       }
     }
@@ -687,16 +691,17 @@ Item {
   // ClaudeLogo — the shell icon set's asterisk glyph in the theme color.
   // ====================================================================
   component ClaudeLogo: Item {
+    property var theme
     id: logoRoot
-    property color tint: AtmoColor.mPrimary
+    property color tint: logoRoot.theme.mPrimary
 
-    implicitWidth: 16 * Style.uiScaleRatio
-    implicitHeight: 16 * Style.uiScaleRatio
+    implicitWidth: 16 * logoRoot.theme.uiScaleRatio
+    implicitHeight: 16 * logoRoot.theme.uiScaleRatio
 
     AtmoIcon {
       anchors.centerIn: parent
       icon: "asterisk"
-      pointSize: Style.fontSizeM
+      pointSize: logoRoot.theme.fontSizeM
       color: logoRoot.tint
     }
   }
@@ -705,6 +710,7 @@ Item {
   // MessageBubble — rich per-message rendering with markdown + copy button
   // ====================================================================
   component MessageBubble: Item {
+    property var theme
     id: bubbleRoot
     property var entry
     property var pluginApi
@@ -721,21 +727,21 @@ Item {
     // "soft accent" bubbles (user / tool_use) we mix the accent colour with the surface
     // manually — otherwise they fall through to QML's undefined-color default (white).
     function bubbleColor() {
-      if (!entry) return AtmoColor.mSurface;
-      if (entry.role === "user")       { return Qt.rgba(AtmoColor.mPrimary.r,   AtmoColor.mPrimary.g,   AtmoColor.mPrimary.b,   0.14); }
-      if (entry.kind === "tool_use")   { return Qt.rgba(AtmoColor.mSecondary.r, AtmoColor.mSecondary.g, AtmoColor.mSecondary.b, 0.12); }
-      if (entry.kind === "thinking")   { return Qt.rgba(AtmoColor.mTertiary.r,  AtmoColor.mTertiary.g,  AtmoColor.mTertiary.b,  0.10); }
-      if (entry.role === "tool")       { return AtmoColor.mSurface; }
-      return AtmoColor.mSurface;
+      if (!entry) return bubbleRoot.theme.mSurface;
+      if (entry.role === "user")       { return Qt.rgba(bubbleRoot.theme.mPrimary.r,   bubbleRoot.theme.mPrimary.g,   bubbleRoot.theme.mPrimary.b,   0.14); }
+      if (entry.kind === "tool_use")   { return Qt.rgba(bubbleRoot.theme.mSecondary.r, bubbleRoot.theme.mSecondary.g, bubbleRoot.theme.mSecondary.b, 0.12); }
+      if (entry.kind === "thinking")   { return Qt.rgba(bubbleRoot.theme.mTertiary.r,  bubbleRoot.theme.mTertiary.g,  bubbleRoot.theme.mTertiary.b,  0.10); }
+      if (entry.role === "tool")       { return bubbleRoot.theme.mSurface; }
+      return bubbleRoot.theme.mSurface;
     }
 
     function borderColor() {
       if (!entry) return "transparent";
-      if (entry.role === "user")     return Qt.alpha(AtmoColor.mPrimary,   0.45);
-      if (entry.kind === "tool_use") return Qt.alpha(AtmoColor.mSecondary, 0.45);
-      if (entry.kind === "thinking") return Qt.alpha(AtmoColor.mTertiary,  0.35);
-      if (entry.role === "tool" && entry.meta && entry.meta.isError) return Qt.alpha(AtmoColor.mError, 0.6);
-      return Qt.alpha(AtmoColor.mOutline, 0.8);
+      if (entry.role === "user")     return Qt.alpha(bubbleRoot.theme.mPrimary,   0.45);
+      if (entry.kind === "tool_use") return Qt.alpha(bubbleRoot.theme.mSecondary, 0.45);
+      if (entry.kind === "thinking") return Qt.alpha(bubbleRoot.theme.mTertiary,  0.35);
+      if (entry.role === "tool" && entry.meta && entry.meta.isError) return Qt.alpha(bubbleRoot.theme.mError, 0.6);
+      return Qt.alpha(bubbleRoot.theme.mOutline, 0.8);
     }
 
     function headerIcon() {
@@ -748,15 +754,15 @@ Item {
     }
 
     function headerIconColor() {
-      if (!entry) return AtmoColor.mOnSurface;
+      if (!entry) return bubbleRoot.theme.mOnSurface;
       if (entry.kind === "tool_use") {
         var c = entry.meta ? entry.meta.classification : "safe";
-        if (c === "exec") return AtmoColor.mError;
-        if (c === "write") return AtmoColor.mSecondary;
-        if (c === "network") return AtmoColor.mTertiary;
+        if (c === "exec") return bubbleRoot.theme.mError;
+        if (c === "write") return bubbleRoot.theme.mSecondary;
+        if (c === "network") return bubbleRoot.theme.mTertiary;
       }
-      if (entry.role === "tool" && entry.meta && entry.meta.isError) return AtmoColor.mError;
-      return AtmoColor.mOnSurface;
+      if (entry.role === "tool" && entry.meta && entry.meta.isError) return bubbleRoot.theme.mError;
+      return bubbleRoot.theme.mOnSurface;
     }
 
     function headerLabel() {
@@ -777,11 +783,11 @@ Item {
     Rectangle {
       id: bubble
       width: parent.width
-      radius: Style.radiusM
+      radius: bubbleRoot.theme.radiusM
       color: bubbleRoot.bubbleColor()
       border.color: bubbleRoot.borderColor()
-      border.width: Style.borderS
-      implicitHeight: inner.implicitHeight + Style.marginS * 2
+      border.width: bubbleRoot.theme.borderS
+      implicitHeight: inner.implicitHeight + bubbleRoot.theme.marginS * 2
 
       // Hover-reveal for the floating copy button. HoverHandler is preferred over
       // MouseArea here because it doesn't intercept clicks/selection on the body.
@@ -792,30 +798,32 @@ Item {
       ColumnLayout {
         id: inner
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        spacing: Style.marginXS
+        anchors.margins: bubbleRoot.theme.marginS
+        spacing: bubbleRoot.theme.marginXS
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: bubbleRoot.theme.marginXS
 
           // Real Claude logo on plain assistant replies; fall back to themed glyphs for
           // tool_use / thinking / user / tool_result so each bubble still reads at a glance.
           Loader {
             readonly property bool useLogo: entry && entry.role === "assistant" && entry.kind !== "tool_use" && entry.kind !== "thinking"
-            Layout.preferredWidth: Style.fontSizeS * Style.uiScaleRatio * 1.5
-            Layout.preferredHeight: Style.fontSizeS * Style.uiScaleRatio * 1.5
+            Layout.preferredWidth: bubbleRoot.theme.fontSizeS * bubbleRoot.theme.uiScaleRatio * 1.5
+            Layout.preferredHeight: bubbleRoot.theme.fontSizeS * bubbleRoot.theme.uiScaleRatio * 1.5
             sourceComponent: useLogo ? logoComp : glyphComp
 
             Component {
               id: logoComp
-              ClaudeLogo { tint: AtmoColor.mPrimary }
+              ClaudeLogo {
+                theme: bubbleRoot.theme
+                tint: bubbleRoot.theme.mPrimary }
             }
             Component {
               id: glyphComp
               AtmoIcon {
                 icon: bubbleRoot.headerIcon()
-                pointSize: Style.fontSizeS
+                pointSize: bubbleRoot.theme.fontSizeS
                 color: bubbleRoot.headerIconColor()
               }
             }
@@ -823,15 +831,15 @@ Item {
           NText {
             text: bubbleRoot.headerLabel()
             font.weight: Font.Medium
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: bubbleRoot.theme.fontSizeXS
+            color: bubbleRoot.theme.mOnSurfaceVariant
           }
           Item { Layout.fillWidth: true }
           NText {
             visible: !!(entry && entry.timestamp)
             text: entry && entry.timestamp ? entry.timestamp.slice(11, 19) : ""
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: bubbleRoot.theme.fontSizeXS
+            color: bubbleRoot.theme.mOnSurfaceVariant
             opacity: 0.6
           }
         }
@@ -865,7 +873,7 @@ Item {
             id: bodyBlock
             required property var modelData
             Layout.fillWidth: true
-            Layout.maximumWidth: bubble.width - Style.marginS * 2
+            Layout.maximumWidth: bubble.width - bubbleRoot.theme.marginS * 2
             sourceComponent: modelData.kind === "code" ? codeBlockComp : textBlockComp
             property var blockData: modelData
 
@@ -885,13 +893,13 @@ Item {
                   if (entry && entry.streaming === true) return "plain";
                   return "markdown";
                 }
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeS
-                fontScale: Style.uiScaleRatio
+                color: bubbleRoot.theme.mOnSurface
+                pointSize: bubbleRoot.theme.fontSizeS
+                fontScale: bubbleRoot.theme.uiScaleRatio
                 family: bodyBlock.blockData.kind === "tool"
                                ? "monospace"
                                : (Settings.data.ui.fontDefault || "sans-serif")
-                selectionColor: Qt.alpha(AtmoColor.mPrimary, 0.45)
+                selectionColor: Qt.alpha(bubbleRoot.theme.mPrimary, 0.45)
                 onLinkActivated: function (url) { Qt.openUrlExternally(url); }
               }
             }
@@ -901,30 +909,30 @@ Item {
               id: codeBlockComp
               Rectangle {
                 id: codeSlab
-                implicitHeight: codeCol.implicitHeight + Style.marginS * 2
-                color: Qt.alpha(AtmoColor.mShadow, 0.7)
-                border.color: Qt.alpha(AtmoColor.mOutline, 0.55)
-                border.width: Style.borderS
-                radius: Style.radiusS
+                implicitHeight: codeCol.implicitHeight + bubbleRoot.theme.marginS * 2
+                color: Qt.alpha(bubbleRoot.theme.mShadow, 0.7)
+                border.color: Qt.alpha(bubbleRoot.theme.mOutline, 0.55)
+                border.width: bubbleRoot.theme.borderS
+                radius: bubbleRoot.theme.radiusS
 
                 ColumnLayout {
                   id: codeCol
                   anchors.fill: parent
-                  anchors.margins: Style.marginS
-                  spacing: Style.marginXS
+                  anchors.margins: bubbleRoot.theme.marginS
+                  spacing: bubbleRoot.theme.marginXS
 
                   // Header: language tag + copy button. Both are Layout-managed
                   // so they collapse cleanly on narrow panels.
                   RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: bubbleRoot.theme.marginS
 
                     NText {
                       text: (bodyBlock.blockData.lang && bodyBlock.blockData.lang !== "") ? bodyBlock.blockData.lang : "code"
-                      pointSize: Style.fontSizeXS
+                      pointSize: bubbleRoot.theme.fontSizeXS
                       font.weight: Font.DemiBold
                       font.family: "monospace"
-                      color: AtmoColor.mOnSurfaceVariant
+                      color: bubbleRoot.theme.mOnSurfaceVariant
                       opacity: 0.85
                     }
                     Item { Layout.fillWidth: true }
@@ -932,31 +940,31 @@ Item {
                     Rectangle {
                       id: codeCopy
                       property bool flashed: false
-                      implicitWidth: codeCopyRow.implicitWidth + Style.marginS * 2
-                      implicitHeight: codeCopyRow.implicitHeight + Style.marginXXS * 2
+                      implicitWidth: codeCopyRow.implicitWidth + bubbleRoot.theme.marginS * 2
+                      implicitHeight: codeCopyRow.implicitHeight + bubbleRoot.theme.marginXXS * 2
                       radius: height / 2
                       color: codeCopyArea.containsMouse
-                               ? AtmoColor.mSecondary
-                               : Qt.alpha(AtmoColor.mSurface, 0.55)
-                      border.color: Qt.alpha(AtmoColor.mOutline, 0.6)
-                      border.width: Style.borderS
-                      Behavior on color { ColorAnimation { duration: Style.animationFast } }
+                               ? bubbleRoot.theme.mSecondary
+                               : Qt.alpha(bubbleRoot.theme.mSurface, 0.55)
+                      border.color: Qt.alpha(bubbleRoot.theme.mOutline, 0.6)
+                      border.width: bubbleRoot.theme.borderS
+                      Behavior on color { ColorAnimation { duration: bubbleRoot.theme.animationFast } }
 
                       RowLayout {
                         id: codeCopyRow
                         anchors.centerIn: parent
-                        spacing: Style.marginXXS
+                        spacing: bubbleRoot.theme.marginXXS
                         AtmoIcon {
                           icon: codeCopy.flashed ? "check" : "copy"
-                          pointSize: Style.fontSizeXS
-                          color: codeCopyArea.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
+                          pointSize: bubbleRoot.theme.fontSizeXS
+                          color: codeCopyArea.containsMouse ? bubbleRoot.theme.mOnSecondary : bubbleRoot.theme.mOnSurfaceVariant
                         }
                         NText {
                           text: codeCopy.flashed
                                   ? pluginApi?.tr("panel.copied")
                                   : pluginApi?.tr("panel.copy")
-                          pointSize: Style.fontSizeXS
-                          color: codeCopyArea.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
+                          pointSize: bubbleRoot.theme.fontSizeXS
+                          color: codeCopyArea.containsMouse ? bubbleRoot.theme.mOnSecondary : bubbleRoot.theme.mOnSurfaceVariant
                         }
                       }
 
@@ -993,10 +1001,10 @@ Item {
                     wrapMode: TextEdit.NoWrap
                     textFormat: TextEdit.PlainText
                     font.family: "monospace"
-                    font.pointSize: Style.fontSizeXS * Style.uiScaleRatio
-                    color: AtmoColor.mOnSurface
-                    selectionColor: Qt.alpha(AtmoColor.mPrimary, 0.45)
-                    selectedTextColor: AtmoColor.mOnPrimary
+                    font.pointSize: bubbleRoot.theme.fontSizeXS * bubbleRoot.theme.uiScaleRatio
+                    color: bubbleRoot.theme.mOnSurface
+                    selectionColor: Qt.alpha(bubbleRoot.theme.mPrimary, 0.45)
+                    selectedTextColor: bubbleRoot.theme.mOnPrimary
                     // Allow horizontal pan with the mouse wheel + shift, since long
                     // lines are common in code.
                     clip: true
@@ -1015,8 +1023,8 @@ Item {
           Rectangle {
             width: 8
             height: 14
-            color: AtmoColor.mPrimary
-            radius: Style.marginXXXS
+            color: bubbleRoot.theme.mPrimary
+            radius: bubbleRoot.theme.marginXXXS
             anchors.left: parent ? parent.left : undefined
             SequentialAnimation on opacity {
               // `parent` briefly goes null during ListView delegate recycling; guard.
@@ -1032,16 +1040,16 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           visible: !!(entry && entry.kind === "tool_use" && entry.meta && entry.meta.input && Object.keys(entry.meta.input).length > 0)
-          Layout.preferredHeight: visible ? (argsText.implicitHeight + Style.marginXS * 2) : 0
-          color: Qt.alpha(AtmoColor.mShadow, 0.55)   // dark slab that actually contrasts with mOnSurface text
-          border.color: Qt.alpha(AtmoColor.mOutline, 0.6)
-          border.width: Style.borderS
-          radius: Style.radiusS
+          Layout.preferredHeight: visible ? (argsText.implicitHeight + bubbleRoot.theme.marginXS * 2) : 0
+          color: Qt.alpha(bubbleRoot.theme.mShadow, 0.55)   // dark slab that actually contrasts with mOnSurface text
+          border.color: Qt.alpha(bubbleRoot.theme.mOutline, 0.6)
+          border.width: bubbleRoot.theme.borderS
+          radius: bubbleRoot.theme.radiusS
 
           NText {
             id: argsText
             anchors.fill: parent
-            anchors.margins: Style.marginXS
+            anchors.margins: bubbleRoot.theme.marginXS
             text: {
               if (!entry || entry.kind !== "tool_use" || !entry.meta) return "";
               try { return JSON.stringify(entry.meta.input, null, 2); }
@@ -1051,8 +1059,8 @@ Item {
             wrapMode: Text.Wrap
             elide: Text.ElideNone
             font.family: "monospace"
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurface
+            pointSize: bubbleRoot.theme.fontSizeXS
+            color: bubbleRoot.theme.mOnSurface
           }
         }
 
@@ -1079,11 +1087,11 @@ Item {
             id: approvalCol
             anchors.left: parent.left
             anchors.right: parent.right
-            spacing: Style.marginXS
+            spacing: bubbleRoot.theme.marginXS
 
             NText {
               Layout.fillWidth: true
-              Layout.topMargin: Style.marginXS
+              Layout.topMargin: bubbleRoot.theme.marginXS
               text: {
                 var verb = "this action";
                 if (approvalRow.classification === "exec") verb = "running this command";
@@ -1091,9 +1099,9 @@ Item {
                 else if (approvalRow.classification === "network") verb = "this network call";
                 return "Approve " + verb + "?";
               }
-              color: AtmoColor.mOnSurface
+              color: bubbleRoot.theme.mOnSurface
               font.weight: Font.Medium
-              pointSize: Style.fontSizeXS
+              pointSize: bubbleRoot.theme.fontSizeXS
               wrapMode: Text.WordWrap
               elide: Text.ElideNone
             }
@@ -1103,12 +1111,13 @@ Item {
             // shown as a tooltip on hover instead.
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginXS
+              spacing: bubbleRoot.theme.marginXS
 
               ApprovalBtn {
+                theme: bubbleRoot.theme
                 numeral: "1."
                 iconName: "check"
-                accent: AtmoColor.mSecondary
+                accent: bubbleRoot.theme.mSecondary
                 label: pluginApi?.tr("panel.permitYes")
                 tooltip: {
                   if (approvalRow.classification === "exec")    return pluginApi?.tr("panel.tipYesExec");
@@ -1123,9 +1132,10 @@ Item {
               }
 
               ApprovalBtn {
+                theme: bubbleRoot.theme
                 numeral: "2."
                 iconName: "circle-check"
-                accent: AtmoColor.mTertiary
+                accent: bubbleRoot.theme.mTertiary
                 label: pluginApi?.tr("panel.permitAllowAll")
                 tooltip: {
                   if (approvalRow.classification === "write")   return pluginApi?.tr("panel.tipAllowAllWrite");
@@ -1141,9 +1151,10 @@ Item {
               }
 
               ApprovalBtn {
+                theme: bubbleRoot.theme
                 numeral: "3."
                 iconName: "x"
-                accent: AtmoColor.mError
+                accent: bubbleRoot.theme.mError
                 label: pluginApi?.tr("panel.permitNo")
                 tooltip: pluginApi?.tr("panel.tipNo")
                 onClicked: {
@@ -1160,8 +1171,8 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           visible: !!(entry && entry.kind === "tool_use" && entry.meta && entry.meta.approval && entry.meta.approval !== "")
-          Layout.preferredHeight: visible ? decisionLbl.implicitHeight + Style.marginXS * 2 : 0
-          radius: Style.radiusS
+          Layout.preferredHeight: visible ? decisionLbl.implicitHeight + bubbleRoot.theme.marginXS * 2 : 0
+          radius: bubbleRoot.theme.radiusS
           color: "transparent"
 
           NText {
@@ -1180,11 +1191,11 @@ Item {
               return "";
             }
             color: {
-              if (!entry || !entry.meta) return AtmoColor.mOnSurface;
-              if (entry.meta.approval === "deny") return AtmoColor.mError;
-              return AtmoColor.mSecondary;
+              if (!entry || !entry.meta) return bubbleRoot.theme.mOnSurface;
+              if (entry.meta.approval === "deny") return bubbleRoot.theme.mError;
+              return bubbleRoot.theme.mSecondary;
             }
-            pointSize: Style.fontSizeXS
+            pointSize: bubbleRoot.theme.fontSizeXS
             font.weight: Font.Medium
             elide: Text.ElideNone
           }
@@ -1198,26 +1209,26 @@ Item {
         id: copyBtn
         visible: !!(entry && entry.text && entry.text !== "")
         opacity: bubbleHover.hovered || copyMouse.containsMouse ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Style.animationFast } }
+        Behavior on opacity { NumberAnimation { duration: bubbleRoot.theme.animationFast } }
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.rightMargin: Style.marginXS
-        anchors.bottomMargin: Style.marginXS
-        implicitWidth: copyRow.implicitWidth + Style.marginS * 2
-        implicitHeight: copyRow.implicitHeight + Style.marginXS * 2
+        anchors.rightMargin: bubbleRoot.theme.marginXS
+        anchors.bottomMargin: bubbleRoot.theme.marginXS
+        implicitWidth: copyRow.implicitWidth + bubbleRoot.theme.marginS * 2
+        implicitHeight: copyRow.implicitHeight + bubbleRoot.theme.marginXS * 2
         width: implicitWidth
         height: implicitHeight
         radius: height / 2
         color: copyMouse.pressed
-                 ? Qt.darker(AtmoColor.mSecondary, 1.1)
+                 ? Qt.darker(bubbleRoot.theme.mSecondary, 1.1)
                  : copyMouse.containsMouse
-                   ? AtmoColor.mSecondary
-                   : Qt.alpha(AtmoColor.mSurface, 0.92)
+                   ? bubbleRoot.theme.mSecondary
+                   : Qt.alpha(bubbleRoot.theme.mSurface, 0.92)
         border.color: copyMouse.containsMouse
-                        ? AtmoColor.mSecondary
-                        : Qt.alpha(AtmoColor.mOutline, 0.7)
-        border.width: Style.borderS
-        Behavior on color { ColorAnimation { duration: Style.animationFast } }
+                        ? bubbleRoot.theme.mSecondary
+                        : Qt.alpha(bubbleRoot.theme.mOutline, 0.7)
+        border.width: bubbleRoot.theme.borderS
+        Behavior on color { ColorAnimation { duration: bubbleRoot.theme.animationFast } }
 
         readonly property bool _justCopied: copyBtn._copyFlash
         property bool _copyFlash: false
@@ -1225,20 +1236,20 @@ Item {
         RowLayout {
           id: copyRow
           anchors.centerIn: parent
-          spacing: Style.marginXXS
+          spacing: bubbleRoot.theme.marginXXS
 
           AtmoIcon {
             icon: copyBtn._copyFlash ? "check" : "copy"
-            pointSize: Style.fontSizeXS
-            color: copyMouse.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
+            pointSize: bubbleRoot.theme.fontSizeXS
+            color: copyMouse.containsMouse ? bubbleRoot.theme.mOnSecondary : bubbleRoot.theme.mOnSurfaceVariant
           }
           NText {
             text: copyBtn._copyFlash
                     ? pluginApi?.tr("panel.copied")
                     : pluginApi?.tr("panel.copy")
-            pointSize: Style.fontSizeXS
+            pointSize: bubbleRoot.theme.fontSizeXS
             font.weight: Font.Medium
-            color: copyMouse.containsMouse ? AtmoColor.mOnSecondary : AtmoColor.mOnSurfaceVariant
+            color: copyMouse.containsMouse ? bubbleRoot.theme.mOnSecondary : bubbleRoot.theme.mOnSurfaceVariant
           }
         }
 

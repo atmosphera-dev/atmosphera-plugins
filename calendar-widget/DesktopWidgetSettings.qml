@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // This is the only object reliably injected into the Settings Window
@@ -15,7 +16,7 @@ ColumnLayout {
   property bool valueShowBackground: widgetSettings?.data?.showBackground ?? widgetSettings?.metadata?.showBackground ?? true
   property bool valueRoundedCorners: widgetSettings?.data?.roundedCorners ?? widgetSettings?.metadata?.roundedCorners ?? true
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   Component.onCompleted: {
     Logger.i("Desktop Calendar", "Desktop Widget Settings loaded");

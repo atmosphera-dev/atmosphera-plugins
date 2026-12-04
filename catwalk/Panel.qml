@@ -6,6 +6,7 @@ import qs.Services.System
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
@@ -13,8 +14,8 @@ Item {
   // SmartPanel properties
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
-  property real contentPreferredWidth: 300 * Style.uiScaleRatio
-  property real contentPreferredHeight: 300 * Style.uiScaleRatio
+  property real contentPreferredWidth: 300 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 300 * root.theme.uiScaleRatio
 
   anchors.fill: parent
 
@@ -25,21 +26,21 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      color: AtmoColor.mSurface
-      radius: Style.radiusL
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      anchors.margins: root.theme.marginL
+      color: root.theme.mSurface
+      radius: root.theme.radiusL
+      border.color: root.theme.mOutline
+      border.width: root.theme.borderS
 
       ColumnLayout {
         anchors.centerIn: parent
-        spacing: Style.marginL
+        spacing: root.theme.marginL
 
         // Big Cat
         Item {
           id: bigCatItem
-          Layout.preferredWidth: 128 * Style.uiScaleRatio
-          Layout.preferredHeight: 128 * Style.uiScaleRatio
+          Layout.preferredWidth: 128 * root.theme.uiScaleRatio
+          Layout.preferredHeight: 128 * root.theme.uiScaleRatio
           Layout.alignment: Qt.AlignHCenter
 
           property int frameIndex: 0
@@ -90,7 +91,7 @@ Item {
           Layout.alignment: Qt.AlignHCenter
           textFormat: Text.PlainText
           text: (pluginApi?.tr("panel.cpuLabel") || "CPU: {usage}%").replace("{usage}", Math.round(root.settingsConsumer?.cpuUsage ?? 0))
-          font.pointSize: Style.fontSizeXL
+          font.pointSize: root.theme.fontSizeXL
           font.weight: Font.Bold
           color: Settings.data.colorSchemes.darkMode ? "white" : "black"
         }

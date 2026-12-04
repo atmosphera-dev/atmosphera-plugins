@@ -2,10 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   spacing: 0
 
@@ -274,8 +274,8 @@ ColumnLayout {
     if (colorKey === "custom") {
       return customColors[cardType]?.[colorType] || "#888888";
     }
-    if (typeof AtmoColor !== "undefined" && AtmoColor[colorKey]) {
-      return AtmoColor[colorKey];
+    if (root.theme && root.theme[colorKey]) {
+      return root.theme[colorKey];
     }
     return "#888888";
   }
@@ -302,7 +302,7 @@ ColumnLayout {
   NTabBar {
     id: tabBar
     Layout.fillWidth: true
-    Layout.bottomMargin: Style.marginM
+    Layout.bottomMargin: root.theme.marginM
     distributeEvenly: true
     currentIndex: tabView.currentIndex
 
@@ -320,7 +320,7 @@ ColumnLayout {
 
   Item {
     Layout.fillWidth: true
-    Layout.preferredHeight: Style.marginS
+    Layout.preferredHeight: root.theme.marginS
   }
 
   // Tab view
@@ -330,13 +330,13 @@ ColumnLayout {
 
     // TAB 1: GENERAL
     ColumnLayout {
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       // ===== INTEGRATIONS SECTION =====
       NText {
         text: pluginApi?.tr("settings.integrations")
         font.bold: true
-        font.pointSize: Style.fontSizeL
+        font.pointSize: root.theme.fontSizeL
       }
 
       // ToDo Integration Toggle
@@ -363,7 +363,7 @@ ColumnLayout {
       NText {
         text: pluginApi?.tr("settings.features")
         font.bold: true
-        font.pointSize: Style.fontSizeL
+        font.pointSize: root.theme.fontSizeL
       }
 
       // Fullscreen Mode Toggle
@@ -445,7 +445,7 @@ ColumnLayout {
       // Pinned items count display
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         visible: pluginApi?.pluginSettings?.pincardsEnabled ?? true
 
         NText {
@@ -466,7 +466,7 @@ ColumnLayout {
           color: {
             const count = pluginApi?.mainInstance?.pinnedItems?.length || 0;
             const max = pluginApi?.mainInstance?.maxPinnedItems || 20;
-            return count >= max ? AtmoColor.mError : AtmoColor.mOnSurface;
+            return count >= max ? root.theme.mError : root.theme.mOnSurface;
           }
         }
       }
@@ -507,7 +507,7 @@ ColumnLayout {
       // Notes count display
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         visible: pluginApi?.pluginSettings?.notecardsEnabled ?? true
 
         NText {
@@ -528,7 +528,7 @@ ColumnLayout {
           color: {
             const count = pluginApi?.mainInstance?.noteCards?.length || 0;
             const max = pluginApi?.mainInstance?.maxNoteCards || 20;
-            return count >= max ? AtmoColor.mError : AtmoColor.mOnSurface;
+            return count >= max ? root.theme.mError : root.theme.mOnSurface;
           }
         }
       }
@@ -576,7 +576,7 @@ ColumnLayout {
       NText {
         text: pluginApi?.tr("settings.auto-paste-section")
         font.bold: true
-        font.pointSize: Style.fontSizeL
+        font.pointSize: root.theme.fontSizeL
       }
 
       // Auto-Paste Toggle
@@ -598,20 +598,20 @@ ColumnLayout {
       Rectangle {
         visible: root.valueAutoPaste && !(pluginApi?.mainInstance?.wtypeAvailable ?? false)
         Layout.fillWidth: true
-        Layout.preferredHeight: warningText.implicitHeight + Style.marginM * 2
-        color: (typeof AtmoColor !== "undefined") ? Qt.rgba(AtmoColor.mError.r, AtmoColor.mError.g, AtmoColor.mError.b, 0.15) : "#33CC0000"
-        radius: Style.radiusS
+        Layout.preferredHeight: warningText.implicitHeight + root.theme.marginM * 2
+        color: (root.theme) ? Qt.rgba(root.theme.mError.r, root.theme.mError.g, root.theme.mError.b, 0.15) : "#33CC0000"
+        radius: root.theme.radiusS
         border.width: 1
-        border.color: (typeof AtmoColor !== "undefined") ? AtmoColor.mError : "#CC0000"
+        border.color: (root.theme) ? root.theme.mError : "#CC0000"
 
         NText {
           id: warningText
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           text: pluginApi?.tr("settings.auto-paste-warning")
           wrapMode: Text.Wrap
-          color: (typeof AtmoColor !== "undefined") ? AtmoColor.mError : "#CC0000"
-          font.pointSize: Style.fontSizeS
+          color: (root.theme) ? root.theme.mError : "#CC0000"
+          font.pointSize: root.theme.fontSizeS
         }
       }
 
@@ -635,7 +635,7 @@ ColumnLayout {
       ColumnLayout {
         visible: root.valueAutoPaste
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NPluginSettingsField {
           field: root.autoPasteDelayField
@@ -681,13 +681,13 @@ ColumnLayout {
 
     // TAB 2: APPEARANCE
     ColumnLayout {
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       // ===== APPEARANCE SECTION =====
       NText {
         text: pluginApi?.tr("settings.appearance")
         font.bold: true
-        font.pointSize: Style.fontSizeL
+        font.pointSize: root.theme.fontSizeL
       }
 
       // Card type selector
@@ -704,18 +704,18 @@ ColumnLayout {
       Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 280
-        color: (typeof AtmoColor !== "undefined") ? AtmoColor.mSurfaceVariant : "#333333"
-        radius: Style.radiusM
+        color: (root.theme) ? root.theme.mSurfaceVariant : "#333333"
+        radius: root.theme.radiusM
 
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           NText {
             text: pluginApi?.tr("settings.preview")
             font.bold: true
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
           }
 
           // Preview card
@@ -724,7 +724,7 @@ ColumnLayout {
             Layout.preferredHeight: 220
             Layout.alignment: Qt.AlignHCenter
             color: root.getPreviewBg()
-            radius: Style.radiusM
+            radius: root.theme.radiusM
             border.width: 2
             border.color: root.getPreviewBg()
 
@@ -737,7 +737,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
                 color: root.getPreviewBg()
-                radius: Style.radiusM
+                radius: root.theme.radiusM
 
                 Rectangle {
                   anchors.bottom: parent.bottom
@@ -822,8 +822,8 @@ ColumnLayout {
 
           NColorPicker {
             visible: root.cardColors[root.selectedCardType]?.bg === "custom"
-            Layout.preferredWidth: Style.sliderWidth
-            Layout.preferredHeight: Style.baseWidgetSize
+            Layout.preferredWidth: root.theme.sliderWidth
+            Layout.preferredHeight: root.theme.baseWidgetSize
             selectedColor: root.customColors[root.selectedCardType]?.bg || "#888888"
             onColorSelected: color => {
               root.setCardColor(root.selectedCardType, "bg", color.toString(), true);
@@ -843,8 +843,8 @@ ColumnLayout {
 
           NColorPicker {
             visible: root.cardColors[root.selectedCardType]?.separator === "custom"
-            Layout.preferredWidth: Style.sliderWidth
-            Layout.preferredHeight: Style.baseWidgetSize
+            Layout.preferredWidth: root.theme.sliderWidth
+            Layout.preferredHeight: root.theme.baseWidgetSize
             selectedColor: root.customColors[root.selectedCardType]?.separator || "#000000"
             onColorSelected: color => {
               root.setCardColor(root.selectedCardType, "separator", color.toString(), true);
@@ -864,8 +864,8 @@ ColumnLayout {
 
           NColorPicker {
             visible: root.cardColors[root.selectedCardType]?.fg === "custom"
-            Layout.preferredWidth: Style.sliderWidth
-            Layout.preferredHeight: Style.baseWidgetSize
+            Layout.preferredWidth: root.theme.sliderWidth
+            Layout.preferredHeight: root.theme.baseWidgetSize
             selectedColor: root.customColors[root.selectedCardType]?.fg || "#e9e4f0"
             onColorSelected: color => {
               root.setCardColor(root.selectedCardType, "fg", color.toString(), true);

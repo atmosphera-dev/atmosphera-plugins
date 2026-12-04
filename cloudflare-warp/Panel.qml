@@ -6,6 +6,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -15,8 +16,8 @@ Item {
   readonly property var mainInstance: pluginApi?.mainInstance
   readonly property var settingsConsumer: mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
-  property real contentPreferredWidth: 300 * Style.uiScaleRatio
-  property real contentPreferredHeight: contentColumn.implicitHeight + Style.marginM * 2
+  property real contentPreferredWidth: 300 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: contentColumn.implicitHeight + root.theme.marginM * 2
 
   anchors.fill: parent
 
@@ -31,13 +32,13 @@ Item {
         top: parent.top
         left: parent.left
         right: parent.right
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: boxContent.implicitHeight + Style.marginM * 2
+        Layout.preferredHeight: boxContent.implicitHeight + root.theme.marginM * 2
 
         ColumnLayout {
           id: boxContent
@@ -45,49 +46,50 @@ Item {
             top: parent.top
             left: parent.left
             right: parent.right
-            margins: Style.marginM
+            margins: root.theme.marginM
           }
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             CloudflareIcon {
-              pointSize: Style.fontSizeL
-              color: (mainInstance?.warpConnected ?? false) ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              theme: root.theme
+              pointSize: root.theme.fontSizeL
+              color: (mainInstance?.warpConnected ?? false) ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             }
 
             NText {
               text: pluginApi?.tr("panel.title")
-              pointSize: Style.fontSizeL
-              font.weight: Style.fontWeightBold
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeL
+              font.weight: root.theme.fontWeightBold
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
             }
 
             NText {
               text: (mainInstance?.warpConnected ?? false) ? pluginApi?.tr("panel.status.connected") : pluginApi?.tr("panel.status.disconnected")
-              pointSize: Style.fontSizeS
-              color: (mainInstance?.warpConnected ?? false) ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: (mainInstance?.warpConnected ?? false) ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             }
           }
 
           RowLayout {
             Layout.fillWidth: true
             visible: (mainInstance?.warpMode ?? "") !== ""
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NText {
               text: pluginApi?.tr("panel.mode") + ":"
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
             }
 
             NText {
               text: mainInstance?.warpMode ?? ""
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurface
               font.family: Settings.data.ui.fontFixed
             }
           }
@@ -95,28 +97,28 @@ Item {
           Rectangle {
             Layout.fillWidth: true
             visible: !(mainInstance?.warpInstalled ?? true)
-            Layout.preferredHeight: notInstalledLayout.implicitHeight + Style.marginM * 2
-            color: Qt.alpha(AtmoColor.mError, 0.1)
-            radius: Style.radiusM
-            border.width: Style.borderS
-            border.color: Qt.alpha(AtmoColor.mError, 0.3)
+            Layout.preferredHeight: notInstalledLayout.implicitHeight + root.theme.marginM * 2
+            color: Qt.alpha(root.theme.mError, 0.1)
+            radius: root.theme.radiusM
+            border.width: root.theme.borderS
+            border.color: Qt.alpha(root.theme.mError, 0.3)
 
             RowLayout {
               id: notInstalledLayout
               anchors.fill: parent
-              anchors.margins: Style.marginM
-              spacing: Style.marginS
+              anchors.margins: root.theme.marginM
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 icon: "alert-circle"
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mError
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mError
               }
 
               NText {
                 text: pluginApi?.tr("panel.not-installed")
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mError
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mError
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
               }
@@ -129,8 +131,8 @@ Item {
         Layout.fillWidth: true
         text: (mainInstance?.warpConnected ?? false) ? pluginApi?.tr("context.disconnect") : pluginApi?.tr("context.connect")
         icon: (mainInstance?.warpConnected ?? false) ? "plug-x" : "plug"
-        backgroundColor: (mainInstance?.warpConnected ?? false) ? AtmoColor.mError : AtmoColor.mPrimary
-        textColor: (mainInstance?.warpConnected ?? false) ? AtmoColor.mOnError : AtmoColor.mOnPrimary
+        backgroundColor: (mainInstance?.warpConnected ?? false) ? root.theme.mError : root.theme.mPrimary
+        textColor: (mainInstance?.warpConnected ?? false) ? root.theme.mOnError : root.theme.mOnPrimary
         enabled: mainInstance?.warpInstalled ?? false
 
         onClicked: {

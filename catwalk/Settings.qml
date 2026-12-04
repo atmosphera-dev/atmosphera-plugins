@@ -4,16 +4,17 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var threshold: pluginApi?.field("minimumThreshold")
   readonly property var background: pluginApi?.field("hideBackground")
   readonly property bool settingsDirty: false
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NPluginSettingsField {
     field: root.threshold
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     NLabel {
       label: root.pluginApi?.tr("settings.minimumThreshold.label")
       description: root.pluginApi?.tr("settings.minimumThreshold.description")
@@ -31,8 +32,8 @@ ColumnLayout {
     NText {
       textFormat: Text.PlainText
       text: (root.pluginApi?.tr("settings.currentThreshold") || "").replace("{value}", thresholdSlider.value)
-      color: AtmoColor.mOnSurfaceVariant
-      font.pointSize: Style.fontSizeS
+      color: root.theme.mOnSurfaceVariant
+      font.pointSize: root.theme.fontSizeS
     }
   }
   NPluginSettingsField {

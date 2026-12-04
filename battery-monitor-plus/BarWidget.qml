@@ -11,6 +11,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -31,7 +32,7 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
   readonly property string displayMode: cfg.displayMode ?? defaults.displayMode ?? "graphic-clean"
   readonly property bool useGraphicMode: displayMode === "graphic" || displayMode === "graphic-clean"
@@ -141,11 +142,11 @@ Item {
       id: graphicRow
       visible: !root.isBarVertical
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NBattery {
         id: nBattery
-        baseSize: ((root.layout?.barHeight ?? Style.getBarHeightForScreen(root.screenName)) / root.capsuleHeight) * Style.fontSizeXXS
+        baseSize: ((root.layout?.barHeight ?? root.theme.getBarHeightForScreen(root.screenName)) / root.capsuleHeight) * root.theme.fontSizeXXS
         showPercentageText: root.displayMode !== "graphic-clean"
         percentage: root.percent
         ready: root.isReady
@@ -154,16 +155,16 @@ Item {
         pluggedIn: root.isPluggedIn
         low: root.isLowBattery
         critical: root.isCriticalBattery
-        baseColor: graphicMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-        textColor: graphicMouseArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface
+        baseColor: graphicMouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
+        textColor: graphicMouseArea.containsMouse ? root.theme.mHover : root.theme.mSurface
       }
 
       NText {
         visible: root.barExtraText.length > 0
         text: `· ${root.barExtraText}`
-        pointSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
-        font.weight: Style.fontWeightMedium
-        color: graphicMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        pointSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(root.screenName)
+        font.weight: root.theme.fontWeightMedium
+        color: graphicMouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
       }
     }
 
@@ -171,11 +172,11 @@ Item {
       id: graphicColumn
       visible: root.isBarVertical
       anchors.centerIn: parent
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
 
       NBattery {
         Layout.alignment: Qt.AlignHCenter
-        baseSize: ((root.layout?.barHeight ?? Style.getBarHeightForScreen(root.screenName)) / root.capsuleHeight) * Style.fontSizeXXS
+        baseSize: ((root.layout?.barHeight ?? root.theme.getBarHeightForScreen(root.screenName)) / root.capsuleHeight) * root.theme.fontSizeXXS
         showPercentageText: root.displayMode !== "graphic-clean"
         vertical: true
         percentage: root.percent
@@ -185,8 +186,8 @@ Item {
         pluggedIn: root.isPluggedIn
         low: root.isLowBattery
         critical: root.isCriticalBattery
-        baseColor: graphicMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-        textColor: graphicMouseArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface
+        baseColor: graphicMouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
+        textColor: graphicMouseArea.containsMouse ? root.theme.mHover : root.theme.mSurface
       }
 
       NText {
@@ -194,9 +195,9 @@ Item {
         visible: root.verticalBarExtraText.length > 0
         Layout.alignment: Qt.AlignHCenter
         text: root.verticalBarExtraText
-        pointSize: Math.max(Style.fontSizeXXS, (root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)) * 0.75)
-        font.weight: Style.fontWeightMedium
-        color: graphicMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        pointSize: Math.max(root.theme.fontSizeXXS, (root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(root.screenName)) * 0.75)
+        font.weight: root.theme.fontWeightMedium
+        color: graphicMouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         horizontalAlignment: Text.AlignHCenter
         lineHeight: 0.85
         lineHeightMode: Text.ProportionalHeight
@@ -209,17 +210,17 @@ Item {
     visible: root.useGraphicMode
     anchors.centerIn: graphicContent
     z: -1
-    width: root.isBarVertical ? root.capsuleHeight : graphicContent.implicitWidth + Style.margin2S
-    height: root.isBarVertical ? graphicContent.implicitHeight + Style.margin2S : root.capsuleHeight
-    radius: Math.min(Style.radiusL, width / 2)
-    color: graphicMouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    width: root.isBarVertical ? root.capsuleHeight : graphicContent.implicitWidth + root.theme.margin2S
+    height: root.isBarVertical ? graphicContent.implicitHeight + root.theme.margin2S : root.capsuleHeight
+    radius: Math.min(root.theme.radiusL, width / 2)
+    color: graphicMouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Behavior on color {
-      enabled: !AtmoColor.isTransitioning
+      enabled: !root.theme.isTransitioning
       ColorAnimation {
-        duration: Style.animationFast
+        duration: root.theme.animationFast
         easing.type: Easing.InOutQuad
       }
     }
@@ -278,8 +279,8 @@ Item {
     autoHide: false
     forceOpen: root.isReady && root.displayMode === "icon-always"
     forceClose: root.displayMode === "icon-only" || !root.isReady
-    customBackgroundColor: root.isCharging ? AtmoColor.mPrimary : ((root.isLowBattery || root.isCriticalBattery) ? AtmoColor.mError : "transparent")
-    customTextIconColor: root.isCharging ? AtmoColor.mOnPrimary : ((root.isLowBattery || root.isCriticalBattery) ? AtmoColor.mOnError : "transparent")
+    customBackgroundColor: root.isCharging ? root.theme.mPrimary : ((root.isLowBattery || root.isCriticalBattery) ? root.theme.mError : "transparent")
+    customTextIconColor: root.isCharging ? root.theme.mOnPrimary : ((root.isLowBattery || root.isCriticalBattery) ? root.theme.mOnError : "transparent")
     tooltipText: root.tooltipContent
     onClicked: toggleBatteryPanel()
     onRightClicked: root.pluginApi?.showContextMenu(pill, [])

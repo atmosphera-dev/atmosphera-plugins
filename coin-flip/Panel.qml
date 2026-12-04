@@ -6,14 +6,15 @@ import qs.Services.System
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
     // SmartPanel properties
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
-    property real contentPreferredWidth: 200 * Style.uiScaleRatio
-    property real contentPreferredHeight: 200 * Style.uiScaleRatio
+    property real contentPreferredWidth: 200 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 200 * root.theme.uiScaleRatio
     property int delay: pluginApi?.pluginSettings?.delay ?? 20
 
     anchors.fill: parent
@@ -25,21 +26,21 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            color: AtmoColor.mSurface
-            radius: Style.radiusL
-            border.color: AtmoColor.mOutline
-            border.width: Style.borderS
+            anchors.margins: root.theme.marginL
+            color: root.theme.mSurface
+            radius: root.theme.radiusL
+            border.color: root.theme.mOutline
+            border.width: root.theme.borderS
 
             ColumnLayout {
                 anchors.centerIn: parent
-                spacing: Style.marginL
+                spacing: root.theme.marginL
 
                 // Coin animation
                 Item {
                     id: coinItem
-                    Layout.preferredWidth: 128 * Style.uiScaleRatio
-                    Layout.preferredHeight: 128 * Style.uiScaleRatio
+                    Layout.preferredWidth: 128 * root.theme.uiScaleRatio
+                    Layout.preferredHeight: 128 * root.theme.uiScaleRatio
                     Layout.alignment: Qt.AlignHCenter
 
                     property int frameIndex: 0
@@ -119,7 +120,7 @@ Item {
                     textFormat: Text.PlainText
                     Layout.alignment: Qt.AlignHCenter
                     text: coinItem.showResult ? coinItem.resultString : ""
-                    font.pointSize: Style.fontSizeXL
+                    font.pointSize: root.theme.fontSizeXL
                     font.weight: Font.Bold
                     color: Settings.data.colorSchemes.darkMode ? "white" : "black"
                 }

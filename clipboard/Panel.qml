@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -21,6 +23,7 @@ import qs.Widgets
 //   - docs/specs/plugin-qml-idioms.md (null-guard pluginApi; revision-counter
 //     pattern for reactive re-renders; Logger.w for diagnostic output).
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // Accept keyboard focus so Keys.onPressed (defined further down) receives
@@ -48,7 +51,7 @@ Item {
 
     // Preferred panel width. Kept conservative for a text-only list; fullscreen
     // mode (added with image previews in a later issue) will override this.
-    property real contentPreferredWidth: 440 * Style.uiScaleRatio
+    property real contentPreferredWidth: 440 * root.theme.uiScaleRatio
 
     // Dynamic height: grows with content up to a capped maximum. The shell
     // reads this property after each `itemsRevision` change so the panel
@@ -60,7 +63,7 @@ Item {
     property var contentPreferredHeight: {
         const _rev = root.settingsConsumer?.itemsRevision ?? 0;
         const count = root.filteredItems.length;
-        const scale = Style.uiScaleRatio;
+        const scale = root.theme.uiScaleRatio;
         // Overhead = header card (title row + tab bar rows) + search input +
         // outer margins. The tab bar lives inside the header card now (see
         // `headerBox` below) but still contributes roughly the same pixel
@@ -76,7 +79,7 @@ Item {
         let contentH;
         if (root.currentTypeFilter === 1 && root.showImagePreviews) {
             // Image grid: 2 columns, cell aspect ratio 0.65.
-            const cellW = Math.floor((root.contentPreferredWidth - Math.round(Style.marginL * 2 + Style.marginS)) / 2);
+            const cellW = Math.floor((root.contentPreferredWidth - Math.round(root.theme.marginL * 2 + root.theme.marginS)) / 2);
             const rows = Math.ceil(count / 2);
             contentH = rows * Math.floor(cellW * 0.65);
         } else {
@@ -87,15 +90,15 @@ Item {
 
     // Panel background. Solid surface color — list item cards use
     // mSurfaceVariant so they stand out against this base.
-    property color panelBackgroundColor: AtmoColor.mSurface
+    property color panelBackgroundColor: root.theme.mSurface
 
     // Cached settings for reactive use inside bindings.
     readonly property bool showImagePreviews: pluginApi?.pluginSettings?.showImagePreviews ?? true
     readonly property real densitySpacing: {
         const d = pluginApi?.pluginSettings?.density ?? "comfortable";
-        if (d === "compact") return Style.marginXS;
-        if (d === "spacious") return Style.marginM;
-        return Style.marginS; // comfortable (default)
+        if (d === "compact") return root.theme.marginXS;
+        if (d === "spacious") return root.theme.marginM;
+        return root.theme.marginS; // comfortable (default)
     }
 
     // --- Type filter ---------------------------------------------------------
@@ -190,7 +193,7 @@ Item {
             const rows = Math.max(1, Math.floor(imageGrid.height / imageGrid.cellHeight));
             return rows * 2; // two-column grid
         }
-        const rowH = Math.max(1, Math.round(44 * Style.uiScaleRatio));
+        const rowH = Math.max(1, Math.round(44 * root.theme.uiScaleRatio));
         return Math.max(1, Math.floor(historyList.height / rowH));
     }
 
@@ -771,8 +774,8 @@ Item {
             // Style.marginL matches the NotificationHistoryPanel outer gutter
             // — the tighter marginM we used previously made the header feel
             // cramped against the SmartPanel edge.
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
 
             // Header card -----------------------------------------------------
             // Wrapping the title row in an NBox mirrors the notification panel's
@@ -792,34 +795,34 @@ Item {
             NBox {
                 id: headerBox
                 Layout.fillWidth: true
-                implicitHeight: headerColumn.implicitHeight + Style.margin2M
+                implicitHeight: headerColumn.implicitHeight + root.theme.margin2M
 
                 ColumnLayout {
                     id: headerColumn
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     RowLayout {
                         id: header
                         Layout.fillWidth: true
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         // Primary-color icon: ties the header to the user's
                         // wallpaper-derived accent, matching the notification
                         // panel's "bell" treatment.
                         AtmoIcon {
                             icon: "clipboard"
-                            pointSize: Style.fontSizeXXL
-                            color: AtmoColor.mPrimary
+                            pointSize: root.theme.fontSizeXXL
+                            color: root.theme.mPrimary
                         }
 
                         NText {
                             Layout.fillWidth: true
                             text: root.pluginApi?.tr("panel.title")
-                            pointSize: Style.fontSizeL
-                            font.weight: Style.fontWeightBold
-                            color: AtmoColor.mOnSurface
+                            pointSize: root.theme.fontSizeL
+                            font.weight: root.theme.fontWeightBold
+                            color: root.theme.mOnSurface
                         }
 
                         // Wipe-all: mirrors the notification panel's "clear
@@ -829,7 +832,7 @@ Item {
                             tooltipApi: root.pluginApi
                             icon: "trash"
                             tooltipText: root.pluginApi?.tr("panel.wipe")
-                            baseSize: Style.baseWidgetSize * 0.8
+                            baseSize: root.theme.baseWidgetSize * 0.8
                             // Disable while empty — hides a no-op affordance and
                             // matches the "there's nothing to clear" state.
                             enabled: {
@@ -850,7 +853,7 @@ Item {
                             tooltipApi: root.pluginApi
                             icon: "settings"
                             tooltipText: root.pluginApi?.tr("panel.settings")
-                            baseSize: Style.baseWidgetSize * 0.8
+                            baseSize: root.theme.baseWidgetSize * 0.8
                             onClicked: root.pluginApi?.openSettings(root)
                         }
                     }
@@ -870,8 +873,8 @@ Item {
                             return (root.settingsConsumer?.items?.length ?? 0) > 0;
                         }
                         currentIndex: root.currentTypeFilter
-                        tabHeight: Style.toOdd(Style.baseWidgetSize * 0.8)
-                        spacing: Style.marginXS
+                        tabHeight: root.theme.toOdd(root.theme.baseWidgetSize * 0.8)
+                        spacing: root.theme.marginXS
                         distributeEvenly: true
 
                         NTabButton {
@@ -879,21 +882,21 @@ Item {
                             text: root.pluginApi?.tr("panel.filter-text-count", { count: root.countForType(0) })
                             checked: typeFilterBar.currentIndex === 0
                             onClicked: root.currentTypeFilter = 0
-                            pointSize: Style.fontSizeXS
+                            pointSize: root.theme.fontSizeXS
                         }
                         NTabButton {
                             tabIndex: 1
                             text: root.pluginApi?.tr("panel.filter-images-count", { count: root.countForType(1) })
                             checked: typeFilterBar.currentIndex === 1
                             onClicked: root.currentTypeFilter = 1
-                            pointSize: Style.fontSizeXS
+                            pointSize: root.theme.fontSizeXS
                         }
                         NTabButton {
                             tabIndex: 2
                             text: root.pluginApi?.tr("panel.filter-files-count", { count: root.countForType(2) })
                             checked: typeFilterBar.currentIndex === 2
                             onClicked: root.currentTypeFilter = 2
-                            pointSize: Style.fontSizeXS
+                            pointSize: root.theme.fontSizeXS
                         }
                     }
                 }
@@ -1061,8 +1064,8 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     Item {
                         Layout.fillHeight: true
@@ -1076,8 +1079,8 @@ Item {
                     // whether clearing the query would help.
                     AtmoIcon {
                         icon: root.searchQuery.length > 0 ? "search-off" : "clipboard-off"
-                        pointSize: Style.baseWidgetSize
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.baseWidgetSize
+                        color: root.theme.mOnSurfaceVariant
                         Layout.alignment: Qt.AlignHCenter
                     }
 
@@ -1085,8 +1088,8 @@ Item {
                         text: root.searchQuery.length > 0
                             ? root.pluginApi?.tr("panel.no-matches")
                             : root.pluginApi?.tr("panel.empty")
-                        pointSize: Style.fontSizeL
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeL
+                        color: root.theme.mOnSurfaceVariant
                         Layout.alignment: Qt.AlignHCenter
                     }
 
@@ -1128,6 +1131,8 @@ Item {
                 model: root.filteredItems
 
                 delegate: ClipboardItem {
+                    required property int index
+                    required property var modelData
                     width: historyList.width
                     pluginApi: root.pluginApi
                     // The model entries are {id, preview, type, pinned,
@@ -1183,12 +1188,14 @@ Item {
                 // gives 2*marginXS between adjacent cards and marginXS at the
                 // outer edges — symmetric in every direction.
                 delegate: Item {
+                    required property int index
+                    required property var modelData
                     width: imageGrid.cellWidth
                     height: imageGrid.cellHeight
 
                     ClipboardItem {
                         anchors.fill: parent
-                        anchors.margins: Style.marginXS
+                        anchors.margins: root.theme.marginXS
                         compact: true
                         pluginApi: root.pluginApi
                         entryId: modelData?.id ?? ""

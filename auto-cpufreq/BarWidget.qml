@@ -7,6 +7,7 @@ import qs.Widgets
 import qs.Services.System
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -24,8 +25,8 @@ Item {
     readonly property string screenName:    screen?.name ?? ""
     readonly property string barPosition:   root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool   isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real   capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-    readonly property real   barFontSize:   root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+    readonly property real   capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+    readonly property real   barFontSize:   root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
     readonly property string fixedFont:     Settings.data?.ui?.fontFixed ?? "monospace"
     readonly property bool   compact:       cfg.compactMode ?? defaults.compactMode ?? false
 
@@ -37,15 +38,15 @@ Item {
     readonly property string forceOverride: settingsConsumer?.forceOverride ?? "default"
 
     readonly property color govColor: {
-        if (governor === "performance") return AtmoColor.mTertiary
-        if (governor === "powersave")   return AtmoColor.mPrimary
-        return AtmoColor.mOnSurface
+        if (governor === "performance") return root.theme.mTertiary
+        if (governor === "powersave")   return root.theme.mPrimary
+        return root.theme.mOnSurface
     }
 
     // ── Widget dimensions ─────────────────────────────────────────────────────
     readonly property real contentWidth: compact
         ? capsuleHeight
-        : (content.implicitWidth + Style.marginM * 2)
+        : (content.implicitWidth + root.theme.marginM * 2)
     readonly property real contentHeight: capsuleHeight
 
     implicitWidth:  contentWidth
@@ -57,45 +58,45 @@ Item {
     // ── Visual capsule (correct noctalia pattern) ─────────────────────────────
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width:  root.contentWidth
         height: root.contentHeight
-        radius: Style.radiusL
-        color:  mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        radius: root.theme.radiusL
+        color:  mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         RowLayout {
             id: content
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
                 icon: "cpu"
-                color: mouseArea.containsMouse ? AtmoColor.mOnHover : root.govColor
-                pointSize: Style.fontSizeM
+                color: mouseArea.containsMouse ? root.theme.mOnHover : root.govColor
+                pointSize: root.theme.fontSizeM
                 applyUiScale: false
             }
 
             ColumnLayout {
                 visible: !root.compact
-                spacing: Style.marginXXXS
-                Layout.rightMargin: Style.marginS
+                spacing: root.theme.marginXXXS
+                Layout.rightMargin: root.theme.marginS
 
                 NText {
                     text: root.governor
                     pointSize: root.barFontSize
                     font.family: root.fixedFont
                     font.weight: Font.Bold
-                    color: mouseArea.containsMouse ? AtmoColor.mOnHover : root.govColor
+                    color: mouseArea.containsMouse ? root.theme.mOnHover : root.govColor
                 }
 
                 NText {
                     visible: root.turboState !== "—"
                     text: pluginApi?.tr("widget.turbo-label", { state: root.turboState })
                     pointSize: root.barFontSize * 0.85
-                    color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurfaceVariant
+                    color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
                 }
             }
         }
