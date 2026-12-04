@@ -1,5 +1,8 @@
 # Wallcards
 
+> The wallpaper picker is built into Atmosphera 0.14. Wallcards is retired on
+> 0.14 and later; its catalog entry remains listed.
+
 A `lively` wallpaper selector for images and videos with live preview.
 
 > [!NOTE]

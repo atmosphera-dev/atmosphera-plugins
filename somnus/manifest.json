@@ -1,7 +1,7 @@
 {
   "id": "somnus",
   "name": "somnus",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "minNoctaliaVersion": "4.7.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "yhordi45",

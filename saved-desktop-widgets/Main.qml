@@ -41,7 +41,7 @@ Item {
 
       // The monitor widgets have changed
       for (let screen of Quickshell.screens) {
-        let wallpaper = WallpaperService.getWallpaper(screen.name);
+        let wallpaper = root.pluginApi?.wallpaper?.current(screen.name) ?? "";
         let monitorWidgetsIndex = Settings.data.desktopWidgets.monitorWidgets.findIndex((m) => m.name === screen.name);
 
         Logger.d("SavedDesktopWidgets", "Saving for wallpaper:", wallpaper);
@@ -78,8 +78,8 @@ Item {
   // Load widgets
   Connections {
     enabled: root.loadWidgets
-    target: WallpaperService
-    function onWallpaperChanged(screenName: string, path: string) {
+    target: root.pluginApi?.wallpaper ?? null
+    function onChanged(screenName: string, path: string) {
       // Guard to not set off the save when loading
       root.loading = true;
 

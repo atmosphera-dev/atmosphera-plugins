@@ -1,5 +1,8 @@
 # Wallpaper Carousel
 
+> The wallpaper carousel is built into Atmosphera 0.14. This plugin is retired
+> on 0.14 and later; its catalog entry remains for older shells.
+
 An Atmosphera plugin for browsing and picking wallpapers in a fullscreen,
 skewed carousel. Based on [ilyamiro's original wallpaper picker](https://github.com/ilyamiro/nixos-configuration);
 the shared carousel and upstream authorship/license are preserved.

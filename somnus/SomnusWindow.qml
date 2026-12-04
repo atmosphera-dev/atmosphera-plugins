@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Commons
 import qs.Services.Compositor
-import qs.Services.UI
 import qs.Widgets
 
 PanelWindow {
@@ -86,7 +85,7 @@ PanelWindow {
 
   readonly property string screenName: screenRef?.name ?? ""
   readonly property bool useOverlay: pluginApi?.pluginSettings?.useOverlay ?? true
-  readonly property string wallpaperPath: screenName ? WallpaperService.getWallpaper(screenName) : ""
+  readonly property string wallpaperPath: screenName ? (pluginApi?.wallpaper?.current(screenName) ?? "") : ""
 
   readonly property real btnW: pluginApi?.pluginSettings?.buttonWidth ?? 420
   readonly property real btnH: pluginApi?.pluginSettings?.buttonHeight ?? 270
