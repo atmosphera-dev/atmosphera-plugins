@@ -8,6 +8,7 @@ import qs.Services.UI
 import "WeatherUtils.js" as Utils
 
 AtmoIconButtonHot {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
     property ShellScreen screen
@@ -17,7 +18,7 @@ AtmoIconButtonHot {
 
     icon: weatherReady ? LocationService.weatherSymbolFromCode(LocationService.data.weather.current_weather.weathercode, LocationService.data.weather.current_weather.is_day) : "weather-cloud-off"
 
-    implicitWidth: Math.round(Style.baseWidgetSize * Style.uiScaleRatio)
+    implicitWidth: Math.round(root.theme.baseWidgetSize * root.theme.uiScaleRatio)
     implicitHeight: implicitWidth
 
     tooltipText: Utils.getTooltipRows(LocationService.data.weather, s.tooltipOption || "everything", Settings.data.location.useFahrenheit, Settings.data.location.use12hourFormat, (s) => pluginApi?.tr(s), LocationService, I18n)

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,6 +8,7 @@ import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   showBackground: (pluginApi && pluginApi.pluginSettings ? (pluginApi.pluginSettings.showBackground !== undefined ? pluginApi.pluginSettings.showBackground : pluginApi?.manifest?.metadata?.defaultSettings?.showBackground) : pluginApi?.manifest?.metadata?.defaultSettings?.showBackground)
 
@@ -16,18 +19,18 @@ DraggableDesktopWidget {
   property int currentPageId: 0
   property ListModel filteredTodosModel: ListModel {}
   readonly property color todoBg: showBackground ? Qt.rgba(0, 0, 0, 0.2) : "transparent"
-  readonly property color itemBg: showBackground ? AtmoColor.mSurface : "transparent"
-  readonly property color completedItemBg: showBackground ? AtmoColor.mSurfaceVariant : "transparent"
+  readonly property color itemBg: showBackground ? root.theme.mSurface : "transparent"
+  readonly property color completedItemBg: showBackground ? root.theme.mSurfaceVariant : "transparent"
   // Scaled dimensions
-  readonly property int scaledMarginM: Math.round(Style.marginM * widgetScale)
-  readonly property int scaledMarginS: Math.round(Style.marginS * widgetScale)
-  readonly property int scaledMarginL: Math.round(Style.marginL * widgetScale)
-  readonly property int scaledBaseWidgetSize: Math.round(Style.baseWidgetSize * widgetScale)
-  readonly property int scaledFontSizeL: Math.round(Style.fontSizeL * widgetScale)
-  readonly property int scaledFontSizeM: Math.round(Style.fontSizeM * widgetScale)
-  readonly property int scaledFontSizeS: Math.round(Style.fontSizeS * widgetScale)
-  readonly property int scaledRadiusM: Math.round(Style.radiusM * widgetScale)
-  readonly property int scaledRadiusS: Math.round(Style.radiusS * widgetScale)
+  readonly property int scaledMarginM: Math.round(root.theme.marginM * widgetScale)
+  readonly property int scaledMarginS: Math.round(root.theme.marginS * widgetScale)
+  readonly property int scaledMarginL: Math.round(root.theme.marginL * widgetScale)
+  readonly property int scaledBaseWidgetSize: Math.round(root.theme.baseWidgetSize * widgetScale)
+  readonly property int scaledFontSizeL: Math.round(root.theme.fontSizeL * widgetScale)
+  readonly property int scaledFontSizeM: Math.round(root.theme.fontSizeM * widgetScale)
+  readonly property int scaledFontSizeS: Math.round(root.theme.fontSizeS * widgetScale)
+  readonly property int scaledRadiusM: Math.round(root.theme.radiusM * widgetScale)
+  readonly property int scaledRadiusS: Math.round(root.theme.radiusS * widgetScale)
 
   // Reference to Main.qml instance for centralized data management
   readonly property var mainInstance: pluginApi?.mainInstance
@@ -143,14 +146,14 @@ DraggableDesktopWidget {
             var text = pluginApi?.tr("desktop_widget.items_count");
             return text.replace("{active}", activeTodos).replace("{total}", todos.length);
           }
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
           font.pointSize: scaledFontSizeS
         }
 
         AtmoIcon {
           icon: root.expanded ? "chevron-up" : "chevron-down"
           pointSize: scaledFontSizeM
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
         }
       }
     }
@@ -185,19 +188,21 @@ DraggableDesktopWidget {
         model: pluginApi?.pluginSettings?.pages || []
 
         delegate: NTabButton {
+          required property int index
+          required property var modelData
           text: modelData.name
           tabIndex: index
           checked: index === tabBar.currentPageIndex
 
-          color: showBackground ? (isHovered ? AtmoColor.mHover : (checked ? AtmoColor.mPrimary : AtmoColor.mOnPrimary)) : (isHovered ? AtmoColor.mHover : (checked ? "transparent" : "transparent"))
+          color: showBackground ? (isHovered ? root.theme.mHover : (checked ? root.theme.mPrimary : root.theme.mOnPrimary)) : (isHovered ? root.theme.mHover : (checked ? "transparent" : "transparent"))
 
           border.width: 0
 
           Component.onCompleted: {
-            topLeftRadius = Style.iRadiusM;
-            bottomLeftRadius = Style.iRadiusM;
-            topRightRadius = Style.iRadiusM;
-            bottomRightRadius = Style.iRadiusM;
+            topLeftRadius = root.theme.iRadiusM;
+            bottomLeftRadius = root.theme.iRadiusM;
+            topRightRadius = root.theme.iRadiusM;
+            bottomRightRadius = root.theme.iRadiusM;
           }
 
           // custom underline rectangle when checked and no background
@@ -208,7 +213,7 @@ DraggableDesktopWidget {
             anchors.leftMargin: 12
             anchors.rightMargin: 12
             height: 1
-            color: (showBackground || !checked) ? "transparent" : AtmoColor.mPrimary
+            color: (showBackground || !checked) ? "transparent" : root.theme.mPrimary
             visible: !showBackground && checked
           }
 
@@ -269,6 +274,7 @@ DraggableDesktopWidget {
               model: root.filteredTodosModel
 
               delegate: Item {
+                required property var model
                 width: parent.width
                 height: scaledBaseWidgetSize
 
@@ -276,7 +282,7 @@ DraggableDesktopWidget {
                   anchors.fill: parent
                   anchors.margins: 0
                   color: model.completed ? root.completedItemBg : root.itemBg
-                  radius: Style.iRadiusS * widgetScale
+                  radius: root.theme.iRadiusS * widgetScale
 
                   Item {
                     anchors.fill: parent
@@ -294,11 +300,11 @@ DraggableDesktopWidget {
                         id: customCheckbox
                         width: scaledBaseWidgetSize * 0.5
                         height: scaledBaseWidgetSize * 0.5
-                        radius: Style.iRadiusXXS
-                        color: AtmoColor.mSurface
+                        radius: root.theme.iRadiusXXS
+                        color: root.theme.mSurface
                         opacity: showBackground ? 1.0 : 0.5
-                        border.color: AtmoColor.mOutline
-                        border.width: Style.borderS
+                        border.color: root.theme.mOutline
+                        border.width: root.theme.borderS
                         anchors.centerIn: parent
 
                         AtmoIcon {
@@ -306,8 +312,8 @@ DraggableDesktopWidget {
                           anchors.centerIn: parent
                           anchors.horizontalCenterOffset: 0
                           icon: "check"
-                          color: AtmoColor.mPrimary
-                          pointSize: Math.max(Style.fontSizeXS, width * 0.5)
+                          color: root.theme.mPrimary
+                          pointSize: Math.max(root.theme.fontSizeXS, width * 0.5)
                         }
 
                         MouseArea {
@@ -338,11 +344,11 @@ DraggableDesktopWidget {
                         } else {
                           var priority = model.priority || "medium";
                           if (priority === "high") {
-                            return AtmoColor.mError;
+                            return root.theme.mError;
                           } else if (priority === "low") {
-                            return AtmoColor.mOnSurfaceVariant;
+                            return root.theme.mOnSurfaceVariant;
                           } else {
-                            return AtmoColor.mPrimary;
+                            return root.theme.mPrimary;
                           }
                         }
                       }
@@ -350,7 +356,7 @@ DraggableDesktopWidget {
 
                     NText {
                       text: model.text
-                      color: model.completed ? AtmoColor.mOnSurfaceVariant : AtmoColor.mOnSurface
+                      color: model.completed ? root.theme.mOnSurfaceVariant : root.theme.mOnSurface
                       font.strikeout: model.completed
                       elide: Text.ElideRight
                       anchors.left: customCheckboxContainer.right
@@ -376,7 +382,7 @@ DraggableDesktopWidget {
           NText {
             anchors.centerIn: parent
             text: pluginApi?.tr("desktop_widget.empty_state")
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             font.pointSize: scaledFontSizeM
             font.weight: Font.Normal
           }
@@ -432,10 +438,10 @@ DraggableDesktopWidget {
   // Helper function to get theme color
   function getThemeColor(priority) {
     if (priority === "high")
-      return AtmoColor.mError;
+      return root.theme.mError;
     if (priority === "low")
-      return AtmoColor.mOnSurfaceVariant;
-    return AtmoColor.mPrimary;
+      return root.theme.mOnSurfaceVariant;
+    return root.theme.mPrimary;
   }
 
   function loadTodos() {

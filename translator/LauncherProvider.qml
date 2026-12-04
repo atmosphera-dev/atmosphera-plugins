@@ -18,6 +18,10 @@ Item {
     property var translationCache: ({})
     property var pendingTranslations: ({})
 
+    function getPreviewData(item) {
+        return item ? Object.assign({}, item, { theme: root.pluginApi?.theme }) : null;
+    }
+
     function getDefaultLanguages() {
         var result = [];
         var translatePrefix = pluginApi?.tr("translatePrefix") || "Translate to ";

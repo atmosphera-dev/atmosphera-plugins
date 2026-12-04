@@ -1,10 +1,10 @@
-import qs.Commons
 import qs.Widgets
 import QtQuick
 import QtMultimedia
 import Qt5Compat.GraphicalEffects
 
 Item {
+  property var theme
   id: cardContent
 
   required property int animationDuration
@@ -42,8 +42,8 @@ Item {
     id: border
 
     anchors.fill: parent
-    border.color: isCenter ? AtmoColor.mOutline : Qt.alpha(AtmoColor.mOutline, 0.5)
-    border.width: Style.borderS
+    border.color: isCenter ? cardContent.theme.mOutline : Qt.alpha(cardContent.theme.mOutline, 0.5)
+    border.width: cardContent.theme.borderS
     color: "transparent"
     opacity: 0.75
     radius: cardContent.radius

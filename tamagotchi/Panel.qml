@@ -2,15 +2,15 @@ import "./components"
 import QtMultimedia
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var game: pluginApi?.settingsReady ? pluginApi?.mainInstance?.gameFor(pluginApi) : null
-    property real contentPreferredWidth: 400 * Style.uiScaleRatio
-    property real contentPreferredHeight: 430 * Style.uiScaleRatio
+    property real contentPreferredWidth: 400 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 430 * root.theme.uiScaleRatio
     readonly property var geometryPlaceholder: root
     readonly property bool allowAttach: true
 
@@ -18,8 +18,8 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Style.marginXS
-        spacing: Style.marginXL
+        anchors.margins: root.theme.marginXS
+        spacing: root.theme.marginXL
 
         StatBars {
             Layout.fillWidth: true
@@ -63,7 +63,9 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                Soap {}
+                Soap {
+                  theme: root.theme
+                }
 
                 Item {
                     Layout.fillWidth: true
@@ -72,6 +74,7 @@ Item {
         }
 
         Ball {
+            theme: root.theme
             game: root.game
             Layout.alignment: Qt.AlignHCenter
         }

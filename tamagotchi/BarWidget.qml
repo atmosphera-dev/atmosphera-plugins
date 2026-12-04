@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import QtQuick.Layouts
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -16,10 +16,10 @@ Item {
     property int sectionWidgetsCount: 0
     property ShellScreen screen
 
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name ?? "")
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name ?? "")
 
     implicitHeight: capsuleHeight
-    implicitWidth: content.implicitWidth + Style.marginM * 2
+    implicitWidth: content.implicitWidth + root.theme.marginM * 2
 
     readonly property int _minStat: Math.min(game?.hunger ?? 100, game?.happiness ?? 100, game?.cleanliness ?? 100)
 
@@ -50,15 +50,15 @@ Item {
             return "#E24B4A";
         if (_minStat < 40)
             return "#EF9F27";
-        return AtmoColor.mOnSurface;
+        return root.theme.mOnSurface;
     }
 
     Rectangle {
         anchors.centerIn: parent
         height: capsuleHeight
         width: root.implicitWidth
-        radius: Style.radiusL
-        color: AtmoColor.mSurfaceVariant
+        radius: root.theme.radiusL
+        color: root.theme.mSurfaceVariant
 
         border.color: root._minStat < 20 ? "#E24B4A" : "transparent"
         border.width: root._minStat < 20 ? 1 : 0
@@ -79,21 +79,21 @@ Item {
         RowLayout {
             id: content
             anchors.centerIn: parent
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             anchors.verticalCenter: parent.verticalCenter
 
             Text {
                 textFormat: Text.PlainText
                 text: root._petEmoji
-                font.pixelSize: Style.fontSizeM
-                color: AtmoColor.mOnSurface
+                font.pixelSize: root.theme.fontSizeM
+                color: root.theme.mOnSurface
                 Layout.alignment: Qt.AlignVCenter
             }
 
             Text {
                 textFormat: Text.PlainText
                 text: root._statIcon
-                font.pixelSize: Style.fontSizeM
+                font.pixelSize: root.theme.fontSizeM
                 visible: root._minStat < 60
                 color: root._alertColor
                 Layout.alignment: Qt.AlignVCenter
@@ -102,7 +102,7 @@ Item {
             Text {
                 textFormat: Text.PlainText
                 text: root._minStat + "%"
-                font.pixelSize: Style.fontSizeM
+                font.pixelSize: root.theme.fontSizeM
                 color: root._alertColor
                 Layout.alignment: Qt.AlignVCenter
 

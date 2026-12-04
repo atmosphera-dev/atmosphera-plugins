@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -6,6 +8,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // --- Mandatory Panel Properties (Injected by Noctalia) ---
@@ -14,8 +17,8 @@ Item {
     readonly property bool allowAttach: true
     
     // Recommended dimensions adapted to the interface scale
-    property real contentPreferredWidth: 840 * Style.uiScaleRatio
-    property real contentPreferredHeight: Math.max(320 * Style.uiScaleRatio, (workspaceGrid.computedRows * workspaceGrid.cellHeight) + 100 * Style.uiScaleRatio)
+    property real contentPreferredWidth: 840 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: Math.max(320 * root.theme.uiScaleRatio, (workspaceGrid.computedRows * workspaceGrid.cellHeight) + 100 * root.theme.uiScaleRatio)
 
     anchors.fill: parent
 
@@ -27,18 +30,18 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginL
+                margins: root.theme.marginL
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             // --- Header ---
             RowLayout {
                 Layout.fillWidth: true
                 NText {
                     text: "Workspace Overview"
-                    pointSize: Style.fontSizeXL
+                    pointSize: root.theme.fontSizeXL
                     font.weight: Font.Bold
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     Layout.fillWidth: true
                 }
                 AtmoIconButton {
@@ -65,14 +68,14 @@ Item {
                         bottom: parent.bottom
                     }
                     // Widen the grid and push its internal scrollbar beyond the clipped parent edge
-                    width: parent.width + (40 * Style.uiScaleRatio)
+                    width: parent.width + (40 * root.theme.uiScaleRatio)
                     
-                    anchors.topMargin: Style.marginM
-                    anchors.bottomMargin: Style.marginM
+                    anchors.topMargin: root.theme.marginM
+                    anchors.bottomMargin: root.theme.marginM
                     
                     // Use parent.width (the visible area) for cells, not its own widened width
                     cellWidth: parent.width / columns
-                    cellHeight: (194.002 + 13.284) * Style.uiScaleRatio
+                    cellHeight: (194.002 + 13.284) * root.theme.uiScaleRatio
                     
                     // The distribution is now handled by the dynamic cellWidth relative to the visible panel
                     property int columns: Math.max(1, Math.min(count, 3))
@@ -110,16 +113,16 @@ Item {
 
                         NBox {
                             id: workspaceBg
-                            width: 228.646 * Style.uiScaleRatio // Keep fixed width
-                            height: 194.002 * Style.uiScaleRatio // Keep fixed height
+                            width: 228.646 * root.theme.uiScaleRatio // Keep fixed width
+                            height: 194.002 * root.theme.uiScaleRatio // Keep fixed height
                             anchors.centerIn: parent
                             
                             // Visual highlight if it is the active workspace or if it contains drag
                             readonly property bool isActiveWorkspace: Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id === modelData.id
                             
                             // Using conditional color while still being an NBox for theme consistency
-                            color: isActiveWorkspace ? AtmoColor.mPrimary : (parent.containsDrag ? AtmoColor.mSurfaceVariant : AtmoColor.mSurface)
-                            border.color: isActiveWorkspace ? AtmoColor.mOnPrimary : AtmoColor.mOutline
+                            color: isActiveWorkspace ? root.theme.mPrimary : (parent.containsDrag ? root.theme.mSurfaceVariant : root.theme.mSurface)
+                            border.color: isActiveWorkspace ? root.theme.mOnPrimary : root.theme.mOutline
                             border.width: parent.containsDrag ? 4 : 0
                             opacity: parent.containsDrag ? 0.8 : 1.0
 
@@ -139,32 +142,32 @@ Item {
 
                             ColumnLayout {
                                 anchors.fill: parent
-                                anchors.margins: Style.marginM / 2
-                                spacing: Style.marginS
+                                anchors.margins: root.theme.marginM / 2
+                                spacing: root.theme.marginS
 
                                 NText {
                                     text: modelData.name !== "" ? modelData.name : "Workspace " + modelData.id
                                     font.weight: Font.Bold
-                                    color: workspaceBg.isActiveWorkspace ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                                    color: workspaceBg.isActiveWorkspace ? root.theme.mOnPrimary : root.theme.mOnSurface
                                     Layout.alignment: Qt.AlignHCenter
                                 }
 
                                 // List of active windows (Titles)
                                 Column {
                                     Layout.fillWidth: true
-                                    Layout.preferredHeight: 20 * Style.uiScaleRatio
-                                    spacing: 1 * Style.uiScaleRatio
+                                    Layout.preferredHeight: 20 * root.theme.uiScaleRatio
+                                    spacing: 1 * root.theme.uiScaleRatio
                                     clip: true
                                     
                                     Repeater {
                                         model: modelData.toplevels || null
                                         delegate: NText {
-                                            width: 199.663 * Style.uiScaleRatio // Precise width
+                                            width: 199.663 * root.theme.uiScaleRatio // Precise width
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: "• " + (modelData.title || "App")
-                                            pointSize: 8 * Style.uiScaleRatio
+                                            pointSize: 8 * root.theme.uiScaleRatio
                                             elide: Text.ElideRight
-                                            color: workspaceBg.isActiveWorkspace ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
+                                            color: workspaceBg.isActiveWorkspace ? root.theme.mOnPrimary : root.theme.mOnSurfaceVariant
                                             horizontalAlignment: Text.AlignHCenter
                                         }
                                     }
@@ -173,12 +176,12 @@ Item {
                                 // Mini-monitor background (Real wallpaper or solid color)
                                 Rectangle {
                                     Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                                    Layout.preferredWidth: 199.663 * Style.uiScaleRatio
-                                    Layout.preferredHeight: 112.256 * Style.uiScaleRatio
+                                    Layout.preferredWidth: 199.663 * root.theme.uiScaleRatio
+                                    Layout.preferredHeight: 112.256 * root.theme.uiScaleRatio
                                     color: Qt.rgba(0, 0, 0, 0.4)
-                                    border.color: parent.parent.isActiveWorkspace ? AtmoColor.mOnPrimary : AtmoColor.mOutline
-                                    border.width: 2 * Style.uiScaleRatio
-                                    radius: Style.radiusS
+                                    border.color: parent.parent.isActiveWorkspace ? root.theme.mOnPrimary : root.theme.mOutline
+                                    border.width: 2 * root.theme.uiScaleRatio
+                                    radius: root.theme.radiusS
                                     clip: true
 
                                     // Wallpaper, through the shared image owner
@@ -224,10 +227,10 @@ Item {
                                             // Ignore unmapped (hidden) windows
                                             visible: modelData.mapped !== undefined ? modelData.mapped : (ipcObj !== null && ipcObj.mapped !== undefined ? ipcObj.mapped : true)
                                             
-                                            color: AtmoColor.mPrimary
-                                            border.color: AtmoColor.mSurface
-                                            border.width: Math.max(1, 1 * Style.uiScaleRatio)
-                                            radius: 2 * Style.uiScaleRatio
+                                            color: root.theme.mPrimary
+                                            border.color: root.theme.mSurface
+                                            border.width: Math.max(1, 1 * root.theme.uiScaleRatio)
+                                            radius: 2 * root.theme.uiScaleRatio
                                             clip: true
                                             
                                             ScreencopyView {

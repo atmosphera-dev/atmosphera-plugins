@@ -1,7 +1,7 @@
 {
   "id": "translator",
   "name": "Translator",
-  "version": "1.2.14",
+  "version": "1.2.15",
   "minNoctaliaVersion": "4.4.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "Cleboost",

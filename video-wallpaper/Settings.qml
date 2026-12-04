@@ -12,6 +12,7 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   // One atomic monitors field; member controls submit finite commands into
@@ -42,7 +43,7 @@ ColumnLayout {
   property alias mpvSocket: advanced.mpvSocket
   readonly property bool settingsDirty: general.settingsDirty || automation.settingsDirty || advanced.settingsDirty
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -161,7 +162,7 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.pluginApi?.field("wallpapersFolder") ?? null
     ColumnLayout {
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         enabled: root.valueEnabled
@@ -170,7 +171,7 @@ ColumnLayout {
       }
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NTextInput {
           tooltipApi: root.pluginApi

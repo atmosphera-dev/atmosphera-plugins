@@ -1,8 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Io
-import qs.Commons
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   property var _settingsConsumers: new Map()
@@ -26,15 +28,15 @@ Item {
       readonly property var defaults: root.pluginApi?.manifest?.metadata?.defaultSettings ?? ({})
       readonly property bool colorizeByStatus: cfg.colorizeByStatus ?? defaults.colorizeByStatus ?? true
       readonly property bool allowPopupOpening: cfg.allowPopupOpening ?? defaults.allowPopupOpening ?? true
-      readonly property var rawColorLevel0: cfg.colorLevel0 ?? defaults.colorLevel0 ?? AtmoColor.mError
-      readonly property var rawColorActive: cfg.colorActive ?? defaults.colorActive ?? AtmoColor.mPrimary
+      readonly property var rawColorLevel0: cfg.colorLevel0 ?? defaults.colorLevel0 ?? root.theme.mError
+      readonly property var rawColorActive: cfg.colorActive ?? defaults.colorActive ?? root.theme.mPrimary
       readonly property var rawColorAuto: cfg.colorAuto ?? defaults.colorAuto ?? ""
       readonly property bool level0IsNeutral: String(rawColorLevel0).length === 0
       readonly property bool activeIsNeutral: String(rawColorActive).length === 0
       readonly property bool autoIsNeutral: String(rawColorAuto).length === 0
-      readonly property string colorLevel0: level0IsNeutral ? Style.capsuleColor : rawColorLevel0
-      readonly property string colorActive: activeIsNeutral ? Style.capsuleColor : rawColorActive
-      readonly property string colorAuto: autoIsNeutral ? Style.capsuleColor : rawColorAuto
+      readonly property string colorLevel0: level0IsNeutral ? root.theme.capsuleColor : rawColorLevel0
+      readonly property string colorActive: activeIsNeutral ? root.theme.capsuleColor : rawColorActive
+      readonly property string colorAuto: autoIsNeutral ? root.theme.capsuleColor : rawColorAuto
       readonly property string levelAuto: root.levelAuto
       readonly property string levelOff: root.levelOff
       readonly property int fanRpm: root.fanRpm

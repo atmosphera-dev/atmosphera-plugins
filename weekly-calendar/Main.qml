@@ -1,14 +1,19 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Services.Location
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property var _settingsConsumers: new Map()
     property bool _requestQueued: false
-    Component { id: clientFactory; WeeklyCalendarSettingsClient {} }
+    Component { id: clientFactory; WeeklyCalendarSettingsClient {
+      theme: root.theme
+    } }
 
     function settingsConsumerFor(context) {
         if (!context || !context.current()) return null;

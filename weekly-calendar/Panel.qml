@@ -10,21 +10,22 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 950 * Style.uiScaleRatio
-    property real contentPreferredHeight: 700 * Style.uiScaleRatio
-    property real topHeaderHeight: 60 * Style.uiScaleRatio
+    property real contentPreferredWidth: 950 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 700 * root.theme.uiScaleRatio
+    property real topHeaderHeight: 60 * root.theme.uiScaleRatio
     readonly property bool allowAttach: mainInstance ? mainInstance.panelModeSetting === "attached" : false
     readonly property bool panelAnchorHorizontalCenter: mainInstance ? mainInstance.panelModeSetting === "centered" : false
     readonly property bool panelAnchorVerticalCenter: mainInstance ? mainInstance.panelModeSetting === "centered" : false
     anchors.fill: parent
 
-    property real hourHeight: 50 * Style.uiScaleRatio
-    property real timeColumnWidth: 65 * Style.uiScaleRatio
-    property real daySpacing: 1 * Style.uiScaleRatio
+    property real hourHeight: 50 * root.theme.uiScaleRatio
+    property real timeColumnWidth: 65 * root.theme.uiScaleRatio
+    property real daySpacing: 1 * root.theme.uiScaleRatio
 
     Component.onCompleted: mainInstance?.initializePlugin()
     onVisibleChanged: if (visible && mainInstance) {
@@ -57,44 +58,44 @@ Item {
         
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             //Header Section
             Rectangle {
                 id: header
                 Layout.fillWidth: true
                 Layout.preferredHeight: topHeaderHeight
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
 
                 RowLayout {
-                    anchors.margins: Style.marginM
+                    anchors.margins: root.theme.marginM
                     anchors.fill: parent
                     
-                    AtmoIcon { icon: "calendar-week"; pointSize: Style.fontSizeXXL; color: AtmoColor.mPrimary }
+                    AtmoIcon { icon: "calendar-week"; pointSize: root.theme.fontSizeXXL; color: root.theme.mPrimary }
 
                     ColumnLayout {
                         Layout.fillHeight: true
                         spacing: 0
                         NText {
                             text: pluginApi.tr("panel.header")
-                            font.pointSize: Style.fontSizeL; font.weight: Font.Bold; color: AtmoColor.mOnSurface
+                            font.pointSize: root.theme.fontSizeL; font.weight: Font.Bold; color: root.theme.mOnSurface
                         }
                         RowLayout {
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
                             NText {
                                 text: mainInstance?.monthRangeText || ""
-                                font.pointSize: Style.fontSizeS; font.weight: Font.Medium; color: AtmoColor.mOnSurfaceVariant
+                                font.pointSize: root.theme.fontSizeS; font.weight: Font.Medium; color: root.theme.mOnSurfaceVariant
                             }
                             Rectangle {
                                 Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: 4
-                                color: mainInstance?.isLoading ? AtmoColor.mError : 
-                                       mainInstance?.syncStatus?.includes("No") ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+                                color: mainInstance?.isLoading ? root.theme.mError : 
+                                       mainInstance?.syncStatus?.includes("No") ? root.theme.mError : root.theme.mOnSurfaceVariant
                             }
                             NText {
                                 text: mainInstance?.syncStatus || ""
-                                font.pointSize: Style.fontSizeS; color: AtmoColor.mOnSurfaceVariant
+                                font.pointSize: root.theme.fontSizeS; color: root.theme.mOnSurfaceVariant
                             }
                         }
                     }
@@ -102,7 +103,7 @@ Item {
                     Item { Layout.fillWidth: true }
 
                     RowLayout {
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         AtmoIconButton {
                             icon: "chevron-left"
                             onClicked: { mainInstance?.navigateWeek(-7); mainInstance?.loadEvents() }
@@ -135,8 +136,8 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
                 clip: true
 
                 Column {
@@ -148,8 +149,8 @@ Item {
                         id: dayHeaders
                         width: parent.width
                         height: 56
-                        color: AtmoColor.mSurfaceVariant
-                        radius: Style.radiusM
+                        color: root.theme.mSurfaceVariant
+                        radius: root.theme.radiusM
                         
                         Row {
                             anchors.fill: parent
@@ -173,24 +174,24 @@ Item {
                                     Rectangle {
                                         anchors.fill: parent
                                         anchors.margins: 4
-                                        color: AtmoColor.mSurfaceVariant
-                                        border.color: isToday ? AtmoColor.mPrimary : "transparent"
+                                        color: root.theme.mSurfaceVariant
+                                        border.color: isToday ? root.theme.mPrimary : "transparent"
                                         border.width: 2
-                                        radius: Style.radiusM
+                                        radius: root.theme.radiusM
                                         Column {
                                             anchors.centerIn: parent
                                             spacing: 2
                                             NText {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 text: dayDate ? I18n.locale.dayName(dayDate.getDay(), Locale.ShortFormat).toUpperCase() : ""
-                                                color: isToday ? AtmoColor.mPrimary : AtmoColor.mOnSurface
-                                                font.pointSize: Style.fontSizeS; font.weight: Font.Medium
+                                                color: isToday ? root.theme.mPrimary : root.theme.mOnSurface
+                                                font.pointSize: root.theme.fontSizeS; font.weight: Font.Medium
                                             }
                                             NText {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 text: dayDate ? ((dayDate.getDate() < 10 ? "0" : "") + dayDate.getDate()) : ""
-                                                color: isToday ? AtmoColor.mPrimary : AtmoColor.mOnSurface
-                                                font.pointSize: Style.fontSizeM; font.weight: Font.Bold
+                                                color: isToday ? root.theme.mPrimary : root.theme.mOnSurface
+                                                font.pointSize: root.theme.fontSizeM; font.weight: Font.Bold
                                             }
                                         }
                                     }
@@ -203,7 +204,7 @@ Item {
                         id: allDayEventsSection
                         width: parent.width
                         height: mainInstance?.allDaySectionHeight ?? 0
-                        color: AtmoColor.mSurfaceVariant
+                        color: root.theme.mSurfaceVariant
                         visible: height > 0
                         
                         Item {
@@ -217,7 +218,7 @@ Item {
                                     required property int index
                                     width: 1; height: parent.height
                                     x: (index + 1) * ((mainInstance?.dayColumnWidth) + (root.daySpacing)) - ((root.daySpacing) / 2)
-                                    color: Qt.alpha(mainInstance?.lineColor || AtmoColor.mOutline, mainInstance?.dayLineOpacitySetting ?? 0.9)
+                                    color: Qt.alpha(mainInstance?.lineColor || root.theme.mOutline, mainInstance?.dayLineOpacitySetting ?? 0.9)
                                 }
                             }
                             
@@ -227,19 +228,19 @@ Item {
                                     required property var modelData
                                     property var eventData: modelData
                                     x: eventData.startDay * ((mainInstance?.dayColumnWidth) + (root.daySpacing))
-                                    y: eventData.lane * 25 * Style.uiScaleRatio
+                                    y: eventData.lane * 25 * root.theme.uiScaleRatio
                                     width: (eventData.spanDays * ((mainInstance?.dayColumnWidth) + (root.daySpacing))) - (root.daySpacing)
-                                    height: 24 * Style.uiScaleRatio
+                                    height: 24 * root.theme.uiScaleRatio
                                     
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: AtmoColor.mTertiary
-                                        radius: Style.radiusS
+                                        color: root.theme.mTertiary
+                                        radius: root.theme.radiusS
                                         NText {
                                             anchors.fill: parent; anchors.margins: 4
                                             text: eventData.title
-                                            color: AtmoColor.mOnTertiary
-                                            font.pointSize: Style.fontSizeXXS; font.weight: Font.Medium
+                                            color: root.theme.mOnTertiary
+                                            font.pointSize: root.theme.fontSizeXXS; font.weight: Font.Medium
                                             elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
                                         }
                                     }
@@ -249,7 +250,7 @@ Item {
                                         cursorShape: Qt.PointingHandCursor
                                         onEntered: {
                                             var tip = mainInstance?.getEventTooltip(eventData) || ""
-                                            root.pluginApi?.showTooltip?.(parent, tip, { side: "auto", delayMs: Style.tooltipDelay, fontFamily: Settings.data.ui.fontFixed })
+                                            root.pluginApi?.showTooltip?.(parent, tip, { side: "auto", delayMs: root.theme.tooltipDelay, fontFamily: Settings.data.ui.fontFixed })
                                         }
                                         onClicked: mainInstance?.handleEventClick(eventData)
                                         onExited: root.pluginApi?.hideTooltip?.(parent)
@@ -262,8 +263,8 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: parent.height - dayHeaders.height - (allDayEventsSection.visible ? allDayEventsSection.height : 0)
-                        color: AtmoColor.mSurfaceVariant
-                        radius: Style.radiusM
+                        color: root.theme.mSurfaceVariant
+                        radius: root.theme.radiusM
                         clip: true
                         
                         Flickable {
@@ -328,10 +329,10 @@ Item {
                                                     return (hour < 10 ? "0" : "") + hour + ':00'
                                                 }
                                                 anchors.right: parent.right
-                                                anchors.rightMargin: Style.marginS
+                                                anchors.rightMargin: root.theme.marginS
                                                 anchors.verticalCenter: parent.top
                                                 anchors.verticalCenterOffset: root.hourHeight
-                                                font.pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+                                                font.pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
                                             }
                                         }
                                     }
@@ -352,7 +353,7 @@ Item {
                                                 height: parent.height
                                                 Repeater {
                                                     model: 24
-                                                    Rectangle { width: parent.width; height: 1; color: AtmoColor.mSurfaceVariant }
+                                                    Rectangle { width: parent.width; height: 1; color: root.theme.mSurfaceVariant }
                                                 }
                                             }
                                         }
@@ -364,7 +365,7 @@ Item {
                                             required property int index
                                             width: parent.width; height: 1
                                             y: index * (root.hourHeight)
-                                            color: Qt.alpha(mainInstance?.lineColor || AtmoColor.mOutline, mainInstance?.hourLineOpacitySetting ?? 0.5)
+                                            color: Qt.alpha(mainInstance?.lineColor || root.theme.mOutline, mainInstance?.hourLineOpacitySetting ?? 0.5)
                                         }
                                     }
                                     // Day Lines
@@ -374,7 +375,7 @@ Item {
                                             required property int index
                                             width: 1; height: parent.height
                                             x: (index + 1) * ((mainInstance?.dayColumnWidth) + (root.daySpacing)) - ((root.daySpacing) / 2)
-                                            color: Qt.alpha(mainInstance?.lineColor || AtmoColor.mOutline, mainInstance?.dayLineOpacitySetting ?? 0.9)
+                                            color: Qt.alpha(mainInstance?.lineColor || root.theme.mOutline, mainInstance?.dayLineOpacitySetting ?? 0.9)
                                         }
                                     }
                                     
@@ -407,8 +408,8 @@ Item {
                                             
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: AtmoColor.mPrimary
-                                                radius: Style.radiusS
+                                                color: root.theme.mPrimary
+                                                radius: root.theme.radiusS
                                                 opacity: 0.9
                                                 clip: true
                                                 Rectangle {
@@ -417,12 +418,12 @@ Item {
                                                     color: "transparent"
                                                     radius: parent.radius
                                                     border.width: 1
-                                                    border.color: AtmoColor.mPrimary
+                                                    border.color: root.theme.mPrimary
                                                 }
                                                 Loader {
                                                     anchors.fill: parent
-                                                    anchors.margins: exactHeight < 10 ? 1 : Style.marginS
-                                                    anchors.leftMargin: exactHeight < 10 ? 1 : Style.marginS + 3
+                                                    anchors.margins: exactHeight < 10 ? 1 : root.theme.marginS
+                                                    anchors.leftMargin: exactHeight < 10 ? 1 : root.theme.marginS + 3
                                                     sourceComponent: isCompact ? compactLayout : normalLayout
                                                 }
                                             }
@@ -435,15 +436,15 @@ Item {
                                                     NText {
                                                         visible: exactHeight >= 20
                                                         text: model.title
-                                                        color: AtmoColor.mOnPrimary
-                                                        font.pointSize: Style.fontSizeXS; font.weight: Font.Medium
+                                                        color: root.theme.mOnPrimary
+                                                        font.pointSize: root.theme.fontSizeXS; font.weight: Font.Medium
                                                         elide: Text.ElideRight; width: parent.width
                                                     }
                                                     NText {
                                                         visible: exactHeight >= 30
                                                         text: mainInstance?.formatTimeRangeForDisplay(model) || ""
-                                                        color: AtmoColor.mOnPrimary
-                                                        font.pointSize: Style.fontSizeXXS; opacity: 0.9
+                                                        color: root.theme.mOnPrimary
+                                                        font.pointSize: root.theme.fontSizeXXS; opacity: 0.9
                                                         elide: Text.ElideRight; width: parent.width
                                                     }
                                                 }
@@ -454,8 +455,8 @@ Item {
                                                 NText {
                                                     text: exactHeight < 15 ? model.title : 
                                                           model.title + " • " + (mainInstance?.formatTimeRangeForDisplay(model) || "")
-                                                    color: AtmoColor.mOnPrimary
-                                                    font.pointSize: exactHeight < 15 ? Style.fontSizeXXS : Style.fontSizeXS
+                                                    color: root.theme.mOnPrimary
+                                                    font.pointSize: exactHeight < 15 ? root.theme.fontSizeXXS : root.theme.fontSizeXS
                                                     font.weight: Font.Medium
                                                     elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
                                                     width: parent.width - 3
@@ -468,7 +469,7 @@ Item {
                                                 cursorShape: Qt.PointingHandCursor
                                                 onEntered: {
                                                     var tip = mainInstance?.getEventTooltip(model) || ""
-                                                    root.pluginApi?.showTooltip?.(parent, tip, { side: "auto", delayMs: Style.tooltipDelay, fontFamily: Settings.data.ui.fontFixed })
+                                                    root.pluginApi?.showTooltip?.(parent, tip, { side: "auto", delayMs: root.theme.tooltipDelay, fontFamily: Settings.data.ui.fontFixed })
                                                 }
                                                 onClicked: mainInstance?.handleEventClick(eventData)
                                                 onExited: root.pluginApi?.hideTooltip?.(parent)
@@ -492,11 +493,11 @@ Item {
                                         height: 2
                                         x: currentDay * ((mainInstance?.dayColumnWidth) + (root.daySpacing))
                                         y: currentHour * (root.hourHeight)
-                                        color: AtmoColor.mError
+                                        color: root.theme.mError
                                         radius: 1
                                         z: 1000
                                         Rectangle {
-                                            width: 8; height: 8; radius: 4; color: AtmoColor.mError
+                                            width: 8; height: 8; radius: 4; color: root.theme.mError
                                             anchors.verticalCenter: parent.verticalCenter; x: -4
                                         }
                                         Timer {

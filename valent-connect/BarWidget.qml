@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Modules.Panels.Settings
 import qs.Services.UI
@@ -8,6 +7,7 @@ import QtQuick.Layouts
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -30,7 +30,7 @@ Item {
   RowLayout {
     id: layouts
     anchors.fill: parent
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     BarPill {
       id: pill

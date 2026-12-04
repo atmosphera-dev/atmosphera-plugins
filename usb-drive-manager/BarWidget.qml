@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -40,7 +40,7 @@ AtmoIconButton {
     property var cfg: pluginApi?.pluginSettings || ({})
     property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
     readonly property string iconColorKey: cfg.iconColor ?? defaults.iconColor ?? "none"
-    readonly property color iconColor: AtmoColor.resolveColorKey(iconColorKey)
+    readonly property color iconColor: root.theme.resolveColorKey(iconColorKey)
 
     // ===== VISIBILITY =====
     visible: shouldShow
@@ -49,38 +49,38 @@ AtmoIconButton {
     icon: "usb"
     tooltipText: mainInstance?.buildTooltip()
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+    baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     applyUiScale: false
-    customRadius: Style.radiusL
+    customRadius: root.theme.radiusL
 
-    colorBg: hasMountedDevices ? AtmoColor.mPrimary : Style.capsuleColor
-    colorFg: hasMountedDevices ? AtmoColor.mOnPrimary : root.iconColor !== "transparent" ? root.iconColor : AtmoColor.mOnSurface
-    colorBgHover: AtmoColor.mHover
-    colorFgHover: AtmoColor.mOnHover
+    colorBg: hasMountedDevices ? root.theme.mPrimary : root.theme.capsuleColor
+    colorFg: hasMountedDevices ? root.theme.mOnPrimary : root.iconColor !== "transparent" ? root.iconColor : root.theme.mOnSurface
+    colorBgHover: root.theme.mHover
+    colorFgHover: root.theme.mOnHover
     colorBorder: "transparent"
     colorBorderHover: "transparent"
 
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Rectangle {
         visible: hasMountedDevices && showBadge
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: Style.marginXXS
-        anchors.rightMargin: Style.marginXXS
-        width: badgeText.implicitWidth + Style.marginS
-        height: badgeText.implicitHeight + Style.marginXS
+        anchors.topMargin: root.theme.marginXXS
+        anchors.rightMargin: root.theme.marginXXS
+        width: badgeText.implicitWidth + root.theme.marginS
+        height: badgeText.implicitHeight + root.theme.marginXS
         radius: height / 2
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
         z: 1
 
         NText {
             id: badgeText
             anchors.centerIn: parent
             text: mountedCount
-            pointSize: Style.fontSizeXXS
-            color: AtmoColor.mOnPrimary
+            pointSize: root.theme.fontSizeXXS
+            color: root.theme.mOnPrimary
             font.weight: Font.Bold
         }
     }

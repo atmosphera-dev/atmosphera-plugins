@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -21,9 +22,9 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real barHeight: root.hostLayout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real barHeight: root.hostLayout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.hostLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   property string currentIconName: pluginApi?.pluginSettings?.currentIconName || pluginApi?.manifest?.metadata?.defaultSettings?.currentIconName
   property bool hideOnZero: pluginApi?.pluginSettings.hideOnZero || pluginApi?.manifest?.metadata.defaultSettings?.hideOnZero
@@ -33,8 +34,8 @@ Item {
   // also set opacity to zero when invisible as we use opacity to hide the barWidgetLoader
   opacity: root.isVisible ? 1.0 : 0.0
 
-  readonly property real contentWidth: isVertical ? root.capsuleHeight : layout.implicitWidth + Style.marginS * 2
-  readonly property real contentHeight: isVertical ? layout.implicitHeight + Style.marginS * 2 : root.capsuleHeight
+  readonly property real contentWidth: isVertical ? root.capsuleHeight : layout.implicitWidth + root.theme.marginS * 2
+  readonly property real contentHeight: isVertical ? layout.implicitHeight + root.theme.marginS * 2 : root.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -44,14 +45,14 @@ Item {
   //
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: root.hovered ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusM
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: root.hovered ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusM
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Item {
       id: layout
@@ -63,19 +64,19 @@ Item {
       GridLayout {
         id: grid
         columns: root.isVertical ? 1 : 2
-        rowSpacing: Style.marginS
-        columnSpacing: Style.marginS
+        rowSpacing: root.theme.marginS
+        columnSpacing: root.theme.marginS
 
         AtmoIcon {
           Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
           icon: root.currentIconName
-          color: root.hovered ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+          color: root.hovered ? root.theme.mOnHover : root.theme.mOnSurface
         }
 
         NText {
           Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
           text: root.settingsConsumer?.updateCount.toString()
-          color: root.hovered ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+          color: root.hovered ? root.theme.mOnHover : root.theme.mOnSurface
           pointSize: root.barFontSize
         }
       }

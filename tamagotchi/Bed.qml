@@ -1,13 +1,13 @@
 import QtQuick
-import qs.Commons
 
 Rectangle {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     width: 64
     height: 64
-    radius: Style.radiusM
-    color: !pressed ? AtmoColor.mPrimary : AtmoColor.mSecondary
+    radius: root.theme.radiusM
+    color: !pressed ? root.theme.mPrimary : root.theme.mSecondary
 
     property var pluginApi: null
     property var game: null
@@ -21,7 +21,7 @@ Rectangle {
 
     Image {
         anchors.fill: parent
-        anchors.margins: Style.marginXS
+        anchors.margins: root.theme.marginXS
         z: 10
 
         Behavior on scale {
