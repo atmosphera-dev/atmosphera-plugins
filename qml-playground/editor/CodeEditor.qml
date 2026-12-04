@@ -5,6 +5,8 @@ import "Documents.js" as Documents
 Flickable {
   id: root
 
+  objectName: "playgroundCodeViewport"
+
   required property var theme
   required property string sourceText
   readonly property real uiScale: theme.uiScaleRatio

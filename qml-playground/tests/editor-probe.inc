@@ -16,6 +16,15 @@
       }
       return null;
     }
+    function filesPopup(win) {
+      // Qt Quick Controls reparents an open Popup to the window overlay.
+      for (let item = win.contentItem; item; item = item.parent) {
+        const popup = find(item, "playgroundFilesPopup");
+        if (popup?.visible)
+          return popup;
+      }
+      return null;
+    }
     function results() { return find(window()?.pickerWindow?.contentItem, "playgroundResults"); }
     function searchInput() {
       const picker = window()?.pickerWindow;
@@ -168,6 +177,7 @@
       const editor = editorFixture.find(pane, "playgroundCodeText");
       const tabs = editorFixture.find(pane, "playgroundSourceTabs");
       const gutter = editorFixture.find(pane, "playgroundCodeGutter");
+      const band = editorFixture.find(pane, "playgroundEditorTools") ?? tabs;
       const selected = Array.from(win.previewOwner.frames).filter(([key, frames]) =>
         Array.from(frames.values()).some(frame => frame.selected)).map(([key]) => key);
       const box = item => {
@@ -178,7 +188,75 @@
         visibleSource: editor?.visible && editor.width > 0 && editor.height > 0 ? editor.text : null,
         tabs: tabs?.count ?? 0, tabLabel: tabs?.currentItem?.text, selected,
         readOnly: editor?.readOnly, gutter: gutter?.text,
-        boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, tabs, gutter, editor].map(box) : null});
+        boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, band, gutter, editor].map(box) : null});
+    }
+    function filesTarget(): string {
+      const win = editorFixture.window();
+      const pane = editorFixture.find(win.contentItem, "playgroundEditorPane");
+      const tabs = editorFixture.find(pane, "playgroundSourceTabs");
+      const button = editorFixture.find(pane, "playgroundFilesButton");
+      if (!tabs?.visible || (!win.fullscreen && !button?.visible))
+        return "null";
+      const popup = editorFixture.filesPopup(win);
+      const pos = button?.visible ? button.mapToItem(win.contentItem, button.width / 2, button.height / 2)
+        : pane.mapToItem(win.contentItem, pane.width - tabs.height, tabs.height / 2);
+      return JSON.stringify({button: !!button?.visible, popup: !!popup?.visible,
+        focused: !!button?.activeFocus, point: [Math.round(pos.x), Math.round(pos.y)]});
+    }
+    function filesState(): string {
+      const win = editorFixture.window();
+      const popup = editorFixture.filesPopup(win);
+      if (!popup || !win.fileList)
+        return "null";
+      const find = name => editorFixture.find(popup, "playground" + name);
+      const box = item => {
+        if (!item?.visible || item.width <= 0 || item.height <= 0) return null;
+        const point = item.mapToItem(win.contentItem, 0, 0);
+        return [point.x, point.y, item.width, item.height];
+      };
+      const control = item => ({box: box(item), focus: !!item?.activeFocus, enabled: !!item?.enabled,
+        hovered: !!item?.hovered, text: item?.text ?? ""});
+      return JSON.stringify({title: control(find("FilesTitle")), popup: box(popup),
+        pane: box(editorFixture.find(win.contentItem, "playgroundEditorPane")),
+        band: box(editorFixture.find(win.contentItem, "playgroundEditorTools")),
+        buttonNaturalHeight: editorFixture.find(win.contentItem, "playgroundFilesButton")?.implicitHeight,
+        viewport: box(editorFixture.find(win.contentItem, "playgroundCodeViewport")),
+        listViewport: box(find("FilesListViewport")),
+        busy: win.fileList.busy, error: win.fileList.error, add: control(find("NewFile")),
+        input: control(find("FileName")), submit: control(find("CreateFile")),
+        rows: win.fileList.rows.map(({path}) => {
+          const read = find("ReadFile:" + path);
+          return {read: control(read), description: read?.fileDescription ?? "",
+            remove: control(find("DeleteFile:" + path))};
+        })});
+    }
+    function filesUnits(): string {
+      const entries = {settings: "Prefs.qml", main: "Main.qml", barWidget: "Odd.qml"};
+      const applied = ["Prefs.qml", "Main.qml", "Historical.qml", "Odd.qml", "Gone.qml"];
+      const paths = M9EditorFiles.paths(applied, {changes: {"Gone.qml": null, "Sun.qml": "", "Main.qml": "new text"}});
+      const shipped = new Set(["Prefs.qml", "Main.qml", "Historical.qml", "Odd.qml"]);
+      const rows = M9EditorFiles.project(paths, entries, shipped, true);
+      if (rows.map(row => row.path).join() !== "Odd.qml,Main.qml,Prefs.qml,Historical.qml,Sun.qml"
+          || rows.map(row => row.roles.join()).join("/") !== "barWidget/main/settings//"
+          || rows.filter(row => row.canDelete).map(row => row.path).join() !== "Sun.qml"
+          || M9EditorFiles.project(paths, entries, new Set(), false).some(row => row.canDelete))
+        return "file projection";
+      const clock = {pluginId: "cat:clock"}, weather = {pluginId: "cat:weather"};
+      const workspace = [clock, weather], first = {owner: clock}, latest = {owner: clock};
+      if (M9EditorFiles.chooseOwner(workspace, {key: clock.pluginId}) !== clock
+          || M9EditorFiles.chooseOwner(workspace, null) !== weather || M9EditorFiles.chooseOwner([], null) !== null)
+        return "choose owner";
+      if (!M9EditorFiles.accepts(workspace, latest, latest) || M9EditorFiles.accepts(workspace, latest, first)
+          || M9EditorFiles.accepts([weather], latest, latest) || M9EditorFiles.owns([], latest)
+          || M9EditorFiles.owns([{pluginId: clock.pluginId}], latest))
+        return "stale owner or request";
+      const sun = M9Documents.select(M9Documents.empty(), clock.pluginId, "Sun.qml", "Clock");
+      const other = M9Documents.select(sun.state, weather.pluginId, "Sun.qml", "Weather");
+      const closed = M9Documents.removeFile(other.state, weather.pluginId, "Sun.qml");
+      if (closed.tabs.length !== 1 || closed.active !== sun.request
+          || M9Documents.settle(closed, other.request, {ok: true, value: "stale"}) !== closed)
+        return "close exactly the deleted file";
+      return "PASS";
     }
     function documentUnits(): string {
       const file = "nested/SpecialPanel.qml";

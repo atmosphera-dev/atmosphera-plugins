@@ -26,6 +26,9 @@ Item {
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
       readFile: (key, file) => engine.readFile(key, file)
+      openEditorFiles: key => engine.openEditorFiles(key)
+      newFile: (key, file) => engine.newFile(key, file)
+      deleteAddedFile: (key, file) => engine.deleteAddedFile(key, file)
     }
   }
 

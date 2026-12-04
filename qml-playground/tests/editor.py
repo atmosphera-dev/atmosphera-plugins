@@ -159,7 +159,7 @@ def check_edges(boxes):
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    live = args.case in ("live-preview", "code-tabs")
+    live = args.case in ("live-preview", "code-tabs", "files")
     preview = live or args.case == "preview"
     seed(profile, catalog, keys, preview=preview, live_preview=live)
     seed_editor_preferences(profile)
@@ -180,7 +180,10 @@ def run(args):
         probe = probe[:probe.index("    function previewUnits():")] + probe[probe.index("    function livePreview():"):]
     require(src.count("ShellRoot {") == 1, "test needs one ShellRoot")
     imports = 'import "M9Preview.js" as M9Preview\n' if live else ""
-    if args.case == "code-tabs":
+    files_green = args.case == "files" and args.expect == "green"
+    if not files_green:
+        probe = probe[:probe.index("    function filesUnits():")] + probe[probe.index("    function documentUnits():"):]
+    if args.case == "code-tabs" or files_green:
         units = Path(__file__).with_name("Documents.js")
         if not units.is_file():
             units = Path(__file__).parents[1] / "editor" / "Documents.js"
@@ -188,6 +191,12 @@ def run(args):
         imports += 'import "M9Documents.js" as M9Documents\n'
     else:
         probe = probe[:probe.index("    function documentUnits():")] + probe[probe.index("    function startupPreferences():"):]
+    if files_green:
+        units = Path(__file__).with_name("EditorFiles.js")
+        if not units.is_file():
+            units = Path(__file__).parents[1] / "EditorFiles.js"
+        shutil.copyfile(units, shell / "M9EditorFiles.js")
+        imports += 'import "M9EditorFiles.js" as M9EditorFiles\n'
     entry.write_text(src.replace("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\nimport qs.Services.Plugins\nimport qs.Services.UI\n" + imports, 1)
                      .replace("ShellRoot {", "ShellRoot {\n" + probe, 1))
     (profile / "config" / "colorschemes").mkdir()
@@ -317,6 +326,8 @@ def run(args):
                 require(not capture_failures, "; ".join(capture_failures))
                 if args.expect == "no-code-tab":
                     raise AssertionError("M9_CODE_TAB_MISSING: exact source read for both islands but the hero still replaces the editor")
+                if args.expect == "no-files":
+                    raise AssertionError("M9_FILES_CONTROL_MISSING: exact island source visible but no Files action in the editor tab band")
                 return
             if args.expect == "red":
                 targets = ipc("show")
@@ -438,9 +449,13 @@ def check_preview(args, call, probe_json, win, capture):
     print("PASS preview: actual Backend/Command inspects applied bytes before any preview; hero follows workspace")
 
 
+def fixture_input(gesture, *args):
+    print("INPUT", gesture, *args, flush=True)
+    require(sys.stdin.readline().strip() == "OK", f"leased QMP relay rejected {gesture} {args}")
+
+
 def click_fixture_point(point):
-    print(f"INPUT click {point[0]} {point[1]}", flush=True)
-    require(sys.stdin.readline().strip() == "OK", "leased QMP relay rejected click")
+    fixture_input("click", *point)
 
 
 def check_code_geometry(state):
@@ -515,29 +530,42 @@ def release_events(messages):
 
 
 def check_release_event_units():
-    old, current = "file:///preview/applied-1/SpecialPanel.qml", "file:///preview/applied-2/SpecialPanel.qml"
-    lines = (f"{ADMITTED_CONSTRUCTION} {old}", f"{ADMITTED_CONSTRUCTION} {current}",
-             f"m9-preview-content-destroyed {old} true", f"m9-preview-ack-mounted {current}",
-             f"m9-preview-content-destroyed {current} true")
-    require(release_events("\n".join(f"  INFO qml: {line}" for line in lines)) == {
-        old: ["constructed", "destroyed:true"], current: ["constructed", "ack", "destroyed:true"]},
-        "interleaved release markers did not stay in order per revision")
+    initial, draft, current = [f"file:///preview/{revision}/SpecialPanel.qml"
+                               for revision in ("applied-1", "draft-2", "applied-3")]
+    receipts = [{"source": source, "viewId": view} for source, view in
+                ((initial, "first"), (draft, "first"), (current, "second"))]
+    lines = (f"{ADMITTED_CONSTRUCTION} {initial}", f"{ADMITTED_CONSTRUCTION} {draft}",
+             f"m9-preview-content-destroyed {initial} true", f"m9-preview-ack-mounted {draft}",
+             f"m9-preview-content-destroyed {draft} true", f"{ADMITTED_CONSTRUCTION} {current}",
+             f"m9-preview-ack-mounted {current}", f"m9-preview-content-destroyed {current} true")
+    observed = release_events("\n".join(f"  INFO qml: {line}" for line in lines))
+    expected = {initial: ["constructed", "destroyed:true"], draft: ["constructed", "ack", "destroyed:true"],
+                current: ["constructed", "ack", "destroyed:true"]}
+    require(list(observed.items()) == list(expected.items()) == list(expected_releases(receipts).items()),
+            "interleaved releases must stay in promotion order with mounted ack on host release")
+    require(expected_releases(receipts[:1]) == {initial: ["constructed", "ack", "destroyed:true"]},
+            "removing the sole serving revision requires mounted ack")
 
 
-def check_release(initial, removed, profile, log):
-    require(removed and removed["pluginKey"] == initial["pluginKey"], "no serving receipt at removal")
-    expected = {removed["source"]: ["constructed", "ack", "destroyed:true"]}
-    if removed != initial:
-        require(removed["revision"] != initial["revision"] and removed["requestId"] != initial["requestId"],
-                f"replacement reused a preview identity: {initial}, {removed}")
-        # A new generation in the same M8 host retires its predecessor directly.
-        # If the host changed, the old frame must have acknowledged its release.
-        prior = ["constructed"]
-        if removed["viewId"] != initial["viewId"]:
-            prior.append("ack")
-        expected[initial["source"]] = prior + ["destroyed:true"]
+def expected_releases(receipts):
+    expected = {}
+    for index, receipt in enumerate(receipts):
+        events = ["constructed"]
+        # A new generation in the same host retires its predecessor directly.
+        # Removing a host, including the last one, requires a mounted ack first.
+        if index + 1 == len(receipts) or receipts[index + 1]["viewId"] != receipt["viewId"]:
+            events.append("ack")
+        expected[receipt["source"]] = events + ["destroyed:true"]
+    return expected
+
+
+def check_release(receipts, profile, log):
+    for field in ("requestId", "revision", "source"):
+        require(len({receipt[field] for receipt in receipts}) == len(receipts),
+                f"replacement reused preview {field}: {receipts}")
+    require(len({receipt["pluginKey"] for receipt in receipts}) == 1, f"wrong preview owner: {receipts}")
     roots = []
-    for receipt in (initial, removed):
+    for receipt in receipts:
         url = urlsplit(receipt["source"])
         source = Path(unquote(url.path))
         root = source.parent
@@ -547,10 +575,152 @@ def check_release(initial, removed, profile, log):
         roots.append(root)
     until(lambda: not any(root.exists() for root in roots), "released preview roots were not pruned")
     events = release_events(log.read_text())
-    require(events == expected, f"unexpected release order by preview identity: {events}; receipts: {initial}, {removed}")
-    for receipt in (initial,) if initial == removed else (initial, removed):
+    require(list(events.items()) == list(expected_releases(receipts).items()),
+            f"unexpected release order by preview identity: {events}; receipts: {receipts}")
+    for receipt in receipts:
         print(f"PASS release: {receipt['viewId']} {receipt['requestId']} {receipt['revision']}: "
-              f"{events[receipt['source']]} then exact root absent")
+               f"{events[receipt['source']]} then exact root absent")
+
+
+def check_files(args, call, probe_json, profile, owner, win, capture, action, geometry, observe_promotion):
+    key = f"{owner.split(':', 1)[0]}:playground-example-clock"
+    file = "SpecialPanel.qml"
+    install = profile / "config" / "plugins" / key / "1.0.0"
+    originals = {path: path.read_bytes() for path in install.rglob("*") if path.is_file()}
+
+    def settled(title):
+        def ready():
+            state = probe_json("filesState")
+            return state if state and state["title"]["text"] == title and not state["busy"] else None
+
+        state = until(ready, f"did not render the settled {title} list")
+        require(not state["error"] and all(row["read"]["box"] for row in state["rows"]),
+                f"missing Files rows: {state}")
+        return state, {row["read"]["text"]: row for row in state["rows"]}
+
+    def open_list(title):
+        target = until(lambda: probe_json("filesTarget"), "no Files target")
+        require(target["button"] and not target["popup"], f"Files button not reachable: {target}")
+        click_fixture_point(target["point"])
+        return settled(title)
+
+    def dismiss():
+        fixture_input("key", "esc")
+        until(lambda: (target := probe_json("filesTarget")) and not target["popup"] and target["focused"],
+              "Escape did not dismiss Files and restore focus to its visible button")
+
+    def exact_source(path, text):
+        state = probe_json("sourceTabState") or {}
+        opened = state.get("opened") or {}
+        if (opened.get("key"), opened.get("file"), opened.get("text"), state.get("visibleSource")) == (key, path, text, text):
+            return state
+
+    def click(control):
+        require(control["enabled"] and control["box"], f"no clickable control: {control}")
+        x, y, w, h = control["box"]
+        click_fixture_point((round(x + w / 2), round(y + h / 2)))
+
+    def popup_fit(state, *, showing_source=False):
+        x, y, w, h = state["popup"]
+        px, py, pw, ph = state["pane"]
+        _, by, _, bh = state["band"]
+        require(abs(bh - state["buttonNaturalHeight"]) <= 1, f"tab band did not hug its controls: {state}")
+        require(x >= px and 0 <= px + pw - (x + w) <= 2 and 0 <= y - (by + bh) <= 2
+                and y + h <= py + ph and w > 0 and h > 0, f"Files popup left its pane or tool band: {state}")
+        if showing_source:
+            require(state["viewport"], "Files did not leave a visible source viewport")
+            vx, vy, vw, vh = state["viewport"]
+            require(abs(vx - px) <= 1 and abs(vx + vw - (px + pw)) <= 1 and 0 <= vy - (by + bh) <= 2
+                    and abs(vy + vh - (py + ph)) <= 1, f"code viewport did not fill below the band: {state}")
+        lx, ly, lw, lh = state["listViewport"]
+        for row in state["rows"]:
+            for control in (row["read"], row["remove"]):
+                if control["box"]:
+                    rx, ry, rw, rh = control["box"]
+                    require(lx - 1 <= rx and ly - 1 <= ry and rx + rw <= lx + lw + 1
+                            and ry + rh <= ly + lh + 1, f"Files fixture target clipped by list viewport: {control}; {state}")
+
+    if args.expect == "green":
+        for suite in ("documentUnits", "filesUnits"):
+            result = call("m9Editor", suite)
+            require(result == "PASS", f"{suite}: {result}")
+        print("PASS Files units: roles, shipped provenance, stale membership/request and exact tab deletion")
+        require(probe_json("sourceTabState")["tabs"] == 0, "no-tab Files case opened with a tab")
+        popup, rows = open_list("Amber Renderer files")
+        popup_fit(popup)
+        require("Settings.qml" in rows and not any(row["remove"]["box"] for row in rows.values()),
+                "no-tab Files did not project the latest workspace install")
+        dismiss()
+        capture("files-no-tab", win)
+
+    source = (install / file).read_text()
+    point = until(lambda: json.loads(call("m9Editor", "codeIslandPoint", "Zebra Clock") or "null"),
+                  "no visible click target for Zebra Clock")
+    click_fixture_point(point)
+    state = until(lambda: exact_source(file, source), "Files prerequisite did not render exact island source")
+    require(state["tabs"] == 1 and state["selected"] == [key], "Files prerequisite chose the wrong document")
+    if args.expect == "no-files":
+        slot = probe_json("filesTarget")
+        require(slot and not slot["button"] and not slot["popup"], f"Files action already exists: {slot}")
+        click_fixture_point(slot["point"])
+        require(probe_json("filesTarget") == slot and exact_source(file, source) == state,
+                "blank Files seat changed the editor")
+        capture("files-island", win)
+        print(f"PASS Files prerequisites: {file} renders {len(source)} exact characters; tab-band click leaves it open")
+        return
+
+    check_code_geometry(state)
+    capture("files-island", win)
+    title, file_only = "Zebra Clock files", "Settings.qml"
+    popup, rows = open_list(title)
+    popup_fit(popup, showing_source=True)
+    require(rows[file_only]["description"] == "The settings page"
+            and rows[file]["description"] == "Draws the panel"
+            and not any(row["remove"]["box"] for row in rows.values()), f"incorrect Files descriptions/actions: {rows}")
+    capture("files-list", win)
+    click(rows[file_only]["read"])
+    state = until(lambda: exact_source(file_only, (install / file_only).read_text()), "file-only source did not render")
+    require(state["tabs"] == 2 and not probe_json("filesTarget")["popup"], "file-only row did not use the same tab flow")
+
+    popup, _ = open_list(title)
+    click(popup["add"])
+    until(lambda: (state := probe_json("filesState")) and state["input"]["focus"], "New file did not focus the name")
+    capture("files-name", win)
+    for code in ("shift-s", "u", "n", "dot", "q", "m", "l"):
+        fixture_input("key", code)
+    popup = until(lambda: (state := probe_json("filesState")) and state["input"]["text"] == "Sun.qml" and state,
+                  "typed name did not reach the displayed field")
+    click(popup["submit"])
+    sun = "Sun.qml"
+    text = "import QtQuick\n\nItem {}\n"
+    source_id, plugin_id = key.split(":", 1)
+    journal = profile / "config" / "plugins" / owner / "data" / "drafts" / f"{plugin_id}-{source_id}" / "draft.json"
+    state = until(lambda: exact_source(sun, text), "new draft did not open with its exact source")
+    require(state["tabs"] == 3 and journal.is_file() and json.loads(journal.read_text())["changes"] == {sun: text},
+            f"Sun tab did not follow a durable draft: {journal}")
+    popup, rows = settled(title)
+    popup_fit(popup, showing_source=True)
+    require(rows[sun]["description"] == "Your file" and [path for path, row in rows.items() if row["remove"]["box"]] == [sun],
+            "only the added file may be deleted")
+    observe_promotion("New file")
+    capture("files-sun", win)
+    click(rows[sun]["remove"])
+    popup, rows = settled(title)
+    require(sun not in rows and file in rows and file_only in rows and not journal.exists()
+            and probe_json("sourceTabState")["tabs"] == 2, "acknowledged deletion did not remove the draft and its exact tab")
+    observe_promotion("Delete file")
+    require({path: path.read_bytes() for path in install.rglob("*") if path.is_file()} == originals,
+            "Files changed the installed payload")
+    full = geometry("Files full")
+    action("fullscreen-window", win)
+    until(lambda: call("m9Editor", "fullscreen") == "false", "Files window did not return to normal")
+    action("set-window-width", win, "900")
+    geometry("Files narrow", lambda boxes: boxes["TitleBand"][2] < full["TitleBand"][2])
+    popup_fit(settled(title)[0], showing_source=True)
+    capture("files-narrow", win)
+    dismiss()
+    capture("files-focus", win)
+    print("PASS Files: no-tab owner, file-only source, durable New/Delete, original payload, narrow popup and Escape focus")
 
 
 def check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry):
@@ -581,6 +751,14 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
     state = until(admitted_visible, "admitted M8 view did not render in the editor owner")
     initial = until(lambda: probe_json("watchPreview"), "admitted content did not match a serving receipt")
     require(initial["revision"] == state["admitted"][0][3], f"serving receipt and registry differ: {initial}, {state}")
+    promoted = [initial]
+
+    def observe_promotion(operation):
+        previous = promoted[-1]
+        receipt = until(lambda: (current := probe_json("watchPreview")) and current["revision"] != previous["revision"] and current,
+                        f"{operation} did not promote a new serving preview revision")
+        promoted.append(receipt)
+
     require(not state["refused"] and not state["native"] and ADMITTED_CONSTRUCTION in log.read_text(),
             f"missing completion marker or an out-of-owner/refused view appeared: {state}")
     require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
@@ -601,10 +779,16 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
         require(float(pixels.stdout) > 1000, "admitted panel pixels missing from output")
     if args.case == "code-tabs":
         check_code_tabs(args, call, win, capture, profile, owner, action, geometry)
+    if args.case == "files":
+        check_files(args, call, probe_json, profile, owner, win, capture, action, geometry, observe_promotion)
+    if args.case in ("code-tabs", "files"):
         require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
                 "opening source changed installed/native state")
-    until(lambda: probe_json("watchPreview"), "no serving preview before removal")
-    check_release(initial, probe_json("releasePreview"), profile, log)
+    final = until(lambda: probe_json("watchPreview"), "no serving preview before removal")
+    if final != promoted[-1]:
+        promoted.append(final)
+    require(probe_json("releasePreview") == promoted[-1], "serving receipt changed at removal")
+    check_release(promoted, profile, log)
     print(f"PASS live-preview: owner-scoped panel rendered; no refused/native view: {state}")
 
 
@@ -613,10 +797,12 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs"), default="window")
-    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab"), required=True)
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files"), default="window")
+    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     args = parser.parse_args()
+    if (args.expect == "no-files" and args.case != "files") or (args.case == "files" and args.expect not in ("no-files", "green")):
+        parser.error("--case files requires --expect no-files or green; no-files requires --case files")
     require(Path.cwd() == ROOT and Path(os.environ["TMPDIR"]) == ROOT / "tmp", "wrong guest workspace")
     require(command("id", "-un", check=True).stdout.strip() == "tester", "wrong guest account")
     dmi = command("sudo", "-n", "cat", "/sys/class/dmi/id/product_uuid", check=True).stdout.strip()

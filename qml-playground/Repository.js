@@ -176,6 +176,11 @@ function open(run, fs, data) {
         .then(paths => paths.some(entries => entries.length > 0));
     }
 
+    function shippedPaths() {
+      return tags().then(names => Promise.all(names.map(tag => listTree("refs/tags/" + tag))))
+        .then(paths => paths.reduce((all, entries) => all.concat(entries), []));
+    }
+
     function validateDraftChanges(draft) {
       return serial(Object.keys(draft.changes), rel => listTree(draft.base, rel).then(entries => {
         const existed = entries.includes(rel);
@@ -320,7 +325,7 @@ function open(run, fs, data) {
         .then(() => git(["update-ref", "-d", cleanupRef])),
       files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),
       read: rel => fs(["read", edit, rel]).then(result => JSON.parse(result.text)),
-      listTree, shippedPath, nextDraftId, recordDraft, recoverDraft, stageDraftGeneration,
+      listTree, shippedPath, shippedPaths, nextDraftId, recordDraft, recoverDraft, stageDraftGeneration,
        validateDraftChanges, carryDraft, advanceLocalFork, draftCandidate, saveBatch, acceptBatch,
       save: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
         .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel]))

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import qs.Widgets
 import "Documents.js" as Documents
 
 Item {
@@ -12,9 +13,15 @@ Item {
   required property bool hasWorkspacePlugins
   required property var tabs
   required property int openedIndex
+  required property var fileList
   readonly property var document: tabs[openedIndex] ?? null
   readonly property real uiScale: theme.uiScaleRatio
   signal tabRequested(string key, string file)
+  signal filesRequested()
+  signal filesDismissed()
+  signal fileRequested(string file)
+  signal newFileRequested(string file)
+  signal deleteFileRequested(string file)
 
   objectName: "playgroundEditorPane"
 
@@ -55,69 +62,92 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    visible: !!root.document
     spacing: 0
 
-    ListView {
-      id: tabsView
-
-      objectName: "playgroundSourceTabs"
+    RowLayout {
+      id: toolsBand
+      objectName: "playgroundEditorTools"
       Layout.fillWidth: true
-      Layout.preferredHeight: 44 * root.uiScale
-      clip: true
-      boundsBehavior: Flickable.StopAtBounds
-      orientation: ListView.Horizontal
-      leftMargin: root.theme.marginS
-      rightMargin: root.theme.marginS
-      model: root.tabs.length
-      currentIndex: root.openedIndex
-      onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
+      Layout.fillHeight: false
+      visible: root.hasWorkspacePlugins
+      spacing: 0
 
-      delegate: Button {
-        id: tabButton
+      ListView {
+        id: tabsView
 
-        required property int index
-        readonly property var row: root.tabs[index]
-        readonly property bool selected: root.openedIndex === index
-        readonly property bool engaged: hovered || down
+        objectName: "playgroundSourceTabs"
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        // The tab viewport follows the tool controls' natural row height.
+        Layout.preferredHeight: 0
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        orientation: ListView.Horizontal
+        leftMargin: root.theme.marginS
+        rightMargin: root.theme.marginS
+        model: root.tabs.length
+        currentIndex: root.openedIndex
+        onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
 
-        objectName: "playgroundSourceTab"
-        height: tabsView.height
-        width: Math.min(implicitWidth, tabsView.width - 2 * root.theme.marginS)
-        padding: root.theme.marginL
-        text: row ? Documents.label(root.tabs, row) : ""
-        hoverEnabled: true
-        Accessible.role: Accessible.PageTab
-        Accessible.selected: selected
-        onClicked: if (row) root.tabRequested(row.key, row.file)
+        delegate: Button {
+          id: tabButton
 
-        contentItem: Text {
-          text: tabButton.text
-          verticalAlignment: Text.AlignVCenter
-          elide: Text.ElideRight
-          color: tabButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
-          font.pixelSize: 13 * root.uiScale
-          font.weight: tabButton.selected ? root.theme.fontWeightSemiBold : root.theme.fontWeightMedium
-        }
+          required property int index
+          readonly property var row: root.tabs[index]
+          readonly property bool selected: root.openedIndex === index
+          readonly property bool engaged: hovered || down
 
-        background: Rectangle {
-          color: tabButton.engaged ? root.theme.mHover : "transparent"
-          border.color: root.theme.mPrimary
-          border.width: tabButton.visualFocus ? root.theme.borderS : 0
+          objectName: "playgroundSourceTab"
+          height: tabsView.height
+          width: Math.min(implicitWidth, tabsView.width - 2 * root.theme.marginS)
+          padding: root.theme.marginL
+          text: row ? Documents.label(root.tabs, row) : ""
+          hoverEnabled: true
+          Accessible.role: Accessible.PageTab
+          Accessible.selected: selected
+          onClicked: if (row) root.tabRequested(row.key, row.file)
 
-          Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 2 * root.theme.borderS
-            visible: tabButton.selected
-            color: root.theme.mPrimary
+          contentItem: Text {
+            text: tabButton.text
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            color: tabButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
+            font.pixelSize: 13 * root.uiScale
+            font.weight: tabButton.selected ? root.theme.fontWeightSemiBold : root.theme.fontWeightMedium
+          }
+
+          background: Rectangle {
+            color: tabButton.engaged ? root.theme.mHover : "transparent"
+            border.color: root.theme.mPrimary
+            border.width: tabButton.visualFocus ? root.theme.borderS : 0
+
+            Rectangle {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              height: 2 * root.theme.borderS
+              visible: tabButton.selected
+              color: root.theme.mPrimary
+            }
           }
         }
+      }
+
+      NButton {
+        id: filesButton
+        objectName: "playgroundFilesButton"
+        Layout.fillHeight: true
+        text: root.tr("editor.files")
+        icon: "files"
+        keyboardAccessible: true
+        outlined: true
+        backgroundColor: root.fileList ? root.theme.mPrimary : root.theme.mOnSurface
+        onClicked: root.filesRequested()
       }
     }
 
     Rectangle {
+      visible: toolsBand.visible
       Layout.fillWidth: true
       Layout.preferredHeight: root.theme.borderS
       color: root.theme.mOutline
@@ -145,5 +175,21 @@ Item {
         font.pixelSize: 15 * root.uiScale
       }
     }
+  }
+
+  FilesPopup {
+    parent: toolsBand
+    x: toolsBand.width - width
+    y: toolsBand.height
+    paneWidthLimit: toolsBand.width
+    paneHeightLimit: root.height - toolsBand.height
+    theme: root.theme
+    tr: root.tr
+    list: root.fileList
+    onDismissed: root.filesDismissed()
+    onReadRequested: file => root.fileRequested(file)
+    onNewRequested: file => root.newFileRequested(file)
+    onDeleteRequested: file => root.deleteFileRequested(file)
+    onClosed: if (filesButton.visible && filesButton.enabled) filesButton.forceActiveFocus(Qt.TabFocusReason)
   }
 }

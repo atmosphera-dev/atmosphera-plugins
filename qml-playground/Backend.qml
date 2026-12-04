@@ -3,6 +3,7 @@ import Quickshell
 import qs.Services.Plugins
 import "Repository.js" as Repository
 import "Preview.js" as Preview
+import "EditorFiles.js" as EditorFiles
 
 Item {
   id: root
@@ -624,25 +625,34 @@ Item {
       : {admitted: false, reason: "unknown", file: ""});
   }
 
+  function _filePaths(directory) {
+    return root._fs(["list-files", directory]).then(result => JSON.parse(result.text));
+  }
+
+  function _effectiveFiles(key, repo, applied) {
+    return Promise.all([root._recoverDraft(key, repo), applied])
+      .then(([draft, paths]) => EditorFiles.paths(paths, draft));
+  }
+
   function files(key) {
-    return _operation(key, repo => Promise.all([
-      root._recoverDraft(key, repo), root._fs(["list-files", root._appliedDirectory(key)])
-    ]).then(([draft, result]) => {
-      const paths = new Set(JSON.parse(result.text));
-      for (const rel of Object.keys(draft?.changes || {})) {
-        if (draft.changes[rel] === null)
-          paths.delete(rel);
-        else
-          paths.add(rel);
-      }
-      return Array.from(paths).sort();
-    }), false, true, undefined, true);
+    return _operation(key, repo => root._effectiveFiles(key, repo, root._filePaths(root._appliedDirectory(key))),
+                      false, true, undefined, true);
   }
 
   function openEditorFiles(key) {
-    const entries = Registry.getPluginManifest(key)?.entryPoints || {};
-    return files(key).then(result => result.ok ? {ok: true, value: result.value.map(path => ({path,
-      roles: Object.keys(entries).filter(role => entries[role] === path)}))} : result);
+    return _operation(key, repo => {
+      const entries = Registry.getPluginManifest(key)?.entryPoints || {};
+      const installedDir = Registry.getInstalledPluginDir(key);
+      const appliedDir = root._appliedDirectory(key);
+      const applied = root._filePaths(appliedDir);
+      return Promise.all([root._effectiveFiles(key, repo, applied), repo.exists()]).then(([paths, forked]) => {
+        if (!forked)
+          return EditorFiles.project(paths, entries, new Set(), false);
+        const installed = installedDir === appliedDir ? applied : root._filePaths(installedDir);
+        return Promise.all([repo.shippedPaths(), installed]).then(([history, current]) =>
+          EditorFiles.project(paths, entries, new Set(history.concat(current)), true));
+      });
+    }, false, true, undefined, true);
   }
 
   function readFile(key, rel) {
@@ -690,7 +700,7 @@ Item {
     });
   }
 
-  function _draftChange(repo, draft, rel, content, mode) {
+  function _draftChange(key, repo, draft, rel, content, mode) {
     const changes = Object.assign(Object.create(null), draft?.changes);
     const known = Object.prototype.hasOwnProperty.call(changes, rel);
     const original = () => root._fs(["read-optional", repo.edit, rel]).then(result => JSON.parse(result.text));
@@ -700,7 +710,9 @@ Item {
         throw new Error("Expected a unique QML component name");
       if (mode !== "new" && text === null)
         throw new Error(root._tr("errors.unavailable"));
-      const provenance = mode === "delete" || mode === "new" ? repo.shippedPath(rel) : Promise.resolve(false);
+      const provenance = mode === "delete" || mode === "new"
+        ? repo.shippedPath(rel).then(shipped => shipped || root._filePaths(Registry.getInstalledPluginDir(key))
+            .then(paths => paths.includes(rel))) : Promise.resolve(false);
       return provenance.then(shipped => {
         if (shipped)
           throw new Error("File belongs to a shipped version: " + rel);
@@ -726,7 +738,7 @@ Item {
       return exists.then(() => root._recoverDraft(key, repo)).then(draft => repo.head().then(base => {
         if (draft && draft.base !== base)
           throw new Error("The applied version changed while editing");
-        return root._draftChange(repo, draft, rel, content, mode).then(changes => {
+        return root._draftChange(key, repo, draft, rel, content, mode).then(changes => {
           if (!Object.keys(changes).length)
             return root._writeDraft(key, repo, null);
           const id = draft ? Promise.resolve(draft.id) : repo.nextDraftId();

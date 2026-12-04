@@ -32,9 +32,17 @@ function activeIndex(state) {
 }
 
 function removePlugin(state, key) {
+  return removeTabs(state, tab => tab.key === key);
+}
+
+function removeFile(state, key, file) {
+  return removeTabs(state, tab => tab.key === key && tab.file === file);
+}
+
+function removeTabs(state, matches) {
   const index = activeIndex(state);
-  const tabs = state.tabs.filter(tab => tab.key !== key);
-  const active = state.tabs[index]?.key === key ? tabs[Math.min(index, tabs.length - 1)]?.request ?? null : state.active;
+  const tabs = state.tabs.filter(tab => !matches(tab));
+  const active = index >= 0 && matches(state.tabs[index]) ? tabs[Math.min(index, tabs.length - 1)]?.request ?? null : state.active;
   return {tabs, active};
 }
 
