@@ -13,7 +13,6 @@ import qs.Commons
 import qs.Widgets
 
 import qs.Modules.Bar.Extras
-import qs.Services.UI
 
 Item {
     id: root
@@ -218,9 +217,7 @@ Item {
                 tooltipText: root.pluginCore?.getActionLabel(root.pluginCore?.pendingAction) ?? ""
                 baseSize: Style.baseWidgetSize * 0.8
                 visible: root.pluginCore?.hasPendingAction ?? false
-                // TODO: why does screen simply work here?
-                // shouldnt we call pluginApi.withCurrentScreen?
-                onClicked: PanelService.getPanel("sessionMenuPanel", screen)?.toggle()
+                onClicked: root.pluginApi?.requestShellPanel?.(root, "sessionMenu", { action: "toggle" })
             }
 
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIconButton.qml

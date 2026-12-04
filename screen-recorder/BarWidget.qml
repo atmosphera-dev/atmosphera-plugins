@@ -70,7 +70,13 @@ AtmoIconButton {
     border.color: Style.capsuleBorderColor
     border.width: Style.capsuleBorderWidth
 
-    onClicked: {
+    onClicked: root.toggleRecording()
+
+    function prepareCapture(onPrepared) {
+        return pluginApi?.prepareCapture?.(root, onPrepared) ?? false;
+    }
+
+    function toggleRecording() {
         if (!enabled) {
             root.pluginApi?.showToast?.(root, { kind: "error", title: pluginApi.tr("messages.not-installed"),
                 description: pluginApi.tr("messages.not-installed-desc") })
@@ -78,13 +84,11 @@ AtmoIconButton {
         }
 
         if (mainInstance) {
-            mainInstance.toggleRecording(pluginApi.settingsContext)
-            if (!mainInstance.isRecording && !mainInstance.isPending) {
+            const wasActive = mainInstance.isRecording || mainInstance.isPending;
+            mainInstance.toggleRecording(pluginApi.settingsContext, root.prepareCapture)
+            if (wasActive && !mainInstance.isRecording && !mainInstance.isPending) {
                 // Recording was stopped, close control center if open
-                var controlCenter = PanelService.getPanel("controlCenterPanel", screen)
-                if (controlCenter) {
-                    controlCenter.close()
-                }
+                root.pluginApi?.requestShellPanel?.(root, "controlCenter", { action: "close" })
             }
         }
     }

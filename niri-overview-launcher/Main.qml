@@ -2,22 +2,34 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Services.Compositor
-import qs.Services.UI
 
 Item {
     id: root
     property var pluginApi: null
     property bool inOverview: CompositorService.overviewActive
-    property bool launcherOpen: false
+    property var launcherHandoff: null
+    readonly property bool launcherOpen: launcherHandoff !== null
 
-    Connections {
-        target: CompositorService
+    onInOverviewChanged: {
+        if (!inOverview)
+            launcherHandoff = null;
+    }
 
-        function onOverviewActiveChanged() {
-            if (!CompositorService.overviewActive) {
-                root.launcherOpen = false;
-            }
+    function openLauncherFromOverview(requester, text) {
+        const handoff = {};
+        function onClosed() {
+            root.finishLauncherHandoff(handoff);
         }
+        if (pluginApi?.requestLauncher?.(requester, { action: "open", query: text }, onClosed))
+            launcherHandoff = handoff;
+    }
+
+    function finishLauncherHandoff(handoff) {
+        if (launcherHandoff !== handoff)
+            return;
+        if (inOverview)
+            Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]);
+        launcherHandoff = null;
     }
 
     // Create overlay windows on all screens
@@ -29,23 +41,6 @@ Item {
             id: overlayWindow
             required property var modelData
             readonly property bool isActiveScreen: true
-            readonly property var launcherPanel: PanelService.getPanel("launcherPanel", screen)
-            // Monitor launcher panel state
-
-            Connections {
-                target: overlayWindow.launcherPanel
-                function onIsPanelOpenChanged() {
-                    if (!overlayWindow.launcherPanel.isPanelOpen) {
-                        // Launcher closed
-                        if (root.launcherOpen && root.inOverview) {
-                            // User launched an app, exit overview mode
-                            Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]);
-                        }
-                        // Reclaim keyboard focus
-                        root.launcherOpen = false;
-                    }
-                }
-            }
 
             screen: modelData
             visible: root.inOverview
@@ -124,13 +119,7 @@ Item {
                         event.accepted = false;
                         return;
                     }
-                    if (overlayWindow.launcherPanel) {
-                        if (!overlayWindow.launcherPanel.isPanelOpen) {
-                            overlayWindow.launcherPanel.open();
-                        }
-                        root.launcherOpen = true;
-                        overlayWindow.launcherPanel.setSearchText(event.text);
-                    }
+                    root.openLauncherFromOverview(keyboardFocusScope, event.text);
                     event.accepted = true;
                 }
             }

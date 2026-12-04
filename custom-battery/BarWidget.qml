@@ -188,10 +188,7 @@ Item {
         return rows;
     }
 
-    onClicked: {
-        var panel = PanelService.getPanel("batteryPanel", screen);
-        if (panel) panel.toggle(root);
-    }
+    onClicked: root.pluginApi?.requestShellPanel?.(root, "battery", { action: "toggle" })
 
 
   }

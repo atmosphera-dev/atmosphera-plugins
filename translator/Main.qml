@@ -1,39 +1,21 @@
 import QtQuick
 import Quickshell.Io
-import qs.Services.UI
 import "translatorUtils.js" as TranslatorUtils
 
 Item {
+  id: root
   property var pluginApi: null
+
+  function translationQuery(language, text) {
+    const code = language && language.trim() !== "" ? TranslatorUtils.getLanguageCode(language) : "";
+    return ">translate " + (code ? code + " " : "") + (text || "");
+  }
 
   IpcHandler {
     target: "plugin:translator"
     function toggle(language: string, text: string) {
-      if (!pluginApi) return;
-
-      pluginApi.withCurrentScreen(screen => {
-        var searchText = PanelService.getLauncherSearchText(screen);
-        var isInTranslateMode = searchText.startsWith(">translate");
-
-        var newSearchText = ">translate ";
-        if (language && language.trim() !== "") {
-          var langCode = TranslatorUtils.getLanguageCode(language);
-          if (langCode) {
-            newSearchText += langCode + " ";
-          }
-        }
-
-        if (text) {
-            newSearchText += text;
-        }
-
-        if (!PanelService.isLauncherOpen(screen)) {
-          PanelService.openLauncherWithSearch(screen, newSearchText);
-        } else if (isInTranslateMode) {
-          PanelService.closeLauncher(screen);
-        } else {
-          PanelService.setLauncherSearchText(screen, newSearchText);
-        }
+      root.pluginApi?.requestLauncher?.({
+        action: "toggle", query: root.translationQuery(language, text), matchPrefix: ">translate"
       });
     }
   }
