@@ -160,6 +160,7 @@ FloatingWindow {
       EditorPane {
         theme: root.theme
         tr: root.tr
+        hasWorkspacePlugins: root.workspacePlugins.length > 0
         Layout.fillHeight: true
         Layout.preferredWidth: Math.min(820 * root.scale, root.width * 820 / 1920)
       }

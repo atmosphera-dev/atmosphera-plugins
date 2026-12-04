@@ -14,7 +14,8 @@
     "normal": "Exit full screen",
     "close": "Close",
     "hero-title": "Pick a piece to change",
-    "hero-empty": "Add an installed plugin to set up your workspace."
+    "hero-empty": "Add an installed plugin to set up your workspace.",
+    "hero-pick": "Click any piece on the left: something on a bar, the calendar, a desktop widget. Its code opens here, and the piece changes as you type."
   },
   "panel": {
     "title": "QML Playground",

@@ -14,6 +14,11 @@ from pathlib import Path
 
 from integration import ROOT, NAMES, fixture, put_json, require, setup
 
+PICK_A_PIECE = ("Click any piece on the left: something on a bar, the calendar, a desktop widget. "
+                "Its code opens here, and the piece changes as you type.")
+ADD_A_PLUGIN = "Add an installed plugin to set up your workspace."
+REFUSED_CONSTRUCTION = "M9_PREVIEW_REFUSED_PANEL_CONSTRUCTED"
+
 
 def preview_image():
     def chunk(kind, data):
@@ -38,7 +43,7 @@ def until(check, what):
     raise AssertionError(what)
 
 
-def seed(profile, catalog, keys):
+def seed(profile, catalog, keys, preview=False):
     settings = profile / "config" / "plugins.json"
     state = json.loads(settings.read_text())
     inventory = json.loads((catalog / "registry.json").read_text())
@@ -69,7 +74,12 @@ def seed(profile, catalog, keys):
         manifest["entryPoints"]["panel"] = "SpecialPanel.qml"
         manifest["name"] = name
         put_json(folder / "manifest.json", manifest)
-        (folder / "SpecialPanel.qml").write_text("import QtQuick\nItem { property var pluginApi }\n")
+        panel = "import QtQuick\nItem { property var pluginApi }\n"
+        if preview and plugin == "playground-test-renderer":
+            panel = ("import QtQuick\nimport Quickshell.Io as IO\n"
+                     "Item {\n  property var pluginApi\n  IO.Process { running: false }\n"
+                     f'  Component.onCompleted: console.info("{REFUSED_CONSTRUCTION}")\n}}\n')
+        (folder / "SpecialPanel.qml").write_text(panel)
         (folder / "preview.png").write_bytes(preview_image())
         if direct:
             continue
@@ -137,7 +147,7 @@ def check_edges(boxes):
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    seed(profile, catalog, keys)
+    seed(profile, catalog, keys, preview=args.case == "preview")
     seed_editor_preferences(profile)
     owner = keys[NAMES[0]]
     shell = profile / "shell"
@@ -264,6 +274,15 @@ def run(args):
                   and call("m9Editor", "iconsReady") == "true", "fixture icon pack was not registered by the shell")
             require(call("m9Editor", "startupPreferences") == "true", "editor fixture loaded startup prompt defaults")
             result = ipc("call", "plugin:qml-playground", "toggle")
+            if args.case == "preview":
+                require(result.returncode == 0, result.stderr)
+                win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
+                action("focus-window", win)
+                action("fullscreen-window", win)
+                until(lambda: call("m9Editor", "fullscreen") == "true", "preview capture window is not fullscreen")
+                check_preview(args, call, probe_json, win, capture)
+                require(not capture_failures, "; ".join(capture_failures))
+                return
             if args.expect == "red":
                 targets = ipc("show")
                 lines = targets.stdout.splitlines()
@@ -350,10 +369,38 @@ def run(args):
             finally:
                 require(process.wait(timeout=20) == 0, "fixture shell did not join cleanly")
                 print("JOINED")
+                if args.case == "preview":
+                    require(REFUSED_CONSTRUCTION not in log.read_text(), "refused panel was constructed")
+                    print("PASS preview: refused panel completion marker absent through joined quit")
         if args.expect == "green":
             require_no_picker_warnings(log)
             print("PASS picker teardown: rows released on close and no NButton warnings through joined quit")
             require(not capture_failures, "; ".join(capture_failures))
+
+
+def check_preview(args, call, probe_json, win, capture):
+    require(call("m9Editor", "heroSubtitle") == ADD_A_PLUGIN, "empty workspace did not invite Add")
+    capture("preview-no-plugin", win)
+    require(call("m9Editor", "addFixturePlugin", "Zebra Clock") == "true", "could not add installed fixture")
+    subtitle = call("m9Editor", "heroSubtitle")
+    capture("preview-plugin-added", win)
+    require(call("m9Editor", "inspectFixtures") == "true", "could not start fixture inspections")
+    receipts = until(lambda: probe_json("inspectionResults"), "inspections did not settle")
+    if args.expect == "red":
+        require(subtitle == ADD_A_PLUGIN and receipts == ["missing"],
+                f"unchanged payload did not reach missing admission and wrong-copy assertions: {subtitle}, {receipts}")
+        print("PASS red: added plugin still gets no-plugin copy and Backend exposes no admission")
+        return
+    require(subtitle == PICK_A_PIECE, f"wrong subtitle when a plugin is added: {subtitle}")
+    decisions = [(admitted, reason, file) for admitted, reason, file, _ in receipts]
+    require(decisions == [(True, "", ""), (False, "process", "SpecialPanel.qml"), (True, "", "")],
+            f"unexpected admission receipts: {receipts}")
+    generations = [row[3] for row in receipts]
+    require(all(type(value) is int and value > 0 for value in generations)
+            and len(set(generations)) == len(generations) and generations[0] < generations[2],
+            f"inspections did not produce fresh Command generations: {generations}")
+    print(f"PASS preview receipts: {receipts}")
+    print("PASS preview: actual Backend/Command inspects applied bytes before any preview; hero follows workspace")
 
 
 def main():
@@ -361,7 +408,7 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window",), default="window")
+    parser.add_argument("--case", choices=("window", "preview"), default="window")
     parser.add_argument("--expect", choices=("red", "green"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     args = parser.parse_args()

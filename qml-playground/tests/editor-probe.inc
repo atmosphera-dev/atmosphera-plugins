@@ -2,6 +2,7 @@
     id: editorFixture
     readonly property string owner: "@OWNER@"
     property var firstEngine: null
+    property var inspections: null
     function main(key) { return Service.getPluginAPI(key)?.mainInstance; }
     function engine() { return main(owner)?.backend; }
     function window() { return main(owner)?.editorWindow; }
@@ -44,6 +45,32 @@
   IpcHandler {
     target: "m9Editor"
     function readiness(): string { return editorFixture.readiness(); }
+    function heroSubtitle(): string {
+      const pane = editorFixture.find(editorFixture.window()?.contentItem, "playgroundEditorPane");
+      // The archived red payload predates the subtitle's object name.
+      return editorFixture.find(pane, "playgroundHeroSubtitle")?.text ?? pane?.children[0]?.children[2]?.text ?? "";
+    }
+    function addFixturePlugin(name: string): bool {
+      const row = editorFixture.engine().editorPlugins().find(plugin => plugin.name === name);
+      return !!row && editorFixture.window().addPlugin(row);
+    }
+    function inspectFixtures(): bool {
+      const engine = editorFixture.engine();
+      const rows = engine.editorPlugins();
+      if (rows.length !== 2)
+        return false;
+      if (typeof engine["inspectPreviewTree"] !== "function") {
+        editorFixture.inspections = ["missing"];
+        return true;
+      }
+      const requests = rows.map(row => engine["inspectPreviewTree"](row.pluginId, "panel"));
+      requests.push(requests[0].then(() => engine["inspectPreviewTree"](rows[0].pluginId, "panel")));
+      Promise.all(requests).then(results => {
+        editorFixture.inspections = results.map(result => [result.admitted, result.reason, result.file, result.generation]);
+      }, error => { editorFixture.inspections = [String(error)]; });
+      return true;
+    }
+    function inspectionResults(): string { return JSON.stringify(editorFixture.inspections); }
     function startupPreferences(): bool {
       return !Settings.shouldOpenSetupWizard && !Settings.data.general.showChangelogOnStartup;
     }

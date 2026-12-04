@@ -27,6 +27,8 @@ Item {
   property var _cleanup: ({})
   property var _draftBuffers: new Map()
   property var _operationQueue: new Map()
+  property int _previewSequence: 0
+  readonly property var _previewRoles: ["barWidget", "panel", "desktopWidget", "controlCenterWidget"]
   property int _requestSequence: 0
   property bool _started: false
   property bool _registered: false
@@ -500,7 +502,7 @@ Item {
   function editorPlugins() {
     return forkablePlugins().filter(row => {
       const entries = Registry.getPluginManifest(row.pluginId)?.entryPoints || {};
-      return ["barWidget", "panel", "desktopWidget", "controlCenterWidget"].some(role => entries[role]);
+      return _previewRoles.some(role => entries[role]);
     }).map(row => {
       const key = row.pluginId;
       const id = Registry.getPluginManifest(key).id;
@@ -529,6 +531,39 @@ Item {
 
   function _appliedDirectory(key) {
     return _selection[key] || Registry.getInstalledPluginDir(key);
+  }
+
+  function _inspectPreviewRevision(directory, entry, excluded, generation) {
+    const request = JSON.stringify({entry, excluded, generation});
+    return _run(["python3", pluginApi.pluginDir + "/preview_admission.py", directory], null, request).then(result => {
+      const receipt = JSON.parse(result.text);
+      if (receipt.generation !== generation || typeof receipt.admitted !== "boolean"
+          || typeof receipt.reason !== "string" || typeof receipt.file !== "string")
+        throw new Error("Invalid preview admission receipt");
+      return receipt;
+    });
+  }
+
+  // Inspect only. These receipts intentionally do not confer a mountable
+  // root: installed versions can be replaced/pruned outside this operation.
+  function inspectPreviewTree(key, role) {
+    return _operation(key, () => {
+      const entries = Registry.getPluginManifest(key)?.entryPoints || {};
+      const selected = role ?? root._previewRoles.find(name => entries[name]);
+      const entry = entries[selected];
+      const directory = root._appliedDirectory(key);
+      const generation = ++root._previewSequence;
+      if (!root._previewRoles.includes(selected) || typeof entry !== "string" || !entry)
+        return {admitted: false, reason: "entry-role", file: "", generation};
+      const excluded = Object.keys(entries).filter(name => !root._previewRoles.includes(name))
+        .map(name => entries[name]).filter(name => typeof name === "string" && !!name);
+      return root._inspectPreviewRevision(directory, entry, excluded, generation).then(receipt => {
+        if (directory !== root._appliedDirectory(key))
+          return {admitted: false, reason: "changed", file: entry, generation};
+        return receipt;
+      });
+    }, false, true, undefined, true).then(result => result.ok ? result.value
+      : {admitted: false, reason: "unknown", file: ""});
   }
 
   function files(key) {

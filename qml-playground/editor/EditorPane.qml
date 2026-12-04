@@ -6,6 +6,7 @@ Item {
 
   required property var theme
   required property var tr
+  required property bool hasWorkspacePlugins
   readonly property real uiScale: theme.uiScaleRatio
 
   objectName: "playgroundEditorPane"
@@ -35,7 +36,8 @@ Item {
 
     Text {
       Layout.fillWidth: true
-      text: root.tr("editor.hero-empty")
+      objectName: "playgroundHeroSubtitle"
+      text: root.tr(root.hasWorkspacePlugins ? "editor.hero-pick" : "editor.hero-empty")
       horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.WordWrap
       color: root.theme.mOnSurfaceVariant
