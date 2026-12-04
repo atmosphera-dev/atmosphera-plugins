@@ -2,16 +2,16 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 320 * Style.uiScaleRatio
-    property real contentPreferredHeight: panelContent.implicitHeight + Style.marginL * 2
+    property real contentPreferredWidth: 320 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: panelContent.implicitHeight + root.theme.marginL * 2
     readonly property bool allowAttach: true
     anchors.fill: parent
 
@@ -46,8 +46,8 @@ Item {
         ColumnLayout {
             id: panelContent
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -55,40 +55,40 @@ Item {
 
                 NText {
                     text: "Battery Preservation"
-                    pointSize: Style.fontSizeL
+                    pointSize: root.theme.fontSizeL
                     font.weight: Font.DemiBold
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                 }
 
                 NText {
                     visible: !service.isAvailable
                              || root.batteryModelName !== ""
                     text: !service.isAvailable ? "Not available on this system" : root.batteryModelName
-                    pointSize: Style.fontSizeM
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeM
+                    color: root.theme.mOnSurfaceVariant
                 }
             }
 
             Rectangle {
                 Layout.fillWidth: true
                 height: 1
-                color: AtmoColor.mOutline
+                color: root.theme.mOutline
                 opacity: 0.3
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 visible: service.isAvailable
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NText {
                         text: "Full Capacity"
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                     }
 
                     NToggle {
@@ -101,8 +101,8 @@ Item {
 
                     NText {
                         text: "Battery Preservation"
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                     }
                 }
             }

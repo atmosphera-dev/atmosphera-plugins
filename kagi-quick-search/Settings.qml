@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -12,7 +13,7 @@ ColumnLayout {
   readonly property string editToken: root.kagiSessionTokenField?.value ?? ""
   readonly property int editDebounce: root.debounceMsField?.value ?? 500
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   Component.onCompleted: {
     Logger.i("Kagi", "Settings UI loaded");
@@ -20,7 +21,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NPluginSettingsField {
       field: root.kagiSessionTokenField
@@ -37,8 +38,8 @@ ColumnLayout {
       tooltipApi: root.pluginApi
       Layout.fillWidth: true
       text: "To get your Kagi session token:\n- Open kagi.com in your browser, right click, and select \"Inspect Element\"\n- Switch to the \"Network\" tab and filter for \"Fetch/XHR\"\n- Type something in the search bar\n- Click on any entry that's labeled with \"autosuggest\"\n- Scroll down until you see an item labelled \"Set-Cookie\"\n- You'll see something like `kagi_session=Copy_this_its_long; ...`<br/>Copy the text after the `=` and before the `;` and paste it above, then hit save."
-      color: AtmoColor.mOnSurfaceVariant
-      pointSize: Style.fontSizeS
+      color: root.theme.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS
       format: "markdown"
     }
 
@@ -65,8 +66,8 @@ ColumnLayout {
     Text {
         textFormat: Text.PlainText
         text: `${root.editDebounce}ms`
-        color: AtmoColor.mOnSurfaceVariant
-        font.pointSize: Style.fontSizeS
+        color: root.theme.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
     }
   }
 

@@ -1,15 +1,17 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 320 * Style.uiScaleRatio
-  property real contentPreferredHeight: contentCol.implicitHeight + Style.marginM * 2
+  property real contentPreferredWidth: 320 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: contentCol.implicitHeight + root.theme.marginM * 2
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property bool allowAttach: true
   readonly property bool active: mainInstance ? mainInstance.active : false
@@ -88,20 +90,20 @@ Item {
     ColumnLayout {
       id: contentCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginS
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginS
 
       // ───────────── Header ─────────────
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           icon: root.active ? "coffee" : "coffee-off"
-          pointSize: Style.fontSizeXL
+          pointSize: root.theme.fontSizeXL
           color: root.active
-            ? (mainInstance.scope === "full" ? AtmoColor.mPrimary : AtmoColor.mSecondary)
-            : AtmoColor.mOnSurfaceVariant
+            ? (mainInstance.scope === "full" ? root.theme.mPrimary : root.theme.mSecondary)
+            : root.theme.mOnSurfaceVariant
         }
 
         ColumnLayout {
@@ -110,9 +112,9 @@ Item {
 
           NText {
             text: pluginApi?.tr("panel.title")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
           NText {
             text: {
@@ -122,8 +124,8 @@ Item {
                 : "panel.remaining-display-may-sleep";
               return pluginApi?.tr(key, { time: mainInstance.formatRemaining() });
             }
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
             elide: Text.ElideRight
             Layout.fillWidth: true
           }
@@ -133,10 +135,10 @@ Item {
       // ───────────── Duration grid ─────────────
       GridLayout {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
         columns: 3
-        rowSpacing: Style.marginXS
-        columnSpacing: Style.marginXS
+        rowSpacing: root.theme.marginXS
+        columnSpacing: root.theme.marginXS
 
         Repeater {
           model: {
@@ -146,13 +148,14 @@ Item {
             return arr;
           }
           delegate: NButton {
+            required property var modelData
             Layout.fillWidth: true
             text: modelData.label
-            fontSize: Style.fontSizeM
+            fontSize: root.theme.fontSizeM
             readonly property bool isSelected: modelData.minutes === root.selectedMinutes
             outlined: !isSelected
-            backgroundColor: root.selectedScopeIsFull ? AtmoColor.mPrimary : AtmoColor.mSecondary
-            textColor: root.selectedScopeIsFull ? AtmoColor.mOnPrimary : AtmoColor.mOnSecondary
+            backgroundColor: root.selectedScopeIsFull ? root.theme.mPrimary : root.theme.mSecondary
+            textColor: root.selectedScopeIsFull ? root.theme.mOnPrimary : root.theme.mOnSecondary
             onClicked: root._onDurationClicked(modelData.minutes)
           }
         }
@@ -161,11 +164,11 @@ Item {
       // ───────────── Keep-display-awake toggle ─────────────
       RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
-        spacing: Style.marginS
+        Layout.topMargin: root.theme.marginS
+        spacing: root.theme.marginS
 
         Item {
-          readonly property real iconSlot: Style.fontSizeXL * 1.4
+          readonly property real iconSlot: root.theme.fontSizeXL * 1.4
           Layout.preferredWidth: iconSlot
           Layout.preferredHeight: iconSlot
           Layout.alignment: Qt.AlignVCenter
@@ -173,26 +176,26 @@ Item {
           AtmoIcon {
             anchors.centerIn: parent
             icon: "sun"
-            pointSize: Style.fontSizeXL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXL
+            color: root.theme.mPrimary
             opacity: root.selectedScopeIsFull ? 1.0 : 0.0
             rotation: root.selectedScopeIsFull ? 0 : -90
             scale: root.selectedScopeIsFull ? 1.0 : 0.6
-            Behavior on opacity { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
-            Behavior on rotation { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
-            Behavior on scale { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
+            Behavior on rotation { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
           }
           AtmoIcon {
             anchors.centerIn: parent
             icon: "moon"
-            pointSize: Style.fontSizeXL
-            color: AtmoColor.mSecondary
+            pointSize: root.theme.fontSizeXL
+            color: root.theme.mSecondary
             opacity: root.selectedScopeIsFull ? 0.0 : 1.0
             rotation: root.selectedScopeIsFull ? 90 : 0
             scale: root.selectedScopeIsFull ? 0.6 : 1.0
-            Behavior on opacity { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
-            Behavior on rotation { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
-            Behavior on scale { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
+            Behavior on rotation { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.OutCubic } }
           }
         }
 
@@ -213,11 +216,11 @@ Item {
       Item {
         id: actionRow
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
         Layout.preferredHeight: mainBtn.implicitHeight
 
         readonly property bool extendShown: root.active && mainInstance.endEpoch !== null
-        readonly property real halfWidth: (width - Style.marginS) / 2
+        readonly property real halfWidth: (width - root.theme.marginS) / 2
 
         NButton {
           id: extendBtn
@@ -230,12 +233,12 @@ Item {
           text: pluginApi?.tr("panel.extend", { minutes: mainInstance?.quickExtendMinutes ?? 30 })
           icon: "clock-plus"
           outlined: true
-          backgroundColor: AtmoColor.mPrimary
-          textColor: AtmoColor.mOnPrimary
+          backgroundColor: root.theme.mPrimary
+          textColor: root.theme.mOnPrimary
           onClicked: mainInstance.extend((mainInstance.quickExtendMinutes ?? 30) * 60)
 
           Behavior on opacity {
-            NumberAnimation { duration: Style.animationNormal; easing.type: Easing.InOutCubic }
+            NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.InOutCubic }
           }
         }
 
@@ -250,11 +253,11 @@ Item {
           text: pluginApi?.tr(root.active ? "panel.turn-off" : "panel.turn-on")
           icon: "power"
           backgroundColor: root.active
-            ? AtmoColor.mError
-            : (root.selectedScopeIsFull ? AtmoColor.mPrimary : AtmoColor.mSecondary)
+            ? root.theme.mError
+            : (root.selectedScopeIsFull ? root.theme.mPrimary : root.theme.mSecondary)
           textColor: root.active
-            ? AtmoColor.mOnError
-            : (root.selectedScopeIsFull ? AtmoColor.mOnPrimary : AtmoColor.mOnSecondary)
+            ? root.theme.mOnError
+            : (root.selectedScopeIsFull ? root.theme.mOnPrimary : root.theme.mOnSecondary)
           onClicked: root._onMainToggleClicked()
 
           // Suppress one-shot animation on initial panel open (width: 0
@@ -262,7 +265,7 @@ Item {
           // initial layout pass and subsequent toggles animate normally.
           Behavior on width {
             enabled: actionRow.width > 0
-            NumberAnimation { duration: Style.animationNormal; easing.type: Easing.InOutCubic }
+            NumberAnimation { duration: root.theme.animationNormal; easing.type: Easing.InOutCubic }
           }
         }
       }

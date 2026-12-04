@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -17,11 +17,11 @@ Rectangle {
 
   Layout.fillWidth: true
   visible: pending
-  radius: Style.radiusS
+  radius: root.theme.radiusS
   color: Qt.rgba(0.96, 0.62, 0.04, 0.14)
   border.color: "#f59e0b"
-  border.width: Style.borderS
-  implicitHeight: approvalLayout.implicitHeight + Style.marginL * 2
+  border.width: root.theme.borderS
+  implicitHeight: approvalLayout.implicitHeight + root.theme.marginL * 2
 
   ColumnLayout {
     id: approvalLayout
@@ -29,29 +29,29 @@ Rectangle {
       left: parent.left
       right: parent.right
       top: parent.top
-      margins: Style.marginL
+      margins: root.theme.marginL
     }
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       AtmoIcon {
         icon: "shield-question"
-        pointSize: Style.fontSizeXL
+        pointSize: root.theme.fontSizeXL
         color: "#f59e0b"
       }
 
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXXS
+        spacing: root.theme.marginXXS
 
         NText {
           text: toolName !== "" ? toolName : pluginApi?.tr("panel.approvalRequired")
-          pointSize: Style.fontSizeM
-          font.weight: Style.fontWeightSemiBold
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeM
+          font.weight: root.theme.fontWeightSemiBold
+          color: root.theme.mOnSurface
           Layout.fillWidth: true
           elide: Text.ElideRight
         }
@@ -59,8 +59,8 @@ Rectangle {
         NText {
           visible: message !== ""
           text: message
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
           wrapMode: Text.Wrap
           Layout.fillWidth: true
         }
@@ -69,7 +69,7 @@ Rectangle {
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       Item { Layout.fillWidth: true }
 

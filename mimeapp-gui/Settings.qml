@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,7 +14,7 @@ ColumnLayout {
 
   readonly property string valueIconColor: root.iconColorField?.value ?? defaults.iconColor
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NPluginSettingsField {
     field: root.iconColorField
@@ -28,8 +29,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   ColumnLayout {
@@ -42,23 +43,23 @@ ColumnLayout {
 
     Rectangle {
       Layout.fillWidth: true
-      Layout.preferredHeight: commandText.implicitHeight + Style.marginM * 2
-      color: AtmoColor.mSurfaceVariant
-      radius: Style.radiusM
+      Layout.preferredHeight: commandText.implicitHeight + root.theme.marginM * 2
+      color: root.theme.mSurfaceVariant
+      radius: root.theme.radiusM
 
       TextEdit {
         id: commandText
         anchors.fill: parent
-        anchors.margins: Style.marginM
+        anchors.margins: root.theme.marginM
         text: "qs -c noctalia-shell ipc call plugin:mimeapp-gui openPanel"
-        font.pointSize: Style.fontSizeS
+        font.pointSize: root.theme.fontSizeS
         font.family: Settings.data.ui.fontFixed
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
         wrapMode: TextEdit.WrapAnywhere
         readOnly: true
         selectByMouse: true
-        selectionColor: AtmoColor.mPrimary
-        selectedTextColor: AtmoColor.mOnPrimary
+        selectionColor: root.theme.mPrimary
+        selectedTextColor: root.theme.mOnPrimary
       }
     }
   }

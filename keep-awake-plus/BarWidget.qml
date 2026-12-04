@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var layout: pluginApi?.layoutFor(root)
@@ -50,8 +50,8 @@ Item {
     text: (root.active && root.showText) ? root.remainingText : ""
     tooltipText: root.buildTooltip()
     customIconColor: root.active
-      ? (root.scope === "full" ? AtmoColor.mSecondary : AtmoColor.mPrimary)
-      : AtmoColor.mOnSurface
+      ? (root.scope === "full" ? root.theme.mSecondary : root.theme.mPrimary)
+      : root.theme.mOnSurface
     oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
     onEntered: { if (mainInstance) mainInstance.pollGuard(); }
     onClicked: {

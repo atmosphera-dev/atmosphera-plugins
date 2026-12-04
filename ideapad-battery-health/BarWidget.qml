@@ -1,8 +1,8 @@
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -22,14 +22,14 @@ AtmoIconButton {
   readonly property var preservationMode: pluginApi?.pluginSettings?.preservationMode
 
   icon: root.preservationMode == 1 ? "battery-vertical-eco" : "battery-vertical-charging"
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
-  customRadius: Style.radiusL
-  colorBg: Style.capsuleColor
-  colorFg: AtmoColor.resolveColorKey(iconColorKey)
+  customRadius: root.theme.radiusL
+  colorBg: root.theme.capsuleColor
+  colorFg: root.theme.resolveColorKey(iconColorKey)
 
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
 
   onClicked: {
     if (pluginApi) {

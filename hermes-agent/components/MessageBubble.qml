@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -14,9 +14,9 @@ Rectangle {
   readonly property bool fromUser: role === "user"
 
   Layout.fillWidth: true
-  radius: Style.radiusS
-  color: fromUser ? AtmoColor.mPrimary : AtmoColor.mSurface
-  implicitHeight: bubbleLayout.implicitHeight + Style.marginM * 2
+  radius: root.theme.radiusS
+  color: fromUser ? root.theme.mPrimary : root.theme.mSurface
+  implicitHeight: bubbleLayout.implicitHeight + root.theme.marginM * 2
 
   ColumnLayout {
     id: bubbleLayout
@@ -24,33 +24,33 @@ Rectangle {
       left: parent.left
       right: parent.right
       top: parent.top
-      margins: Style.marginM
+      margins: root.theme.marginM
     }
-    spacing: Style.marginXS
+    spacing: root.theme.marginXS
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: root.fromUser ? "user" : "sparkles"
-        pointSize: Style.fontSizeM
-        color: root.fromUser ? AtmoColor.mOnPrimary : AtmoColor.mPrimary
+        pointSize: root.theme.fontSizeM
+        color: root.fromUser ? root.theme.mOnPrimary : root.theme.mPrimary
       }
 
       NText {
         text: root.fromUser ? (pluginApi?.tr("bubble.you")) : (pluginApi?.tr("bubble.hermes"))
-        pointSize: Style.fontSizeS
-        font.weight: Style.fontWeightSemiBold
-        color: root.fromUser ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeS
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.fromUser ? root.theme.mOnPrimary : root.theme.mOnSurface
         Layout.fillWidth: true
       }
     }
 
     NText {
       text: root.content
-      pointSize: Style.fontSizeM
-      color: root.fromUser ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeM
+      color: root.fromUser ? root.theme.mOnPrimary : root.theme.mOnSurface
       wrapMode: Text.Wrap
       Layout.fillWidth: true
     }

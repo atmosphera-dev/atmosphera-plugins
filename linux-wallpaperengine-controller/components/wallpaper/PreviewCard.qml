@@ -1,13 +1,15 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtMultimedia
 
 import "../../helpers/panel/DescriptionHelpers.js" as DescriptionHelpers
 
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -99,7 +101,7 @@ ColumnLayout {
   }
 
   Layout.fillWidth: true
-  spacing: Style.marginS
+  spacing: root.theme.marginS
 
   onSelectedWallpaperDataChanged: {
     descriptionExpanded = false;
@@ -110,9 +112,9 @@ ColumnLayout {
 
   Rectangle {
     Layout.fillWidth: true
-    Layout.preferredHeight: 180 * Style.uiScaleRatio
-    radius: Style.radiusM
-    color: AtmoColor.mSurfaceVariant
+    Layout.preferredHeight: 180 * root.theme.uiScaleRatio
+    radius: root.theme.radiusM
+    color: root.theme.mSurfaceVariant
     clip: true
 
     // Previews through the shared image owner; motion previews keep moving.
@@ -148,7 +150,7 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: root.selectedWallpaperData ? root.selectedWallpaperData.name : ""
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
     font.weight: Font.Bold
     elide: Text.ElideRight
   }
@@ -160,12 +162,13 @@ ColumnLayout {
     Flow {
       id: badgeFlow
       width: parent.width
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       Repeater {
         model: root.visibleBadgeKeys
 
         WallpaperBadge {
+          theme: root.theme
           required property var modelData
           compact: false
           badgeIcon: {
@@ -195,32 +198,32 @@ ColumnLayout {
           }
           badgeColor: {
             const key = String(modelData || "");
-            if (key === "type") return AtmoColor.mSecondary;
-            if (key === "dynamic") return root.selectedWallpaperData.dynamic ? AtmoColor.mTertiary : AtmoColor.mOnSurfaceVariant;
-            if (key === "music") return AtmoColor.mPrimary;
-            if (key === "reactive") return AtmoColor.mSecondary;
-            if (key === "approved") return AtmoColor.mPrimary;
-            if (key === "resolution") return AtmoColor.mOnSurfaceVariant;
+            if (key === "type") return root.theme.mSecondary;
+            if (key === "dynamic") return root.selectedWallpaperData.dynamic ? root.theme.mTertiary : root.theme.mOnSurfaceVariant;
+            if (key === "music") return root.theme.mPrimary;
+            if (key === "reactive") return root.theme.mSecondary;
+            if (key === "approved") return root.theme.mPrimary;
+            if (key === "resolution") return root.theme.mOnSurfaceVariant;
             if (key === "compatibility") {
               const cPath = String(root.selectedWallpaperData?.path || "");
-              return root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : AtmoColor.mError;
+              return root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : root.theme.mError;
             }
-            return AtmoColor.mOnSurfaceVariant;
+            return root.theme.mOnSurfaceVariant;
           }
           badgeBgColor: {
             const key = String(modelData || "");
-            if (key === "type") return Qt.alpha(AtmoColor.mSecondary, 0.1);
-            if (key === "dynamic") return root.selectedWallpaperData.dynamic ? Qt.alpha(AtmoColor.mTertiary, 0.1) : Qt.alpha(AtmoColor.mOutline, 0.1);
-            if (key === "music") return Qt.alpha(AtmoColor.mPrimary, 0.1);
-            if (key === "reactive") return Qt.alpha(AtmoColor.mSecondary, 0.1);
-            if (key === "approved") return Qt.alpha(AtmoColor.mPrimary, 0.1);
-            if (key === "resolution") return Qt.alpha(AtmoColor.mSurfaceVariant, 0.24);
+            if (key === "type") return Qt.alpha(root.theme.mSecondary, 0.1);
+            if (key === "dynamic") return root.selectedWallpaperData.dynamic ? Qt.alpha(root.theme.mTertiary, 0.1) : Qt.alpha(root.theme.mOutline, 0.1);
+            if (key === "music") return Qt.alpha(root.theme.mPrimary, 0.1);
+            if (key === "reactive") return Qt.alpha(root.theme.mSecondary, 0.1);
+            if (key === "approved") return Qt.alpha(root.theme.mPrimary, 0.1);
+            if (key === "resolution") return Qt.alpha(root.theme.mSurfaceVariant, 0.24);
             if (key === "compatibility") {
               const cPath = String(root.selectedWallpaperData?.path || "");
-              const cColor = root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : AtmoColor.mError;
+              const cColor = root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : root.theme.mError;
               return root.propertyCompatibilityBadgeBackgroundForPath ? root.propertyCompatibilityBadgeBackgroundForPath(cPath) : Qt.alpha(cColor, 0.1);
             }
-            return Qt.alpha(AtmoColor.mSurfaceVariant, 0.24);
+            return Qt.alpha(root.theme.mSurfaceVariant, 0.24);
           }
         }
       }
@@ -229,18 +232,18 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
 
     NText {
       text: pluginApi?.tr("panel.infoType")
-      color: AtmoColor.mOnSurfaceVariant
+      color: root.theme.mOnSurfaceVariant
     }
 
     Item { Layout.fillWidth: true }
 
     NText {
       text: root.selectedWallpaperData && root.typeLabel ? root.typeLabel(root.selectedWallpaperData.type) : ""
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
   }
 
@@ -249,14 +252,14 @@ ColumnLayout {
 
     NText {
       text: pluginApi?.tr("panel.infoId")
-      color: AtmoColor.mOnSurfaceVariant
+      color: root.theme.mOnSurfaceVariant
     }
 
     Item { Layout.fillWidth: true }
 
     NText {
       text: root.selectedWallpaperData ? root.selectedWallpaperData.id : ""
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
       elide: Text.ElideMiddle
     }
   }
@@ -266,7 +269,7 @@ ColumnLayout {
 
     NText {
       text: pluginApi?.tr("panel.infoResolution")
-      color: AtmoColor.mOnSurfaceVariant
+      color: root.theme.mOnSurfaceVariant
     }
 
     Item { Layout.fillWidth: true }
@@ -277,7 +280,7 @@ ColumnLayout {
           ? pluginApi?.tr("panel.resolutionUnknown")
           : root.selectedWallpaperData.resolution)
         : ""
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
   }
 
@@ -286,21 +289,21 @@ ColumnLayout {
 
     NText {
       text: pluginApi?.tr("panel.infoSize")
-      color: AtmoColor.mOnSurfaceVariant
+      color: root.theme.mOnSurfaceVariant
     }
 
     Item { Layout.fillWidth: true }
 
     NText {
       text: root.selectedWallpaperData && root.formatBytes ? root.formatBytes(root.selectedWallpaperData.bytes) : ""
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
   }
 
   ColumnLayout {
     Layout.fillWidth: true
     visible: root.showDescription && root.selectedDescriptionMarkup.length > 0
-    spacing: Style.marginXS
+    spacing: root.theme.marginXS
 
     FontMetrics {
       id: descriptionFontMetrics
@@ -310,21 +313,21 @@ ColumnLayout {
     NText {
       Layout.fillWidth: true
       text: pluginApi?.tr("panel.infoDescription")
-      color: AtmoColor.mOnSurfaceVariant
+      color: root.theme.mOnSurfaceVariant
     }
 
     Rectangle {
       Layout.fillWidth: true
       implicitHeight: {
         if (!root.descriptionShouldCollapse || root.descriptionExpanded) {
-          return descriptionText.implicitHeight + Style.marginS * 2;
+          return descriptionText.implicitHeight + root.theme.marginS * 2;
         }
-        return root.collapsedDescriptionHeight + Style.marginS * 2;
+        return root.collapsedDescriptionHeight + root.theme.marginS * 2;
       }
-      radius: Style.radiusM
-      color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.2)
-      border.width: Style.borderS
-      border.color: Qt.alpha(AtmoColor.mOutline, 0.22)
+      radius: root.theme.radiusM
+      color: Qt.alpha(root.theme.mSurfaceVariant, 0.2)
+      border.width: root.theme.borderS
+      border.color: Qt.alpha(root.theme.mOutline, 0.22)
       clip: true
 
       // Workshop descriptions are outside markup: images through the
@@ -344,12 +347,12 @@ ColumnLayout {
         id: descriptionText
         tooltipApi: root.pluginApi
         anchors.fill: parent
-        anchors.margins: Style.marginS
+        anchors.margins: root.theme.marginS
         text: root.selectedDescriptionMarkup
         format: "rich"
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.Wrap
-        linkColor: AtmoColor.mPrimary
+        linkColor: root.theme.mPrimary
         onLinkActivated: url => Qt.openUrlExternally(url)
       }
 
@@ -357,12 +360,12 @@ ColumnLayout {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 36 * Style.uiScaleRatio
+        height: 36 * root.theme.uiScaleRatio
         visible: root.descriptionShouldCollapse && !root.descriptionExpanded
         color: Qt.rgba(
-          AtmoColor.mSurfaceVariant.r,
-          AtmoColor.mSurfaceVariant.g,
-          AtmoColor.mSurfaceVariant.b,
+          root.theme.mSurfaceVariant.r,
+          root.theme.mSurfaceVariant.g,
+          root.theme.mSurfaceVariant.b,
           0.28
         )
       }

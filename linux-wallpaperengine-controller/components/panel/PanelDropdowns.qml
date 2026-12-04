@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -15,10 +17,10 @@ Item {
   property bool sortAscending: true
   property real filterDropdownX: 0
   property real filterDropdownY: 0
-  property real filterDropdownWidth: 220 * Style.uiScaleRatio
+  property real filterDropdownWidth: 220 * root.theme.uiScaleRatio
   property real sortDropdownX: 0
   property real sortDropdownY: 0
-  property real sortDropdownWidth: 220 * Style.uiScaleRatio
+  property real sortDropdownWidth: 220 * root.theme.uiScaleRatio
 
   signal closeRequested()
   signal filterActionTriggered(string action)
@@ -39,19 +41,19 @@ Item {
     x: root.filterDropdownX
     y: root.filterDropdownY
     width: root.filterDropdownWidth
-    height: Math.min(320 * Style.uiScaleRatio, filterList.contentHeight + 2 * Style.marginS)
-    radius: Style.radiusL
-    color: Qt.alpha(AtmoColor.mSurface, 0.96)
-    border.width: Style.borderS
-    border.color: Qt.alpha(AtmoColor.mOutline, 0.45)
+    height: Math.min(320 * root.theme.uiScaleRatio, filterList.contentHeight + 2 * root.theme.marginS)
+    radius: root.theme.radiusL
+    color: Qt.alpha(root.theme.mSurface, 0.96)
+    border.width: root.theme.borderS
+    border.color: Qt.alpha(root.theme.mOutline, 0.45)
     z: 901
 
     NListView {
       id: filterList
       anchors.fill: parent
-      anchors.margins: Style.marginS
+      anchors.margins: root.theme.marginS
       clip: true
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       model: [
         { "label": pluginApi?.tr("panel.filterTypeAll"), "action": "type:all", "selected": root.selectedType === "all" },
         { "label": pluginApi?.tr("panel.filterTypeScene"), "action": "type:scene", "selected": root.selectedType === "scene" },
@@ -68,11 +70,11 @@ Item {
         required property var modelData
         readonly property bool isSeparator: !!modelData.separator
         width: filterList.availableWidth
-        height: isSeparator ? (8 * Style.uiScaleRatio) : (34 * Style.uiScaleRatio)
-        radius: Style.radiusM
-        color: isSeparator ? "transparent" : (modelData.selected ? Qt.alpha(AtmoColor.mPrimary, 0.22) : "transparent")
+        height: isSeparator ? (8 * root.theme.uiScaleRatio) : (34 * root.theme.uiScaleRatio)
+        radius: root.theme.radiusM
+        color: isSeparator ? "transparent" : (modelData.selected ? Qt.alpha(root.theme.mPrimary, 0.22) : "transparent")
         border.width: isSeparator ? 0 : (modelData.selected ? 1 : 0)
-        border.color: Qt.alpha(AtmoColor.mPrimary, 0.45)
+        border.color: Qt.alpha(root.theme.mPrimary, 0.45)
 
         Rectangle {
           visible: isSeparator
@@ -87,9 +89,9 @@ Item {
           visible: !isSeparator
           anchors.verticalCenter: parent.verticalCenter
           anchors.left: parent.left
-          anchors.leftMargin: Style.marginS
+          anchors.leftMargin: root.theme.marginS
           text: modelData.label
-          color: modelData.selected ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+          color: modelData.selected ? root.theme.mPrimary : root.theme.mOnSurface
           font.weight: modelData.selected ? Font.Medium : Font.Normal
         }
 
@@ -108,19 +110,19 @@ Item {
     x: root.sortDropdownX
     y: root.sortDropdownY
     width: root.sortDropdownWidth
-    height: Math.min(244 * Style.uiScaleRatio, sortList.contentHeight + 2 * Style.marginS)
-    radius: Style.radiusL
-    color: Qt.alpha(AtmoColor.mSurface, 0.96)
-    border.width: Style.borderS
-    border.color: Qt.alpha(AtmoColor.mOutline, 0.45)
+    height: Math.min(244 * root.theme.uiScaleRatio, sortList.contentHeight + 2 * root.theme.marginS)
+    radius: root.theme.radiusL
+    color: Qt.alpha(root.theme.mSurface, 0.96)
+    border.width: root.theme.borderS
+    border.color: Qt.alpha(root.theme.mOutline, 0.45)
     z: 901
 
     NListView {
       id: sortList
       anchors.fill: parent
-      anchors.margins: Style.marginS
+      anchors.margins: root.theme.marginS
       clip: true
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       model: [
         { "label": pluginApi?.tr("panel.sortName"), "action": "sort:name", "selected": root.sortMode === "name" },
         { "label": pluginApi?.tr("panel.sortDateAdded"), "action": "sort:date", "selected": root.sortMode === "date" },
@@ -138,18 +140,18 @@ Item {
       delegate: Rectangle {
         required property var modelData
         width: sortList.availableWidth
-        height: 34 * Style.uiScaleRatio
-        radius: Style.radiusM
-        color: modelData.selected ? Qt.alpha(AtmoColor.mPrimary, 0.22) : "transparent"
+        height: 34 * root.theme.uiScaleRatio
+        radius: root.theme.radiusM
+        color: modelData.selected ? Qt.alpha(root.theme.mPrimary, 0.22) : "transparent"
         border.width: modelData.selected ? 1 : 0
-        border.color: Qt.alpha(AtmoColor.mPrimary, 0.45)
+        border.color: Qt.alpha(root.theme.mPrimary, 0.45)
 
         NText {
           anchors.verticalCenter: parent.verticalCenter
           anchors.left: parent.left
-          anchors.leftMargin: Style.marginS
+          anchors.leftMargin: root.theme.marginS
           text: modelData.label
-          color: modelData.selected ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+          color: modelData.selected ? root.theme.mPrimary : root.theme.mOnSurface
           font.weight: modelData.selected ? Font.Medium : Font.Normal
         }
 

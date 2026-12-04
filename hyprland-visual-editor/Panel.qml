@@ -9,11 +9,12 @@ import qs.Services.UI
 import "./modules"
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     
     property var pluginApi: null
     
-    readonly property real barHeight: Style.marginXL
+    readonly property real barHeight: root.theme.marginXL
 
     readonly property string pluginDir: pluginApi?.pluginDir || ""
     readonly property var geometryPlaceholder: panelContainer
@@ -37,8 +38,8 @@ Item {
         p.running = true
     }
 
-    property real contentPreferredWidth: 700 * Style.uiScaleRatio
-    property real contentPreferredHeight: 700 * Style.uiScaleRatio
+    property real contentPreferredWidth: 700 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 700 * root.theme.uiScaleRatio
 
     anchors.fill: parent
 
@@ -50,35 +51,35 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
-                Layout.bottomMargin: Style.marginL
+                spacing: root.theme.marginS
+                Layout.bottomMargin: root.theme.marginL
 
                 Item { Layout.fillWidth: true }
 
                 AtmoIcon {
                     icon: "adjustments-horizontal"
-                    color: AtmoColor.mPrimary
-                    pointSize: Style.fontSizeXXL
+                    color: root.theme.mPrimary
+                    pointSize: root.theme.fontSizeXXL
                 }
 
                 ColumnLayout {
-                    spacing: Style.marginXS
+                    spacing: root.theme.marginXS
                     Layout.alignment: Qt.AlignCenter
                     NText {
                         text: pluginApi?.tr("panel.header_title")
-                        pointSize: Style.fontSizeXL
+                        pointSize: root.theme.fontSizeXL
                         font.weight: Font.Bold
-                        color: AtmoColor.mPrimary
+                        color: root.theme.mPrimary
                     }
                     NText {
                         text: pluginApi?.tr("panel.header_subtitle")
-                        pointSize: Style.fontSizeS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
+                        color: root.theme.mOnSurfaceVariant
                     }
                 }
 
@@ -87,9 +88,10 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 TabItem {
+                    theme: root.theme
                     label: pluginApi?.tr("panel.tabs.home")
                     iconName: "home"
                     index: 0
@@ -97,6 +99,7 @@ Item {
                     isSelected: stackLayout.currentIndex === 0
                 }
                 TabItem {
+                    theme: root.theme
                     label: pluginApi?.tr("panel.tabs.animations")
                     iconName: "movie"
                     index: 1
@@ -104,6 +107,7 @@ Item {
                     isSelected: stackLayout.currentIndex === 1
                 }
                 TabItem {
+                    theme: root.theme
                     label: pluginApi?.tr("panel.tabs.borders")
                     iconName: "border-all"
                     index: 2
@@ -111,6 +115,7 @@ Item {
                     isSelected: stackLayout.currentIndex === 2
                 }
                 TabItem {
+                    theme: root.theme
                     label: pluginApi?.tr("panel.tabs.effects")
                     iconName: "wand"
                     index: 3
@@ -122,14 +127,14 @@ Item {
             NBox {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
                 clip: true
 
                 StackLayout {
                     id: stackLayout
                     anchors.fill: parent
-                    anchors.margins: Style.marginS
+                    anchors.margins: root.theme.marginS
                     currentIndex: 0
 
                     WelcomeModule   { pluginApi: root.pluginApi; runScript: root.runScript }
@@ -142,24 +147,25 @@ Item {
     }
 
     component TabItem : NBox {
+        property var theme
         id: tabRoot
         property string label
         property string iconName
-        property color accentColor: AtmoColor.mPrimary
+        property color accentColor: tabRoot.theme.mPrimary
         property int index
         property bool isSelected
 
         Layout.fillWidth: true
-        implicitHeight: tabContent.implicitHeight + (Style.marginM * 2)
-        radius: Style.radiusM
+        implicitHeight: tabContent.implicitHeight + (tabRoot.theme.marginM * 2)
+        radius: tabRoot.theme.radiusM
 
-        readonly property color currentAccent: isSelected ? AtmoColor.mPrimary : accentColor
+        readonly property color currentAccent: isSelected ? tabRoot.theme.mPrimary : accentColor
 
-        color: isSelected ? Qt.alpha(AtmoColor.mPrimary, 0.12) : (tabMouse.containsMouse ? Qt.alpha(accentColor, 0.08) : "transparent")
+        color: isSelected ? Qt.alpha(tabRoot.theme.mPrimary, 0.12) : (tabMouse.containsMouse ? Qt.alpha(accentColor, 0.08) : "transparent")
         
-        border.width: Style.borderS
+        border.width: tabRoot.theme.borderS
         
-        border.color: isSelected ? AtmoColor.mPrimary : (tabMouse.containsMouse ? accentColor : Qt.alpha(accentColor, 0.08))
+        border.color: isSelected ? tabRoot.theme.mPrimary : (tabMouse.containsMouse ? accentColor : Qt.alpha(accentColor, 0.08))
 
         Behavior on color { ColorAnimation { duration: 150 } }
         Behavior on border.color { ColorAnimation { duration: 150 } }
@@ -175,19 +181,19 @@ Item {
         RowLayout {
             id: tabContent
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: tabRoot.theme.marginS
 
             AtmoIcon {
                 icon: iconName
-                color: (isSelected || tabMouse.containsMouse) ? tabRoot.currentAccent : AtmoColor.mOnSurfaceVariant
+                color: (isSelected || tabMouse.containsMouse) ? tabRoot.currentAccent : tabRoot.theme.mOnSurfaceVariant
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
 
             NText {
                 text: label
                 font.weight: isSelected ? Font.Bold : Font.Normal
-                color: (isSelected || tabMouse.containsMouse) ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeS
+                color: (isSelected || tabMouse.containsMouse) ? tabRoot.theme.mOnSurface : tabRoot.theme.mOnSurfaceVariant
+                pointSize: tabRoot.theme.fontSizeS
             }
         }
     }

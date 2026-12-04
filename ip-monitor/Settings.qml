@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -21,7 +22,7 @@ ColumnLayout {
   readonly property string valueErrorIcon: root.errorIconField?.value ?? "alert-circle"
   readonly property string valueLoadingIcon: root.loadingIconField?.value ?? "loader"
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -35,15 +36,15 @@ ColumnLayout {
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     // Appearance section
     NText {
       text: pluginApi?.tr("settings.appearance.title")
-      font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+      font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
       font.weight: Font.Medium
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
 
     NPluginSettingsField {
@@ -51,7 +52,7 @@ ColumnLayout {
       NComboBox {
         label: pluginApi?.tr("settings.iconColor.label")
         description: pluginApi?.tr("settings.iconColor.desc")
-        model: AtmoColor.colorKeyModel
+        model: root.theme.colorKeyModel
         currentKey: root.valueIconColor
         onSelected: key => root.iconColorField.set(key)
       }
@@ -60,14 +61,14 @@ ColumnLayout {
     // State Icons section
     NText {
       text: pluginApi?.tr("settings.stateIcons.title")
-      font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+      font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
       font.weight: Font.Medium
-      color: AtmoColor.mOnSurface
-      Layout.topMargin: Style.marginM
+      color: root.theme.mOnSurface
+      Layout.topMargin: root.theme.marginM
     }
 
     RowLayout {
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NLabel {
         label: pluginApi?.tr("settings.successIcon.label")
@@ -77,7 +78,7 @@ ColumnLayout {
       AtmoIcon {
         Layout.alignment: Qt.AlignVCenter
         icon: valueSuccessIcon
-        pointSize: Style.fontSizeXXL * 1.5
+        pointSize: root.theme.fontSizeXXL * 1.5
         visible: valueSuccessIcon !== ""
       }
 
@@ -99,7 +100,7 @@ ColumnLayout {
     }
 
     RowLayout {
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NLabel {
         label: pluginApi?.tr("settings.errorIcon.label")
@@ -109,7 +110,7 @@ ColumnLayout {
       AtmoIcon {
         Layout.alignment: Qt.AlignVCenter
         icon: valueErrorIcon
-        pointSize: Style.fontSizeXXL * 1.5
+        pointSize: root.theme.fontSizeXXL * 1.5
         visible: valueErrorIcon !== ""
       }
 
@@ -131,7 +132,7 @@ ColumnLayout {
     }
 
     RowLayout {
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NLabel {
         label: pluginApi?.tr("settings.loadingIcon.label")
@@ -141,7 +142,7 @@ ColumnLayout {
       AtmoIcon {
         Layout.alignment: Qt.AlignVCenter
         icon: valueLoadingIcon
-        pointSize: Style.fontSizeXXL * 1.5
+        pointSize: root.theme.fontSizeXXL * 1.5
         visible: valueLoadingIcon !== ""
       }
 
@@ -165,10 +166,10 @@ ColumnLayout {
     // Behavior section
     NText {
       text: pluginApi?.tr("settings.behavior.title")
-      font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+      font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
       font.weight: Font.Medium
-      color: AtmoColor.mOnSurface
-      Layout.topMargin: Style.marginM
+      color: root.theme.mOnSurface
+      Layout.topMargin: root.theme.marginM
     }
 
     NPluginSettingsField {
@@ -192,58 +193,58 @@ ColumnLayout {
     // IPC keybinding
     NText {
       text: pluginApi?.tr("settings.commands.title")
-      font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+      font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
       font.weight: Font.Medium
-      color: AtmoColor.mOnSurface
-      Layout.topMargin: Style.marginM
+      color: root.theme.mOnSurface
+      Layout.topMargin: root.theme.marginM
     }
 
     Rectangle {
       Layout.fillWidth: true
-      Layout.preferredHeight: infoCol.implicitHeight + Style.marginM * 2
-      color: AtmoColor.mSurfaceVariant
-      radius: Style.radiusM
+      Layout.preferredHeight: infoCol.implicitHeight + root.theme.marginM * 2
+      color: root.theme.mSurfaceVariant
+      radius: root.theme.radiusM
 
       ColumnLayout {
         id: infoCol
         anchors {
           fill: parent
-          margins: Style.marginM
+          margins: root.theme.marginM
         }
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         RowLayout {
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: "info-circle"
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mPrimary
           }
 
           NText {
             text: pluginApi?.tr("settings.ipcCommands.title")
-            pointSize: Style.fontSizeS
+            pointSize: root.theme.fontSizeS
             font.weight: Font.Medium
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
           }
         }
 
         NText {
           Layout.fillWidth: true
           text: pluginApi?.tr("settings.ipcCommands.refreshIp") + ": qs -c noctalia-shell ipc call plugin:ip-monitor refreshIp"
-          pointSize: Style.fontSizeXS
+          pointSize: root.theme.fontSizeXS
           font.family: Settings.data.ui.fontFixed
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
           wrapMode: Text.WrapAnywhere
         }
 
         NText {
           Layout.fillWidth: true
           text: pluginApi?.tr("settings.ipcCommands.togglePanel") + ": qs -c noctalia-shell ipc call plugin:ip-monitor toggle"
-          pointSize: Style.fontSizeXS
+          pointSize: root.theme.fontSizeXS
           font.family: Settings.data.ui.fontFixed
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
           wrapMode: Text.WrapAnywhere
         }
       }

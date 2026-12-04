@@ -1,13 +1,15 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtMultimedia
 
 import "../shared"
 
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -74,7 +76,7 @@ ColumnLayout {
 
   Layout.fillWidth: true
   Layout.fillHeight: true
-  spacing: Style.marginS
+  spacing: root.theme.marginS
 
   Component {
     id: wallpaperCardDelegate
@@ -94,22 +96,22 @@ Rectangle {
        }
        width: GridView.view.cellWidth
        height: GridView.view.cellHeight
-       radius: Style.radiusL
-       color: Qt.alpha(AtmoColor.mSurface, 0.82)
+       radius: root.theme.radiusL
+       color: Qt.alpha(root.theme.mSurface, 0.82)
        border.width: isPending ? 2 : (isSelected ? 1 : 0)
-       border.color: isPending ? AtmoColor.mPrimary : Qt.alpha(AtmoColor.mOutline, 0.45)
+       border.color: isPending ? root.theme.mPrimary : Qt.alpha(root.theme.mOutline, 0.45)
        clip: true
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        spacing: Style.marginXS
+        anchors.margins: root.theme.marginS
+        spacing: root.theme.marginXS
 
         Rectangle {
           Layout.fillWidth: true
-          Layout.preferredHeight: 136 * Style.uiScaleRatio
-          radius: Style.radiusM
-          color: AtmoColor.mSurfaceVariant
+          Layout.preferredHeight: 136 * root.theme.uiScaleRatio
+          radius: root.theme.radiusM
+          color: root.theme.mSurfaceVariant
           clip: true
 
           // Workshop previews can be any format: through the shared owner.
@@ -158,19 +160,19 @@ Rectangle {
             anchors.centerIn: parent
             visible: (!modelData.thumb || modelData.thumb.length === 0) && (!modelData.motionPreview || modelData.motionPreview.length === 0)
             icon: "photo"
-            pointSize: Style.fontSizeXL
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXL
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           NText {
             Layout.fillWidth: true
             text: modelData.name
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             elide: Text.ElideRight
             font.weight: Font.Medium
           }
@@ -178,8 +180,8 @@ Rectangle {
           AtmoIcon {
             visible: root.selectedPath === modelData.path
             icon: "check"
-            pointSize: Style.fontSizeL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeL
+            color: root.theme.mPrimary
           }
         }
 
@@ -201,12 +203,13 @@ Rectangle {
           Flow {
             id: badgeFlow
             width: parent.width
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             Repeater {
               model: badgeContainer.visibleBadgeKeys
 
               WallpaperBadge {
+                theme: root.theme
                 required property var modelData
                 compact: true
                 badgeIcon: {
@@ -222,32 +225,32 @@ Rectangle {
                 }
                 badgeColor: {
                   const key = String(modelData || "");
-                  if (key === "type") return AtmoColor.mSecondary;
-                  if (key === "dynamic") return tileCard.wallpaperData.dynamic ? AtmoColor.mTertiary : AtmoColor.mOnSurfaceVariant;
-                  if (key === "music") return AtmoColor.mPrimary;
-                  if (key === "reactive") return AtmoColor.mSecondary;
-                  if (key === "approved") return AtmoColor.mPrimary;
-                  if (key === "resolution") return AtmoColor.mOnSurfaceVariant;
+                  if (key === "type") return root.theme.mSecondary;
+                  if (key === "dynamic") return tileCard.wallpaperData.dynamic ? root.theme.mTertiary : root.theme.mOnSurfaceVariant;
+                  if (key === "music") return root.theme.mPrimary;
+                  if (key === "reactive") return root.theme.mSecondary;
+                  if (key === "approved") return root.theme.mPrimary;
+                  if (key === "resolution") return root.theme.mOnSurfaceVariant;
                   if (key === "compatibility") {
                     const cPath = String(tileCard.wallpaperData.path || "");
-                    return root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : AtmoColor.mError;
+                    return root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : root.theme.mError;
                   }
-                  return AtmoColor.mOnSurfaceVariant;
+                  return root.theme.mOnSurfaceVariant;
                 }
                 badgeBgColor: {
                   const key = String(modelData || "");
-                  if (key === "type") return Qt.alpha(AtmoColor.mSecondary, 0.18);
-                  if (key === "dynamic") return Qt.alpha(AtmoColor.mTertiary, 0.18);
-                  if (key === "music") return Qt.alpha(AtmoColor.mPrimary, 0.16);
-                  if (key === "reactive") return Qt.alpha(AtmoColor.mSecondary, 0.16);
-                  if (key === "approved") return Qt.alpha(AtmoColor.mPrimary, 0.16);
-                  if (key === "resolution") return Qt.alpha(AtmoColor.mSurfaceVariant, 0.24);
+                  if (key === "type") return Qt.alpha(root.theme.mSecondary, 0.18);
+                  if (key === "dynamic") return Qt.alpha(root.theme.mTertiary, 0.18);
+                  if (key === "music") return Qt.alpha(root.theme.mPrimary, 0.16);
+                  if (key === "reactive") return Qt.alpha(root.theme.mSecondary, 0.16);
+                  if (key === "approved") return Qt.alpha(root.theme.mPrimary, 0.16);
+                  if (key === "resolution") return Qt.alpha(root.theme.mSurfaceVariant, 0.24);
                   if (key === "compatibility") {
                     const cPath = String(tileCard.wallpaperData.path || "");
-                    const cColor = root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : AtmoColor.mError;
+                    const cColor = root.propertyCompatibilityBadgeColorForPath ? root.propertyCompatibilityBadgeColorForPath(cPath) : root.theme.mError;
                     return root.propertyCompatibilityBadgeBackgroundForPath ? root.propertyCompatibilityBadgeBackgroundForPath(cPath) : Qt.alpha(cColor, 0.16);
                   }
-                  return Qt.alpha(AtmoColor.mSurfaceVariant, 0.24);
+                  return Qt.alpha(root.theme.mSurfaceVariant, 0.24);
                 }
               }
             }
@@ -270,7 +273,7 @@ Rectangle {
     pluginApi: root.pluginApi
     items: root.wallpapers
     cardDelegate: wallpaperCardDelegate
-    cellHeight: 208 * Style.uiScaleRatio
+    cellHeight: 208 * root.theme.uiScaleRatio
     showEmptyState: root.wallpapers.length === 0 && !root.scanningWallpapers
     emptyIcon: "photo"
     emptyText: root.wallpaperItemsCount === 0
