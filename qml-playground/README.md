@@ -1,5 +1,11 @@
 # QML Playground
 
+Use the **QML Playground** window action in the action picker to open the
+workspace. Use **Add a plugin** to find an installed plugin by name. Adding one
+does not install, enable or fork it. Remove a pill or choose **Reset workspace**
+to clear the workspace without changing the installed or edited versions.
+The saved panel action still opens the revision tools described below.
+
 Fork an installed catalog plugin without changing its installed files. Open
 **QML Playground** from the action picker, select **Fork**, and use **History**
 to inspect or restore a revision. **Unfork** switches back to the installed

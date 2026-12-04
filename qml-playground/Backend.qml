@@ -501,7 +501,16 @@ Item {
     return forkablePlugins().filter(row => {
       const entries = Registry.getPluginManifest(row.pluginId)?.entryPoints || {};
       return ["barWidget", "panel", "desktopWidget", "controlCenterWidget"].some(role => entries[role]);
-    }).map(row => Object.assign(row, {enabled: Registry.isPluginEnabled(row.pluginId)}));
+    }).map(row => {
+      const key = row.pluginId;
+      const id = Registry.getPluginManifest(key).id;
+      const installed = Registry.getInstalledPluginDir(key);
+      return Object.assign(row, {
+        enabled: Registry.isPluginEnabled(key),
+        example: id === "playground-example-clock" || id === "playground-example-weather",
+        preview: "file://" + installed.split("/").map(part => encodeURIComponent(part)).join("/") + "/preview.png"
+      });
+    }).sort((a, b) => Number(b.example) - Number(a.example) || a.name.localeCompare(b.name));
   }
 
   function _ensureLocalFork(key, repo) {

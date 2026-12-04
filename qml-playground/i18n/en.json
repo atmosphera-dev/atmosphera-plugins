@@ -1,4 +1,21 @@
 {
+  "editor": {
+    "title": "Playground",
+    "picker": "Add a plugin",
+    "search": "Search installed plugins",
+    "no-match": "No installed plugins match your search.",
+    "no-installed": "Install a plugin in Plugin Manager to add it here.",
+    "example": "Example",
+    "disabled": "Disabled",
+    "add": "Add",
+    "remove": "Remove {plugin}",
+    "reset": "Reset workspace",
+    "fullscreen": "Full screen",
+    "normal": "Exit full screen",
+    "close": "Close",
+    "hero-title": "Pick a piece to change",
+    "hero-empty": "Add an installed plugin to set up your workspace."
+  },
   "panel": {
     "title": "QML Playground",
     "unsupported": "This shell is too old for QML Playground.",
