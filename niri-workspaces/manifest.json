@@ -1,8 +1,9 @@
 {
   "id": "niri-workspaces",
   "name": "Niri Workspaces",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minNoctaliaVersion": "4.4.1",
+  "minAtmospheraVersion": "0.14.0",
   "author": "Kohányi Róbert",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

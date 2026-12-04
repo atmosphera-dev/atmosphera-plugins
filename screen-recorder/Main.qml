@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import qs.Services.UI
 import qs.Services.System
 import qs.Services.Compositor
 
@@ -27,6 +26,7 @@ Item {
     // and IPC still default to plugin scope; rendering never replaces that API.
     property var recordingPolicy: null
     property var replayPolicy: null
+    property var captureHandoff: null
 
     function capturePolicy(context) {
         context = context || pluginApi?.settingsContext;
@@ -155,8 +155,8 @@ Item {
     }
 
     // Start or Stop recording
-    function toggleRecording(context) {
-        (isRecording || isPending) ? stopRecording() : startRecording(context);
+    function toggleRecording(context, prepare) {
+        (isRecording || isPending) ? stopRecording() : startRecording(context, prepare);
     }
 
     // Open recording file
@@ -182,7 +182,7 @@ Item {
     }
 
     // Start screen recording
-    function startRecording(context) {
+    function startRecording(context, prepare = prepareMainCapture) {
         if (!isAvailable) {
             return;
         }
@@ -194,12 +194,27 @@ Item {
         recordingPolicy = policy;
         isPending = true;
         hasActiveRecording = false;
+        captureHandoff = policy;
 
-        // Close any opened panel
-        if ((PanelService.openedPanel !== null) && !PanelService.openedPanel.isClosing) {
-            PanelService.openedPanel.close();
+        function onPrepared(ready) {
+            root.finishCaptureHandoff(policy, ready);
         }
+        if (!prepare(onPrepared))
+            onPrepared(false);
+    }
 
+    function prepareMainCapture(onPrepared) {
+        return pluginApi?.prepareCapture?.(onPrepared) ?? false;
+    }
+
+    function finishCaptureHandoff(policy, ready) {
+        if (captureHandoff !== policy)
+            return;
+        captureHandoff = null;
+        if (!ready || !policy.context.current()) {
+            isPending = false;
+            return;
+        }
         // First, ensure xdg-desktop-portal and a compositor portal are running
         portalCheckProcess.exec({
             "command": ["sh", "-c", "pidof xdg-desktop-portal >/dev/null 2>&1 && (pidof xdg-desktop-portal-wlr >/dev/null 2>&1 || pidof xdg-desktop-portal-hyprland >/dev/null 2>&1 || pidof xdg-desktop-portal-gnome >/dev/null 2>&1 || pidof xdg-desktop-portal-kde >/dev/null 2>&1)"]
@@ -362,6 +377,7 @@ Item {
         if (!isRecording && !isPending) {
             return;
         }
+        captureHandoff = null;
 
         root.pluginApi?.showToast?.({ kind: "notice", title: pluginApi.tr("messages.stopping"), description: outputPath, icon: "video" });
 

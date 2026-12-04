@@ -158,6 +158,24 @@ anchor for updates. Omit the anchor when the requesting item is the target.
 Background jobs owned by Main use `showToast(request)` without an item;
 they must not use this form to bypass a missing visual host.
 
+## Shell panel and launcher requests (Atmosphera 0.14.0+)
+
+Send a request with the visible item that initiated it. The host chooses the
+output, panel placement, and launcher mode. Do not get a shell panel object
+or fall back to shell singletons if the host refuses the request.
+
+```qml
+pluginApi?.requestShellPanel?.(root, "battery", { action: "toggle" })
+pluginApi?.requestLauncher?.(root, { action: "toggle", query: ">run ", matchPrefix: ">run" })
+```
+
+Main IPC can omit the item from `requestLauncher`; the host resolves the
+current eligible output. Use `action: "open"` with a query to seed the launcher
+without toggling it off. If a capture needs shell UI dismissed, use
+`prepareCapture(item, callback)` (or `prepareCapture(callback)` in Main) and
+start only after `callback(true)`. For destinations, anchors, and close
+callbacks see the shell's [plugin API guide](https://github.com/atmosphera-dev/atmosphera/blob/39db23bc43166548bff7003a6b2bc91c678882f8/docs/plugins/index.md#shell-panels-launcher-and-capture-since-014).
+
 ## Declaring actions
 
 An optional manifest `actions` list exposes user-facing Main IPC operations to
