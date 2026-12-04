@@ -25,8 +25,15 @@ function attempt(state, receipt) {
   const errors = [];
   for (const entry of receipt.entries)
     errors.push(...(entry.errors ?? []));
-  return {requestId: state.requestId, viewId: state.viewId, status: receipt.outcome,
+  return {requestId: state.requestId, viewId: state.viewId, generation: state.generation, status: receipt.outcome,
     serving: receipt.servingRevisionId, errors};
+}
+
+function draftChanges(changes, excluded) {
+  const result = Object.assign(Object.create(null), changes);
+  for (const path of excluded)
+    delete result[path];
+  return result;
 }
 
 function requestFor(staged, hostId) {
@@ -35,6 +42,19 @@ function requestFor(staged, hostId) {
 
 function appliedGate(states) {
   return !states.some(state => ["loading", "failed", "refused", "cancelled"].includes(state.status));
+}
+
+function feedback(staged, states) {
+  if (!states.every(state => state.generation === staged.generation))
+    return null;
+  const errors = states.reduce((all, state) => all.concat(state.errors), []);
+  const ready = appliedGate(states);
+  return {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
+}
+
+function diagnostic(errors, file) {
+  const own = errors.filter(error => error.relativeFile === file);
+  return own.find(error => error.line > 0) ?? own[0] ?? errors[0] ?? null;
 }
 
 // One staging hold plus one hold per actual M8 request. A host ack is not a

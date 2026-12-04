@@ -4,7 +4,9 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Widgets
 import "Documents.js" as Documents
+import "Drafts.js" as Drafts
 import "../EditorFiles.js" as EditorFiles
+import "../Preview.js" as Preview
 
 FloatingWindow {
   id: root
@@ -16,6 +18,9 @@ FloatingWindow {
   required property var stagePreview
   required property var previewCurrent
   required property var readFile
+  required property var recoverDraft
+  required property var recordDraft
+  required property var applyDraft
   required property var openEditorFiles
   required property var newFile
   required property var deleteAddedFile
@@ -24,8 +29,11 @@ FloatingWindow {
   property alias pickerWindow: picker
   readonly property alias previewOwner: workspace
   property var documents: Documents.empty()
+  property var draftStates: new Map()
+  readonly property var draftReads: new Map()
   readonly property int openedIndex: Documents.activeIndex(documents)
   readonly property var openedFile: documents.tabs[openedIndex] ?? null
+  readonly property var openedDraft: draftState(openedFile?.key)
   readonly property real scale: theme.uiScaleRatio
 
   title: tr("editor.title")
@@ -38,10 +46,12 @@ FloatingWindow {
     if (!visible) {
       picker.closePicker();
       closeFiles();
+      draftReads.clear();
       workspace.clear();
+      documents = Documents.empty();
     } else {
       for (const plugin of workspacePlugins)
-        workspace.load(plugin);
+        refreshDraft(plugin.pluginId);
     }
   }
 
@@ -57,7 +67,7 @@ FloatingWindow {
     const owner = Object.assign({}, plugin);
     workspacePlugins = workspacePlugins.concat([owner]);
     if (visible)
-      workspace.load(owner);
+      refreshDraft(owner.pluginId);
     return true;
   }
 
@@ -65,36 +75,114 @@ FloatingWindow {
     if (fileList?.request.owner.pluginId === pluginId)
       closeFiles();
     workspace.remove(pluginId);
+    draftReads.delete(pluginId);
     documents = Documents.removePlugin(documents, pluginId);
     workspacePlugins = workspacePlugins.filter(row => row.pluginId !== pluginId);
   }
 
   function resetWorkspace() {
     closeFiles();
+    draftReads.clear();
     workspace.clear();
     documents = Documents.empty();
     workspacePlugins = [];
   }
 
-  function refreshPreview(key) {
-    const plugin = workspacePlugins.find(row => row.pluginId === key);
-    if (visible && plugin)
-      workspace.schedule(plugin);
+  function workspacePlugin(key) {
+    return workspacePlugins.find(row => row.pluginId === key);
+  }
+
+  function draftState(key) {
+    return draftStates.get(key) ?? Drafts.empty();
+  }
+
+  function setDraftState(key, state) {
+    draftStates = new Map(draftStates).set(key, state);
+  }
+
+  function refreshDraft(key) {
+    const owner = workspacePlugin(key);
+    const state = draftState(key);
+    if (!visible || !owner || state.applying || state.writes.size)
+      return;
+    const request = {owner};
+    draftReads.set(key, request);
+    workspace.invalidate(key);
+    setDraftState(key, Object.assign({}, state, {feedback: null}));
+    recoverDraft(key).then(result => root.finishDraftRead(request, result));
+  }
+
+  function finishDraftRead(request, result) {
+    const key = request.owner.pluginId;
+    if (!visible || workspacePlugin(key) !== request.owner || draftReads.get(key) !== request)
+      return;
+    draftReads.delete(key);
+    if (!result.ok)
+      return;
+    setDraftState(key, Drafts.withJournal(draftState(key), result.value));
+    workspace.schedule(request.owner);
+  }
+
+  function editDocument(request, text) {
+    const document = openedFile;
+    const next = Documents.edit(documents, request, text);
+    if (next === documents)
+      return;
+    documents = next;
+    const key = document.key;
+    const edit = Drafts.startWrite(draftState(key), document.file, text);
+    draftReads.delete(key);
+    workspace.invalidate(key);
+    setDraftState(key, edit.state);
+    // Queue while handling the text event, before any close/removal can
+    // release the view. Only construction of previews is debounced.
+    recordDraft(key, document.file, text).then(result => root.finishDraftWrite(key, edit.write, result));
+  }
+
+  function finishDraftWrite(key, write, result) {
+    const state = draftState(key);
+    const next = Drafts.finishWrite(state, write, result);
+    if (next === state)
+      return;
+    setDraftState(key, next);
+    refreshDraft(key);
+  }
+
+  function previewFeedback(key, feedback) {
+    setDraftState(key, Drafts.withFeedback(draftState(key), feedback));
+  }
+
+  function applyOpenDraft() {
+    const key = openedFile?.key;
+    const state = draftState(key);
+    const next = Drafts.startApply(state);
+    if (next === state)
+      return;
+    setDraftState(key, next);
+    const draft = next.applying;
+    applyDraft(key, draft.id, draft.generation).then(result => root.finishDraftApply(key, draft, result));
+  }
+
+  function finishDraftApply(key, draft, result) {
+    setDraftState(key, Drafts.finishApply(draftState(key), draft, result));
+    refreshDraft(key);
   }
 
   function openFile(key, file) {
-    const plugin = workspacePlugins.find(row => row.pluginId === key);
+    const plugin = workspacePlugin(key);
     if (!plugin)
       return;
     const next = Documents.select(documents, key, file, plugin.name);
     documents = next.state;
     if (next.request)
-      readFile(key, file).then(result => root.finishRead(next.request, result),
-                              () => root.finishRead(next.request, {ok: false}));
+      readFile(key, file).then(result => root.finishRead(plugin, file, next.request, result));
   }
 
-  function finishRead(request, result) {
-    documents = Documents.settle(documents, request, result);
+  function finishRead(owner, file, request, result) {
+    if (workspacePlugin(owner.pluginId) !== owner)
+      return;
+    const memory = draftState(owner.pluginId).writes.get(file);
+    documents = Documents.settle(documents, request, memory ? {ok: true, value: memory.text} : result);
   }
 
   function showFiles() {
@@ -135,16 +223,21 @@ FloatingWindow {
     if (!list || list.busy || (removing && !list.rows.some(row => row.path === file && row.canDelete)))
       return;
     const key = list.request.owner.pluginId;
+    const write = draftState(key).writes.get(file);
     fileList = Object.assign({}, list, {busy: true, error: ""});
     const operation = removing ? deleteAddedFile(key, file) : newFile(key, file);
-    operation.then(result => finishFileChange(list, file, removing, result));
+    operation.then(result => finishFileChange(list, file, removing, write, result));
   }
 
-  function finishFileChange(list, file, removing, result) {
+  function finishFileChange(list, file, removing, write, result) {
     const request = list.request;
     const key = request.owner.pluginId;
-    if (result.ok && removing && EditorFiles.owns(workspacePlugins, request))
-      documents = Documents.removeFile(documents, key, file);
+    if (result.ok && removing) {
+      setDraftState(key, Drafts.forgetWrite(draftState(key), file, write));
+      refreshDraft(key);
+      if (EditorFiles.owns(workspacePlugins, request))
+        documents = Documents.removeFile(documents, key, file);
+    }
     if (!EditorFiles.accepts(workspacePlugins, fileList?.request, request))
       return;
     if (!result.ok) {
@@ -264,6 +357,7 @@ FloatingWindow {
         previewCurrent: root.previewCurrent
         openedFile: root.openedFile
         onFileRequested: (key, file) => root.openFile(key, file)
+        onFeedbackReady: (key, feedback) => root.previewFeedback(key, feedback)
         Layout.fillWidth: true
         Layout.fillHeight: true
       }
@@ -281,7 +375,14 @@ FloatingWindow {
         tabs: root.documents.tabs
         openedIndex: root.openedIndex
         fileList: root.fileList
+        isDirty: tab => Drafts.dirty(root.draftState(tab.key), tab.file)
+        draftStatus: Drafts.status(root.openedDraft)
+        canApply: Drafts.canApply(root.openedDraft)
+        diagnostic: Preview.diagnostic(root.openedDraft.feedback?.errors ?? [], root.openedFile?.file)
         onTabRequested: (key, file) => root.openFile(key, file)
+        onTabClosed: request => root.documents = Documents.close(root.documents, request)
+        onTextEdited: (request, text) => root.editDocument(request, text)
+        onApplyRequested: root.applyOpenDraft()
         onFilesRequested: root.showFiles()
         onFilesDismissed: root.closeFiles()
         onFileRequested: file => root.openListedFile(file)

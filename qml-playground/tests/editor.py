@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import zlib
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -159,7 +160,7 @@ def check_edges(boxes):
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    live = args.case in ("live-preview", "code-tabs", "files")
+    live = args.case in ("live-preview", "code-tabs", "files", "drafts")
     preview = live or args.case == "preview"
     seed(profile, catalog, keys, preview=preview, live_preview=live)
     seed_editor_preferences(profile)
@@ -181,9 +182,18 @@ def run(args):
     require(src.count("ShellRoot {") == 1, "test needs one ShellRoot")
     imports = 'import "M9Preview.js" as M9Preview\n' if live else ""
     files_green = args.case == "files" and args.expect == "green"
+    drafts_green = args.case == "drafts" and args.expect == "green"
+    if drafts_green:
+        units = Path(__file__).with_name("Drafts.js")
+        if not units.is_file():
+            units = Path(__file__).parents[1] / "editor" / "Drafts.js"
+        shutil.copyfile(units, shell / "M9Drafts.js")
+        imports += 'import "M9Drafts.js" as M9Drafts\n'
+    else:
+        probe = probe[:probe.index("    function draftUnits():")] + probe[probe.index("    function filesUnits():"):]
     if not files_green:
         probe = probe[:probe.index("    function filesUnits():")] + probe[probe.index("    function documentUnits():"):]
-    if args.case == "code-tabs" or files_green:
+    if args.case == "code-tabs" or files_green or drafts_green:
         units = Path(__file__).with_name("Documents.js")
         if not units.is_file():
             units = Path(__file__).parents[1] / "editor" / "Documents.js"
@@ -303,32 +313,78 @@ def run(args):
         print(f"PILL {state}: {json.dumps(boxes)}")
         return boxes
 
+    @contextmanager
+    def launch(log):
+        with log.open("w") as handle:
+            process = subprocess.Popen([*qs, "-n"], env=env, stdout=handle, stderr=subprocess.STDOUT)
+            try:
+                yield process.pid
+            finally:
+                try:
+                    require(ipc("call", "m9Editor", "quit").returncode == 0, "fixture quit failed")
+                finally:
+                    require(process.wait(timeout=20) == 0, "fixture shell did not join cleanly")
+                    print("JOINED")
+                    if preview:
+                        require(REFUSED_CONSTRUCTION not in log.read_text(), "refused panel was constructed")
+                        print("PASS preview: refused panel completion marker absent through joined quit")
+
+    def cold_ready(log):
+        until(lambda: "Configuration Loaded" in log.read_text() and call("m9Editor", "readiness") == "ready",
+              "cold shell/engine did not become ready")
+        until(lambda: f"Registered icon set: {icon_key}\n" in log.read_text()
+              and call("m9Editor", "iconsReady") == "true", "fixture icon pack was not registered by the shell")
+        require(call("m9Editor", "startupPreferences") == "true", "editor fixture loaded startup prompt defaults")
+
+    def fullscreen_editor():
+        require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "editor toggle failed")
+        win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
+        action("focus-window", win)
+        action("fullscreen-window", win)
+        until(lambda: call("m9Editor", "fullscreen") == "true", "preview capture window is not fullscreen")
+        return win
+
+    def recover_after_join(first_pid, recovery):
+        key, file, expected, journal, contents, originals, before = recovery
+        require(not windows() and journal.read_bytes() == contents, "joined quit altered the unapplied journal")
+        log = profile / "restart.log"
+        with launch(log) as pid:
+            require(pid != first_pid, "recovery did not launch a fresh shell process")
+            cold_ready(log)
+            win = fullscreen_editor()
+            require(call("m9Editor", "addFixturePlugin", "Zebra Clock") == "true", "recovery could not add the plugin")
+            current = until(lambda: probe_json("watchPreview"), "recovered draft did not mount a preview")
+            restored = open_draft_source(call, probe_json, key, file, expected)
+            require(not restored["readOnly"] and journal.read_bytes() == contents, "restart changed the durable draft")
+            require(Path(unquote(urlsplit(current["source"]).path)).read_text() == expected,
+                    "recovered preview came from stale text")
+            require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
+                    and not probe_json("livePreview")["native"], "restart published the draft or changed installed bytes")
+            capture("draft-recovered", win)
+            require(not capture_failures, "; ".join(capture_failures))
+            require(probe_json("releasePreview") == current, "restarted preview retirement lost its receipt")
+            check_release([current], profile, log)
+        print(f"PASS draft restart: journal and exact edited source through distinct joined processes {first_pid}, {pid}; native unchanged")
+
     log = profile / "launch.log"
-    with log.open("w") as handle:
-        process = subprocess.Popen([*qs, "-n"], env=env, stdout=handle, stderr=subprocess.STDOUT)
-        try:
-            until(lambda: "Configuration Loaded" in log.read_text() and call("m9Editor", "readiness") == "ready",
-                  "cold shell/engine did not become ready")
-            until(lambda: f"Registered icon set: {icon_key}\n" in log.read_text()
-                  and call("m9Editor", "iconsReady") == "true", "fixture icon pack was not registered by the shell")
-            require(call("m9Editor", "startupPreferences") == "true", "editor fixture loaded startup prompt defaults")
+    recovery = None
+    with launch(log) as first_pid:
+        cold_ready(log)
+        if preview:
+            win = fullscreen_editor()
+            if live:
+                recovery = check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry)
+            else:
+                check_preview(args, call, probe_json, win, capture)
+            require(not capture_failures, "; ".join(capture_failures))
+            if args.expect == "no-code-tab":
+                raise AssertionError("M9_CODE_TAB_MISSING: exact source read for both islands but the hero still replaces the editor")
+            if args.expect == "no-files":
+                raise AssertionError("M9_FILES_CONTROL_MISSING: exact island source visible but no Files action in the editor tab band")
+            if args.expect == "no-edit":
+                raise AssertionError("M9_DRAFT_EDIT_MISSING: QMP input leaves the focused source unchanged")
+        else:
             result = ipc("call", "plugin:qml-playground", "toggle")
-            if preview:
-                require(result.returncode == 0, result.stderr)
-                win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
-                action("focus-window", win)
-                action("fullscreen-window", win)
-                until(lambda: call("m9Editor", "fullscreen") == "true", "preview capture window is not fullscreen")
-                if live:
-                    check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry)
-                else:
-                    check_preview(args, call, probe_json, win, capture)
-                require(not capture_failures, "; ".join(capture_failures))
-                if args.expect == "no-code-tab":
-                    raise AssertionError("M9_CODE_TAB_MISSING: exact source read for both islands but the hero still replaces the editor")
-                if args.expect == "no-files":
-                    raise AssertionError("M9_FILES_CONTROL_MISSING: exact island source visible but no Files action in the editor tab band")
-                return
             if args.expect == "red":
                 targets = ipc("show")
                 lines = targets.stdout.splitlines()
@@ -409,19 +465,12 @@ def run(args):
             until(lambda: call("m9Editor", "panelOpen") == "true", "saved panel route no longer opens the panel")
             require(not windows(), "saved panel action opened a second editor")
             print("PASS window: normal and fullscreen frame, rendered searchable picker, isolated Add, same owner on reopen and saved panel")
-        finally:
-            try:
-                require(ipc("call", "m9Editor", "quit").returncode == 0, "fixture quit failed")
-            finally:
-                require(process.wait(timeout=20) == 0, "fixture shell did not join cleanly")
-                print("JOINED")
-                if preview:
-                    require(REFUSED_CONSTRUCTION not in log.read_text(), "refused panel was constructed")
-                    print("PASS preview: refused panel completion marker absent through joined quit")
-        if args.expect == "green":
-            require_no_picker_warnings(log)
-            print("PASS picker teardown: rows released on close and no NButton warnings through joined quit")
-            require(not capture_failures, "; ".join(capture_failures))
+    if recovery:
+        recover_after_join(first_pid, recovery)
+    if args.expect == "green" and not preview:
+        require_no_picker_warnings(log)
+        print("PASS picker teardown: rows released on close and no NButton warnings through joined quit")
+        require(not capture_failures, "; ".join(capture_failures))
 
 
 def check_preview(args, call, probe_json, win, capture):
@@ -589,9 +638,24 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
     originals = {path: path.read_bytes() for path in install.rglob("*") if path.is_file()}
 
     def settled(title):
+        previous = None
+
         def ready():
+            nonlocal previous
             state = probe_json("filesState")
-            return state if state and state["title"]["text"] == title and not state["busy"] else None
+            if not state or state["title"]["text"] != title or state["busy"]:
+                previous = None
+                return None
+            rows = state["rows"]
+            boxes = [(row["read"]["box"], row["remove"]["box"]) for row in rows]
+            aligned = all(read and (not remove or
+                          (abs(read[1] + read[3] / 2 - (remove[1] + remove[3] / 2)) <= 1
+                           and read[0] + read[2] <= remove[0])) for read, remove in boxes)
+            ordered = aligned and all(a[0][1] < b[0][1] for a, b in zip(boxes, boxes[1:]))
+            current = (state["listViewport"], boxes) if ordered else None
+            stable = current is not None and current == previous
+            previous = current
+            return state if stable else None
 
         state = until(ready, f"did not render the settled {title} list")
         require(not state["error"] and all(row["read"]["box"] for row in state["rows"]),
@@ -624,14 +688,19 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
         x, y, w, h = state["popup"]
         px, py, pw, ph = state["pane"]
         _, by, _, bh = state["band"]
-        require(abs(bh - state["buttonNaturalHeight"]) <= 1, f"tab band did not hug its controls: {state}")
+        _, ty, _, th = state["tool"]
+        band_height = (state["buttonNaturalHeight"] if args.files_legacy_band
+                       else max(44 * state["scale"], state["buttonNaturalHeight"]))
+        require(abs(bh - band_height) <= 1 and abs(ty + th / 2 - (by + bh / 2)) <= 1,
+                f"Files tool did not sit centered in its tab band: {state}")
         require(x >= px and 0 <= px + pw - (x + w) <= 2 and 0 <= y - (by + bh) <= 2
                 and y + h <= py + ph and w > 0 and h > 0, f"Files popup left its pane or tool band: {state}")
         if showing_source:
             require(state["viewport"], "Files did not leave a visible source viewport")
             vx, vy, vw, vh = state["viewport"]
+            bottom = state["footer"][1] if state["footer"] else py + ph
             require(abs(vx - px) <= 1 and abs(vx + vw - (px + pw)) <= 1 and 0 <= vy - (by + bh) <= 2
-                    and abs(vy + vh - (py + ph)) <= 1, f"code viewport did not fill below the band: {state}")
+                    and 0 <= bottom - (vy + vh) <= 1, f"code viewport did not fill below the band: {state}")
         lx, ly, lw, lh = state["listViewport"]
         for row in state["rows"]:
             for control in (row["read"], row["remove"]):
@@ -704,6 +773,7 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
             "only the added file may be deleted")
     observe_promotion("New file")
     capture("files-sun", win)
+    _, rows = settled(title)
     click(rows[sun]["remove"])
     popup, rows = settled(title)
     require(sun not in rows and file in rows and file_only in rows and not journal.exists()
@@ -721,6 +791,68 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
     dismiss()
     capture("files-focus", win)
     print("PASS Files: no-tab owner, file-only source, durable New/Delete, original payload, narrow popup and Escape focus")
+
+
+def exact_draft_source(probe_json, key, file, text):
+    state = probe_json("sourceTabState") or {}
+    opened = state.get("opened") or {}
+    return state if (opened.get("key"), opened.get("file"), state.get("visibleSource")) == (key, file, text) else None
+
+
+def open_draft_source(call, probe_json, key, file, text):
+    point = until(lambda: json.loads(call("m9Editor", "codeIslandPoint", "Zebra Clock") or "null"),
+                  "no visible click target for Zebra Clock")
+    click_fixture_point(point)
+    return until(lambda: exact_draft_source(probe_json, key, file, text), "draft did not render the exact island source")
+
+
+def check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before):
+    if args.expect == "green":
+        for units in ("draftUnits", "documentUnits"):
+            result = call("m9Editor", units)
+            require(result == "PASS", f"{units}: {result}")
+        print("PASS draft and document units")
+    source_id = owner.split(":", 1)[0]
+    plugin_id, file = "playground-example-clock", "SpecialPanel.qml"
+    key = f"{source_id}:{plugin_id}"
+    install = profile / "config" / "plugins" / key / "1.0.0"
+    source = (install / file).read_text()
+    originals = {path: path.read_bytes() for path in install.rglob("*") if path.is_file()}
+    state = open_draft_source(call, probe_json, key, file, source)
+    check_code_geometry(state)
+    x, y, width, height = state["boxes"][-1]
+    require(width > 16 and height > 16, f"source was too small for the input probe: {state['boxes']}")
+    click_fixture_point((round(x + 8), round(y + 8)))
+    until(lambda: (state := exact_draft_source(probe_json, key, file, source)) and state["sourceFocused"],
+          "real source click did not focus the editor")
+    fixture_input("key", "ctrl-home")
+    fixture_input("key", "spc")
+    if args.expect == "no-edit":
+        state = probe_json("sourceTabState")
+        require(state["visibleSource"] == source and state["sourceFocused"] and state["readOnly"],
+                "draft baseline did not observe the focused, unchanged read-only source")
+        print(f"PASS draft input prerequisites: focused real source and delivered QMP edit; {len(source)} characters unchanged")
+        capture("draft-input", win)
+        return None
+    edited = " " + source
+    until(lambda: exact_draft_source(probe_json, key, file, edited), "QMP edit did not change the rendered source")
+    journal = profile / "config" / "plugins" / owner / "data" / "drafts" / f"{plugin_id}-{source_id}" / "draft.json"
+
+    def saved():
+        if not journal.is_file():
+            return None
+        contents = journal.read_bytes()
+        return contents if json.loads(contents)["changes"] == {file: edited} else None
+
+    contents = until(saved, "no durable journal with the exact edited text")
+    current = observe_promotion("draft edit")
+    require(Path(unquote(urlsplit(current["source"]).path)).read_text() == edited,
+            "serving preview came from stale text")
+    require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
+            and not probe_json("livePreview")["native"], "typing changed native selection or installed files")
+    print("PASS draft edit: real source input, exact durable journal and serving revision; native unchanged")
+    capture("draft-input", win)
+    return key, file, edited, journal, contents, originals, before
 
 
 def check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry):
@@ -756,8 +888,9 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
     def observe_promotion(operation):
         previous = promoted[-1]
         receipt = until(lambda: (current := probe_json("watchPreview")) and current["revision"] != previous["revision"] and current,
-                        f"{operation} did not promote a new serving preview revision")
+                         f"{operation} did not promote a new serving preview revision")
         promoted.append(receipt)
+        return receipt
 
     require(not state["refused"] and not state["native"] and ADMITTED_CONSTRUCTION in log.read_text(),
             f"missing completion marker or an out-of-owner/refused view appeared: {state}")
@@ -781,6 +914,9 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
         check_code_tabs(args, call, win, capture, profile, owner, action, geometry)
     if args.case == "files":
         check_files(args, call, probe_json, profile, owner, win, capture, action, geometry, observe_promotion)
+    recovery = None
+    if args.case == "drafts":
+        recovery = check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before)
     if args.case in ("code-tabs", "files"):
         require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
                 "opening source changed installed/native state")
@@ -789,7 +925,11 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
         promoted.append(final)
     require(probe_json("releasePreview") == promoted[-1], "serving receipt changed at removal")
     check_release(promoted, profile, log)
+    if recovery:
+        action("close-window", win)
+        until(lambda: call("m9Editor", "editorVisible") == "false", "compositor close did not hide the editor")
     print(f"PASS live-preview: owner-scoped panel rendered; no refused/native view: {state}")
+    return recovery
 
 
 def main():
@@ -797,12 +937,15 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files"), default="window")
-    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files"), required=True)
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts"), default="window")
+    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
+    parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
     args = parser.parse_args()
     if (args.expect == "no-files" and args.case != "files") or (args.case == "files" and args.expect not in ("no-files", "green")):
         parser.error("--case files requires --expect no-files or green; no-files requires --case files")
+    if (args.expect == "no-edit" and args.case != "drafts") or (args.case == "drafts" and args.expect not in ("no-edit", "green")):
+        parser.error("--case drafts requires --expect no-edit or green; no-edit requires --case drafts")
     require(Path.cwd() == ROOT and Path(os.environ["TMPDIR"]) == ROOT / "tmp", "wrong guest workspace")
     require(command("id", "-un", check=True).stdout.strip() == "tester", "wrong guest account")
     dmi = command("sudo", "-n", "cat", "/sys/class/dmi/id/product_uuid", check=True).stdout.strip()

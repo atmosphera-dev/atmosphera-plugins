@@ -75,6 +75,7 @@
   IpcHandler {
     target: "m9Editor"
     function readiness(): string { return editorFixture.readiness(); }
+    function editorVisible(): bool { return !!editorFixture.window()?.visible; }
     function heroSubtitle(): string {
       const pane = editorFixture.find(editorFixture.window()?.contentItem, "playgroundEditorPane");
       // The archived red payload predates the subtitle's object name.
@@ -186,8 +187,10 @@
       };
       return JSON.stringify({opened: win.openedFile, hero: !!hero?.visible,
         visibleSource: editor?.visible && editor.width > 0 && editor.height > 0 ? editor.text : null,
-        tabs: tabs?.count ?? 0, tabLabel: tabs?.currentItem?.text, selected,
-        readOnly: editor?.readOnly, gutter: gutter?.text,
+         tabs: tabs?.count ?? 0,
+         tabLabel: editorFixture.find(tabs?.currentItem, "playgroundSourceTab")?.text ?? tabs?.currentItem?.text,
+         selected,
+         readOnly: editor?.readOnly, sourceFocused: !!editor?.activeFocus, gutter: gutter?.text,
         boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, band, gutter, editor].map(box) : null});
     }
     function filesTarget(): string {
@@ -219,7 +222,10 @@
       return JSON.stringify({title: control(find("FilesTitle")), popup: box(popup),
         pane: box(editorFixture.find(win.contentItem, "playgroundEditorPane")),
         band: box(editorFixture.find(win.contentItem, "playgroundEditorTools")),
-        buttonNaturalHeight: editorFixture.find(win.contentItem, "playgroundFilesButton")?.implicitHeight,
+         tool: box(editorFixture.find(win.contentItem, "playgroundFilesButton")),
+         buttonNaturalHeight: editorFixture.find(win.contentItem, "playgroundFilesButton")?.implicitHeight,
+         scale: win.theme.uiScaleRatio,
+         footer: box(editorFixture.find(win.contentItem, "playgroundDraftFooter")),
         viewport: box(editorFixture.find(win.contentItem, "playgroundCodeViewport")),
         listViewport: box(find("FilesListViewport")),
         busy: win.fileList.busy, error: win.fileList.error, add: control(find("NewFile")),
@@ -229,6 +235,46 @@
           return {read: control(read), description: read?.fileDescription ?? "",
             remove: control(find("DeleteFile:" + path))};
         })});
+    }
+    function draftUnits(): string {
+      const key = "source:plugin", file = "Bits.qml";
+      const a = M9Documents.select(M9Documents.empty(), key, file, "Plugin");
+      const read = M9Documents.settle(a.state, a.request, {ok: true, value: "before"});
+      const edited = M9Documents.edit(read, a.request, "after");
+      if (edited.tabs[0].text !== "after" || M9Documents.edit(edited, {}, "wrong") !== edited
+          || M9Documents.close(edited, a.request).tabs.length || M9Documents.lineOffset("a\nb\n", 3) !== 4
+          || M9Documents.lineOffset("a\nb\n", 4) !== -1)
+        return "document identity, close or line location";
+      const first = M9Drafts.startWrite(M9Drafts.empty(), file, "first");
+      const last = M9Drafts.startWrite(first.state, file, "after");
+      const failed = M9Drafts.finishWrite(last.state, last.write, {ok: false});
+      if (M9Drafts.finishWrite(last.state, first.write, {ok: true}) !== last.state
+          || M9Drafts.status(failed) !== "editor.draft-write-failed" || !M9Drafts.dirty(failed, file)
+          || failed.writes.get(file).text !== "after" || M9Drafts.canApply(failed)
+          || M9Drafts.forgetWrite(failed, file, last.write) !== failed
+          || M9Drafts.dirty(M9Drafts.forgetWrite(failed, file, failed.writes.get(file)), file))
+        return "stale write, failed persistence or exact forget";
+      const draft = {id: "7", generation: 2, changes: {[file]: "after", "Main.qml": "native only"}};
+      const saved = M9Drafts.withJournal(M9Drafts.finishWrite(last.state, last.write, {ok: true}), draft);
+      const staged = {draft, generation: 12};
+      const error = {relativeFile: file, line: 2, column: 4, message: "Missing value"};
+      const bad = M9Preview.feedback(staged, [{generation: 12, status: "failed", errors: [error]}]);
+      const refusal = M9Preview.feedback(staged, [{generation: 12, status: "static-refusal", errors: []}]);
+      if (M9Preview.feedback(staged, [{generation: 11, status: "loaded", errors: []}])
+          || M9Preview.diagnostic(bad.errors, file) !== error || bad.ready || !refusal.ready || refusal.showingDraft
+          || !M9Drafts.dirty(saved, file) || M9Drafts.canApply(M9Drafts.withFeedback(saved, bad))
+          || M9Drafts.withFeedback(saved, {draft: {id: "7", generation: 1}, ready: true}) !== saved
+          || Object.keys(M9Preview.draftChanges(draft.changes, ["Main.qml"])).join() !== file)
+        return "matching generation, refusal, diagnostic or file-only edits";
+      const applying = M9Drafts.startApply(M9Drafts.withFeedback(saved, refusal));
+      const failedApply = M9Drafts.finishApply(applying, draft, {ok: false});
+      const typed = M9Drafts.startWrite(applying, file, "newer").state;
+      const applied = M9Drafts.finishApply(typed, draft, {ok: true});
+      if (applying.applying !== draft || M9Drafts.canApply(applying) || !M9Drafts.canApply(failedApply)
+          || M9Drafts.status(failedApply) !== "editor.draft-apply-failed" || applied.journal
+          || !M9Drafts.dirty(applied, file) || applied.writes.get(file).text !== "newer")
+        return "explicit Apply and typing after request";
+      return "PASS";
     }
     function filesUnits(): string {
       const entries = {settings: "Prefs.qml", main: "Main.qml", barWidget: "Odd.qml"};

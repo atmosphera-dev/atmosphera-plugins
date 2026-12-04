@@ -16,6 +16,7 @@ Rectangle {
   readonly property var tickets: new Map()
   readonly property var pending: new Map()
   signal fileRequested(string key, string file)
+  signal feedbackReady(string key, var feedback)
   readonly property real uiScale: theme.uiScaleRatio
   readonly property real horizontalBarSize: 31 * uiScale
   readonly property real verticalBarSize: 33 * uiScale
@@ -73,8 +74,13 @@ Rectangle {
     item.destroy();
   }
 
+  function invalidate(key) {
+    tickets.delete(key);
+    pending.delete(key);
+  }
+
   function schedule(plugin) {
-    tickets.delete(plugin.pluginId);
+    invalidate(plugin.pluginId);
     pending.set(plugin.pluginId, plugin);
     reloadTimer.restart();
   }
@@ -89,7 +95,7 @@ Rectangle {
   function load(plugin) {
     const key = plugin.pluginId;
     const current = reviseFrames(plugin);
-    const ticket = {};
+    const ticket = {staged: null};
     const liveTickets = tickets;
     liveTickets.set(key, ticket);
     stagePreview(key).then(result => {
@@ -108,16 +114,27 @@ Rectangle {
           root.schedule(plugin);
           return;
         }
+        ticket.staged = staged;
         for (const item of current.values()) {
           if (staged.admissions[item.role]?.admitted && root.previewEntries(key)[item.role] === item.file)
             item.mount(staged, hold);
           else
-            item.refuse();
+            item.refuse(staged.generation);
         }
+        root.refreshFeedback(key);
       } finally {
         hold.finish();
       }
     });
+  }
+
+  function refreshFeedback(key) {
+    const staged = tickets.get(key)?.staged;
+    if (!staged)
+      return;
+    const status = Preview.feedback(staged, Array.from(frames.get(key).values(), item => item.attempt));
+    if (status)
+      feedbackReady(key, status);
   }
 
   function remove(key) {
@@ -159,6 +176,7 @@ Rectangle {
       height: Math.min(implicitHeight, canvas.height)
       selected: root.openedFile?.key === pluginKey && root.openedFile?.file === file
       onActivated: (plugin, path) => root.fileRequested(plugin, path)
+      onAttemptChanged: root.refreshFeedback(pluginKey)
     }
   }
 

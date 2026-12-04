@@ -14,9 +14,16 @@ Item {
   required property var tabs
   required property int openedIndex
   required property var fileList
+  required property var isDirty
+  required property string draftStatus
+  required property bool canApply
+  required property var diagnostic
   readonly property var document: tabs[openedIndex] ?? null
   readonly property real uiScale: theme.uiScaleRatio
   signal tabRequested(string key, string file)
+  signal tabClosed(var request)
+  signal textEdited(var request, string text)
+  signal applyRequested()
   signal filesRequested()
   signal filesDismissed()
   signal fileRequested(string file)
@@ -69,6 +76,7 @@ Item {
       objectName: "playgroundEditorTools"
       Layout.fillWidth: true
       Layout.fillHeight: false
+      Layout.preferredHeight: 44 * root.uiScale
       visible: root.hasWorkspacePlugins
       spacing: 0
 
@@ -89,46 +97,77 @@ Item {
         currentIndex: root.openedIndex
         onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
 
-        delegate: Button {
-          id: tabButton
+        delegate: ColumnLayout {
+          id: tabRow
 
           required property int index
           readonly property var row: root.tabs[index]
           readonly property bool selected: root.openedIndex === index
-          readonly property bool engaged: hovered || down
-
-          objectName: "playgroundSourceTab"
           height: tabsView.height
-          width: Math.min(implicitWidth, tabsView.width - 2 * root.theme.marginS)
-          padding: root.theme.marginL
-          text: row ? Documents.label(root.tabs, row) : ""
-          hoverEnabled: true
-          Accessible.role: Accessible.PageTab
-          Accessible.selected: selected
-          onClicked: if (row) root.tabRequested(row.key, row.file)
+          width: Math.max(0, Math.min(implicitWidth, tabsView.width - 2 * root.theme.marginS))
+          spacing: 0
 
-          contentItem: Text {
-            text: tabButton.text
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-            color: tabButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
-            font.pixelSize: 13 * root.uiScale
-            font.weight: tabButton.selected ? root.theme.fontWeightSemiBold : root.theme.fontWeightMedium
+          RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
+            Button {
+              id: tabButton
+
+              readonly property bool engaged: hovered || down
+              objectName: "playgroundSourceTab"
+              Layout.fillWidth: true
+              Layout.fillHeight: true
+              leftPadding: root.theme.marginL
+              rightPadding: root.theme.marginS
+              text: tabRow.row ? Documents.label(root.tabs, tabRow.row) : ""
+              hoverEnabled: true
+              Accessible.role: Accessible.PageTab
+              Accessible.selected: tabRow.selected
+              onClicked: if (tabRow.row) root.tabRequested(tabRow.row.key, tabRow.row.file)
+
+              contentItem: RowLayout {
+                spacing: root.theme.marginS
+
+                Rectangle {
+                  Layout.preferredWidth: 8 * root.uiScale
+                  Layout.preferredHeight: Layout.preferredWidth
+                  radius: width / 2
+                  visible: !!tabRow.row && root.isDirty(tabRow.row)
+                  color: root.theme.mStandout
+                }
+
+                Text {
+                  Layout.fillWidth: true
+                  text: tabButton.text
+                  elide: Text.ElideRight
+                  color: tabButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
+                  font.pixelSize: 13 * root.uiScale
+                  font.weight: tabRow.selected ? root.theme.fontWeightSemiBold : root.theme.fontWeightMedium
+                }
+              }
+
+              background: Rectangle {
+                color: tabButton.engaged ? root.theme.mHover : "transparent"
+                border.color: root.theme.mPrimary
+                border.width: tabButton.visualFocus ? root.theme.borderS : 0
+              }
+            }
+
+            WindowIconButton {
+              objectName: "playgroundCloseTab"
+              theme: root.theme
+              iconName: "x"
+              label: root.tr("editor.close-file", {file: tabRow.row?.file ?? ""})
+              onClicked: if (tabRow.row) root.tabClosed(tabRow.row.request)
+            }
           }
 
-          background: Rectangle {
-            color: tabButton.engaged ? root.theme.mHover : "transparent"
-            border.color: root.theme.mPrimary
-            border.width: tabButton.visualFocus ? root.theme.borderS : 0
-
-            Rectangle {
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.bottom: parent.bottom
-              height: 2 * root.theme.borderS
-              visible: tabButton.selected
-              color: root.theme.mPrimary
-            }
+          Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 2 * root.theme.borderS
+            color: tabRow.selected ? root.theme.mPrimary : "transparent"
           }
         }
       }
@@ -153,26 +192,83 @@ Item {
       color: root.theme.mOutline
     }
 
-    Item {
+    ColumnLayout {
+      id: body
       Layout.fillWidth: true
       Layout.fillHeight: true
-
-      CodeEditor {
-        anchors.fill: parent
-        theme: root.theme
-        visible: root.document?.text !== undefined
-        sourceText: root.document?.text ?? ""
-      }
+      spacing: 0
 
       Text {
-        anchors.centerIn: parent
-        width: Math.max(0, parent.width - 2 * root.theme.marginL)
-        visible: !!root.document && root.document.text === undefined
-        text: root.tr(root.document?.failed ? "editor.source-unavailable" : "editor.source-loading")
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        color: root.theme.mOnSurfaceVariant
-        font.pixelSize: 15 * root.uiScale
+        objectName: "playgroundDiagnostic"
+        Layout.fillWidth: true
+        Layout.margins: root.theme.marginL
+        visible: !!root.document && !!root.diagnostic
+        text: root.diagnostic ? root.tr(root.diagnostic.line ? "editor.error-location" : "editor.error-file", {
+          file: root.diagnostic.relativeFile, line: root.diagnostic.line, column: root.diagnostic.column ?? "-",
+          message: root.diagnostic.message}) : ""
+        elide: Text.ElideRight
+        color: root.theme.mError
+        font.pixelSize: root.theme.fontSizeS
+      }
+
+      Item {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+
+        CodeEditor {
+          anchors.fill: parent
+          theme: root.theme
+          visible: root.document?.text !== undefined
+          sourceText: root.document?.text ?? ""
+          diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
+          onTextEdited: text => root.textEdited(root.document?.request, text)
+        }
+
+        Text {
+          anchors.centerIn: parent
+          width: Math.max(0, parent.width - 2 * root.theme.marginL)
+          visible: !!root.document && root.document.text === undefined
+          text: root.tr(root.document?.failed ? "editor.source-unavailable" : "editor.source-loading")
+          horizontalAlignment: Text.AlignHCenter
+          wrapMode: Text.WordWrap
+          color: root.theme.mOnSurfaceVariant
+          font.pixelSize: 15 * root.uiScale
+        }
+      }
+    }
+
+    Rectangle {
+      visible: footer.visible
+      Layout.fillWidth: true
+      Layout.preferredHeight: root.theme.borderS
+      color: root.theme.mOutline
+    }
+
+    RowLayout {
+      id: footer
+      objectName: "playgroundDraftFooter"
+      visible: !!root.document && !!root.draftStatus
+      Layout.fillWidth: true
+      Layout.preferredHeight: 60 * root.uiScale - root.theme.borderS
+      Layout.leftMargin: root.theme.marginXL
+      Layout.rightMargin: root.theme.marginXL
+      spacing: root.theme.marginM
+
+      Text {
+        objectName: "playgroundDraftStatus"
+        Layout.fillWidth: true
+        text: footer.visible ? root.tr(root.draftStatus) : ""
+        elide: Text.ElideRight
+        color: root.theme.mStandout
+        font.pixelSize: root.theme.fontSizeS
+      }
+
+      NButton {
+        objectName: "playgroundApply"
+        text: root.tr("editor.apply")
+        enabled: root.canApply
+        keyboardAccessible: true
+        onClicked: root.applyRequested()
       }
     }
   }
@@ -182,7 +278,7 @@ Item {
     x: toolsBand.width - width
     y: toolsBand.height
     paneWidthLimit: toolsBand.width
-    paneHeightLimit: root.height - toolsBand.height
+    paneHeightLimit: body.height
     theme: root.theme
     tr: root.tr
     list: root.fileList

@@ -26,6 +26,9 @@ Item {
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
       readFile: (key, file) => engine.readFile(key, file)
+      recoverDraft: key => engine.recoverDraft(key)
+      recordDraft: (key, file, text) => engine.recordDraft(key, file, text)
+      applyDraft: (key, id, generation) => engine.applyDraft(key, id, generation)
       openEditorFiles: key => engine.openEditorFiles(key)
       newFile: (key, file) => engine.newFile(key, file)
       deleteAddedFile: (key, file) => engine.deleteAddedFile(key, file)
@@ -34,8 +37,8 @@ Item {
 
   Connections {
     target: engine
-    function onDraftChanged(pluginId) { root.editorWindow?.refreshPreview(pluginId); }
-    function onHistoryChanged(pluginId) { root.editorWindow?.refreshPreview(pluginId); }
+    function onDraftChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
+    function onHistoryChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
   }
 
   function toggleEditor() {

@@ -556,10 +556,7 @@ Item {
   }
 
   function _previewDraftChanges(draft, entries) {
-    const changes = Object.assign(Object.create(null), draft.changes);
-    if (typeof entries.main === "string")
-      delete changes[entries.main];
-    return changes;
+    return Preview.draftChanges(draft.changes, _previewExclusions(entries));
   }
 
   function _previewExclusions(entries) {
@@ -597,7 +594,8 @@ Item {
             const admissions = {};
             for (const [role, receipt] of results)
               admissions[role] = receipt;
-            return {root: revision, release, directory, generation, declaration, admissions};
+            return {root: revision, release, directory, generation, declaration, admissions,
+              draft: draft ? {id: draft.id, generation: draft.generation} : null};
           });
         });
       });

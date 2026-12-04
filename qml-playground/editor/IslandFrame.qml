@@ -63,17 +63,17 @@ FocusScope {
     }
   }
 
-  function refuse() {
+  function refuse(generation = 0) {
     // No request with refused bytes. Cancel a not-yet-loaded older attempt
     // before it can promote; release() may then also retire its old content.
     if (surface.status === "loading")
       surface.release();
-    attempt = {status: "static-refusal", serving: surface.receipt?.servingRevisionId, errors: []};
+    attempt = {generation, status: "static-refusal", serving: surface.receipt?.servingRevisionId, errors: []};
   }
 
   function mount(staged, hold) {
     const request = Preview.requestFor(staged, hostId);
-    attempt = {requestId: request.requestId, viewId: surface.viewId, status: "loading",
+    attempt = {requestId: request.requestId, viewId: surface.viewId, generation: staged.generation, status: "loading",
       serving: attempt.serving, errors: []};
     surface.requestRevision(request, hold.retain());
   }
