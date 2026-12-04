@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var refreshIntervalField: pluginApi?.field("refreshInterval") ?? null
@@ -27,7 +28,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -39,7 +40,7 @@ ColumnLayout {
   // Refresh Interval
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.refreshInterval")

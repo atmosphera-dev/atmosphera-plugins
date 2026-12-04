@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 import qs.Services.System
 
 Rectangle {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -16,20 +16,20 @@ Rectangle {
     property string widgetId: ""
     property string section: ""
 
-    implicitWidth: row.implicitWidth + Style.marginM * 2
-    implicitHeight: root.layout?.barHeight ?? Style.barHeight
+    implicitWidth: row.implicitWidth + root.theme.marginM * 2
+    implicitHeight: root.layout?.barHeight ?? root.theme.barHeight
 
-    color: Style.capsuleColor
-    radius: Style.radiusM
+    color: root.theme.capsuleColor
+    radius: root.theme.radiusM
 
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
             icon: "letter-v"
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
         }
     }
 

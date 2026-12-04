@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
@@ -9,6 +8,7 @@ import qs.Widgets
 // colour (Color.mPrimary) when the dGPU is awake / driving a display, and a neutral
 // colour (Color.mOnSurface) when it is asleep. Hidden when no NVIDIA dGPU is present.
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -43,12 +43,12 @@ AtmoIconButton {
     });
   }
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
-  customRadius: Style.radiusL
-  colorBg: Style.capsuleColor
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  customRadius: root.theme.radiusL
+  colorBg: root.theme.capsuleColor
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
 
   Item {
     id: mark
@@ -72,10 +72,10 @@ AtmoIconButton {
       anchors.fill: eyeImg
       source: eyeImg
       colorization: 1.0
-      colorizationColor: root.lit ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+      colorizationColor: root.lit ? root.theme.mPrimary : root.theme.mOnSurface
       Behavior on colorizationColor {
         ColorAnimation {
-          duration: Style.animationFast
+          duration: root.theme.animationFast
         }
       }
     }

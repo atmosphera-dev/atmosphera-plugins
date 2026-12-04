@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,14 +8,15 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 360 * Style.uiScaleRatio
-  readonly property real maxHeight: 580 * Style.uiScaleRatio
-  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + Style.marginL * 2, maxHeight)
+  property real contentPreferredWidth: 360 * root.theme.uiScaleRatio
+  readonly property real maxHeight: 580 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + root.theme.marginL * 2, maxHeight)
   readonly property bool allowAttach: true
 
   anchors.fill: parent
@@ -86,19 +89,19 @@ Item {
       id: contentColumn
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       // Header
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
           icon: "moon-stars"
-          pointSize: Style.fontSizeXL
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeXL
+          color: root.theme.mPrimary
           Layout.alignment: Qt.AlignVCenter
         }
 
@@ -107,16 +110,16 @@ Item {
 
           NText {
             text: pluginApi?.tr("panel.title") || "Prayer Times"
-            pointSize: Style.fontSizeL
+            pointSize: root.theme.fontSizeL
             font.weight: Font.Bold
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
           }
 
           NText {
             visible: hijriDateStr !== ""
             text: hijriDateStr !== "" ? `${hijriMonthName} ${hijriYear} AH` : ""
-            pointSize: Style.fontSizeS
-            color: isRamadan ? AtmoColor.mPrimary : AtmoColor.mSecondary
+            pointSize: root.theme.fontSizeS
+            color: isRamadan ? root.theme.mPrimary : root.theme.mSecondary
           }
         }
 
@@ -155,8 +158,8 @@ Item {
       NText {
         visible: gregorianDateStr !== ""
         text: gregorianDateStr
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mSecondary
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mSecondary
       }
 
       NDivider {
@@ -167,15 +170,15 @@ Item {
       // Countdown or past-Iftar message
       Rectangle {
         Layout.fillWidth: true
-        implicitHeight: countdownColumn.implicitHeight + Style.marginM * 2
-        color: iftarPassed ? AtmoColor.mSurfaceVariant : Qt.alpha(AtmoColor.mPrimary, 0.12)
-        radius: Style.radiusL
+        implicitHeight: countdownColumn.implicitHeight + root.theme.marginM * 2
+        color: iftarPassed ? root.theme.mSurfaceVariant : Qt.alpha(root.theme.mPrimary, 0.12)
+        radius: root.theme.radiusL
         visible: prayerTimings !== null
 
         ColumnLayout {
           id: countdownColumn
           anchors.centerIn: parent
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           NText {
             Layout.alignment: Qt.AlignHCenter
@@ -183,25 +186,25 @@ Item {
               if (iftarPassed) return pluginApi?.tr("panel.iftarPassed") || "Iftar has passed";
               return pluginApi?.tr("panel.iftarIn") || "Iftar in";
             }
-            pointSize: Style.fontSizeS
-            color: iftarPassed ? AtmoColor.mSecondary : AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeS
+            color: iftarPassed ? root.theme.mSecondary : root.theme.mPrimary
           }
 
           NText {
             Layout.alignment: Qt.AlignHCenter
             visible: !iftarPassed && secondsToIftar > 0
             text: formatCountdown(secondsToIftar)
-            pointSize: Style.fontSizeXXL
+            pointSize: root.theme.fontSizeXXL
             font.weight: Font.Bold
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
           }
 
           NText {
             Layout.alignment: Qt.AlignHCenter
             visible: !iftarPassed && prayerTimings !== null && prayerTimings.Maghrib !== undefined
             text: formatTime(prayerTimings?.Maghrib || "")
-            pointSize: iftarPassed ? Style.fontSizeXL : Style.fontSizeM
-            color: iftarPassed ? AtmoColor.mOnSurface : AtmoColor.mSecondary
+            pointSize: iftarPassed ? root.theme.fontSizeXL : root.theme.fontSizeM
+            color: iftarPassed ? root.theme.mOnSurface : root.theme.mSecondary
           }
         }
       }
@@ -209,7 +212,7 @@ Item {
       // Loading / error state
       Item {
         Layout.fillWidth: true
-        implicitHeight: Style.baseWidgetSize
+        implicitHeight: root.theme.baseWidgetSize
         visible: isLoading || hasError
 
         NBusyIndicator {
@@ -222,8 +225,8 @@ Item {
           anchors.centerIn: parent
           visible: hasError && !isLoading
           text: errorMessage || (pluginApi?.tr("error.generic") || "Failed to load prayer times")
-          color: AtmoColor.mError
-          pointSize: Style.fontSizeS
+          color: root.theme.mError
+          pointSize: root.theme.fontSizeS
           wrapMode: Text.Wrap
           horizontalAlignment: Text.AlignHCenter
           width: parent.width
@@ -241,7 +244,7 @@ Item {
         ColumnLayout {
           id: prayerListColumn
           width: parent.width
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Repeater {
             model: root.prayerOrder
@@ -256,46 +259,46 @@ Item {
 
               Layout.fillWidth: true
               implicitWidth: parent.width
-              implicitHeight: rowLayout.implicitHeight + Style.marginS * 2
-              radius: Style.radiusM
+              implicitHeight: rowLayout.implicitHeight + root.theme.marginS * 2
+              radius: root.theme.radiusM
               color: {
-                if (isHighlightIftar) return Qt.alpha(AtmoColor.mPrimary, 0.15);
-                if (isHighlightSuhoor) return Qt.alpha(AtmoColor.mSecondary, 0.12);
-                return AtmoColor.mSurfaceVariant;
+                if (isHighlightIftar) return Qt.alpha(root.theme.mPrimary, 0.15);
+                if (isHighlightSuhoor) return Qt.alpha(root.theme.mSecondary, 0.12);
+                return root.theme.mSurfaceVariant;
               }
 
               RowLayout {
                 id: rowLayout
                 anchors {
                   fill: parent
-                  leftMargin: Style.marginM
-                  rightMargin: Style.marginM
-                  topMargin: Style.marginS
-                  bottomMargin: Style.marginS
+                  leftMargin: root.theme.marginM
+                  rightMargin: root.theme.marginM
+                  topMargin: root.theme.marginS
+                  bottomMargin: root.theme.marginS
                 }
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 AtmoIcon {
                   icon: modelData.icon
-                  pointSize: Style.fontSizeM
-                  color: isHighlightIftar ? AtmoColor.mPrimary : (isHighlightSuhoor ? AtmoColor.mSecondary : AtmoColor.mOnSurfaceVariant)
+                  pointSize: root.theme.fontSizeM
+                  color: isHighlightIftar ? root.theme.mPrimary : (isHighlightSuhoor ? root.theme.mSecondary : root.theme.mOnSurfaceVariant)
                   Layout.alignment: Qt.AlignVCenter
                 }
 
                 NText {
                   text: pluginApi?.tr(modelData.labelKey) || modelData.key
-                  pointSize: Style.fontSizeM
-                  font.weight: isHighlighted ? Style.fontWeightSemiBold : Style.fontWeightRegular
-                  color: isHighlightIftar ? AtmoColor.mPrimary : (isHighlightSuhoor ? AtmoColor.mSecondary : AtmoColor.mOnSurface)
+                  pointSize: root.theme.fontSizeM
+                  font.weight: isHighlighted ? root.theme.fontWeightSemiBold : root.theme.fontWeightRegular
+                  color: isHighlightIftar ? root.theme.mPrimary : (isHighlightSuhoor ? root.theme.mSecondary : root.theme.mOnSurface)
                   Layout.fillWidth: true
                   Layout.alignment: Qt.AlignVCenter
                 }
 
                 NText {
                   text: rawTime ? formatTime(rawTime) : "—"
-                  pointSize: Style.fontSizeM
-                  font.weight: isHighlighted ? Style.fontWeightBold : Style.fontWeightRegular
-                  color: isHighlightIftar ? AtmoColor.mPrimary : (isHighlightSuhoor ? AtmoColor.mSecondary : AtmoColor.mOnSurface)
+                  pointSize: root.theme.fontSizeM
+                  font.weight: isHighlighted ? root.theme.fontWeightBold : root.theme.fontWeightRegular
+                  color: isHighlightIftar ? root.theme.mPrimary : (isHighlightSuhoor ? root.theme.mSecondary : root.theme.mOnSurface)
                   Layout.alignment: Qt.AlignVCenter
                 }
               }
@@ -312,19 +315,19 @@ Item {
 
         ColumnLayout {
           anchors.centerIn: parent
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: "moon-stars"
-            pointSize: Style.fontSizeXXXL
-            color: AtmoColor.mSecondary
+            pointSize: root.theme.fontSizeXXXL
+            color: root.theme.mSecondary
             Layout.alignment: Qt.AlignHCenter
           }
 
           NText {
             text: pluginApi?.tr("panel.configure") || "Configure your city in settings"
-            color: AtmoColor.mSecondary
-            pointSize: Style.fontSizeM
+            color: root.theme.mSecondary
+            pointSize: root.theme.fontSizeM
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             Layout.alignment: Qt.AlignHCenter

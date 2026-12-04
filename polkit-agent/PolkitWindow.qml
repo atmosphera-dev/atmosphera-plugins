@@ -10,6 +10,7 @@ import qs.Commons
 import qs.Widgets
 
 PanelWindow {
+    readonly property var theme: pluginApi?.theme ?? null
     id: polkitWindow
    
     property AuthFlow flow
@@ -79,11 +80,11 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    readonly property real shadowPadding: Style.shadowBlurMax + Style.marginL
+    readonly property real shadowPadding: polkitWindow.theme.shadowBlurMax + polkitWindow.theme.marginL
 
     // Explicit size - include shadowPadding so the shadow isn't clipped at window corners
-    implicitWidth: 400 * Style.uiScaleRatio + shadowPadding * 2
-    implicitHeight: contentLayout.implicitHeight + (Style.marginL * 2) + shadowPadding * 2
+    implicitWidth: 400 * polkitWindow.theme.uiScaleRatio + shadowPadding * 2
+    implicitHeight: contentLayout.implicitHeight + (polkitWindow.theme.marginL * 2) + shadowPadding * 2
 
     color: "transparent"
 
@@ -138,30 +139,30 @@ PanelWindow {
         Rectangle {
             id: customBackground
             anchors.fill: parent
-            radius: Style.radiusL
-            color: Qt.alpha(AtmoColor.mSurface, 0.95)
-            border.color: (flow && (flow.failed || flow.supplementaryIsError)) ? AtmoColor.mError : AtmoColor.mOutline
-            border.width: Style.borderS
+            radius: polkitWindow.theme.radiusL
+            color: Qt.alpha(polkitWindow.theme.mSurface, 0.95)
+            border.color: (flow && (flow.failed || flow.supplementaryIsError)) ? polkitWindow.theme.mError : polkitWindow.theme.mOutline
+            border.width: polkitWindow.theme.borderS
             
             Behavior on border.color {
-                ColorAnimation { duration: Style.animationFast }
+                ColorAnimation { duration: polkitWindow.theme.animationFast }
             }
         }
 
         ColumnLayout {
             id: contentLayout
             anchors.centerIn: parent
-            width: parent.width - (Style.marginL * 2)
-            spacing: Style.marginM
+            width: parent.width - (polkitWindow.theme.marginL * 2)
+            spacing: polkitWindow.theme.marginM
 
             // Header with Icon
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: polkitWindow.theme.marginM
 
                 NImageRounded {
-                    Layout.preferredWidth: Style.fontSizeXXL * 2
-                    Layout.preferredHeight: Style.fontSizeXXL * 2
+                    Layout.preferredWidth: polkitWindow.theme.fontSizeXXL * 2
+                    Layout.preferredHeight: polkitWindow.theme.fontSizeXXL * 2
                     imagePath: Settings.preprocessPath(Settings.data.general.avatarImage) || ((flow && flow.iconName) ? Quickshell.iconPath(flow.iconName) : "")
                     fallbackIcon: "lock"
                     borderWidth: 0
@@ -169,21 +170,21 @@ PanelWindow {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginXS
+                    spacing: polkitWindow.theme.marginXS
 
                     NText {
                         text: polkitWindow.resolvedMessage || (flow ? flow.message : (pluginApi ? pluginApi.tr("window.title") : "Authentication Required"))
-                        pointSize: Style.fontSizeL
-                        font.weight: Style.fontWeightBold
-                        color: AtmoColor.mOnSurface
+                        pointSize: polkitWindow.theme.fontSizeL
+                        font.weight: polkitWindow.theme.fontWeightBold
+                        color: polkitWindow.theme.mOnSurface
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
 
                     NText {
                         text: flow ? flow.actionId : ""
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: polkitWindow.theme.fontSizeXS
+                        color: polkitWindow.theme.mOnSurfaceVariant
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                         visible: text !== ""
@@ -195,8 +196,8 @@ PanelWindow {
             NText {
                 visible: flow && flow.supplementaryMessage !== ""
                 text: flow ? flow.supplementaryMessage : ""
-                pointSize: Style.fontSizeS
-                color: (flow && flow.supplementaryIsError) ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+                pointSize: polkitWindow.theme.fontSizeS
+                color: (flow && flow.supplementaryIsError) ? polkitWindow.theme.mError : polkitWindow.theme.mOnSurfaceVariant
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
@@ -221,15 +222,15 @@ PanelWindow {
             // Actions
             RowLayout {
                 Layout.fillWidth: true
-                Layout.topMargin: Style.marginS
-                spacing: Style.marginM
+                Layout.topMargin: polkitWindow.theme.marginS
+                spacing: polkitWindow.theme.marginM
 
                 Item { Layout.fillWidth: true } // Spacer
 
                 NButton {
                     text: pluginApi ? pluginApi.tr("action.cancel") : "Cancel"
-                    backgroundColor: AtmoColor.mSurfaceVariant
-                    textColor: AtmoColor.mOnSurfaceVariant
+                    backgroundColor: polkitWindow.theme.mSurfaceVariant
+                    textColor: polkitWindow.theme.mOnSurfaceVariant
                     outlined: false
                     onClicked: {
                         if (flow) flow.cancelAuthenticationRequest()
@@ -238,8 +239,8 @@ PanelWindow {
 
                 NButton {
                     text: pluginApi ? pluginApi.tr("action.authenticate") : "Authenticate"
-                    backgroundColor: AtmoColor.mPrimary
-                    textColor: AtmoColor.mOnPrimary
+                    backgroundColor: polkitWindow.theme.mPrimary
+                    textColor: polkitWindow.theme.mOnPrimary
                     enabled: flow && flow.isResponseRequired
                     onClicked: {
                         if (flow) {

@@ -8,13 +8,14 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
   property ShellScreen screen
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: (pluginApi?.pluginSettings?.panelWidth ?? 600) * Style.uiScaleRatio
-  property real contentPreferredHeight: (pluginApi?.pluginSettings?.panelHeight ?? 400) * Style.uiScaleRatio
+  property real contentPreferredWidth: (pluginApi?.pluginSettings?.panelWidth ?? 600) * root.theme.uiScaleRatio
+  property real contentPreferredHeight: (pluginApi?.pluginSettings?.panelHeight ?? 400) * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
   anchors.fill: parent
 
@@ -143,21 +144,21 @@ Item {
     id: panelContainer
     anchors.fill: parent
     color: "transparent"
-    radius: Style.radiusL
+    radius: root.theme.radiusL
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // Header
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
           icon: "file-text"
-          pointSize: Style.fontSizeL
+          pointSize: root.theme.fontSizeL
         }
 
         NText {
@@ -168,7 +169,7 @@ Item {
             }
             return pluginApi?.tr("panel.header.title") || "Scratchpad";
           }
-          pointSize: Style.fontSizeL
+          pointSize: root.theme.fontSizeL
           font.weight: Font.Bold
           Layout.fillWidth: true
         }
@@ -187,15 +188,15 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusM
-        border.color: AtmoColor.mOutline
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusM
+        border.color: root.theme.mOutline
         border.width: 1
 
         NScrollView {
           id: scrollView
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           handleWidth: 5
 
           ScrollBar.horizontal.onPositionChanged: {
@@ -211,7 +212,7 @@ Item {
             placeholderText: pluginApi?.tr("panel.placeholder") || "Start typing your notes here..."
             wrapMode: TextArea.Wrap
             selectByMouse: true
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             font.pixelSize: root.fontSize
             font.family: root.useMonospace ? Settings.data.ui.fontFixed : Settings.data.ui.fontDefault
             background: Item {}
@@ -239,8 +240,8 @@ Item {
           var wordText = pluginApi?.tr("panel.stats.words") || "words";
           return chars + " " + charText + " · " + words + " " + wordText;
         }
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         Layout.alignment: Qt.AlignRight
       }
     }

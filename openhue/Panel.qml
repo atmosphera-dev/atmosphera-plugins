@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginPanelSlot)
@@ -19,8 +19,8 @@ Item {
   readonly property bool panelAnchorRight: true
 
   // Preferred dimensions
-  property real contentPreferredWidth: 420 * Style.uiScaleRatio
-  property real contentPreferredHeight: panelContainer.implicitHeight + Style.marginL * 2
+  property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: panelContainer.implicitHeight + root.theme.marginL * 2
 
   property int activeTabIdx: 0
 
@@ -42,34 +42,34 @@ Item {
     id: panelContainer
     anchors {
       fill: parent
-      margins: Style.marginL
+      margins: root.theme.marginL
     }
-    spacing: Style.marginL
+    spacing: root.theme.marginL
 
     // header
     NBox {
       Layout.fillWidth: true
-      implicitHeight: headerRow.implicitHeight + (Style.marginM * 2)
+      implicitHeight: headerRow.implicitHeight + (root.theme.marginM * 2)
 
       RowLayout {
         id: headerRow
         anchors {
           fill: parent
-          margins: Style.marginM
+          margins: root.theme.marginM
         }
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
           icon: "lamp"
-          pointSize: Style.fontSizeXXL
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeXXL
+          color: root.theme.mPrimary
         }
 
         NText {
           text: "Hue lights"
-          pointSize: Style.fontSizeL
-          font.weight: Style.fontWeightBold
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeL
+          font.weight: root.theme.fontWeightBold
+          color: root.theme.mOnSurface
           Layout.fillWidth: true
         }
 
@@ -77,7 +77,7 @@ Item {
           tooltipApi: root.pluginApi
           icon: "close"
           tooltipText: "Close"
-          baseSize: Style.baseWidgetSize * 0.8
+          baseSize: root.theme.baseWidgetSize * 0.8
           onClicked: {
             pluginApi.closePanel(screen)
           }
@@ -124,7 +124,7 @@ Item {
         contentWidth: availableWidth
 
         ColumnLayout {
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           width: parent.width
 
           Repeater {
@@ -133,7 +133,7 @@ Item {
             NBox {
               id: lightBox
               Layout.fillWidth: true
-              Layout.preferredHeight: lightCol.implicitHeight + (Style.marginM * 2)
+              Layout.preferredHeight: lightCol.implicitHeight + (root.theme.marginM * 2)
 
               required property var modelData
               readonly property string id: modelData.id || "0"
@@ -144,17 +144,17 @@ Item {
 
               RowLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginL
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginL
+                spacing: root.theme.marginM
 
                 ColumnLayout {
                   id: lightCol
                   Layout.fillWidth: true
-                  spacing: Style.marginXS
+                  spacing: root.theme.marginXS
 
                   NLabel {
                     label: lightBox.name
-                    labelColor: AtmoColor.mPrimary
+                    labelColor: root.theme.mPrimary
                     Layout.fillWidth: true
                   }
 
@@ -195,7 +195,7 @@ Item {
         contentWidth: availableWidth
 
         ColumnLayout {
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           width: parent.width
 
           Repeater {
@@ -204,7 +204,7 @@ Item {
             NBox {
               id: roomBox
               Layout.fillWidth: true
-              Layout.preferredHeight: roomCol.implicitHeight + (Style.marginM * 2)
+              Layout.preferredHeight: roomCol.implicitHeight + (root.theme.marginM * 2)
 
               required property var modelData
               readonly property string id: modelData.id || "0"
@@ -214,17 +214,17 @@ Item {
 
               RowLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginL
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginL
+                spacing: root.theme.marginM
 
                 ColumnLayout {
                   id: roomCol
                   Layout.fillWidth: true
-                  spacing: Style.marginXS
+                  spacing: root.theme.marginXS
 
                   NLabel {
                     label: roomBox.name
-                    labelColor: AtmoColor.mPrimary
+                    labelColor: root.theme.mPrimary
                     Layout.fillWidth: true
                   }
 

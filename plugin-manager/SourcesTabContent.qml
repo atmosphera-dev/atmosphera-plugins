@@ -8,15 +8,16 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
   Layout.fillWidth: true
 
   property var pluginApi: null
 
   // List of plugin sources
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     Repeater {
@@ -27,34 +28,34 @@ ColumnLayout {
         required property int index
         required property var modelData
         Layout.fillWidth: true
-        implicitHeight: sourceRow.implicitHeight + Style.margin2L
-        color: AtmoColor.mSurface
+        implicitHeight: sourceRow.implicitHeight + root.theme.margin2L
+        color: root.theme.mSurface
 
         RowLayout {
           id: sourceRow
           anchors.fill: parent
-          anchors.margins: Style.marginL
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginL
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: "brand-github"
-            pointSize: Style.fontSizeL
+            pointSize: root.theme.fontSizeL
           }
 
           ColumnLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
             Layout.fillWidth: true
 
             NText {
               text: modelData.name
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
             }
 
             NText {
               text: modelData.url
-              font.pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              font.pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
               Layout.fillWidth: true
               elide: Text.ElideRight
             }
@@ -65,7 +66,7 @@ ColumnLayout {
             icon: "trash"
             tooltipText: pluginApi?.tr("panel.uninstall")
             visible: index !== 0
-            baseSize: Style.baseWidgetSize * 0.7
+            baseSize: root.theme.baseWidgetSize * 0.7
             onClicked: {
               PluginRegistry.removePluginSource(modelData.url);
             }
@@ -73,7 +74,7 @@ ColumnLayout {
 
           NToggle {
             checked: modelData.enabled !== false
-            baseSize: Style.baseWidgetSize * 0.7
+            baseSize: root.theme.baseWidgetSize * 0.7
             onToggled: checked => {
               PluginRegistry.setSourceEnabled(modelData.url, checked);
               PluginService.refreshAvailablePlugins();
@@ -101,19 +102,19 @@ ColumnLayout {
     modal: true
     dim: false
     anchors.centerIn: parent
-    width: Math.round(500 * Style.uiScaleRatio)
-    padding: Style.marginL
+    width: Math.round(500 * root.theme.uiScaleRatio)
+    padding: root.theme.marginL
 
     background: Rectangle {
-      color: AtmoColor.mSurface
-      radius: Style.radiusS
-      border.color: AtmoColor.mPrimary
-      border.width: Style.borderM
+      color: root.theme.mSurface
+      radius: root.theme.radiusS
+      border.color: root.theme.mPrimary
+      border.width: root.theme.borderM
     }
 
     contentItem: ColumnLayout {
       width: parent.width
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NHeader {
         label: I18n.tr("panels.plugins.sources-add-dialog-title")
@@ -135,7 +136,7 @@ ColumnLayout {
       }
 
       RowLayout {
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         Layout.fillWidth: true
 
         Item {
@@ -149,8 +150,8 @@ ColumnLayout {
 
         NButton {
           text: I18n.tr("common.add")
-          backgroundColor: AtmoColor.mPrimary
-          textColor: AtmoColor.mOnPrimary
+          backgroundColor: root.theme.mPrimary
+          textColor: root.theme.mOnPrimary
           enabled: sourceNameInput.text.length > 0 && sourceUrlInput.text.length > 0
           onClicked: {
             if (PluginRegistry.addPluginSource(sourceNameInput.text, sourceUrlInput.text)) {

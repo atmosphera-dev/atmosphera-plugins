@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -21,8 +22,8 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   property var cfg: pluginApi?.pluginSettings || ({})
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
@@ -111,43 +112,43 @@ Item {
     return `${pluginApi?.tr("widget.iftar") || "Iftar"}: ${iftarTimeStr}\n${pluginApi?.tr("widget.tooltip.countdown") || "Time remaining"}: ${countdownStr}`;
   }
 
-  readonly property real iconSize: Style.toOdd(capsuleHeight * 0.55)
+  readonly property real iconSize: root.theme.toOdd(capsuleHeight * 0.55)
 
   readonly property real contentWidth: {
     if (isVertical) return capsuleHeight;
-    return iconSize + labelText.implicitWidth + Style.marginS + Style.marginM * 3;
+    return iconSize + labelText.implicitWidth + root.theme.marginS + root.theme.marginM * 3;
   }
-  readonly property real contentHeight: isVertical ? capsuleHeight + Style.marginM * 2 : capsuleHeight
+  readonly property real contentHeight: isVertical ? capsuleHeight + root.theme.marginM * 2 : capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
 
   Rectangle {
     id: capsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Behavior on color {
-      ColorAnimation { duration: Style.animationFast }
+      ColorAnimation { duration: root.theme.animationFast }
     }
 
     RowLayout {
       anchors.fill: parent
-      anchors.leftMargin: Style.marginM
-      anchors.rightMargin: Style.marginM
-      spacing: Style.marginS
+      anchors.leftMargin: root.theme.marginM
+      anchors.rightMargin: root.theme.marginM
+      spacing: root.theme.marginS
       visible: !isVertical
 
       AtmoIcon {
         icon: "moon-stars"
         pointSize: root.iconSize
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mPrimary
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mPrimary
         Layout.alignment: Qt.AlignVCenter
       }
 
@@ -156,7 +157,7 @@ Item {
         text: root.displayText
         pointSize: root.barFontSize
         applyUiScale: false
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         Layout.alignment: Qt.AlignVCenter
       }
     }
@@ -164,13 +165,13 @@ Item {
     // Vertical layout
     ColumnLayout {
       anchors.centerIn: parent
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       visible: isVertical
 
       AtmoIcon {
         icon: "moon-stars"
-        pointSize: Style.toOdd(root.capsuleHeight * 0.45)
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mPrimary
+        pointSize: root.theme.toOdd(root.capsuleHeight * 0.45)
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mPrimary
         Layout.alignment: Qt.AlignHCenter
       }
 
@@ -178,7 +179,7 @@ Item {
         text: root.displayText
         pointSize: root.barFontSize * 0.65
         applyUiScale: false
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         Layout.alignment: Qt.AlignHCenter
       }
     }

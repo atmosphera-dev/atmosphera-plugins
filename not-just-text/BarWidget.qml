@@ -3,6 +3,7 @@ import Quickshell
 import qs.Commons
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -28,9 +29,9 @@ Item {
     readonly property string screenName: screen?.name ?? ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
-    readonly property real contentWidth: isVertical ? capsuleHeight : label.implicitWidth + Style.marginL * 2
+    readonly property real contentWidth: isVertical ? capsuleHeight : label.implicitWidth + root.theme.marginL * 2
     readonly property real contentHeight: capsuleHeight
 
     implicitWidth: contentWidth
@@ -38,22 +39,22 @@ Item {
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        radius: Style.radiusL
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        radius: root.theme.radiusL
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         Text {
             id: label
             textFormat: Text.PlainText
             anchors.centerIn: parent
             text: root.displayText
-            color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-            font.pointSize: root.layout?.barFontSize ?? Style.barFontSize
+            color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
+            font.pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
         }
     }
 

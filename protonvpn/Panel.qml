@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -20,8 +20,8 @@ Item {
     readonly property bool connected: vpnStatus === "connected"
     readonly property bool acting: main?.isActing ?? false
 
-    property real contentPreferredWidth:  Math.round(360 * Style.uiScaleRatio)
-    property real contentPreferredHeight: Math.round(mainCol.implicitHeight + Style.marginL * 2)
+    property real contentPreferredWidth:  Math.round(360 * root.theme.uiScaleRatio)
+    property real contentPreferredHeight: Math.round(mainCol.implicitHeight + root.theme.marginL * 2)
 
     Component.onCompleted: { if (main) main.refresh(); }
 
@@ -33,24 +33,24 @@ Item {
         ColumnLayout {
             id: mainCol
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
 
             // ── Header ───────────────────────────────────────────────────────
             NBox {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(headerRow.implicitHeight + Style.marginM * 2)
+                Layout.preferredHeight: Math.round(headerRow.implicitHeight + root.theme.marginM * 2)
 
                 RowLayout {
                     id: headerRow
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     AtmoIcon {
                         icon: root.connected ? "shield-lock" : "shield"
-                        pointSize: Style.fontSizeXL
-                        color: root.connected ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXL
+                        color: root.connected ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                     }
 
                     NLabel {
@@ -62,7 +62,7 @@ Item {
                         tooltipApi: root.pluginApi
                         icon: "refresh"
                         tooltipText: pluginApi?.tr("panel.refresh")
-                        baseSize: Style.baseWidgetSize * 0.8
+                        baseSize: root.theme.baseWidgetSize * 0.8
                         enabled: !root.acting
                         onClicked: main?.refresh()
                     }
@@ -71,7 +71,7 @@ Item {
                         tooltipApi: root.pluginApi
                         icon: "close"
                         tooltipText: pluginApi?.tr("panel.close")
-                        baseSize: Style.baseWidgetSize * 0.8
+                        baseSize: root.theme.baseWidgetSize * 0.8
                         onClicked: pluginApi.closePanel(pluginApi.panelOpenScreen)
                     }
                 }
@@ -80,26 +80,26 @@ Item {
             // ── Status card ──────────────────────────────────────────────────
             NBox {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(statusCol.implicitHeight + Style.marginM * 2)
+                Layout.preferredHeight: Math.round(statusCol.implicitHeight + root.theme.marginM * 2)
 
                 ColumnLayout {
                     id: statusCol
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     RowLayout {
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         Rectangle {
-                            width: Math.round(8 * Style.uiScaleRatio)
+                            width: Math.round(8 * root.theme.uiScaleRatio)
                             height: width
                             radius: width / 2
                             color: {
-                                if (root.acting)    return AtmoColor.mTertiary;
-                                if (root.connected) return AtmoColor.mPrimary;
-                                if (root.vpnStatus === "disconnected") return AtmoColor.mError;
-                                return AtmoColor.mOnSurfaceVariant;
+                                if (root.acting)    return root.theme.mTertiary;
+                                if (root.connected) return root.theme.mPrimary;
+                                if (root.vpnStatus === "disconnected") return root.theme.mError;
+                                return root.theme.mOnSurfaceVariant;
                             }
                         }
 
@@ -111,17 +111,17 @@ Item {
                                 return pluginApi?.tr("panel.status-unknown");
                             }
                             labelColor: {
-                                if (root.acting)    return AtmoColor.mTertiary;
-                                if (root.connected) return AtmoColor.mPrimary;
-                                if (root.vpnStatus === "disconnected") return AtmoColor.mError;
-                                return AtmoColor.mOnSurfaceVariant;
+                                if (root.acting)    return root.theme.mTertiary;
+                                if (root.connected) return root.theme.mPrimary;
+                                if (root.vpnStatus === "disconnected") return root.theme.mError;
+                                return root.theme.mOnSurfaceVariant;
                             }
                         }
 
                         NLabel {
                             visible: root.connected && (main?.protocol ?? "") !== ""
                             label: (main?.protocol ?? "").toUpperCase()
-                            labelColor: AtmoColor.mOnSurfaceVariant
+                            labelColor: root.theme.mOnSurfaceVariant
                             Layout.fillWidth: true
                         }
                     }
@@ -131,40 +131,40 @@ Item {
                         visible: root.connected && (main?.serverName ?? "") !== ""
                         label: (main?.serverName ?? "") +
                                ((main?.serverLocation ?? "") !== "" ? "  ·  " + main.serverLocation : "")
-                        labelColor: AtmoColor.mOnSurface
+                        labelColor: root.theme.mOnSurface
                         Layout.fillWidth: true
                     }
 
                     // Load bar
                     RowLayout {
                         visible: root.connected && (main?.serverLoad ?? -1) >= 0
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         NLabel {
                             label: pluginApi?.tr("panel.load")
-                            labelColor: AtmoColor.mOnSurfaceVariant
+                            labelColor: root.theme.mOnSurfaceVariant
                         }
 
                         Rectangle {
                             Layout.fillWidth: true
-                            height: Math.round(4 * Style.uiScaleRatio)
+                            height: Math.round(4 * root.theme.uiScaleRatio)
                             radius: height / 2
-                            color: AtmoColor.mSurfaceVariant
+                            color: root.theme.mSurfaceVariant
 
                             Rectangle {
                                 width: parent.width * Math.min(1, Math.max(0, (main?.serverLoad ?? 0) / 100))
                                 height: parent.height
                                 radius: parent.radius
-                                color: (main?.serverLoad ?? 0) > 80 ? AtmoColor.mError
-                                     : (main?.serverLoad ?? 0) > 50 ? AtmoColor.mTertiary
-                                     : AtmoColor.mPrimary
+                                color: (main?.serverLoad ?? 0) > 80 ? root.theme.mError
+                                     : (main?.serverLoad ?? 0) > 50 ? root.theme.mTertiary
+                                     : root.theme.mPrimary
                                 Behavior on width { NumberAnimation { duration: 300 } }
                             }
                         }
 
                         NLabel {
                             label: (main?.serverLoad ?? 0) + "%"
-                            labelColor: AtmoColor.mOnSurfaceVariant
+                            labelColor: root.theme.mOnSurfaceVariant
                         }
                     }
 
@@ -172,7 +172,7 @@ Item {
                     NLabel {
                         visible: (main?.lastError ?? "") !== ""
                         label: main?.lastError ?? ""
-                        labelColor: AtmoColor.mError
+                        labelColor: root.theme.mError
                         Layout.fillWidth: true
                     }
                 }
@@ -189,19 +189,19 @@ Item {
             // ── Kill switch ──────────────────────────────────────────────────
             NBox {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(ksRow.implicitHeight + Style.marginM * 2)
+                Layout.preferredHeight: Math.round(ksRow.implicitHeight + root.theme.marginM * 2)
 
                 RowLayout {
                     id: ksRow
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     AtmoIcon {
                         icon: "shield-bolt"
-                        pointSize: Style.fontSizeL
+                        pointSize: root.theme.fontSizeL
                         color: (main?.killSwitch ?? "off") === "standard"
-                               ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                               ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                     }
 
                     NLabel {
@@ -227,24 +227,24 @@ Item {
             NBox {
                 Layout.fillWidth: true
                 visible: !root.connected
-                Layout.preferredHeight: Math.round(quickCol.implicitHeight + Style.marginM * 2)
+                Layout.preferredHeight: Math.round(quickCol.implicitHeight + root.theme.marginM * 2)
 
                 ColumnLayout {
                     id: quickCol
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     NLabel {
                         label: pluginApi?.tr("panel.quick-connect")
-                        labelColor: AtmoColor.mOnSurfaceVariant
+                        labelColor: root.theme.mOnSurfaceVariant
                     }
 
                     GridLayout {
                         columns: 2
                         Layout.fillWidth: true
-                        columnSpacing: Style.marginS
-                        rowSpacing: Style.marginS
+                        columnSpacing: root.theme.marginS
+                        rowSpacing: root.theme.marginS
 
                         NButton {
                             Layout.fillWidth: true

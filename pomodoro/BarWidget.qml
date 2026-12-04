@@ -7,6 +7,7 @@ import qs.Services.UI
 import qs.Services.System
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -30,11 +31,11 @@ Item {
   readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   readonly property real contentWidth: {
-    if (barIsVertical) return (root.layout?.capsuleHeight ?? Style.capsuleHeight)
-    if (isActive) return contentRow.implicitWidth + Style.marginM * 2
-    return (root.layout?.capsuleHeight ?? Style.capsuleHeight)
+    if (barIsVertical) return (root.layout?.capsuleHeight ?? root.theme.capsuleHeight)
+    if (isActive) return contentRow.implicitWidth + root.theme.marginM * 2
+    return (root.layout?.capsuleHeight ?? root.theme.capsuleHeight)
   }
-  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -61,22 +62,22 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
     color: {
       if (mouseArea.containsMouse &&
           (!mainInstance || (!mainInstance.pomodoroRunning && !mainInstance.pomodoroSoundPlaying)))
-        return AtmoColor.mHover
-      return Style.capsuleColor
+        return root.theme.mHover
+      return root.theme.capsuleColor
     }
-    radius: Style.radiusL
+    radius: root.theme.radiusL
 
     RowLayout {
       id: contentRow
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       layoutDirection: Qt.LeftToRight
 
       AtmoIcon {
@@ -84,25 +85,25 @@ Item {
         applyUiScale: false
         color: {
           if (mainInstance && (mainInstance.pomodoroRunning || mainInstance.pomodoroSoundPlaying)) {
-            return AtmoColor.mPrimary
+            return root.theme.mPrimary
           }
-          return mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+          return mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         }
       }
 
       NText {
         visible: !barIsVertical && mainInstance && (mainInstance.pomodoroRunning || mainInstance.pomodoroRemainingSeconds > 0 || mainInstance.pomodoroTotalSeconds > 0)
         family: Settings.data.ui.fontFixed
-        pointSize: root.layout?.barFontSize ?? Style.barFontSize
+        pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
         text: {
           if (!mainInstance) return ""
           return formatTime(mainInstance.pomodoroRemainingSeconds)
         }
         color: {
           if (mainInstance && (mainInstance.pomodoroRunning || mainInstance.pomodoroSoundPlaying)) {
-            return AtmoColor.mPrimary
+            return root.theme.mPrimary
           }
-          return mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+          return mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         }
       }
     }

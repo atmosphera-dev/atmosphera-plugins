@@ -1,19 +1,21 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   
   property var pluginApi: null
 
   // Standard panel properties
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 320 * Style.uiScaleRatio
-  property real contentPreferredHeight: 450 * Style.uiScaleRatio
+  property real contentPreferredWidth: 320 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 450 * root.theme.uiScaleRatio
   
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property var mainInstance: settingsConsumer
@@ -26,37 +28,37 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       // Header Box
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: headerRow.implicitHeight + Style.marginM * 2
+        Layout.preferredHeight: headerRow.implicitHeight + root.theme.marginM * 2
         
         RowLayout {
            id: headerRow
            anchors.fill: parent
-           anchors.margins: Style.marginM
-           spacing: Style.marginS
+           anchors.margins: root.theme.marginM
+           spacing: root.theme.marginS
 
            AtmoIcon {
              icon: "shield-check"
-             color: AtmoColor.mPrimary
-             pointSize: Style.fontSizeL
+             color: root.theme.mPrimary
+             pointSize: root.theme.fontSizeL
            }
 
            NText {
              Layout.fillWidth: true
              text: pluginApi?.tr("history.title")
-             font.weight: Style.fontWeightBold
-             pointSize: Style.fontSizeL
-             color: AtmoColor.mOnSurface
+             font.weight: root.theme.fontWeightBold
+             pointSize: root.theme.fontSizeL
+             color: root.theme.mOnSurface
            }
            
            AtmoIconButton {
                icon: "trash"
-               baseSize: Style.baseWidgetSize * 0.8
+               baseSize: root.theme.baseWidgetSize * 0.8
                onClicked: {
                    if (mainInstance) mainInstance.clearHistory();
                }
@@ -77,35 +79,36 @@ Item {
             
             ColumnLayout {
                 width: scrollView.availableWidth
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 
                 Repeater {
                     model: mainInstance ? mainInstance.accessHistory : []
                     
                     delegate: Rectangle {
+                      required property var modelData
                       Layout.fillWidth: true
-                      implicitHeight: 56 * Style.uiScaleRatio
-                      radius: Style.radiusM
-                      color: AtmoColor.mSurfaceVariant
+                      implicitHeight: 56 * root.theme.uiScaleRatio
+                      radius: root.theme.radiusM
+                      color: root.theme.mSurfaceVariant
                       
                       RowLayout {
                         anchors.fill: parent
-                        anchors.margins: Style.marginM
-                        spacing: Style.marginM
+                        anchors.margins: root.theme.marginM
+                        spacing: root.theme.marginM
                         
                         Rectangle {
-                            width: 32 * Style.uiScaleRatio
-                            height: 32 * Style.uiScaleRatio
+                            width: 32 * root.theme.uiScaleRatio
+                            height: 32 * root.theme.uiScaleRatio
                             radius: width/2
                             color: Qt.alpha(iconColor, 0.1)
                             
-                            readonly property color iconColor: AtmoColor.resolveColorKey(modelData.colorKey || "primary")
+                            readonly property color iconColor: root.theme.resolveColorKey(modelData.colorKey || "primary")
                             
                             AtmoIcon {
                                anchors.centerIn: parent
                                icon: modelData.icon
                                color: parent.iconColor
-                               pointSize: Style.fontSizeM
+                               pointSize: root.theme.fontSizeM
                             }
                         }
                         
@@ -117,24 +120,24 @@ Item {
                             Layout.fillWidth: true
                             text: modelData.appName
                             elide: Text.ElideRight
-                            font.weight: Style.fontWeightBold
-                            pointSize: Style.fontSizeM
+                            font.weight: root.theme.fontWeightBold
+                            pointSize: root.theme.fontSizeM
                           }
                           
                           RowLayout {
                               Layout.fillWidth: true
-                              spacing: Style.marginS
+                              spacing: root.theme.marginS
                               
                               NText {
                                 text: modelData.time
-                                color: Qt.alpha(AtmoColor.mOnSurface, 0.7)
-                                pointSize: Style.fontSizeS
+                                color: Qt.alpha(root.theme.mOnSurface, 0.7)
+                                pointSize: root.theme.fontSizeS
                               }
                               
                               NText {
                                 text: "•"
-                                color: Qt.alpha(AtmoColor.mOnSurface, 0.3)
-                                pointSize: Style.fontSizeS
+                                color: Qt.alpha(root.theme.mOnSurface, 0.3)
+                                pointSize: root.theme.fontSizeS
                               }
                               
                               NText {
@@ -142,9 +145,9 @@ Item {
                                     const action = modelData.action || "started";
                                     return pluginApi?.tr("history.action." + action) || action;
                                 }
-                                color: (modelData.action || "started") === "stopped" ? AtmoColor.resolveColorKey("error") : AtmoColor.resolveColorKey("primary")
-                                font.weight: Style.fontWeightBold
-                                pointSize: Style.fontSizeS
+                                color: (modelData.action || "started") === "stopped" ? root.theme.resolveColorKey("error") : root.theme.resolveColorKey("primary")
+                                font.weight: root.theme.fontWeightBold
+                                pointSize: root.theme.fontSizeS
                               }
                           }
                         }
@@ -157,9 +160,9 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     visible: (!mainInstance || mainInstance.accessHistory.length === 0)
                     text: pluginApi?.tr("history.empty")
-                    color: Qt.alpha(AtmoColor.mOnSurface, 0.5)
-                    pointSize: Style.fontSizeM
-                    Layout.topMargin: Style.marginL
+                    color: Qt.alpha(root.theme.mOnSurface, 0.5)
+                    pointSize: root.theme.fontSizeM
+                    Layout.topMargin: root.theme.marginL
                 }
                 
                 Item { Layout.fillHeight: true } // spacer

@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -18,8 +19,8 @@ Item {
     readonly property string screenName: screen ? screen.name : ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-    readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+    readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
     readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
     readonly property var main: settingsConsumer
@@ -28,7 +29,7 @@ Item {
     // Track previous count for pulse animation
     property int previousUnreadCount: 0
 
-    implicitWidth: isVertical ? capsuleHeight : contentRow.implicitWidth + Style.marginM * 2
+    implicitWidth: isVertical ? capsuleHeight : contentRow.implicitWidth + root.theme.marginM * 2
     implicitHeight: isVertical ? capsuleHeight * 1.5 : capsuleHeight
 
     function openWidgetMenu() {
@@ -49,10 +50,10 @@ Item {
         anchors.centerIn: parent
         width: root.implicitWidth
         height: root.implicitHeight
-        radius: Style.radiusM
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        radius: root.theme.radiusM
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         MouseArea {
             id: mouseArea
@@ -85,23 +86,23 @@ Item {
         RowLayout {
             id: contentRow
             anchors.centerIn: parent
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
             visible: !isVertical
 
             AtmoIcon {
                 icon: "bell"
                 width: root.barFontSize * 1.4
                 height: width
-                color: unreadCount > 0 ? AtmoColor.mPrimary : (mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface)
+                color: unreadCount > 0 ? root.theme.mPrimary : (mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface)
             }
 
             // Badge
             Rectangle {
                 visible: unreadCount > 0
-                width: Math.max(badgeText.implicitWidth + Style.marginS * 2, height)
+                width: Math.max(badgeText.implicitWidth + root.theme.marginS * 2, height)
                 height: root.barFontSize * 1.3
                 radius: height / 2
-                color: AtmoColor.mPrimary
+                color: root.theme.mPrimary
 
                 NText {
                     id: badgeText
@@ -109,8 +110,8 @@ Item {
                     text: unreadCount > 99 ? "99+" : unreadCount.toString()
                     pointSize: root.barFontSize * 0.7
                     applyUiScale: false
-                    color: AtmoColor.mOnPrimary
-                    font.weight: Style.fontWeightBold
+                    color: root.theme.mOnPrimary
+                    font.weight: root.theme.fontWeightBold
                 }
 
                 // Pulse animation on new messages
@@ -138,14 +139,14 @@ Item {
         // Vertical layout
         ColumnLayout {
             anchors.centerIn: parent
-            spacing: Style.marginXXS
+            spacing: root.theme.marginXXS
             visible: isVertical
 
             AtmoIcon {
                 icon: "bell"
                 width: root.barFontSize * 1.4
                 height: width
-                color: unreadCount > 0 ? AtmoColor.mPrimary : (mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface)
+                color: unreadCount > 0 ? root.theme.mPrimary : (mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface)
                 Layout.alignment: Qt.AlignHCenter
             }
 
@@ -154,8 +155,8 @@ Item {
                 text: unreadCount > 99 ? "99+" : unreadCount.toString()
                 pointSize: root.barFontSize * 0.6
                 applyUiScale: false
-                color: AtmoColor.mPrimary
-                font.weight: Style.fontWeightBold
+                color: root.theme.mPrimary
+                font.weight: root.theme.fontWeightBold
                 Layout.alignment: Qt.AlignHCenter
             }
         }

@@ -8,6 +8,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -186,10 +187,10 @@ Item {
     result = result.replace(/\*([^*\s][^*]*?)\*/g, '<i>$1</i>')
     // Inline code: `code` → styled span
     result = result.replace(/`([^`]+)`/g,
-      '<code style="font-family:monospace;background-color:' + AtmoColor.mSurfaceVariant + ';color:' + AtmoColor.mOnSurfaceVariant + ';">$1</code>')
+      '<code style="font-family:monospace;background-color:' + root.theme.mSurfaceVariant + ';color:' + root.theme.mOnSurfaceVariant + ';">$1</code>')
     // Links: [text](url) → clickable (http/https only)
     result = result.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
-      '<a href="$2" style="color:' + AtmoColor.mPrimary + ';">$1</a>')
+      '<a href="$2" style="color:' + root.theme.mPrimary + ';">$1</a>')
     // Softbreaks / hardbreaks: preserve line breaks from the markdown source
     result = result.replace(/\n/g, '<br/>')
     return result
@@ -197,12 +198,12 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     // Header
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
       visible: root.selectedPluginId !== ""
 
       NText {
@@ -210,9 +211,9 @@ Item {
           var m = PluginRegistry.getPluginManifest(root.selectedPluginId)
           return m ? (m.name || root.selectedPluginId) : root.selectedPluginId
         }
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightSemiBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.theme.mOnSurface
         elide: Text.ElideRight
         Layout.fillWidth: true
       }
@@ -222,8 +223,8 @@ Item {
           var m = PluginRegistry.getPluginManifest(root.selectedPluginId)
           return m && m.version ? pluginApi?.tr("panel.version-prefix") + m.version : ""
         }
-        pointSize: Style.fontSizeM
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeM
+        color: root.theme.mOnSurfaceVariant
       }
     }
 
@@ -236,8 +237,8 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
       horizontalPolicy: ScrollBar.AlwaysOff
-      gradientColor: AtmoColor.mSurface
-      leftPadding: Style.marginL
+      gradientColor: root.theme.mSurface
+      leftPadding: root.theme.marginL
 
       ColumnLayout {
         width: parent.width
@@ -247,12 +248,12 @@ Item {
         Item {
           visible: root.selectedPluginId === ""
           Layout.fillWidth: true
-          Layout.preferredHeight: Math.round(120 * Style.uiScaleRatio)
+          Layout.preferredHeight: Math.round(120 * root.theme.uiScaleRatio)
           NText {
             anchors.centerIn: parent
             text: pluginApi?.tr("panel.readme-select-plugin")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeM
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
           }
         }
 
@@ -260,7 +261,7 @@ Item {
         Item {
           visible: root._readmeLoading
           Layout.fillWidth: true
-          Layout.preferredHeight: Math.round(120 * Style.uiScaleRatio)
+          Layout.preferredHeight: Math.round(120 * root.theme.uiScaleRatio)
           NBusyIndicator {
             anchors.centerIn: parent
             running: root._readmeLoading
@@ -271,12 +272,12 @@ Item {
         Item {
           visible: !root._readmeLoading && root.selectedPluginId !== "" && root._readmeBlocks.length === 0
           Layout.fillWidth: true
-          Layout.preferredHeight: Math.round(120 * Style.uiScaleRatio)
+          Layout.preferredHeight: Math.round(120 * root.theme.uiScaleRatio)
           NText {
             anchors.centerIn: parent
             text: pluginApi?.tr("panel.readme-not-available")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeM
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
           }
         }
 
@@ -291,8 +292,8 @@ Item {
           format: "markdown"
           baseUrl: root._readmeBaseUrl
           wrapMode: Text.WordWrap
-          color: AtmoColor.mOnSurface
-          pointSize: Style.fontSizeM
+          color: root.theme.mOnSurface
+          pointSize: root.theme.fontSizeM
         }
 
         // Block renderer
@@ -305,13 +306,13 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: {
               if (!modelData) return 0
-              if (modelData.type === "heading") return Style.marginL
-              if (modelData.type === "hr") return Style.marginL
-              return Style.marginS
+              if (modelData.type === "heading") return root.theme.marginL
+              if (modelData.type === "hr") return root.theme.marginL
+              return root.theme.marginS
             }
             Layout.bottomMargin: {
               if (!modelData) return 0
-              if (modelData.type === "heading") return Style.marginS
+              if (modelData.type === "heading") return root.theme.marginS
               return 0
             }
 
@@ -342,15 +343,15 @@ Item {
                 text: root._formatInline(blockLoader.blockData ? blockLoader.blockData.text : "")
                 format: "rich"
                 wrapMode: Text.WordWrap
-                color: AtmoColor.mOnSurface
-                fontWeight: Style.fontWeightBold
+                color: root.theme.mOnSurface
+                fontWeight: root.theme.fontWeightBold
                 pointSize: {
-                  if (!blockLoader.blockData) return Style.fontSizeM
+                  if (!blockLoader.blockData) return root.theme.fontSizeM
                   switch (blockLoader.blockData.level) {
-                    case 1: return Style.fontSizeXXL
-                    case 2: return Style.fontSizeXL
-                    case 3: return Style.fontSizeL
-                    default: return Style.fontSizeM
+                    case 1: return root.theme.fontSizeXXL
+                    case 2: return root.theme.fontSizeXL
+                    case 3: return root.theme.fontSizeL
+                    default: return root.theme.fontSizeM
                   }
                 }
                 onLinkActivated: link => root._safeOpenUrl(link)
@@ -365,8 +366,8 @@ Item {
                 text: root._formatInline(blockLoader.blockData ? blockLoader.blockData.text : "")
                 format: "rich"
                 wrapMode: Text.WordWrap
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
                 onLinkActivated: link => root._safeOpenUrl(link)
               }
             }
@@ -375,22 +376,22 @@ Item {
               id: codeComponent
               Rectangle {
                 width: parent ? parent.width : 0
-                implicitHeight: codeText.implicitHeight + Style.margin2L
-                radius: Style.radiusS
-                color: AtmoColor.mSurfaceVariant
-                border.color: Style.boxBorderColor
-                border.width: Style.borderS
+                implicitHeight: codeText.implicitHeight + root.theme.margin2L
+                radius: root.theme.radiusS
+                color: root.theme.mSurfaceVariant
+                border.color: root.theme.boxBorderColor
+                border.width: root.theme.borderS
 
                 NText {
                   id: codeText
                   anchors.fill: parent
-                  anchors.margins: Style.marginL
+                  anchors.margins: root.theme.marginL
                   text: blockLoader.blockData ? blockLoader.blockData.text : ""
                   family: Settings.data.ui.fontFixed
                   wrapMode: Text.WordWrap
                   elide: Text.ElideNone
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                 }
               }
             }
@@ -399,7 +400,7 @@ Item {
               id: listComponent
               ColumnLayout {
                 width: parent ? parent.width : 0
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 Repeater {
                   model: blockLoader.blockData ? blockLoader.blockData.items : []
@@ -408,14 +409,14 @@ Item {
                     required property int index
                     required property var modelData
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NText {
                       text: blockLoader.blockData && blockLoader.blockData.ordered ? (index + 1) + "." : "\u2022"
-                      color: AtmoColor.mPrimary
-                      pointSize: Style.fontSizeM
+                      color: root.theme.mPrimary
+                      pointSize: root.theme.fontSizeM
                       Layout.alignment: Qt.AlignTop
-                      Layout.preferredWidth: blockLoader.blockData && blockLoader.blockData.ordered ? Math.round(20 * Style.uiScaleRatio) : Math.round(12 * Style.uiScaleRatio)
+                      Layout.preferredWidth: blockLoader.blockData && blockLoader.blockData.ordered ? Math.round(20 * root.theme.uiScaleRatio) : Math.round(12 * root.theme.uiScaleRatio)
                     }
 
                     NImageText {
@@ -423,8 +424,8 @@ Item {
                       text: root._formatInline(modelData)
                       format: "rich"
                       wrapMode: Text.WordWrap
-                      color: AtmoColor.mOnSurface
-                      pointSize: Style.fontSizeM
+                      color: root.theme.mOnSurface
+                      pointSize: root.theme.fontSizeM
                       Layout.fillWidth: true
                       onLinkActivated: link => root._safeOpenUrl(link)
                     }
@@ -445,7 +446,7 @@ Item {
                   id: readmeImage
                   readonly property real maxWidth: Math.round(parent.width * 0.8)
                   readonly property var natural: imageState === "ready" ? imageResult : null
-                  readonly property real placeholder: Math.round(Style.fontSizeXXL * 2 * Style.uiScaleRatio)
+                  readonly property real placeholder: Math.round(root.theme.fontSizeXXL * 2 * root.theme.uiScaleRatio)
                   width: natural && natural.width > 0 ? Math.min(natural.width, maxWidth) : failed ? placeholder : 0
                   height: natural && natural.width > 0 ? Math.round(width * natural.height / natural.width) : failed ? placeholder : 0
                   sourceSize: Qt.size(Math.max(1, Math.ceil(maxWidth * Screen.devicePixelRatio)), Math.max(1, Math.ceil(maxWidth * Screen.devicePixelRatio)))
@@ -482,13 +483,13 @@ Item {
               id: blockquoteComponent
               RowLayout {
                 width: parent ? parent.width : 0
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 Rectangle {
-                  Layout.preferredWidth: Math.round(3 * Style.uiScaleRatio)
+                  Layout.preferredWidth: Math.round(3 * root.theme.uiScaleRatio)
                   Layout.fillHeight: true
-                  color: AtmoColor.mPrimary
-                  radius: Style.radiusXS
+                  color: root.theme.mPrimary
+                  radius: root.theme.radiusXS
                 }
 
                 NImageText {
@@ -496,8 +497,8 @@ Item {
                   text: "<i>" + root._formatInline(blockLoader.blockData ? blockLoader.blockData.text : "") + "</i>"
                   format: "rich"
                   wrapMode: Text.WordWrap
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeM
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeM
                   Layout.fillWidth: true
                   onLinkActivated: link => root._safeOpenUrl(link)
                 }
@@ -511,16 +512,16 @@ Item {
                 width: parent ? parent.width : 0
                 format: "rich"
                 wrapMode: Text.WordWrap
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeS
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeS
                 onLinkActivated: link => root._safeOpenUrl(link)
 
                 text: {
                   if (!blockLoader.blockData) return ""
-                  var borderColor = Style.boxBorderColor.toString()
-                  var headerBg = AtmoColor.mSurfaceVariant.toString()
-                  var textColor = AtmoColor.mOnSurface.toString()
-                  var altBg = Qt.alpha(AtmoColor.mSurfaceVariant, 0.3).toString()
+                  var borderColor = root.theme.boxBorderColor.toString()
+                  var headerBg = root.theme.mSurfaceVariant.toString()
+                  var textColor = root.theme.mOnSurface.toString()
+                  var altBg = Qt.alpha(root.theme.mSurfaceVariant, 0.3).toString()
 
                   var html = '<table cellpadding="6" cellspacing="0" border="1" bordercolor="' + borderColor + '">'
 

@@ -7,8 +7,9 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
   Layout.fillWidth: true
   implicitWidth: 0
 
@@ -125,7 +126,7 @@ ColumnLayout {
   // Search input with refresh button
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NTextInput {
       tooltipApi: root.pluginApi
@@ -140,7 +141,7 @@ ColumnLayout {
       tooltipApi: root.pluginApi
       icon: "refresh"
       tooltipText: pluginApi?.tr("panel.refresh")
-      baseSize: Style.baseWidgetSize * 0.9
+      baseSize: root.theme.baseWidgetSize * 0.9
       onClicked: {
         PluginService.refreshAvailablePlugins();
         checkUpdatesTimer.restart();
@@ -150,7 +151,7 @@ ColumnLayout {
 
   // Available plugins list
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     Repeater {
@@ -224,10 +225,10 @@ ColumnLayout {
       delegate: NBox {
         required property var modelData
         Layout.fillWidth: true
-        Layout.leftMargin: Style.borderS
-        Layout.rightMargin: Style.borderS
-        implicitHeight: Math.round(contentColumn.implicitHeight + Style.margin2L)
-        color: modelData.id === root.selectedPluginId ? AtmoColor.mHover : AtmoColor.mSurface
+        Layout.leftMargin: root.theme.borderS
+        Layout.rightMargin: root.theme.borderS
+        implicitHeight: Math.round(contentColumn.implicitHeight + root.theme.margin2L)
+        color: modelData.id === root.selectedPluginId ? root.theme.mHover : root.theme.mSurface
 
         MouseArea {
           anchors.fill: parent
@@ -242,23 +243,23 @@ ColumnLayout {
         ColumnLayout {
           id: contentColumn
           anchors.fill: parent
-          anchors.margins: Style.marginL
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginL
+          spacing: root.theme.marginS
 
           // Row 1: icon, name, badge
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             Layout.fillWidth: true
 
             AtmoIcon {
               icon: "plugin"
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mPrimary
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mPrimary
             }
 
             NText {
               text: modelData.name
-              color: AtmoColor.mPrimary
+              color: root.theme.mPrimary
               elide: Text.ElideRight
               Layout.fillWidth: true
             }
@@ -266,27 +267,27 @@ ColumnLayout {
             // Official badge
             Rectangle {
               visible: modelData.official === true
-              color: AtmoColor.mSecondary
-              radius: Style.radiusXS
-              implicitWidth: officialBadgeRow.implicitWidth + Style.margin2S
-              implicitHeight: officialBadgeRow.implicitHeight + Style.margin2XS
+              color: root.theme.mSecondary
+              radius: root.theme.radiusXS
+              implicitWidth: officialBadgeRow.implicitWidth + root.theme.margin2S
+              implicitHeight: officialBadgeRow.implicitHeight + root.theme.margin2XS
 
               RowLayout {
                 id: officialBadgeRow
                 anchors.centerIn: parent
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 AtmoIcon {
                   icon: "official-plugin"
-                  pointSize: Style.fontSizeXXS
-                  color: AtmoColor.mOnSecondary
+                  pointSize: root.theme.fontSizeXXS
+                  color: root.theme.mOnSecondary
                 }
 
                 NText {
                   text: pluginApi?.tr("panel.official")
-                  font.pointSize: Style.fontSizeXXS
-                  font.weight: Style.fontWeightMedium
-                  color: AtmoColor.mOnSecondary
+                  font.pointSize: root.theme.fontSizeXXS
+                  font.weight: root.theme.fontWeightMedium
+                  color: root.theme.mOnSecondary
                 }
               }
             }
@@ -294,13 +295,13 @@ ColumnLayout {
 
           // Row 2: action buttons
           RowLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
             Layout.fillWidth: true
 
             AtmoIconButton {
               tooltipApi: root.pluginApi
               icon: "external-link"
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               tooltipText: pluginApi?.tr("panel.open-plugin-page")
               onClicked: {
                 var sourceUrl = modelData.source?.url || "";
@@ -311,8 +312,8 @@ ColumnLayout {
             // Downloaded indicator
             AtmoIcon {
               icon: "circle-check"
-              pointSize: Style.baseWidgetSize * 0.5
-              color: AtmoColor.mPrimary
+              pointSize: root.theme.baseWidgetSize * 0.5
+              color: root.theme.mPrimary
               visible: modelData.downloaded === true
             }
 
@@ -321,7 +322,7 @@ ColumnLayout {
               tooltipApi: root.pluginApi
               visible: modelData.downloaded === false && !PluginService.installingPlugins[modelData.id]
               icon: "download"
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               tooltipText: pluginApi?.tr("panel.install")
               onClicked: installPlugin(modelData)
             }
@@ -329,7 +330,7 @@ ColumnLayout {
             // Installing spinner
             NBusyIndicator {
               visible: !modelData.downloaded && (PluginService.installingPlugins[modelData.id] === true)
-              size: Style.baseWidgetSize * 0.5
+              size: root.theme.baseWidgetSize * 0.5
               running: visible
             }
           }
@@ -338,8 +339,8 @@ ColumnLayout {
           NText {
             visible: modelData.description
             text: modelData.description || ""
-            font.pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurface
+            font.pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurface
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             Layout.fillWidth: true
@@ -347,25 +348,25 @@ ColumnLayout {
 
           // Details: version, author
           RowLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             Layout.fillWidth: true
 
             NText {
               text: pluginApi?.tr("panel.version-display", { version: modelData.version })
-              font.pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              font.pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
 
             NText {
               text: pluginApi?.tr("panel.separator")
-              font.pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              font.pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
 
             NText {
               text: stripAuthorEmail(modelData.author)
-              font.pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              font.pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
 
             Item {
@@ -377,16 +378,16 @@ ColumnLayout {
           NText {
             visible: modelData.source ? true : false
             text: modelData.source ? modelData.source.name : ""
-            font.pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            font.pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
           }
 
           // Last updated
           NText {
             visible: !!modelData.lastUpdated
             text: modelData.lastUpdated ? Time.formatRelativeTime(new Date(modelData.lastUpdated)) : ""
-            font.pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            font.pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
           }
         }
       }

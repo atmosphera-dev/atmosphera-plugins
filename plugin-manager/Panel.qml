@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,7 +13,7 @@ Item {
   readonly property var geometryPlaceholder: panelContainer
 
   property var panelScreen: pluginApi?.panelOpenScreen
-  property real contentPreferredHeight: panelScreen ? Math.round(panelScreen.height * 0.95) : Math.round(700 * Style.uiScaleRatio)
+  property real contentPreferredHeight: panelScreen ? Math.round(panelScreen.height * 0.95) : Math.round(700 * root.theme.uiScaleRatio)
   property real contentPreferredWidth: Math.round(contentPreferredHeight * 16 / 9)
 
   readonly property bool allowAttach: true
@@ -105,13 +105,13 @@ Item {
 
     RowLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
+      anchors.margins: root.theme.marginL
       spacing: 0
 
       // ── Left column: plugin list ──
       Item {
-        Layout.preferredWidth: Math.round(360 * Style.uiScaleRatio)
-        Layout.maximumWidth: Math.round(360 * Style.uiScaleRatio)
+        Layout.preferredWidth: Math.round(360 * root.theme.uiScaleRatio)
+        Layout.maximumWidth: Math.round(360 * root.theme.uiScaleRatio)
         Layout.fillHeight: true
 
         ColumnLayout {
@@ -121,7 +121,7 @@ Item {
           NTabBar {
             id: subTabBar
             Layout.fillWidth: true
-            Layout.bottomMargin: Style.marginM
+            Layout.bottomMargin: root.theme.marginM
             distributeEvenly: true
             currentIndex: 0
             onCurrentIndexChanged: root._autoSelectForTab(currentIndex)
@@ -152,7 +152,7 @@ Item {
             NScrollView {
               id: installedScrollView
               horizontalPolicy: ScrollBar.AlwaysOff
-              gradientColor: AtmoColor.mSurface
+              gradientColor: root.theme.mSurface
 
               Item {
                 width: installedScrollView.availableWidth
@@ -176,7 +176,7 @@ Item {
             NScrollView {
               id: availableScrollView
               horizontalPolicy: ScrollBar.AlwaysOff
-              gradientColor: AtmoColor.mSurface
+              gradientColor: root.theme.mSurface
 
               Item {
                 width: availableScrollView.availableWidth
@@ -200,7 +200,7 @@ Item {
             NScrollView {
               id: sourcesScrollView
               horizontalPolicy: ScrollBar.AlwaysOff
-              gradientColor: AtmoColor.mSurface
+              gradientColor: root.theme.mSurface
 
               Item {
                 width: sourcesScrollView.availableWidth
@@ -222,8 +222,8 @@ Item {
       NDivider {
         vertical: true
         Layout.fillHeight: true
-        Layout.leftMargin: Style.marginM
-        Layout.rightMargin: Style.marginM
+        Layout.leftMargin: root.theme.marginM
+        Layout.rightMargin: root.theme.marginM
       }
 
       // ── Right column: README viewer ──

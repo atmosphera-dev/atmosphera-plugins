@@ -8,8 +8,9 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
   Layout.fillWidth: true
 
   property var pluginApi: null
@@ -100,21 +101,21 @@ ColumnLayout {
     modal: true
     dim: false
     anchors.centerIn: parent
-    width: Math.round(400 * Style.uiScaleRatio)
-    padding: Style.marginL
+    width: Math.round(400 * root.theme.uiScaleRatio)
+    padding: root.theme.marginL
 
     property var pluginToUninstall: null
 
     background: Rectangle {
-      color: AtmoColor.mSurface
-      radius: Style.radiusS
-      border.color: AtmoColor.mPrimary
-      border.width: Style.borderM
+      color: root.theme.mSurface
+      radius: root.theme.radiusS
+      border.color: root.theme.mPrimary
+      border.width: root.theme.borderM
     }
 
     contentItem: ColumnLayout {
       width: parent.width
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NHeader {
         label: pluginApi?.tr("panel.uninstall-dialog-title")
@@ -125,7 +126,7 @@ ColumnLayout {
       }
 
       RowLayout {
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         Layout.fillWidth: true
 
         Item {
@@ -139,8 +140,8 @@ ColumnLayout {
 
         NButton {
           text: pluginApi?.tr("panel.uninstall")
-          backgroundColor: AtmoColor.mPrimary
-          textColor: AtmoColor.mOnPrimary
+          backgroundColor: root.theme.mPrimary
+          textColor: root.theme.mOnPrimary
           onClicked: {
             if (uninstallDialog.pluginToUninstall) {
               root.uninstallPlugin(uninstallDialog.pluginToUninstall.compositeKey);
@@ -223,8 +224,8 @@ ColumnLayout {
     icon: "download"
     visible: (updateCount > 0)
     enabled: !isUpdating
-    backgroundColor: AtmoColor.mPrimary
-    textColor: AtmoColor.mOnPrimary
+    backgroundColor: root.theme.mPrimary
+    textColor: root.theme.mOnPrimary
     Layout.fillWidth: true
     onClicked: {
       isUpdating = true;
@@ -264,7 +265,7 @@ ColumnLayout {
 
   // Installed plugins list
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     Repeater {
@@ -326,10 +327,10 @@ ColumnLayout {
       delegate: NBox {
         required property var modelData
         Layout.fillWidth: true
-        Layout.leftMargin: Style.borderS
-        Layout.rightMargin: Style.borderS
-        implicitHeight: Math.round(contentColumn.implicitHeight + Style.margin2L)
-        color: modelData.compositeKey === root.selectedPluginId ? AtmoColor.mHover : AtmoColor.mSurface
+        Layout.leftMargin: root.theme.borderS
+        Layout.rightMargin: root.theme.borderS
+        implicitHeight: Math.round(contentColumn.implicitHeight + root.theme.margin2L)
+        color: modelData.compositeKey === root.selectedPluginId ? root.theme.mHover : root.theme.mSurface
 
         MouseArea {
           anchors.fill: parent
@@ -344,23 +345,23 @@ ColumnLayout {
         ColumnLayout {
           id: contentColumn
           anchors.fill: parent
-          anchors.margins: Style.marginL
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginL
+          spacing: root.theme.marginS
 
           // Row 1: icon, name, badge
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             Layout.fillWidth: true
 
             AtmoIcon {
               icon: "plugin"
-              pointSize: Style.fontSizeL
-              color: PluginService.hasPluginError(modelData.compositeKey) ? AtmoColor.mError : AtmoColor.mPrimary
+              pointSize: root.theme.fontSizeL
+              color: PluginService.hasPluginError(modelData.compositeKey) ? root.theme.mError : root.theme.mPrimary
             }
 
             NText {
               text: modelData.name
-              color: AtmoColor.mPrimary
+              color: root.theme.mPrimary
               elide: Text.ElideRight
               Layout.fillWidth: true
             }
@@ -368,27 +369,27 @@ ColumnLayout {
             // Official badge
             Rectangle {
               visible: modelData.official === true
-              color: AtmoColor.mSecondary
-              radius: Style.radiusXS
-              implicitWidth: officialBadgeRow.implicitWidth + Style.margin2S
-              implicitHeight: officialBadgeRow.implicitHeight + Style.margin2XS
+              color: root.theme.mSecondary
+              radius: root.theme.radiusXS
+              implicitWidth: officialBadgeRow.implicitWidth + root.theme.margin2S
+              implicitHeight: officialBadgeRow.implicitHeight + root.theme.margin2XS
 
               RowLayout {
                 id: officialBadgeRow
                 anchors.centerIn: parent
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 AtmoIcon {
                   icon: "official-plugin"
-                  pointSize: Style.fontSizeXXS
-                  color: AtmoColor.mOnSecondary
+                  pointSize: root.theme.fontSizeXXS
+                  color: root.theme.mOnSecondary
                 }
 
                 NText {
                   text: pluginApi?.tr("panel.official")
-                  font.pointSize: Style.fontSizeXXS
-                  font.weight: Style.fontWeightMedium
-                  color: AtmoColor.mOnSecondary
+                  font.pointSize: root.theme.fontSizeXXS
+                  font.weight: root.theme.fontWeightMedium
+                  color: root.theme.mOnSecondary
                 }
               }
             }
@@ -396,7 +397,7 @@ ColumnLayout {
 
           // Row 2: action buttons left, toggle right
           RowLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
             Layout.fillWidth: true
 
             AtmoIconButtonHot {
@@ -404,7 +405,7 @@ ColumnLayout {
               icon: "bug"
               hot: PluginService.isPluginHotReloadEnabled(modelData.id)
               tooltipText: pluginApi?.tr("panel.hot-reload")
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               onClicked: PluginService.togglePluginHotReload(modelData.id)
               visible: Settings.isDebug
             }
@@ -414,7 +415,7 @@ ColumnLayout {
               tooltipApi: root.pluginApi
               icon: "plus"
               tooltipText: pluginApi?.tr("panel.add-to-bar")
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               visible: (modelData.entryPoints?.barWidget !== undefined)
               enabled: modelData.enabled
               onClicked: {
@@ -433,7 +434,7 @@ ColumnLayout {
               tooltipApi: root.pluginApi
               icon: "settings"
               tooltipText: pluginApi?.tr("panel.open-settings")
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               visible: (modelData.entryPoints?.settings !== undefined)
               enabled: modelData.enabled
               onClicked: {
@@ -445,7 +446,7 @@ ColumnLayout {
               tooltipApi: root.pluginApi
               icon: "external-link"
               tooltipText: pluginApi?.tr("panel.open-plugin-page")
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               onClicked: {
                 var sourceUrl = PluginRegistry.getPluginSourceUrl(modelData.compositeKey) || "";
                 Qt.openUrlExternally(sourceUrl && !PluginRegistry.isMainSource(sourceUrl) ? sourceUrl : "https://noctalia.dev/plugins/" + modelData.id);
@@ -456,7 +457,7 @@ ColumnLayout {
               tooltipApi: root.pluginApi
               icon: "trash"
               tooltipText: pluginApi?.tr("panel.uninstall")
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               onClicked: {
                 uninstallDialog.pluginToUninstall = modelData;
                 uninstallDialog.open();
@@ -472,10 +473,10 @@ ColumnLayout {
               icon: isUpdating ? "" : "download"
               visible: modelData.updateInfo !== undefined
               enabled: !isUpdating
-              backgroundColor: AtmoColor.mPrimary
-              textColor: AtmoColor.mOnPrimary
-              fontSize: Style.fontSizeXXS
-              fontWeight: Style.fontWeightMedium
+              backgroundColor: root.theme.mPrimary
+              textColor: root.theme.mOnPrimary
+              fontSize: root.theme.fontSizeXXS
+              fontWeight: root.theme.fontWeightMedium
               onClicked: {
                 var pid = pluginId;
                 var pname = modelData.name;
@@ -509,7 +510,7 @@ ColumnLayout {
 
             NToggle {
               checked: modelData.enabled
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               onToggled: checked => {
                 if (checked) {
                   PluginService.enablePlugin(modelData.compositeKey);
@@ -524,8 +525,8 @@ ColumnLayout {
           NText {
             visible: modelData.description
             text: modelData.description || ""
-            font.pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurface
+            font.pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurface
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             Layout.fillWidth: true
@@ -533,7 +534,7 @@ ColumnLayout {
 
           // Details row
           RowLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             Layout.fillWidth: true
 
             NText {
@@ -543,21 +544,21 @@ ColumnLayout {
                 }
                 return pluginApi?.tr("panel.version-display", { version: modelData.version });
               }
-              font.pointSize: Style.fontSizeXS
-              color: modelData.updateInfo ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
-              font.weight: modelData.updateInfo ? Style.fontWeightMedium : Style.fontWeightRegular
+              font.pointSize: root.theme.fontSizeXS
+              color: modelData.updateInfo ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
+              font.weight: modelData.updateInfo ? root.theme.fontWeightMedium : root.theme.fontWeightRegular
             }
 
             NText {
               text: pluginApi?.tr("panel.separator")
-              font.pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              font.pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
 
             NText {
               text: stripAuthorEmail(modelData.author)
-              font.pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              font.pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
 
             Item {
@@ -567,20 +568,20 @@ ColumnLayout {
 
           // Error indicator
           RowLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             visible: PluginService.hasPluginError(modelData.compositeKey)
 
             AtmoIcon {
               icon: "alert-triangle"
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mError
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mError
             }
 
             NText {
               property var errorInfo: PluginService.getPluginError(modelData.compositeKey)
               text: errorInfo ? errorInfo.error : ""
-              font.pointSize: Style.fontSizeXXS
-              color: AtmoColor.mError
+              font.pointSize: root.theme.fontSizeXXS
+              color: root.theme.mError
               wrapMode: Text.WordWrap
               Layout.fillWidth: true
               elide: Text.ElideRight

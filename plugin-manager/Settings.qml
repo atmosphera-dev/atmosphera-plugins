@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,14 +14,14 @@ ColumnLayout {
 
   readonly property string valueIconColor: root.iconColorField?.value ?? defaults.iconColor
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NPluginSettingsField {
     field: root.iconColorField
     NComboBox {
       label: pluginApi?.tr("settings.iconColor.label")
       description: pluginApi?.tr("settings.iconColor.desc")
-      model: AtmoColor.colorKeyModel
+      model: root.theme.colorKeyModel
       currentKey: root.valueIconColor
       onSelected: key => root.iconColorField.set(key)
     }
