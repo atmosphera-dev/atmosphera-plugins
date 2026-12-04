@@ -214,6 +214,12 @@ def test(shell, work, output, socket, case, payload, expect):
         return text
 
     if case:
+        if case == "drafts":
+            run(case, [20], missing="Draft editing unavailable" if expect == "red" else "")
+            if expect == "green":
+                run(case + "-resume", [21])
+                run(case + "-applied", [22])
+            return
         if case == "version-names":
             run(case, [18], missing="Version naming unavailable" if expect == "red" else "")
             if expect == "green":
@@ -263,15 +269,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=[*RECEIPTS, "version-names"], help="run just one regression")
+    parser.add_argument("--case", choices=[*RECEIPTS, "version-names", "drafts"], help="run just one regression")
     parser.add_argument("--payload", type=Path, default=HERE.parent, help="exact Playground payload for the fixture")
     parser.add_argument("--expect", choices=("red", "green"), default="green")
     parser.add_argument("--guest-uuid", default=UUID, help="UUID read from the acquired pool domain")
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
     payload = args.payload.resolve()
-    if args.expect == "red" and args.case != "version-names":
-        parser.error("Red mode requires the version-names case")
+    if args.expect == "red" and args.case not in ("version-names", "drafts"):
+        parser.error("Red mode requires a named failing-first case")
     if (Path.home() != Path("/home/tester") or os.getuid() != 1000 or not HERE.is_relative_to(ROOT)
             or not shell.is_relative_to(ROOT) or not (shell / "shell.qml").is_file()
             or not payload.is_relative_to(ROOT) or not (payload / "manifest.json").is_file()
@@ -285,7 +291,7 @@ def main():
     if len(sockets) != 1 or not Path("/run/user/1000/wayland-1").is_socket():
         parser.error("Expected one guest Niri socket and wayland-1")
     output.mkdir(parents=True)
-    cases = [args.case] if args.case else [None, *RECEIPTS, "version-names"]
+    cases = [args.case] if args.case else [None, *RECEIPTS, "version-names", "drafts"]
     failures = []
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:

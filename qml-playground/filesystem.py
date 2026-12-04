@@ -76,6 +76,17 @@ def read_text(root, rel, optional=False):
     return path.read_bytes().decode("utf-8")
 
 
+def list_files(root):
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("Expected a plugin directory")
+    return sorted(
+        path.relative_to(root).as_posix()
+        for folder, dirs, files in os.walk(root)
+        for file in files
+        if file.lower() != ".git" and (path := Path(folder) / file).is_file() and not path.is_symlink()
+    )
+
+
 def overlay(root, changes):
     # Only called on disposable worktrees. Validate the entire shape before
     # touching even that tree; it becomes visible only after this call exits.
@@ -138,6 +149,8 @@ def main(op, folder, rel=""):
         print(number)
     elif op in ("read", "read-optional"):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
+    elif op == "list-files":
+        print(json.dumps(list_files(root)))
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
     elif op == "overlay":

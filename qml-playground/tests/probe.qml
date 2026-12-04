@@ -79,6 +79,8 @@ ShellRoot {
         return captureReplay();
       if (phase === "version-names" || phase === "version-names-resume")
         return versionNames(phase === "version-names-resume");
+      if (phase === "drafts" || phase === "drafts-resume" || phase === "drafts-applied")
+        return drafts(phase);
       throw new Error("Unknown phase " + phase);
     }).then(() => Qt.exit(0), error => {
       console.error("PLAYGROUND_FAIL: " + error.message);
@@ -123,6 +125,81 @@ ShellRoot {
     return new RegExp("/rev/[^/]+/" + number + "-[0-9a-f]{12}$").test(path || "");
   }
   function qml(text) { return "import QtQuick\nQtObject { readonly property string label: " + JSON.stringify(text) + " }\n"; }
+  function drafts(stage) {
+    const engine = backend();
+    check(typeof engine.recordDraft === "function", "Draft editing unavailable");
+    const path = Registry.getInstalledPluginDir(clean);
+    const composed = "import QtQuick\nQtObject { readonly property QtObject sun: Sun {}\nreadonly property string label: sun.label }\n";
+    if (stage === "drafts")
+      return prepareDraft(engine, path, composed);
+    if (stage === "drafts-resume")
+      return applyRecoveredDraft(engine, path, composed);
+    return result(engine.recoverDraft(clean)).then(draft => {
+      check(value(clean) === "after deletion" && dir(clean) !== path && !draft, "cold load did not preserve the applied deletion");
+      pass(22);
+    });
+  }
+
+  function prepareDraft(engine, path, composed) {
+    return result(engine.readFile(clean, "Value.qml")).then(text => {
+      check(text === qml("shipped"), "baseline file did not read from install");
+      return optionalRef(branch(clean));
+    }).then(head => {
+      check(!head && !Registry.workingCopySelection(clean), "baseline read forked the install");
+      return engine.deleteAddedFile(clean, "Value.qml");
+    }).then(receipt => optionalRef(branch(clean)).then(head => {
+      check(!receipt.ok && !head, "deleting a shipped file created a fork");
+    })).then(() => result(engine.newFile(clean, "Sun.qml", qml("draft sun"))))
+      .then(() => result(engine.newFile(clean, "Discard.qml", qml("discard"))))
+      .then(() => result(engine.deleteAddedFile(clean, "Discard.qml")))
+      .then(() => result(engine.recordDraft(clean, "Value.qml", composed)))
+      .then(draft => {
+        check(Object.keys(draft.changes).sort().join(",") === "Sun.qml,Value.qml", "add then delete left a change");
+        return Promise.all([ref(branch(clean)), ref(tag(clean, "1.0.0"))]).then(([head, shipped]) => {
+          check(head === shipped, "draft added a history row");
+          return checkDraftRoots(engine, draft);
+        });
+      }).then(() => {
+        check(!Registry.workingCopySelection(clean) && dir(clean) === path && value(clean) === "shipped", "draft reached native loading");
+        pass(20);
+      });
+  }
+
+  function checkDraftRoots(engine, draft) {
+    const stage = () => result(engine.stageDraftGeneration(clean, draft.id, draft.generation));
+    return stage().then(first => stage().then(second => {
+      check(first.root !== second.root, "preview URL was reused");
+      const component = Qt.createComponent("file://" + second.root + "/Value.qml", Component.PreferSynchronous);
+      check(component.status === Component.Ready, component.errorString());
+      const sample = component.createObject(root);
+      check(sample && sample.label === "draft sun", "preview did not read the draft sibling");
+      sample.destroy();
+      return first.release().then(() => second.release());
+    }));
+  }
+
+  function applyRecoveredDraft(engine, path, composed) {
+    return result(engine.recoverDraft(clean)).then(draft => {
+      check(draft?.changes["Value.qml"] === composed && !Registry.workingCopySelection(clean), "cold recovery lost draft or altered native selection");
+      return result(engine.applyDraft(clean, draft.id, draft.generation));
+    }).then(applied => {
+      check(applied !== path && dir(clean) === applied && value(clean) === "draft sun", "native Main did not load the applied sibling");
+      return result(engine.recoverDraft(clean));
+    }).then(draft => {
+      check(!draft, "applied draft remained dirty");
+      return git(["rev-list", "--count", branch(clean)]);
+    }).then(log => {
+      check(log.text === "2", "multi-file Apply did not append one version");
+      return result(engine.deleteAddedFile(clean, "Sun.qml"));
+    }).then(() => result(engine.recordDraft(clean, "Value.qml", qml("after deletion"))))
+      .then(deletion => {
+        check(deletion.changes["Sun.qml"] === null, "deletion of an applied addition is not a tombstone");
+        return result(engine.applyDraft(clean, deletion.id, deletion.generation));
+      }).then(() => result(engine.files(clean))).then(files => {
+        check(value(clean) === "after deletion" && !files.some(row => row.path === "Sun.qml" || row === "Sun.qml"), "applied deletion did not remove the file");
+        pass(21);
+      });
+  }
   function result(promise) {
     return promise.then(receipt => {
       check(receipt.ok, receipt.error || "Backend operation failed");

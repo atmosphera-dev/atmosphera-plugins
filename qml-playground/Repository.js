@@ -30,6 +30,10 @@ function open(run, fs, data) {
     const branch = "plugin/" + name;
     const edit = data + "/edit/" + name;
     const revisions = data + "/rev/" + name;
+    const previews = data + "/preview/" + name;
+    const draftPath = data + "/drafts/" + name + "/draft.json";
+    const draftRef = "refs/playground/draft/" + name;
+    const branchRef = "refs/heads/" + branch;
     const namesPath = data + "/names/" + name + ".json";
     const prefix = "upstream/" + name + "/";
     const captureRef = "refs/playground/capture/" + name;
@@ -127,6 +131,95 @@ function open(run, fs, data) {
     const contains = hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1]).then(result => !result.code);
     const versionNames = () => fs(["read-sidecar", namesPath]).then(result => JSON.parse(result.text) ?? {});
 
+    function nextDraftId() {
+      return fs(["sequence", data + "/draft-sequence-" + name]).then(result => result.text.trim());
+    }
+
+    function recoverDraft() {
+      return fs(["read-sidecar", draftPath]).then(result => JSON.parse(result.text));
+    }
+
+    function recordDraft(draft) {
+      return draft ? fs(["write-sidecar", draftPath], JSON.stringify(draft)) : fs(["clear-sidecar", draftPath]);
+    }
+
+    function detached(folder, hash, sequence) {
+      return fs(["mkdir", folder]).then(() => fs(["sequence", data + "/" + sequence + name]))
+        .then(result => {
+          const dir = folder + "/" + result.text.trim() + "-" + hash.slice(0, 12);
+          return git(["worktree", "add", "--detach", dir, hash]).then(() => dir);
+        });
+    }
+
+    function stageDraftGeneration(draft, changes) {
+      return detached(previews, draft.base, "preview-sequence-").then(dir =>
+        fs(["overlay", dir], JSON.stringify(changes)).then(() => dir, error =>
+          removeWorktree(dir).then(() => { throw error; })));
+    }
+
+    function listTree(hash, rel) {
+      const args = rel === undefined ? [] : ["--", rel];
+      return git(["--literal-pathspecs", "ls-tree", "-r", "--name-only", "-z", hash].concat(args))
+        .then(result => nul(result.text));
+    }
+
+    function shippedPath(rel) {
+      return tags().then(names => Promise.all(names.map(tag => listTree("refs/tags/" + tag, rel))))
+        .then(paths => paths.some(entries => entries.length > 0));
+    }
+
+    function validateDraftChanges(draft) {
+      return serial(Object.keys(draft.changes), rel => listTree(draft.base, rel).then(entries => {
+        const existed = entries.includes(rel);
+        const deletion = draft.changes[rel] === null;
+        // A new component cannot take a path that any shipped version owns.
+        if (!deletion && existed)
+          return;
+        return shippedPath(rel).then(shipped => {
+          if (shipped || (deletion && !existed))
+            throw new Error("File belongs to a shipped version: " + rel);
+        });
+      }));
+    }
+
+    function draftCandidate(draft) {
+      const marker = "Playground-Draft: " + draft.id + " " + draft.generation;
+      return resolveRef(draftRef).then(hash => hash ? text(git(["show", "-s", "--format=%P%n%b", hash]))
+        .then(body => body === draft.base + "\n" + marker ? hash : "") : "");
+    }
+
+    function saveBatch(draft) {
+      return head().then(current => {
+        if (current !== draft.base)
+          throw new Error("The applied version changed while editing");
+        return validateDraftChanges(draft);
+      }).then(() => draftCandidate(draft)).then(candidate => {
+        if (candidate)
+          return candidate;
+        return stageDraftGeneration(draft, draft.changes).then(dir => {
+          const build = git(["add", "--force", "--all", "--", "."], dir)
+            .then(() => git(["diff", "--cached", "--quiet"], dir, null, [1]))
+            .then(result => result.code ? text(git(["write-tree"], dir)).then(tree =>
+              commitTree(tree, draft.base, "Apply Playground changes\n\nPlayground-Draft: " + draft.id + " " + draft.generation)) : "")
+            .then(hash => hash ? git(["update-ref", draftRef, hash]).then(() => hash) : "");
+          return build.then(hash => removeWorktree(dir).then(() => hash), error =>
+            removeWorktree(dir).then(() => { throw error; }));
+        });
+      });
+    }
+
+    function acceptBatch(draft, hash) {
+      // The editable checkout has no draft bytes. Updating it first would let
+      // the legacy restore/update path auto-publish a refused Apply.
+      return head().then(current => {
+        if (current === hash)
+          return;
+        if (current !== draft.base)
+          throw new Error("The applied version changed while accepting an edit");
+        return work(["merge", "--ff-only", hash]);
+      });
+    }
+
     function setVersionName(hash, label) {
       if (!/^[0-9a-f]{40}$/.test(hash))
         throw new Error("Expected a full version ID");
@@ -174,7 +267,7 @@ function open(run, fs, data) {
 
     return {
       edit, revisions, head, unmerged, captureUpdate, captureTip, captureAt, cleanupPending,
-      exists: () => hasRef("refs/heads/" + branch),
+      exists: () => hasRef(branchRef),
       contains,
       revisionHash: path => text(git(["rev-parse", "--verify", "HEAD"], path)),
       mergeHead: () => text(work(["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], [1])),
@@ -183,24 +276,24 @@ function open(run, fs, data) {
       create: (directory, version) => recordCapture(directory, version, null, 0).then(receipt =>
         fs(["mkdir", data + "/edit"]).then(() => git(["worktree", "add", "-b", branch, edit, receipt.tip]))
           .then(() => receipt)),
-      revision: hash => fs(["mkdir", revisions]).then(() => fs(["sequence", data + "/sequence-" + name]))
-        .then(result => {
-          const dir = revisions + "/" + result.text.trim() + "-" + hash.slice(0, 12);
-          return git(["worktree", "add", "--detach", dir, hash]).then(() => dir);
-        }),
+      revision: hash => detached(revisions, hash, "sequence-"),
       removeWorktree,
       retain: keep => revisionList().then(paths => serial(paths.filter(dir => !keep.includes(dir)), removeWorktree)),
       drop: () => revisionList().then(paths => serial(paths, removeWorktree))
         .then(() => git(["worktree", "list", "--porcelain", "-z"]))
         .then(result => nul(result.text).includes("worktree " + edit) ? removeWorktree(edit) : null)
-        .then(() => git(["update-ref", "-d", "refs/heads/" + branch]))
+        .then(() => git(["update-ref", "-d", branchRef]))
         .then(tags).then(names => serial(names, tag => git(["tag", "-d", tag])))
         .then(() => git(["update-ref", "-d", captureRef]))
         .then(() => fs(["rmdir", revisions]))
         .then(() => fs(["clear-sidecar", namesPath]))
+        .then(() => recordDraft(null))
+        .then(() => git(["update-ref", "-d", draftRef]))
         .then(() => git(["update-ref", "-d", cleanupRef])),
       files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),
       read: rel => fs(["read", edit, rel]).then(result => JSON.parse(result.text)),
+      listTree, shippedPath, nextDraftId, recordDraft, recoverDraft, stageDraftGeneration,
+      validateDraftChanges, draftCandidate, saveBatch, acceptBatch,
       save: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
         .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel]))
         .then(() => work(["--literal-pathspecs", "diff", "--cached", "--quiet", "--", rel], [1]))

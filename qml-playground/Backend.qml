@@ -25,12 +25,16 @@ Item {
   property var _events: ({})
   property var _paused: ({})
   property var _cleanup: ({})
+  property var _draftBuffers: new Map()
+  property var _operationQueue: new Map()
+  property int _requestSequence: 0
   property bool _started: false
   property bool _registered: false
   property bool _replayComplete: false
   property bool _stopping: false
 
   signal historyChanged(string pluginId)
+  signal draftChanged(string pluginId)
 
   Component {
     id: commandFactory
@@ -191,16 +195,25 @@ Item {
 
   function _shellSelection(key, path) {
     return new Promise((resolve, reject) => {
+      const requestId = "playground-" + (++root._requestSequence);
       const callback = result => {
-        if (result?.ok)
-          resolve();
-        else
+        if (!result?.ok) {
           reject(new Error(result?.error?.code || result?.error || root._tr("errors.selection")));
+          return;
+        }
+        if (result.pluginKey !== key || result.requestId !== requestId
+            || (path && result.requestedRevisionId !== path)
+            || !["loaded", "unchanged", "selected-not-loaded"].includes(result.outcome)
+            || (path && result.outcome !== "selected-not-loaded" && result.servingRevisionId !== path)) {
+          reject(new Error(root._tr("errors.selection")));
+          return;
+        }
+        resolve(result);
       };
       if (path)
-        Service.setPluginWorkingCopy(key, path, root.pluginApi.pluginId, callback);
+        Service.setPluginWorkingCopy(key, path, root.pluginApi.pluginId, callback, {requestId});
       else
-        Service.clearPluginWorkingCopy(key, callback);
+        Service.clearPluginWorkingCopy(key, callback, {ownerPluginId: root.pluginApi.pluginId, requestId});
     });
   }
 
@@ -231,7 +244,14 @@ Item {
     busyPlugins = next;
   }
 
-  function _operation(key, action, internal, readOnly, notify) {
+  function _operation(key, action, internal, readOnly, notify, enqueue) {
+    if (enqueue && ready && !_stopping && busyPlugins[key]) {
+      return new Promise(resolve => {
+        const queue = root._operationQueue.get(key) || [];
+        queue.push(() => resolve(root._operation(key, action, internal, readOnly, notify, true)));
+        root._operationQueue.set(key, queue);
+      });
+    }
     if (_stopping || (!ready && !internal) || !_eligible(key) || busyPlugins[key]) {
       const error = _tr(busyPlugins[key] ? "errors.busy" : "errors.unavailable");
       return Promise.resolve({ok: false, error});
@@ -242,6 +262,13 @@ Item {
       return {ok: false, error: error.message};
     }).then(result => {
       root._busy(key, false);
+      const queue = root._operationQueue.get(key);
+      if (queue?.length) {
+        const next = queue.shift();
+        if (!queue.length)
+          root._operationQueue.delete(key);
+        next();
+      }
       if (!readOnly)
         root.historyChanged(key);
       Qt.callLater(root._drainAll);
@@ -280,13 +307,11 @@ Item {
           root._setSelection(key, "", null);
         return;
       }
-      if (!Registry.isPluginEnabled(key))
-        return;
       const select = root._serves(key, path) ? Promise.resolve() : root._shellSelection(key, path).then(() => {
         if (root._replayComplete)
           root._enqueueCatchUp(key);
       });
-      return select.then(() => root._resumeFork(key, repo));
+      return select.then(() => root._recoverDraft(key, repo)).then(() => root._resumeFork(key, repo));
     });
   }
 
@@ -319,7 +344,7 @@ Item {
   }
 
   function _enqueueCatchUp(key) {
-    if (cleanupPending(key) || !Registry.isPluginEnabled(key) || !_serves(key, _selection[key]))
+    if (cleanupPending(key) || !_serves(key, _selection[key]))
       return;
     const version = Registry.getPluginManifest(key)?.version;
     const directory = Registry.getInstalledPluginDir(key);
@@ -408,9 +433,11 @@ Item {
   }
 
   function _publishHead(key, repo, notify) {
-    // A committed edit or merge is pending whenever the selected worktree is
-    // not on the durable branch tip. Only _publish's shell receipt changes it.
-    return repo.head().then(hash => {
+    // Only legacy saves and upstream merges can leave a newer branch tip.
+    // Explicit Apply candidates stay off the branch until a native receipt.
+    if (!root._selection[key])
+      return Promise.resolve();
+    return root._recoverDraft(key, repo).then(() => repo.head()).then(hash => {
       const path = root._selection[key];
       return path?.endsWith("-" + hash.slice(0, 12)) && root._serves(key, path)
         ? path : root._publish(key, repo, hash, undefined, notify);
@@ -440,8 +467,7 @@ Item {
   function forkablePlugins() {
     if (!supported)
       return [];
-    return Registry.getAllInstalledPluginIds().filter(key => root._eligible(key)
-      && (root.isForked(key) || Registry.isPluginEnabled(key))).map(key => {
+    return Registry.getAllInstalledPluginIds().filter(key => root._eligible(key)).map(key => {
       const manifest = Registry.getPluginManifest(key);
       return {pluginId: key, name: manifest.name || manifest.id, version: manifest.version,
         source: Registry.getSourceNameByUrl(Registry.getPluginSourceUrl(key)) || ""};
@@ -457,14 +483,13 @@ Item {
     return _operation(key, repo => {
       if (root.isForked(key) || Registry.pluginWorkingCopy(key))
         throw new Error(root._tr("errors.already-forked"));
-      if (!Registry.isPluginEnabled(key))
-        throw new Error(root._tr("errors.unavailable"));
-      const version = Registry.getPluginManifest(key).version;
-      return repo.create(Registry.getInstalledPluginDir(key), version).then(receipt =>
+      return root._ensureLocalFork(key, repo).then(receipt =>
         root._publish(key, repo, receipt.tip, Object.assign({}, receipt, {merging: null, pending: false}), notify)).catch(error => {
         if (Registry.pluginWorkingCopy(key).startsWith(repo.revisions + "/"))
           throw error;
-        return repo.drop().then(() => { throw error; }, cleanup => {
+        // Never tear down a local fork already holding an editor draft.
+        return repo.recoverDraft().then(draft => draft || root._draftBuffers.has(key) ? null : repo.drop())
+          .then(() => { throw error; }, cleanup => {
           root._report(key, cleanup.message, notify);
           throw error;
         });
@@ -472,8 +497,204 @@ Item {
     }, false, false, notify);
   }
 
-  function files(key) { return _operation(key, repo => { root._activeFork(key); return repo.files(); }, false, true); }
-  function readFile(key, rel) { return _operation(key, repo => { root._activeFork(key); return repo.read(rel); }, false, true); }
+  function editorPlugins() {
+    return forkablePlugins().filter(row => {
+      const entries = Registry.getPluginManifest(row.pluginId)?.entryPoints || {};
+      return ["barWidget", "panel", "desktopWidget", "controlCenterWidget"].some(role => entries[role]);
+    }).map(row => Object.assign(row, {enabled: Registry.isPluginEnabled(row.pluginId)}));
+  }
+
+  function _ensureLocalFork(key, repo) {
+    if (root.cleanupPending(key))
+      throw new Error(root._tr("errors.cleanup-pending"));
+    const copy = Registry.workingCopySelection(key);
+    if (copy && copy.owner !== root.pluginApi.pluginId)
+      throw new Error(root._tr("errors.already-forked"));
+    return repo.exists().then(exists => exists ? repo.captureTip()
+      : repo.create(Registry.getInstalledPluginDir(key), Registry.getPluginManifest(key).version));
+  }
+
+  function ensureLocalFork(key) {
+    return _operation(key, repo => root._ensureLocalFork(key, repo), false, false, undefined, true);
+  }
+
+  function _appliedDirectory(key) {
+    return _selection[key] || Registry.getInstalledPluginDir(key);
+  }
+
+  function files(key) {
+    return _operation(key, repo => Promise.all([
+      root._recoverDraft(key, repo), root._fs(["list-files", root._appliedDirectory(key)])
+    ]).then(([draft, result]) => {
+      const paths = new Set(JSON.parse(result.text));
+      for (const rel of Object.keys(draft?.changes || {})) {
+        if (draft.changes[rel] === null)
+          paths.delete(rel);
+        else
+          paths.add(rel);
+      }
+      return Array.from(paths).sort();
+    }), false, true, undefined, true);
+  }
+
+  function openEditorFiles(key) {
+    const entries = Registry.getPluginManifest(key)?.entryPoints || {};
+    return files(key).then(result => result.ok ? {ok: true, value: result.value.map(path => ({path,
+      roles: Object.keys(entries).filter(role => entries[role] === path)}))} : result);
+  }
+
+  function readFile(key, rel) {
+    return _operation(key, repo => root._recoverDraft(key, repo).then(draft => {
+      if (Object.prototype.hasOwnProperty.call(draft?.changes || {}, rel)) {
+        if (draft.changes[rel] === null)
+          throw new Error(root._tr("errors.unavailable"));
+        return draft.changes[rel];
+      }
+      return root._fs(["read", root._appliedDirectory(key), rel]).then(result => JSON.parse(result.text));
+    }), false, true, undefined, true);
+  }
+
+  function _recoverDraft(key, repo) {
+    if (_draftBuffers.has(key))
+      return Promise.resolve(_draftBuffers.get(key));
+    return repo.recoverDraft().then(draft => {
+      const selected = root._selection[key];
+      if (!draft || !root._serves(key, selected))
+        return draft;
+      return repo.draftCandidate(draft).then(hash => {
+        if (!hash || !selected.endsWith("-" + hash.slice(0, 12)))
+          return draft;
+        // A matching persisted selection is written only after the success
+        // receipt. Resume bookkeeping, never a pending native publication.
+        return repo.revisionHash(selected).then(current => current === hash
+          ? root._acceptDraft(key, repo, draft, hash).then(() => null) : draft);
+      });
+    });
+  }
+
+  function recoverDraft(key) {
+    return _operation(key, repo => root._recoverDraft(key, repo), false, true, undefined, true);
+  }
+
+  function _writeDraft(key, repo, draft) {
+    root._draftBuffers.set(key, draft ? Object.assign({}, draft, {persisted: false}) : null);
+    return repo.recordDraft(draft).then(() => {
+      root._draftBuffers.delete(key);
+      root.draftChanged(key);
+      return draft;
+    }, error => {
+      root.draftChanged(key);
+      throw error;
+    });
+  }
+
+  function _draftChange(repo, draft, rel, content, mode) {
+    const changes = Object.assign(Object.create(null), draft?.changes);
+    const known = Object.prototype.hasOwnProperty.call(changes, rel);
+    const original = () => root._fs(["read-optional", repo.edit, rel]).then(result => JSON.parse(result.text));
+    return original().then(before => {
+      const text = known ? changes[rel] : before;
+      if (mode === "new" && (text !== null || !/^(?:[A-Za-z_][\w-]*\/)*[A-Z][A-Za-z0-9_]*\.qml$/.test(rel)))
+        throw new Error("Expected a unique QML component name");
+      if (mode !== "new" && text === null)
+        throw new Error(root._tr("errors.unavailable"));
+      const provenance = mode === "delete" || mode === "new" ? repo.shippedPath(rel) : Promise.resolve(false);
+      return provenance.then(shipped => {
+        if (shipped)
+          throw new Error("File belongs to a shipped version: " + rel);
+        if (content === before)
+          delete changes[rel];
+        else
+          changes[rel] = content;
+        return changes;
+      });
+    });
+  }
+
+  function _changeDraft(key, rel, content, mode) {
+    return _operation(key, repo => {
+      if (root.cleanupPending(key) || typeof rel !== "string" || (mode !== "delete" && typeof content !== "string"))
+        throw new Error(root._tr("errors.unavailable"));
+      // Refuse deletion of a shipped install without creating a fork.
+      const exists = repo.exists().then(forked => {
+        if (!forked && mode === "delete")
+          throw new Error("Only added files can be deleted");
+        return root._ensureLocalFork(key, repo);
+      });
+      return exists.then(() => root._recoverDraft(key, repo)).then(draft => repo.head().then(base => {
+        if (draft && draft.base !== base)
+          throw new Error("The applied version changed while editing");
+        return root._draftChange(repo, draft, rel, content, mode).then(changes => {
+          if (!Object.keys(changes).length)
+            return root._writeDraft(key, repo, null);
+          const id = draft ? Promise.resolve(draft.id) : repo.nextDraftId();
+          return id.then(value => root._writeDraft(key, repo, {base, id: value,
+            generation: (draft?.generation || 0) + 1, changes}));
+        });
+      }));
+    }, false, false, undefined, true);
+  }
+
+  function recordDraft(key, rel, text) { return _changeDraft(key, rel, text, "edit"); }
+  function newFile(key, rel, text = "import QtQuick\n\nItem {}\n") { return _changeDraft(key, rel, text, "new"); }
+  function deleteAddedFile(key, rel) { return _changeDraft(key, rel, null, "delete"); }
+
+  function _draftGeneration(key, repo, id, generation) {
+    return root._recoverDraft(key, repo).then(draft => {
+      if (!draft || draft.id !== id || draft.generation !== generation || draft.persisted === false)
+        throw new Error("The draft changed or was not kept on disk");
+      return draft;
+    });
+  }
+
+  function stageDraftGeneration(key, id, generation) {
+    return _operation(key, repo => root._draftGeneration(key, repo, id, generation).then(draft => {
+      const changes = Object.assign(Object.create(null), draft.changes);
+      const main = Registry.getPluginManifest(key)?.entryPoints?.main;
+      if (typeof main === "string")
+        delete changes[main];
+      return repo.stageDraftGeneration(draft, changes).then(path => {
+        let release;
+        return {root: path, release: () => release || (release = repo.removeWorktree(path).catch(error => {
+          release = undefined;
+          throw error;
+        }))};
+      });
+    }), false, true, undefined, true);
+  }
+
+  function _acceptDraft(key, repo, draft, hash) {
+    return repo.acceptBatch(draft, hash).then(() => repo.recordDraft(null)).then(() => root.draftChanged(key));
+  }
+
+  function _checkDraftBase(key, repo) {
+    if (root._events[key]?.length || root.conflict(key) || root.updatePaused(key))
+      throw new Error("An installed update has not been mixed into this version");
+    const manifest = Registry.getPluginManifest(key);
+    return repo.captureUpdate(Registry.getInstalledPluginDir(key), manifest.version, 0).then(receipt => {
+      const meta = root._upstream[key];
+      if (meta?.tip !== receipt.tip)
+        root._meta(key, Object.assign({}, meta, receipt, {pending: true}));
+      return repo.contains(receipt.tip);
+    }).then(merged => {
+      if (!merged || root._events[key]?.length)
+        throw new Error("An installed update has not been mixed into this version");
+    });
+  }
+
+  function applyDraft(key, id, generation, notify) {
+    return _operation(key, repo => root._draftGeneration(key, repo, id, generation).then(draft =>
+      root._checkDraftBase(key, repo).then(() => repo.saveBatch(draft)).then(hash => {
+        if (!hash)
+          return repo.recordDraft(null).then(() => {
+            root.draftChanged(key);
+            return root._appliedDirectory(key);
+          });
+        const meta = Object.assign({}, root._upstream[key], {pending: false, merging: null});
+        return root._publish(key, repo, hash, meta, notify).then(path =>
+          root._acceptDraft(key, repo, draft, hash).then(() => path));
+      })), false, false, notify, true);
+  }
   function setVersionName(key, commit, name, notify) {
     return _operation(key, repo => {
       root._activeFork(key);

@@ -2103,7 +2103,7 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": ["Panel", "Development"],
       "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
