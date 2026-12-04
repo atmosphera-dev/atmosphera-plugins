@@ -37,6 +37,11 @@ and `ready` before operating. `busyPlugins[pluginId]` indicates serialization.
   path. `resolveFile` returns the remaining conflict paths.
 - `history` returns newest-first `{commit, short, date, subject, upstream}`
   records. `upstream` contains the shipped versions tagging that commit.
+  Each row also has a `kind` (`original`, `edit`, `merge`, or `restore`), an
+  optional custom `name`, a display `label`, and a `current` flag based on
+  the selected revision. `setVersionName(pluginId, commit, name)` takes a
+  full commit ID from that plugin's history. An empty name restores the
+  automatic label. Naming does not change the selected version or history.
   `revertTo(pluginId, commit)` adds a restoration commit, not a history rewrite.
 - `unfork` clears and discards the fork. `abortMerge` leaves the current
   revision serving. A newer queued update may subsequently require a merge.

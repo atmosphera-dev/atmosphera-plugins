@@ -18,6 +18,13 @@
     "conflict": "Version {version} conflicts with this fork.",
     "conflict-toast": "{plugin} {version} conflicts with your fork. Your current version is still running."
   },
+  "versions": {
+    "today": "Today {time}",
+    "yesterday": "Yesterday {time}",
+    "original": "Original, version {version}",
+    "merge": "Update to {version} mixed in",
+    "restore": "Went back to {version}"
+  },
   "errors": {
     "busy": "Another playground operation is in progress.",
     "unavailable": "The playground is not ready for this plugin.",
@@ -27,6 +34,7 @@
     "cleanup-pending": "Retry Unfork to finish removing this fork.",
     "merge-open": "Finish or abort the merge first.",
     "invalid-revision": "Invalid revision.",
+    "invalid-version-name": "Use one line for the version name.",
     "not-conflicted": "There is no matching conflict to resolve.",
     "unresolved": "Resolve every conflicted file before completing the merge."
   }

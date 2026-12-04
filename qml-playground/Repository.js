@@ -30,6 +30,7 @@ function open(run, fs, data) {
     const branch = "plugin/" + name;
     const edit = data + "/edit/" + name;
     const revisions = data + "/rev/" + name;
+    const namesPath = data + "/names/" + name + ".json";
     const prefix = "upstream/" + name + "/";
     const captureRef = "refs/playground/capture/" + name;
     const cleanupRef = "refs/playground/cleanup/" + name;
@@ -70,13 +71,18 @@ function open(run, fs, data) {
 
     const resolveRef = ref => text(git(["rev-parse", "--verify", "--quiet", ref], null, null, [1]));
 
+    function captureReceipt(tip, body) {
+      const match = /^Playground-Capture: (\d+\.\d+\.\d+) (\d+)$/.exec(body.trim());
+      const activationId = match ? Number(match[2]) : NaN;
+      return Number.isSafeInteger(activationId) ? {tip, version: match[1], activationId} : null;
+    }
+
     function captureAt(tip) {
       return text(git(["show", "-s", "--format=%b", tip])).then(body => {
-        const match = /^Playground-Capture: (\d+\.\d+\.\d+) (\d+)$/.exec(body);
-        const activationId = match ? Number(match[2]) : NaN;
-        if (!Number.isSafeInteger(activationId))
+        const receipt = captureReceipt(tip, body);
+        if (!receipt)
           throw new Error("Invalid Git capture receipt: " + tip);
-        return {tip, version: match[1], activationId};
+        return receipt;
       });
     }
 
@@ -118,10 +124,59 @@ function open(run, fs, data) {
       });
     }
 
+    const contains = hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1]).then(result => !result.code);
+    const versionNames = () => fs(["read-sidecar", namesPath]).then(result => JSON.parse(result.text) ?? {});
+
+    function setVersionName(hash, label) {
+      if (!/^[0-9a-f]{40}$/.test(hash))
+        throw new Error("Expected a full version ID");
+      return contains(hash).then(reachable => {
+        if (!reachable)
+          throw new Error("Version does not belong to this plugin");
+        return versionNames();
+      }).then(names => {
+        if (label)
+          names[hash] = label;
+        else
+          delete names[hash];
+        return fs(["write-sidecar", namesPath], JSON.stringify(names));
+      });
+    }
+
+    function history() {
+      return Promise.all([tags().then(tagNames => Promise.all(tagNames.map(tag =>
+        text(git(["rev-parse", tag])).then(hash => [hash, tag.slice(prefix.length)])))), versionNames(),
+        work(["log", "--topo-order", "-z", "--format=%H%x00%h%x00%aI%x00%s%x00%P%x00%b", "HEAD"])
+      ]).then(([shipped, names, log]) => {
+        const fields = log.text.split("\0");
+        const rows = [];
+        const byHash = new Map();
+        for (let i = 0; i + 5 < fields.length; i += 6) {
+          const [commit, short, date, subject, parentList, body] = fields.slice(i, i + 6);
+          const upstream = shipped.filter(pair => pair[0] === commit).map(pair => pair[1]);
+          const captured = captureReceipt(commit, body);
+          const parents = parentList ? parentList.split(" ") : [];
+          const restored = /^Restore ([0-9a-f]{12}|[0-9a-f]{40})$/.exec(subject);
+          const kind = captured || upstream.length ? "original" : parents.length > 1 ? "merge" : restored ? "restore" : "edit";
+          const row = {commit, short, date, subject, upstream, kind, name: typeof names[commit] === "string" ? names[commit] : "",
+            version: captured?.version || upstream[0] || "", incoming: kind === "merge" ? parents[1] : "",
+            restored: restored?.[1] || ""};
+          rows.push(row);
+          byHash.set(commit, row);
+        }
+        for (const row of rows) {
+          if (row.kind === "merge")
+            row.version = byHash.get(row.incoming)?.version || "";
+        }
+        return rows;
+      });
+    }
+
     return {
       edit, revisions, head, unmerged, captureUpdate, captureTip, captureAt, cleanupPending,
       exists: () => hasRef("refs/heads/" + branch),
-      contains: hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1]).then(result => !result.code),
+      contains,
+      revisionHash: path => text(git(["rev-parse", "--verify", "HEAD"], path)),
       mergeHead: () => text(work(["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], [1])),
       markCleanup: () => cleanupPending().then(marked => marked ? null
         : head().then(hash => git(["update-ref", cleanupRef, hash]))),
@@ -142,6 +197,7 @@ function open(run, fs, data) {
         .then(tags).then(names => serial(names, tag => git(["tag", "-d", tag])))
         .then(() => git(["update-ref", "-d", captureRef]))
         .then(() => fs(["rmdir", revisions]))
+        .then(() => fs(["clear-sidecar", namesPath]))
         .then(() => git(["update-ref", "-d", cleanupRef])),
       files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),
       read: rel => fs(["read", edit, rel]).then(result => JSON.parse(result.text)),
@@ -150,19 +206,7 @@ function open(run, fs, data) {
         .then(() => work(["--literal-pathspecs", "diff", "--cached", "--quiet", "--", rel], [1]))
         .then(result => result.code ? work(["--literal-pathspecs", "commit", "-m", "Edit " + rel, "--", rel]) : null)
         .then(head),
-      history: () => tags().then(names => Promise.all(names.map(tag =>
-        text(git(["rev-parse", tag])).then(hash => [hash, tag.slice(prefix.length)]))))
-        .then(shipped => work(["log", "--topo-order", "-z", "--format=%H%x00%h%x00%aI%x00%s", "HEAD"])
-          .then(result => {
-            const fields = nul(result.text);
-            const rows = [];
-            for (let i = 0; i < fields.length; i += 4) {
-              const hash = fields[i];
-              rows.push({commit: hash, short: fields[i + 1], date: fields[i + 2], subject: fields[i + 3],
-                upstream: shipped.filter(pair => pair[0] === hash).map(pair => pair[1])});
-            }
-            return rows;
-          })),
+      history, setVersionName,
       revert: hash => work(["merge-base", "--is-ancestor", hash, "HEAD"])
         .then(() => work(["restore", "--source=" + hash, "--staged", "--worktree", "--", "."]))
         .then(() => work(["commit", "--allow-empty", "-m", "Restore " + hash.slice(0, 12)]))

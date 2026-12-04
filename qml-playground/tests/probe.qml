@@ -45,9 +45,9 @@ ShellRoot {
   }
 
   Connections {
-    target: ToastService
-    function onNotify(title, description, icon, type, duration, actionLabel, actionCallback) {
-      root.toasts.push({title, description, type});
+    target: ToastService.host
+    function onRequested(toast) {
+      root.toasts.push({title: toast.title, description: toast.description, type: toast.type});
     }
   }
 
@@ -77,6 +77,8 @@ ShellRoot {
         return unforkRetry();
       if (phase === "capture-replay")
         return captureReplay();
+      if (phase === "version-names" || phase === "version-names-resume")
+        return versionNames(phase === "version-names-resume");
       throw new Error("Unknown phase " + phase);
     }).then(() => Qt.exit(0), error => {
       console.error("PLAYGROUND_FAIL: " + error.message);
@@ -365,6 +367,51 @@ ShellRoot {
     });
   }
 
+  function versionNames(reopened) {
+    const engine = backend();
+    const name = "Purple clock";
+    if (reopened) {
+      return result(engine.history(clean)).then(rows => {
+        check(rows[0]?.name === name && rows[0].label === name && rows[0].current && value(clean) === "violet",
+          "cold restart lost the name or selected edit");
+        return result(engine.unfork(clean));
+      }).then(() => fixture(["/usr/bin/test", "!", "-e", oldApi().dataDir + "/names/" + slot(clean) + ".json"])).then(() => {
+        pass(19);
+      });
+    }
+
+    let original, head, path;
+    return result(engine.fork(clean)).then(() => result(engine.history(clean))).then(rows => {
+      check(typeof engine.setVersionName === "function", "Version naming unavailable");
+      check(rows.length === 1 && rows[0].kind === "original" && rows[0].label === "Original, version 1.0.0",
+        "original version lacks a plain history label");
+      original = rows[0].commit;
+      return result(engine.saveFile(clean, "Value.qml", qml("violet")));
+    }).then(served => {
+      path = served;
+      return result(engine.history(clean));
+    }).then(rows => {
+      check(rows.length === 2 && rows[0].kind === "edit" && rows[0].current && !rows[1].current, "wrong applied history row");
+      head = rows[0].commit;
+      const now = new Date(2026, 11, 4, 22, 0);
+      check(engine.formatVersionLabel({kind: "edit", date: new Date(2026, 11, 4, 14, 2)}, now) === "Today 14:02"
+        && engine.formatVersionLabel({kind: "edit", date: new Date(2026, 11, 3, 18, 30)}, now) === "Yesterday 18:30"
+        && engine.formatVersionLabel({kind: "restore"}, now, {date: new Date(2026, 11, 4, 14, 2)}) === "Went back to Today 14:02",
+        "relative versions did not use local calendar days");
+      return engine.setVersionName(clean, head.slice(0, 12), "Short hash");
+    }).then(outcome => {
+      check(!outcome.ok, "version name accepted an abbreviated hash");
+      return result(engine.fork(other));
+    }).then(() => engine.setVersionName(other, head, "Wrong fork")).then(outcome => {
+      check(!outcome.ok, "version name accepted an unreachable full hash");
+      return result(engine.setVersionName(clean, original, "The original"));
+    }).then(() => result(engine.setVersionName(clean, head, name))).then(() => result(engine.history(clean))).then(rows => {
+      check(rows.length === 2 && rows[0].commit === head && rows[0].name === name && rows[0].label === name
+        && rows[1].label === "The original" && dir(clean) === path, "naming rewrote history or replaced the serving revision");
+      pass(18);
+    });
+  }
+
   function prepare() {
     const engine = backend();
     const oldClean = main(clean);
@@ -403,7 +450,8 @@ ShellRoot {
         check(revision(3, path) && dir(clean) === path && value(clean) === "shipped", "revert did not serve original content at a fresh URL");
         return result(engine.history(clean));
       }).then(history => {
-        check(history.length === 3 && history[0].subject.startsWith("Restore ") && history[2].commit === first, "revert rewrote history");
+         check(history.length === 3 && history[0].kind === "restore" && history[0].label.startsWith("Went back to ")
+           && history[2].commit === first, "revert rewrote history or lost its restored version label");
         pass(3);
         return result(engine.saveFile(clean, "Value.qml", qml("kid")));
       }).then(path => {
@@ -431,7 +479,8 @@ ShellRoot {
         check(value(clean) === "kid" && revision(5, dir(clean)), "clean update lost the edited sibling");
         return result(backend().history(clean));
       }).then(history => {
-        check(history[0].subject.startsWith("Merge ") && history.some(row => row.upstream.includes("1.1.0")), "clean update did not create a merge and upstream tag");
+         check(history[0].kind === "merge" && history[0].label === "Update to 1.1.0 mixed in"
+           && history.some(row => row.upstream.includes("1.1.0")), "clean update did not create a labelled merge and upstream tag");
         pass(6);
         return result(backend().fork(collide));
       }).then(() => result(backend().saveFile(collide, "Value.qml", qml("kid conflict"))))

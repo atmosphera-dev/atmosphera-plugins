@@ -474,7 +474,56 @@ Item {
 
   function files(key) { return _operation(key, repo => { root._activeFork(key); return repo.files(); }, false, true); }
   function readFile(key, rel) { return _operation(key, repo => { root._activeFork(key); return repo.read(rel); }, false, true); }
-  function history(key, notify) { return _operation(key, repo => { root._activeFork(key); return repo.history(); }, false, true, notify); }
+  function setVersionName(key, commit, name, notify) {
+    return _operation(key, repo => {
+      root._activeFork(key);
+      if (typeof name !== "string" || /[\r\n\u2028\u2029]/.test(name.trim()))
+        throw new Error(root._tr("errors.invalid-version-name"));
+      if (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))
+        throw new Error(root._tr("errors.invalid-revision"));
+      return repo.setVersionName(commit, name.trim());
+    }, false, false, notify);
+  }
+
+  function _historyTime(date, now) {
+    const value = new Date(date);
+    const clock = Qt.formatDateTime(value, "HH:mm");
+    const day = date => Qt.formatDateTime(date, "yyyy-MM-dd");
+    if (day(value) === day(now))
+      return _tr("versions.today", {time: clock});
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (day(value) === day(yesterday))
+      return _tr("versions.yesterday", {time: clock});
+    return Qt.formatDateTime(value, "yyyy-MM-dd HH:mm");
+  }
+
+  function formatVersionLabel(row, now = new Date(), restored = null) {
+    if (row.name)
+      return row.name;
+    if (row.kind === "original" && row.version)
+      return _tr("versions.original", {version: row.version});
+    if (row.kind === "merge" && row.version)
+      return _tr("versions.merge", {version: row.version});
+    if (row.kind === "restore" && restored)
+      return _tr("versions.restore", {version: restored.name || _historyTime(restored.date, now)});
+    return _historyTime(row.date, now);
+  }
+
+  function history(key, notify) {
+    return _operation(key, repo => {
+      root._activeFork(key);
+      const selected = root._selection[key];
+      return Promise.all([repo.history(), root._serves(key, selected) ? repo.revisionHash(selected) : ""])
+        .then(([rows, applied]) => {
+          const now = new Date();
+          return rows.map(row => {
+            const targets = row.restored ? rows.filter(candidate => candidate.commit.startsWith(row.restored)) : [];
+            return Object.assign(row, {current: row.commit === applied,
+              label: root.formatVersionLabel(row, now, targets.length === 1 ? targets[0] : null)});
+          });
+        });
+    }, false, true, notify);
+  }
 
   function saveFile(key, rel, text) {
     return _operation(key, repo => {
