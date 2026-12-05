@@ -7,11 +7,11 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "src/Utils.js" as Utils
 import "src"
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 PanelWindow {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property int animationCardsDuration: pluginApi?.pluginSettings?.animation_cards_duration ?? pluginApi?.manifest?.metadata?.defaultSettings?.animation_cards_duration
@@ -20,7 +20,7 @@ PanelWindow {
   property color backgroundColor: pluginApi?.pluginSettings?.background_color ?? pluginApi?.manifest?.metadata?.defaultSettings?.background_color
   property real backgroundOpacity: pluginApi?.pluginSettings?.background_opacity ?? pluginApi?.manifest?.metadata?.defaultSettings?.background_opacity
   property int cardHeight: pluginApi?.pluginSettings?.card_height ?? pluginApi?.manifest?.metadata?.defaultSettings?.card_height
-  property int cardRadius: Style.radiusM
+  property int cardRadius: root.theme.radiusM
   property int cardSpacing: pluginApi?.pluginSettings?.card_spacing ?? pluginApi?.manifest?.metadata?.defaultSettings?.card_spacing
   property int cardStripWidth: pluginApi?.pluginSettings?.card_strip_width ?? pluginApi?.manifest?.metadata?.defaultSettings?.card_strip_width
   property int cardsShown: pluginApi?.pluginSettings?.cards_shown ?? pluginApi?.manifest?.metadata?.defaultSettings?.cards_shown
@@ -43,7 +43,7 @@ PanelWindow {
   property real shearFactor: pluginApi?.pluginSettings?.shear_factor ?? pluginApi?.manifest?.metadata?.defaultSettings?.shear_factor
   property int thumbnailRevision: thumbnailService.thumbnailRevision
   property int topBarHeight: pluginApi?.pluginSettings?.top_bar_height ?? pluginApi?.manifest?.metadata?.defaultSettings?.top_bar_height
-  property int topBarRadius: Style.radiusM
+  property int topBarRadius: root.theme.radiusM
 
   signal quitRequested
 
@@ -351,6 +351,7 @@ PanelWindow {
     }
 
     LoadingBar {
+      theme: root.theme
       id: loadingBar
 
       anchors.centerIn: parent
@@ -389,16 +390,18 @@ PanelWindow {
     }
 
     SideBar {
+      theme: root.theme
       id: sideBar
 
       anchors.left: parent.left
-      anchors.leftMargin: Style.marginL
+      anchors.leftMargin: root.theme.marginL
       anchors.verticalCenter: parent.verticalCenter
       hideHelp: root.hideHelp
       visible: !loadingBar.visible
     }
 
     CardDeck {
+      theme: root.theme
       id: cardDeck
 
       anchors.centerIn: parent

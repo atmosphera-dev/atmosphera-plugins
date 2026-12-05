@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -21,7 +22,7 @@ ColumnLayout {
   readonly property real hourLineOpacity: root.hourLineOpacityField?.value ?? 0.5
   readonly property real dayLineOpacity: root.dayLineOpacityField?.value ?? 0.9
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     Layout.fillWidth: true
@@ -73,8 +74,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   // Line color type selector
@@ -102,7 +103,7 @@ ColumnLayout {
   // Hour line opacity slider
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     NLabel {
       label: pluginApi.tr("settings.hourLineOpacity")
     }
@@ -110,8 +111,8 @@ ColumnLayout {
       Layout.fillWidth: true
       NText {
         text: pluginApi.tr("settings.hourLineOpacity_description")
-        font.pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
       }
@@ -120,8 +121,8 @@ ColumnLayout {
       }
       NText {
         text: Math.round(root.hourLineOpacity * 100) + "%"
-        font.pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
       }
     }
 
@@ -143,7 +144,7 @@ ColumnLayout {
   // Day line opacity slider
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     NLabel {
       label: pluginApi.tr("settings.dayLineOpacity")
     }
@@ -151,8 +152,8 @@ ColumnLayout {
       Layout.fillWidth: true
       NText {
         text: pluginApi.tr("settings.dayLineOpacity_description")
-        font.pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
       }
@@ -161,8 +162,8 @@ ColumnLayout {
       }
       NText {
         text: Math.round(root.dayLineOpacity * 100) + "%"
-        font.pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
       }
     }
 
@@ -183,8 +184,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NPluginSettingsField {

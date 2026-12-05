@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,8 +14,8 @@ ColumnLayout {
     visible: root.pluginApi?.scopeKind === "instance"
     text: root.pluginApi?.tr("settings.shared-effect") ?? ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
-    pointSize: Style.fontSizeS
+    color: root.theme.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
   }
   readonly property var updateIntervalMinutesField: pluginApi?.field("updateIntervalMinutes") ?? null
   readonly property var updateTerminalCommandField: pluginApi?.field("updateTerminalCommand") ?? null
@@ -45,7 +46,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   Component.onCompleted: {
     Logger.i("UpdateCount", "Settings UI loaded");
@@ -68,7 +69,7 @@ ColumnLayout {
   }
 
   RowLayout {
-    spacing: Style.marginL
+    spacing: root.theme.marginL
 
     NLabel {
       label: pluginApi?.tr("settings.currentIconName.label")
@@ -77,12 +78,12 @@ ColumnLayout {
 
     NText {
       text: root.currentIconName
-      color: Settings.data.colorSchemes.darkMode ? AtmoColor.mPrimary : AtmoColor.mOnPrimary
+      color: Settings.data.colorSchemes.darkMode ? root.theme.mPrimary : root.theme.mOnPrimary
     }
 
     AtmoIcon {
       icon: root.currentIconName
-      color: Settings.data.colorSchemes.darkMode ? AtmoColor.mPrimary : AtmoColor.mOnPrimary
+      color: Settings.data.colorSchemes.darkMode ? root.theme.mPrimary : root.theme.mOnPrimary
     }
 
     NPluginSettingsField {
@@ -105,11 +106,11 @@ ColumnLayout {
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NLabel {
         label: pluginApi?.tr("settings.updateInterval.label")
@@ -118,7 +119,7 @@ ColumnLayout {
 
       NText {
         text: root.updateIntervalMinutes.toString().padStart(3, " ") + " minutes"
-        color: Settings.data.colorSchemes.darkMode ? AtmoColor.mOnSurface : AtmoColor.mOnPrimary
+        color: Settings.data.colorSchemes.darkMode ? root.theme.mOnSurface : root.theme.mOnPrimary
       }
     }
 
@@ -142,8 +143,8 @@ ColumnLayout {
   NDivider {
     visible: true
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginL
-    Layout.bottomMargin: Style.marginL
+    Layout.topMargin: root.theme.marginL
+    Layout.bottomMargin: root.theme.marginL
   }
 
   //
@@ -189,8 +190,8 @@ ColumnLayout {
   NDivider {
     visible: true
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginL
-    Layout.bottomMargin: Style.marginL
+    Layout.topMargin: root.theme.marginL
+    Layout.bottomMargin: root.theme.marginL
   }
 
   //
@@ -203,7 +204,7 @@ ColumnLayout {
   ColumnLayout {
     NText {
       text: pluginApi?.tr("settings.currentNumUpdatesCmd.label")
-      color: Settings.data.colorSchemes.darkMode ? AtmoColor.mSecondary : AtmoColor.mOnSecondary
+      color: Settings.data.colorSchemes.darkMode ? root.theme.mSecondary : root.theme.mOnSecondary
     }
     NLabel {
       description: `> ${root.customCmdGetNumUpdates || pluginApi?.mainInstance?.updater?.cmdGetNumUpdates || "NA"}`
@@ -213,7 +214,7 @@ ColumnLayout {
   ColumnLayout {
     NText {
       text: pluginApi?.tr("settings.currentUpdateCmd.label")
-      color: Settings.data.colorSchemes.darkMode ? AtmoColor.mSecondary : AtmoColor.mOnSecondary
+      color: Settings.data.colorSchemes.darkMode ? root.theme.mSecondary : root.theme.mOnSecondary
     }
 
     NLabel {

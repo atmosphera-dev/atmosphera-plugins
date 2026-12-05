@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -20,17 +21,17 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
-  readonly property real contentWidth: root.isVertical ? root.capsuleHeight : horizontalRow.implicitWidth + Style.marginM * 2
+  readonly property real contentWidth: root.isVertical ? root.capsuleHeight : horizontalRow.implicitWidth + root.theme.marginM * 2
   readonly property real contentHeight: root.isVertical ? root.capsuleHeight : root.capsuleHeight
 
   readonly property int todoCount: getIntValue(pluginApi?.pluginSettings?.count, getIntValue(pluginApi?.manifest?.metadata?.defaultSettings?.count, 0))
   readonly property int completedCount: getIntValue(pluginApi?.pluginSettings?.completedCount, getIntValue(pluginApi?.manifest?.metadata?.defaultSettings?.completedCount, 0))
   readonly property int activeCount: todoCount - completedCount
-  readonly property color contentColor: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+  readonly property color contentColor: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
 
   // Tooltip text for vertical mode
   readonly property string tooltipText: {
@@ -49,19 +50,19 @@ Item {
   // Visual capsule - pixel-perfect centered
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Row {
       id: horizontalRow
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       visible: !root.isVertical
 
       AtmoIcon {
@@ -87,7 +88,7 @@ Item {
     Column {
       id: verticalColumn
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       visible: root.isVertical
 
       AtmoIcon {

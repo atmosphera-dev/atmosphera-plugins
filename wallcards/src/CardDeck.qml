@@ -1,8 +1,10 @@
-import qs.Commons
+pragma ComponentBehavior: Bound
+
 import qs.Widgets
 import QtQuick
 
 Item {
+  property var theme
   id: cardDeck
 
   required property int animationDuration
@@ -110,6 +112,7 @@ Item {
     model: cardDeck.filteredCount > 0 ? cardDeck.visibleCount : 0
 
     delegate: Rectangle {
+      required property int index
       id: card
 
       property real fractionalSlot: offset + (cardDeck.runningIndex - cardDeck.animationIndex)
@@ -119,8 +122,8 @@ Item {
 
       signal applyRequested
 
-      border.color: isCenter ? AtmoColor.mOutline : AtmoColor.mSurface
-      border.width: isCenter ? Style.borderM : Style.borderS
+      border.color: isCenter ? cardDeck.theme.mOutline : cardDeck.theme.mSurface
+      border.width: isCenter ? cardDeck.theme.borderM : cardDeck.theme.borderS
       color: "transparent"
       height: cardDeck.height
       opacity: Math.max(0, Math.min(1, cardDeck.halfVisible - Math.abs(fractionalSlot)))
@@ -132,6 +135,7 @@ Item {
       z: isCenter ? 100 : cardDeck.visibleCount - Math.abs(offset)
 
       Card {
+        theme: cardDeck.theme
         animationDuration: cardDeck.animationDuration
         centerWidth: cardDeck.centerWidth
         filePath: cardDeck.filteredModel[card.modelIndex]?.filePath ?? ""

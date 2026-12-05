@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -17,7 +17,7 @@ ColumnLayout {
   readonly property string editDeeplApiKey: root.deeplApiKeyField?.value || ""
   readonly property bool editRealTime: root.realTimeTranslationField?.value !== undefined ? root.realTimeTranslationField?.value : true
   readonly property bool editShowPreview: root.showPreviewField?.value !== undefined ? root.showPreviewField?.value : true
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NPluginSettingsField {
     field: root.backendField

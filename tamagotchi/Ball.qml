@@ -1,12 +1,12 @@
 import QtQuick
-import qs.Commons
 
 Rectangle {
+    property var theme
     id: root
     property var game: null
     width: 40
     height: 40
-    radius: Style.radiusM
+    radius: root.theme.radiusM
     color: "transparent"
     property real vx: 3
     property real vy: 0

@@ -5,11 +5,13 @@ import qs.Services.Compositor
 
 // Atmosphera entry point
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
 
     Carousel {
+        theme: root.theme
         id: carousel
         anchors.fill: parent
 

@@ -1,7 +1,7 @@
 {
     "id": "thinkpad-fan",
     "name": "ThinkPad - Fan & Thermal Control",
-  "version": "1.1.9",
+  "version": "1.1.10",
     "minNoctaliaVersion": "4.0.0",
     "minAtmospheraVersion": "0.14.0",
     "author": "Piero-93",

@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -16,13 +16,14 @@ Item {
     readonly property bool panelAnchorVerticalCenter: true
     readonly property color panelBackgroundColor: "transparent"
 
-    property real contentPreferredWidth: screen ? Math.round(screen.height * 0.463) : Math.round(500 * Style.uiScaleRatio)
+    property real contentPreferredWidth: screen ? Math.round(screen.height * 0.463) : Math.round(500 * root.theme.uiScaleRatio)
     property real contentPreferredHeight: contentPreferredWidth
 
     implicitWidth: contentPreferredWidth
     implicitHeight: contentPreferredHeight
 
     VinylCore {
+        theme: root.theme
         id: core
         anchors.fill: parent
         

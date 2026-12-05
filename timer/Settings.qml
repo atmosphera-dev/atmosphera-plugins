@@ -6,8 +6,9 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   property var pluginApi: null
   readonly property var compactModeField: pluginApi?.field("compactMode") ?? null

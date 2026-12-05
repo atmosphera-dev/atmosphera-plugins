@@ -9,6 +9,7 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -53,9 +54,9 @@ ColumnLayout {
 
   // Priority color properties
   readonly property bool valueUseCustomColors: useCustomColorsField?.value ?? false
-  readonly property color valueHighPriorityColor: priorityColorsField?.value?.high || AtmoColor.mError
-  readonly property color valueMediumPriorityColor: priorityColorsField?.value?.medium || AtmoColor.mPrimary
-  readonly property color valueLowPriorityColor: priorityColorsField?.value?.low || AtmoColor.mOnSurfaceVariant
+  readonly property color valueHighPriorityColor: priorityColorsField?.value?.high || root.theme.mError
+  readonly property color valueMediumPriorityColor: priorityColorsField?.value?.medium || root.theme.mPrimary
+  readonly property color valueLowPriorityColor: priorityColorsField?.value?.low || root.theme.mOnSurfaceVariant
   function setPriorityColor(key, color) {
     var next = Object.assign({}, priorityColorsField.value);
     next[key] = color.toString();
@@ -70,7 +71,7 @@ ColumnLayout {
   // Reference to Main.qml instance for centralized data management
   readonly property var mainInstance: pluginApi?.mainInstance
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -127,20 +128,20 @@ ColumnLayout {
   NPluginSettingsField {
     field: root.priorityColorsField
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     visible: root.valueUseCustomColors
 
     NText {
       text: pluginApi?.tr("settings.priority_colors.label")
-      font.pointSize: Style.fontSizeL
+      font.pointSize: root.theme.fontSizeL
       font.weight: Font.Bold
-      Layout.topMargin: Style.marginL
+      Layout.topMargin: root.theme.marginL
     }
 
     GridLayout {
       columns: 2
-      rowSpacing: Style.marginS
-      columnSpacing: Style.marginM
+      rowSpacing: root.theme.marginS
+      columnSpacing: root.theme.marginM
       Layout.fillWidth: true
 
       // High priority color
@@ -151,8 +152,8 @@ ColumnLayout {
 
       NColorPicker {
         id: colorPickerHigh
-        Layout.preferredWidth: Style.sliderWidth
-        Layout.preferredHeight: Style.baseWidgetSize
+        Layout.preferredWidth: root.theme.sliderWidth
+        Layout.preferredHeight: root.theme.baseWidgetSize
         selectedColor: root.valueHighPriorityColor
         onColorSelected: function (color) {
           root.setPriorityColor("high", color);
@@ -167,8 +168,8 @@ ColumnLayout {
 
       NColorPicker {
         id: colorPickerMedium
-        Layout.preferredWidth: Style.sliderWidth
-        Layout.preferredHeight: Style.baseWidgetSize
+        Layout.preferredWidth: root.theme.sliderWidth
+        Layout.preferredHeight: root.theme.baseWidgetSize
         selectedColor: root.valueMediumPriorityColor
         onColorSelected: function (color) {
           root.setPriorityColor("medium", color);
@@ -183,8 +184,8 @@ ColumnLayout {
 
       NColorPicker {
         id: colorPickerLow
-        Layout.preferredWidth: Style.sliderWidth
-        Layout.preferredHeight: Style.baseWidgetSize
+        Layout.preferredWidth: root.theme.sliderWidth
+        Layout.preferredHeight: root.theme.baseWidgetSize
         selectedColor: root.valueLowPriorityColor
         onColorSelected: function (color) {
           root.setPriorityColor("low", color);
@@ -270,21 +271,21 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     enabled: root.sharedContent
 
     NText {
       text: pluginApi?.tr("settings.pages.label")
-      font.pointSize: Style.fontSizeL
+      font.pointSize: root.theme.fontSizeL
       font.weight: Font.Bold
-      Layout.topMargin: Style.marginL
+      Layout.topMargin: root.theme.marginL
     }
 
     // Input for adding new pages
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NTextInput {
         id: newPageInput
@@ -325,7 +326,7 @@ ColumnLayout {
         ColumnLayout {
           id: contentColumn
           width: parent.width
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Repeater {
             model: root.editPages
@@ -334,7 +335,7 @@ ColumnLayout {
               required property int index
               required property var modelData
               width: parent.width
-              height: Style.baseWidgetSize
+              height: root.theme.baseWidgetSize
 
               property bool editing: false
               property string originalName: modelData.name || ""
@@ -374,9 +375,9 @@ ColumnLayout {
 
               RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Style.marginS
-                anchors.rightMargin: Style.marginS
-                spacing: Style.marginS
+                anchors.leftMargin: root.theme.marginS
+                anchors.rightMargin: root.theme.marginS
+                spacing: root.theme.marginS
 
                 // Container for the normal view (when not editing)
                 Item {
@@ -386,7 +387,7 @@ ColumnLayout {
 
                   RowLayout {
                     anchors.fill: parent
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NText {
                       text: modelData.name
@@ -409,7 +410,7 @@ ColumnLayout {
                       tooltipApi: root.pluginApi
                       icon: "trash"
                       tooltipText: pluginApi?.tr("settings.pages.delete_button_tooltip")
-                      colorFg: AtmoColor.mError
+                      colorFg: root.theme.mError
                       enabled: root.editPages.length > 1 && modelData.id !== 0
                       onClicked: {
                         if (root.editPages.length <= 1) {
@@ -433,7 +434,7 @@ ColumnLayout {
                 RowLayout {
                   Layout.fillHeight: true
                   Layout.fillWidth: true
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
                   visible: editing
 
                   NTextInput {
@@ -457,17 +458,17 @@ ColumnLayout {
 
                   NButton {
                     text: "✓"
-                    fontSize: Style.fontSizeS
-                    backgroundColor: AtmoColor.mPrimary
-                    textColor: AtmoColor.mOnPrimary
+                    fontSize: root.theme.fontSizeS
+                    backgroundColor: root.theme.mPrimary
+                    textColor: root.theme.mOnPrimary
                     onClicked: saveRename()
                   }
 
                   NButton {
                     text: "✕"
-                    fontSize: Style.fontSizeS
-                    backgroundColor: AtmoColor.mError
-                    textColor: AtmoColor.mOnError
+                    fontSize: root.theme.fontSizeS
+                    backgroundColor: root.theme.mError
+                    textColor: root.theme.mOnError
                     onClicked: cancelRename()
                   }
                 }
@@ -527,16 +528,16 @@ ColumnLayout {
     height: 150
 
     background: Rectangle {
-      color: AtmoColor.mSurface
-      border.color: AtmoColor.mOutline
+      color: root.theme.mSurface
+      border.color: root.theme.mOutline
       border.width: 1
-      radius: Style.radiusL
+      radius: root.theme.radiusL
     }
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         id: confirmText
@@ -548,7 +549,7 @@ ColumnLayout {
 
       RowLayout {
         Layout.alignment: Qt.AlignRight
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NButton {
           text: "Cancel"
@@ -557,8 +558,8 @@ ColumnLayout {
 
         NButton {
           text: "Delete"
-          textColor: AtmoColor.mOnError
-          backgroundColor: AtmoColor.mError
+          textColor: root.theme.mOnError
+          backgroundColor: root.theme.mError
           onClicked: {
             performPageDeletion(confirmDialog.pageIndex);
             confirmDialog.close();

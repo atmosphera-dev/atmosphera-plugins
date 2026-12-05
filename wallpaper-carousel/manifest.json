@@ -1,8 +1,8 @@
 {
   "id": "wallpaper-carousel",
   "name": "Wallpaper Carousel",
-  "version": "0.8.9",
-  "minAtmospheraVersion": "0.11.0",
+  "version": "0.8.10",
+  "minAtmospheraVersion": "0.14.0",
   "minNoctaliaVersion": "3.6.0",
   "author": "yngwe",
   "license": "MIT",

@@ -1,12 +1,12 @@
 {
     "id": "web-search",
     "name": "Web Search",
-  "version": "1.1.11",
+  "version": "1.1.12",
     "author": "Rigelyon",
     "license": "MIT",
     "description": "Search the Internet from the Launcher.",
     "minNoctaliaVersion": "3.9.0",
-  "minAtmospheraVersion": "0.11.0",
+  "minAtmospheraVersion": "0.14.0",
     "repository": "https://github.com/noctalia-dev/noctalia-plugins",
     "tags": [
         "Launcher",

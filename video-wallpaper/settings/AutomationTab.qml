@@ -10,8 +10,9 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginM
+  spacing: root.theme.marginM
   Layout.fillWidth: true
 
   /***************************
@@ -128,7 +129,7 @@ ColumnLayout {
 
       RowLayout {
         id: timesLayout
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Repeater {
           model: [5 * 60, 30 * 60, 60 * 60, 90 * 60, 120 * 60]
@@ -223,16 +224,16 @@ ColumnLayout {
     width: 400
 
     anchors.centerIn: Overlay.overlay
-    padding: Style.marginL
+    padding: root.theme.marginL
 
     modal: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     background: Rectangle {
-      color: AtmoColor.mSurfaceVariant
-      radius: Style.iRadiusL
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      color: root.theme.mSurfaceVariant
+      radius: root.theme.iRadiusL
+      border.color: root.theme.mOutline
+      border.width: root.theme.borderS
     }
 
     function save() {
@@ -261,7 +262,7 @@ ColumnLayout {
 
     ColumnLayout {
       anchors.fill: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NTextInput {
         id: customTimeInput
@@ -291,7 +292,7 @@ ColumnLayout {
       }
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         layoutDirection: Qt.LeftToRight
         Layout.fillWidth: true
 

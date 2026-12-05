@@ -7,6 +7,7 @@ import qs.Services.UI
 import qs.Services.System
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -26,22 +27,22 @@ Item {
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
 
   readonly property string iconColorKey: cfg.iconColor ?? defaults.iconColor ?? "none"
-  readonly property color iconColor: AtmoColor.resolveColorKey(iconColorKey)
+  readonly property color iconColor: root.theme.resolveColorKey(iconColorKey)
 
   readonly property string textColorKey: cfg.textColor ?? defaults.textColor ?? "none"
-  readonly property color textColor: AtmoColor.resolveColorKey(textColorKey)
+  readonly property color textColor: root.theme.resolveColorKey(textColorKey)
 
   // Bar positioning properties
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   readonly property real contentWidth: {
     if (isVertical) return root.capsuleHeight
-    if (isActive) return contentRow.implicitWidth + Style.marginM * 2
+    if (isActive) return contentRow.implicitWidth + root.theme.marginM * 2
     return root.capsuleHeight
   }
   readonly property real contentHeight: root.capsuleHeight
@@ -62,19 +63,19 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     RowLayout {
       id: contentRow
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       layoutDirection: pillDirection ? Qt.LeftToRight : Qt.RightToLeft
 
       AtmoIcon {
@@ -84,15 +85,15 @@ Item {
           return "hourglass"
         }
         applyUiScale: false
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : root.iconColor
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.iconColor
       }
 
       NText {
         visible: !isVertical && mainInstance && (mainInstance.cdRunning || mainInstance.swRunning || mainInstance.swElapsedSeconds > 0 || mainInstance.cdRemainingSeconds > 0 || mainInstance.cdSoundPlaying)
         family: Settings.data.ui.fontFixed
         pointSize: root.barFontSize
-        font.weight: Style.fontWeightBold
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : root.textColor
+        font.weight: root.theme.fontWeightBold
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.textColor
         text: {
           if (!mainInstance) return ""
           if (mainInstance.timerStopwatchMode) {

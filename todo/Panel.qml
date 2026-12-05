@@ -8,6 +8,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   component TodoDragItem: Item {
@@ -18,8 +19,8 @@ Item {
 
   property var pluginApi: null
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 700 * Style.uiScaleRatio
-  property real contentPreferredHeight: 500 * Style.uiScaleRatio
+  property real contentPreferredWidth: 700 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 500 * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
   anchors.fill: parent
   property ListModel filteredTodosModel: ListModel {}
@@ -81,34 +82,34 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusL
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusL
 
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             AtmoIcon {
               icon: "clipboard-check"
-              pointSize: Style.fontSizeXL
+              pointSize: root.theme.fontSizeXL
             }
 
             NText {
               text: pluginApi?.tr("panel.header.title")
-              font.pointSize: Style.fontSizeL
+              font.pointSize: root.theme.fontSizeL
               font.weight: Font.Medium
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
             }
 
             Item {
@@ -118,7 +119,7 @@ Item {
             NButton {
               text: pluginApi?.tr("panel.header.export_button")
               icon: "download"
-              fontSize: Style.fontSizeS
+              fontSize: root.theme.fontSizeS
               onClicked: {
                 if (mainInstance) {
                   mainInstance.doExportTodos(pluginApi.settingsContext);
@@ -130,7 +131,7 @@ Item {
               enabled: (pluginApi.pluginSettings.completedCount > 0)
               text: pluginApi?.tr("panel.header.clear_completed_button")
               icon: "trash"
-              fontSize: Style.fontSizeS
+              fontSize: root.theme.fontSizeS
               onClicked: {
                 clearCompletedTodos();
               }
@@ -141,7 +142,7 @@ Item {
           NTabBar {
             id: tabBar
             Layout.fillWidth: true
-            Layout.topMargin: Style.marginS
+            Layout.topMargin: root.theme.marginS
             distributeEvenly: true
             currentIndex: currentPageIndex
 
@@ -170,10 +171,10 @@ Item {
                 checked: index === tabBar.currentIndex
 
                 Component.onCompleted: {
-                  topLeftRadius = Style.iRadiusM;
-                  bottomLeftRadius = Style.iRadiusM;
-                  topRightRadius = Style.iRadiusM;
-                  bottomRightRadius = Style.iRadiusM;
+                  topLeftRadius = root.theme.iRadiusM;
+                  bottomLeftRadius = root.theme.iRadiusM;
+                  topRightRadius = root.theme.iRadiusM;
+                  bottomRightRadius = root.theme.iRadiusM;
                 }
 
                 onClicked: {
@@ -189,8 +190,8 @@ Item {
             Layout.fillHeight: true
 
             RowLayout {
-              spacing: Style.marginS
-              Layout.bottomMargin: Style.marginM
+              spacing: root.theme.marginS
+              Layout.bottomMargin: root.theme.marginM
 
               NTextInput {
                 id: newTodoInput
@@ -203,14 +204,14 @@ Item {
               // Priority selector using a simplified approach
               Item {
                 Layout.preferredWidth: 120
-                Layout.preferredHeight: Style.baseWidgetSize * 0.95
+                Layout.preferredHeight: root.theme.baseWidgetSize * 0.95
 
                 Rectangle {
                   anchors.fill: parent
                   color: "transparent"
-                  border.color: AtmoColor.mOutline
-                  border.width: Style.borderS
-                  radius: Style.iRadiusS
+                  border.color: root.theme.mOutline
+                  border.width: root.theme.borderS
+                  radius: root.theme.iRadiusS
 
                   Row {
                     anchors.fill: parent
@@ -221,13 +222,13 @@ Item {
                       width: (parent.width - 2) / 3
                       height: parent.height
                       color: priorityGroup.currentPriority === "high" ? getPriorityColor("high") : "transparent"
-                      radius: Style.iRadiusS
+                      radius: root.theme.iRadiusS
 
                       NText {
                         anchors.centerIn: parent
                         text: "H"
-                        color: priorityGroup.currentPriority === "high" ? AtmoColor.mOnPrimary : getPriorityColor("high")
-                        font.pointSize: Style.fontSizeS
+                        color: priorityGroup.currentPriority === "high" ? root.theme.mOnPrimary : getPriorityColor("high")
+                        font.pointSize: root.theme.fontSizeS
                       }
 
                       MouseArea {
@@ -241,13 +242,13 @@ Item {
                       width: (parent.width - 2) / 3
                       height: parent.height
                       color: priorityGroup.currentPriority === "medium" ? getPriorityColor("medium") : "transparent"
-                      radius: Style.iRadiusS
+                      radius: root.theme.iRadiusS
 
                       NText {
                         anchors.centerIn: parent
                         text: "M"
-                        color: priorityGroup.currentPriority === "medium" ? AtmoColor.mOnPrimary : getPriorityColor("medium")
-                        font.pointSize: Style.fontSizeS
+                        color: priorityGroup.currentPriority === "medium" ? root.theme.mOnPrimary : getPriorityColor("medium")
+                        font.pointSize: root.theme.fontSizeS
                       }
 
                       MouseArea {
@@ -261,13 +262,13 @@ Item {
                       width: parent.width - (highPriorityBtn.width + mediumPriorityBtn.width + 2)
                       height: parent.height
                       color: priorityGroup.currentPriority === "low" ? getPriorityColor("low") : "transparent"
-                      radius: Style.iRadiusS
+                      radius: root.theme.iRadiusS
 
                       NText {
                         anchors.centerIn: parent
                         text: "L"
-                        color: priorityGroup.currentPriority === "low" ? AtmoColor.mOnPrimary : getPriorityColor("low")
-                        font.pointSize: Style.fontSizeS
+                        color: priorityGroup.currentPriority === "low" ? root.theme.mOnPrimary : getPriorityColor("low")
+                        font.pointSize: root.theme.fontSizeS
                       }
 
                       MouseArea {
@@ -287,8 +288,8 @@ Item {
 
               AtmoIconButton {
                 icon: "plus"
-                baseSize: Style.baseWidgetSize * 1.2
-                customRadius: Style.iRadiusS
+                baseSize: root.theme.baseWidgetSize * 1.2
+                customRadius: root.theme.iRadiusS
                 onClicked: {
                   addTodo();
                   priorityGroup.currentPriority = "medium"; // Reset to default after adding
@@ -302,21 +303,21 @@ Item {
               Layout.fillHeight: true
               clip: true
               model: root.filteredTodosModel
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               boundsBehavior: Flickable.StopAtBounds
               flickableDirection: Flickable.VerticalFlick
 
               delegate: TodoDragItem {
                 id: delegateItem
                 width: ListView.view.width
-                height: Style.baseWidgetSize + Style.marginS
+                height: root.theme.baseWidgetSize + root.theme.marginS
 
                 required property int index
                 required property var modelData
 
                 // Properties for drag functionality
                 property int dragStartY: 0
-                property int itemSpacing: Style.marginS
+                property int itemSpacing: root.theme.marginS
 
                 // Properties for edit functionality
                 property bool editing: false
@@ -402,7 +403,7 @@ Item {
                 Behavior on y {
                   enabled: !delegateItem.dragging
                   NumberAnimation {
-                    duration: Style.animationNormal
+                    duration: root.theme.animationNormal
                     easing.type: Easing.OutQuad
                   }
                 }
@@ -410,8 +411,8 @@ Item {
                 // The actual todo item rectangle
                 Rectangle {
                   anchors.fill: parent
-                  color: AtmoColor.mSurface
-                  radius: Style.radiusS
+                  color: root.theme.mSurface
+                  radius: root.theme.radiusS
 
                   // Mouse area for clicking the entire item to view details
                   MouseArea {
@@ -427,23 +428,23 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: Style.marginM
-                    anchors.rightMargin: Style.marginM
-                    spacing: Style.marginS
+                    anchors.leftMargin: root.theme.marginM
+                    anchors.rightMargin: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     // Drag handle
                     Item {
                       id: dragHandle
 
-                      Layout.preferredWidth: Style.baseWidgetSize * 0.5
-                      Layout.preferredHeight: Style.baseWidgetSize * 0.8
+                      Layout.preferredWidth: root.theme.baseWidgetSize * 0.5
+                      Layout.preferredHeight: root.theme.baseWidgetSize * 0.8
 
                       AtmoIcon {
                         id: dragHandleIcon
                         anchors.centerIn: parent
                         icon: "grip-vertical"
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeM
+                        color: root.theme.mOnSurfaceVariant
                         opacity: 0.5
 
                         states: [
@@ -451,9 +452,8 @@ Item {
                             name: "hovered"
                             when: dragHandleMouseArea.containsMouse
                             PropertyChanges {
-                              target: dragHandleIcon
-                              opacity: 1.0
-                              color: AtmoColor.mOnSurface
+                              dragHandleIcon.opacity: 1.0
+                              dragHandleIcon.color: root.theme.mOnSurface
                             }
                           }
                         ]
@@ -547,9 +547,9 @@ Item {
                     Rectangle {
                       id: priorityIndicator
                       Layout.preferredWidth: 4  // Width of the priority line
-                      Layout.preferredHeight: parent.height - Style.marginS
+                      Layout.preferredHeight: parent.height - root.theme.marginS
                       Layout.alignment: Qt.AlignVCenter  // Align vertically centered
-                      radius: Style.iRadiusXXXS
+                      radius: root.theme.iRadiusXXXS
 
                       // Determine color based on priority using helper function
                       color: {
@@ -559,11 +559,11 @@ Item {
                           // Fallback to default colors if pluginApi is not ready
                           var priority = modelData.priority || "medium";
                           if (priority === "high") {
-                            return AtmoColor.mError;
+                            return root.theme.mError;
                           } else if (priority === "low") {
-                            return AtmoColor.mOnSurfaceVariant;
+                            return root.theme.mOnSurfaceVariant;
                           } else {
-                            return AtmoColor.mPrimary;
+                            return root.theme.mPrimary;
                           }
                         }
                       }
@@ -571,21 +571,21 @@ Item {
 
                     // Checkbox
                     Item {
-                      Layout.preferredWidth: Style.baseWidgetSize * 0.7
-                      Layout.preferredHeight: Style.baseWidgetSize * 0.7
+                      Layout.preferredWidth: root.theme.baseWidgetSize * 0.7
+                      Layout.preferredHeight: root.theme.baseWidgetSize * 0.7
 
                       Rectangle {
                         id: box
 
                         anchors.fill: parent
-                        radius: Style.iRadiusXS
-                        color: modelData.completed ? AtmoColor.mPrimary : AtmoColor.mSurface
-                        border.color: AtmoColor.mOutline
-                        border.width: Style.borderS
+                        radius: root.theme.iRadiusXS
+                        color: modelData.completed ? root.theme.mPrimary : root.theme.mSurface
+                        border.color: root.theme.mOutline
+                        border.width: root.theme.borderS
 
                         Behavior on color {
                           ColorAnimation {
-                            duration: Style.animationFast
+                            duration: root.theme.animationFast
                           }
                         }
 
@@ -594,8 +594,8 @@ Item {
                           anchors.centerIn: parent
                           anchors.horizontalCenterOffset: -1
                           icon: "check"
-                          color: AtmoColor.mOnPrimary
-                          pointSize: Math.max(Style.fontSizeXS, Style.baseWidgetSize * 0.7 * 0.5)
+                          color: root.theme.mOnPrimary
+                          pointSize: Math.max(root.theme.fontSizeXS, root.theme.baseWidgetSize * 0.7 * 0.5)
                         }
 
                         MouseArea {
@@ -618,13 +618,13 @@ Item {
                         id: todoTextDisplay
                         visible: !delegateItem.editing
                         text: modelData.text
-                        color: modelData.completed ? AtmoColor.mOnSurfaceVariant : AtmoColor.mOnSurface
+                        color: modelData.completed ? root.theme.mOnSurfaceVariant : root.theme.mOnSurface
                         font.strikeout: modelData.completed
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         anchors.fill: parent
-                        anchors.leftMargin: Style.marginS
-                        anchors.rightMargin: Style.marginS
+                        anchors.leftMargin: root.theme.marginS
+                        anchors.rightMargin: root.theme.marginS
                       }
 
                       // Edit text field - Using TextField directly to have more control
@@ -632,33 +632,33 @@ Item {
                         id: todoTextEditContainer
                         visible: delegateItem.editing
                         anchors.fill: parent
-                        anchors.leftMargin: Style.marginS
-                        anchors.rightMargin: Style.baseWidgetSize * 0.4
+                        anchors.leftMargin: root.theme.marginS
+                        anchors.rightMargin: root.theme.baseWidgetSize * 0.4
                         height: parent.height * 0.8
                         anchors.verticalCenter: parent.verticalCenter
 
                         TextField {
                           id: todoTextEdit
                           anchors.fill: parent
-                          anchors.rightMargin: Style.baseWidgetSize * 0.8
+                          anchors.rightMargin: root.theme.baseWidgetSize * 0.8
                           text: modelData.text
 
                           verticalAlignment: TextInput.AlignVCenter
 
                           echoMode: TextInput.Normal
-                          color: AtmoColor.mOnSurface
-                          placeholderTextColor: Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.6)
+                          color: root.theme.mOnSurface
+                          placeholderTextColor: Qt.alpha(root.theme.mOnSurfaceVariant, 0.6)
 
                           selectByMouse: true
 
                           topPadding: 0
                           bottomPadding: 0
-                          leftPadding: Style.marginS
-                          rightPadding: Style.baseWidgetSize * 0.6
+                          leftPadding: root.theme.marginS
+                          rightPadding: root.theme.baseWidgetSize * 0.6
 
                           font.family: Settings.data.ui.fontDefault
-                          font.pointSize: Style.fontSizeS * Style.uiScaleRatio
-                          font.weight: Style.fontWeightRegular
+                          font.pointSize: root.theme.fontSizeS * root.theme.uiScaleRatio
+                          font.weight: root.theme.fontWeightRegular
 
                           // Remove the frame/background to eliminate border
                           background: null
@@ -683,12 +683,12 @@ Item {
 
                         // Clear button
                         Item {
-                          implicitWidth: Style.baseWidgetSize * 1.1
-                          implicitHeight: Style.baseWidgetSize * 1.1
+                          implicitWidth: root.theme.baseWidgetSize * 1.1
+                          implicitHeight: root.theme.baseWidgetSize * 1.1
 
                           anchors.right: parent.right
                           anchors.verticalCenter: parent.verticalCenter
-                          anchors.rightMargin: Style.marginM
+                          anchors.rightMargin: root.theme.marginM
 
                           visible: todoTextEdit.text.length > 0
 
@@ -696,8 +696,8 @@ Item {
                             id: clearButtonIcon
                             anchors.centerIn: parent
                             icon: "backspace"
-                            pointSize: Style.fontSizeL
-                            color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeL
+                            color: root.theme.mOnSurfaceVariant
                             opacity: 0.5
 
                             MouseArea {
@@ -715,9 +715,8 @@ Item {
                                   name: "hovered"
                                   when: clearMouseArea.containsMouse
                                   PropertyChanges {
-                                    target: clearButtonIcon
-                                    opacity: 1.0
-                                    color: AtmoColor.mError
+                                    clearButtonIcon.opacity: 1.0
+                                    clearButtonIcon.color: root.theme.mError
                                   }
                                 }
                               ]
@@ -748,7 +747,7 @@ Item {
 
                     // Edit button (only show when not editing)
                     Item {
-                      Layout.preferredWidth: Style.baseWidgetSize * 0.8
+                      Layout.preferredWidth: root.theme.baseWidgetSize * 0.8
                       Layout.preferredHeight: parent.height
                       visible: !delegateItem.editing
 
@@ -756,15 +755,15 @@ Item {
                         id: editButtonContainer
                         anchors.centerIn: parent
 
-                        implicitWidth: Style.baseWidgetSize * 0.8
-                        implicitHeight: Style.baseWidgetSize * 0.8
+                        implicitWidth: root.theme.baseWidgetSize * 0.8
+                        implicitHeight: root.theme.baseWidgetSize * 0.8
 
                         AtmoIcon {
                           id: editButtonIcon
                           anchors.centerIn: parent
                           icon: "pencil"
-                          pointSize: Style.fontSizeM
-                          color: AtmoColor.mOnSurfaceVariant
+                          pointSize: root.theme.fontSizeM
+                          color: root.theme.mOnSurfaceVariant
                           opacity: 0.5
 
                           MouseArea {
@@ -786,15 +785,15 @@ Item {
 
                             contentItem: NText {
                               text: editToolTip.text
-                              color: AtmoColor.mOnPrimary
-                              font.pointSize: Style.fontSizeXS
+                              color: root.theme.mOnPrimary
+                              font.pointSize: root.theme.fontSizeXS
                             }
 
                             background: Rectangle {
-                              color: AtmoColor.mPrimary
-                              radius: Style.iRadiusS
+                              color: root.theme.mPrimary
+                              radius: root.theme.iRadiusS
                               border.color: Qt.rgba(0, 0, 0, 0.2)
-                              border.width: Style.borderS
+                              border.width: root.theme.borderS
                             }
                           }
 
@@ -803,9 +802,8 @@ Item {
                               name: "hovered"
                               when: editMouseArea.containsMouse
                               PropertyChanges {
-                                target: editButtonIcon
-                                opacity: 1.0
-                                color: AtmoColor.mPrimary
+                                editButtonIcon.opacity: 1.0
+                                editButtonIcon.color: root.theme.mPrimary
                               }
                             }
                           ]
@@ -834,7 +832,7 @@ Item {
 
                     // Copy button (only show when not editing)
                     Item {
-                      Layout.preferredWidth: Style.baseWidgetSize * 0.8
+                      Layout.preferredWidth: root.theme.baseWidgetSize * 0.8
                       Layout.preferredHeight: parent.height
                       visible: !delegateItem.editing
 
@@ -842,15 +840,15 @@ Item {
                         id: copyButtonContainer
                         anchors.centerIn: parent
 
-                        implicitWidth: Style.baseWidgetSize * 0.8
-                        implicitHeight: Style.baseWidgetSize * 0.8
+                        implicitWidth: root.theme.baseWidgetSize * 0.8
+                        implicitHeight: root.theme.baseWidgetSize * 0.8
 
                         AtmoIcon {
                           id: copyButtonIcon
                           anchors.centerIn: parent
                           icon: "copy"
-                          pointSize: Style.fontSizeM
-                          color: AtmoColor.mOnSurfaceVariant
+                          pointSize: root.theme.fontSizeM
+                          color: root.theme.mOnSurfaceVariant
                           opacity: 0.5
 
                           MouseArea {
@@ -873,15 +871,15 @@ Item {
 
                             contentItem: NText {
                               text: copyToolTip.text
-                              color: AtmoColor.mOnPrimary
-                              font.pointSize: Style.fontSizeXS
+                              color: root.theme.mOnPrimary
+                              font.pointSize: root.theme.fontSizeXS
                             }
 
                             background: Rectangle {
-                              color: AtmoColor.mPrimary
-                              radius: Style.iRadiusS
+                              color: root.theme.mPrimary
+                              radius: root.theme.iRadiusS
                               border.color: Qt.rgba(0, 0, 0, 0.2)
-                              border.width: Style.borderS
+                              border.width: root.theme.borderS
                             }
                           }
 
@@ -890,9 +888,8 @@ Item {
                               name: "hovered"
                               when: copyMouseArea.containsMouse
                               PropertyChanges {
-                                target: copyButtonIcon
-                                opacity: 1.0
-                                color: AtmoColor.mPrimary
+                                copyButtonIcon.opacity: 1.0
+                                copyButtonIcon.color: root.theme.mPrimary
                               }
                             }
                           ]
@@ -921,26 +918,26 @@ Item {
 
                     // Save/Cancel buttons (only show when editing)
                     Item {
-                      implicitWidth: Style.baseWidgetSize * 0.8
-                      implicitHeight: Style.baseWidgetSize * 0.8
+                      implicitWidth: root.theme.baseWidgetSize * 0.8
+                      implicitHeight: root.theme.baseWidgetSize * 0.8
                       visible: delegateItem.editing
 
                       RowLayout {
                         id: editButtonsRow
                         anchors.centerIn: parent
-                        spacing: Style.baseWidgetSize * 0.1
+                        spacing: root.theme.baseWidgetSize * 0.1
 
                         // Save button
                         Item {
-                          implicitWidth: Style.baseWidgetSize * 1.0
-                          implicitHeight: Style.baseWidgetSize * 1.0
+                          implicitWidth: root.theme.baseWidgetSize * 1.0
+                          implicitHeight: root.theme.baseWidgetSize * 1.0
 
                           AtmoIcon {
                             id: saveButtonIcon
                             anchors.centerIn: parent
                             icon: "check"
-                            pointSize: Style.fontSizeM
-                            color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeM
+                            color: root.theme.mOnSurfaceVariant
                             opacity: 0.5
 
                             MouseArea {
@@ -957,9 +954,8 @@ Item {
                                   name: "hovered"
                                   when: saveMouseArea.containsMouse
                                   PropertyChanges {
-                                    target: saveButtonIcon
-                                    opacity: 1.0
-                                    color: AtmoColor.mPrimary
+                                    saveButtonIcon.opacity: 1.0
+                                    saveButtonIcon.color: root.theme.mPrimary
                                   }
                                 }
                               ]
@@ -988,15 +984,15 @@ Item {
 
                         // Cancel button
                         Item {
-                          implicitWidth: Style.baseWidgetSize * 1.0
-                          implicitHeight: Style.baseWidgetSize * 1.0
+                          implicitWidth: root.theme.baseWidgetSize * 1.0
+                          implicitHeight: root.theme.baseWidgetSize * 1.0
 
                           AtmoIcon {
                             id: cancelButtonIcon
                             anchors.centerIn: parent
                             icon: "x"
-                            pointSize: Style.fontSizeM
-                            color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeM
+                            color: root.theme.mOnSurfaceVariant
                             opacity: 0.5
 
                             MouseArea {
@@ -1013,9 +1009,8 @@ Item {
                                   name: "hovered"
                                   when: cancelMouseArea.containsMouse
                                   PropertyChanges {
-                                    target: cancelButtonIcon
-                                    opacity: 1.0
-                                    color: AtmoColor.mOnSurface
+                                    cancelButtonIcon.opacity: 1.0
+                                    cancelButtonIcon.color: root.theme.mOnSurface
                                   }
                                 }
                               ]
@@ -1047,15 +1042,15 @@ Item {
                     // Delete button
                     Item {
                       id: deleteButtonContainer
-                      implicitWidth: Style.baseWidgetSize * 0.8
-                      implicitHeight: Style.baseWidgetSize * 0.8
+                      implicitWidth: root.theme.baseWidgetSize * 0.8
+                      implicitHeight: root.theme.baseWidgetSize * 0.8
 
                       AtmoIcon {
                         id: deleteButtonIcon
                         anchors.centerIn: parent
                         icon: "x"
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeM
+                        color: root.theme.mOnSurfaceVariant
                         opacity: 0.5
                         visible: !delegateItem.editing
 
@@ -1078,15 +1073,15 @@ Item {
 
                           contentItem: NText {
                             text: deleteToolTip.text
-                            color: AtmoColor.mOnError
-                            font.pointSize: Style.fontSizeXS
+                            color: root.theme.mOnError
+                            font.pointSize: root.theme.fontSizeXS
                           }
 
                           background: Rectangle {
-                            color: AtmoColor.mError
-                            radius: Style.iRadiusS
+                            color: root.theme.mError
+                            radius: root.theme.iRadiusS
                             border.color: Qt.rgba(0, 0, 0, 0.2)
-                            border.width: Style.borderS
+                            border.width: root.theme.borderS
                           }
                         }
 
@@ -1095,9 +1090,8 @@ Item {
                             name: "hovered"
                             when: mouseArea.containsMouse
                             PropertyChanges {
-                              target: deleteButtonIcon
-                              opacity: 1.0
-                              color: AtmoColor.mError
+                              deleteButtonIcon.opacity: 1.0
+                              deleteButtonIcon.color: root.theme.mError
                             }
                           }
                         ]
@@ -1144,8 +1138,8 @@ Item {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: -100
                 text: pluginApi?.tr("panel.empty_state.message")
-                color: AtmoColor.mOnSurfaceVariant
-                font.pointSize: Style.fontSizeM
+                color: root.theme.mOnSurfaceVariant
+                font.pointSize: root.theme.fontSizeM
                 font.weight: Font.Normal
               }
             }
@@ -1169,18 +1163,18 @@ Item {
 
     x: (parent.width - width) / 2
     y: (parent.height - height) / 2
-    width: 680 * Style.uiScaleRatio
-    height: 480 * Style.uiScaleRatio
+    width: 680 * root.theme.uiScaleRatio
+    height: 480 * root.theme.uiScaleRatio
     modal: true
     focus: true
     padding: 0
 
     // Background
     background: Rectangle {
-      color: AtmoColor.mSurface
-      radius: Style.radiusL
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      color: root.theme.mSurface
+      radius: root.theme.radiusL
+      border.color: root.theme.mOutline
+      border.width: root.theme.borderS
     }
 
     // Content
@@ -1193,30 +1187,30 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: 48 * Style.uiScaleRatio
-        color: AtmoColor.mPrimary
-        radius: Style.radiusL
-        topLeftRadius: Style.radiusL
-        topRightRadius: Style.radiusL
+        height: 48 * root.theme.uiScaleRatio
+        color: root.theme.mPrimary
+        radius: root.theme.radiusL
+        topLeftRadius: root.theme.radiusL
+        topRightRadius: root.theme.radiusL
         bottomLeftRadius: 0
         bottomRightRadius: 0
 
         RowLayout {
           anchors.fill: parent
-          anchors.leftMargin: Style.marginL
-          anchors.rightMargin: Style.marginM
+          anchors.leftMargin: root.theme.marginL
+          anchors.rightMargin: root.theme.marginM
 
           AtmoIcon {
             icon: "clipboard-check"
-            pointSize: Style.fontSizeL
-            color: AtmoColor.mOnPrimary
+            pointSize: root.theme.fontSizeL
+            color: root.theme.mOnPrimary
           }
 
           NText {
             text: pluginApi?.tr("panel.todo_details.title")
-            font.pointSize: Style.fontSizeL
+            font.pointSize: root.theme.fontSizeL
             font.weight: Font.Bold
-            color: AtmoColor.mOnPrimary
+            color: root.theme.mOnPrimary
             Layout.fillWidth: true
           }
 
@@ -1224,8 +1218,8 @@ Item {
             icon: "x"
             colorBg: Qt.rgba(1, 1, 1, 0.15)
             colorBgHover: Qt.rgba(1, 1, 1, 0.3)
-            colorFg: AtmoColor.mOnPrimary
-            baseSize: Style.baseWidgetSize
+            colorFg: root.theme.mOnPrimary
+            baseSize: root.theme.baseWidgetSize
             onClicked: detailDialog.close()
           }
         }
@@ -1239,38 +1233,38 @@ Item {
         anchors.top: headerBar.bottom
         anchors.bottom: parent.bottom
         contentWidth: width
-        contentHeight: contentColumn.implicitHeight + Style.marginL
+        contentHeight: contentColumn.implicitHeight + root.theme.marginL
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
           id: contentColumn
           anchors.fill: parent
-          anchors.leftMargin: Style.marginL * 1.2
-          anchors.rightMargin: Style.marginL * 1.2
-          anchors.topMargin: Style.marginL
-          anchors.bottomMargin: Style.marginL * 2
-          spacing: Style.marginL
+          anchors.leftMargin: root.theme.marginL * 1.2
+          anchors.rightMargin: root.theme.marginL * 1.2
+          anchors.topMargin: root.theme.marginL
+          anchors.bottomMargin: root.theme.marginL * 2
+          spacing: root.theme.marginL
 
           // Todo text with priority indicator
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             // Priority color bar
             Rectangle {
               Layout.preferredWidth: 4
               Layout.preferredHeight: todoTextItem.implicitHeight
-              radius: Style.iRadiusXXXS
+              radius: root.theme.iRadiusXXXS
               color: getPriorityColor(detailDialog.todoPriority)
             }
 
             NText {
               id: todoTextItem
               text: detailDialog.todoText
-              font.pointSize: Style.fontSizeL
+              font.pointSize: root.theme.fontSizeL
               font.weight: Font.Bold
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
               wrapMode: Text.Wrap
               Layout.fillWidth: true
             }
@@ -1279,12 +1273,12 @@ Item {
           // Details section with add/edit button
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             // Divider before details
             Rectangle {
               height: 1
-              color: AtmoColor.mOutline
+              color: root.theme.mOutline
               opacity: 0.3
               Layout.fillWidth: true
             }
@@ -1292,13 +1286,13 @@ Item {
             // Label + Add/Edit button row
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               NText {
                 text: pluginApi?.tr("panel.todo_details.label_details")
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
-                Layout.preferredWidth: 78 * Style.uiScaleRatio
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                Layout.preferredWidth: 78 * root.theme.uiScaleRatio
                 Layout.alignment: Qt.AlignVCenter
               }
 
@@ -1312,9 +1306,9 @@ Item {
                 visible: !detailsEditMode && detailDialog.todoDetails.length > 0
                 icon: "copy"
                 text: pluginApi?.tr("panel.todo_details.copy_details_button_tooltip")
-                backgroundColor: AtmoColor.mPrimary
-                textColor: AtmoColor.mOnPrimary
-                fontSize: Style.fontSizeS
+                backgroundColor: root.theme.mPrimary
+                textColor: root.theme.mOnPrimary
+                fontSize: root.theme.fontSizeS
                 onClicked: {
                   Quickshell.clipboardText = detailDialog.todoDetails;
                   root.pluginApi?.showToast?.(root, { kind: "notice", title: pluginApi?.tr("panel.todo_details.copied_details") });
@@ -1327,14 +1321,14 @@ Item {
                   visible: parent.hovered
                   contentItem: NText {
                     text: copyDetailsToolTip.text
-                    color: AtmoColor.mOnPrimary
-                    font.pointSize: Style.fontSizeXS
+                    color: root.theme.mOnPrimary
+                    font.pointSize: root.theme.fontSizeXS
                   }
                   background: Rectangle {
-                    color: AtmoColor.mPrimary
-                    radius: Style.iRadiusS
+                    color: root.theme.mPrimary
+                    radius: root.theme.iRadiusS
                     border.color: Qt.rgba(0, 0, 0, 0.2)
-                    border.width: Style.borderS
+                    border.width: root.theme.borderS
                   }
                 }
               }
@@ -1342,9 +1336,9 @@ Item {
               NButton {
                 text: detailDialog.todoDetails.length > 0 ? pluginApi?.tr("panel.todo_details.button_edit_details") : pluginApi?.tr("panel.todo_details.button_add_details")
                 icon: "pencil"
-                backgroundColor: AtmoColor.mPrimary
-                textColor: AtmoColor.mOnPrimary
-                fontSize: Style.fontSizeS
+                backgroundColor: root.theme.mPrimary
+                textColor: root.theme.mOnPrimary
+                fontSize: root.theme.fontSizeS
                 visible: !detailsEditMode
                 onClicked: {
                   detailsEditMode = true;
@@ -1359,21 +1353,21 @@ Item {
             // View mode
             Rectangle {
               Layout.fillWidth: true
-              Layout.preferredHeight: detailText.implicitHeight + Style.marginM * 2
+              Layout.preferredHeight: detailText.implicitHeight + root.theme.marginM * 2
               visible: detailDialog.todoDetails.length > 0 && !detailsEditMode
 
-              color: AtmoColor.mSurfaceVariant
-              radius: Style.iRadiusM
+              color: root.theme.mSurfaceVariant
+              radius: root.theme.iRadiusM
               opacity: 0.8
 
               NText {
                 id: detailText
                 text: detailDialog.todoDetails
                 anchors.fill: parent
-                anchors.margins: Style.marginM
+                anchors.margins: root.theme.marginM
 
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurface
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurface
                 wrapMode: Text.Wrap
                 verticalAlignment: Text.AlignVCenter
               }
@@ -1384,7 +1378,7 @@ Item {
               id: detailsScroll
               visible: detailsEditMode
               Layout.fillWidth: true
-              Layout.preferredHeight: 200 * Style.uiScaleRatio
+              Layout.preferredHeight: 200 * root.theme.uiScaleRatio
               clip: true
 
               TextArea {
@@ -1392,10 +1386,10 @@ Item {
                 text: detailDialog.todoDetails
                 width: parent.width
                 wrapMode: TextArea.Wrap
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 background: Rectangle {
-                  color: AtmoColor.mSurfaceVariant
-                  radius: Style.iRadiusS
+                  color: root.theme.mSurfaceVariant
+                  radius: root.theme.iRadiusS
                 }
                 Keys.onEscapePressed: {
                   detailsEditMode = false;
@@ -1406,13 +1400,13 @@ Item {
             // Save/Cancel buttons for details edit
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               visible: detailsEditMode
 
               NButton {
                 text: pluginApi?.tr("panel.todo_details.button_save")
-                backgroundColor: AtmoColor.mPrimary
-                textColor: AtmoColor.mOnPrimary
+                backgroundColor: root.theme.mPrimary
+                textColor: root.theme.mOnPrimary
                 onClicked: {
                   updateTodo(detailDialog.todoId, {
                                details: detailsTextArea.text
@@ -1424,8 +1418,8 @@ Item {
 
               NButton {
                 text: pluginApi?.tr("panel.todo_details.button_cancel")
-                backgroundColor: AtmoColor.mPrimary
-                textColor: AtmoColor.mOnPrimary
+                backgroundColor: root.theme.mPrimary
+                textColor: root.theme.mOnPrimary
                 onClicked: {
                   detailsEditMode = false;
                 }
@@ -1436,7 +1430,7 @@ Item {
           // Divider
           Rectangle {
             height: 1
-            color: AtmoColor.mOutline
+            color: root.theme.mOutline
             opacity: 0.3
             Layout.fillWidth: true
           }
@@ -1444,101 +1438,101 @@ Item {
           // Details
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             // Page
             RowLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
               Layout.fillWidth: true
 
               AtmoIcon {
                 icon: "folder"
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
               }
 
               NText {
                 text: pluginApi?.tr("panel.todo_details.label_page")
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
-                Layout.preferredWidth: 78 * Style.uiScaleRatio
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                Layout.preferredWidth: 78 * root.theme.uiScaleRatio
                 Layout.alignment: Qt.AlignVCenter
               }
 
               NText {
                 text: getPageName(detailDialog.todoPageId)
-                font.pointSize: Style.fontSizeS
+                font.pointSize: root.theme.fontSizeS
                 font.weight: Font.Medium
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 Layout.alignment: Qt.AlignVCenter
               }
             }
 
             // Status
             RowLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
               Layout.fillWidth: true
 
               AtmoIcon {
                 icon: detailDialog.todoCompleted ? "circle-check" : "clock"
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
               }
 
               NText {
                 text: pluginApi?.tr("panel.todo_details.label_status")
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
-                Layout.preferredWidth: 78 * Style.uiScaleRatio
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                Layout.preferredWidth: 78 * root.theme.uiScaleRatio
                 Layout.alignment: Qt.AlignVCenter
               }
 
               NText {
                 text: detailDialog.todoCompleted ? pluginApi?.tr("panel.todo_details.status_completed") : pluginApi?.tr("panel.todo_details.status_pending")
-                font.pointSize: Style.fontSizeS
+                font.pointSize: root.theme.fontSizeS
                 font.weight: Font.Medium
-                color: detailDialog.todoCompleted ? AtmoColor.mPrimary : AtmoColor.mError
+                color: detailDialog.todoCompleted ? root.theme.mPrimary : root.theme.mError
                 Layout.alignment: Qt.AlignVCenter
               }
             }
 
             // Priority
             RowLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
               Layout.fillWidth: true
 
               AtmoIcon {
                 icon: "flag"
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
               }
 
               NText {
                 text: pluginApi?.tr("panel.todo_details.label_priority")
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
-                Layout.preferredWidth: 78 * Style.uiScaleRatio
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                Layout.preferredWidth: 78 * root.theme.uiScaleRatio
                 Layout.alignment: Qt.AlignVCenter
               }
 
               // Priority selector with H/M/L buttons
               RowLayout {
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 // High priority button
                 Rectangle {
                   width: 28
                   height: 28
-                  radius: Style.iRadiusXXS
+                  radius: root.theme.iRadiusXXS
                   color: detailDialog.todoPriority === "high" ? getPriorityColor("high") : Qt.rgba(getPriorityColor("high").r, getPriorityColor("high").g, getPriorityColor("high").b, 0.2)
                   border.color: detailDialog.todoPriority === "high" ? getPriorityColor("high") : "transparent"
-                  border.width: Style.borderM
+                  border.width: root.theme.borderM
 
                   NText {
                     anchors.centerIn: parent
                     text: "H"
-                    color: detailDialog.todoPriority === "high" ? AtmoColor.mOnPrimary : getPriorityColor("high")
-                    font.pointSize: Style.fontSizeS
+                    color: detailDialog.todoPriority === "high" ? root.theme.mOnPrimary : getPriorityColor("high")
+                    font.pointSize: root.theme.fontSizeS
                     font.weight: Font.Bold
                   }
 
@@ -1558,16 +1552,16 @@ Item {
                 Rectangle {
                   width: 28
                   height: 28
-                  radius: Style.iRadiusXXS
+                  radius: root.theme.iRadiusXXS
                   color: detailDialog.todoPriority === "medium" ? getPriorityColor("medium") : Qt.rgba(getPriorityColor("medium").r, getPriorityColor("medium").g, getPriorityColor("medium").b, 0.2)
                   border.color: detailDialog.todoPriority === "medium" ? getPriorityColor("medium") : "transparent"
-                  border.width: Style.borderM
+                  border.width: root.theme.borderM
 
                   NText {
                     anchors.centerIn: parent
                     text: "M"
-                    color: detailDialog.todoPriority === "medium" ? AtmoColor.mOnPrimary : getPriorityColor("medium")
-                    font.pointSize: Style.fontSizeS
+                    color: detailDialog.todoPriority === "medium" ? root.theme.mOnPrimary : getPriorityColor("medium")
+                    font.pointSize: root.theme.fontSizeS
                     font.weight: Font.Bold
                   }
 
@@ -1587,16 +1581,16 @@ Item {
                 Rectangle {
                   width: 28
                   height: 28
-                  radius: Style.iRadiusXXS
+                  radius: root.theme.iRadiusXXS
                   color: detailDialog.todoPriority === "low" ? getPriorityColor("low") : Qt.rgba(getPriorityColor("low").r, getPriorityColor("low").g, getPriorityColor("low").b, 0.2)
                   border.color: detailDialog.todoPriority === "low" ? getPriorityColor("low") : "transparent"
-                  border.width: Style.borderM
+                  border.width: root.theme.borderM
 
                   NText {
                     anchors.centerIn: parent
                     text: "L"
-                    color: detailDialog.todoPriority === "low" ? AtmoColor.mOnPrimary : getPriorityColor("low")
-                    font.pointSize: Style.fontSizeS
+                    color: detailDialog.todoPriority === "low" ? root.theme.mOnPrimary : getPriorityColor("low")
+                    font.pointSize: root.theme.fontSizeS
                     font.weight: Font.Bold
                   }
 
@@ -1616,27 +1610,27 @@ Item {
 
             // Created date
             RowLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
               Layout.fillWidth: true
 
               AtmoIcon {
                 icon: "calendar"
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
               }
 
               NText {
                 text: pluginApi?.tr("panel.todo_details.label_created")
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
-                Layout.preferredWidth: 78 * Style.uiScaleRatio
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                Layout.preferredWidth: 78 * root.theme.uiScaleRatio
                 Layout.alignment: Qt.AlignVCenter
               }
 
               NText {
                 text: new Date(detailDialog.todoCreatedAt).toLocaleString()
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurface
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurface
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
@@ -1646,7 +1640,7 @@ Item {
 
           // Spacer to provide bottom padding
           Item {
-            Layout.preferredHeight: Style.marginL * 2
+            Layout.preferredHeight: root.theme.marginL * 2
             Layout.fillWidth: true
           }
         }
@@ -1747,10 +1741,10 @@ Item {
   // Helper function to get theme color
   function getThemeColor(priority) {
     if (priority === "high")
-      return AtmoColor.mError;
+      return root.theme.mError;
     if (priority === "low")
-      return AtmoColor.mOnSurfaceVariant;
-    return AtmoColor.mPrimary;
+      return root.theme.mOnSurfaceVariant;
+    return root.theme.mPrimary;
   }
 
   // Helper function to get page name by ID

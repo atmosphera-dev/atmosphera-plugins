@@ -2516,7 +2516,7 @@
       "author": "Joaquin Righetti, Lucia Bollati",
       "description": "A lightweight taskbar Tamagotchi that lives and evolves while you use your computer.",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Fun",
@@ -2534,7 +2534,7 @@
       "author": "Piero-93",
       "description": "Monitors system temperatures and provides manual overrides for fan speed profiles via sysfs.",
       "license": "GPLv3",
-      "version": "1.1.9",
+      "version": "1.1.10",
       "tags": [
         "Bar",
         "Indicator",
@@ -2553,7 +2553,7 @@
       "author": "Noctalia Team",
       "description": "A timer and stopwatch plugin for the bar & control center.",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Utility"
@@ -2570,7 +2570,7 @@
       "author": "lonerOrz <lonerOrz@qq.com>",
       "description": "A simple todo list manager plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.10.16",
+      "version": "1.10.17",
       "tags": [
         "Bar",
         "Desktop",
@@ -2589,7 +2589,7 @@
       "author": "Domovoy",
       "description": "Mark a touchpad jump or phantom click from the bar and preserve evidence through the local touchpad-incident helper.",
       "license": "GPL-3.0",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Bar",
         "Input",
@@ -2606,7 +2606,7 @@
       "author": "Cleboost",
       "description": "Quick translate in launcher",
       "license": "MIT",
-      "version": "1.2.14",
+      "version": "1.2.15",
       "tags": [
         "Launcher"
       ],
@@ -2638,7 +2638,7 @@
       "author": "BukoMoon",
       "description": "Checks for system updates and shows the update count. Click to run update command in a terminal.",
       "license": "GPLv3",
-      "version": "1.0.24",
+      "version": "1.0.25",
       "tags": [
         "Bar",
         "System"
@@ -2655,7 +2655,7 @@
       "author": "hennifant",
       "description": "Manage USB drives: detect, mount, unmount, safely eject, and browse files",
       "license": "MIT",
-      "version": "1.4.11",
+      "version": "1.4.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2673,7 +2673,7 @@
       "author": "Suyash",
       "description": "A plugin integrating your mobile devices into a panel using Valent",
       "license": "GPLv2",
-      "version": "1.2.11",
+      "version": "1.2.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2692,7 +2692,7 @@
       "author": "spiros132",
       "description": "A plugin that uses a backend renderer to play videos as your wallpaper.",
       "license": "MIT",
-      "version": "3.0.23",
+      "version": "3.0.24",
       "tags": [
         "Bar",
         "Panel",
@@ -2711,7 +2711,7 @@
       "author": "c1ph3r-1337",
       "description": "A rotational disc app launcher plugin",
       "license": "unknown",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "tags": [
         "Launcher"
       ],
@@ -2720,7 +2720,7 @@
       "upstreamPR": 915,
       "lastUpdated": "2026-10-10",
       "minNoctaliaVersion": "3.6.0",
-      "minAtmospheraVersion": "0.8.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "vscode-provider",
@@ -2728,7 +2728,7 @@
       "author": "Krendil",
       "description": "Open VS Code Folders and Workspaces",
       "license": "MIT",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher",
@@ -2745,7 +2745,7 @@
       "author": "tonigineer",
       "description": "The wallpaper picker is built into Atmosphera 0.14; Wallcards is retired there.",
       "license": "MIT",
-      "version": "0.1.19",
+      "version": "0.1.20",
       "tags": [
         "Desktop",
         "Theming"
@@ -2762,7 +2762,7 @@
       "author": "yngwe",
       "description": "The wallpaper carousel is built into Atmosphera 0.14; this plugin is retired there.",
       "license": "MIT",
-      "version": "0.8.9",
+      "version": "0.8.10",
       "tags": [
         "Theming",
         "Wallpaper"
@@ -2771,7 +2771,7 @@
       "official": false,
       "upstreamPR": 813,
       "lastUpdated": "2026-11-20",
-      "minAtmospheraVersion": "0.11.0",
+      "minAtmospheraVersion": "0.14.0",
       "minNoctaliaVersion": "3.6.0"
     },
     {
@@ -2780,7 +2780,7 @@
       "author": "Sovereign",
       "description": "Shows the current weather condition and temperature.",
       "license": "MIT",
-      "version": "1.1.16",
+      "version": "1.1.17",
       "tags": [
         "Bar"
       ],
@@ -2796,7 +2796,7 @@
       "author": "Rigelyon",
       "description": "Search the Internet from the Launcher.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Launcher",
         "Utility"
@@ -2805,7 +2805,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.9.0",
-      "minAtmospheraVersion": "0.11.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "weekly-calendar",
@@ -2813,7 +2813,7 @@
       "author": "dodaars",
       "description": "A weekly calendar plugin complementing Noctalia's inbuilt calendar service.",
       "license": "MIT",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "tags": [
         "Bar",
         "Panel",
@@ -2831,7 +2831,7 @@
       "author": "MorphoRust",
       "description": "Show a QR code to join the current Wi-Fi network",
       "license": "MIT",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Bar",
         "Panel",
@@ -2850,7 +2850,7 @@
       "author": "doughbran",
       "description": "Workspace overview with live window previews and wallpaper backgrounds for Hyprland.",
       "license": "MIT",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "tags": [
         "Hyprland",
         "Bar",
@@ -2869,7 +2869,7 @@
       "author": "Lokize",
       "description": "Display time from multiple timezones around the world with automatic rotation.",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [],
       "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

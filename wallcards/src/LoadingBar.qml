@@ -1,8 +1,10 @@
-import qs.Commons
+pragma ComponentBehavior: Bound
+
 import qs.Widgets
 import QtQuick
 
 Rectangle {
+  property var theme
   id: loadingBar
 
   property bool loading: pending > 0
@@ -10,11 +12,11 @@ Rectangle {
   property real progress: total > 0 ? 1 - (pending / total) : 0
   required property int total
 
-  color: Qt.alpha(AtmoColor.mSurface, 0.9)
-  height: upperRow.height + Style.margin2S + progressBar.height
-  radius: Style.radiusXS
+  color: Qt.alpha(loadingBar.theme.mSurface, 0.9)
+  height: upperRow.height + loadingBar.theme.margin2S + progressBar.height
+  radius: loadingBar.theme.radiusXS
   visible: loading
-  width: upperRow.width + Style.margin2L
+  width: upperRow.width + loadingBar.theme.margin2L
 
   Behavior on opacity {
     NumberAnimation {
@@ -36,14 +38,15 @@ Rectangle {
         model: 3
 
         Rectangle {
+          required property int index
           property real angle: index * (2 * Math.PI / 3)
 
-          color: AtmoColor.mPrimary
-          height: Style.marginXS
-          radius: Style.marginXXS
-          width: Style.marginXS
-          x: Style.marginS + Style.marginS * Math.cos(angle + spinAnimation.value)
-          y: Style.marginS + Style.marginS * Math.sin(angle + spinAnimation.value)
+          color: loadingBar.theme.mPrimary
+          height: loadingBar.theme.marginXS
+          radius: loadingBar.theme.marginXXS
+          width: loadingBar.theme.marginXS
+          x: loadingBar.theme.marginS + loadingBar.theme.marginS * Math.cos(angle + spinAnimation.value)
+          y: loadingBar.theme.marginS + loadingBar.theme.marginS * Math.sin(angle + spinAnimation.value)
 
           NumberAnimation on opacity {
             duration: 600
@@ -80,12 +83,12 @@ Rectangle {
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    color: Qt.alpha(AtmoColor.mOnSurface, 0.1)
-    height: Style.marginS
+    color: Qt.alpha(loadingBar.theme.mOnSurface, 0.1)
+    height: loadingBar.theme.marginS
     radius: loadingBar.radius
 
     Rectangle {
-      color: AtmoColor.mPrimary
+      color: loadingBar.theme.mPrimary
       height: parent.height
       radius: parent.radius
       width: parent.width * loadingBar.progress

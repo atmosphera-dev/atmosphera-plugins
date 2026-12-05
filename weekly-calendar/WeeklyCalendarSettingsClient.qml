@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.Services.System
 
 Item {
+    property var theme
     id: root
     required property var settingsContext
     required property var requestEvents
@@ -23,9 +24,9 @@ Item {
     property bool hasLoadedOnce: false
     property string syncStatus: ""
 
-    property real dayColumnWidth: 120 * Style.uiScaleRatio
+    property real dayColumnWidth: 120 * root.theme.uiScaleRatio
     property real allDaySectionHeight: 0
-    property real hourHeight: 50 * Style.uiScaleRatio
+    property real hourHeight: 50 * root.theme.uiScaleRatio
     property var allDayEventsWithLayout: []
 
     property date weekStart: calculateWeekStart(currentDate, firstDayOfWeek)
@@ -51,7 +52,7 @@ Item {
                                            timeFormatSetting === "24h" ? false :
                                            Settings.data.location.use12hourFormat
 
-    readonly property color lineColor: lineColorTypeSetting === "mOnSurfaceVariant" ? AtmoColor.mOnSurfaceVariant : AtmoColor.mOutline
+    readonly property color lineColor: lineColorTypeSetting === "mOnSurfaceVariant" ? root.theme.mOnSurfaceVariant : root.theme.mOutline
 
     onWeekStartSettingChanged: if (_constructed && hasLoadedOnce) queueLoad()
     onCurrentDateChanged: if (_constructed) queueLoad()
@@ -264,7 +265,7 @@ Item {
         }
         eventsWithLayout.sort((a,b) => a.lane !== b.lane ? a.lane - b.lane : a.startDay - b.startDay)
         allDayEventsWithLayout = eventsWithLayout
-        allDaySectionHeight = maxLanes === 0 ? 0 : maxLanes === 1 ? 25 * Style.uiScaleRatio : Math.max(30, maxLanes * 25 * Style.uiScaleRatio)
+        allDaySectionHeight = maxLanes === 0 ? 0 : maxLanes === 1 ? 25 * root.theme.uiScaleRatio : Math.max(30, maxLanes * 25 * root.theme.uiScaleRatio)
 
         return maxLanes
     }

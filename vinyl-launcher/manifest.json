@@ -1,9 +1,9 @@
 {
   "id": "vinyl-launcher",
   "name": "Vinyl Launcher",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minNoctaliaVersion": "3.6.0",
-  "minAtmospheraVersion": "0.8.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "c1ph3r-1337",
   "description": "A rotational disc app launcher plugin",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

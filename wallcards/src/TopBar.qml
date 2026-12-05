@@ -1,9 +1,11 @@
-import qs.Commons
+pragma ComponentBehavior: Bound
+
 import qs.Widgets
 
 import QtQuick
 
 Rectangle {
+  readonly property var theme: pluginApi?.theme ?? null
   id: topBar
 
   required property int animationDuration
@@ -29,7 +31,7 @@ Rectangle {
     shuffleBtn.flash();
   }
 
-  color: AtmoColor.mSurface
+  color: topBar.theme.mSurface
 
   Behavior on entryOffset {
     NumberAnimation {
@@ -50,9 +52,10 @@ Rectangle {
   // ── Inline Components ──
 
   component TButton: Rectangle {
+    property var theme
     id: btn
 
-    property color accentColor: active ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+    property color accentColor: active ? btn.theme.mOnSurface : btn.theme.mOnSurfaceVariant
     property bool active: false
     property string hotkey: ""
     property string icon: ""
@@ -61,21 +64,21 @@ Rectangle {
 
     signal clicked
 
-    border.color: active ? Qt.alpha(accentColor, Style.opacityMedium) : Qt.alpha(AtmoColor.mOutline, 0.3)
-    border.width: Style.borderS
-    color: active ? Qt.alpha(accentColor, 0.15) : Qt.alpha(AtmoColor.mOnSurface, 0.06)
-    height: Style.margin2L
-    radius: Style.radiusM
-    width: btnRow.width + Style.margin2M
+    border.color: active ? Qt.alpha(accentColor, btn.theme.opacityMedium) : Qt.alpha(btn.theme.mOutline, 0.3)
+    border.width: btn.theme.borderS
+    color: active ? Qt.alpha(accentColor, 0.15) : Qt.alpha(btn.theme.mOnSurface, 0.06)
+    height: btn.theme.margin2L
+    radius: btn.theme.radiusM
+    width: btnRow.width + btn.theme.margin2M
 
     Behavior on border.color {
       ColorAnimation {
-        duration: Style.animationFast
+        duration: btn.theme.animationFast
       }
     }
     Behavior on color {
       ColorAnimation {
-        duration: Style.animationFast
+        duration: btn.theme.animationFast
       }
     }
 
@@ -83,9 +86,10 @@ Rectangle {
       id: btnRow
 
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: btn.theme.marginS
 
       PulsingDot {
+        theme: btn.theme
         anchors.verticalCenter: parent.verticalCenter
         pulsing: btn.pulsing
         visible: btn.pulsing
@@ -98,34 +102,34 @@ Rectangle {
       NText {
         anchors.verticalCenter: parent.verticalCenter
         color: btn.accentColor
-        font.pointSize: Style.fontSizeXS
+        font.pointSize: btn.theme.fontSizeXS
         text: btn.label
         visible: btn.label !== ""
       }
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         border.color: Qt.alpha(btn.accentColor, 0.35)
-        border.width: Style.borderM
+        border.width: btn.theme.borderM
         color: Qt.alpha(btn.accentColor, 0.12)
-        height: Style.marginL + 2
+        height: btn.theme.marginL + 2
         opacity: 0.25
-        radius: Style.radiusXS
+        radius: btn.theme.radiusXS
         visible: btn.hotkey !== ""
-        width: Style.marginL + 5
+        width: btn.theme.marginL + 5
 
         Rectangle {
           anchors.bottomMargin: 2
           anchors.fill: parent
           border.color: Qt.alpha(btn.accentColor, 0.25)
-          border.width: Style.borderS
+          border.width: btn.theme.borderS
           color: Qt.alpha(btn.accentColor, 0.1)
-          radius: Style.radiusXS
+          radius: btn.theme.radiusXS
 
           NText {
             anchors.centerIn: parent
             color: Qt.alpha(btn.accentColor, 0.7)
             font.bold: true
-            font.pointSize: Style.fontSizeXXS
+            font.pointSize: btn.theme.fontSizeXXS
             text: btn.hotkey
           }
         }
@@ -141,6 +145,7 @@ Rectangle {
   }
 
   component CButton: Rectangle {
+    property var theme
     id: colorBtn
 
     property bool active: false
@@ -150,22 +155,22 @@ Rectangle {
 
     signal clicked
 
-    border.color: active ? AtmoColor.mOnSurface : Qt.alpha(AtmoColor.mOutline, 0.3)
-    border.width: Style.borderS
+    border.color: active ? colorBtn.theme.mOnSurface : Qt.alpha(colorBtn.theme.mOutline, 0.3)
+    border.width: colorBtn.theme.borderS
     color: faceColor
-    height: Style.margin2L
+    height: colorBtn.theme.margin2L
     opacity: active ? 1.0 : available ? 0.4 : 0.12
-    radius: Style.radiusM
+    radius: colorBtn.theme.radiusM
     width: height
 
     Behavior on opacity {
       NumberAnimation {
-        duration: Style.animationFast
+        duration: colorBtn.theme.animationFast
       }
     }
     Behavior on border.color {
       ColorAnimation {
-        duration: Style.animationFast
+        duration: colorBtn.theme.animationFast
       }
     }
 
@@ -180,22 +185,22 @@ Rectangle {
 
       Behavior on width {
         NumberAnimation {
-          duration: Style.animationFast
+          duration: colorBtn.theme.animationFast
           easing.type: Easing.OutCubic
         }
       }
       Behavior on color {
         ColorAnimation {
-          duration: Style.animationFast
+          duration: colorBtn.theme.animationFast
         }
       }
     }
 
     NText {
       anchors.centerIn: parent
-      color: AtmoColor.mOnSurface
+      color: colorBtn.theme.mOnSurface
       font.bold: true
-      font.pointSize: Style.fontSizeS
+      font.pointSize: colorBtn.theme.fontSizeS
       text: topBar.pluginApi?.tr("buttons.color-na")
       visible: !colorBtn.available
     }
@@ -210,6 +215,7 @@ Rectangle {
   }
 
   component SButton: Item {
+    property var theme
     id: shuffleItem
 
     property string hotkey: ""
@@ -226,6 +232,7 @@ Rectangle {
     width: innerBtn.width
 
     TButton {
+      theme: shuffleItem.theme
       id: innerBtn
 
       hotkey: shuffleItem.hotkey
@@ -242,7 +249,7 @@ Rectangle {
       id: flashOverlay
 
       anchors.fill: innerBtn
-      color: AtmoColor.mPrimary
+      color: shuffleItem.theme.mPrimary
       opacity: 0
       radius: innerBtn.radius
     }
@@ -268,15 +275,16 @@ Rectangle {
   }
 
   component PulsingDot: Rectangle {
+    property var theme
     id: root
 
-    property color dotColor: AtmoColor.mError
+    property color dotColor: root.theme.mError
     property bool pulsing: false
 
     color: dotColor
-    height: Style.marginS
-    radius: Style.marginXXXS
-    width: Style.marginS
+    height: root.theme.marginS
+    radius: root.theme.marginXXXS
+    width: root.theme.marginS
 
     SequentialAnimation {
       id: pulseAnimation
@@ -312,7 +320,7 @@ Rectangle {
 
   NText {
     anchors.left: parent.left
-    anchors.leftMargin: Style.marginL
+    anchors.leftMargin: topBar.theme.marginL
     anchors.verticalCenter: parent.verticalCenter
     text: (topBar.currentIndex + 1) + " / " + topBar.filteredCount
   }
@@ -321,7 +329,7 @@ Rectangle {
 
   Row {
     anchors.centerIn: parent
-    spacing: Style.marginXS
+    spacing: topBar.theme.marginXS
 
     Repeater {
       model: [
@@ -346,6 +354,7 @@ Rectangle {
       ]
 
       TButton {
+        theme: topBar.theme
         required property var modelData
 
         active: topBar.selectedFilter === modelData.key
@@ -359,7 +368,7 @@ Rectangle {
 
     Rectangle {
       anchors.verticalCenter: parent.verticalCenter
-      color: Qt.alpha(AtmoColor.mOnSurface, 0.15)
+      color: Qt.alpha(topBar.theme.mOnSurface, 0.15)
       height: parent.height * 0.5
       width: 1
     }
@@ -368,6 +377,7 @@ Rectangle {
       model: topBar.colorOrder
 
       CButton {
+        theme: topBar.theme
         required property int index
         required property string modelData
 
@@ -391,11 +401,12 @@ Rectangle {
 
   Row {
     anchors.right: parent.right
-    anchors.rightMargin: Style.marginL
+    anchors.rightMargin: topBar.theme.marginL
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Style.marginXS
+    spacing: topBar.theme.marginXS
 
     SButton {
+      theme: topBar.theme
       id: shuffleBtn
 
       hotkey: "R"
@@ -406,7 +417,8 @@ Rectangle {
     }
 
     TButton {
-      accentColor: topBar.livePreview ? AtmoColor.mTertiary : AtmoColor.mOnSurfaceVariant
+      theme: topBar.theme
+      accentColor: topBar.livePreview ? topBar.theme.mTertiary : topBar.theme.mOnSurfaceVariant
       active: topBar.livePreview
       hotkey: "P"
       label: topBar.pluginApi?.tr("buttons.live-preview")
