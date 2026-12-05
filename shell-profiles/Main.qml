@@ -335,8 +335,11 @@ Item {
         _settleOwners("reload", function (ok, receipt) {
           outcomes.settings = receipt
           if (!ok) { fail(_settingsFailure(receipt, "profile-reload-receipt")); return }
-          AtmoColor.reloadFromDisk(function (colors) {
-            if (!lifetime.alive) return
+          if (!_current(request)) { fail("profile-origin-retired"); return }
+          var reload = root.pluginApi?.requestProfileThemeReload
+          if (typeof reload !== "function") { fail("profile-colors-reload"); return }
+          var admitted = reload(function (colors) {
+            if (!lifetime.alive || !_current(request)) return
             outcomes.colors = colors
             if (colors.status !== "reloaded") { fail("profile-colors-reload"); return }
             Registry.reloadFromDisk(function (registry) {
@@ -346,6 +349,7 @@ Item {
               wallpapers(entries)
             })
           })
+          if (!admitted) fail("profile-colors-reload")
         })
       })
     }
