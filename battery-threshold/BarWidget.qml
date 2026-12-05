@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -17,27 +17,27 @@ Item {
 
     readonly property var service: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
-    readonly property real contentWidth: contentIcon.implicitWidth + Style.marginM * 2
-    readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    readonly property real contentWidth: contentIcon.implicitWidth + root.theme.marginM * 2
+    readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        radius: Style.radiusL
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        radius: root.theme.radiusL
 
         AtmoIcon {
             id: contentIcon
             anchors.centerIn: parent
             icon: "charging-pile"
             applyUiScale: false
-            color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+            color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         }
     }
 

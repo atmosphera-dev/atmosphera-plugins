@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -65,21 +66,21 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
     Layout.fillWidth: true
     text: root.pluginApi?.tr("settings.shared-effect") || ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
 
   NText {
     text: pluginApi?.tr("settings.bar_section")
-    pointSize: Style.fontSizeL
+    pointSize: root.theme.fontSizeL
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -147,20 +148,20 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
   }
 
   NText {
     text: pluginApi?.tr("settings.metrics_section")
-    pointSize: Style.fontSizeL
+    pointSize: root.theme.fontSizeL
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NText {
     text: pluginApi?.tr("settings.metrics_description")
-    pointSize: Style.fontSizeS
-    color: AtmoColor.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.WordWrap
     Layout.fillWidth: true
   }
@@ -284,10 +285,10 @@ ColumnLayout {
   }
   NText {
     text: pluginApi?.tr("settings.display_section")
-    pointSize: Style.fontSizeL
+    pointSize: root.theme.fontSizeL
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
-    Layout.topMargin: Style.marginL
+    color: root.theme.mOnSurface
+    Layout.topMargin: root.theme.marginL
   }
 
   NPluginSettingsField {

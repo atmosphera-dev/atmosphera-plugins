@@ -10,6 +10,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -42,9 +43,9 @@ ColumnLayout {
     if (JSON.stringify(presetExpressions()) !== JSON.stringify(SettingsModel.copyPresets(presetsValue)))
       replacePresets(presetsValue);
   }
-  property real preferredWidth: 720 * Style.uiScaleRatio
+  property real preferredWidth: 720 * root.theme.uiScaleRatio
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   Component.onCompleted: replacePresets(presetsValue)
 
@@ -165,14 +166,14 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.title")
-    pointSize: Style.fontSizeL
-    font.weight: Style.fontWeightBold
+    pointSize: root.theme.fontSizeL
+    font.weight: root.theme.fontWeightBold
   }
 
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.description")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.Wrap
   }
 
@@ -197,7 +198,7 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: root.aliasFeedback()
-    color: root.aliasValidation().state === "valid" ? AtmoColor.mOnSurfaceVariant : AtmoColor.mError
+    color: root.aliasValidation().state === "valid" ? root.theme.mOnSurfaceVariant : root.theme.mError
     wrapMode: Text.Wrap
   }
 
@@ -238,16 +239,16 @@ ColumnLayout {
       id: presetsScroll
 
       Layout.fillWidth: true
-      Layout.preferredHeight: Math.min(presetsColumn.implicitHeight, 360 * Style.uiScaleRatio)
+      Layout.preferredHeight: Math.min(presetsColumn.implicitHeight, 360 * root.theme.uiScaleRatio)
       horizontalPolicy: ScrollBar.AlwaysOff
       showScrollbarWhenScrollable: true
-      gradientColor: AtmoColor.mSurfaceVariant
+      gradientColor: root.theme.mSurfaceVariant
 
       ColumnLayout {
         id: presetsColumn
 
         width: presetsScroll.availableWidth
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         Repeater {
           model: presetsModel
@@ -259,11 +260,11 @@ ColumnLayout {
             required property string expression
 
             Layout.fillWidth: true
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               NTextInput {
                 id: presetInput
@@ -307,7 +308,7 @@ ColumnLayout {
             NText {
               Layout.fillWidth: true
               text: root.durationFeedback(presetInput.text)
-              color: presetDelegate.parsed.state === "valid" ? AtmoColor.mOnSurfaceVariant : AtmoColor.mError
+              color: presetDelegate.parsed.state === "valid" ? root.theme.mOnSurfaceVariant : root.theme.mError
               wrapMode: Text.Wrap
             }
           }
@@ -317,7 +318,7 @@ ColumnLayout {
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NButton {
         text: pluginApi?.tr("settings.presets.add")

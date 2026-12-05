@@ -40,7 +40,7 @@
       "author": "Codex",
       "description": "A Noctalia utility plugin for screen rotation tools on Niri and Hyprland.",
       "license": "MIT",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "tags": [
         "Bar",
         "Control Center",
@@ -60,7 +60,7 @@
       "author": "Preston Corless (pgattic)",
       "description": "Adds a watermark to the bottom-right of the screen similar to the one found on unactivated Windows 10/11",
       "license": "MIT",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Desktop",
@@ -76,7 +76,7 @@
       "author": "nzlov",
       "description": "Runs a local MCP HTTP service for agents to report session status and shows active sessions in the bar.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -96,7 +96,7 @@
       "author": "adriamartin91",
       "description": "Displays real-time air quality data with EPA color coding. Supports Open-Meteo and AQICN data sources. Shows AQI index and pollutant breakdown.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Desktop",
@@ -116,7 +116,7 @@
       "author": "Dvaxert",
       "description": "AMD discrete GPU monitoring via rocm-smi with graphs and configurable metrics.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -140,7 +140,7 @@
       "author": "Ast",
       "description": "A plugin to manage updates on Arch",
       "license": "MIT",
-      "version": "2.1.23",
+      "version": "2.1.24",
       "tags": [
         "Bar",
         "Desktop",
@@ -161,7 +161,7 @@
       "author": "j-1in",
       "description": "AI Chat and Translation panel",
       "license": "MIT",
-      "version": "2.1.20",
+      "version": "2.1.21",
       "tags": [
         "Bar",
         "Panel",
@@ -181,7 +181,7 @@
       "author": "ThatOneCalculator",
       "description": "Set the fan state on the ZenBook S 16 UM5606",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "System"
@@ -198,7 +198,7 @@
       "author": "4rmcyt",
       "description": "Monitor and control auto-cpufreq daemon: governor, turbo boost, CPU stats, and force-override.",
       "license": "MIT",
-      "version": "2.6.12",
+      "version": "2.6.13",
       "tags": [
         "Bar",
         "Panel",
@@ -218,7 +218,7 @@
       "author": "itscrystalline",
       "description": "A plugin that allows you to run custom actions when battery state changes.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "System"
@@ -234,7 +234,7 @@
       "author": "Piero-93",
       "description": "A lightweight, efficient battery status bar widget and interactive control popup. This plugin displays real-time battery diagnostics (including dynamic power draw in Watts) and provides desktop controls to switch system power profiles or adjust hardware battery charge thresholds safely without needing root privileges.",
       "license": "GPLv3",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "Bar",
         "System",
@@ -253,7 +253,7 @@
       "author": "krteke",
       "description": "Extended battery monitor with current power draw, remaining time, battery health, and current power profile.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -272,7 +272,7 @@
       "author": "Wilfred Mallawa",
       "description": "Set the battery threshold for laptop batteries to extend battery lifespan",
       "license": "MIT",
-      "version": "1.2.15",
+      "version": "1.2.16",
       "tags": [
         "Bar",
         "Panel",
@@ -290,7 +290,7 @@
       "author": "aslauw",
       "description": "Bar widget showing battery levels for wireless peripherals (mouse, keyboard, headset, etc.) via OpenRazer and Solaar.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Indicator",
@@ -309,7 +309,7 @@
       "author": "Jostein Hanssen",
       "description": "Pause idle actions for an arbitrary duration from the Noctalia launcher.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "Launcher",
@@ -329,7 +329,7 @@
       "author": "Simon",
       "description": "Monthly calendar with today highlighted.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Desktop",
         "Utility"
@@ -338,7 +338,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.5.0",
-      "minAtmospheraVersion": "0.10.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "calibre-provider",
@@ -346,7 +346,7 @@
       "author": "Krendil",
       "description": "Search for books in your Calibre library",
       "license": "MIT",
-      "version": "1.3.9",
+      "version": "1.3.10",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Launcher"
@@ -362,7 +362,7 @@
       "author": "MannuVilasara",
       "description": "A cute animated cat for your bar.",
       "license": "MIT",
-      "version": "1.1.18",
+      "version": "1.1.19",
       "tags": [
         "Bar",
         "Desktop",
@@ -381,7 +381,7 @@
       "author": "Sovego",
       "description": "Auto clamshell on external display, with manual override",
       "license": "MIT",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "tags": [
         "Bar",
         "System",
@@ -401,7 +401,7 @@
       "author": "d7om",
       "description": "Claude Code (Anthropic agentic CLI) with full tool access, permission controls, session management, MCP servers, and device integration",
       "license": "MIT",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "tags": [
         "Bar",
         "Panel",
@@ -420,7 +420,7 @@
       "author": "yanekyuk",
       "description": "Clipboard history panel with search, pinning, and image previews.",
       "license": "MIT",
-      "version": "1.0.18",
+      "version": "1.0.19",
       "tags": [
         "Utility",
         "Bar",
@@ -438,7 +438,7 @@
       "author": "x0d7x",
       "description": "Privacy-first clipboard manager with masked entries, Vim navigation, and search.",
       "license": "MIT",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "tags": [
         "Utility",
         "Bar",
@@ -459,7 +459,7 @@
       "author": "blackbartblues",
       "description": "Advanced clipboard manager with history, search, keyboard navigation, ToDo integration, pinned items, notecards/sticky notes, and selection-to-notecard feature. Fully translated with comprehensive i18n support.",
       "license": "MIT",
-      "version": "2.4.18",
+      "version": "2.4.19",
       "tags": [
         "Utility",
         "Bar",
@@ -477,7 +477,7 @@
       "author": "ToRvaLDz",
       "description": "Toggle Cloudflare WARP from the bar. Shows connection status and mode.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Network",
@@ -495,7 +495,7 @@
       "author": "DanisDeveloper",
       "description": "Simple bar widget with notification about result",
       "license": "MIT",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "minAtmospheraVersion": "0.14.0",
       "tags": [
         "Bar"

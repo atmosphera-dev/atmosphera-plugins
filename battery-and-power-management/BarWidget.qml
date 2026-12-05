@@ -7,6 +7,7 @@ import qs.Widgets
 import qs.Services.System
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -18,17 +19,17 @@ Item {
     property int sectionWidgetsCount: 0
 
     readonly property string screenName: screen ? (screen.name ?? "") : ""
-    readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(root.screenName)
-    readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
+    readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(root.screenName)
+    readonly property real barFontSize: root.hostLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(root.screenName)
     readonly property string fixedFont: Settings.data?.ui?.fontFixed ?? "monospace"
 
     property color profileBackgroundColor: {
         if (mouseArea.containsMouse) {
-            return AtmoColor.mHover;
+            return root.theme.mHover;
         }
 
         if (root.batStatus === pluginApi.tr("battery.status-charging")) {
-            return AtmoColor.mPrimary;
+            return root.theme.mPrimary;
         }
 
         if (root.colorizeByProfile) {
@@ -36,19 +37,19 @@ Item {
             if (root.currentProfile === "performance") return root.colorPerformance;
         }
 
-        return Style.capsuleColor;
+        return root.theme.capsuleColor;
     }
 
     property color profileForegroundColor: {
         if (mouseArea.containsMouse || root.batStatus === pluginApi.tr("battery.status-charging")) {
-            return AtmoColor.mOnPrimary;
+            return root.theme.mOnPrimary;
         }
         
         if (root.colorizeByProfile && (root.currentProfile === "power-saver" || root.currentProfile === "performance")) {
-            return AtmoColor.mOnPrimary;
+            return root.theme.mOnPrimary;
         }
         
-        return AtmoColor.mOnSurface;
+        return root.theme.mOnSurface;
 }
 
     readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
@@ -57,10 +58,10 @@ Item {
     readonly property string batStatus: settingsConsumer?.batStatus ?? ""
     readonly property string currentProfile: settingsConsumer?.currentProfile ?? "balanced"
 
-    readonly property real contentWidth: layout.implicitWidth + Style.marginM * 2
+    readonly property real contentWidth: layout.implicitWidth + root.theme.marginM * 2
     readonly property real contentHeight: capsuleHeight
     implicitWidth: contentWidth
-    implicitHeight: root.hostLayout?.barHeight ?? Style.barHeight
+    implicitHeight: root.hostLayout?.barHeight ?? root.theme.barHeight
 
     property bool colorizeByProfile:
         pluginApi?.pluginSettings?.colorizeByProfile ??
@@ -70,12 +71,12 @@ Item {
     property string colorPowerSaver:
         pluginApi?.pluginSettings?.colorPowerSaver ??
         pluginApi?.manifest?.metadata?.defaultSettings?.colorPowerSaver ??
-        AtmoColor.mSecondary
+        root.theme.mSecondary
 
     property string colorPerformance:
         pluginApi?.pluginSettings?.colorPerformance ??
         pluginApi?.manifest?.metadata?.defaultSettings?.colorPerformance ??
-        AtmoColor.mError
+        root.theme.mError
 
     property bool showProfile:
         pluginApi?.pluginSettings?.showProfile ??
@@ -97,19 +98,19 @@ Item {
         anchors.centerIn: parent
         width: root.contentWidth
         height: root.contentHeight
-        radius: Style.radiusL
+        radius: root.theme.radiusL
         
         color: mouseArea.containsMouse 
-            ? AtmoColor.mHover 
-            : (root.batStatus === pluginApi.tr("battery.status-charging") ? AtmoColor.mPrimary : root.profileBackgroundColor)
+            ? root.theme.mHover 
+            : (root.batStatus === pluginApi.tr("battery.status-charging") ? root.theme.mPrimary : root.profileBackgroundColor)
 
-        border.color: root.batStatus === pluginApi.tr("battery.status-charging") ? AtmoColor.mPrimary : Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        border.color: root.batStatus === pluginApi.tr("battery.status-charging") ? root.theme.mPrimary : root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         RowLayout {
             id: layout
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
                 icon: root.getBatteryIcon()

@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by the settings dialog system)
@@ -21,11 +21,11 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // Calibre db
   ColumnLayout {
-    spacing: Style.marginL
+    spacing: root.theme.marginL
 
     NLabel {
       label: pluginApi?.tr("settings.launcher.title") || "Launcher"
@@ -55,11 +55,11 @@ ColumnLayout {
     }
 
     ColumnLayout {
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NLabel {
           label: pluginApi?.tr("settings.recentlyOpened.label") || "Recently opened count"

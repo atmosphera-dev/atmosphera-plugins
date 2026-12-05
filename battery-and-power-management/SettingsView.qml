@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
@@ -5,8 +7,9 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   property var pluginApi: null
   readonly property var colorizeByProfileField: pluginApi?.field("colorizeByProfile") ?? null
@@ -16,8 +19,8 @@ ColumnLayout {
   readonly property var showBalancedIconField: pluginApi?.field("showBalancedIcon") ?? null
 
   readonly property bool editColorizeByProfile: root.colorizeByProfileField?.value ?? true
-  readonly property string editColorPowerSaver: root.colorPowerSaverField?.value ?? AtmoColor.mSecondary
-  readonly property string editColorPerformance: root.colorPerformanceField?.value ?? AtmoColor.mError
+  readonly property string editColorPowerSaver: root.colorPowerSaverField?.value ?? root.theme.mSecondary
+  readonly property string editColorPerformance: root.colorPerformanceField?.value ?? root.theme.mError
   readonly property bool editShowProfile: root.showProfileField?.value ?? true
   readonly property bool editShowBalancedIcon: root.showBalancedIconField?.value ?? false
 
@@ -38,7 +41,7 @@ ColumnLayout {
   }
 
   // All palette colors
-  readonly property var noctaliaPalette: [AtmoColor.mPrimary, AtmoColor.mSecondary, AtmoColor.mTertiary, AtmoColor.mError, AtmoColor.mSurface, AtmoColor.mSurfaceVariant, AtmoColor.mOutline]
+  readonly property var noctaliaPalette: [root.theme.mPrimary, root.theme.mSecondary, root.theme.mTertiary, root.theme.mError, root.theme.mSurface, root.theme.mSurfaceVariant, root.theme.mOutline]
 
   Component.onCompleted: {
     Logger.d("BatterySettings", "editColorPowerSaver: " + editColorPowerSaver);
@@ -61,7 +64,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     enabled: root.editColorizeByProfile
     opacity: enabled ? 1.0 : 0.5
 
@@ -70,7 +73,7 @@ ColumnLayout {
       field: root.colorPowerSaverField
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NText {
           text: pluginApi?.tr("settings.color-powersaver")
@@ -78,23 +81,24 @@ ColumnLayout {
         }
         NText {
           text: pluginApi?.tr("settings.color-powersaver-desc")
-          font.pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          font.pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         RowLayout {
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Repeater {
             id: powerSaverColor
             model: root.noctaliaPalette
 
             Rectangle {
+                         required property var modelData
               //width: 28
               //height: 28
-              radius: Style.radiusL
+              radius: root.theme.radiusL
               color: modelData
-              border.color: Qt.colorEqual(root.editColorPowerSaver, modelData) ? AtmoColor.mOnSurface : AtmoColor.mOutline
+              border.color: Qt.colorEqual(root.editColorPowerSaver, modelData) ? root.theme.mOnSurface : root.theme.mOutline
               border.width: Qt.colorEqual(root.editColorPowerSaver, modelData) ? 3 : 1
 
               MouseArea {
@@ -113,7 +117,7 @@ ColumnLayout {
 
     // Space separator
     Item {
-      Layout.preferredHeight: Style.marginS
+      Layout.preferredHeight: root.theme.marginS
     }
 
     // Performance color
@@ -121,7 +125,7 @@ ColumnLayout {
       field: root.colorPerformanceField
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NText {
           text: pluginApi?.tr("settings.color-performance")
@@ -129,23 +133,24 @@ ColumnLayout {
         }
         NText {
           text: pluginApi?.tr("settings.color-performance-desc")
-          font.pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          font.pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         RowLayout {
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Repeater {
             id: performanceColor
             model: root.noctaliaPalette
 
             Rectangle {
+                         required property var modelData
               //width: 28
               //height: 28
-              radius: Style.radiusL
+              radius: root.theme.radiusL
               color: modelData
-              border.color: Qt.colorEqual(root.editColorPerformance, modelData) ? AtmoColor.mOnSurface : AtmoColor.mOutline
+              border.color: Qt.colorEqual(root.editColorPerformance, modelData) ? root.theme.mOnSurface : root.theme.mOutline
               border.width: Qt.colorEqual(root.editColorPerformance, modelData) ? 3 : 1
 
               MouseArea {

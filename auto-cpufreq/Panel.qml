@@ -7,6 +7,7 @@ import qs.Widgets
 // BatteryService import kept for potential future use
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
@@ -14,8 +15,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth:  360 * Style.uiScaleRatio
-    property real contentPreferredHeight: mainCol.implicitHeight + Style.marginL * 4
+    property real contentPreferredWidth:  360 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: mainCol.implicitHeight + root.theme.marginL * 4
 
     anchors.fill: parent
 
@@ -30,42 +31,42 @@ Item {
 
         ColumnLayout {
             id: mainCol
-            anchors { fill: parent; margins: Style.marginL }
-            spacing: Style.marginM
+            anchors { fill: parent; margins: root.theme.marginL }
+            spacing: root.theme.marginM
 
             // ── Header ────────────────────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: headerRow.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                implicitHeight: headerRow.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
 
                 RowLayout {
                     id: headerRow
-                    anchors { fill: parent; margins: Style.marginM }
-                    spacing: Style.marginM
+                    anchors { fill: parent; margins: root.theme.marginM }
+                    spacing: root.theme.marginM
 
                     AtmoIcon {
                         icon: "cpu"
-                        pointSize: Style.fontSizeXL
-                        color: root.main?.daemonRunning ? AtmoColor.mPrimary : AtmoColor.mError
+                        pointSize: root.theme.fontSizeXL
+                        color: root.main?.daemonRunning ? root.theme.mPrimary : root.theme.mError
                     }
 
                     ColumnLayout {
-                        spacing: Style.marginXXS
+                        spacing: root.theme.marginXXS
                         Layout.fillWidth: true
                         NText {
                             text: pluginApi?.tr("panel.title")
-                            pointSize: Style.fontSizeM
+                            pointSize: root.theme.fontSizeM
                             font.weight: Font.Bold
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                         }
                         NText {
                             text: root.main?.daemonRunning
                                 ? pluginApi?.tr("panel.daemon-running")
                                 : pluginApi?.tr("panel.daemon-stopped")
-                            pointSize: Style.fontSizeXS
-                            color: root.main?.daemonRunning ? AtmoColor.mOnSurfaceVariant : AtmoColor.mError
+                            pointSize: root.theme.fontSizeXS
+                            color: root.main?.daemonRunning ? root.theme.mOnSurfaceVariant : root.theme.mError
                         }
                     }
 
@@ -79,34 +80,37 @@ Item {
             // ── CPU stats (SystemStatService) ─────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: statsRow.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                implicitHeight: statsRow.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
 
                 RowLayout {
                     id: statsRow
-                    anchors { fill: parent; margins: Style.marginM }
-                    spacing: Style.marginL
+                    anchors { fill: parent; margins: root.theme.marginM }
+                    spacing: root.theme.marginL
 
                     StatCell {
+                        theme: root.theme
                         icon: "activity"
                         label: pluginApi?.tr("panel.cpu-usage")
                         value: Math.round(SystemStatService.cpuUsage) + "%"
                         valueColor: {
                             let u = SystemStatService.cpuUsage
-                            if (u >= 90) return AtmoColor.mError
-                            if (u >= 70) return AtmoColor.mTertiary
-                            return AtmoColor.mOnSurface
+                            if (u >= 90) return root.theme.mError
+                            if (u >= 70) return root.theme.mTertiary
+                            return root.theme.mOnSurface
                         }
                     }
 
                     StatCell {
+                        theme: root.theme
                         icon: "cpu"
                         label: pluginApi?.tr("panel.cpu-freq")
                         value: SystemStatService.cpuFreq || "—"
                     }
 
                     StatCell {
+                        theme: root.theme
                         icon: "thermometer"
                         label: pluginApi?.tr("panel.cpu-temp")
                         value: SystemStatService.cpuTemp > 0
@@ -114,9 +118,9 @@ Item {
                             : "—"
                         valueColor: {
                             let t = SystemStatService.cpuTemp
-                            if (t >= 90) return AtmoColor.mError
-                            if (t >= 75) return AtmoColor.mTertiary
-                            return AtmoColor.mOnSurface
+                            if (t >= 90) return root.theme.mError
+                            if (t >= 75) return root.theme.mTertiary
+                            return root.theme.mOnSurface
                         }
                     }
                 }
@@ -125,15 +129,15 @@ Item {
             // Common Main-owned physical battery observation.
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: batRow.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                implicitHeight: batRow.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
                 visible: (root.main?.batCapacity ?? -1) >= 0
 
                 RowLayout {
                     id: batRow
-                    anchors { fill: parent; margins: Style.marginM }
-                    spacing: Style.marginM
+                    anchors { fill: parent; margins: root.theme.marginM }
+                    spacing: root.theme.marginM
 
                     AtmoIcon {
                         icon: {
@@ -149,22 +153,22 @@ Item {
                         color: {
                             let s = root.main?.batStatus ?? ""
                             let c = root.main?.batCapacity ?? 100
-                            if (s === "Charging") return AtmoColor.mTertiary
-                            if (c <= 20) return AtmoColor.mError
-                            return AtmoColor.mOnSurface
+                            if (s === "Charging") return root.theme.mTertiary
+                            if (c <= 20) return root.theme.mError
+                            return root.theme.mOnSurface
                         }
-                        pointSize: Style.fontSizeXL
+                        pointSize: root.theme.fontSizeXL
                     }
 
                     ColumnLayout {
-                        spacing: Style.marginXXS
+                        spacing: root.theme.marginXXS
                         Layout.fillWidth: true
 
                         NText {
                             text: (root.main?.batCapacity ?? 0) + "%  ·  " + (root.main?.batStatus ?? "—")
-                            pointSize: Style.fontSizeM
+                            pointSize: root.theme.fontSizeM
                             font.weight: Font.Bold
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                         }
 
                         NText {
@@ -174,8 +178,8 @@ Item {
                                 let w = root.main?.batWatts ?? 0
                                 return (s === "Charging" ? "+" : "−") + w.toFixed(1) + " W"
                             }
-                            pointSize: Style.fontSizeXS
-                            color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeXS
+                            color: root.theme.mOnSurfaceVariant
                         }
                     }
                 }
@@ -184,25 +188,25 @@ Item {
             // ── Governor & turbo ──────────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: govCol.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                implicitHeight: govCol.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
 
                 ColumnLayout {
                     id: govCol
-                    anchors { fill: parent; margins: Style.marginM }
-                    spacing: Style.marginS
+                    anchors { fill: parent; margins: root.theme.marginM }
+                    spacing: root.theme.marginS
 
                     NText {
                         text: pluginApi?.tr("panel.section-governor")
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                         font.weight: Font.Medium
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         AtmoIcon {
                             icon: {
@@ -213,43 +217,43 @@ Item {
                             }
                             color: {
                                 let g = root.main?.governor ?? ""
-                                if (g === "performance") return AtmoColor.mTertiary
-                                if (g === "powersave")   return AtmoColor.mPrimary
-                                return AtmoColor.mOnSurface
+                                if (g === "performance") return root.theme.mTertiary
+                                if (g === "powersave")   return root.theme.mPrimary
+                                return root.theme.mOnSurface
                             }
                         }
 
                         NText {
                             text: root.main?.governor ?? "—"
-                            pointSize: Style.fontSizeM
+                            pointSize: root.theme.fontSizeM
                             font.weight: Font.Bold
                             font.family: Settings.data?.ui?.fontFixed ?? "monospace"
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                             Layout.fillWidth: true
                         }
 
                         NText {
                             visible: (root.main?.forceOverride ?? "default") !== "default"
                             text: pluginApi?.tr("panel.forced")
-                            pointSize: Style.fontSizeXS
-                            color: AtmoColor.mTertiary
+                            pointSize: root.theme.fontSizeXS
+                            color: root.theme.mTertiary
                         }
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         AtmoIcon {
                             icon: "bolt"
                             color: (root.main?.turboState ?? "") === "on"
-                                ? AtmoColor.mTertiary : AtmoColor.mOnSurfaceVariant
+                                ? root.theme.mTertiary : root.theme.mOnSurfaceVariant
                         }
 
                         NText {
                             text: pluginApi?.tr("panel.turbo") + ": " + (root.main?.turboState ?? "—")
-                            pointSize: Style.fontSizeS
-                            color: AtmoColor.mOnSurface
+                            pointSize: root.theme.fontSizeS
+                            color: root.theme.mOnSurface
                             Layout.fillWidth: true
                         }
                     }
@@ -259,20 +263,20 @@ Item {
             // ── pkexec error banner ───────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: errorRow.implicitHeight + Style.marginM * 2
-                color: Qt.rgba(AtmoColor.mError.r, AtmoColor.mError.g, AtmoColor.mError.b, 0.15)
-                radius: Style.radiusM
+                implicitHeight: errorRow.implicitHeight + root.theme.marginM * 2
+                color: Qt.rgba(root.theme.mError.r, root.theme.mError.g, root.theme.mError.b, 0.15)
+                radius: root.theme.radiusM
                 visible: root.main?.pkexecFailed ?? false
 
                 RowLayout {
                     id: errorRow
-                    anchors { fill: parent; margins: Style.marginM }
-                    spacing: Style.marginM
-                    AtmoIcon { icon: "alert-triangle"; color: AtmoColor.mError; pointSize: Style.fontSizeM }
+                    anchors { fill: parent; margins: root.theme.marginM }
+                    spacing: root.theme.marginM
+                    AtmoIcon { icon: "alert-triangle"; color: root.theme.mError; pointSize: root.theme.fontSizeM }
                     NText {
                         text: pluginApi?.tr("panel.pkexec-error")
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mError
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mError
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -282,36 +286,37 @@ Item {
             // ── Force override ────────────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: forceCol.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                implicitHeight: forceCol.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
                 opacity: (root.main?.daemonRunning ?? false) ? 1.0 : 0.4
 
                 ColumnLayout {
                     id: forceCol
-                    anchors { fill: parent; margins: Style.marginM }
-                    spacing: Style.marginS
+                    anchors { fill: parent; margins: root.theme.marginM }
+                    spacing: root.theme.marginS
 
                     NText {
                         text: pluginApi?.tr("panel.section-force")
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                         font.weight: Font.Medium
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 44 * Style.uiScaleRatio
-                        color: AtmoColor.mSurface
-                        radius: Style.radiusS
-                        border.color: AtmoColor.mOutline
-                        border.width: Style.borderS
+                        implicitHeight: 44 * root.theme.uiScaleRatio
+                        color: root.theme.mSurface
+                        radius: root.theme.radiusS
+                        border.color: root.theme.mOutline
+                        border.width: root.theme.borderS
                         clip: true
 
                         Row {
                             anchors.fill: parent
 
                             SegItem {
+                                theme: root.theme
                                 width: parent.width / 3; height: parent.height
                                 icon: "leaf"; label: pluginApi?.tr("panel.powersave")
                                 active: (root.main?.forceOverride ?? "") === "powersave"
@@ -320,6 +325,7 @@ Item {
                                 onClicked: root.main?.setForce("powersave")
                             }
                             SegItem {
+                                theme: root.theme
                                 width: parent.width / 3; height: parent.height
                                 icon: "scale"; label: pluginApi?.tr("panel.auto")
                                 active: (root.main?.forceOverride ?? "default") === "default"
@@ -328,6 +334,7 @@ Item {
                                 onClicked: root.main?.setForce("reset")
                             }
                             SegItem {
+                                theme: root.theme
                                 width: parent.width / 3; height: parent.height
                                 icon: "gauge"; label: pluginApi?.tr("panel.performance")
                                 active: (root.main?.forceOverride ?? "") === "performance"
@@ -343,31 +350,31 @@ Item {
             // ── Turbo boost ───────────────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: turboCol.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                implicitHeight: turboCol.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
                 property bool turboAvailable: (root.main?.turboState ?? "n/a") !== "n/a"
                 opacity: ((root.main?.daemonRunning ?? false) && turboAvailable) ? 1.0 : 0.4
 
                 ColumnLayout {
                     id: turboCol
-                    anchors { fill: parent; margins: Style.marginM }
-                    spacing: Style.marginS
+                    anchors { fill: parent; margins: root.theme.marginM }
+                    spacing: root.theme.marginS
 
                     NText {
                         text: pluginApi?.tr("panel.section-turbo")
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                         font.weight: Font.Medium
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 44 * Style.uiScaleRatio
-                        color: AtmoColor.mSurface
-                        radius: Style.radiusS
-                        border.color: AtmoColor.mOutline
-                        border.width: Style.borderS
+                        implicitHeight: 44 * root.theme.uiScaleRatio
+                        color: root.theme.mSurface
+                        radius: root.theme.radiusS
+                        border.color: root.theme.mOutline
+                        border.width: root.theme.borderS
                         clip: true
 
                         Row {
@@ -375,6 +382,7 @@ Item {
                             property bool avail: (root.main?.daemonRunning ?? false) && (root.main?.turboState ?? "n/a") !== "n/a"
 
                             SegItem {
+                                theme: root.theme
                                 width: parent.width / 3; height: parent.height
                                 icon: "bolt-off"; label: pluginApi?.tr("panel.turbo-never")
                                 active: (root.main?.turboOverride ?? "") === "never"
@@ -382,6 +390,7 @@ Item {
                                 onClicked: root.main?.setTurbo("never")
                             }
                             SegItem {
+                                theme: root.theme
                                 width: parent.width / 3; height: parent.height
                                 icon: "cpu"; label: pluginApi?.tr("panel.turbo-auto")
                                 active: (root.main?.turboOverride ?? "auto") === "auto"
@@ -389,6 +398,7 @@ Item {
                                 onClicked: root.main?.setTurbo("auto")
                             }
                             SegItem {
+                                theme: root.theme
                                 width: parent.width / 3; height: parent.height
                                 icon: "bolt"; label: pluginApi?.tr("panel.turbo-always")
                                 active: (root.main?.turboOverride ?? "") === "always"
@@ -403,28 +413,30 @@ Item {
     }
 
     component StatCell: ColumnLayout {
+        property var theme
         id: statCell
         property string icon: ""
         property string label: ""
         property string value: "—"
-        property color  valueColor: AtmoColor.mOnSurface
-        spacing: Style.marginXXS
+        property color  valueColor: statCell.theme.mOnSurface
+        spacing: statCell.theme.marginXXS
         Layout.fillWidth: true
         AtmoIcon {
-            icon: statCell.icon; pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurfaceVariant; Layout.alignment: Qt.AlignHCenter
+            icon: statCell.icon; pointSize: statCell.theme.fontSizeM
+            color: statCell.theme.mOnSurfaceVariant; Layout.alignment: Qt.AlignHCenter
         }
         NText {
-            text: statCell.value; pointSize: Style.fontSizeM; font.weight: Font.Bold
+            text: statCell.value; pointSize: statCell.theme.fontSizeM; font.weight: Font.Bold
             color: statCell.valueColor; Layout.alignment: Qt.AlignHCenter
         }
         NText {
-            text: statCell.label; pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant; Layout.alignment: Qt.AlignHCenter
+            text: statCell.label; pointSize: statCell.theme.fontSizeXS
+            color: statCell.theme.mOnSurfaceVariant; Layout.alignment: Qt.AlignHCenter
         }
     }
 
     component SegItem: Item {
+        property var theme
         id: segItem
         property string icon:        ""
         property string label:       ""
@@ -433,27 +445,27 @@ Item {
         signal clicked()
 
         Rectangle {
-            anchors { fill: parent; margins: Style.marginXXS }
-            radius: Style.radiusS
-            color: segItem.active ? AtmoColor.mPrimary : "transparent"
+            anchors { fill: parent; margins: segItem.theme.marginXXS }
+            radius: segItem.theme.radiusS
+            color: segItem.active ? segItem.theme.mPrimary : "transparent"
         }
         Rectangle {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            width: Style.borderS; height: parent.height * 0.5
-            color: AtmoColor.mOutline; opacity: 0.5
+            width: segItem.theme.borderS; height: parent.height * 0.5
+            color: segItem.theme.mOutline; opacity: 0.5
             visible: segItem.showDivider
         }
         ColumnLayout {
             anchors.centerIn: parent
-            spacing: Style.marginXXXS
+            spacing: segItem.theme.marginXXXS
             AtmoIcon {
-                icon: segItem.icon; pointSize: Style.fontSizeS
-                color: segItem.active ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
+                icon: segItem.icon; pointSize: segItem.theme.fontSizeS
+                color: segItem.active ? segItem.theme.mOnPrimary : segItem.theme.mOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
             NText {
-                text: segItem.label; pointSize: Style.fontSizeXS
-                color: segItem.active ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
+                text: segItem.label; pointSize: segItem.theme.fontSizeXS
+                color: segItem.active ? segItem.theme.mOnPrimary : segItem.theme.mOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
         }

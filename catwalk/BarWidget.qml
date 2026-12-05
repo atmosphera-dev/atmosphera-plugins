@@ -9,6 +9,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -24,7 +25,7 @@ Item {
   readonly property string screenName: screen?.name ?? ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
   property url currentIconSource
 
@@ -38,13 +39,13 @@ Item {
   property bool allowClickWhenDisabled: false
   property bool hovering: false
 
-  property color colorBg: AtmoColor.mSurfaceVariant
-  property color colorFg: AtmoColor.mPrimary
-  property color colorBgHover: AtmoColor.mHover
-  property color colorFgHover: AtmoColor.mOnHover
-  property color colorBorder: AtmoColor.mOutline
-  property color colorBorderHover: AtmoColor.mOutline
-  property real customRadius: Style.radiusL
+  property color colorBg: root.theme.mSurfaceVariant
+  property color colorFg: root.theme.mPrimary
+  property color colorBgHover: root.theme.mHover
+  property color colorFgHover: root.theme.mOnHover
+  property color colorBorder: root.theme.mOutline
+  property color colorBorderHover: root.theme.mOutline
+  property real customRadius: root.theme.radiusL
 
   signal entered
   signal exited
@@ -53,7 +54,7 @@ Item {
   signal middleClicked
   signal wheel(int angleDelta)
 
-  readonly property real contentWidth: barIsVertical ? capsuleHeight : Math.round(capsuleHeight + Style.marginXS * 2)
+  readonly property real contentWidth: barIsVertical ? capsuleHeight : Math.round(capsuleHeight + root.theme.marginXS * 2)
   readonly property real contentHeight: capsuleHeight
 
   implicitWidth: contentWidth
@@ -102,19 +103,19 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    opacity: root.enabled ? Style.opacityFull : Style.opacityMedium
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Math.min((customRadius >= 0 ? customRadius : Style.iRadiusL), width / 2)
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    opacity: root.enabled ? root.theme.opacityFull : root.theme.opacityMedium
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: Math.min((customRadius >= 0 ? customRadius : root.theme.iRadiusL), width / 2)
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Behavior on color {
       ColorAnimation {
-        duration: Style.animationNormal
+        duration: root.theme.animationNormal
         easing.type: Easing.InOutQuad
       }
     }
@@ -122,10 +123,10 @@ Item {
     Image {
       id: iconImage
       source: root.currentIconSource
-      x: Style.pixelAlignCenter(parent.width, width)
-      y: Style.pixelAlignCenter(parent.height, height)
+      x: root.theme.pixelAlignCenter(parent.width, width)
+      y: root.theme.pixelAlignCenter(parent.height, height)
 
-      width: Style.toOdd(visualCapsule.width - Style.marginXS * 2)
+      width: root.theme.toOdd(visualCapsule.width - root.theme.marginXS * 2)
       height: width
 
       // Render SVG at exact target size for crisp output

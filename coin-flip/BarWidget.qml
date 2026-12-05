@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
     property var pluginApi: null
@@ -21,12 +21,12 @@ AtmoIconButton {
     icon: "coin"
     tooltipText: pluginApi?.tr("widget.tooltip")
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+    baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     applyUiScale: false
-    colorFg: AtmoColor.resolveColorKey(iconColorKey)
-    customRadius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    colorFg: root.theme.resolveColorKey(iconColorKey)
+    customRadius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     transformOrigin: Item.Center
     Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }

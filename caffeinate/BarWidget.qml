@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 import qs.Widgets
@@ -12,6 +11,7 @@ import "DurationLanguage.js" as DurationLanguage
 import "LauncherModel.js" as LauncherModel
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -44,10 +44,10 @@ Item {
                                                                    DurationLanguage.parse)
 
   property bool showDetailedTime: false
-  property real contentPreferredWidth: 360 * Style.uiScaleRatio
+  property real contentPreferredWidth: 360 * root.theme.uiScaleRatio
   property real contentPreferredHeight: Math.min((contentLoader.item?.contentImplicitHeight ?? 0)
-                                                 + Style.marginL * 2,
-                                                 560 * Style.uiScaleRatio)
+                                                 + root.theme.marginL * 2,
+                                                 560 * root.theme.uiScaleRatio)
 
   visible: isBarInstance ? sessionActive || !hideWhenInactive : true
   implicitWidth: isBarInstance ? (visible ? contentLoader.item?.implicitWidth ?? 0 : 0) :
@@ -162,7 +162,7 @@ Item {
   Timer {
     id: hoverDetailTimer
 
-    interval: Style.pillDelay
+    interval: root.theme.pillDelay
     onTriggered: root.showDetailedTime = true
   }
 
@@ -191,9 +191,9 @@ Item {
         forceOpen: root.sessionActive
         oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
         tooltipText: root.tooltip()
-        customIconColor: root.sessionActive ? AtmoColor.mPrimary :
-                                              Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.38)
-        customTextColor: root.sessionActive ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+        customIconColor: root.sessionActive ? root.theme.mPrimary :
+                                              Qt.alpha(root.theme.mOnSurfaceVariant, 0.38)
+        customTextColor: root.sessionActive ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
 
         onEntered: {
           if (root.sessionActive && !root.indefinite)
@@ -226,46 +226,46 @@ Item {
 
         anchors {
           fill: parent
-          margins: Style.marginL
+          margins: root.theme.marginL
         }
-        spacing: Style.marginL
+        spacing: root.theme.marginL
 
         NBox {
           Layout.fillWidth: true
-          Layout.preferredHeight: statusRow.implicitHeight + Style.marginM * 2
+          Layout.preferredHeight: statusRow.implicitHeight + root.theme.marginM * 2
 
           RowLayout {
             id: statusRow
 
             anchors {
               fill: parent
-              margins: Style.marginM
+              margins: root.theme.marginM
             }
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             AtmoIcon {
               icon: root.sessionActive ? "coffee" : "coffee-off"
-              pointSize: Style.fontSizeXL
-              color: root.sessionActive ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXL
+              color: root.sessionActive ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             }
 
             ColumnLayout {
               Layout.fillWidth: true
-              spacing: Style.marginXXS
+              spacing: root.theme.marginXXS
 
               NText {
                 Layout.fillWidth: true
                 text: root.pluginApi?.tr("panel.title")
-                pointSize: Style.fontSizeL
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeL
+                font.weight: root.theme.fontWeightBold
+                color: root.theme.mOnSurface
               }
 
               NText {
                 Layout.fillWidth: true
                 text: root.panelStatusText()
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
                 elide: Text.ElideRight
               }
             }
@@ -274,22 +274,22 @@ Item {
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           NText {
             Layout.fillWidth: true
             text: root.pluginApi?.tr(root.sessionActive ? "panel.replaceSession" :
                                                           "panel.startSession")
-            pointSize: Style.fontSizeM
-            font.weight: Style.fontWeightSemiBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            font.weight: root.theme.fontWeightSemiBold
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.fillWidth: true
             text: root.pluginApi?.tr("panel.presetsDescription")
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
             wrapMode: Text.Wrap
           }
         }
@@ -298,19 +298,19 @@ Item {
           id: presetsScroll
 
           Layout.fillWidth: true
-          Layout.preferredHeight: Math.min(presetsGrid.implicitHeight, 224 * Style.uiScaleRatio)
+          Layout.preferredHeight: Math.min(presetsGrid.implicitHeight, 224 * root.theme.uiScaleRatio)
           visible: root.presetActions.length > 0
           horizontalPolicy: ScrollBar.AlwaysOff
           showScrollbarWhenScrollable: true
-          gradientColor: AtmoColor.mSurface
+          gradientColor: root.theme.mSurface
 
           GridLayout {
             id: presetsGrid
 
             width: presetsScroll.availableWidth
             columns: 2
-            rowSpacing: Style.marginS
-            columnSpacing: Style.marginS
+            rowSpacing: root.theme.marginS
+            columnSpacing: root.theme.marginS
             uniformCellWidths: true
 
             Repeater {
@@ -324,7 +324,7 @@ Item {
                 Layout.columnSpan: root.presetLabel(modelData).length > 14 ? 2 : 1
                 text: root.presetLabel(modelData)
                 icon: modelData.action === "start-indefinite" ? "infinity" : "clock"
-                fontSize: Style.fontSizeS
+                fontSize: root.theme.fontSizeS
                 outlined: true
                 onClicked: root.activatePreset(modelData)
               }
@@ -336,8 +336,8 @@ Item {
           Layout.fillWidth: true
           visible: root.presetActions.length === 0
           text: root.pluginApi?.tr("panel.noPresets")
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
           wrapMode: Text.Wrap
         }
 
@@ -347,7 +347,7 @@ Item {
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           NButton {
             Layout.fillWidth: true
@@ -355,8 +355,8 @@ Item {
             icon: "coffee-off"
             enabled: root.sessionActive
             outlined: true
-            backgroundColor: AtmoColor.mError
-            textColor: AtmoColor.mOnError
+            backgroundColor: root.theme.mError
+            textColor: root.theme.mOnError
             onClicked: root.cancelSession()
           }
 
