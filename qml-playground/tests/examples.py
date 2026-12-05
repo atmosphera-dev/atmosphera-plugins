@@ -1,0 +1,225 @@
+"""Exercise example surfaces after a fixture or real Plugin Manager install."""
+
+import json
+import shutil
+from pathlib import Path
+
+from integration import put_json, require
+
+MANAGER = "plugin-manager"
+
+
+def stage(profile, local_catalog, owner, catalog):
+    (profile / "shell" / "VERSION").write_text("0.14.0\n")
+    print("FIXTURE examples: disposable profile VERSION set to 0.14.0")
+    prefix = owner.split(":", 1)[0]
+    key = f"{prefix}:{MANAGER}"
+    plugins = profile / "config" / "plugins"
+    config = profile / "config" / "plugins.json"
+    state = json.loads(config.read_text())
+    inventory = json.loads((local_catalog / "registry.json").read_text())
+    published = json.loads((catalog / "registry.json").read_text())["plugins"]
+    # The Manager is part of the test setup, not an example. Both examples,
+    # if present, are placed only in the download source, not in config/plugins.
+    manager = json.loads((catalog / MANAGER / "manifest.json").read_text())
+    version = manager["version"]
+    shutil.copytree(catalog / MANAGER, plugins / key / version)
+    put_json(plugins / key / ".versions.json", {"active": version, "previous": None})
+    state["states"][key] = {"enabled": True, "sourceUrl": local_catalog.as_uri()}
+    put_json(config, state)
+    for row in published:
+        name = row["id"]
+        if name == MANAGER or name.startswith("playground-example-"):
+            shutil.copytree(catalog / name, local_catalog / name)
+            inventory["plugins"].append(row)
+    put_json(local_catalog / "registry.json", inventory)
+    return key
+
+
+def seed(profile, local_catalog, owner, catalog, example):
+    """Fixture install for rendering and Apply only; never a Manager proof."""
+    prefix = owner.split(":", 1)[0]
+    slugs = ("clock", "weather") if example == "both" else (example,)
+    root = profile / "config"
+    state = json.loads((root / "plugins.json").read_text())
+    inventory = json.loads((local_catalog / "registry.json").read_text())
+    rows = {row["id"]: row for row in json.loads((catalog / "registry.json").read_text())["plugins"]}
+    installed, missing = [], []
+    for slug in slugs:
+        name = f"playground-example-{slug}"
+        if name not in rows:
+            missing.append(name)
+            continue
+        key = f"{prefix}:{name}"
+        version = rows[name]["version"]
+        folder = root / "plugins" / key
+        shutil.copytree(catalog / name, local_catalog / name)
+        shutil.copytree(catalog / name, folder / version)
+        put_json(folder / ".versions.json", {"active": version, "previous": None})
+        state["states"][key] = {"enabled": True, "sourceUrl": local_catalog.as_uri()}
+        inventory["plugins"].append(rows[name])
+        installed.append((key, rows[name]["name"], folder / version))
+    put_json(root / "plugins.json", state)
+    put_json(local_catalog / "registry.json", inventory)
+    print("FIXTURE examples: direct fixture install; Plugin Manager not tested")
+    return missing, installed
+
+
+def probe(manager_key, source_url):
+    return (Path(__file__).with_name("examples-probe.inc").read_text()
+            .replace("@MANAGER@", manager_key).replace("@SOURCE@", json.dumps(source_url)))
+
+
+def check_catalog(profile, manager_key, example, call, until):
+    def manager(*parts):
+        return call("m9Examples", *parts)
+
+    def rows():
+        data = json.loads(manager("catalogRows") or "null")
+        return data if data and any(row[0] == "playground-conflict" for row in data) else None
+
+    prefix = manager_key.split(":", 1)[0]
+    slugs = ("clock", "weather") if example == "both" else (example,)
+    names = [f"playground-example-{slug}" for slug in slugs]
+    root = profile / "config"
+    states = json.loads((root / "plugins.json").read_text())["states"]
+    require(all(f"{prefix}:{key}" not in states and not (root / "plugins" / f"{prefix}:{key}").exists()
+                for key in names), "example was preseeded")
+    require(manager("openManager") == "true", "Plugin Manager panel request was refused")
+    loaded_rows = until(rows, "Plugin Manager did not open with the local control row")
+    put_json(profile / "manager-catalog.json", loaded_rows)
+    print("PASS examples prerequisites: native Plugin Manager opened; local catalog control row; no installed examples")
+    available = {name for name, downloaded in loaded_rows if not downloaded}
+    missing = [name for name in names if name not in available]
+    if missing:
+        return missing, []
+    require(manager("showAvailable") == "true", "native Available tab was not found")
+    installed = []
+    for name in names:
+        key = f"{prefix}:{name}"
+        until(lambda: manager("download", key) == "true", f"native Download control not found for {name}")
+        folder = root / "plugins" / key
+        def enabled():
+            states = json.loads((root / "plugins.json").read_text())["states"]
+            return states.get(key, {}).get("enabled") and (folder / ".versions.json").is_file()
+        until(enabled, f"Manager Download did not install and enable {name}")
+        version = json.loads((folder / ".versions.json").read_text())["active"]
+        require(version == "1.0.0", f"Manager installed unexpected {name} version: {version}")
+        manifest = json.loads((folder / version / "manifest.json").read_text())
+        installed.append((key, manifest["name"], folder / version))
+    require(manager("closeManager") == "true", "native Plugin Manager did not close")
+    print("PASS examples Manager: native Download installed and enabled " + ", ".join(names))
+    return [], installed
+
+
+def check_previews(profile, installed, call, until, *, record):
+    def workspace():
+        return json.loads(call("m9Examples", "workspace") or "null")
+
+    require(call("m9Editor", "openPicker") == "true", "Clock and Weather picker did not open")
+    rows = until(lambda: json.loads(call("m9Editor", "rows") or "null"), "picker did not display installed rows")
+    require([row[0] for row in rows[:len(installed)]] == [name for _, name, _ in installed],
+            f"examples are not first in the picker: {rows}")
+    if not record:
+        until(lambda: all(row[2] == 1 and row[3] > 0 for row in
+                          (json.loads(call("m9Editor", "rows") or "null") or [[None, None, None, 0]])[:len(installed)]),
+              "example catalog images were not rendered by the picker")
+    for index, (key, name, _) in enumerate(installed):
+        if index:
+            require(call("m9Editor", "openPicker") == "true", "picker did not reopen to add the second example")
+        until(lambda: call("m9Examples", "choose", name) == "true", f"could not choose {name}")
+
+    def loaded():
+        state = workspace()
+        if not state:
+            return None
+        for key, _, path in installed:
+            roles = json.loads((path / "manifest.json").read_text())["entryPoints"]
+            expected = {(role, file, edge) for role, file in roles.items()
+                        for edge in (("top", "right", "bottom", "left") if role == "barWidget" else ("",))}
+            actual = {(row["role"], row["file"], row["edge"]) for row in state["islands"]
+                      if row["key"] == key and row["loaded"] and (row["texts"] or row["icons"])}
+            if actual != expected:
+                return None
+        return state
+
+    try:
+        state = until(loaded, "not all example roles reported loaded rendered text")
+    finally:
+        put_json(profile / "example-workspace.json", workspace())
+    print("PASS examples preview: real entry files mounted in all workspace roles")
+    if record:
+        for key, _, _ in installed:
+            path = profile / f"{key.split(':', 1)[1]}.png"
+            require(call("m9Examples", "capturePanel", key, str(path)) == "true", f"could not capture {key} panel")
+            until(lambda: call("m9Examples", "captureStatus") == "saved" and path.is_file(), f"panel did not save: {key}")
+    return state
+
+
+def check_apply(profile, installed, call, until, exact_source, click, gesture, refocus):
+    """Edit the shared fixture forecast and read it through a separate native host."""
+    key, _, path = next(row for row in installed if row[1] == "Weather")
+    file = "Forecast.js"
+    original = (path / file).read_text()
+    edited = original.replace("high: 18", "high: 28", 1)
+    require(original != edited, "Weather no longer ships the 18 degree sample")
+    config = profile / "config"
+    kept = [file for _, _, folder in installed for file in folder.rglob("*") if file.is_file()]
+    kept += list((config / "settings").glob("*.json")) + [config / "plugins.json"]
+    originals = {file: file.read_bytes() for file in kept}
+
+    def native(label):
+        require(call("m9Examples", "nativePanel", key, "open") == "true", "native forecast did not open")
+        until(lambda: label in json.loads(call("m9Examples", "nativeText", key) or "[]"),
+              f"native forecast did not render {label}")
+        require(call("m9Examples", "nativePanel", key, "close") == "true", "native forecast did not close")
+        until(lambda: call("m9Examples", "nativeText", key) == "[]", "native forecast was not retired")
+        refocus()
+
+    def workspace():
+        return json.loads(call("m9Examples", "workspace") or "null")
+
+    state = workspace()
+    bar = next(row for row in state["islands"] if row["edge"] == "top" and row["key"] == key)
+    x, y, w, h = bar["box"]
+    click((round(x + w / 2), round(y + h / 2)))
+    def selected_bar():
+        state = workspace()
+        opened = state["opened"] or {}
+        return state if (opened.get("key"), opened.get("file")) == (key, "BarWidget.qml") else None
+
+    selected = until(selected_bar, "pointer did not open the Weather bar source")
+    rings = {(row["key"], row["edge"]) for row in selected["islands"] if row["selected"] and row["ring"]}
+    require(rings == {(key, edge) for edge in ("top", "right", "bottom", "left")}, f"incorrect bar rings: {rings}")
+    native("18°")
+    call("m9Editor", "applyFixtureOpen", key, file)
+    source = until(lambda: exact_source(key, file, original), "Weather sibling did not open in the editor")
+    x, y, _, _ = source["boxes"][-1]
+    click((round(x + 8), round(y + 8)))
+    until(lambda: (source := exact_source(key, file, original)) and source["sourceFocused"], "Weather source did not focus")
+    # QMP keystrokes target the exact installed source position, not a fixture setter.
+    offset = original.index("high: 18") + len("high: ")
+    before = original[:offset].split("\n")
+    gesture("key", "ctrl-home")
+    for _ in before[1:]:
+        gesture("key", "down")
+    gesture("key", "home")
+    for _ in before[-1]:
+        gesture("key", "right")
+    gesture("key", "delete")
+    gesture("key", "2")
+    until(lambda: exact_source(key, file, edited), "Weather edit did not reach the native text field")
+
+    def live():
+        rows = [row for row in workspace()["islands"] if row["key"] == key]
+        return len(rows) == 5 and all(row["loaded"] and "28°" in row["texts"] for row in rows)
+
+    until(live, "edited forecast did not reach all four bars and forecast preview")
+    native("18°")
+    control = until(lambda: (row := json.loads(call("m9Editor", "applyFixtureControl") or "null")) and row["enabled"] and row,
+                    "Apply did not become enabled for the edited forecast")
+    click(control["point"])
+    until(lambda: not (json.loads(call("m9Editor", "applyStyle") or "{}") or {}).get("footer"), "Apply did not clear the dirty footer")
+    native("28°")
+    require(all(file.read_bytes() == body for file, body in originals.items()), "preview or Apply rewrote installed bytes or settings")
+    print("PASS examples Apply: preview 28°, native 18° before Apply, native 28° after Apply; installed payloads and settings unchanged")

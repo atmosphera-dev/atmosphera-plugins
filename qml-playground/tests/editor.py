@@ -202,7 +202,16 @@ def run(args):
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
     live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply", "syntax")
     preview = live or args.case == "preview"
-    seed(profile, catalog, keys, preview=preview, live_preview=live, workspace=args.case in ("workspace", "focus"))
+    manager_key = None
+    if args.case == "examples":
+        import examples
+
+        if args.example_seed:
+            example_seed = examples.seed(profile, catalog, keys[NAMES[0]], args.catalog, args.example)
+        else:
+            manager_key = examples.stage(profile, catalog, keys[NAMES[0]], args.catalog)
+    else:
+        seed(profile, catalog, keys, preview=preview, live_preview=live, workspace=args.case in ("workspace", "focus"))
     seed_editor_preferences(profile)
     owner = keys[NAMES[0]]
     shell = profile / "shell"
@@ -212,6 +221,8 @@ def run(args):
     mains = " && ".join(f"main({json.dumps(keys[name])})" for name in NAMES[1:])
     probe = (Path(__file__).with_name("editor-probe.inc").read_text()
              .replace("@OWNER@", owner).replace("@ENGINE_MAINS@", mains))
+    if args.case == "examples":
+        probe += examples.probe(manager_key or "fixture-without-manager", catalog.as_uri())
     if live:
         preview_js = Path(__file__).with_name("Preview.js")
         if not preview_js.is_file():
@@ -438,11 +449,24 @@ def run(args):
 
     log = profile / "launch.log"
     recovery = None
+    missing_examples = None
     workspace_failures = None
     library_failures = None
     with launch(log) as first_pid:
         cold_ready(log)
-        if args.case == "focus":
+        if args.case == "examples":
+            missing_examples, installed = (example_seed if args.example_seed else
+                                          examples.check_catalog(profile, manager_key, args.example, call, until))
+            if not missing_examples:
+                win = fullscreen_editor()
+                examples.check_previews(profile, installed, call, until, record=args.example_record)
+                if not args.example_record:
+                    capture("examples-workspace", win)
+                    if args.example in ("both", "weather"):
+                        examples.check_apply(profile, installed, call, until,
+                            lambda key, file, text: exact_draft_source(probe_json, key, file, text),
+                            click_fixture_point, fixture_input, lambda: action("focus-window", win))
+        elif args.case == "focus":
             win = fullscreen_editor()
             check_focus_pair(call, probe_json, windows, win)
         elif args.case == "workspace":
@@ -603,6 +627,10 @@ def run(args):
                 library_failures = [name for name, value in (("saved-action", route["editor"] and route["drawer"]),
                     ("library-tool", route["tool"])) if not value]
                 print("PASS Library prerequisites: real saved action opens legacy panel with the same engine and no source tabs")
+    if missing_examples is not None:
+        require(not missing_examples, "M9_EXAMPLE_CATALOG_MISSING: " + ", ".join(missing_examples))
+        require(not capture_failures, "; ".join(capture_failures))
+        return
     if library_failures is not None:
         require(not capture_failures, "; ".join(capture_failures))
         require(not library_failures, f"M9_LIBRARY_CUTOVER: {', '.join(library_failures)}")
@@ -1580,7 +1608,10 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "syntax"), default="window")
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "syntax", "examples"), default="window")
+    parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
+    parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
+    parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Plugin Manager")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
