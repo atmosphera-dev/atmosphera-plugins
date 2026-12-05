@@ -4,6 +4,7 @@ import qs.Services.Plugins
 import "Repository.js" as Repository
 import "Preview.js" as Preview
 import "EditorFiles.js" as EditorFiles
+import "editor/LibraryFeedback.js" as LibraryFeedback
 
 Item {
   id: root
@@ -193,8 +194,14 @@ Item {
   }
 
   function _report(key, message, notify = root._backgroundFeedback) {
-    notify({kind: "error", title: _tr("panel.title"),
-      description: key ? (Registry.getPluginManifest(key)?.name || key) + ": " + message : message});
+    const description = key ? (Registry.getPluginManifest(key)?.name || key) + ": " + message : message;
+    console.warn("QML Playground: " + description);
+    notify({kind: "error", title: _tr("panel.title"), description});
+  }
+
+  function _backgroundUpdateFeedback(key, notice) {
+    root._backgroundFeedback(LibraryFeedback.forDisplay(notice, root._tr,
+      Registry.getPluginManifest(key)?.name || notice.title));
   }
 
   function _shellSelection(key, path) {
@@ -399,7 +406,7 @@ Item {
       delete root._events[key];
   }
 
-  function retryUpdate(key, notify) {
+  function retryUpdate(key, notify = notice => root._backgroundUpdateFeedback(key, notice)) {
     return _operation(key, repo => {
       root._activeFork(key);
       const queue = root._events[key];

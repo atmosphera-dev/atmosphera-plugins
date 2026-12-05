@@ -67,8 +67,8 @@ ShellRoot {
         return exercise();
       if (phase === "remove")
         return removeOwner();
-      if (phase === "import-retry")
-        return importRetry();
+      if (phase === "import-retry" || phase === "library-retry")
+        return importRetry(phase === "library-retry");
       if (phase === "clean-publication" || phase === "conflict-publication")
         return rejectPublication(phase === "conflict-publication");
       if (phase === "clean-publication-resume" || phase === "conflict-publication-resume")
@@ -461,11 +461,81 @@ ShellRoot {
       });
     });
   }
-  function errorToast(fragment) {
-    return toasts.some(toast => toast.type === "error" && toast.description.includes(fragment));
+  function safeRetryToast() {
+    const errors = toasts.filter(toast => toast.type === "error");
+    return errors.length === 1 && errors[0].title === "playground-clean"
+      && errors[0].description === "That change didn't finish. Try again.";
   }
 
-  function importRetry() {
+  function findItem(item, name) {
+    if (item?.objectName === name)
+      return item;
+    for (const child of item?.children || []) {
+      const match = findItem(child, name);
+      if (match)
+        return match;
+    }
+    return null;
+  }
+
+  function libraryCard(key) {
+    const drawer = findItem(main(owner)?.editorWindow?.contentItem, "playgroundLibraryDrawer");
+    return drawer?.visible ? findItem(drawer, "libraryCard:" + key) : null;
+  }
+
+  function canClick(item) {
+    return item?.visible && item.enabled && item.width > 0 && item.height > 0;
+  }
+
+  function openFixtureLibrary() {
+    main(owner).toggleEditor();
+    return waitFor(() => main(owner).editorWindow?.visible, "editor window").then(() => {
+      const tool = findItem(main(owner).editorWindow.contentItem, "playgroundLibraryButton");
+      check(canClick(tool), "Library tool not visible");
+      tool.clicked();
+    });
+  }
+
+  function clickLibraryRetry() {
+    const control = () => findItem(libraryCard(clean), "libraryRetry");
+    return waitFor(() => canClick(control()), "visible Retry update").then(() => {
+      check(control().text === "Retry update", "Retry label not rendered");
+      control().clicked();
+    });
+  }
+
+  function captureRetryFrame(name) {
+    const output = Quickshell.env("PLAYGROUND_CAPTURE");
+    if (!output)
+      return Promise.resolve();
+    // Capture after the drawer and card have finished laying out on the VM output.
+    return fixture(["/usr/bin/timeout", "6", "/usr/bin/bash", "-ec",
+      'sleep .4; exec grim "$1"', "bash", output + "/" + name + ".png"]);
+  }
+
+  function checkFailedLibraryRetry(beforePath) {
+    const feedback = () => findItem(libraryCard(clean), "libraryFeedback");
+    return openFixtureLibrary().then(() => clickLibraryRetry()).then(() => waitFor(() => {
+      const card = libraryCard(clean);
+      const label = feedback();
+      return card && !card.busy && label?.visible && label.text && label.height > 0;
+    }, "failed Retry feedback")).then(() => {
+      check(dir(clean) === beforePath && upstream(clean) === "old" && backend().updatePaused(clean),
+        "failed Retry changed the native selection or cleared its paused state");
+      return captures(clean);
+    }).then(records => {
+      check(records.length === 1 && records[0].held, "failed Retry released the payload");
+      return captureRetryFrame("retry-failed");
+    }).then(() => {
+      const text = feedback().text;
+      console.log("PLAYGROUND_BOUNDARY: Library Retry feedback " + JSON.stringify(text));
+      check(!text.includes(".lock") && !text.includes("refs/"), "Library Retry showed technical command output");
+      check(text === "That change didn't finish. Try again.", "Retry did not show the localized failure");
+      check(safeRetryToast(), "Background Retry leaked technical output or showed duplicate feedback");
+    });
+  }
+
+  function importRetry(useLibrary) {
     const blocked = tag(clean, "1.1.0");
     let path, before, previousCapture;
     return editedFork(clean).then(served => {
@@ -476,7 +546,7 @@ ShellRoot {
       previousCapture = tip;
       return lock(blocked);
     }).then(() => update(clean))
-      .then(() => waitFor(() => errorToast(blocked + ".lock") && !backend().busyPlugins[clean], "Git tag lock rejection"))
+      .then(() => waitFor(() => backend().updatePaused(clean) && !backend().busyPlugins[clean], "Git tag lock rejection"))
       .then(() => git(["show-ref", "--verify", "--quiet", blocked], 1))
       .then(missing => {
         check(missing.code === 1 && installed(clean, "1.1.0") && dir(clean) === path && upstream(clean) === "old",
@@ -486,8 +556,9 @@ ShellRoot {
         check(head === before && tip === previousCapture, "rejected Git tag advanced the fork or capture ref");
         check(records.length === 1 && records[0].held, "rejected Git transaction released the payload");
         console.log("PLAYGROUND_BOUNDARY: installed 1.1.0, Git tag rejected, old fork still serving");
-        return unlock(blocked);
-      }).then(() => result(backend().retryUpdate(clean)))
+        return useLibrary ? checkFailedLibraryRetry(path) : undefined;
+      }).then(() => unlock(blocked))
+      .then(() => useLibrary ? clickLibraryRetry() : result(backend().retryUpdate(clean)))
       .then(() => waitFor(() => upstream(clean) === "new" && !backend().busyPlugins[clean], "capture retry must serve installed 1.1.0"))
       .then(() => Promise.all([ref(blocked), ref(blocked + "^"), ref(tag(clean, "1.0.0")),
         git(["rev-list", "--parents", "-n1", branch(clean)]), optionalRef(capture(clean))]))
@@ -496,7 +567,19 @@ ShellRoot {
           && dir(clean).endsWith(merge.text.slice(0, 12)) && value(clean) === "kid", "retry did not capture and serve exactly the original update");
         check(receipt === captured, "retry never persisted the Git capture receipt");
         return waitForAcks(clean);
-      }).then(() => pass(13));
+      }).then(() => {
+        if (!useLibrary) {
+          pass(13);
+          return;
+        }
+        return waitFor(() => {
+          const card = libraryCard(clean);
+          const version = findItem(card, "libraryInstalled");
+          return card && !card.busy && !findItem(card, "libraryRetry")?.visible
+            && version?.visible && version.text.includes("1.1.0") && !findItem(card, "libraryFeedback")?.visible;
+        }, "completed Retry and installed version in Library")
+          .then(() => captureRetryFrame("retry-recovered")).then(() => pass(35));
+      });
   }
 
   function captureReplay() {

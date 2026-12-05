@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import "LibraryFeedback.js" as LibraryFeedback
 
 Rectangle {
   id: root
@@ -53,7 +54,7 @@ Rectangle {
     if (historyRequest !== request)
       return;
     historyRequest = null;
-    historyError = result.ok ? "" : result.error || tr("library.failed");
+    historyError = result.ok ? "" : LibraryFeedback.failureMessage(tr);
     if (result.ok)
       versions = result.value;
   }
@@ -63,13 +64,15 @@ Rectangle {
       return;
     const request = {};
     const fallback = detachedFeedback;
+    const translate = tr;
     actionRequest = request;
     feedback = "";
     actions[action](plugin.pluginId, ...args, notice => {
+      const display = LibraryFeedback.forDisplay(notice, translate);
       if (root && root.visible && root.actionRequest === request)
-        root.feedback = notice.description || "";
+        root.feedback = display.description || "";
       else
-        fallback(notice);
+        fallback(display);
     }).then(result => {
       if (root && root.visible && root.actionRequest === request)
         root.settleAction(request, action, result);
@@ -81,7 +84,7 @@ Rectangle {
       return;
     actionRequest = null;
     if (!result.ok) {
-      feedback = result.error || tr("library.failed");
+      feedback = LibraryFeedback.failureMessage(tr);
     } else if (action === "rename") {
       naming = "";
     } else if (action === "clear") {

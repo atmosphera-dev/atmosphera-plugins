@@ -198,13 +198,13 @@
         if (card.historyRequest || card.versions[0]?.commit !== commit) return "history did not settle";
         card.historyRequest = current;
         card.settleHistory(current, {ok: false, error: "read refused"});
-        if (card.historyError !== "read refused" || card.versions[0]?.commit !== commit) return "history failure removed rendered receipt";
+        if (card.historyError !== card.tr("library.failed") || card.versions[0]?.commit !== commit) return "history failure removed rendered receipt or exposed details";
         card.actionRequest = current;
         card.confirming = true;
         card.settleAction(stale, "clear", {ok: true});
         if (!card.confirming || card.actionRequest !== current) return "stale action reset confirmation";
         card.settleAction(current, "clear", {ok: false, error: "write refused"});
-        if (!card.confirming || card.feedback !== "write refused") return "action refusal not visible";
+        if (!card.confirming || card.feedback !== card.tr("library.failed")) return "action refusal not safely displayed";
         card.actionRequest = current;
         card.settleAction(current, "clear", {ok: true});
         if (card.confirming || card.actionRequest) return "clear success did not retire the action";

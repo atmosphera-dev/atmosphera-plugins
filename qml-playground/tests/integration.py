@@ -23,6 +23,7 @@ CONFLICT_CASES = {"conflict-inspection": (26, "Conflict side inspection unavaila
                    "conflict-waiting": (27, "Cancel lost the exact waiting update"),
                    "conflict-resume": (29, "Explicit conflict resume unavailable"),
                    "conflict-regions": (34, "Conflict regions unavailable")}
+LIBRARY_CASES = {"library-retry": (35, "Library Retry showed technical command output")}
 MAIN = """import QtQuick
 Item {
   required property var pluginApi
@@ -151,7 +152,7 @@ def setup(work, shell_src, payload):
     return catalog, keys, poison, marker
 
 
-def test(shell, work, output, socket, case, payload, expect):
+def test(shell, work, output, socket, case, payload, expect, capture):
     catalog, keys, poison, marker = setup(work, shell, payload)
     if case in CONFLICT_CASES:
         installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
@@ -201,7 +202,8 @@ def test(shell, work, output, socket, case, payload, expect):
                    ATMOSPHERA_STATE_DIR=str(work / "state") + "/", ATMOSPHERA_SETTINGS_FILE=str(config / "settings.json"),
                    ATMOSPHERA_UPGRADELOG_URL="http://127.0.0.1:9", ATMOSPHERA_DEBUG="0", QT_FORCE_STDERR_LOGGING="1",
                    PLAYGROUND_PHASE=phase, PLAYGROUND_CATALOG=catalog.as_uri(), PLAYGROUND_EXPECTED_MERGE=expected_merge,
-                   PLAYGROUND_WORK=str(work), PLAYGROUND_CLEAN=keys[NAMES[1]],
+                    PLAYGROUND_WORK=str(work), PLAYGROUND_CLEAN=keys[NAMES[1]],
+                    PLAYGROUND_CAPTURE=str(output) if capture else "",
                    PLAYGROUND_SHELL_VERSION=shell_version,
                    GIT_CONFIG_GLOBAL=str(poison), GIT_AUTHOR_NAME="Wrong environment author")
         log_path = output / (phase + ".log")
@@ -221,6 +223,13 @@ def test(shell, work, output, socket, case, payload, expect):
         return text
 
     if case:
+        if case in LIBRARY_CASES:
+            number, missing = LIBRARY_CASES[case]
+            trace = run(case, [number], missing=missing if expect == "red" else "")
+            if expect == "green":
+                require(len(re.findall(r"QML Playground: playground-clean: .*\.lock", trace)) == 2,
+                        "Git lock diagnostics were not logged for both attempts")
+            return
         if case in CONFLICT_CASES:
             number, missing = CONFLICT_CASES[case]
             run(case, [number], missing=missing if expect == "red" else "")
@@ -300,15 +309,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=[*RECEIPTS, *CONFLICT_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"], help="run just one regression")
+    parser.add_argument("--case", choices=[*RECEIPTS, *CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"], help="run just one regression")
     parser.add_argument("--payload", type=Path, default=HERE.parent, help="exact Playground payload for the fixture")
     parser.add_argument("--expect", choices=("red", "green"), default="green")
+    parser.add_argument("--capture", action="store_true", help="save guest Retry frames under --output")
     parser.add_argument("--guest-uuid", default=UUID, help="UUID read from the acquired pool domain")
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
     payload = args.payload.resolve()
-    if args.expect == "red" and args.case not in (*CONFLICT_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"):
+    if args.expect == "red" and args.case not in (*CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"):
         parser.error("Red mode requires a named failing-first case")
+    if args.capture and args.case != "library-retry":
+        parser.error("Capture requires the Library Retry case")
     if (Path.home() != Path("/home/tester") or os.getuid() != 1000 or not HERE.is_relative_to(ROOT)
             or not shell.is_relative_to(ROOT) or not (shell / "shell.qml").is_file()
             or not payload.is_relative_to(ROOT) or not (payload / "manifest.json").is_file()
@@ -322,12 +334,12 @@ def main():
     if len(sockets) != 1 or not Path("/run/user/1000/wayland-1").is_socket():
         parser.error("Expected one guest Niri socket and wayland-1")
     output.mkdir(parents=True)
-    cases = [args.case] if args.case else [None, *RECEIPTS, *CONFLICT_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"]
+    cases = [args.case] if args.case else [None, *RECEIPTS, *CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"]
     failures = []
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:
             try:
-                test(shell, Path(sandbox), output, str(sockets[0]), case, payload, args.expect)
+                test(shell, Path(sandbox), output, str(sockets[0]), case, payload, args.expect, args.capture)
             except AssertionError as error:
                 failures.append(str(error))
             else:
