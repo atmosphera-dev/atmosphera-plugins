@@ -25,4 +25,32 @@ TestCase {
     verify(!Repository.draftPathUnchanged(before, Repository.treeEntries("040000 tree f\t" + rel + "\0"), rel));
     verify(!Repository.draftPathUnchanged(before, Repository.treeEntries("100755 blob b\tGroup/Other.qml\0"), "Group/Other.qml"));
   }
+
+  function test_overlapUsesLiteralPaths() {
+    const old = Repository.treeEntries("100644 blob a\t[A].qml\0" + "100644 blob b\tA.qml\0");
+    const next = Repository.treeEntries("100644 blob c\t[A].qml\0" + "100644 blob b\tA.qml\0");
+    compare(Repository.draftOverlaps(old, next, {"[A].qml": "x", "A.qml": "y"}), ["[A].qml"]);
+    verify(Repository.validDraftPath("Folder/[A].qml"));
+    verify(!Repository.validDraftPath("Folder/.GiT/A.qml"));
+    verify(!Repository.validDraftPath("../A.qml"));
+    verify(!Repository.draftPathWritable(next, "A.qml/Sun.qml"));
+  }
+
+  function test_rebaseAndRequestIdentity() {
+    const draft = {id: "1", generation: 3, base: "old", changes: {"A.qml": "mine"}};
+    const receipt = {tip: "capture", activationId: 6, version: "1.2.0"};
+    const target = {head: "old", base: "capture", directory: "installed", selected: "", receipt};
+    const next = Repository.rebasedDraft(draft, target.base, draft.changes);
+    compare(next.id, draft.id);
+    compare(next.generation, 4);
+    compare(next.base, "capture");
+    compare(Repository.rebasedDraft(draft, target.base, {}), null);
+    verify(!Repository.sameDraftGeneration(draft, next));
+    verify(Repository.sameDraftGeneration(next, Object.assign({}, next)));
+    verify(Repository.sameDraftTarget(target, Object.assign({}, target)));
+    for (const field of ["base", "head", "directory", "selected"])
+      verify(!Repository.sameDraftTarget(target, Object.assign({}, target, {[field]: "other"})));
+    for (const field of ["tip", "version", "activationId"])
+      verify(!Repository.sameDraftTarget(target, Object.assign({}, target, {receipt: Object.assign({}, receipt, {[field]: "other"})})));
+  }
 }

@@ -23,14 +23,42 @@ function treeEntries(text) {
 }
 
 function draftPathUnchanged(before, after, rel) {
-  if (before.get(rel) !== after.get(rel))
+  return before.get(rel) === after.get(rel) && draftPathWritable(after, rel);
+}
+
+function draftPathWritable(entries, rel) {
+  const leaf = entries.get(rel);
+  if (leaf && !/^100(?:644|755) blob /.test(leaf))
     return false;
   for (let end = rel.indexOf("/"); end !== -1; end = rel.indexOf("/", end + 1)) {
-    const entry = after.get(rel.slice(0, end));
+    const entry = entries.get(rel.slice(0, end));
     if (entry && !entry.startsWith("040000 tree "))
       return false;
   }
   return true;
+}
+
+function draftOverlaps(before, after, changes) {
+  return Object.keys(changes).filter(rel => !draftPathUnchanged(before, after, rel));
+}
+
+function rebasedDraft(draft, base, changes) {
+  return Object.keys(changes).length ? {id: draft.id, generation: draft.generation + 1, base, changes} : null;
+}
+
+function sameDraftGeneration(left, right) {
+  return left.id === right.id && left.generation === right.generation && left.base === right.base;
+}
+
+function sameDraftTarget(left, right) {
+  return left.selected === right.selected && left.directory === right.directory && left.head === right.head
+    && left.base === right.base && left.receipt.tip === right.receipt.tip
+    && left.receipt.version === right.receipt.version && left.receipt.activationId === right.receipt.activationId;
+}
+
+function validDraftPath(rel) {
+  return typeof rel === "string" && !rel.includes("\0") &&
+    rel.split("/").every(part => part && ![".", "..", ".git"].includes(part.toLowerCase()));
 }
 
 function open(run, fs, data) {
@@ -189,8 +217,8 @@ function open(run, fs, data) {
     }
 
     function validateDraftChanges(draft) {
-      return serial(Object.keys(draft.changes), rel => listTree(draft.base, rel).then(entries => {
-        const existed = entries.includes(rel);
+      return serial(Object.keys(draft.changes), rel => exactDraftEntry(draft.base, rel).then(entry => {
+        const existed = !!entry;
         const deletion = draft.changes[rel] === null;
         // A new component cannot take a path that any shipped version owns.
         if (!deletion && existed)
@@ -202,21 +230,69 @@ function open(run, fs, data) {
       }));
     }
 
-    function carryDraft(draft, base) {
-      if (draft.base === base)
-        return Promise.resolve(draft);
-      // A draft contains whole files, so carrying a changed path verbatim
-      // would overwrite upstream edits. Check each exact path and whether
-      // its ancestors can contain it without comparing sibling contents.
-      const entries = hash => git(["ls-tree", "-r", "-t", "-z", hash]).then(result => treeEntries(result.text));
-      return validateDraftChanges(draft).then(() => Promise.all([entries(draft.base), entries(base)]))
-        .then(([before, after]) => {
-          for (const rel of Object.keys(draft.changes)) {
-            if (!draftPathUnchanged(before, after, rel))
-              throw new Error("The applied version also changed " + rel);
-          }
-          return Object.assign({}, draft, {base});
+    function exactDraftEntry(base, rel) {
+      if (!validDraftPath(rel))
+        throw new Error("Expected a relative plugin file path");
+      // Ask for the first component as well so a file/symlink ancestor is
+      // distinguishable from a path that can be created. Keep exact keys.
+      return git(["--literal-pathspecs", "ls-tree", "-r", "-t", "-z", base, "--", rel.split("/")[0]])
+        .then(result => {
+          const entries = treeEntries(result.text);
+          if (!draftPathWritable(entries, rel))
+            throw new Error("Expected a regular plugin file: " + rel);
+          return entries.get(rel);
         });
+    }
+
+    function readDraftBlob(entry) {
+      if (!entry)
+        return Promise.resolve(null);
+      const blob = entry.split(" ")[2];
+      return git(["cat-file", "blob", blob]).then(result => {
+        const content = result.text;
+        if (content.includes("\0"))
+          throw new Error("Unsupported draft text");
+        return text(git(["hash-object", "--stdin"], null, null, null, content)).then(hash => {
+          if (hash !== blob)
+            throw new Error("Unsupported draft text");
+          return content;
+        });
+      });
+    }
+
+    function readDraftPath(base, rel) {
+      return exactDraftEntry(base, rel).then(readDraftBlob);
+    }
+
+    function compareDraft(draft, base) {
+      const entries = hash => git(["ls-tree", "-r", "-t", "-z", hash]).then(result => treeEntries(result.text));
+      return Promise.all([entries(draft.base), entries(base)]).then(([before, after]) =>
+        ({before, after, files: draftOverlaps(before, after, draft.changes)}));
+    }
+
+    function inspectDraftConflict(draft, comparison, rel) {
+      const mine = draft.changes[rel];
+      const incoming = draftPathWritable(comparison.after, rel) ? comparison.after.get(rel) : undefined;
+      return Promise.all([readDraftBlob(comparison.before.get(rel)), readDraftBlob(incoming)])
+        .then(([base, incoming]) => ({mine, base, incoming, parts: null}));
+    }
+
+    function resolveDraftPath(draft, base, comparison, rel, choice) {
+      return inspectDraftConflict(draft, comparison, rel).then(({incoming}) => {
+        if (choice === incoming)
+          return {drop: true};
+        if (!draftPathWritable(comparison.after, rel))
+          throw new Error("The new version cannot store a file at " + rel);
+        const changes = {[rel]: choice};
+        // A new shipped path cannot be claimed by a previously added file.
+        if (!comparison.before.has(rel) && comparison.after.has(rel))
+          return shippedPath(rel).then(shipped => {
+            if (shipped)
+              throw new Error("File belongs to a shipped version: " + rel);
+            return validateDraftChanges({base, changes});
+          }).then(() => ({drop: false, text: choice}));
+        return validateDraftChanges({base, changes}).then(() => ({drop: false, text: choice}));
+      });
     }
 
     function advanceLocalFork(hash) {
@@ -334,7 +410,8 @@ function open(run, fs, data) {
       files: () => work(["ls-files", "--deduplicate", "-z"]).then(result => nul(result.text)),
       read: rel => fs(["read", edit, rel]).then(result => JSON.parse(result.text)),
       listTree, shippedPath, nextDraftId, recordDraft, recoverDraft, stageDraftGeneration,
-       validateDraftChanges, carryDraft, advanceLocalFork, draftCandidate, saveBatch, acceptBatch,
+      readDraftPath, compareDraft, inspectDraftConflict, resolveDraftPath, validateDraftChanges,
+      advanceLocalFork, draftCandidate, saveBatch, acceptBatch,
       save: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
         .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel]))
         .then(() => work(["--literal-pathspecs", "diff", "--cached", "--quiet", "--", rel], [1]))
