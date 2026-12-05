@@ -352,7 +352,8 @@ Item {
                   delegate: Item {
                     id: outputTile
 
-                    property var outputData: modelData
+                    required property var modelData
+                    readonly property var outputData: modelData
                     property real pressSceneX: 0
                     property real pressSceneY: 0
                     property real pressOutputX: 0

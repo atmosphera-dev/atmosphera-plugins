@@ -5,6 +5,7 @@ import qs.Widgets
 
 Rectangle {
     id: themeRoot
+    required property var model
     property var theme
     property bool expanded: false
 
