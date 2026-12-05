@@ -211,16 +211,17 @@ requires Atmosphera 0.10.0.
 
 Use the host APIs above in place of retired singleton routes for layout,
 hosted menus and settings, notifications, panels and launchers, and theme.
-Native shell code still owns those implementations. Catalog lint reports
+Native shell code still owns those implementations. The pinned catalog linter
+does not yet enforce these route and import rules. The planned check reports
 `path:line: retired plugin route ...; use ...`; use the suggested host route
-rather than renaming an import or hiding the call in a helper. This lint
-gate is not a runtime sandbox. Existing dependencies such as `qs.Widgets`,
-data reads, and Playground's update hooks are not new public core APIs.
+rather than renaming an import or hiding the call in a helper. Lint enforcement
+is not a runtime sandbox. Existing dependencies such as `qs.Widgets`, data
+reads, and Playground's update hooks are not new public core APIs.
 
 `Quickshell`, `Quickshell.Io`, `Quickshell.Widgets`, and `Quickshell.Wayland`
-are available to all catalog plugins. Other Quickshell imports are denied
-unless this table grants that exact URI to the manifest ID; a grant does not
-cover submodules.
+are available to all catalog plugins. For other Quickshell imports, use only
+the exact URIs granted to the manifest ID in this table. A grant does not cover
+submodules.
 
 | Additional URI | Manifest IDs |
 |---|---|
