@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -5,19 +7,20 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 320 * Style.uiScaleRatio
-  property real contentPreferredHeight: panelColumn.implicitHeight + Style.marginXL * 2
+  property real contentPreferredWidth: 320 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: panelColumn.implicitHeight + root.theme.marginXL * 2
 
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property bool hasData: mainInstance?.hasData ?? false
   readonly property int aqi: hasData ? mainInstance.getAqi() : 0
-  readonly property string aqiColor: hasData ? mainInstance.getAqiColor(aqi) : AtmoColor.mOnSurfaceVariant
+  readonly property string aqiColor: hasData ? mainInstance.getAqiColor(aqi) : root.theme.mOnSurfaceVariant
   readonly property string levelKey: hasData ? mainInstance.getAqiLevel(aqi) : "levels.unknown"
 
   anchors.fill: parent
@@ -33,7 +36,7 @@ Item {
         left: parent.left
         right: parent.right
         top: parent.top
-        margins: Style.marginXL
+        margins: root.theme.marginXL
       }
 
       // ======== Data content (hidden when no data) ========
@@ -43,13 +46,13 @@ Item {
 
         // ======== HERO: giant AQI number ========
         Item {
-          Layout.preferredHeight: Style.marginL
+          Layout.preferredHeight: root.theme.marginL
         }
 
         NText {
           Layout.alignment: Qt.AlignHCenter
           text: root.hasData ? root.aqi.toString() : "--"
-          pointSize: Style.fontSizeXXL * 3.5
+          pointSize: root.theme.fontSizeXXL * 3.5
           font.weight: Font.Bold
           color: root.aqiColor
         }
@@ -58,34 +61,34 @@ Item {
         NText {
           Layout.alignment: Qt.AlignHCenter
           text: pluginApi?.tr(root.levelKey)
-          pointSize: Style.fontSizeL
+          pointSize: root.theme.fontSizeL
           font.weight: Font.DemiBold
           color: root.aqiColor
         }
 
         Item {
-          Layout.preferredHeight: Style.marginS
+          Layout.preferredHeight: root.theme.marginS
         }
 
         // Scale label
         NText {
           Layout.alignment: Qt.AlignHCenter
           text: pluginApi?.tr(root.mainInstance?.aqiScale === "eu" ? "scale.eu" : "scale.us")
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         Item {
-          Layout.preferredHeight: Style.marginM
+          Layout.preferredHeight: root.theme.marginM
         }
 
         // ======== Location pill ========
         Rectangle {
           Layout.alignment: Qt.AlignHCenter
-          Layout.preferredWidth: locationText.implicitWidth + Style.marginL * 2
-          Layout.preferredHeight: locationText.implicitHeight + Style.marginS * 2
+          Layout.preferredWidth: locationText.implicitWidth + root.theme.marginL * 2
+          Layout.preferredHeight: locationText.implicitHeight + root.theme.marginS * 2
           radius: height / 2
-          color: AtmoColor.mSurfaceVariant
+          color: root.theme.mSurfaceVariant
 
           NText {
             id: locationText
@@ -100,13 +103,13 @@ Item {
                 parts.push(update);
               return parts.join(" · ");
             }
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
         Item {
-          Layout.preferredHeight: Style.marginXL
+          Layout.preferredHeight: root.theme.marginXL
         }
 
         // ======== Pollutant rows ========
@@ -154,23 +157,23 @@ Item {
               visible: index > 0
               Layout.fillWidth: true
               height: 1
-              color: AtmoColor.mOutline
+              color: root.theme.mOutline
               opacity: 0.3
             }
 
             // Row content
             RowLayout {
               Layout.fillWidth: true
-              Layout.topMargin: Style.marginM
-              Layout.bottomMargin: Style.marginM
-              spacing: Style.marginS
+              Layout.topMargin: root.theme.marginM
+              Layout.bottomMargin: root.theme.marginM
+              spacing: root.theme.marginS
 
               // Colored dot
               Rectangle {
-                width: 6 * Style.uiScaleRatio
+                width: 6 * root.theme.uiScaleRatio
                 height: width
                 radius: width / 2
-                color: root.mainInstance?.getPollutantColor(modelData.pollutant, modelData.value) ?? AtmoColor.mOnSurfaceVariant
+                color: root.mainInstance?.getPollutantColor(modelData.pollutant, modelData.value) ?? root.theme.mOnSurfaceVariant
                 Layout.alignment: Qt.AlignVCenter
               }
 
@@ -178,23 +181,23 @@ Item {
               NText {
                 Layout.fillWidth: true
                 text: pluginApi?.tr("pollutants." + modelData.key)
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mOnSurface
               }
 
               // Value
               NText {
                 text: Math.round(modelData.value * 10) / 10
-                pointSize: Style.fontSizeM
+                pointSize: root.theme.fontSizeM
                 font.weight: Font.DemiBold
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
               }
 
               // Unit
               NText {
                 text: pluginApi?.tr("unit.ugm3")
-                pointSize: Style.fontSizeXS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXS
+                color: root.theme.mOnSurfaceVariant
                 Layout.alignment: Qt.AlignBaseline
               }
             }
@@ -205,10 +208,10 @@ Item {
       // ======== No data / loading / error overlay ========
       ColumnLayout {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginXL * 3
-        Layout.bottomMargin: Style.marginXL * 3
+        Layout.topMargin: root.theme.marginXL * 3
+        Layout.bottomMargin: root.theme.marginXL * 3
         visible: !root.hasData
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NText {
           Layout.alignment: Qt.AlignHCenter
@@ -219,8 +222,8 @@ Item {
               return root.mainInstance.errorMessage;
             return pluginApi?.tr("panel.noData");
           }
-          pointSize: Style.fontSizeL
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeL
+          color: root.theme.mOnSurfaceVariant
           horizontalAlignment: Text.AlignHCenter
           wrapMode: Text.WordWrap
           Layout.fillWidth: true
@@ -228,13 +231,13 @@ Item {
       }
 
       Item {
-        Layout.preferredHeight: Style.marginXL
+        Layout.preferredHeight: root.theme.marginXL
       }
 
       // ======== Footer ========
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NButton {
           Layout.fillWidth: true

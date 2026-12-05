@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
@@ -16,20 +16,20 @@ DraggableDesktopWidget {
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property bool hasData: mainInstance?.hasData ?? false
   readonly property int aqi: hasData ? mainInstance.getAqi() : 0
-  readonly property string aqiColor: hasData ? mainInstance.getAqiColor(aqi) : AtmoColor.mOnSurfaceVariant
+  readonly property string aqiColor: hasData ? mainInstance.getAqiColor(aqi) : root.theme.mOnSurfaceVariant
 
   ColumnLayout {
     anchors {
       fill: parent
-      margins: Style.marginL * root.widgetScale
+      margins: root.theme.marginL * root.widgetScale
     }
-    spacing: Style.marginS * root.widgetScale
+    spacing: root.theme.marginS * root.widgetScale
 
     // AQI number
     NText {
       Layout.alignment: Qt.AlignHCenter
       text: root.hasData ? root.aqi.toString() : "--"
-      pointSize: Style.fontSizeXXL * 2
+      pointSize: root.theme.fontSizeXXL * 2
       font.weight: Font.Bold
       color: root.aqiColor
     }
@@ -38,7 +38,7 @@ DraggableDesktopWidget {
     NText {
       Layout.alignment: Qt.AlignHCenter
       text: root.hasData ? pluginApi?.tr(root.mainInstance.getAqiLevel(root.aqi)) : pluginApi?.tr("desktop.noData")
-      pointSize: Style.fontSizeM
+      pointSize: root.theme.fontSizeM
       color: root.aqiColor
     }
 
@@ -47,30 +47,30 @@ DraggableDesktopWidget {
       Layout.alignment: Qt.AlignHCenter
       visible: root.hasData
       text: root.mainInstance?.getLocationName() ?? ""
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurfaceVariant
     }
 
     // PM2.5 / PM10 row
     RowLayout {
       Layout.alignment: Qt.AlignHCenter
       visible: root.hasData
-      spacing: Style.marginL * root.widgetScale
+      spacing: root.theme.marginL * root.widgetScale
 
       NText {
         text: pluginApi?.tr("pollutants.pm25Short", {
                               value: root.hasData ? Math.round(root.mainInstance.pm25 * 10) / 10 : "--"
                             })
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
       }
 
       NText {
         text: pluginApi?.tr("pollutants.pm10Short", {
                               value: root.hasData ? Math.round(root.mainInstance.pm10 * 10) / 10 : "--"
                             })
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
       }
     }
   }
@@ -78,11 +78,11 @@ DraggableDesktopWidget {
   // Hover tip overlay
   Rectangle {
     id: hoverTip
-    width: root.width - (Style.marginL * root.widgetScale)
-    height: root.height - (Style.marginL * root.widgetScale)
+    width: root.width - (root.theme.marginL * root.widgetScale)
+    height: root.height - (root.theme.marginL * root.widgetScale)
     anchors.centerIn: parent
-    radius: Style.radiusL
-    color: AtmoColor.mShadow
+    radius: root.theme.radiusL
+    color: root.theme.mShadow
     visible: false
     opacity: 0
 
@@ -96,8 +96,8 @@ DraggableDesktopWidget {
     NText {
       anchors.centerIn: parent
       text: pluginApi?.tr("desktop.tipLeft") + "\n" + pluginApi?.tr("desktop.tipMiddle") + "\n" + pluginApi?.tr("desktop.tipRight")
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurface
       horizontalAlignment: Text.AlignHCenter
     }
   }

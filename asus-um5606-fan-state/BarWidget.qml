@@ -5,6 +5,7 @@ import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -21,19 +22,19 @@ AtmoIconButton {
   icon: getIcon()
   tooltipText: getTooltipText()
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
-  customRadius: Style.radiusL
+  customRadius: root.theme.radiusL
 
-  colorBg: Style.capsuleColor
+  colorBg: root.theme.capsuleColor
   colorFg: getColor()
-  colorBgHover: AtmoColor.mHover
-  colorFgHover: AtmoColor.mOnHover
+  colorBgHover: root.theme.mHover
+  colorFgHover: root.theme.mOnHover
   colorBorder: "transparent"
   colorBorderHover: "transparent"
 
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
 
   Component.onCompleted: {
     if (pluginApi?.mainInstance) {
@@ -99,15 +100,15 @@ AtmoIconButton {
   function getColor() {
     switch (fanState) {
     case 3:
-      return AtmoColor.mPrimary;
+      return root.theme.mPrimary;
     case 2:
-      return AtmoColor.mTertiary;
+      return root.theme.mTertiary;
     case 1:
-      return AtmoColor.mSecondary;
+      return root.theme.mSecondary;
     case 0:
-      return AtmoColor.mOnSurface;
+      return root.theme.mOnSurface;
     default:
-      return AtmoColor.mOnSurface;
+      return root.theme.mOnSurface;
     }
   }
 

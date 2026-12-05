@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 // Row delegate for the clipboard history ListView in Panel.qml.
@@ -27,6 +26,7 @@ import qs.Widgets
 //     ToastService usage for transient confirmations; pointSize for NText).
 //   - Main.qml exposes copy(id) / remove(id) via pluginApi.mainInstance.
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: card
 
     // --- Properties passed from the ListView delegate -----------------------
@@ -208,7 +208,7 @@ Item {
     // from the content plus the card's internal padding (Style.marginM on
     // all sides), mirroring how the notification delegate sizes itself via
     // `contentColumn.height + Style.margin2M`.
-    implicitHeight: card.compact ? Style.baseWidgetSize * 2 : rowLayout.implicitHeight + Style.margin2M
+    implicitHeight: card.compact ? card.theme.baseWidgetSize * 2 : rowLayout.implicitHeight + card.theme.margin2M
 
     // --- Hover / press detection --------------------------------------------
 
@@ -255,14 +255,14 @@ Item {
     NBox {
         anchors.fill: parent
         forceOpaque: true
-        radius: Style.radiusM
+        radius: card.theme.radiusM
         color: card.pressed
-            ? Qt.alpha(AtmoColor.mPrimary, 0.12)
-            : (card.selected ? Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mSecondary, 0.16)) : AtmoColor.mSurfaceVariant)
+            ? Qt.alpha(card.theme.mPrimary, 0.12)
+            : (card.selected ? Qt.tint(card.theme.mSurfaceVariant, Qt.alpha(card.theme.mSecondary, 0.16)) : card.theme.mSurfaceVariant)
         border.color: (cardHover.hovered || card.pressed || card.selected)
-            ? AtmoColor.mPrimary
-            : Qt.alpha(AtmoColor.mOutline, Style.opacityHeavy)
-        border.width: Style.borderS
+            ? card.theme.mPrimary
+            : Qt.alpha(card.theme.mOutline, card.theme.opacityHeavy)
+        border.width: card.theme.borderS
     }
 
     // --- Row content --------------------------------------------------------
@@ -274,8 +274,8 @@ Item {
         // identical to the NotificationHistoryPanel's `contentColumn`
         // anchors.margins. No per-side override — the card owns its gutters.
         anchors.fill: parent
-        anchors.margins: Style.marginM
-        spacing: Style.marginM
+        anchors.margins: card.theme.marginM
+        spacing: card.theme.marginM
 
         // Image branch: visible only for image-type entries when the
         // showImagePreviews setting is on. Source binding reads
@@ -296,7 +296,7 @@ Item {
             Layout.fillWidth: true
             // 2x baseWidgetSize gives enough room to make thumbnails
             // recognisable without the row towering over text rows.
-            Layout.preferredHeight: Style.baseWidgetSize * 2
+            Layout.preferredHeight: card.theme.baseWidgetSize * 2
             fillMode: Image.PreserveAspectFit
             // Align left so short/narrow thumbnails don't drift to the
             // center of a wide row where they look disconnected from the
@@ -324,9 +324,9 @@ Item {
             visible: !card.renderAsImage && !card.renderAsFile && card.itemType !== "image"
             Layout.fillWidth: true
             text: card.previewText
-            pointSize: Style.fontSizeM
+            pointSize: card.theme.fontSizeM
             font.weight: Font.Normal
-            color: AtmoColor.mOnSurface
+            color: card.theme.mOnSurface
             elide: Text.ElideRight
             maximumLineCount: 1
             wrapMode: Text.NoWrap
@@ -340,19 +340,19 @@ Item {
             visible: card.itemType === "image" && !card.renderAsImage && !card.compact
             enabled: false
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: card.theme.marginM
 
             AtmoIcon {
                 icon: "image"
-                pointSize: Style.fontSizeXXL
-                color: AtmoColor.mOnSurface
+                pointSize: card.theme.fontSizeXXL
+                color: card.theme.mOnSurface
             }
 
             NText {
                 Layout.fillWidth: true
                 text: card.previewText
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mOnSurface
+                pointSize: card.theme.fontSizeM
+                color: card.theme.mOnSurface
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 wrapMode: Text.NoWrap
@@ -376,12 +376,12 @@ Item {
             // hover for the whole card so deleteButton remains reachable.
             enabled: false
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: card.theme.marginM
 
             AtmoIcon {
                 icon: "file"
-                pointSize: Style.fontSizeXXL
-                color: AtmoColor.mOnSurface
+                pointSize: card.theme.fontSizeXXL
+                color: card.theme.mOnSurface
             }
 
             ColumnLayout {
@@ -399,9 +399,9 @@ Item {
                     // long filename doesn't push the size column off
                     // the row.
                     text: card.fileMeta.filename || card.previewText
-                    pointSize: Style.fontSizeM
-                    font.weight: Style.fontWeightBold
-                    color: AtmoColor.mOnSurface
+                    pointSize: card.theme.fontSizeM
+                    font.weight: card.theme.fontWeightBold
+                    color: card.theme.mOnSurface
                     elide: Text.ElideRight
                     maximumLineCount: 1
                     wrapMode: Text.NoWrap
@@ -418,8 +418,8 @@ Item {
                     // blank line.
                     visible: text.length > 0
                     text: card.fileMeta.parentDir
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: card.theme.fontSizeS
+                    color: card.theme.mOnSurfaceVariant
                     elide: Text.ElideMiddle
                     maximumLineCount: 1
                     wrapMode: Text.NoWrap
@@ -434,8 +434,8 @@ Item {
                 // doesn't reserve whitespace for an invisible value.
                 visible: text.length > 0
                 text: card.fileMeta.sizeHuman
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: card.theme.fontSizeS
+                color: card.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignRight
             }
         }
@@ -461,8 +461,8 @@ Item {
             // pinned rows more horizontal space for the copy value while
             // keeping non-pinned rows stable between idle and hover states.
             Layout.preferredWidth: card.pinned
-                ? Style.baseWidgetSize * 0.7
-                : Style.baseWidgetSize * 0.7 * 2 + Style.marginS
+                ? card.theme.baseWidgetSize * 0.7
+                : card.theme.baseWidgetSize * 0.7 * 2 + card.theme.marginS
             Layout.fillHeight: true
 
             // State 1: relative-time label (non-pinned, idle).
@@ -471,8 +471,8 @@ Item {
                 anchors.centerIn: parent
                 visible: !cardHover.hovered && !card.pinned && card.relativeTimeText.length > 0
                 text: card.relativeTimeText
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: card.theme.fontSizeS
+                color: card.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignRight
             }
 
@@ -481,13 +481,13 @@ Item {
                 id: hoverButtons
                 anchors.centerIn: parent
                 visible: cardHover.hovered && !card.pinned
-                spacing: Style.marginS
+                spacing: card.theme.marginS
 
                 AtmoIconButton {
                     tooltipApi: card.pluginApi
                     icon: "pin"
                     tooltipText: card.pluginApi?.tr("panel.pin")
-                    baseSize: Style.baseWidgetSize * 0.7
+                    baseSize: card.theme.baseWidgetSize * 0.7
                     onClicked: {
                         const main = card.pluginApi?.mainInstance;
                         if (!main)
@@ -500,7 +500,7 @@ Item {
                     tooltipApi: card.pluginApi
                     icon: "trash"
                     tooltipText: card.pluginApi?.tr("panel.delete")
-                    baseSize: Style.baseWidgetSize * 0.7
+                    baseSize: card.theme.baseWidgetSize * 0.7
                     onClicked: {
                         if (!card.entryId)
                             return;
@@ -521,7 +521,7 @@ Item {
                 visible: card.pinned
                 icon: "unpin"
                 tooltipText: card.pluginApi?.tr("panel.unpin")
-                baseSize: Style.baseWidgetSize * 0.7
+                baseSize: card.theme.baseWidgetSize * 0.7
                 onClicked: {
                     const main = card.pluginApi?.mainInstance;
                     if (!main || card.pinnedIndex < 0)
@@ -547,7 +547,7 @@ Item {
         // never visually overflows the corner radius.
         NImageIcon {
             anchors.fill: parent
-            anchors.margins: Style.marginXS
+            anchors.margins: card.theme.marginXS
             fillMode: Image.PreserveAspectCrop
             smooth: true
             source: {
@@ -563,18 +563,18 @@ Item {
         AtmoIcon {
             anchors.top: parent.top
             anchors.left: parent.left
-            anchors.margins: Style.marginS
+            anchors.margins: card.theme.marginS
             visible: card.pinned
             icon: "pin"
-            pointSize: Style.fontSizeL
-            color: AtmoColor.mPrimary
+            pointSize: card.theme.fontSizeL
+            color: card.theme.mPrimary
         }
 
         AtmoIconButton {
             tooltipApi: card.pluginApi
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: Style.marginS
+            anchors.margins: card.theme.marginS
             opacity: cardHover.hovered ? 1 : 0
             // Same pinned-vs-trash branch as the list-mode button so a
             // pinned image cell in the Images grid unpins correctly. In
@@ -585,7 +585,7 @@ Item {
             tooltipText: card.pinned
                 ? card.pluginApi?.tr("panel.unpin")
                 : card.pluginApi?.tr("panel.delete")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: card.theme.baseWidgetSize * 0.8
             onClicked: {
                 const main = card.pluginApi?.mainInstance;
                 if (!main)

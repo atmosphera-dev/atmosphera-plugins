@@ -8,6 +8,7 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -49,8 +50,8 @@ ColumnLayout {
     visible: root.pluginApi?.scopeKind === "instance"
     text: pluginApi?.tr("settings.sharedContent")
     wrapMode: Text.Wrap
-    color: AtmoColor.mOnSurfaceVariant
-    pointSize: Style.fontSizeS
+    color: root.theme.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
   }
 
   // AI Settings
@@ -96,9 +97,9 @@ ColumnLayout {
   // ==================
   NText {
     text: pluginApi?.tr("settings.panelSection")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -199,7 +200,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     NLabel {
       label: pluginApi?.tr("settings.panelHeightRatio") + ": " + (root.editPanelHeightRatio * 100).toFixed(0) + "%"
       description: pluginApi?.tr("settings.panelHeightRatioDesc")
@@ -255,8 +256,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   // Provider configurations
@@ -277,7 +278,7 @@ ColumnLayout {
                                       }
                                     })
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   Component.onCompleted: {
     Logger.i("AssistantPanel", "Settings UI loaded");
@@ -288,9 +289,9 @@ ColumnLayout {
   // ==================
   NText {
     text: pluginApi?.tr("settings.aiSection")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -321,7 +322,7 @@ ColumnLayout {
     ColumnLayout {
       Layout.fillWidth: true
       visible: root.editProvider === Constants.Providers.OPENAI_COMPATIBLE
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NToggle {
         Layout.fillWidth: true
@@ -354,8 +355,8 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: true
         text: pluginApi?.tr("settings.baseUrlNote") + "https://platform.openai.com/docs/api-reference/chat/create" + pluginApi?.tr("settings.moreInfo")
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
         wrapMode: Text.Wrap
         onLinkActivated: link => Qt.openUrlExternally(link)
       }
@@ -411,7 +412,7 @@ ColumnLayout {
     // Temperature slider
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         label: pluginApi?.tr("settings.temperature") + ": " + root.editTemperature.toFixed(1)
@@ -435,7 +436,7 @@ ColumnLayout {
     // System prompt
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         label: pluginApi?.tr("settings.systemPrompt")
@@ -445,19 +446,19 @@ ColumnLayout {
       Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 80
-        color: AtmoColor.mSurface
-        radius: Style.radiusS
-        border.color: AtmoColor.mOutline
+        color: root.theme.mSurface
+        radius: root.theme.radiusS
+        border.color: root.theme.mOutline
         border.width: 1
 
         TextArea {
           anchors.fill: parent
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
           text: root.editSystemPrompt
           placeholderText: pluginApi?.tr("settings.systemPromptPlaceholder")
-          placeholderTextColor: AtmoColor.mOnSurfaceVariant
-          color: AtmoColor.mOnSurface
-          font.pointSize: Style.fontSizeS
+          placeholderTextColor: root.theme.mOnSurfaceVariant
+          color: root.theme.mOnSurface
+          font.pointSize: root.theme.fontSizeS
           wrapMode: TextArea.Wrap
           background: null
           // Only focused typing is user intent; binding updates are not.
@@ -473,7 +474,7 @@ ColumnLayout {
   // Max history length
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: (pluginApi?.tr("settings.maxHistory")) + ": " + root.editMaxHistoryLength
@@ -497,8 +498,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   // ==================
@@ -506,9 +507,9 @@ ColumnLayout {
   // ==================
   NText {
     text: pluginApi?.tr("settings.translatorSection")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -6,6 +8,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -19,8 +22,8 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   readonly property var settingsClient: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext)
   readonly property var mon: settingsClient?.observation ?? emptyReadings
@@ -33,8 +36,8 @@ Item {
   readonly property bool useMonospaceFont: cfg.useMonospaceFont !== undefined ? cfg.useMonospaceFont : true
   readonly property bool usePadding: !compactMode && !isVertical && useMonospaceFont && (cfg.usePadding !== undefined ? cfg.usePadding : false)
   readonly property string fontFamily: useMonospaceFont ? Settings.data.ui.fontFixed : Settings.data.ui.fontDefault
-  readonly property color iconColor: AtmoColor.resolveColorKey(iconColorKey === "none" ? "primary" : iconColorKey)
-  readonly property color textColor: AtmoColor.resolveColorKey(textColorKey === "none" ? "onSurface" : textColorKey)
+  readonly property color iconColor: root.theme.resolveColorKey(iconColorKey === "none" ? "primary" : iconColorKey)
+  readonly property color textColor: root.theme.resolveColorKey(textColorKey === "none" ? "onSurface" : textColorKey)
 
   function cfgBool(key, fallback) {
     return cfg[key] !== undefined ? !!cfg[key] : fallback;
@@ -48,21 +51,21 @@ Item {
   readonly property int paddingMhz: usePadding ? String("9999").length : 0
   readonly property int paddingFan: usePadding ? String("999%").length : 0
 
-  readonly property real iconSize: Style.toOdd(capsuleHeight * 0.48)
-  readonly property real miniGaugeWidth: Math.max(3, Style.toOdd(iconSize * 0.25))
+  readonly property real iconSize: root.theme.toOdd(capsuleHeight * 0.48)
+  readonly property real miniGaugeWidth: Math.max(3, root.theme.toOdd(iconSize * 0.25))
   readonly property real powerGaugeMax: mon ? Math.max(50, mon.powerGraphMax) : 300
 
-  readonly property real contentWidth: isVertical ? capsuleHeight : Math.round(mainGrid.implicitWidth + Style.marginM * 2)
-  readonly property real contentHeight: isVertical ? Math.round(mainGrid.implicitHeight + Style.marginM * 2) : capsuleHeight
+  readonly property real contentWidth: isVertical ? capsuleHeight : Math.round(mainGrid.implicitWidth + root.theme.marginM * 2)
+  readonly property real contentHeight: isVertical ? Math.round(mainGrid.implicitHeight + root.theme.marginM * 2) : capsuleHeight
 
   function tempTint(sensor) {
     if (!mon)
       return iconColor;
     if (sensor === "junction") {
       if (mon.gpuCritical)
-        return AtmoColor.mError;
+        return root.theme.mError;
       if (mon.gpuWarning)
-        return AtmoColor.mTertiary;
+        return root.theme.mTertiary;
     }
     return iconColor;
   }
@@ -73,9 +76,9 @@ Item {
 
   function gaugeFillColor(ratio, baseColor) {
     if (ratio >= 0.9)
-      return AtmoColor.mError;
+      return root.theme.mError;
     if (ratio >= 0.75)
-      return AtmoColor.mTertiary;
+      return root.theme.mTertiary;
     return baseColor;
   }
 
@@ -274,10 +277,10 @@ Item {
     anchors.centerIn: parent
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     GridLayout {
       id: mainGrid
@@ -285,10 +288,11 @@ Item {
       flow: isVertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
       rows: isVertical ? -1 : 1
       columns: isVertical ? 1 : -1
-      rowSpacing: isVertical ? (compactMode ? Style.marginL : Style.marginXL) : 0
-      columnSpacing: isVertical ? 0 : Style.marginM
+      rowSpacing: isVertical ? (compactMode ? root.theme.marginL : root.theme.marginXL) : 0
+      columnSpacing: isVertical ? 0 : root.theme.marginM
 
       StatCell {
+        theme: root.theme
         visible: cfgBool("showGpuUse", true) && dataReady
         metricIcon: "activity"
         percentText: `${Math.round(mon.gpuUse)}%`.padStart(paddingPercent, " ")
@@ -299,6 +303,7 @@ Item {
       }
 
       GroupedStatCell {
+        theme: root.theme
         visible: tempGaugeEntries.length > 0
         metricIcon: "flame"
         iconTint: tempIconTint
@@ -308,6 +313,7 @@ Item {
       }
 
       GroupedStatCell {
+        theme: root.theme
         visible: vramGaugeEntries.length > 0
         metricIcon: "database"
         iconTint: iconColor
@@ -317,6 +323,7 @@ Item {
       }
 
       StatCell {
+        theme: root.theme
         visible: cfgBool("showPower", true) && dataReady
         metricIcon: "bolt"
         percentText: `${Math.round(mon.powerWatts)}W`.padStart(paddingPower, " ")
@@ -327,6 +334,7 @@ Item {
       }
 
       StatCell {
+        theme: root.theme
         visible: cfgBool("showFanSpeed", false) && dataReady
         metricIcon: "car-fan"
         percentText: `${Math.round(mon.fanSpeed)}%`.padStart(paddingFan, " ")
@@ -337,6 +345,7 @@ Item {
       }
 
       GroupedStatCell {
+        theme: root.theme
         visible: clockGaugeEntries.length > 0
         metricIcon: "clock"
         iconTint: iconColor
@@ -356,7 +365,7 @@ Item {
           icon: "thermometer"
           pointSize: iconSize
           applyUiScale: false
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
         }
       }
     }
@@ -404,6 +413,7 @@ Item {
   }
 
   component StatCell: Item {
+    property var theme
     id: cell
 
     property string metricIcon: ""
@@ -427,8 +437,8 @@ Item {
       flow: (isVertical && !compactMode) ? GridLayout.TopToBottom : GridLayout.LeftToRight
       rows: (isVertical && !compactMode) ? 2 : 1
       columns: (isVertical && !compactMode) ? 1 : 2
-      rowSpacing: compactMode ? 3 : Style.marginXS
-      columnSpacing: compactMode ? 3 : Style.marginXS
+      rowSpacing: compactMode ? 3 : cell.theme.marginXS
+      columnSpacing: compactMode ? 3 : cell.theme.marginXS
 
       Item {
         Layout.preferredWidth: iconSize
@@ -441,8 +451,8 @@ Item {
           icon: cell.metricIcon
           pointSize: iconSize
           applyUiScale: false
-          x: Style.pixelAlignCenter(parent.width, width)
-          y: Style.pixelAlignCenter(parent.height, (compactMode || isVertical) ? iconSize : capsuleHeight)
+          x: cell.theme.pixelAlignCenter(parent.width, width)
+          y: cell.theme.pixelAlignCenter(parent.height, (compactMode || isVertical) ? iconSize : capsuleHeight)
           color: cell.iconTint
         }
       }
@@ -482,7 +492,7 @@ Item {
       NLinearGauge {
         ratio: 0
         orientation: Qt.Vertical
-        fillColor: AtmoColor.mPrimary
+        fillColor: cell.theme.mPrimary
         width: root.miniGaugeWidth
         height: root.iconSize
       }
@@ -490,6 +500,7 @@ Item {
   }
 
   component GroupedStatCell: Item {
+    property var theme
     id: group
 
     property string metricIcon: ""
@@ -512,8 +523,8 @@ Item {
       flow: verticalGaugeLayout ? GridLayout.TopToBottom : GridLayout.LeftToRight
       rows: verticalGaugeLayout ? -1 : 1
       columns: verticalGaugeLayout ? 1 : -1
-      rowSpacing: compactMode ? 3 : Style.marginXS
-      columnSpacing: compactMode ? 3 : Style.marginXS
+      rowSpacing: compactMode ? 3 : group.theme.marginXS
+      columnSpacing: compactMode ? 3 : group.theme.marginXS
 
       Item {
         Layout.preferredWidth: iconSize
@@ -526,8 +537,8 @@ Item {
           icon: group.metricIcon
           pointSize: iconSize
           applyUiScale: false
-          x: Style.pixelAlignCenter(parent.width, width)
-          y: Style.pixelAlignCenter(parent.height, (compactMode || isVertical) ? iconSize : capsuleHeight)
+          x: group.theme.pixelAlignCenter(parent.width, width)
+          y: group.theme.pixelAlignCenter(parent.height, (compactMode || isVertical) ? iconSize : capsuleHeight)
           color: group.iconTint
         }
       }

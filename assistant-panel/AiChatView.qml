@@ -4,11 +4,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import "Constants.js" as Constants
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   signal requestTabCycleForward
   signal requestTabCycleBackward
@@ -31,24 +31,24 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     // Header with model info
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: getProviderIcon()
-        color: AtmoColor.mPrimary
-        pointSize: Style.fontSizeM
+        color: root.theme.mPrimary
+        pointSize: root.theme.fontSizeM
         applyUiScale: false
       }
 
       NText {
         text: model
-        color: AtmoColor.mOnSurface
-        pointSize: Style.fontSizeS
+        color: root.theme.mOnSurface
+        pointSize: root.theme.fontSizeS
         applyUiScale: false
         font.weight: Font.Medium
         Layout.fillWidth: true
@@ -58,8 +58,8 @@ Item {
       AtmoIcon {
         icon: "loader-2"
         visible: isGenerating
-        color: AtmoColor.mPrimary
-        pointSize: Style.fontSizeS
+        color: root.theme.mPrimary
+        pointSize: root.theme.fontSizeS
         applyUiScale: false
 
         RotationAnimation on rotation {
@@ -77,8 +77,8 @@ Item {
         text: pluginApi?.tr("chat.clearHistory")
         property bool enabledClear: messages.length > 0 && !isGenerating
         property bool hovered: false
-        color: clearHistoryText.enabledClear ? (clearHistoryText.hovered ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant) : AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeXS
+        color: clearHistoryText.enabledClear ? (clearHistoryText.hovered ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant) : root.theme.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
         applyUiScale: false
         font.weight: clearHistoryText.hovered ? Font.Medium : Font.Normal
         verticalAlignment: Text.AlignVCenter
@@ -104,8 +104,8 @@ Item {
     Rectangle {
       Layout.fillWidth: true
       Layout.fillHeight: true
-      color: AtmoColor.mSurface
-      radius: Style.radiusM
+      color: root.theme.mSurface
+      radius: root.theme.radiusM
       clip: true
 
       // Empty state
@@ -115,21 +115,21 @@ Item {
 
         ColumnLayout {
           anchors.centerIn: parent
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             Layout.alignment: Qt.AlignHCenter
             icon: "sparkles"
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeXXL * 2
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXXL * 2
             applyUiScale: false
           }
 
           NText {
             Layout.alignment: Qt.AlignHCenter
             text: pluginApi?.tr("chat.emptyTitle")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeM
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
             applyUiScale: false
             font.weight: Font.Medium
           }
@@ -137,8 +137,8 @@ Item {
           NText {
             Layout.alignment: Qt.AlignHCenter
             text: pluginApi?.tr("chat.emptyHint")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             applyUiScale: false
           }
         }
@@ -149,7 +149,7 @@ Item {
       Flickable {
         id: chatFlickable
         anchors.fill: parent
-        anchors.margins: Style.marginS
+        anchors.margins: root.theme.marginS
         contentWidth: width
         contentHeight: messageColumn.height
         clip: true
@@ -207,7 +207,7 @@ Item {
         Column {
           id: messageColumn
           width: chatFlickable.width
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           // Existing messages from history
           Repeater {
@@ -257,25 +257,25 @@ Item {
       Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: Style.marginM
+        anchors.margins: root.theme.marginM
         width: 32
         height: 32
         radius: width / 2
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
         visible: !chatFlickable.autoScrollEnabled && messages.length > 0
         opacity: scrollButtonMouse.containsMouse ? 1.0 : 0.8
 
         Behavior on opacity {
           NumberAnimation {
-            duration: Style.animationFast
+            duration: root.theme.animationFast
           }
         }
 
         AtmoIcon {
           anchors.centerIn: parent
           icon: "chevron-down"
-          color: AtmoColor.mOnPrimary
-          pointSize: Style.fontSizeM
+          color: root.theme.mOnPrimary
+          pointSize: root.theme.fontSizeM
           applyUiScale: false
         }
 
@@ -295,21 +295,21 @@ Item {
     // Error message
     Rectangle {
       Layout.fillWidth: true
-      Layout.preferredHeight: errorRow.implicitHeight + Style.marginS * 2
-      color: Qt.alpha(AtmoColor.mError, 0.2)
-      radius: Style.radiusS
+      Layout.preferredHeight: errorRow.implicitHeight + root.theme.marginS * 2
+      color: Qt.alpha(root.theme.mError, 0.2)
+      radius: root.theme.radiusS
       visible: errorMessage !== ""
 
       RowLayout {
         id: errorRow
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        spacing: Style.marginS
+        anchors.margins: root.theme.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           icon: "alert-triangle"
-          color: AtmoColor.mError
-          pointSize: Style.fontSizeM
+          color: root.theme.mError
+          pointSize: root.theme.fontSizeM
         }
 
         // Markdown through NImageText (images via the shared owner).
@@ -317,8 +317,8 @@ Item {
           tooltipApi: root.pluginApi
           Layout.fillWidth: true
           text: errorMessage
-          color: AtmoColor.mError
-          pointSize: Style.fontSizeS
+          color: root.theme.mError
+          pointSize: root.theme.fontSizeS
           wrapMode: TextEdit.Wrap
           selectByMouse: true
           format: "markdown"
@@ -330,15 +330,15 @@ Item {
     // Input area
     Rectangle {
       Layout.fillWidth: true
-      Layout.preferredHeight: inputLayout.implicitHeight + Style.marginS * 2
-      color: AtmoColor.mSurface
-      radius: Style.radiusM
+      Layout.preferredHeight: inputLayout.implicitHeight + root.theme.marginS * 2
+      color: root.theme.mSurface
+      radius: root.theme.radiusM
 
       RowLayout {
         id: inputLayout
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        spacing: Style.marginS
+        anchors.margins: root.theme.marginS
+        spacing: root.theme.marginS
 
         ScrollView {
           Layout.fillWidth: true
@@ -348,9 +348,9 @@ Item {
             id: inputField
             text: initialInputText
             placeholderText: pluginApi?.tr("chat.placeholder")
-            placeholderTextColor: AtmoColor.mOnSurfaceVariant
-            color: AtmoColor.mOnSurface
-            font.pointSize: Style.fontSizeM
+            placeholderTextColor: root.theme.mOnSurfaceVariant
+            color: root.theme.mOnSurface
+            font.pointSize: root.theme.fontSizeM
             wrapMode: TextArea.Wrap
             background: null
             selectByMouse: true
@@ -402,7 +402,7 @@ Item {
           id: sendButton
           tooltipApi: root.pluginApi
           icon: isGenerating ? "player-stop" : "send"
-          colorFg: isGenerating ? AtmoColor.mError : (inputField.text.trim() !== "" ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant)
+          colorFg: isGenerating ? root.theme.mError : (inputField.text.trim() !== "" ? root.theme.mPrimary : root.theme.mOnSurfaceVariant)
           enabled: isGenerating || inputField.text.trim() !== ""
           tooltipText: isGenerating ? pluginApi?.tr("chat.stop") : pluginApi?.tr("chat.send")
           onClicked: {

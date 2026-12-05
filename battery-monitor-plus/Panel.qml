@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -10,6 +12,7 @@ import qs.Services.Power
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -33,8 +36,8 @@ Item {
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 440 * Style.uiScaleRatio
-  property real contentPreferredHeight: 500 * Style.uiScaleRatio
+  property real contentPreferredWidth: 440 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 500 * root.theme.uiScaleRatio
 
   anchors.fill: parent
 
@@ -60,42 +63,42 @@ Item {
     ColumnLayout {
       id: mainLayout
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       NBox {
         Layout.fillWidth: true
-        implicitHeight: headerRow.implicitHeight + Style.margin2M
+        implicitHeight: headerRow.implicitHeight + root.theme.margin2M
 
         RowLayout {
           id: headerRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
-            pointSize: Style.fontSizeXXL
-            color: (BatteryService.isCharging(root.primaryDevice) || BatteryService.isPluggedIn(root.primaryDevice)) ? AtmoColor.mPrimary : (BatteryService.isCriticalBattery(root.primaryDevice) || BatteryService.isLowBattery(root.primaryDevice)) ? AtmoColor.mError : AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeXXL
+            color: (BatteryService.isCharging(root.primaryDevice) || BatteryService.isPluggedIn(root.primaryDevice)) ? root.theme.mPrimary : (BatteryService.isCriticalBattery(root.primaryDevice) || BatteryService.isLowBattery(root.primaryDevice)) ? root.theme.mError : root.theme.mOnSurface
             icon: BatteryService.getIcon(BatteryService.getPercentage(root.primaryDevice), BatteryService.isCharging(root.primaryDevice), BatteryService.isPluggedIn(root.primaryDevice), BatteryService.isDeviceReady(root.primaryDevice))
           }
 
           ColumnLayout {
-            spacing: Style.marginXXS
+            spacing: root.theme.marginXXS
             Layout.fillWidth: true
 
             NText {
               text: I18n.tr("common.battery")
-              pointSize: Style.fontSizeL
-              font.weight: Style.fontWeightBold
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeL
+              font.weight: root.theme.fontWeightBold
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
               elide: Text.ElideRight
             }
 
             NText {
               text: statusText(root.primaryDevice)
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
               Layout.fillWidth: true
               elide: Text.ElideRight
             }
@@ -105,7 +108,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "settings"
             tooltipText: pluginApi?.tr("menu.settings")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: root.pluginApi?.openSettings(root)
           }
 
@@ -113,7 +116,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: {
               if (pluginApi) {
                 pluginApi.closePanel(pluginApi.panelOpenScreen);
@@ -125,35 +128,36 @@ Item {
 
       NBox {
         Layout.fillWidth: true
-        implicitHeight: detailsLayout.implicitHeight + Style.margin2L
+        implicitHeight: detailsLayout.implicitHeight + root.theme.margin2L
 
         ColumnLayout {
           id: detailsLayout
           anchors.fill: parent
-          anchors.margins: Style.marginL
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginL
+          spacing: root.theme.marginM
 
           Repeater {
             model: detailRows(root.primaryDevice, root.monitor ? root.monitor.refreshNonce : root.refreshNonce)
 
             delegate: RowLayout {
+              required property var modelData
               Layout.fillWidth: true
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               NText {
-                Layout.preferredWidth: 150 * Style.uiScaleRatio
+                Layout.preferredWidth: 150 * root.theme.uiScaleRatio
                 text: modelData.label
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
                 elide: Text.ElideRight
               }
 
               NText {
                 Layout.fillWidth: true
                 text: modelData.value
-                pointSize: Style.fontSizeS
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeS
+                font.weight: root.theme.fontWeightBold
+                color: root.theme.mOnSurface
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
               }
@@ -164,72 +168,73 @@ Item {
 
       NBox {
         Layout.fillWidth: true
-        implicitHeight: chargeLayout.implicitHeight + Style.margin2L
+        implicitHeight: chargeLayout.implicitHeight + root.theme.margin2L
         visible: BatteryService.laptopBatteries.length > 0 || BatteryService.bluetoothBatteries.length > 0
 
         ColumnLayout {
           id: chargeLayout
           anchors.fill: parent
-          anchors.margins: Style.marginL
-          spacing: Style.marginL
+          anchors.margins: root.theme.marginL
+          spacing: root.theme.marginL
 
           Repeater {
             model: BatteryService.laptopBatteries
             delegate: ColumnLayout {
+              required property var modelData
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 AtmoIcon {
                   icon: BatteryService.getIcon(BatteryService.getPercentage(modelData), BatteryService.isCharging(modelData), BatteryService.isPluggedIn(modelData), BatteryService.isDeviceReady(modelData))
-                  color: (BatteryService.isCharging(modelData) || BatteryService.isPluggedIn(modelData)) ? AtmoColor.mPrimary : (BatteryService.isCriticalBattery(modelData) || BatteryService.isLowBattery(modelData)) ? AtmoColor.mError : AtmoColor.mOnSurface
+                  color: (BatteryService.isCharging(modelData) || BatteryService.isPluggedIn(modelData)) ? root.theme.mPrimary : (BatteryService.isCriticalBattery(modelData) || BatteryService.isLowBattery(modelData)) ? root.theme.mError : root.theme.mOnSurface
                 }
 
                 NText {
                   readonly property string dName: BatteryService.getDeviceName(modelData)
                   text: dName ? dName : I18n.tr("common.battery")
-                  color: (BatteryService.isCharging(modelData) || BatteryService.isPluggedIn(modelData)) ? AtmoColor.mPrimary : (BatteryService.isCriticalBattery(modelData) || BatteryService.isLowBattery(modelData)) ? AtmoColor.mError : AtmoColor.mOnSurface
-                  pointSize: Style.fontSizeS
+                  color: (BatteryService.isCharging(modelData) || BatteryService.isPluggedIn(modelData)) ? root.theme.mPrimary : (BatteryService.isCriticalBattery(modelData) || BatteryService.isLowBattery(modelData)) ? root.theme.mError : root.theme.mOnSurface
+                  pointSize: root.theme.fontSizeS
                   Layout.fillWidth: true
                   elide: Text.ElideRight
                 }
 
                 NText {
                   text: BatteryService.getTimeRemainingText(modelData)
-                  pointSize: Style.fontSizeS
-                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
                 }
               }
 
               RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 Rectangle {
                   Layout.fillWidth: true
-                  height: Math.round(8 * Style.uiScaleRatio)
-                  radius: Math.min(Style.radiusL, height / 2)
-                  color: AtmoColor.mSurface
+                  height: Math.round(8 * root.theme.uiScaleRatio)
+                  radius: Math.min(root.theme.radiusL, height / 2)
+                  color: root.theme.mSurface
 
                   Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     height: parent.height
                     radius: parent.radius
                     width: parent.width * Math.max(0, Math.min(1, BatteryService.getPercentage(modelData) / 100))
-                    color: AtmoColor.mPrimary
+                    color: root.theme.mPrimary
                   }
                 }
 
                 NText {
-                  Layout.preferredWidth: 40 * Style.uiScaleRatio
+                  Layout.preferredWidth: 40 * root.theme.uiScaleRatio
                   horizontalAlignment: Text.AlignRight
                   text: `${BatteryService.getPercentage(modelData)}%`
-                  color: (BatteryService.isCharging(modelData) || BatteryService.isPluggedIn(modelData)) ? AtmoColor.mPrimary : (BatteryService.isCriticalBattery(modelData) || BatteryService.isLowBattery(modelData)) ? AtmoColor.mError : AtmoColor.mOnSurface
-                  pointSize: Style.fontSizeS
-                  font.weight: Style.fontWeightBold
+                  color: (BatteryService.isCharging(modelData) || BatteryService.isPluggedIn(modelData)) ? root.theme.mPrimary : (BatteryService.isCriticalBattery(modelData) || BatteryService.isLowBattery(modelData)) ? root.theme.mError : root.theme.mOnSurface
+                  pointSize: root.theme.fontSizeS
+                  font.weight: root.theme.fontWeightBold
                 }
               }
             }
@@ -243,23 +248,24 @@ Item {
           Repeater {
             model: BatteryService.bluetoothBatteries
             delegate: ColumnLayout {
+              required property var modelData
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 AtmoIcon {
                   icon: BluetoothService.getDeviceIcon(modelData)
-                  color: AtmoColor.mOnSurface
+                  color: root.theme.mOnSurface
                 }
 
                 NText {
                   readonly property string dName: BatteryService.getDeviceName(modelData)
                   text: dName ? dName : I18n.tr("common.bluetooth")
-                  pointSize: Style.fontSizeS
-                  color: AtmoColor.mOnSurface
+                  pointSize: root.theme.fontSizeS
+                  color: root.theme.mOnSurface
                   Layout.fillWidth: true
                   elide: Text.ElideRight
                 }
@@ -267,30 +273,30 @@ Item {
 
               RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 Rectangle {
                   Layout.fillWidth: true
-                  height: Math.round(8 * Style.uiScaleRatio)
-                  radius: Math.min(Style.radiusL, height / 2)
-                  color: AtmoColor.mSurface
+                  height: Math.round(8 * root.theme.uiScaleRatio)
+                  radius: Math.min(root.theme.radiusL, height / 2)
+                  color: root.theme.mSurface
 
                   Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     height: parent.height
                     radius: parent.radius
                     width: parent.width * Math.max(0, Math.min(1, BatteryService.getPercentage(modelData) / 100))
-                    color: AtmoColor.mPrimary
+                    color: root.theme.mPrimary
                   }
                 }
 
                 NText {
-                  Layout.preferredWidth: 40 * Style.uiScaleRatio
+                  Layout.preferredWidth: 40 * root.theme.uiScaleRatio
                   horizontalAlignment: Text.AlignRight
                   text: `${BatteryService.getPercentage(modelData)}%`
-                  color: AtmoColor.mPrimary
-                  pointSize: Style.fontSizeS
-                  font.weight: Style.fontWeightBold
+                  color: root.theme.mPrimary
+                  pointSize: root.theme.fontSizeS
+                  font.weight: root.theme.fontWeightBold
                 }
               }
             }
@@ -300,32 +306,32 @@ Item {
 
       NBox {
         Layout.fillWidth: true
-        height: controlsLayout.implicitHeight + Style.margin2L
+        height: controlsLayout.implicitHeight + root.theme.margin2L
         visible: root.showPowerProfiles || root.showNoctaliaPerformance
 
         ColumnLayout {
           id: controlsLayout
           anchors.fill: parent
-          anchors.margins: Style.marginL
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginL
+          spacing: root.theme.marginM
 
           ColumnLayout {
             visible: root.powerProfileAvailable && root.showPowerProfiles
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               NText {
                 text: I18n.tr("battery.power-profile")
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                font.weight: root.theme.fontWeightBold
+                color: root.theme.mOnSurface
                 Layout.fillWidth: true
               }
 
               NText {
                 text: PowerProfileService.getName(root.profileIndex)
-                color: AtmoColor.mOnSurfaceVariant
+                color: root.theme.mOnSurfaceVariant
               }
             }
 
@@ -351,25 +357,25 @@ Item {
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 icon: "powersaver"
-                pointSize: Style.fontSizeS
-                color: PowerProfileService.getIcon() === "powersaver" ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: PowerProfileService.getIcon() === "powersaver" ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
               }
 
               AtmoIcon {
                 icon: "balanced"
-                pointSize: Style.fontSizeS
-                color: PowerProfileService.getIcon() === "balanced" ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: PowerProfileService.getIcon() === "balanced" ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                 Layout.fillWidth: true
               }
 
               AtmoIcon {
                 icon: "performance"
-                pointSize: Style.fontSizeS
-                color: PowerProfileService.getIcon() === "performance" ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: PowerProfileService.getIcon() === "performance" ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
               }
             }
           }
@@ -381,21 +387,21 @@ Item {
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             visible: root.showNoctaliaPerformance
 
             NText {
               text: I18n.tr("toast.noctalia-performance.label")
-              pointSize: Style.fontSizeM
-              font.weight: Style.fontWeightBold
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeM
+              font.weight: root.theme.fontWeightBold
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
             }
 
             AtmoIcon {
               icon: PowerProfileService.atmospheraPerformanceMode ? "rocket" : "rocket-off"
-              pointSize: Style.fontSizeL
-              color: PowerProfileService.atmospheraPerformanceMode ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeL
+              color: PowerProfileService.atmospheraPerformanceMode ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             }
 
             NToggle {

@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -65,7 +65,7 @@ ColumnLayout {
     }
   ]
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -76,7 +76,7 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NLabel {
       Layout.fillWidth: true
@@ -87,13 +87,13 @@ ColumnLayout {
     AtmoIcon {
       Layout.alignment: Qt.AlignVCenter
       icon: root.editIconName
-      pointSize: Style.fontSizeXXL * 1.5
+      pointSize: root.theme.fontSizeXXL * 1.5
     }
   }
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NPluginSettingsField {
       field: root.iconNameField

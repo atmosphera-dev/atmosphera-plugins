@@ -6,13 +6,14 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var service: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 320 * Style.uiScaleRatio
-    property real contentPreferredHeight: panelContent.implicitHeight + Style.marginL * 2
+    property real contentPreferredWidth: 320 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: panelContent.implicitHeight + root.theme.marginL * 2
     readonly property bool allowAttach: true
     anchors.fill: parent
 
@@ -43,8 +44,8 @@ Item {
         ColumnLayout {
             id: panelContent
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -52,30 +53,30 @@ Item {
 
                 NText {
                     text: pluginApi?.tr("panel.title")
-                    pointSize: Style.fontSizeL
+                    pointSize: root.theme.fontSizeL
                     font.weight: Font.DemiBold
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                 }
 
                 NText {
                     visible: !service?.isAvailable || root.batteryModelName !== ""
                     text: !service?.isAvailable ? pluginApi?.tr("panel.not-available") : root.batteryModelName
-                    pointSize: Style.fontSizeM
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeM
+                    color: root.theme.mOnSurfaceVariant
                 }
             }
 
             Rectangle {
                 Layout.fillWidth: true
                 height: 1
-                color: AtmoColor.mOutline
+                color: root.theme.mOutline
                 opacity: 0.3
                 visible: service?.isAvailable ?? false
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 visible: service?.isAvailable ?? false
 
                 RowLayout {
@@ -83,27 +84,27 @@ Item {
 
                     NText {
                         text: pluginApi?.tr("panel.title")
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeM
+                        color: root.theme.mOnSurface
                         Layout.fillWidth: true
                     }
 
                     NText {
                         text: (service?.currentThreshold ?? 0) + "%"
-                        pointSize: Style.fontSizeL
+                        pointSize: root.theme.fontSizeL
                         font.weight: Font.Bold
-                        color: AtmoColor.mPrimary
+                        color: root.theme.mPrimary
                     }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NText {
                         text: "40%"
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                     }
 
                     NSlider {
@@ -119,31 +120,31 @@ Item {
 
                     NText {
                         text: "100%"
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                     }
                 }
 
                 NText {
                     Layout.fillWidth: true
                     text: service?.isWritable ? pluginApi?.tr("panel.adjust-limit") : pluginApi?.tr("panel.read-only")
-                    pointSize: Style.fontSizeXS
-                    color: service?.isWritable ? AtmoColor.mOnSurfaceVariant : AtmoColor.mTertiary
+                    pointSize: root.theme.fontSizeXS
+                    color: service?.isWritable ? root.theme.mOnSurfaceVariant : root.theme.mTertiary
                     horizontalAlignment: Text.AlignHCenter
                 }
                 NText {
                     Layout.fillWidth: true
                     text: pluginApi?.tr("settings.shared-device") ?? ""
                     wrapMode: Text.WordWrap
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
                 }
                 NText {
                     Layout.fillWidth: true
                     visible: (service?.actionError ?? "") !== ""
                     text: pluginApi?.tr("panel.action-failed") ?? ""
                     wrapMode: Text.WordWrap
-                    color: AtmoColor.mError
+                    color: root.theme.mError
                 }
             }
         }

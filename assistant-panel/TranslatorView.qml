@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   signal requestTabCycleForward
   signal requestTabCycleBackward
@@ -121,24 +123,24 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     // Header
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: "language"
-        color: AtmoColor.mPrimary
-        pointSize: Style.fontSizeM
+        color: root.theme.mPrimary
+        pointSize: root.theme.fontSizeM
         applyUiScale: false
       }
 
       NText {
         text: pluginApi?.tr("translator.title")
-        color: AtmoColor.mOnSurface
-        pointSize: Style.fontSizeM
+        color: root.theme.mOnSurface
+        pointSize: root.theme.fontSizeM
         applyUiScale: false
         font.weight: Font.Medium
         Layout.fillWidth: true
@@ -147,8 +149,8 @@ Item {
       AtmoIcon {
         icon: "loader-2"
         visible: isTranslating
-        color: AtmoColor.mPrimary
-        pointSize: Style.fontSizeS
+        color: root.theme.mPrimary
+        pointSize: root.theme.fontSizeS
         applyUiScale: false
 
         RotationAnimation on rotation {
@@ -162,8 +164,8 @@ Item {
 
       NText {
         text: backend === "google" ? "Google" : "DeepL"
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
         applyUiScale: false
       }
     }
@@ -171,10 +173,11 @@ Item {
     // Language selectors
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       // Source language
       LanguageSelector {
+        theme: root.theme
         Layout.fillWidth: true
         label: pluginApi?.tr("translator.from")
         languages: root.languages
@@ -196,7 +199,7 @@ Item {
       AtmoIconButton {
         tooltipApi: root.pluginApi
         icon: "arrows-exchange"
-        colorFg: AtmoColor.mOnSurfaceVariant
+        colorFg: root.theme.mOnSurfaceVariant
         tooltipText: pluginApi?.tr("translator.swap")
         enabled: sourceLanguage !== "auto"
         opacity: enabled ? 1.0 : 0.5
@@ -217,6 +220,7 @@ Item {
 
       // Target language
       LanguageSelector {
+        theme: root.theme
         Layout.fillWidth: true
         label: pluginApi?.tr("translator.to")
         languages: root.languages.filter(function (l) {
@@ -242,13 +246,13 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
       Layout.preferredHeight: parent.height * 0.35
-      color: AtmoColor.mSurface
-      radius: Style.radiusM
+      color: root.theme.mSurface
+      radius: root.theme.radiusM
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        spacing: Style.marginXS
+        anchors.margins: root.theme.marginS
+        spacing: root.theme.marginXS
 
         ScrollView {
           Layout.fillWidth: true
@@ -257,9 +261,9 @@ Item {
           TextArea {
             id: inputField
             placeholderText: pluginApi?.tr("translator.inputPlaceholder")
-            placeholderTextColor: AtmoColor.mOnSurfaceVariant
-            color: AtmoColor.mOnSurface
-            font.pointSize: Style.fontSizeM
+            placeholderTextColor: root.theme.mOnSurfaceVariant
+            color: root.theme.mOnSurface
+            font.pointSize: root.theme.fontSizeM
             wrapMode: TextArea.Wrap
             background: null
             selectByMouse: true
@@ -289,7 +293,7 @@ Item {
         // Input actions
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Item {
             Layout.fillWidth: true
@@ -298,7 +302,7 @@ Item {
           AtmoIconButton {
             tooltipApi: root.pluginApi
             icon: "clipboard"
-            colorFg: AtmoColor.mOnSurfaceVariant
+            colorFg: root.theme.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.paste")
             onClicked: {
               inputField.text = Quickshell.clipboardText;
@@ -308,7 +312,7 @@ Item {
           AtmoIconButton {
             tooltipApi: root.pluginApi
             icon: "x"
-            colorFg: AtmoColor.mOnSurfaceVariant
+            colorFg: root.theme.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.clear")
             enabled: inputField.text.length > 0
             opacity: enabled ? 1.0 : 0.5
@@ -340,21 +344,21 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         height: 1
-        color: AtmoColor.mOutline
+        color: root.theme.mOutline
       }
 
       AtmoIcon {
         id: dividerIcon
         icon: "chevron-down"
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeM
+        color: root.theme.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeM
         applyUiScale: false
       }
 
       Rectangle {
         Layout.fillWidth: true
         height: 1
-        color: AtmoColor.mOutline
+        color: root.theme.mOutline
       }
     }
 
@@ -363,13 +367,13 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
       Layout.preferredHeight: parent.height * 0.35
-      color: AtmoColor.mSurface
-      radius: Style.radiusM
+      color: root.theme.mSurface
+      radius: root.theme.radiusM
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        spacing: Style.marginXS
+        anchors.margins: root.theme.marginS
+        spacing: root.theme.marginXS
 
         ScrollView {
           Layout.fillWidth: true
@@ -379,9 +383,9 @@ Item {
             id: outputField
             text: translatedText
             placeholderText: pluginApi?.tr("translator.outputPlaceholder")
-            placeholderTextColor: AtmoColor.mOnSurfaceVariant
-            color: AtmoColor.mOnSurface
-            font.pointSize: Style.fontSizeM
+            placeholderTextColor: root.theme.mOnSurfaceVariant
+            color: root.theme.mOnSurface
+            font.pointSize: root.theme.fontSizeM
             wrapMode: TextArea.Wrap
             background: null
             readOnly: true
@@ -392,23 +396,23 @@ Item {
         // Output actions
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           // Error display
           RowLayout {
             visible: translationError !== ""
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             AtmoIcon {
               icon: "alert-triangle"
-              color: AtmoColor.mError
-              pointSize: Style.fontSizeS
+              color: root.theme.mError
+              pointSize: root.theme.fontSizeS
             }
 
             NText {
               text: translationError
-              color: AtmoColor.mError
-              pointSize: Style.fontSizeXS
+              color: root.theme.mError
+              pointSize: root.theme.fontSizeXS
               Layout.fillWidth: true
               elide: Text.ElideRight
             }
@@ -422,7 +426,7 @@ Item {
           AtmoIconButton {
             tooltipApi: root.pluginApi
             icon: "copy"
-            colorFg: AtmoColor.mOnSurfaceVariant
+            colorFg: root.theme.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.copy")
             enabled: translatedText.trim() !== ""
             opacity: enabled ? 1.0 : 0.5
@@ -435,7 +439,7 @@ Item {
           AtmoIconButton {
             tooltipApi: root.pluginApi
             icon: "external-link"
-            colorFg: AtmoColor.mOnSurfaceVariant
+            colorFg: root.theme.mOnSurfaceVariant
             tooltipText: pluginApi?.tr("translator.search")
             enabled: translatedText.trim() !== ""
             opacity: enabled ? 1.0 : 0.5
@@ -450,6 +454,7 @@ Item {
 
   // Language selector component
   component LanguageSelector: Rectangle {
+    property var theme
     id: selector
 
     property string label: ""
@@ -460,15 +465,15 @@ Item {
 
     signal languageSelected(string code)
 
-    color: selectorMouse.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface
-    radius: Style.iRadiusS
-    implicitHeight: selectorContent.implicitHeight + Style.marginS * 2
+    color: selectorMouse.containsMouse ? selector.theme.mHover : selector.theme.mSurface
+    radius: selector.theme.iRadiusS
+    implicitHeight: selectorContent.implicitHeight + selector.theme.marginS * 2
 
     RowLayout {
       id: selectorContent
       anchors.fill: parent
-      anchors.margins: Style.marginS
-      spacing: Style.marginS
+      anchors.margins: selector.theme.marginS
+      spacing: selector.theme.marginS
 
       ColumnLayout {
         Layout.fillWidth: true
@@ -476,8 +481,8 @@ Item {
 
         NText {
           text: selector.label
-          color: AtmoColor.mOnSurfaceVariant
-          pointSize: Style.fontSizeXS
+          color: selector.theme.mOnSurfaceVariant
+          pointSize: selector.theme.fontSizeXS
         }
 
         NText {
@@ -489,16 +494,16 @@ Item {
             }
             return currentCode;
           }
-          color: AtmoColor.mOnSurface
-          pointSize: Style.fontSizeS
+          color: selector.theme.mOnSurface
+          pointSize: selector.theme.fontSizeS
           font.weight: Font.Medium
         }
       }
 
       AtmoIcon {
         icon: "chevron-down"
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeS
+        color: selector.theme.mOnSurfaceVariant
+        pointSize: selector.theme.fontSizeS
         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
       }
     }
@@ -514,14 +519,14 @@ Item {
     Popup {
       id: languagePopup
       x: 0
-      y: parent.height + Style.marginXS
+      y: parent.height + selector.theme.marginXS
       width: parent.width * selector.uiScale
-      height: Math.min(300 * selector.uiScale, langList.contentHeight + Style.marginS * 2)
+      height: Math.min(300 * selector.uiScale, langList.contentHeight + selector.theme.marginS * 2)
 
       background: Rectangle {
-        color: AtmoColor.mSurface
-        radius: Style.radiusM
-        border.color: AtmoColor.mOutline
+        color: selector.theme.mSurface
+        radius: selector.theme.radiusM
+        border.color: selector.theme.mOutline
         border.width: 1
       }
 
@@ -531,29 +536,30 @@ Item {
         model: selector.languages
 
         delegate: Rectangle {
+          required property var modelData
           width: langList.width
-          height: (langItemContent.implicitHeight * selector.uiScale) + (Style.marginS * 2)
-          color: langItemMouse.containsMouse ? AtmoColor.mHover : "transparent"
-          radius: Style.iRadiusXS
+          height: (langItemContent.implicitHeight * selector.uiScale) + (selector.theme.marginS * 2)
+          color: langItemMouse.containsMouse ? selector.theme.mHover : "transparent"
+          radius: selector.theme.iRadiusXS
 
           RowLayout {
             id: langItemContent
             anchors.fill: parent
-            anchors.margins: Style.marginS * 0.6
-            spacing: Style.marginS * 0.6
+            anchors.margins: selector.theme.marginS * 0.6
+            spacing: selector.theme.marginS * 0.6
 
             NText {
               text: modelData.name
-              color: modelData.code === selector.currentCode ? AtmoColor.mPrimary : AtmoColor.mOnSurface
-              pointSize: Style.fontSizeS * selector.uiScale
+              color: modelData.code === selector.currentCode ? selector.theme.mPrimary : selector.theme.mOnSurface
+              pointSize: selector.theme.fontSizeS * selector.uiScale
               font.weight: modelData.code === selector.currentCode ? Font.Medium : Font.Normal
               Layout.fillWidth: true
             }
 
             AtmoIcon {
               icon: "check"
-              color: AtmoColor.mPrimary
-              pointSize: Style.fontSizeS * selector.uiScale
+              color: selector.theme.mPrimary
+              pointSize: selector.theme.fontSizeS * selector.uiScale
               visible: modelData.code === selector.currentCode
             }
           }
