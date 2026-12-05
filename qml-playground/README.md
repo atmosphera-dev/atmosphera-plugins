@@ -1,20 +1,28 @@
 # QML Playground
 
-Fork an installed catalog plugin without changing its installed files. Open
-**QML Playground** from the action picker, select **Fork**, and use **History**
-to inspect or restore a revision. **Unfork** switches back to the installed
-version and discards the fork and its history after confirmation.
+Use the **QML Playground** window action in the action picker to open the
+workspace. Use **Add a plugin** to find an installed plugin by name. Adding one
+does not install, enable or fork it. Remove a pill or choose **Reset workspace**
+to clear the workspace without changing the installed or edited versions.
+The saved panel action opens Library in the same Playground editor, even if
+the editor is already open. The separate Playground action toggles the window.
+
+Open **Library** to inspect edited versions, name them, or go back to one.
+Use **Show more installed plugins**, then **Start version history**, to start
+a history without editing.
+**Clear completely** switches back to the installed version and discards the
+edited versions and draft after confirmation.
 
 Requires Git, Python 3 and an Atmosphera shell with plugin data directories,
 ordered update retention and owner-aware working-copy completion. Older
 shells show a compatibility message instead of starting the engine. Built-in
 shell plugins, direct installs and the playground itself are excluded.
 
-The panel is a small front end for the engine, not a code editor. Shipped
-updates merge into the fork. The playground releases a retained update only
+Shipped updates merge into the fork. The playground releases a retained update only
 after Git records its capture. Owner reloads resume from that Git receipt
 without rewriting shipped tags or duplicating an activation. A conflict leaves
-the previous version running; the panel and a toast identify the conflict.
+the previous version running. Library identifies the waiting update and opens
+the conflict editor.
 Disabling the playground switches back to installed versions without dropping
 the forks. Removing it also
 deletes the data. The shell cancels either action if an active working copy

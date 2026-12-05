@@ -1990,6 +1990,32 @@
       "minNoctaliaVersion": "3.6.0"
     },
     {
+      "id": "playground-example-clock",
+      "name": "Clock",
+      "author": "Atmosphera",
+      "description": "A clock and calendar you can change in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Bar", "Desktop", "Panel", "Development"],
+      "lastUpdated": "2026-12-04",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-weather",
+      "name": "Weather",
+      "author": "Atmosphera",
+      "description": "A sunny sample forecast you can change in QML Playground. Works offline.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Bar", "Panel", "Development"],
+      "lastUpdated": "2026-12-04",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "polkit-agent",
       "name": "Polkit Agent",
       "author": "Noctalia Team <team@noctalia.dev>",
@@ -2085,7 +2111,7 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.11",
+      "version": "1.0.32",
       "tags": ["Panel", "Development"],
       "lastUpdated": "2026-12-05",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

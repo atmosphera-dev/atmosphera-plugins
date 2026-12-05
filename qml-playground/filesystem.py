@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import stat
 import sys
 import tempfile
@@ -87,6 +88,30 @@ def list_files(root):
     )
 
 
+def snapshot_ignored(folder, names):
+    ignored = []
+    for name in names:
+        if name.lower() == ".git":
+            ignored.append(name)
+            continue
+        mode = (Path(folder) / name).lstat().st_mode
+        if not stat.S_ISREG(mode) and not stat.S_ISDIR(mode):
+            raise ValueError("Preview snapshot requires regular files and directories")
+    return ignored
+
+
+def copy_preview(source, destination):
+    if source.is_symlink() or not source.is_dir():
+        raise ValueError("Expected a plugin directory")
+    # Claim the fresh name before copying. Failure may only remove our copy.
+    destination.mkdir(mode=0o700)
+    try:
+        shutil.copytree(source, destination, symlinks=True, dirs_exist_ok=True, ignore=snapshot_ignored)
+    except (OSError, ValueError):
+        shutil.rmtree(destination)
+        raise
+
+
 def overlay(root, changes):
     # Only called on disposable worktrees. Validate the entire shape before
     # touching even that tree; it becomes visible only after this call exits.
@@ -151,6 +176,11 @@ def main(op, folder, rel=""):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
     elif op == "list-files":
         print(json.dumps(list_files(root)))
+    elif op == "copy-preview":
+        copy_preview(root, Path(rel))
+    elif op == "remove-preview":
+        if root.exists():
+            shutil.rmtree(root)
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
     elif op == "overlay":

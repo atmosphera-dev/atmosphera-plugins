@@ -1,13 +1,118 @@
+pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.Services.Plugins
+import "editor"
 
 Item {
   id: root
 
   required property var pluginApi
   readonly property alias backend: engine
+  readonly property PlaygroundWindow editorWindow: editor.item as PlaygroundWindow
+  property int catalogRevision: 0
+  property var librarySource: null
 
   Backend {
     id: engine
     pluginApi: root.pluginApi
+  }
+
+  LazyLoader {
+    id: editor
+    component: PlaygroundWindow {
+      theme: root.pluginApi.theme
+      tr: (key, args) => {
+        const revision = root.pluginApi.translationVersion;
+        return root.pluginApi.tr(key, args || {});
+      }
+      installedPlugins: () => engine.editorPlugins()
+      previewEntries: key => engine.previewEntries(key)
+      stagePreview: key => engine.stageIslandPreview(key)
+      previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
+      documentRevision: key => engine.appliedDirectory(key)
+      readFile: (key, file) => engine.readFile(key, file)
+      recoverDraft: key => engine.recoverDraft(key)
+      recordDraft: (key, file, text) => engine.recordDraft(key, file, text)
+      applyDraft: (key, id, generation) => engine.applyDraft(key, id, generation)
+      openEditorFiles: key => engine.openEditorFiles(key)
+      newFile: (key, file) => engine.newFile(key, file)
+      deleteAddedFile: (key, file) => engine.deleteAddedFile(key, file)
+      libraryCatalog: {
+        const revision = root.catalogRevision;
+        return {revision, ready: engine.ready, supported: engine.supported, error: engine.startupError,
+          rows: engine.ready ? engine.forkablePlugins() : []};
+      }
+      libraryStatus: key => engine.libraryStatus(key)
+      conflictActions: ({
+          inspect: (key, tip, file) => engine.conflictFile(key, file, tip),
+          resolve: (key, tip, file, text, notify) => engine.resolveFile(key, file, text, notify, tip),
+          finish: (key, tip, notify) => engine.completeMerge(key, notify, tip),
+          cancel: (key, tip, notify) => engine.abortMerge(key, notify, tip),
+          resume: (key, tip, notify) => engine.resumeMerge(key, notify, tip)
+        })
+      libraryActions: ({
+          history: (key, notify) => engine.history(key, notify),
+          fork: (key, notify) => engine.fork(key, notify),
+          retry: (key, notify) => engine.retryUpdate(key, notify),
+          rename: (key, commit, name, notify) => engine.setVersionName(key, commit, name, notify),
+          restore: (key, commit, notify) => engine.revertTo(key, commit, notify),
+          clear: (key, notify) => engine.unfork(key, notify).then(result => {
+            if (result.ok)
+              root.editorWindow?.libraryCleared(key);
+            return result;
+          })
+        })
+      detachedFeedback: request => root.pluginApi.showToast?.(request)
+    }
+  }
+
+  Connections {
+    target: engine
+    function onDraftChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
+    function onHistoryChanged(pluginId) { root.editorWindow?.historyChanged(pluginId); }
+    function onDraftReconciled(pluginId, files) { root.editorWindow?.draftReconciled(pluginId, files); }
+  }
+
+  Connections {
+    target: Registry
+    function onPluginsChanged() {
+      ++root.catalogRevision;
+      root.editorWindow?.refreshDocuments();
+    }
+  }
+
+  function toggleEditor() {
+    editor.active = true;
+    editorWindow?.toggle();
+  }
+
+  function openLibraryFromPanel(source) {
+    const screen = source.panelOpenScreen;
+    if (!screen || !source.closePanel(screen))
+      return;
+    librarySource = source;
+    Qt.callLater(root.finishLibraryHandoff);
+  }
+
+  // The source keeps keyboard ownership through its close animation. Release
+  // that host before the editor claims focus or remounts its workspace.
+  function finishLibraryHandoff() {
+    if (!librarySource || librarySource.panelOpenScreen)
+      return;
+    librarySource = null;
+    editor.active = true;
+    editorWindow?.openLibrary();
+  }
+
+  Connections {
+    target: root.librarySource
+    function onPanelOpenScreenChanged() { Qt.callLater(root.finishLibraryHandoff); }
+  }
+
+  IpcHandler {
+    target: "plugin:qml-playground"
+    function toggle(): void { root.toggleEditor(); }
   }
 }

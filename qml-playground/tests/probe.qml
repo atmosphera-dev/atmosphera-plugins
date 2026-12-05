@@ -67,8 +67,16 @@ ShellRoot {
         return exercise();
       if (phase === "remove")
         return removeOwner();
-      if (phase === "import-retry")
-        return importRetry();
+      if (phase === "import-retry" || phase === "library-retry")
+        return importRetry(phase === "library-retry");
+      if (phase === "library-restore")
+        return libraryRestore();
+      if (phase === "library-clear-reopen")
+        return libraryClearReopen();
+      if (phase === "editor-draft-resolve")
+        return editorDraftResolve(false);
+      if (phase === "editor-draft-binary")
+        return editorDraftResolve(true);
       if (phase === "clean-publication" || phase === "conflict-publication")
         return rejectPublication(phase === "conflict-publication");
       if (phase === "clean-publication-resume" || phase === "conflict-publication-resume")
@@ -87,6 +95,10 @@ ShellRoot {
         return resumeRefusedDraft();
       if (phase === "draft-catch-up")
         return draftCatchUp();
+      if (phase === "conflict-inspection" || phase === "conflict-waiting" || phase === "conflict-resume" || phase === "conflict-regions")
+        return prepareConflict().then(current => checkConflictFlow(phase, current));
+      if (phase === "conflict-waiting-reopen")
+        return restoreWaitingConflict();
       if (phase === "merge-file-read")
         return mergeFileRead();
       if (phase === "queued-admission")
@@ -583,9 +595,9 @@ ShellRoot {
     try {
       engine._selection = {[clean]: "test-selection"};
       engine._setConflict(clean, conflict);
-      check(engine._mergeFile(clean, "Value.qml") === conflict, "merge gate rejected an unresolved path");
+      check(engine._activeConflict(clean, "Value.qml") === conflict, "merge gate rejected an unresolved path");
       let rejected = false;
-      try { engine._mergeFile(clean, "Shipped.qml"); } catch (error) { rejected = true; }
+      try { engine._activeConflict(clean, "Shipped.qml"); } catch (error) { rejected = true; }
       check(rejected, "merge gate admitted an unrelated file");
     } finally {
       engine._selection = selection;
@@ -781,11 +793,182 @@ ShellRoot {
   function editedFork(key) {
     return result(backend().fork(key)).then(() => result(backend().saveFile(key, "Value.qml", qml("kid"))));
   }
-  function errorToast(fragment) {
-    return toasts.some(toast => toast.type === "error" && toast.description.includes(fragment));
+
+  function prepareConflict() {
+    const engine = backend();
+    return editedFork(collide)
+      .then(() => result(engine.saveFile(collide, "[Literal].qml", qml("kid kept it"))))
+      .then(() => result(engine.recordDraft(collide, "Shipped.qml", qml("unapplied"))))
+      .then(() => update(collide))
+      .then(() => waitFor(() => engine.conflict(collide) && !engine.busyPlugins[collide], "editable update conflict"))
+      .then(() => waitForAcks(collide))
+      .then(() => ref(capture(collide))).then(tip => {
+        check(installed(collide, "1.1.0") && value(collide) === "kid" && upstream(collide) === "old",
+          "installed update displaced the serving fork before Finish");
+        check(engine.conflict(collide).files.slice().sort().join(",") === "Value.qml,[Literal].qml", "expected both conflicts");
+        return {tip, path: dir(collide)};
+      });
   }
 
-  function importRetry() {
+  function checkConflictFlow(stage, current) {
+    const engine = backend();
+    if (stage === "conflict-regions") {
+      return result(engine.conflictFile(collide, "Value.qml")).then(file => {
+        check(Array.isArray(file.parts), "Conflict regions unavailable");
+        const reconstruct = side => file.parts.map(part => part.text ?? part[side]).join("");
+        const blocks = file.parts.filter(part => part.text === undefined);
+        check(blocks.length === 1 && blocks[0].mine.includes('"kid"') && blocks[0].incoming.includes('"shipped conflict"')
+          && file.parts.some(part => part.text?.includes("import QtQuick")), "Expected a real edit region and common source");
+        check(reconstruct("mine") === file.mine && reconstruct("incoming") === file.incoming,
+          "Conflict region text did not round-trip both sides");
+        check(dir(collide) === current.path && value(collide) === "kid", "Inspection changed native selection");
+        return result(engine.conflictFile(collide, "[Literal].qml"));
+      }).then(file => {
+        check(file.parts === null && file.incoming === null, "Deletion must be selected as a whole file");
+        pass(34);
+      });
+    }
+    if (stage === "conflict-inspection") {
+      check(typeof engine.conflictFile === "function", "Conflict side inspection unavailable");
+      return result(engine.conflictFile(collide, "Value.qml")).then(file => {
+        check(file.mine === qml("kid") && file.incoming === qml("shipped conflict"), "inspection did not read both exact index blobs");
+        return result(engine.conflictFile(collide, "[Literal].qml"));
+      }).then(file => {
+        check(file.mine === qml("kid kept it") && file.incoming === null, "missing side was not distinct from text");
+        return engine.conflictFile(collide, ":(glob)*");
+      }).then(receipt => {
+        check(!receipt.ok, "inspection accepted a nonexistent literal path");
+        pass(26);
+      });
+    }
+    if (stage === "conflict-resume") {
+      check(typeof engine.resumeMerge === "function", "Explicit conflict resume unavailable");
+      return engine.resumeMerge(collide).then(receipt => {
+        check(!receipt.ok && engine.conflict(collide)?.files.length === 2, "resumed an already active merge");
+        pass(29);
+      });
+    }
+    return engine.completeMerge(collide).then(receipt => {
+      check(!receipt.ok, "Finish accepted unresolved files");
+      return result(engine.resolveFile(collide, "Value.qml", qml("mixed")));
+    }).then(() => result(engine.abortMerge(collide))).then(() => {
+      const waiting = engine.conflict(collide);
+      check(waiting?.waiting === true && waiting.incomingTip === current.tip, "Cancel lost the exact waiting update");
+      check(dir(collide) === current.path && value(collide) === "kid", "Cancel changed the native selection");
+      return waitForFile(() => readJson(Registry.getPluginStateFile(owner), true).then(state => state[collide] === current.path), "persisted old selection");
+    }).then(() => pass(27));
+  }
+
+  function restoreWaitingConflict() {
+    const engine = backend();
+    return ref(capture(collide)).then(tip => {
+      const waiting = engine.conflict(collide);
+      check(waiting?.waiting && waiting.incomingTip === tip && value(collide) === "kid",
+        "cold start did not keep the same update waiting");
+      const pathBefore = dir(collide);
+      let later;
+      return update(collide).then(() => waitFor(() => installed(collide, "1.2.0"), "newer update installed"))
+        .then(() => waitForAcks(collide)).then(() => ref(capture(collide))).then(captured => {
+          later = captured;
+          check(later !== tip && engine.conflict(collide)?.incomingTip === tip && dir(collide) === pathBefore,
+            "new capture displaced the waiting update or the old selection");
+          return result(engine.retryUpdate(collide));
+        }).then(() => {
+          check(engine.conflict(collide)?.waiting && dir(collide) === pathBefore, "Retry reopened a cancelled merge");
+        }).then(() => {
+        return result(engine.resumeMerge(collide));
+      }).then(() => {
+        const active = engine.conflict(collide);
+        check(!active.waiting && active.incomingTip === tip && active.files.join(",") === "[Literal].qml",
+          "Resume changed the capture or lost matching resolution text");
+        return result(engine.resolveFile(collide, "[Literal].qml", null));
+      }).then(() => result(engine.completeMerge(collide))).then(path => {
+        check(dir(collide) === path && value(collide) === "mixed" && upstream(collide) === "later" && !engine.conflict(collide),
+          "Finish did not serve the resolution followed by the later update");
+        return Promise.all([ref(branch(collide) + "^2"), ref(branch(collide) + "^1^2"), ref(later + "^"),
+          result(engine.recoverDraft(collide))]);
+      }).then(([latestParent, resumedParent, latestCaptureParent, draft]) => {
+        check(latestParent === later && resumedParent === tip && latestCaptureParent === tip
+          && draft?.changes["Shipped.qml"] === qml("unapplied"), "Finish misordered merge/capture parents or lost the draft");
+        pass(28);
+      });
+    });
+  }
+  function safeRetryToast() {
+    const errors = toasts.filter(toast => toast.type === "error");
+    return errors.length === 1 && errors[0].title === "playground-clean"
+      && errors[0].description === "That change didn't finish. Try again.";
+  }
+
+  function findItem(item, name) {
+    if (item?.objectName === name)
+      return item;
+    for (const child of item?.children || []) {
+      const match = findItem(child, name);
+      if (match)
+        return match;
+    }
+    return null;
+  }
+
+  function libraryCard(key) {
+    const drawer = findItem(main(owner)?.editorWindow?.contentItem, "playgroundLibraryDrawer");
+    return drawer?.visible ? findItem(drawer, "libraryCard:" + key) : null;
+  }
+
+  function canClick(item) {
+    return item?.visible && item.enabled && item.width > 0 && item.height > 0;
+  }
+
+  function openFixtureLibrary() {
+    main(owner).toggleEditor();
+    return waitFor(() => main(owner).editorWindow?.visible, "editor window").then(() => {
+      const tool = findItem(main(owner).editorWindow.contentItem, "playgroundLibraryButton");
+      check(canClick(tool), "Library tool not visible");
+      tool.clicked();
+    });
+  }
+
+  function clickLibraryRetry() {
+    const control = () => findItem(libraryCard(clean), "libraryRetry");
+    return waitFor(() => canClick(control()), "visible Retry update").then(() => {
+      check(control().text === "Retry update", "Retry label not rendered");
+      control().clicked();
+    });
+  }
+
+  function captureRetryFrame(name) {
+    const output = Quickshell.env("PLAYGROUND_CAPTURE");
+    if (!output)
+      return Promise.resolve();
+    // Capture after the drawer and card have finished laying out on the VM output.
+    return fixture(["/usr/bin/timeout", "6", "/usr/bin/bash", "-ec",
+      'sleep .4; exec grim "$1"', "bash", output + "/" + name + ".png"]);
+  }
+
+  function checkFailedLibraryRetry(beforePath) {
+    const feedback = () => findItem(libraryCard(clean), "libraryFeedback");
+    return openFixtureLibrary().then(() => clickLibraryRetry()).then(() => waitFor(() => {
+      const card = libraryCard(clean);
+      const label = feedback();
+      return card && !card.busy && label?.visible && label.text && label.height > 0;
+    }, "failed Retry feedback")).then(() => {
+      check(dir(clean) === beforePath && upstream(clean) === "old" && backend().updatePaused(clean),
+        "failed Retry changed the native selection or cleared its paused state");
+      return captures(clean);
+    }).then(records => {
+      check(records.length === 1 && records[0].held, "failed Retry released the payload");
+      return captureRetryFrame("retry-failed");
+    }).then(() => {
+      const text = feedback().text;
+      console.log("PLAYGROUND_BOUNDARY: Library Retry feedback " + JSON.stringify(text));
+      check(!text.includes(".lock") && !text.includes("refs/"), "Library Retry showed technical command output");
+      check(text === "That change didn't finish. Try again.", "Retry did not show the localized failure");
+      check(safeRetryToast(), "Background Retry leaked technical output or showed duplicate feedback");
+    });
+  }
+
+  function importRetry(useLibrary) {
     const blocked = tag(clean, "1.1.0");
     let path, before, previousCapture;
     return editedFork(clean).then(served => {
@@ -796,7 +979,7 @@ ShellRoot {
       previousCapture = tip;
       return lock(blocked);
     }).then(() => update(clean))
-      .then(() => waitFor(() => errorToast(blocked + ".lock") && !backend().busyPlugins[clean], "Git tag lock rejection"))
+      .then(() => waitFor(() => backend().updatePaused(clean) && !backend().busyPlugins[clean], "Git tag lock rejection"))
       .then(() => git(["show-ref", "--verify", "--quiet", blocked], 1))
       .then(missing => {
         check(missing.code === 1 && installed(clean, "1.1.0") && dir(clean) === path && upstream(clean) === "old",
@@ -806,8 +989,9 @@ ShellRoot {
         check(head === before && tip === previousCapture, "rejected Git tag advanced the fork or capture ref");
         check(records.length === 1 && records[0].held, "rejected Git transaction released the payload");
         console.log("PLAYGROUND_BOUNDARY: installed 1.1.0, Git tag rejected, old fork still serving");
-        return unlock(blocked);
-      }).then(() => result(backend().retryUpdate(clean)))
+        return useLibrary ? checkFailedLibraryRetry(path) : undefined;
+      }).then(() => unlock(blocked))
+      .then(() => useLibrary ? clickLibraryRetry() : result(backend().retryUpdate(clean)))
       .then(() => waitFor(() => upstream(clean) === "new" && !backend().busyPlugins[clean], "capture retry must serve installed 1.1.0"))
       .then(() => Promise.all([ref(blocked), ref(blocked + "^"), ref(tag(clean, "1.0.0")),
         git(["rev-list", "--parents", "-n1", branch(clean)]), optionalRef(capture(clean))]))
@@ -816,7 +1000,241 @@ ShellRoot {
           && dir(clean).endsWith(merge.text.slice(0, 12)) && value(clean) === "kid", "retry did not capture and serve exactly the original update");
         check(receipt === captured, "retry never persisted the Git capture receipt");
         return waitForAcks(clean);
-      }).then(() => pass(13));
+      }).then(() => {
+        if (!useLibrary) {
+          pass(13);
+          return;
+        }
+        return waitFor(() => {
+          const card = libraryCard(clean);
+          const version = findItem(card, "libraryInstalled");
+          return card && !card.busy && !findItem(card, "libraryRetry")?.visible
+            && version?.visible && version.text.includes("1.1.0") && !findItem(card, "libraryFeedback")?.visible;
+        }, "completed Retry and installed version in Library")
+          .then(() => captureRetryFrame("retry-recovered")).then(() => pass(35));
+      });
+  }
+
+  function clickVisibleItem(locate, description) {
+    return waitFor(() => canClick(locate()), description).then(() => locate().clicked());
+  }
+
+  function libraryVersion(commit) {
+    return findItem(libraryCard(clean), "libraryVersion:" + commit);
+  }
+
+  function clickVersionAction(commit, action) {
+    return waitFor(() => libraryVersion(commit), "Library history row").then(() => {
+      const focus = libraryVersion(commit).children.find(item => item.activeFocusOnTab);
+      check(focus?.visible, "Library version has no visible keyboard focus target");
+      focus.forceActiveFocus(Qt.TabFocusReason);
+      return clickVisibleItem(() => findItem(libraryVersion(commit), action), action);
+    });
+  }
+
+  function journalPath() { return oldApi().dataDir + "/drafts/" + slot(clean) + "/draft.json"; }
+  function namesPath() { return oldApi().dataDir + "/names/" + slot(clean) + ".json"; }
+  function journalDigest() {
+    return fixture(["/usr/bin/sha256sum", journalPath()]).then(result => result.text.split(" ")[0]);
+  }
+
+  function restoreFixtureSource(label) {
+    return "import QtQuick\nQtObject {\n  property string label: " + JSON.stringify(label) + "\n}\n";
+  }
+
+  function sourceTab(win, file) {
+    const view = findItem(win.contentItem, "playgroundSourceTabs");
+    return findItem(view?.itemAtIndex(win.documents.tabs.findIndex(tab => tab.key === clean && tab.file === file)),
+      "playgroundSourceTab");
+  }
+
+  function visibleSource(win, file) {
+    const text = findItem(win.contentItem, "playgroundCodeText");
+    return win.openedFile?.file === file && canClick(text) ? text : null;
+  }
+
+  function editorDraftResolve(binary) {
+    const engine = backend(), key = collide, file = binary ? "Options.qml" : "Value.qml";
+    const initial = binary ? "old options" : "shipped";
+    const typed = qml(initial + " draft"), latest = qml(initial + " draft revised");
+    const incoming = binary ? undefined : qml("shipped conflict");
+    const journal = oldApi().dataDir + "/drafts/" + slot(key) + "/draft.json";
+    let win, running, request, revision, firstTip;
+    const item = name => findItem(win.contentItem, name);
+    const source = () => visibleSource(win, file);
+    const resolver = () => item("playgroundEditorPane").activeConflict;
+    const click = name => clickVisibleItem(() => item(name), name);
+    function unchanged() {
+      check(dir(key) === running && Registry.workingCopySelection(key) && value(key) === "shipped conflict",
+        "Editor reconciliation changed the native selection");
+    }
+    return result(engine.fork(key)).then(() => {
+      main(owner).toggleEditor();
+      return waitFor(() => main(owner).editorWindow?.visible, "editor window for the overlap test");
+    }).then(() => {
+      win = main(owner).editorWindow;
+      const plugin = engine.editorPlugins().find(row => row.pluginId === key);
+      check(plugin, "The overlap fixture lacks an editor preview role");
+      check(win.addPlugin(plugin), "Could not add the overlap fixture to the editor");
+      win.openFile(key, file);
+      return waitFor(() => source()?.text === qml(initial), "fork text in the open tab");
+    }).then(() => {
+      const editor = source();
+      editor.insert(editor.text.indexOf(initial) + initial.length, " draft");
+      check(editor.text === typed, "Fixture did not edit the open document");
+      return waitForFile(() => readJson(journal, true).then(draft => draft.changes?.[file] === typed),
+        "editor persisted the draft before the installed update");
+    }).then(() => update(key))
+      .then(() => waitFor(() => source()?.text === typed && value(key) === "shipped conflict"
+        && win.openedFile.revision === engine.appliedDirectory(key)
+        && !engine.busyPlugins[key], "updated fork text in the open tab"))
+      .then(() => {
+        check(!engine.conflict(key), "Fixture update created a Git conflict");
+        running = dir(key);
+        request = win.openedFile.request;
+        revision = win.openedFile.revision;
+        return click("playgroundApply");
+      }).then(() => waitFor(() => resolver()?.draft, "draft resolver after Apply")
+        .catch(() => { throw new Error(binary ? "Editor did not offer Take Incoming for the undecodable file"
+          : "Editor did not open the overlapping draft resolver"); })).then(() => {
+        unchanged();
+        firstTip = resolver().session.tip;
+        check(resolver().current.kind === "draft" && resolver().draft.file.mine === typed
+          && resolver().draft.file.incoming === incoming, "Existing resolver displayed the wrong sides");
+        return click("conflictCancel");
+      }).then(() => waitFor(() => !resolver() && source()?.text === typed, "Cancel restored the draft tab"))
+      .then(() => {
+        const editor = source();
+        editor.insert(editor.text.indexOf("draft") + "draft".length, " revised");
+        check(editor.text === latest, "Fixture did not edit the stale draft");
+        return waitFor(() => resolver()?.draft?.file.mine === latest && resolver().session.tip !== firstTip,
+          "editing the stale draft reopened the resolver with the latest text");
+      })
+      .then(() => click("conflictTakeIncoming"))
+      .then(() => waitFor(() => resolver()?.files.length === 0, "Take incoming resolved the file"))
+      .then(() => click("conflictFinish"))
+      .then(() => waitFor(() => !resolver() && (binary || source()?.text === incoming), "Finish refreshed the visible tab"))
+      .then(() => {
+        unchanged();
+        check(win.openedFile.request === request && win.openedFile.revision === revision,
+          "Finish re-opened the tab or changed its native revision");
+        if (!binary) {
+          pass(38);
+          return;
+        }
+        return result(engine.recoverDraft(key)).then(draft => {
+          check(!draft, "Take Incoming kept a draft overlay over the original bytes");
+          pass(41);
+        });
+      });
+  }
+
+  function libraryRestore() {
+    const engine = backend();
+    const name = "My older edit";
+    const draftText = qml("unapplied");
+    let win, older, before, beforePath, restored, draftDigest, cleanRequest, dirtyRequest;
+    const valueSource = () => visibleSource(win, "Value.qml");
+    const cleanSource = () => visibleSource(win, "Shipped.qml");
+    const clear = () => findItem(libraryCard(clean), "libraryClear");
+    const confirm = () => findItem(libraryCard(clean), "libraryConfirmText");
+    return editedFork(clean).then(() => ref(branch(clean))).then(head => {
+      older = head;
+      return update(clean);
+    }).then(() => waitFor(() => upstream(clean) === "new" && !engine.busyPlugins[clean], "merged update serving"))
+      .then(() => waitForAcks(clean)).then(() => ref(branch(clean))).then(head => {
+        before = head;
+        beforePath = dir(clean);
+        check(before !== older && installed(clean, "1.1.0") && value(clean) === "kid", "Library fixture did not serve the merged fork");
+        main(owner).toggleEditor();
+        win = main(owner).editorWindow;
+        const plugin = engine.editorPlugins().find(row => row.pluginId === clean);
+        check(win?.visible && plugin && win.addPlugin(plugin), "could not add the updated fork to the editor");
+        win.openFile(clean, "Shipped.qml");
+        return waitFor(() => cleanSource()?.text === restoreFixtureSource("new"), "clean editor tab displays the merged source");
+      }).then(() => {
+        cleanRequest = win.openedFile.request;
+        win.openFile(clean, "Value.qml");
+        return waitFor(() => valueSource()?.text === qml("kid"), "second editor tab displays the saved edit");
+      }).then(() => {
+        dirtyRequest = win.openedFile.request;
+        const editor = valueSource();
+        const start = editor.text.indexOf("kid");
+        // Use one insertion event on the real control, just like ordinary typing.
+        editor.insert(start + 3, " (draft)");
+        const typed = qml("kid (draft)");
+        check(editor.text === typed, "fixture did not edit the real text control");
+        return waitForFile(() => readJson(journalPath(), true).then(draft => draft.changes?.["Value.qml"] === typed),
+          "typed draft persisted");
+      }).then(() => waitFor(() => sourceTab(win, "Value.qml")?.contentItem.children[0]?.visible
+          && !sourceTab(win, "Shipped.qml")?.contentItem.children[0]?.visible && !engine.busyPlugins[clean],
+          "dirty marker only on the edited tab"))
+      .then(() => journalDigest()).then(digest => {
+        draftDigest = digest;
+        return clickVisibleItem(() => findItem(win.contentItem, "playgroundLibraryButton"), "Library button");
+      }).then(() => clickVersionAction(older, "libraryRename"))
+      .then(() => waitFor(() => canClick(findItem(libraryVersion(older), "libraryNameInput")), "rename input"))
+      .then(() => {
+        findItem(libraryVersion(older), "libraryNameInput").text = name;
+        return clickVisibleItem(() => findItem(libraryVersion(older), "librarySaveName"), "Save name");
+      }).then(() => waitFor(() => findItem(libraryVersion(older), "libraryVersionLabel")?.text === name
+        && !libraryCard(clean).busy, "renamed Library row"))
+      .then(() => Promise.all([readJson(namesPath()), ref(branch(clean))])).then(([names, head]) => {
+        check(names[older] === name && head === before && dir(clean) === beforePath,
+          "naming changed selection/history or failed to persist the name");
+        return clickVersionAction(older, "libraryRestore");
+      }).then(() => waitFor(() => upstream(clean) === "old" && !libraryCard(clean)?.busy, "restored native version"))
+      .then(() => Promise.all([ref(branch(clean)), ref(branch(clean) + "^"), ref(branch(clean) + "^{tree}"),
+        ref(older + "^{tree}"), journalDigest(), result(engine.readFile(clean, "Shipped.qml"))]))
+      .then(([head, parent, tree, olderTree, digest, readback]) => {
+        restored = head;
+        const selection = Registry.workingCopySelection(clean);
+        check(head !== older && parent === before && tree === olderTree && dir(clean) !== beforePath
+          && selection?.owner === owner && Registry.pluginWorkingCopy(clean) === dir(clean)
+          && dir(clean).endsWith(head.slice(0, 12)) && installed(clean, "1.1.0") && value(clean) === "kid",
+          "Restore did not append and serve the exact older tree");
+        check(readback === restoreFixtureSource("old") && digest === draftDigest && win.openedFile.request === dirtyRequest
+          && valueSource()?.text === qml("kid (draft)") && sourceTab(win, "Value.qml").contentItem.children[0].visible,
+          "Restore changed the dirty tab or journal, or readFile serves the wrong text");
+        return clickVisibleItem(() => sourceTab(win, "Shipped.qml"), "already-open clean tab");
+      }).then(() => waitFor(() => cleanSource() && !win.openedFile.loading && !win.openedFile.read,
+        "clean tab settled after restore"))
+      .then(() => captureRetryFrame("restore-readback")).then(() => {
+        console.log("PLAYGROUND_BOUNDARY: installed=1.1.0 native upstream=old, backend source=old, visible source="
+          + JSON.stringify(cleanSource()?.text) + ", journal unchanged");
+        check(cleanSource()?.text === restoreFixtureSource("old"), "Library Restore left stale text in the open clean tab");
+        check(win.openedFile.request === cleanRequest, "Library Restore replaced the open clean tab");
+        // Opening a document dismisses the drawer. Reopen it for the Clear flow.
+        if (!libraryCard(clean))
+          return clickVisibleItem(() => findItem(win.contentItem, "playgroundLibraryButton"), "Library button after Restore");
+      }).then(() => clickVisibleItem(clear, "Clear completely"))
+      .then(() => waitFor(() => confirm()?.visible && clear()?.text === "Discard my changes", "clear confirmation"))
+      .then(() => captureRetryFrame("clear-confirm"))
+      .then(() => clickVisibleItem(() => findItem(libraryCard(clean), "libraryCancelClear"), "Cancel Clear"))
+      .then(() => waitFor(() => !confirm()?.visible && clear()?.text === "Clear completely", "canceled confirmation"))
+      .then(() => Promise.all([ref(branch(clean)), readJson(namesPath()), journalDigest()])).then(([head, names, digest]) => {
+        check(head === restored && dir(clean).endsWith(restored.slice(0, 12)) && names[older] === name && digest === draftDigest,
+          "Cancel Clear changed the selected revision or persisted edits");
+        return captureRetryFrame("clear-canceled");
+      }).then(() => clickVisibleItem(clear, "Clear completely again"))
+      .then(() => waitFor(() => confirm()?.visible && clear()?.text === "Discard my changes", "second clear confirmation"))
+      .then(() => clickVisibleItem(clear, "Discard my changes"))
+      .then(() => waitFor(() => !engine.isForked(clean) && !engine.busyPlugins[clean]
+        && !win.documents.tabs.some(tab => tab.key === clean), "clear removed the fork and editor tabs"))
+      .then(() => checkClearedLibrary()).then(() => captureRetryFrame("clear-completed")).then(() => pass(36));
+  }
+
+  function checkClearedLibrary() {
+    check(installed(clean, "1.1.0") && dir(clean) === Registry.getInstalledPluginDir(clean)
+      && !Registry.workingCopySelection(clean) && !backend().isForked(clean)
+      && value(clean) === "shipped" && upstream(clean) === "new", "Clear did not leave the exact installed runtime serving");
+    return Promise.all([git(["for-each-ref", "--format=%(refname)", branch(clean), capture(clean), "refs/tags/upstream/" + slot(clean)]),
+      fixture(["/usr/bin/test", "!", "-e", namesPath()]), fixture(["/usr/bin/test", "!", "-e", journalPath()])])
+      .then(([refs]) => check(!refs.text, "Clear retained fork refs"));
+  }
+
+  function libraryClearReopen() {
+    return checkClearedLibrary().then(() => pass(37));
   }
 
   function captureReplay() {

@@ -1,0 +1,16 @@
+{
+  "id": "playground-example-weather",
+  "name": "Weather",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "A sunny sample forecast you can change in QML Playground. Works offline.",
+  "tags": ["Bar", "Panel", "Development"],
+  "metadata": { "settingsSchema": { "version": 1, "fields": {} } },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "panel": "Panel.qml"
+  }
+}
