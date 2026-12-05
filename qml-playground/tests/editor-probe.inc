@@ -368,10 +368,10 @@
     function draftUnits(): string {
       const key = "source:plugin", file = "Bits.qml";
       const a = M9Documents.select(M9Documents.empty(), key, file, "Plugin");
-      const read = M9Documents.settle(a.state, a.request, {ok: true, value: "before"});
-      const edited = M9Documents.edit(read, a.request, "after");
+      const read = M9Documents.settle(a.state, a.read, {ok: true, value: "before"});
+      const edited = M9Documents.edit(read, a.state.active, "after");
       if (edited.tabs[0].text !== "after" || M9Documents.edit(edited, {}, "wrong") !== edited
-          || M9Documents.close(edited, a.request).tabs.length || M9Documents.lineOffset("a\nb\n", 3) !== 4
+          || M9Documents.close(edited, a.state.active).tabs.length || M9Documents.lineOffset("a\nb\n", 3) !== 4
           || M9Documents.lineOffset("a\nb\n", 4) !== -1)
         return "document identity, close or line location";
       const first = M9Drafts.startWrite(M9Drafts.empty(), file, "first");
@@ -428,8 +428,8 @@
       const sun = M9Documents.select(M9Documents.empty(), clock.pluginId, "Sun.qml", "Clock");
       const other = M9Documents.select(sun.state, weather.pluginId, "Sun.qml", "Weather");
       const closed = M9Documents.removeFile(other.state, weather.pluginId, "Sun.qml");
-      if (closed.tabs.length !== 1 || closed.active !== sun.request
-          || M9Documents.settle(closed, other.request, {ok: true, value: "stale"}) !== closed)
+       if (closed.tabs.length !== 1 || closed.active !== sun.state.active
+           || M9Documents.settle(closed, other.read, {ok: true, value: "stale"}) !== closed)
         return "close exactly the deleted file";
       return "PASS";
     }
@@ -439,27 +439,27 @@
       if (empty.tabs.length || M9Documents.activeIndex(empty) !== -1) return "empty";
       const first = M9Documents.select(empty, "source:clock", file, "Clock");
       const again = M9Documents.select(first.state, "source:clock", file, "Clock");
-      if (again.request || again.state.tabs.length !== 1 || M9Documents.activeIndex(again.state) !== 0)
+       if (again.read || again.state.tabs.length !== 1 || M9Documents.activeIndex(again.state) !== 0)
         return "duplicate pending request";
       const second = M9Documents.select(again.state, "source:weather", file, "Weather");
-      const state = M9Documents.settle(second.state, first.request, {ok: true, value: "<raw>\n"});
+       const state = M9Documents.settle(second.state, first.read, {ok: true, value: "<raw>\n"});
       if (M9Documents.activeIndex(state) !== 1 || state.tabs[0].text !== "<raw>\n" || !state.tabs[1].loading)
         return "out of order read";
       if (M9Documents.label(first.state.tabs, first.state.tabs[0]) !== file
           || M9Documents.label(state.tabs, state.tabs[0]) !== "Clock / " + file) return "ambiguous label";
       const removed = M9Documents.removePlugin(state, "source:weather");
       if (removed.tabs.length !== 1 || M9Documents.activeIndex(removed) !== 0
-          || M9Documents.settle(removed, second.request, {ok: true, value: "stale"}) !== removed)
+           || M9Documents.settle(removed, second.read, {ok: true, value: "stale"}) !== removed)
         return "read after removal";
       const reopened = M9Documents.select(removed, "source:weather", file, "Weather");
-      if (M9Documents.settle(reopened.state, second.request, {ok: true, value: "stale"}) !== reopened.state
-          || M9Documents.settle(empty, reopened.request, {ok: true, value: "stale"}) !== empty)
+       if (M9Documents.settle(reopened.state, second.read, {ok: true, value: "stale"}) !== reopened.state
+           || M9Documents.settle(empty, reopened.read, {ok: true, value: "stale"}) !== empty)
         return "read after reopening or reset";
-      const failed = M9Documents.settle(reopened.state, reopened.request, {ok: false});
+       const failed = M9Documents.settle(reopened.state, reopened.read, {ok: false});
       if (!failed.tabs[1].failed || failed.tabs[1].loading || failed.tabs[1].text !== undefined) return "error state";
       const retry = M9Documents.select(failed, "source:weather", file, "Weather");
-      const settled = M9Documents.settle(retry.state, retry.request, {ok: true, value: ""});
-      if (!retry.request || retry.request === reopened.request || settled.tabs.length !== 2
+       const settled = M9Documents.settle(retry.state, retry.read, {ok: true, value: ""});
+       if (!retry.read || retry.read === reopened.read || settled.tabs.length !== 2
           || settled.tabs[1].text !== "" || settled.tabs[1].failed) return "retry and empty source";
       if (M9Documents.lineNumbers(1) !== "1" || M9Documents.lineNumbers(3) !== "1\n2\n3") return "gutter";
       return "PASS";

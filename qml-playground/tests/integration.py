@@ -23,7 +23,10 @@ CONFLICT_CASES = {"conflict-inspection": (26, "Conflict side inspection unavaila
                    "conflict-waiting": (27, "Cancel lost the exact waiting update"),
                    "conflict-resume": (29, "Explicit conflict resume unavailable"),
                    "conflict-regions": (34, "Conflict regions unavailable")}
-LIBRARY_CASES = {"library-retry": (35, "Library Retry showed technical command output")}
+LIBRARY_CASES = {
+    "library-retry": (35, "Library Retry showed technical command output"),
+    "library-restore": (36, "Library Restore left stale text in the open clean tab"),
+}
 MAIN = """import QtQuick
 Item {
   required property var pluginApi
@@ -73,7 +76,7 @@ def qml(value):
     return 'import QtQuick\nQtObject { readonly property string label: ' + json.dumps(value) + ' }\n'
 
 
-def fixture(folder, plugin_id, version, text="shipped", upstream="old"):
+def fixture(folder, plugin_id, version, text="shipped", upstream="old", *, panel=False):
     folder.mkdir(parents=True)
     manifest = {
         "id": plugin_id, "name": plugin_id, "version": version, "description": "Playground fixture",
@@ -82,15 +85,21 @@ def fixture(folder, plugin_id, version, text="shipped", upstream="old"):
         "metadata": {"settingsSchema": {"version": 1, "fields": {
             "message": {"editorUsage": "configuration", "type": "String"}}}, "defaultSettings": {"message": "original"}},
     }
+    if panel:
+        manifest["entryPoints"]["panel"] = "Panel.qml"
+        (folder / "Panel.qml").write_text("import QtQuick\nItem {}\n")
     put_json(folder / "manifest.json", manifest)
     (folder / "Main.qml").write_text(MAIN)
     (folder / "Value.qml").write_text(qml(text))
-    (folder / "Shipped.qml").write_text(qml(upstream))
+    # Keep the value legible in the narrow editor of the Restore captures.
+    shipped = ('import QtQuick\nQtObject {\n  property string label: ' + json.dumps(upstream) + '\n}\n'
+               if panel else qml(upstream))
+    (folder / "Shipped.qml").write_text(shipped)
     (folder / "Settings.qml").write_text(SETTINGS)
     return manifest
 
 
-def setup(work, shell_src, payload):
+def setup(work, shell_src, payload, case=None):
     catalog = work / "catalog"
     catalog.mkdir()
     source = catalog.as_uri()
@@ -108,9 +117,11 @@ def setup(work, shell_src, payload):
             entries.append(manifest)
         else:
             installed_version = "1.0.0"
-            fixture(folder / installed_version, name, installed_version)
+            panel = case == "library-restore" and name == NAMES[1]
+            fixture(folder / installed_version, name, installed_version, panel=panel)
             entries.append(fixture(catalog / name, name, "1.1.0",
-                                   text="shipped conflict" if name == NAMES[2] else "shipped", upstream="new"))
+                                   text="shipped conflict" if name == NAMES[2] else "shipped", upstream="new",
+                                   panel=panel))
         put_json(folder / ".versions.json", {"active": installed_version, "previous": None})
         states[key] = {"enabled": True, "sourceUrl": source}
     fixture(config / "plugins" / "playground-direct" / "1.0.0", "playground-direct", "1.0.0")
@@ -153,7 +164,7 @@ def setup(work, shell_src, payload):
 
 
 def test(shell, work, output, socket, case, payload, expect, capture):
-    catalog, keys, poison, marker = setup(work, shell, payload)
+    catalog, keys, poison, marker = setup(work, shell, payload, case)
     if case in CONFLICT_CASES:
         installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
         (installed / "[Literal].qml").write_text(qml("before deletion"))
@@ -226,9 +237,11 @@ def test(shell, work, output, socket, case, payload, expect, capture):
         if case in LIBRARY_CASES:
             number, missing = LIBRARY_CASES[case]
             trace = run(case, [number], missing=missing if expect == "red" else "")
-            if expect == "green":
+            if expect == "green" and case == "library-retry":
                 require(len(re.findall(r"QML Playground: playground-clean: .*\.lock", trace)) == 2,
                         "Git lock diagnostics were not logged for both attempts")
+            if expect == "green" and case == "library-restore":
+                run("library-clear-reopen", [37])
             return
         if case in CONFLICT_CASES:
             number, missing = CONFLICT_CASES[case]
@@ -312,15 +325,15 @@ def main():
     parser.add_argument("--case", choices=[*RECEIPTS, *CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"], help="run just one regression")
     parser.add_argument("--payload", type=Path, default=HERE.parent, help="exact Playground payload for the fixture")
     parser.add_argument("--expect", choices=("red", "green"), default="green")
-    parser.add_argument("--capture", action="store_true", help="save guest Retry frames under --output")
+    parser.add_argument("--capture", action="store_true", help="save guest Library frames under --output")
     parser.add_argument("--guest-uuid", default=UUID, help="UUID read from the acquired pool domain")
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
     payload = args.payload.resolve()
     if args.expect == "red" and args.case not in (*CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"):
         parser.error("Red mode requires a named failing-first case")
-    if args.capture and args.case != "library-retry":
-        parser.error("Capture requires the Library Retry case")
+    if args.capture and args.case not in LIBRARY_CASES:
+        parser.error("Capture requires a named Library case")
     if (Path.home() != Path("/home/tester") or os.getuid() != 1000 or not HERE.is_relative_to(ROOT)
             or not shell.is_relative_to(ROOT) or not (shell / "shell.qml").is_file()
             or not payload.is_relative_to(ROOT) or not (payload / "manifest.json").is_file()

@@ -69,6 +69,10 @@ ShellRoot {
         return removeOwner();
       if (phase === "import-retry" || phase === "library-retry")
         return importRetry(phase === "library-retry");
+      if (phase === "library-restore")
+        return libraryRestore();
+      if (phase === "library-clear-reopen")
+        return libraryClearReopen();
       if (phase === "clean-publication" || phase === "conflict-publication")
         return rejectPublication(phase === "conflict-publication");
       if (phase === "clean-publication-resume" || phase === "conflict-publication-resume")
@@ -580,6 +584,152 @@ ShellRoot {
         }, "completed Retry and installed version in Library")
           .then(() => captureRetryFrame("retry-recovered")).then(() => pass(35));
       });
+  }
+
+  function clickVisibleItem(locate, description) {
+    return waitFor(() => canClick(locate()), description).then(() => locate().clicked());
+  }
+
+  function libraryVersion(commit) {
+    return findItem(libraryCard(clean), "libraryVersion:" + commit);
+  }
+
+  function clickVersionAction(commit, action) {
+    return waitFor(() => libraryVersion(commit), "Library history row").then(() => {
+      const focus = libraryVersion(commit).children.find(item => item.activeFocusOnTab);
+      check(focus?.visible, "Library version has no visible keyboard focus target");
+      focus.forceActiveFocus(Qt.TabFocusReason);
+      return clickVisibleItem(() => findItem(libraryVersion(commit), action), action);
+    });
+  }
+
+  function journalPath() { return oldApi().dataDir + "/drafts/" + slot(clean) + "/draft.json"; }
+  function namesPath() { return oldApi().dataDir + "/names/" + slot(clean) + ".json"; }
+  function journalDigest() {
+    return fixture(["/usr/bin/sha256sum", journalPath()]).then(result => result.text.split(" ")[0]);
+  }
+
+  function restoreFixtureSource(label) {
+    return "import QtQuick\nQtObject {\n  property string label: " + JSON.stringify(label) + "\n}\n";
+  }
+
+  function sourceTab(win, file) {
+    const view = findItem(win.contentItem, "playgroundSourceTabs");
+    return findItem(view?.itemAtIndex(win.documents.tabs.findIndex(tab => tab.key === clean && tab.file === file)),
+      "playgroundSourceTab");
+  }
+
+  function visibleSource(win, file) {
+    const text = findItem(win.contentItem, "playgroundCodeText");
+    return win.openedFile?.file === file && canClick(text) ? text : null;
+  }
+
+  function libraryRestore() {
+    const engine = backend();
+    const name = "My older edit";
+    const draftText = qml("unapplied");
+    let win, older, before, beforePath, restored, draftDigest, cleanRequest, dirtyRequest;
+    const valueSource = () => visibleSource(win, "Value.qml");
+    const cleanSource = () => visibleSource(win, "Shipped.qml");
+    const clear = () => findItem(libraryCard(clean), "libraryClear");
+    const confirm = () => findItem(libraryCard(clean), "libraryConfirmText");
+    return editedFork(clean).then(() => ref(branch(clean))).then(head => {
+      older = head;
+      return update(clean);
+    }).then(() => waitFor(() => upstream(clean) === "new" && !engine.busyPlugins[clean], "merged update serving"))
+      .then(() => waitForAcks(clean)).then(() => ref(branch(clean))).then(head => {
+        before = head;
+        beforePath = dir(clean);
+        check(before !== older && installed(clean, "1.1.0") && value(clean) === "kid", "Library fixture did not serve the merged fork");
+        main(owner).toggleEditor();
+        win = main(owner).editorWindow;
+        const plugin = engine.editorPlugins().find(row => row.pluginId === clean);
+        check(win?.visible && plugin && win.addPlugin(plugin), "could not add the updated fork to the editor");
+        win.openFile(clean, "Shipped.qml");
+        return waitFor(() => cleanSource()?.text === restoreFixtureSource("new"), "clean editor tab displays the merged source");
+      }).then(() => {
+        cleanRequest = win.openedFile.request;
+        win.openFile(clean, "Value.qml");
+        return waitFor(() => valueSource()?.text === qml("kid"), "second editor tab displays the saved edit");
+      }).then(() => {
+        dirtyRequest = win.openedFile.request;
+        const editor = valueSource();
+        const start = editor.text.indexOf("kid");
+        // Use one insertion event on the real control, just like ordinary typing.
+        editor.insert(start + 3, " (draft)");
+        const typed = qml("kid (draft)");
+        check(editor.text === typed, "fixture did not edit the real text control");
+        return waitForFile(() => readJson(journalPath(), true).then(draft => draft.changes?.["Value.qml"] === typed),
+          "typed draft persisted");
+      }).then(() => waitFor(() => sourceTab(win, "Value.qml")?.contentItem.children[0]?.visible
+          && !sourceTab(win, "Shipped.qml")?.contentItem.children[0]?.visible && !engine.busyPlugins[clean],
+          "dirty marker only on the edited tab"))
+      .then(() => journalDigest()).then(digest => {
+        draftDigest = digest;
+        return clickVisibleItem(() => findItem(win.contentItem, "playgroundLibraryButton"), "Library button");
+      }).then(() => clickVersionAction(older, "libraryRename"))
+      .then(() => waitFor(() => canClick(findItem(libraryVersion(older), "libraryNameInput")), "rename input"))
+      .then(() => {
+        findItem(libraryVersion(older), "libraryNameInput").text = name;
+        return clickVisibleItem(() => findItem(libraryVersion(older), "librarySaveName"), "Save name");
+      }).then(() => waitFor(() => findItem(libraryVersion(older), "libraryVersionLabel")?.text === name
+        && !libraryCard(clean).busy, "renamed Library row"))
+      .then(() => Promise.all([readJson(namesPath()), ref(branch(clean))])).then(([names, head]) => {
+        check(names[older] === name && head === before && dir(clean) === beforePath,
+          "naming changed selection/history or failed to persist the name");
+        return clickVersionAction(older, "libraryRestore");
+      }).then(() => waitFor(() => upstream(clean) === "old" && !libraryCard(clean)?.busy, "restored native version"))
+      .then(() => Promise.all([ref(branch(clean)), ref(branch(clean) + "^"), ref(branch(clean) + "^{tree}"),
+        ref(older + "^{tree}"), journalDigest(), result(engine.readFile(clean, "Shipped.qml"))]))
+      .then(([head, parent, tree, olderTree, digest, readback]) => {
+        restored = head;
+        const selection = Registry.workingCopySelection(clean);
+        check(head !== older && parent === before && tree === olderTree && dir(clean) !== beforePath
+          && selection?.owner === owner && Registry.pluginWorkingCopy(clean) === dir(clean)
+          && dir(clean).endsWith(head.slice(0, 12)) && installed(clean, "1.1.0") && value(clean) === "kid",
+          "Restore did not append and serve the exact older tree");
+        check(readback === restoreFixtureSource("old") && digest === draftDigest && win.openedFile.request === dirtyRequest
+          && valueSource()?.text === qml("kid (draft)") && sourceTab(win, "Value.qml").contentItem.children[0].visible,
+          "Restore changed the dirty tab or journal, or readFile serves the wrong text");
+        return clickVisibleItem(() => sourceTab(win, "Shipped.qml"), "already-open clean tab");
+      }).then(() => waitFor(() => cleanSource() && !win.openedFile.loading && !win.openedFile.read,
+        "clean tab settled after restore"))
+      .then(() => captureRetryFrame("restore-readback")).then(() => {
+        console.log("PLAYGROUND_BOUNDARY: installed=1.1.0 native upstream=old, backend source=old, visible source="
+          + JSON.stringify(cleanSource()?.text) + ", journal unchanged");
+        check(cleanSource()?.text === restoreFixtureSource("old"), "Library Restore left stale text in the open clean tab");
+        check(win.openedFile.request === cleanRequest, "Library Restore replaced the open clean tab");
+        // Opening a document dismisses the drawer. Reopen it for the Clear flow.
+        if (!libraryCard(clean))
+          return clickVisibleItem(() => findItem(win.contentItem, "playgroundLibraryButton"), "Library button after Restore");
+      }).then(() => clickVisibleItem(clear, "Clear completely"))
+      .then(() => waitFor(() => confirm()?.visible && clear()?.text === "Discard my changes", "clear confirmation"))
+      .then(() => captureRetryFrame("clear-confirm"))
+      .then(() => clickVisibleItem(() => findItem(libraryCard(clean), "libraryCancelClear"), "Cancel Clear"))
+      .then(() => waitFor(() => !confirm()?.visible && clear()?.text === "Clear completely", "canceled confirmation"))
+      .then(() => Promise.all([ref(branch(clean)), readJson(namesPath()), journalDigest()])).then(([head, names, digest]) => {
+        check(head === restored && dir(clean).endsWith(restored.slice(0, 12)) && names[older] === name && digest === draftDigest,
+          "Cancel Clear changed the selected revision or persisted edits");
+        return captureRetryFrame("clear-canceled");
+      }).then(() => clickVisibleItem(clear, "Clear completely again"))
+      .then(() => waitFor(() => confirm()?.visible && clear()?.text === "Discard my changes", "second clear confirmation"))
+      .then(() => clickVisibleItem(clear, "Discard my changes"))
+      .then(() => waitFor(() => !engine.isForked(clean) && !engine.busyPlugins[clean]
+        && !win.documents.tabs.some(tab => tab.key === clean), "clear removed the fork and editor tabs"))
+      .then(() => checkClearedLibrary()).then(() => captureRetryFrame("clear-completed")).then(() => pass(36));
+  }
+
+  function checkClearedLibrary() {
+    check(installed(clean, "1.1.0") && dir(clean) === Registry.getInstalledPluginDir(clean)
+      && !Registry.workingCopySelection(clean) && !backend().isForked(clean)
+      && value(clean) === "shipped" && upstream(clean) === "new", "Clear did not leave the exact installed runtime serving");
+    return Promise.all([git(["for-each-ref", "--format=%(refname)", branch(clean), capture(clean), "refs/tags/upstream/" + slot(clean)]),
+      fixture(["/usr/bin/test", "!", "-e", namesPath()]), fixture(["/usr/bin/test", "!", "-e", journalPath()])])
+      .then(([refs]) => check(!refs.text, "Clear retained fork refs"));
+  }
+
+  function libraryClearReopen() {
+    return checkClearedLibrary().then(() => pass(37));
   }
 
   function captureReplay() {

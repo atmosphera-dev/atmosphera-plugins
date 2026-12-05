@@ -31,6 +31,7 @@ Item {
       previewEntries: key => engine.previewEntries(key)
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
+      documentRevision: key => engine.appliedDirectory(key)
       readFile: (key, file) => engine.readFile(key, file)
       recoverDraft: key => engine.recoverDraft(key)
       recordDraft: (key, file, text) => engine.recordDraft(key, file, text)
@@ -75,7 +76,10 @@ Item {
 
   Connections {
     target: Registry
-    function onPluginsChanged() { ++root.catalogRevision; }
+    function onPluginsChanged() {
+      ++root.catalogRevision;
+      root.editorWindow?.refreshDocuments();
+    }
   }
 
   function toggleEditor() {

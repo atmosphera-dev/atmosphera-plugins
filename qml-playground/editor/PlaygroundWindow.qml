@@ -17,6 +17,7 @@ FloatingWindow {
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
+  required property var documentRevision
   required property var readFile
   required property var recoverDraft
   required property var recordDraft
@@ -108,6 +109,7 @@ FloatingWindow {
   }
 
   function historyChanged(key) {
+    root.refreshDocuments();
     root.refreshDraft(key);
     editorPane.refreshLibrary(key);
   }
@@ -201,18 +203,29 @@ FloatingWindow {
     const plugin = workspacePlugin(key);
     if (!plugin)
       return;
-    const next = Documents.select(documents, key, file, plugin.name);
+    const next = Documents.select(documents, key, file, plugin.name, documentRevision(key));
     documents = next.state;
     editorPane.showDocument();
-    if (next.request)
-      readFile(key, file).then(result => root.finishRead(plugin, file, next.request, result));
+    if (next.read)
+      loadDocument(plugin, file, next.read);
   }
 
-  function finishRead(owner, file, request, result) {
+  function refreshDocuments() {
+    const next = Documents.refresh(documents, documentRevision);
+    documents = next.state;
+    for (const tab of next.reads)
+      loadDocument(workspacePlugin(tab.key), tab.file, tab.read);
+  }
+
+  function loadDocument(owner, file, read) {
+    readFile(owner.pluginId, file).then(result => root.finishRead(owner, file, read, result));
+  }
+
+  function finishRead(owner, file, read, result) {
     if (workspacePlugin(owner.pluginId) !== owner)
       return;
     const memory = draftState(owner.pluginId).writes.get(file);
-    documents = Documents.settle(documents, request, memory ? {ok: true, value: memory.text} : result);
+    documents = Documents.settle(documents, read, memory ? {ok: true, value: memory.text} : result);
   }
 
   function showFiles() {

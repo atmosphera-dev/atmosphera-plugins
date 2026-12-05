@@ -4,26 +4,41 @@ function empty() {
   return {tabs: [], active: null};
 }
 
-function select(state, key, file, plugin) {
+function select(state, key, file, plugin, revision) {
   const index = state.tabs.findIndex(tab => tab.key === key && tab.file === file);
   const previous = state.tabs[index];
-  if (previous && !previous.failed)
-    return {state: {tabs: state.tabs, active: previous.request}, request: null};
+  if (previous && (!previous.failed || previous.read))
+    return {state: {tabs: state.tabs, active: previous.request}, read: null};
 
-  // This identity also distinguishes a reopened document from its earlier read.
-  const request = {};
-  const tab = {key, file, plugin, request, loading: true};
+  const request = previous?.request ?? {};
+  const read = {};
+  const tab = {key, file, plugin, request, read, revision, loading: true};
   const tabs = state.tabs.slice();
   tabs[index === -1 ? tabs.length : index] = tab;
-  return {state: {tabs, active: request}, request};
+  return {state: {tabs, active: request}, read};
 }
 
-function settle(state, request, result) {
-  const index = state.tabs.findIndex(tab => tab.request === request && tab.loading);
+function refresh(state, revisionFor) {
+  const reads = [];
+  const tabs = state.tabs.map(tab => {
+    const revision = revisionFor(tab.key);
+    if (tab.revision === revision)
+      return tab;
+    const next = Object.assign({}, tab, {revision, read: {}});
+    reads.push(next);
+    return next;
+  });
+  return {state: reads.length ? {tabs, active: state.active} : state, reads};
+}
+
+function settle(state, read, result) {
+  if (!read)
+    return state;
+  const index = state.tabs.findIndex(tab => tab.read === read);
   if (index === -1)
     return state;
   const tabs = state.tabs.slice();
-  tabs[index] = Object.assign({}, tabs[index], {loading: false, failed: !result.ok, text: result.ok ? result.value : undefined});
+  tabs[index] = Object.assign({}, tabs[index], {read: null, loading: false, failed: !result.ok, text: result.ok ? result.value : undefined});
   return {tabs, active: state.active};
 }
 
@@ -32,7 +47,8 @@ function edit(state, request, text) {
   if (index < 0 || request !== state.active || state.tabs[index].text === text)
     return state;
   const tabs = state.tabs.slice();
-  tabs[index] = Object.assign({}, tabs[index], {text});
+  // A refresh started before this edit can no longer replace it.
+  tabs[index] = Object.assign({}, tabs[index], {text, read: null});
   return {tabs, active: request};
 }
 

@@ -555,7 +555,7 @@ Item {
     return _operation(key, repo => root._ensureLocalFork(key, repo), false, false, undefined, true);
   }
 
-  function _appliedDirectory(key) {
+  function appliedDirectory(key) {
     return _selection[key] || Registry.getInstalledPluginDir(key);
   }
 
@@ -575,7 +575,7 @@ Item {
   }
 
   function previewCurrent(key, staged) {
-    return _eligible(key) && staged.directory === _appliedDirectory(key)
+    return _eligible(key) && staged.directory === appliedDirectory(key)
       && staged.declaration === Preview.declaration(previewEntries(key));
   }
 
@@ -601,7 +601,7 @@ Item {
   function stageIslandPreview(key) {
     return _operation(key, repo => {
       const entries = root.previewEntries(key);
-      const directory = root._appliedDirectory(key);
+      const directory = root.appliedDirectory(key);
       const generation = ++root._previewSequence;
       const declaration = Preview.declaration(entries);
       const excluded = root._previewExclusions(entries);
@@ -633,13 +633,13 @@ Item {
       const entries = Registry.getPluginManifest(key)?.entryPoints || {};
       const selected = role ?? root._previewRoles.find(name => entries[name]);
       const entry = entries[selected];
-      const directory = root._appliedDirectory(key);
+      const directory = root.appliedDirectory(key);
       const generation = ++root._previewSequence;
       if (!root._previewRoles.includes(selected) || typeof entry !== "string" || !entry)
         return {admitted: false, reason: "entry-role", file: "", generation};
       const excluded = root._previewExclusions(entries);
       return root._inspectPreviewRevision(directory, entry, excluded, generation).then(receipt => {
-        if (directory !== root._appliedDirectory(key))
+        if (directory !== root.appliedDirectory(key))
           return {admitted: false, reason: "changed", file: entry, generation};
         return receipt;
       });
@@ -657,7 +657,7 @@ Item {
   }
 
   function files(key) {
-    return _operation(key, repo => root._effectiveFiles(key, repo, root._filePaths(root._appliedDirectory(key))),
+    return _operation(key, repo => root._effectiveFiles(key, repo, root._filePaths(root.appliedDirectory(key))),
                       false, true, undefined, true);
   }
 
@@ -665,7 +665,7 @@ Item {
     return _operation(key, repo => {
       const entries = Registry.getPluginManifest(key)?.entryPoints || {};
       const installedDir = Registry.getInstalledPluginDir(key);
-      const appliedDir = root._appliedDirectory(key);
+      const appliedDir = root.appliedDirectory(key);
       const applied = root._filePaths(appliedDir);
       return Promise.all([root._effectiveFiles(key, repo, applied), repo.exists()]).then(([paths, forked]) => {
         if (!forked)
@@ -684,7 +684,7 @@ Item {
           throw new Error(root._tr("errors.unavailable"));
         return draft.changes[rel];
       }
-      return root._fs(["read", root._appliedDirectory(key), rel]).then(result => JSON.parse(result.text));
+      return root._fs(["read", root.appliedDirectory(key), rel]).then(result => JSON.parse(result.text));
     }), false, true, undefined, true);
   }
 
@@ -835,7 +835,7 @@ Item {
         if (!hash)
           return repo.recordDraft(null).then(() => {
             root.draftChanged(key);
-            return root._appliedDirectory(key);
+            return root.appliedDirectory(key);
           });
         const meta = Object.assign({}, receipt, {pending: false, merging: null});
         return root._publish(key, repo, hash, meta, notify).then(path =>
