@@ -1,7 +1,7 @@
 {
   "id": "dns-switcher",
   "name": "DNS Switcher",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "DNS Manager with custom server support for Noctalia.",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",
   "tags": [

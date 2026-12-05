@@ -2,11 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 import "../utils/utils.js" as U
 import "../utils"
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property var mainInstance: null
@@ -47,25 +47,25 @@ Item {
     Column {
         id: contentCol
         width: parent.width
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         Rectangle {
             width: parent.width
             height: 36
-            radius: Style.radiusM
-            color: pickAgainBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurface
-            border.color: AtmoColor.mPrimary
-            border.width: Style.capsuleBorderWidth
+            radius: root.theme.radiusM
+            color: pickAgainBtn.containsMouse ? root.theme.mPrimary : root.theme.mSurface
+            border.color: root.theme.mPrimary
+            border.width: root.theme.capsuleBorderWidth
             Row {
                 anchors.centerIn: parent
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 AtmoIcon {
                     icon: "color-picker"
-                    color: pickAgainBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary
+                    color: pickAgainBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary
                 }
                 NText {
                     text: pluginApi?.tr("panel.pickAgain")
-                    color: pickAgainBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mPrimary
-                    pointSize: Style.fontSizeS
+                    color: pickAgainBtn.containsMouse ? root.theme.mOnPrimary : root.theme.mPrimary
+                    pointSize: root.theme.fontSizeS
                 }
             }
             MouseArea {
@@ -79,18 +79,18 @@ Item {
         Column {
             visible: root.pickedHex !== ""
             width: parent.width
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             Row {
                 width: parent.width
-                spacing: Style.marginM
+                spacing: root.theme.marginM
                 Rectangle {
                     width: 110
                     height: 110
-                    radius: Style.radiusM
-                    color: AtmoColor.mSurfaceVariant
+                    radius: root.theme.radiusM
+                    color: root.theme.mSurfaceVariant
                     clip: true
-                    border.color: Style.capsuleBorderColor
-                    border.width: Style.capsuleBorderWidth
+                    border.color: root.theme.capsuleBorderColor
+                    border.width: root.theme.capsuleBorderWidth
                     Image {
                         id: pixelImg
                         anchors.fill: parent
@@ -120,21 +120,21 @@ Item {
                         anchors.centerIn: parent
                         visible: pixelImg.status !== Image.Ready
                         text: pluginApi?.tr("panel.loading")
-                        color: AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: root.theme.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
                     }
                 }
                 Column {
-                    width: parent.width - 110 - Style.marginM
-                    spacing: Style.marginS
+                    width: parent.width - 110 - root.theme.marginM
+                    spacing: root.theme.marginS
                     Rectangle {
                         id: colorSwatch
                         width: parent.width
                         height: 72
-                        radius: Style.radiusM
+                        radius: root.theme.radiusM
                         color: root.pickedHex !== "" ? root.pickedHex : "#888888"
-                        border.color: Style.capsuleBorderColor
-                        border.width: Style.capsuleBorderWidth
+                        border.color: root.theme.capsuleBorderColor
+                        border.width: root.theme.capsuleBorderWidth
                         Behavior on color {
                             ColorAnimation { duration: 150 }
                         }
@@ -150,9 +150,9 @@ Item {
                     NText {
                         width: parent.width
                         text: root.pickedHex.toUpperCase()
-                        color: AtmoColor.mOnSurface
+                        color: root.theme.mOnSurface
                         font.weight: Font.Bold
-                        pointSize: Style.fontSizeM
+                        pointSize: root.theme.fontSizeM
                         horizontalAlignment: Text.AlignHCenter
                     }
                 }
@@ -168,28 +168,28 @@ Item {
                   required property var modelData
                     width: root.width
                     height: 36
-                    radius: Style.radiusM
-                    color: rh.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface
-                    border.color: Style.capsuleBorderColor
-                    border.width: Style.capsuleBorderWidth
+                    radius: root.theme.radiusM
+                    color: rh.containsMouse ? root.theme.mHover : root.theme.mSurface
+                    border.color: root.theme.capsuleBorderColor
+                    border.width: root.theme.capsuleBorderWidth
                     Row {
                         anchors.fill: parent
-                        anchors.leftMargin: Style.marginS
-                        anchors.rightMargin: Style.marginS
-                        spacing: Style.marginS
+                        anchors.leftMargin: root.theme.marginS
+                        anchors.rightMargin: root.theme.marginS
+                        spacing: root.theme.marginS
                         NText {
                             text: modelData.label
-                            color: AtmoColor.mPrimary
+                            color: root.theme.mPrimary
                             font.weight: Font.Bold
-                            pointSize: Style.fontSizeS
+                            pointSize: root.theme.fontSizeS
                             width: 36
                             height: parent.height
                             verticalAlignment: Text.AlignVCenter
                         }
                         NText {
                             text: modelData.value || "—"
-                            color: AtmoColor.mOnSurface
-                            pointSize: Style.fontSizeS
+                            color: root.theme.mOnSurface
+                            pointSize: root.theme.fontSizeS
                             width: root.width - 90
                             height: parent.height
                             verticalAlignment: Text.AlignVCenter
@@ -198,9 +198,9 @@ Item {
                     }
                     AtmoIcon {
                         icon: "copy"
-                        color: rh.containsMouse ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                        color: rh.containsMouse ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                         anchors.right: parent.right
-                        anchors.rightMargin: Style.marginS
+                        anchors.rightMargin: root.theme.marginS
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     MouseArea {
@@ -217,25 +217,25 @@ Item {
             }
             Column {
                 width: parent.width
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 Rectangle {
                     width: parent.width
                     height: 36
-                    radius: Style.radiusM
-                    color: cah.containsMouse ? AtmoColor.mSurfaceVariant : AtmoColor.mSurface
-                    border.color: Style.capsuleBorderColor
-                    border.width: Style.capsuleBorderWidth
+                    radius: root.theme.radiusM
+                    color: cah.containsMouse ? root.theme.mSurfaceVariant : root.theme.mSurface
+                    border.color: root.theme.capsuleBorderColor
+                    border.width: root.theme.capsuleBorderWidth
                     Row {
                         anchors.centerIn: parent
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         AtmoIcon {
                             icon: "copy"
-                            color: cah.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+                            color: cah.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
                         }
                         NText {
                             text: pluginApi?.tr("panel.copyAll")
-                            color: cah.containsMouse ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
-                            pointSize: Style.fontSizeS
+                            color: cah.containsMouse ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeS
                         }
                     }
                     MouseArea {
@@ -252,21 +252,21 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 36
-                    radius: Style.radiusM
-                    color: clrh.containsMouse ? Qt.alpha(AtmoColor.mError, 0.15) : AtmoColor.mSurface
-                    border.color: clrh.containsMouse ? AtmoColor.mError : Style.capsuleBorderColor
-                    border.width: Style.capsuleBorderWidth
+                    radius: root.theme.radiusM
+                    color: clrh.containsMouse ? Qt.alpha(root.theme.mError, 0.15) : root.theme.mSurface
+                    border.color: clrh.containsMouse ? root.theme.mError : root.theme.capsuleBorderColor
+                    border.width: root.theme.capsuleBorderWidth
                     Row {
                         anchors.centerIn: parent
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         AtmoIcon {
                             icon: "trash"
-                            color: clrh.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+                            color: clrh.containsMouse ? root.theme.mError : root.theme.mOnSurfaceVariant
                         }
                         NText {
                             text: pluginApi?.tr("panel.clearResult")
-                            color: clrh.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
-                            pointSize: Style.fontSizeS
+                            color: clrh.containsMouse ? root.theme.mError : root.theme.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeS
                         }
                     }
                     MouseArea {
@@ -281,7 +281,7 @@ Item {
         }
         Column {
             width: parent.width
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             visible: root.colorHistory.length > 0
 
             Item {
@@ -291,10 +291,10 @@ Item {
                 Rectangle {
                     anchors.left:           parent.left
                     anchors.right:          historyLabel.left
-                    anchors.rightMargin:    Style.marginS
+                    anchors.rightMargin:    root.theme.marginS
                     anchors.verticalCenter: parent.verticalCenter
                     height:  1
-                    color:   AtmoColor.mOnSurfaceVariant
+                    color:   root.theme.mOnSurfaceVariant
                     opacity: 0.3
                 }
 
@@ -302,18 +302,18 @@ Item {
                     id:              historyLabel
                     anchors.centerIn: parent
                     text:             pluginApi?.tr("panel.history")
-                    color:            AtmoColor.mOnSurfaceVariant
-                    pointSize:        Style.fontSizeXS
+                    color:            root.theme.mOnSurfaceVariant
+                    pointSize:        root.theme.fontSizeXS
                 }
 
                 Rectangle {
                     anchors.left:           historyLabel.right
-                    anchors.leftMargin:     Style.marginS
+                    anchors.leftMargin:     root.theme.marginS
                     anchors.right:          clearHistoryBtn.left
-                    anchors.rightMargin:    Style.marginS
+                    anchors.rightMargin:    root.theme.marginS
                     anchors.verticalCenter: parent.verticalCenter
                     height:  1
-                    color:   AtmoColor.mOnSurfaceVariant
+                    color:   root.theme.mOnSurfaceVariant
                     opacity: 0.3
                 }
 
@@ -322,13 +322,13 @@ Item {
                     anchors.right:          parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width:  22; height: 22
-                    radius: Style.radiusS
-                    color:  hhc.containsMouse ? AtmoColor.mError : "transparent"
+                    radius: root.theme.radiusS
+                    color:  hhc.containsMouse ? root.theme.mError : "transparent"
                     AtmoIcon {
                         anchors.centerIn: parent
                         icon:  "trash"
                         scale: 0.75
-                        color: hhc.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+                        color: hhc.containsMouse ? root.theme.mError : root.theme.mOnSurfaceVariant
                     }
                     MouseArea {
                         id:          hhc
@@ -344,7 +344,7 @@ Item {
             }
             Flow {
                 width: parent.width
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 Repeater {
                     model: root.colorHistory
                     delegate: Rectangle {
@@ -352,9 +352,9 @@ Item {
                         required property var modelData
                         width: 28
                         height: 28
-                        radius: Style.radiusS
-                        border.color: hh.containsMouse ? AtmoColor.mPrimary : Style.capsuleBorderColor
-                        border.width: hh.containsMouse ? 2 : Style.capsuleBorderWidth
+                        radius: root.theme.radiusS
+                        border.color: hh.containsMouse ? root.theme.mPrimary : root.theme.capsuleBorderColor
+                        border.width: hh.containsMouse ? 2 : root.theme.capsuleBorderWidth
                         Component.onCompleted: color = historySwatch.modelData
                         MouseArea {
                             id: hh

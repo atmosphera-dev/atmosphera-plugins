@@ -1,12 +1,14 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import qs.Commons
 import qs.Widgets
 import Quickshell.Io
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -15,8 +17,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 600 * Style.uiScaleRatio
-    property real contentPreferredHeight: 400 * Style.uiScaleRatio
+    property real contentPreferredWidth: 600 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 400 * root.theme.uiScaleRatio
 
     property bool playlistViewActive: false 
 
@@ -70,15 +72,15 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginL
+                margins: root.theme.marginL
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             NText {
                 text: root.pluginApi?.tr("panel.title") || ""
-                pointSize: Style.fontSizeL
+                pointSize: root.theme.fontSizeL
                 font.weight: Font.Bold
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -115,31 +117,31 @@ Item {
             }
             // Header
             RowLayout {
-                    spacing: Style.marginL
+                    spacing: root.theme.marginL
                     
                 Rectangle {
                 width: 90
                     height: 30
-                    color: !(root.playlistViewActive) ? AtmoColor.mPrimary : searchArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant 
-                    radius: Style.radiusS
+                    color: !(root.playlistViewActive) ? root.theme.mPrimary : searchArea.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant 
+                    radius: root.theme.radiusS
 
                     RowLayout {
                         anchors {
                             fill: parent
-                            margins: Style.marginS
+                            margins: root.theme.marginS
                         }
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         
                         AtmoIcon {
                             Layout.alignment: Qt.AlignVCenter
                             icon: "search"
-                            color: searchArea.containsMouse ? AtmoColor.mSurfaceVariant : !(root.playlistViewActive) ? AtmoColor.mSurfaceVariant : AtmoColor.mOnSurface
+                            color: searchArea.containsMouse ? root.theme.mSurfaceVariant : !(root.playlistViewActive) ? root.theme.mSurfaceVariant : root.theme.mOnSurface
                         }
                             
                         NText {
-                            pointSize: Style.fontSizeM
+                            pointSize: root.theme.fontSizeM
                             text: pluginApi?.tr("panel.search")
-                            color: searchArea.containsMouse ? AtmoColor.mSurfaceVariant : !(root.playlistViewActive) ? AtmoColor.mSurfaceVariant : AtmoColor.mOnSurface
+                            color: searchArea.containsMouse ? root.theme.mSurfaceVariant : !(root.playlistViewActive) ? root.theme.mSurfaceVariant : root.theme.mOnSurface
                         }
                     }
 
@@ -156,26 +158,26 @@ Item {
                 Rectangle {
                     width: 110
                     height: 30
-                    color: root.playlistViewActive ? AtmoColor.mPrimary : playlistArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurfaceVariant 
-                    radius: Style.radiusS
+                    color: root.playlistViewActive ? root.theme.mPrimary : playlistArea.containsMouse ? root.theme.mHover : root.theme.mSurfaceVariant 
+                    radius: root.theme.radiusS
 
                     RowLayout {
                         anchors {
                             fill: parent
-                            margins: Style.marginS
+                            margins: root.theme.marginS
                         }
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                             
                         AtmoIcon {
                             Layout.alignment: Qt.AlignVCenter
                             icon: "playlist"
-                            color: playlistArea.containsMouse ? AtmoColor.mSurfaceVariant : root.playlistViewActive ? AtmoColor.mSurfaceVariant : AtmoColor.mOnSurface
+                            color: playlistArea.containsMouse ? root.theme.mSurfaceVariant : root.playlistViewActive ? root.theme.mSurfaceVariant : root.theme.mOnSurface
                         }
                             
                         NText {
-                            pointSize: Style.fontSizeM
+                            pointSize: root.theme.fontSizeM
                             text: pluginApi?.tr("panel.playlist")
-                            color: playlistArea.containsMouse ? AtmoColor.mSurfaceVariant : root.playlistViewActive ? AtmoColor.mSurfaceVariant : AtmoColor.mOnSurface
+                            color: playlistArea.containsMouse ? root.theme.mSurfaceVariant : root.playlistViewActive ? root.theme.mSurfaceVariant : root.theme.mOnSurface
 
                         }
                     }
@@ -208,17 +210,17 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusL
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusL
 
                 visible: !playlistViewActive
 
                 ColumnLayout {
                     anchors {
                         fill: parent
-                        margins: Style.marginM
+                        margins: root.theme.marginM
                     }
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     NTextInput {
                         id: searchField
@@ -233,9 +235,9 @@ Item {
                         visible: searchResults.length === 0
                         anchors {
                             fill: parent
-                            margins: Style.marginM
+                            margins: root.theme.marginM
                         }
-                        spacing: Style.marginL
+                        spacing: root.theme.marginL
 
                         Item {
                             height: 50
@@ -244,23 +246,23 @@ Item {
                         AtmoIcon {
                             Layout.alignment: Qt.AlignHCenter
                             icon: "search"
-                            pointSize: Style.fontSizeXXL * 2
+                            pointSize: root.theme.fontSizeXXL * 2
                             
                         }
 
                         NText {
                             Layout.alignment: Qt.AlignHCenter
                             text: pluginApi?.tr("panel.search")
-                            pointSize: Style.fontSizeL
+                            pointSize: root.theme.fontSizeL
                             font.weight: Font.Medium
-                            color: AtmoColor.mPrimary
+                            color: root.theme.mPrimary
                         }
 
                         NText {
                             Layout.alignment: Qt.AlignHCenter
                             text: pluginApi?.tr("panel.search_hint")
-                            pointSize: Style.fontSizeM
-                            color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeM
+                            color: root.theme.mOnSurfaceVariant
                             horizontalAlignment: Text.AlignHCenter
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
@@ -278,16 +280,18 @@ Item {
                         property int selectedIndex: -1
 
                         delegate: Rectangle {
+                            required property int index
+                            required property var modelData
                             width: searchResultsView.width
                             height: 40
-                            color: searchResultsView.selectedIndex === index ? AtmoColor.mPrimary : hovering ? AtmoColor.mHover : AtmoColor.mSurfaceVariant
-                            radius: Style.radiusS
+                            color: searchResultsView.selectedIndex === index ? root.theme.mPrimary : hovering ? root.theme.mHover : root.theme.mSurfaceVariant
+                            radius: root.theme.radiusS
 
                             property bool hovering: false
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.margins: Style.marginM
+                                anchors.margins: root.theme.marginM
 
                                 AtmoIcon {
                                 	icon: (modelData.type === "track")
@@ -327,8 +331,8 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusL
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusL
 
                 visible: playlistViewActive
 
@@ -341,16 +345,18 @@ Item {
                     property int selectedIndex: -1
 
                     delegate: Rectangle {
+                        required property int index
+                        required property var modelData
                         width: playlistList.width
                         height: 40
-                        color: playlistList.selectedIndex === index ? AtmoColor.mPrimary : hovering ? AtmoColor.mHover : AtmoColor.mSurfaceVariant
-                        radius: Style.radiusS
+                        color: playlistList.selectedIndex === index ? root.theme.mPrimary : hovering ? root.theme.mHover : root.theme.mSurfaceVariant
+                        radius: root.theme.radiusS
 
                         property bool hovering: false
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
+                            anchors.margins: root.theme.marginM
 
                             NText {
                                 text: modelData.name

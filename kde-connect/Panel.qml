@@ -12,6 +12,7 @@ import Quickshell
 
 // Panel Component
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginPanelSlot)
@@ -22,8 +23,8 @@ Item {
   // SmartPanel
   readonly property var geometryPlaceholder: panelContainer
 
-  property real contentPreferredWidth: 440 * Style.uiScaleRatio
-  property real contentPreferredHeight: 360 * Style.uiScaleRatio * Settings.data.ui.fontDefaultScale
+  property real contentPreferredWidth: 440 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 360 * root.theme.uiScaleRatio * Settings.data.ui.fontDefaultScale
 
   readonly property bool allowAttach: true
 
@@ -118,32 +119,32 @@ Item {
 
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NBox {
         id: headerBox
         Layout.fillWidth: true
-        implicitHeight: headerRow.implicitHeight + (Style.marginXL)
+        implicitHeight: headerRow.implicitHeight + (root.theme.marginXL)
 
         RowLayout {
           id: headerRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: "device-mobile"
-            pointSize: Style.fontSizeXXL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXXL
+            color: root.theme.mPrimary
           }
 
           NText {
             text: pluginApi?.tr("panel.title")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           AtmoIconButton {
@@ -151,7 +152,7 @@ Item {
             readonly property bool multipleDevices: KDEConnect.devices.length > 1
             icon: "swipe"
             tooltipText: multipleDevices ? pluginApi?.tr("panel.other-devices") : ""
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: {
               deviceSwitcherOpen = !deviceSwitcherOpen
             }
@@ -167,7 +168,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: {
               if (pluginApi)
                 pluginApi.withCurrentScreen(s => pluginApi.closePanel(s));
@@ -195,31 +196,31 @@ Item {
 
         Rectangle {
           Layout.fillWidth: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           Component.onCompleted: {
-            root.contentPreferredHeight = headerBox.height + contentLayout.implicitHeight + (Style.marginL * 8)
+            root.contentPreferredHeight = headerBox.height + contentLayout.implicitHeight + (root.theme.marginL * 8)
           }
 
           Component.onDestruction: {
-            root.contentPreferredHeight = 360 * Style.uiScaleRatio * Settings.data.ui.fontDefaultScale
+            root.contentPreferredHeight = 360 * root.theme.uiScaleRatio * Settings.data.ui.fontDefaultScale
           }
 
           ColumnLayout {
             id: contentLayout
             anchors {
               fill: parent
-              margins: Style.marginL
+              margins: root.theme.marginL
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             RowLayout {
               NText {
                 text: root.mainDevice.name
-                pointSize: Style.fontSizeXXL
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeXXL
+                font.weight: root.theme.fontWeightBold
+                color: root.theme.mOnSurface
                 Layout.fillWidth: true
               }
 
@@ -290,10 +291,10 @@ Item {
             id: deviceStatsWithPhone
 
             RowLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               Rectangle {
-                width: 100 * Style.uiScaleRatio
+                width: 100 * root.theme.uiScaleRatio
                 color: "transparent"
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignCenter
@@ -307,7 +308,7 @@ Item {
               }
 
               Item {
-                width: Style.marginL
+                width: root.theme.marginL
               }
 
               // Stats Grid
@@ -315,120 +316,120 @@ Item {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
                 columns: 1
-                rowSpacing: Style.marginL
+                rowSpacing: root.theme.marginL
 
                 // Battery Section
                 RowLayout {
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
 
                   AtmoIcon {
                     icon: deviceData.getBatteryIcon(root.mainDevice.battery, root.mainDevice.charging)
-                    pointSize: Style.fontSizeXXXL
+                    pointSize: root.theme.fontSizeXXXL
                     applyUiScale: true
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                   }
 
                   ColumnLayout {
-                    spacing: 2 * Style.uiScaleRatio
+                    spacing: 2 * root.theme.uiScaleRatio
 
                     NText {
                       text: pluginApi?.tr("panel.card.battery")
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurface
                     }
 
                     NText {
                       text: root.mainDevice.battery < 0 ? pluginApi?.tr("panel.unknown") : (root.mainDevice.battery + "%")
-                      pointSize: Style.fontSizeL
-                      font.weight: Style.fontWeightMedium
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeL
+                      font.weight: root.theme.fontWeightMedium
+                      color: root.theme.mOnSurface
                     }
                   }
                 }
 
                 // Network Type Section
                 RowLayout {
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
 
                   AtmoIcon {
                     icon: deviceData.getCellularTypeIcon(root.mainDevice.cellularNetworkType)
-                    pointSize: Style.fontSizeXXXL
+                    pointSize: root.theme.fontSizeXXXL
                     applyUiScale: true
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                   }
 
                   ColumnLayout {
-                    spacing: 2 * Style.uiScaleRatio
+                    spacing: 2 * root.theme.uiScaleRatio
 
                     NText {
                       text: pluginApi?.tr("panel.card.network")
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurface
                     }
 
                     NText {
                       text: root.mainDevice.cellularNetworkType || pluginApi?.tr("panel.unknown")
-                      pointSize: Style.fontSizeL
-                      font.weight: Style.fontWeightMedium
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeL
+                      font.weight: root.theme.fontWeightMedium
+                      color: root.theme.mOnSurface
                     }
                   }
                 }
 
                 // Signal Strength Section
                 RowLayout {
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
 
                   AtmoIcon {
                     icon: deviceData.getCellularStrengthIcon(root.mainDevice.cellularNetworkStrength)
-                    pointSize: Style.fontSizeXXXL
+                    pointSize: root.theme.fontSizeXXXL
                     applyUiScale: true
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                   }
 
                   ColumnLayout {
-                    spacing: 2 * Style.uiScaleRatio
+                    spacing: 2 * root.theme.uiScaleRatio
 
                     NText {
                       text: pluginApi?.tr("panel.card.signal-strength")
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurface
                     }
 
                     NText {
                       text: deviceData.getSignalStrengthText(root.mainDevice.cellularNetworkStrength)
-                      pointSize: Style.fontSizeL
-                      font.weight: Style.fontWeightMedium
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeL
+                      font.weight: root.theme.fontWeightMedium
+                      color: root.theme.mOnSurface
                     }
                   }
                 }
 
                 // Notifications Section
                 RowLayout {
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
 
                   AtmoIcon {
                     icon: "notification"
-                    pointSize: Style.fontSizeXXXL
+                    pointSize: root.theme.fontSizeXXXL
                     applyUiScale: true
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                   }
 
                   ColumnLayout {
-                    spacing: 2 * Style.uiScaleRatio
+                    spacing: 2 * root.theme.uiScaleRatio
 
                     NText {
                       text: pluginApi?.tr("panel.card.notifications")
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurface
                     }
 
                     NText {
                       text: root.mainDevice.notificationIds.length
-                      pointSize: Style.fontSizeL
-                      font.weight: Style.fontWeightMedium
-                      color: AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeL
+                      font.weight: root.theme.fontWeightMedium
+                      color: root.theme.mOnSurface
                     }
                   }
                 }
@@ -445,22 +446,22 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             anchors {
               fill: parent
-              margins: Style.marginL
+              margins: root.theme.marginL
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             RowLayout {
               NText {
                 text: root.mainDevice.name
-                pointSize: Style.fontSizeXXL
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeXXL
+                font.weight: root.theme.fontWeightBold
+                color: root.theme.mOnSurface
                 Layout.fillWidth: true
               }
             }
@@ -472,8 +473,8 @@ Item {
 
               ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginM
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginM
+                spacing: root.theme.marginM
 
                 NButton {
                   text: pluginApi?.tr("panel.pair")
@@ -486,12 +487,12 @@ Item {
 
                 RowLayout {
                   Layout.alignment: Qt.AlignHCenter
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
 
                   AtmoIcon {
                     icon: "key"
-                    pointSize: Style.fontSizeXL
-                    color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeXL
+                    color: root.theme.mOnSurface
                     Layout.alignment: Qt.AlignHCenter
                     opacity: root.mainDevice.pairRequested ? 1.0 : 0.0
                   }
@@ -499,9 +500,9 @@ Item {
                   NText {
                     text: root.mainDevice.verificationKey
                     Layout.alignment: Qt.AlignHCenter
-                    pointSize: Style.fontSizeL
-                    font.weight: Style.fontWeightBold
-                    color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeL
+                    font.weight: root.theme.fontWeightBold
+                    color: root.theme.mOnSurface
                     opacity: root.mainDevice.pairRequested ? 1.0 : 0.0
                   }
                 }
@@ -509,7 +510,7 @@ Item {
                 NBusyIndicator {
                   Layout.alignment: Qt.AlignHCenter
                   opacity: root.mainDevice.pairRequested ? 1.0 : 0.0
-                  size: Style.baseWidgetSize * 0.5
+                  size: root.theme.baseWidgetSize * 0.5
                   running: root.mainDevice.pairRequested
                 }
               }
@@ -524,14 +525,14 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             id: emptyState
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             Item {
               Layout.fillHeight: true
@@ -539,8 +540,8 @@ Item {
 
             AtmoIcon {
               icon: "device-mobile-off"
-              pointSize: 48 * Style.uiScaleRatio
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: 48 * root.theme.uiScaleRatio
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignHCenter
             }
 
@@ -548,8 +549,8 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.kdeconnect-error.no-devices")
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignCenter
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
@@ -569,14 +570,14 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             id: emptyState
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             Item {
               Layout.fillHeight: true
@@ -584,8 +585,8 @@ Item {
 
             AtmoIcon {
               icon: "device-mobile-off"
-              pointSize: 48 * Style.uiScaleRatio
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: 48 * root.theme.uiScaleRatio
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignHCenter
             }
 
@@ -593,8 +594,8 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.kdeconnect-error.device-unavailable")
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignCenter
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
@@ -627,14 +628,14 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             id: emptyState
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             Item {
               Layout.fillHeight: true
@@ -642,8 +643,8 @@ Item {
 
             AtmoIcon {
               icon: "exclamation-circle"
-              pointSize: 48 * Style.uiScaleRatio
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: 48 * root.theme.uiScaleRatio
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignHCenter
             }
 
@@ -651,8 +652,8 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.busctl-error.unavailable-title")
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignCenter
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
@@ -660,8 +661,8 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.busctl-error.unavailable-desc")
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignCenter
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
@@ -682,14 +683,14 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             id: emptyState
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             Item {
               Layout.fillHeight: true
@@ -697,8 +698,8 @@ Item {
 
             AtmoIcon {
               icon: "exclamation-circle"
-              pointSize: 48 * Style.uiScaleRatio
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: 48 * root.theme.uiScaleRatio
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignHCenter
             }
 
@@ -706,8 +707,8 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.kdeconnect-error.unavailable-title")
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignCenter
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
@@ -715,8 +716,8 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.kdeconnect-error.unavailable-desc")
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
               Layout.alignment: Qt.AlignCenter
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
@@ -737,21 +738,21 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           NScrollView{
             horizontalPolicy: ScrollBar.AlwaysOff
             verticalPolicy: ScrollBar.AsNeeded
             contentWidth: parent.width
             reserveScrollbarSpace: false
-            gradientColor: AtmoColor.mSurface
+            gradientColor: root.theme.mSurface
 
             ColumnLayout {
               id: emptyState
               anchors.fill: parent
-              anchors.margins: Style.marginM
-              spacing: Style.marginM
+              anchors.margins: root.theme.marginM
+              spacing: root.theme.marginM
 
               Repeater {
                 model: KDEConnect.devices
@@ -761,7 +762,7 @@ Item {
                   required property var modelData
                   text: modelData.name
                   Layout.fillWidth: true
-                  backgroundColor: modelData.id === root.mainDevice?.id ? AtmoColor.mSecondary : AtmoColor.mPrimary
+                  backgroundColor: modelData.id === root.mainDevice?.id ? root.theme.mSecondary : root.theme.mPrimary
 
                   onClicked: {
                     root.settingsConsumer?.selectDevice(modelData.id, root.pluginApi);

@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Services.System
 import qs.Services.Compositor
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -22,15 +22,15 @@ AtmoIconButton {
     tooltipApi: root.pluginApi
     tooltipText: pluginApi?.tr("tooltip")
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
-    baseSize: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    baseSize: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
     applyUiScale: false
-    customRadius: Style.radiusL
-    colorBg: Style.capsuleColor
-    colorFg: AtmoColor.mOnSurface
+    customRadius: root.theme.radiusL
+    colorBg: root.theme.capsuleColor
+    colorFg: root.theme.mOnSurface
     colorBorder: "transparent"
     colorBorderHover: "transparent"
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     readonly property string screenshotMode: 
         pluginApi?.pluginSettings?.mode || 

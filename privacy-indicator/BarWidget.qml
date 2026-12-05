@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -21,9 +22,9 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real barHeight: root.hostLayout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real barHeight: root.hostLayout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.hostLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   // Access main instance for state
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
@@ -46,18 +47,18 @@ Item {
   property string activeColorKey: cfg.activeColor ?? defaults.activeColor ?? "primary"
   property string inactiveColorKey: cfg.inactiveColor ?? defaults.inactiveColor ?? "none"
 
-  readonly property color activeColor: AtmoColor.resolveColorKey(activeColorKey)
-  readonly property color inactiveColor: inactiveColorKey === "none" ? Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.3) : AtmoColor.resolveColorKey(inactiveColorKey)
+  readonly property color activeColor: root.theme.resolveColorKey(activeColorKey)
+  readonly property color inactiveColor: inactiveColorKey === "none" ? Qt.alpha(root.theme.mOnSurfaceVariant, 0.3) : root.theme.resolveColorKey(inactiveColorKey)
   readonly property color micColor: micActive ? activeColor : inactiveColor
   readonly property color camColor: camActive ? activeColor : inactiveColor
   readonly property color scrColor: scrActive ? activeColor : inactiveColor
 
   readonly property bool isVisible: !hideInactive || micActive || camActive || scrActive
 
-  property real margins: removeMargins ? 0 : Style.marginM * 2
+  property real margins: removeMargins ? 0 : root.theme.marginM * 2
 
-  readonly property real contentWidth: isVertical ? (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight) : Math.round(layout.implicitWidth + margins)
-  readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight)
+  readonly property real contentWidth: isVertical ? (root.hostLayout?.capsuleHeight ?? root.theme.capsuleHeight) : Math.round(layout.implicitWidth + margins)
+  readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : (root.hostLayout?.capsuleHeight ?? root.theme.capsuleHeight)
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -86,14 +87,14 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusM
-    color: Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusM
+    color: root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Item {
       id: layout

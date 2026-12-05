@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -6,6 +8,7 @@ import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -26,12 +29,12 @@ Item {
     readonly property string screenName: screen ? screen.name : ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
     readonly property real contentWidth: {
         if (isVertical) return root.capsuleHeight;
-        return columnIndicator.implicitWidth + Style.marginM * 2;
+        return columnIndicator.implicitWidth + root.theme.marginM * 2;
     }
     readonly property real contentHeight: root.capsuleHeight
 
@@ -40,29 +43,29 @@ Item {
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        radius: Style.radiusL
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        radius: root.theme.radiusL
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         Row {
             id: columnIndicator
             anchors.centerIn: parent
-            spacing: Style.marginXXS
+            spacing: root.theme.marginXXS
             opacity: isEnabled ? 1.0 : 0.35
 
             Repeater {
                 model: root.maxVisible
 
                 Rectangle {
-                    width: Math.round(4 * Style.uiScaleRatio)
+                    width: Math.round(4 * root.theme.uiScaleRatio)
                     height: root.capsuleHeight * 0.5
-                    radius: Style.radiusXXXS
-                    color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+                    radius: root.theme.radiusXXXS
+                    color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
                 }
             }
         }
@@ -72,12 +75,12 @@ Item {
     Rectangle {
         anchors.bottom: visualCapsule.bottom
         anchors.horizontalCenter: visualCapsule.horizontalCenter
-        anchors.bottomMargin: Style.marginXXXS
-        width: Math.round(4 * Style.uiScaleRatio)
-        height: Math.round(4 * Style.uiScaleRatio)
-        radius: Math.round(2 * Style.uiScaleRatio)
+        anchors.bottomMargin: root.theme.marginXXXS
+        width: Math.round(4 * root.theme.uiScaleRatio)
+        height: Math.round(4 * root.theme.uiScaleRatio)
+        radius: Math.round(2 * root.theme.uiScaleRatio)
         visible: isEnabled
-        color: isRunning ? AtmoColor.mPrimary : AtmoColor.mSecondary
+        color: isRunning ? root.theme.mPrimary : root.theme.mSecondary
     }
 
     function openWidgetMenu() {

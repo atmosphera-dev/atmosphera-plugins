@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var username: pluginApi?.field("username")
@@ -14,7 +14,7 @@ ColumnLayout {
   readonly property var total: pluginApi?.field("showTotal")
   readonly property var labels: pluginApi?.field("showLabels")
   readonly property bool settingsDirty: false
-  spacing: Style.marginM
+  spacing: root.theme.marginM
   NPluginSettingsField {
     field: root.username
     NTextInput {
@@ -41,8 +41,8 @@ ColumnLayout {
   }
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
   NPluginSettingsField {
     field: root.layout

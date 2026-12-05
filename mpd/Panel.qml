@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 import "state.js" as State
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginPanelSlot)
@@ -13,8 +13,8 @@ Item {
 
   // SmartPanel required properties
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 340 * Style.uiScaleRatio
-  property real contentPreferredHeight: 130 * Style.uiScaleRatio
+  property real contentPreferredWidth: 340 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 130 * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
 
   anchors.fill: parent
@@ -123,27 +123,27 @@ Item {
     Rectangle {
       anchors {
         fill: parent
-        margins: Style.marginS
+        margins: root.theme.marginS
       }
-      color: Style.capsuleColor
-      radius: Style.radiusL
-      border.color: Style.capsuleBorderColor
-      border.width: Style.capsuleBorderWidth
+      color: root.theme.capsuleColor
+      radius: root.theme.radiusL
+      border.color: root.theme.capsuleBorderColor
+      border.width: root.theme.capsuleBorderWidth
 
       RowLayout {
         anchors {
           fill: parent
-          margins: Style.marginM
+          margins: root.theme.marginM
         }
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         // Cover art box — always present; AtmoIcon is fallback when no embedded art
         Rectangle {
-          width: 80 * Style.uiScaleRatio
-          height: 80 * Style.uiScaleRatio
+          width: 80 * root.theme.uiScaleRatio
+          height: 80 * root.theme.uiScaleRatio
           Layout.alignment: Qt.AlignVCenter
-          radius: Style.radiusL
-          color: AtmoColor.mSurfaceVariant
+          radius: root.theme.radiusL
+          color: root.theme.mSurfaceVariant
           clip: true
 
           // Through the shared image owner; a failure is labelled.
@@ -159,7 +159,7 @@ Item {
             anchors.centerIn: parent
             visible: coverImage.status !== Image.Ready
             icon: "music-note"
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             applyUiScale: true
           }
         }
@@ -173,8 +173,8 @@ Item {
           NText {
             visible: root.songArtist !== ""
             text: root.songArtist
-            color: AtmoColor.mOnSurface
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurface
+            pointSize: root.theme.fontSizeS
             font.weight: Font.Medium
             elide: Text.ElideRight
             Layout.fillWidth: true
@@ -182,8 +182,8 @@ Item {
 
           NText {
             text: root.songTitle
-            color: AtmoColor.mOnSurface
-            pointSize: Style.fontSizeM
+            color: root.theme.mOnSurface
+            pointSize: root.theme.fontSizeM
             font.weight: Font.Bold
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
@@ -192,8 +192,8 @@ Item {
           NText {
             visible: root.songAlbum !== ""
             text: root.songAlbum
-            color: AtmoColor.mOnSurface
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurface
+            pointSize: root.theme.fontSizeS
             opacity: 0.7
             elide: Text.ElideRight
             Layout.fillWidth: true

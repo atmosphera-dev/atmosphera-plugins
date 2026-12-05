@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -11,8 +11,8 @@ Item {
     
     readonly property var mainWidget: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
-    property real contentPreferredWidth: 260 * Style.uiScaleRatio
-    property real contentPreferredHeight: 180 * Style.uiScaleRatio
+    property real contentPreferredWidth: 260 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 180 * root.theme.uiScaleRatio
     
     readonly property var geometryPlaceholder: mainLayout
     readonly property bool allowAttach: true
@@ -22,57 +22,79 @@ Item {
     ColumnLayout {
         id: mainLayout
         anchors.centerIn: parent
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         // ===== Grid controls override =====
         Rectangle {
             id: controlCapsule
-            Layout.preferredWidth: root.contentPreferredWidth - (Style.marginM * 2)
-            Layout.preferredHeight: 140 * Style.uiScaleRatio
-            color: AtmoColor.mSurfaceVariant
-            radius: Style.radiusM
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            Layout.preferredWidth: root.contentPreferredWidth - (root.theme.marginM * 2)
+            Layout.preferredHeight: 140 * root.theme.uiScaleRatio
+            color: root.theme.mSurfaceVariant
+            radius: root.theme.radiusM
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginM
-                spacing: Style.marginS
+                anchors.margins: root.theme.marginM
+                spacing: root.theme.marginS
 
                 NText {
                     text: pluginApi?.tr("popup.title")
                     font.weight: Font.Bold
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurface
                     Layout.alignment: Qt.AlignHCenter
                 }
 
                 GridLayout {
                     columns: 4
-                    rowSpacing: Style.marginS
-                    columnSpacing: Style.marginS
+                    rowSpacing: root.theme.marginS
+                    columnSpacing: root.theme.marginS
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
                     // Automatic & disengaged
-                    SelectorButton { text: pluginApi?.tr("popup.auto"); level: "auto"; Layout.columnSpan: 2; Layout.fillWidth: true }
-                    SelectorButton { text: pluginApi?.tr("popup.full-out"); level: "disengaged"; Layout.columnSpan: 2; Layout.fillWidth: true }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.auto"); level: "auto"; Layout.columnSpan: 2; Layout.fillWidth: true }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.full-out"); level: "disengaged"; Layout.columnSpan: 2; Layout.fillWidth: true }
 
                     // Numeric steps
-                    SelectorButton { text: pluginApi?.tr("popup.level-0"); level: "0" }
-                    SelectorButton { text: pluginApi?.tr("popup.level-1"); level: "1" }
-                    SelectorButton { text: pluginApi?.tr("popup.level-2"); level: "2" }
-                    SelectorButton { text: pluginApi?.tr("popup.level-3"); level: "3" }
-                    SelectorButton { text: pluginApi?.tr("popup.level-4"); level: "4" }
-                    SelectorButton { text: pluginApi?.tr("popup.level-5"); level: "5" }
-                    SelectorButton { text: pluginApi?.tr("popup.level-6"); level: "6" }
-                    SelectorButton { text: pluginApi?.tr("popup.level-7"); level: "7" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-0"); level: "0" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-1"); level: "1" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-2"); level: "2" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-3"); level: "3" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-4"); level: "4" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-5"); level: "5" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-6"); level: "6" }
+                    SelectorButton {
+                      theme: root.theme
+                      text: pluginApi?.tr("popup.level-7"); level: "7" }
                 }
             }
         }
     }
 
     component SelectorButton: MouseArea {
+        id: themeSelectorButton
+        property var theme
         property string text: ""
         property string level: ""
         
@@ -84,12 +106,12 @@ Item {
             : level === (root.mainWidget?.levelAuto ?? "auto") ? (root.mainWidget?.autoIsNeutral ?? true)
             : (root.mainWidget?.activeIsNeutral ?? false)
         readonly property string stateColor:
-            level === (root.mainWidget?.levelOff ?? "0") ? (root.mainWidget?.colorLevel0 ?? AtmoColor.mError)
-            : level === (root.mainWidget?.levelAuto ?? "auto") ? (root.mainWidget?.colorAuto ?? Style.capsuleColor)
-            : (root.mainWidget?.colorActive ?? AtmoColor.mPrimary)
+            level === (root.mainWidget?.levelOff ?? "0") ? (root.mainWidget?.colorLevel0 ?? themeSelectorButton.theme.mError)
+            : level === (root.mainWidget?.levelAuto ?? "auto") ? (root.mainWidget?.colorAuto ?? themeSelectorButton.theme.capsuleColor)
+            : (root.mainWidget?.colorActive ?? themeSelectorButton.theme.mPrimary)
 
-        implicitWidth: 52 * Style.uiScaleRatio
-        implicitHeight: 28 * Style.uiScaleRatio
+        implicitWidth: 52 * themeSelectorButton.theme.uiScaleRatio
+        implicitHeight: 28 * themeSelectorButton.theme.uiScaleRatio
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
         
@@ -101,8 +123,8 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: Style.radiusS
-            color: parent.isSelected ? parent.stateColor : AtmoColor.mSurface
+            radius: themeSelectorButton.theme.radiusS
+            color: parent.isSelected ? parent.stateColor : themeSelectorButton.theme.mSurface
             opacity: parent.isSelected ? 1.0 : (parent.containsMouse ? 0.85 : 0.5)
         }
 
@@ -110,8 +132,8 @@ Item {
             anchors.centerIn: parent
             text: parent.text
             font.weight: parent.isSelected ? Font.Bold : Font.Normal
-            pointSize: Style.fontSizeS
-            color: (parent.isSelected && !parent.stateNeutral) ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+            pointSize: themeSelectorButton.theme.fontSizeS
+            color: (parent.isSelected && !parent.stateNeutral) ? themeSelectorButton.theme.mOnPrimary : themeSelectorButton.theme.mOnSurface
         }
     }
 }

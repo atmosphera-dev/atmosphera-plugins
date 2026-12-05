@@ -1,12 +1,14 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 import "../utils"
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     signal regionSelected(real x, real y, real w, real h, var screen)
     signal cancelled()
@@ -251,30 +253,30 @@ Item {
                 visible: win.selW > 30 && win.selH > 10
                 z: 10
                 opacity: win.fadeOpacity
-                width: _szText.implicitWidth + Style.marginL
-                height: _szText.implicitHeight + Style.marginS * 2
+                width: _szText.implicitWidth + root.theme.marginL
+                height: _szText.implicitHeight + root.theme.marginS * 2
                 radius: height / 2
                 color: Qt.rgba(0, 0, 0, 0.85)
                 border.color: Qt.rgba(1, 1, 1, 0.2)
-                border.width: Style.borderS
+                border.width: root.theme.borderS
                 x: Math.max(4, Math.min(win.selX + win.selW/2 - width/2, win.width - width - 4))
-                y: win.selY > 48 ? win.selY - height - Style.marginS : win.selY + win.selH + Style.marginS
+                y: win.selY > 48 ? win.selY - height - root.theme.marginS : win.selY + win.selH + root.theme.marginS
                 NText {
                     id: _szText
                     anchors.centerIn: parent
                     font.weight: Font.Bold
                     text: Math.round(win.selW * parent.dpr) + " × " + Math.round(win.selH * parent.dpr)
                     color: "white"
-                    pointSize: Style.fontSizeXS
+                    pointSize: root.theme.fontSizeXS
                 }
             }
             Rectangle {
                 visible: !win.dragging && win.selW < 4
                 z: 10
                 opacity: win.fadeOpacity
-                width: _coordText.implicitWidth + Style.marginM
-                height: _coordText.implicitHeight + Style.marginXS * 2
-                radius: Style.radiusS
+                width: _coordText.implicitWidth + root.theme.marginM
+                height: _coordText.implicitHeight + root.theme.marginXS * 2
+                radius: root.theme.radiusS
                 color: Qt.rgba(0, 0, 0, 0.75)
                 x: { var bx = win.mouseX + 20; return bx + width > win.width - 4 ? win.mouseX - width - 20 : bx }
                 y: { var by = win.mouseY + 20; return by + height > win.height - 4 ? win.mouseY - height - 20 : by }
@@ -283,35 +285,35 @@ Item {
                     anchors.centerIn: parent
                     text: Math.round(win.mouseX) + ", " + Math.round(win.mouseY)
                     color: Qt.rgba(1,1,1,0.9)
-                    pointSize: Style.fontSizeXS
+                    pointSize: root.theme.fontSizeXS
                 }
             }
             Rectangle {
-                anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: Style.marginXL }
+                anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: root.theme.marginXL }
                 z: 10
                 opacity: win.fadeOpacity * 0.9
-                width: _hintRow.implicitWidth + Style.marginXL
-                height: _hintRow.implicitHeight + Style.marginS * 2
+                width: _hintRow.implicitWidth + root.theme.marginXL
+                height: _hintRow.implicitHeight + root.theme.marginS * 2
                 radius: height / 2
                 color: Qt.rgba(0, 0, 0, 0.75)
                 border.color: Qt.rgba(1,1,1,0.1)
-                border.width: Style.borderS
+                border.width: root.theme.borderS
                 Row {
                     id: _hintRow
                     anchors.centerIn: parent
                     spacing: 0
-                    NText { text: pluginApi?.tr("regionSelector.drag");        color: Qt.rgba(1,1,1,0.7); pointSize: Style.fontSizeXS; font.weight: Font.Bold }
-                    NText { text: pluginApi?.tr("regionSelector.toSelect");    color: Qt.rgba(1,1,1,0.4); pointSize: Style.fontSizeXS }
-                    Item { width: Style.marginL; height: 1; visible: !root.isNiri }
-                    Rectangle { width: Style.borderS; height: 14; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: !root.isNiri }
-                    Item { width: Style.marginL; height: 1; visible: !root.isNiri }
-                    NText { text: pluginApi?.tr("regionSelector.clickWindow"); color: Qt.rgba(1,1,1,0.7); pointSize: Style.fontSizeXS; font.weight: Font.Bold; visible: !root.isNiri }
-                    NText { text: pluginApi?.tr("regionSelector.toSnap");      color: Qt.rgba(1,1,1,0.4); pointSize: Style.fontSizeXS; visible: !root.isNiri }
-                    Item { width: Style.marginL; height: 1 }
-                    Rectangle { width: Style.borderS; height: 14; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter }
-                    Item { width: Style.marginL; height: 1 }
-                    NText { text: pluginApi?.tr("regionSelector.esc");         color: Qt.rgba(1,1,1,0.7); pointSize: Style.fontSizeXS; font.weight: Font.Bold }
-                    NText { text: pluginApi?.tr("regionSelector.toCancel");    color: Qt.rgba(1,1,1,0.4); pointSize: Style.fontSizeXS }
+                    NText { text: pluginApi?.tr("regionSelector.drag");        color: Qt.rgba(1,1,1,0.7); pointSize: root.theme.fontSizeXS; font.weight: Font.Bold }
+                    NText { text: pluginApi?.tr("regionSelector.toSelect");    color: Qt.rgba(1,1,1,0.4); pointSize: root.theme.fontSizeXS }
+                    Item { width: root.theme.marginL; height: 1; visible: !root.isNiri }
+                    Rectangle { width: root.theme.borderS; height: 14; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: !root.isNiri }
+                    Item { width: root.theme.marginL; height: 1; visible: !root.isNiri }
+                    NText { text: pluginApi?.tr("regionSelector.clickWindow"); color: Qt.rgba(1,1,1,0.7); pointSize: root.theme.fontSizeXS; font.weight: Font.Bold; visible: !root.isNiri }
+                    NText { text: pluginApi?.tr("regionSelector.toSnap");      color: Qt.rgba(1,1,1,0.4); pointSize: root.theme.fontSizeXS; visible: !root.isNiri }
+                    Item { width: root.theme.marginL; height: 1 }
+                    Rectangle { width: root.theme.borderS; height: 14; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter }
+                    Item { width: root.theme.marginL; height: 1 }
+                    NText { text: pluginApi?.tr("regionSelector.esc");         color: Qt.rgba(1,1,1,0.7); pointSize: root.theme.fontSizeXS; font.weight: Font.Bold }
+                    NText { text: pluginApi?.tr("regionSelector.toCancel");    color: Qt.rgba(1,1,1,0.4); pointSize: root.theme.fontSizeXS }
                 }
             }
             MouseArea {

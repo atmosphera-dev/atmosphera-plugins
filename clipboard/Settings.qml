@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 // Settings page for the clipboard plugin. Rendered inside the
@@ -22,8 +21,9 @@ import qs.Widgets
 // Controls submit explicit field intent. The selected host owns Apply/Reset;
 // this page never reconstructs or publishes a preference snapshot.
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // Injected by the shell after instantiation. Always null-guard every
   // access with optional chaining (?.) — per docs/specs/plugin-qml-idioms.md.
@@ -45,7 +45,7 @@ ColumnLayout {
     visible: root.pluginApi?.scopeKind === "instance"
     text: root.pluginApi?.tr("settings.shared-effect")
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
 
   // maxHistorySize limits this context's projection, not shared content.

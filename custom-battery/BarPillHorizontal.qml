@@ -7,6 +7,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  property var theme
   id: root
 
   required property ShellScreen screen
@@ -49,21 +50,21 @@ Item {
   property bool showPill: false
   property bool shouldAnimateHide: false
 
-  readonly property int pillHeight: barLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
-  readonly property real barFontSize: barLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screen?.name)
+  readonly property int pillHeight: barLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
+  readonly property real barFontSize: barLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screen?.name)
   readonly property int pillPaddingHorizontal: Math.round(pillHeight * 0.2)
   readonly property int pillOverlap: Math.round(pillHeight * 0.5)
   readonly property int pillMaxWidth: textInsideIcon ? 0 : Math.max(1, Math.round(textItem.implicitWidth + pillPaddingHorizontal * 2 + pillOverlap))
 
   readonly property color bgColor: {
     if (transparentBackground) return "transparent";
-    if (hovered && !textInsideIcon) return AtmoColor.mHover;
+    if (hovered && !textInsideIcon) return root.theme.mHover;
     if (customBackgroundColor.a > 0) return customBackgroundColor;
-    return Style.capsuleColor;
+    return root.theme.capsuleColor;
   }
-  readonly property color fgColor: hovered ? AtmoColor.mOnHover : (customTextIconColor.a > 0) ? customTextIconColor : AtmoColor.mOnSurface
+  readonly property color fgColor: hovered ? root.theme.mOnHover : (customTextIconColor.a > 0) ? customTextIconColor : root.theme.mOnSurface
 
-  readonly property real iconSize: Style.toOdd(pillHeight * 0.48)
+  readonly property real iconSize: root.theme.toOdd(pillHeight * 0.48)
 
   readonly property real baseIconWidth: hasIcon ? (root.iconSource !== "" ? Math.round(36 * (pillHeight * 0.75 / 24)) + Math.round(pillHeight * 0.45) : pillHeight) : 0
 
@@ -92,17 +93,17 @@ Item {
     id: pillBackground
     width: root.isVertical ? root.pillHeight : (collapseToIcon ? baseIconWidth : root.width)
     height: root.isVertical ? baseIconWidth : pillHeight
-    radius: Style.radiusM
+    radius: root.theme.radiusM
     color: root.bgColor
     anchors.centerIn: parent
-    border.color: Style.capsuleBorderColor
+    border.color: root.theme.capsuleBorderColor
     border.width: 0
 
 
     Behavior on color {
-      enabled: !AtmoColor.isTransitioning
+      enabled: !root.theme.isTransitioning
       ColorAnimation {
-        duration: Style.animationFast
+        duration: root.theme.animationFast
         easing.type: Easing.InOutQuad
       }
     }
@@ -120,13 +121,13 @@ Item {
       return oppositeDirection ? (iconCircle.x + iconCircle.width / 2) : (iconCircle.x + iconCircle.width / 2) - width;
     }
 
-    opacity: revealed ? Style.opacityFull : Style.opacityNone
+    opacity: revealed ? root.theme.opacityFull : root.theme.opacityNone
     color: "transparent" // Make pill background transparent to avoid double opacity
 
-    topLeftRadius: oppositeDirection ? 0 : Style.radiusM
-    bottomLeftRadius: oppositeDirection ? 0 : Style.radiusM
-    topRightRadius: oppositeDirection ? Style.radiusM : 0
-    bottomRightRadius: oppositeDirection ? Style.radiusM : 0
+    topLeftRadius: oppositeDirection ? 0 : root.theme.radiusM
+    bottomLeftRadius: oppositeDirection ? 0 : root.theme.radiusM
+    topRightRadius: oppositeDirection ? root.theme.radiusM : 0
+    bottomRightRadius: oppositeDirection ? root.theme.radiusM : 0
     anchors.verticalCenter: parent.verticalCenter
 
     NText {
@@ -137,9 +138,9 @@ Item {
           return (parent.width - width) / 2;
 
         var centerX = (parent.width - width) / 2;
-        var offset = oppositeDirection ? Style.marginXS : -Style.marginXS;
+        var offset = oppositeDirection ? root.theme.marginXS : -root.theme.marginXS;
         if (forceOpen) {
-          offset += oppositeDirection ? -Style.marginXXS : Style.marginXXS;
+          offset += oppositeDirection ? -root.theme.marginXXS : root.theme.marginXXS;
         }
         return centerX + offset;
       }
@@ -153,14 +154,14 @@ Item {
     Behavior on width {
       enabled: showAnim.running || hideAnim.running
       NumberAnimation {
-        duration: Style.animationNormal
+        duration: root.theme.animationNormal
         easing.type: Easing.OutCubic
       }
     }
     Behavior on opacity {
       enabled: showAnim.running || hideAnim.running
       NumberAnimation {
-        duration: Style.animationFast
+        duration: root.theme.animationFast
         easing.type: Easing.OutCubic
       }
     }
@@ -170,7 +171,7 @@ Item {
     id: iconCircle
     width: root.isVertical ? pillHeight : (hasIcon ? (root.iconSource !== "" ? svgContainer.width : pillHeight) : 0)
     height: root.isVertical ? (hasIcon ? (root.iconSource !== "" ? svgContainer.width : pillHeight) : 0) : pillHeight
-    radius: Math.min(Style.radiusL, width / 2)
+    radius: Math.min(root.theme.radiusL, width / 2)
     color: "transparent" // Make icon background transparent to avoid double opacity
     anchors.centerIn: parent
     rotation: root.isVertical ? -90 : 0
@@ -316,7 +317,7 @@ Item {
       property: "width"
       from: 1
       to: pillMaxWidth
-      duration: Style.animationNormal
+      duration: root.theme.animationNormal
       easing.type: Easing.OutCubic
     }
     NumberAnimation {
@@ -324,7 +325,7 @@ Item {
       property: "opacity"
       from: 0
       to: 1
-      duration: Style.animationFast
+      duration: root.theme.animationFast
       easing.type: Easing.OutCubic
     }
     onStarted: {
@@ -357,7 +358,7 @@ Item {
       property: "width"
       from: pillMaxWidth
       to: 1
-      duration: Style.animationNormal
+      duration: root.theme.animationNormal
       easing.type: Easing.InCubic
     }
     NumberAnimation {
@@ -365,7 +366,7 @@ Item {
       property: "opacity"
       from: 1
       to: 0
-      duration: Style.animationFast
+      duration: root.theme.animationFast
       easing.type: Easing.InCubic
     }
     onStopped: {
@@ -377,7 +378,7 @@ Item {
 
   Timer {
     id: showTimer
-    interval: Style.pillDelay
+    interval: root.theme.pillDelay
     onTriggered: {
       if (!showPill) {
         showAnim.start();
@@ -393,7 +394,7 @@ Item {
     onEntered: {
       hovered = true;
       root.entered();
-      root.tooltipApi?.showTooltip?.(root, root.tooltipText, { delayMs: (forceOpen || forceClose) ? Style.tooltipDelay : Style.tooltipDelayLong });
+      root.tooltipApi?.showTooltip?.(root, root.tooltipText, { delayMs: (forceOpen || forceClose) ? root.theme.tooltipDelay : root.theme.tooltipDelayLong });
       if (forceClose) {
         return;
       }

@@ -7,6 +7,7 @@ import qs.Services.System
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -21,9 +22,9 @@ AtmoIconButton {
     readonly property string screenName: screen ? screen.name : ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-    readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+    readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+    readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
     readonly property var mainInstance: pluginApi?.mainInstance
     readonly property bool hideInactive:
@@ -34,7 +35,7 @@ AtmoIconButton {
     property var cfg: pluginApi?.pluginSettings || ({})
     property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
     readonly property string iconColorKey: cfg.iconColor ?? defaults.iconColor ?? "none"
-    readonly property color iconColor: AtmoColor.resolveColorKey(iconColorKey)
+    readonly property color iconColor: root.theme.resolveColorKey(iconColorKey)
 
     readonly property bool shouldShow: !hideInactive || (mainInstance?.isRecording ?? false) || (mainInstance?.isPending ?? false) || (mainInstance?.isReplaying ?? false)
 
@@ -44,15 +45,15 @@ AtmoIconButton {
     implicitHeight: shouldShow ? baseSize : 0
 
     Behavior on opacity {
-        NumberAnimation { duration: Style.animationNormal }
+        NumberAnimation { duration: root.theme.animationNormal }
     }
 
     Behavior on implicitWidth {
-        NumberAnimation { duration: Style.animationNormal }
+        NumberAnimation { duration: root.theme.animationNormal }
     }
 
     Behavior on implicitHeight {
-        NumberAnimation { duration: Style.animationNormal }
+        NumberAnimation { duration: root.theme.animationNormal }
     }
 
     enabled: mainInstance?.isAvailable ?? false
@@ -62,13 +63,13 @@ AtmoIconButton {
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
     baseSize: root.capsuleHeight
     applyUiScale: false
-    customRadius: Style.radiusL
-    colorBg: (mainInstance?.isRecording || mainInstance?.isPending) ? AtmoColor.mPrimary : (mainInstance?.isReplaying ? Qt.alpha(AtmoColor.mSecondary, 0.25) : Style.capsuleColor)
-    colorFg: (mainInstance?.isRecording || mainInstance?.isPending) ? AtmoColor.mOnPrimary : (mainInstance?.isReplaying ? AtmoColor.mSecondary : root.iconColor)
+    customRadius: root.theme.radiusL
+    colorBg: (mainInstance?.isRecording || mainInstance?.isPending) ? root.theme.mPrimary : (mainInstance?.isReplaying ? Qt.alpha(root.theme.mSecondary, 0.25) : root.theme.capsuleColor)
+    colorFg: (mainInstance?.isRecording || mainInstance?.isPending) ? root.theme.mOnPrimary : (mainInstance?.isReplaying ? root.theme.mSecondary : root.iconColor)
     colorBorder: "transparent"
     colorBorderHover: "transparent"
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     onClicked: root.toggleRecording()
 

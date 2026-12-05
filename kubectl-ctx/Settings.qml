@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   NText {
@@ -11,8 +12,8 @@ ColumnLayout {
     visible: root.pluginApi?.scopeKind === "instance"
     text: root.pluginApi?.tr("settings.shared-effect") ?? ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
-    pointSize: Style.fontSizeS
+    color: root.theme.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
   }
   readonly property var kubeconfigPathField: pluginApi?.field("kubeconfigPath") ?? null
   readonly property var terminalField: pluginApi?.field("terminal") ?? null
@@ -32,10 +33,10 @@ ColumnLayout {
   readonly property int valuePanelWidth: root.panelWidthField?.value ?? 620
   readonly property int valuePanelHeight: root.panelHeightField?.value ?? 680
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     NPluginSettingsField {
@@ -97,7 +98,7 @@ ColumnLayout {
       NComboBox {
         label: pluginApi?.tr("settings.iconColor.label")
         description: pluginApi?.tr("settings.iconColor.desc")
-        model: AtmoColor.colorKeyModel
+        model: root.theme.colorKeyModel
         currentKey: root.valueIconColor
         onSelected: key => root.iconColorField.set(key)
       }

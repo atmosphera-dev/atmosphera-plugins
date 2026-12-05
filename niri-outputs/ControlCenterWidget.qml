@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -14,8 +14,8 @@ AtmoIconButton {
     icon: "device-desktop"
 
     // Default styling (inactive)
-    colorBg: AtmoColor.mSurfaceVariant
-    colorFg: AtmoColor.mOnSurface
+    colorBg: root.theme.mSurfaceVariant
+    colorFg: root.theme.mOnSurface
 
     onClicked: {
         if (pluginApi) {

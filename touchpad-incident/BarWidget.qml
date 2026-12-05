@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -19,15 +19,15 @@ AtmoIconButton {
   readonly property var marker: pluginApi?.mainInstance
   readonly property string resultState: marker ? marker.resultState : "idle"
 
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen ? screen.name : "")
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen ? screen.name : "")
   applyUiScale: false
-  customRadius: Style.radiusL
-  colorBg: Style.capsuleColor
-  colorFg: resultState === "error" ? AtmoColor.mError : resultState === "success" ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+  customRadius: root.theme.radiusL
+  colorBg: root.theme.capsuleColor
+  colorFg: resultState === "error" ? root.theme.mError : resultState === "success" ? root.theme.mPrimary : root.theme.mOnSurface
   colorBorder: "transparent"
   colorBorderHover: "transparent"
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
   enabled: !!marker && marker.canMark
 
   icon: resultState === "success" ? "pointer-check" : resultState === "error" ? "pointer-x" : "pointer-exclamation"

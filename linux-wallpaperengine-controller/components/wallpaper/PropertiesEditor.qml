@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -16,20 +16,20 @@ ColumnLayout {
   property var propertyEditorApi: null
 
   Layout.fillWidth: true
-  spacing: Style.marginS
+  spacing: root.theme.marginS
 
   NText {
     text: pluginApi?.tr("panel.sectionProperties")
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
     font.weight: Font.Bold
-    font.pointSize: Style.fontSizeM
+    font.pointSize: root.theme.fontSizeM
   }
 
   NText {
     visible: root.loadingWallpaperProperties
     Layout.fillWidth: true
     text: pluginApi?.tr("panel.loadingProperties")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.Wrap
   }
 
@@ -37,7 +37,7 @@ ColumnLayout {
     visible: !root.loadingWallpaperProperties && root.wallpaperPropertyError.length > 0
     Layout.fillWidth: true
     text: root.wallpaperPropertyError
-    color: AtmoColor.mError
+    color: root.theme.mError
     wrapMode: Text.Wrap
   }
 
@@ -45,7 +45,7 @@ ColumnLayout {
     visible: !root.loadingWallpaperProperties && root.wallpaperPropertyError.length === 0 && root.wallpaperPropertyDefinitions.length === 0
     Layout.fillWidth: true
     text: pluginApi?.tr("panel.noEditableProperties")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.Wrap
   }
 
@@ -53,7 +53,7 @@ ColumnLayout {
     visible: !root.loadingWallpaperProperties && root.wallpaperPropertyDefinitions.length > 0
     Layout.fillWidth: true
     text: pluginApi?.tr("panel.propertiesNotice")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.Wrap
   }
 
@@ -64,7 +64,7 @@ ColumnLayout {
       id: propertyEditor
       required property var modelData
       Layout.fillWidth: true
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
 
       property bool boolValue: !!(root.propertyEditorApi?.propertyValueFor ? root.propertyEditorApi.propertyValueFor(modelData) : false)
       property real sliderValue: root.propertyEditorApi?.numberOr ? root.propertyEditorApi.numberOr(root.propertyEditorApi?.propertyValueFor ? root.propertyEditorApi.propertyValueFor(modelData) : 0, 0) : 0
@@ -173,42 +173,42 @@ ColumnLayout {
         Layout.preferredHeight: visible ? implicitHeight : 0
         visible: modelData.type === "text"
         text: modelData.label
-        color: AtmoColor.mPrimary
-        font.pointSize: Style.fontSizeM
+        color: root.theme.mPrimary
+        font.pointSize: root.theme.fontSizeM
         font.weight: Font.Bold
         wrapMode: Text.Wrap
-        topPadding: Style.marginXS
-        bottomPadding: Style.marginXS
+        topPadding: root.theme.marginXS
+        bottomPadding: root.theme.marginXS
       }
 
       ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: visible ? implicitHeight : 0
         visible: modelData.type === "image"
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         NText {
           Layout.fillWidth: true
           visible: String(modelData.label || "").trim().length > 0
           text: modelData.label
-          color: AtmoColor.mOnSurface
-          font.pointSize: Style.fontSizeM
+          color: root.theme.mOnSurface
+          font.pointSize: root.theme.fontSizeM
           wrapMode: Text.Wrap
         }
 
         Rectangle {
           Layout.fillWidth: true
-          Layout.preferredHeight: 160 * Style.uiScaleRatio
-          radius: Style.radiusM
-          color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.35)
-          border.width: Style.borderS
-          border.color: Qt.alpha(AtmoColor.mOutline, 0.35)
+          Layout.preferredHeight: 160 * root.theme.uiScaleRatio
+          radius: root.theme.radiusM
+          color: Qt.alpha(root.theme.mSurfaceVariant, 0.35)
+          border.width: root.theme.borderS
+          border.color: Qt.alpha(root.theme.mOutline, 0.35)
           clip: true
 
           NImage {
             id: sceneTexturePreview
             anchors.fill: parent
-            anchors.margins: Style.marginXS
+            anchors.margins: root.theme.marginXS
             source: parent.parent.visible && root.propertyEditorApi?.resolvePropertyImageSource
               ? root.propertyEditorApi.resolvePropertyImageSource(propertyEditor.imageValue)
               : ""
@@ -220,9 +220,9 @@ ColumnLayout {
             anchors.centerIn: parent
             visible: sceneTexturePreview.status === Image.Error || sceneTexturePreview.source.length === 0
             text: propertyEditor.imageValue
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             wrapMode: Text.WrapAnywhere
-            width: parent.width - Style.marginM * 2
+            width: parent.width - root.theme.marginM * 2
             horizontalAlignment: Text.AlignHCenter
           }
         }
@@ -231,8 +231,8 @@ ColumnLayout {
           Layout.fillWidth: true
           visible: sceneTexturePreview.status === Image.Error || sceneTexturePreview.source.length === 0
           text: propertyEditor.imageValue
-          color: AtmoColor.mOnSurfaceVariant
-          font.pointSize: Style.fontSizeS
+          color: root.theme.mOnSurfaceVariant
+          font.pointSize: root.theme.fontSizeS
           wrapMode: Text.WrapAnywhere
         }
       }
@@ -241,29 +241,29 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: visible ? implicitHeight : 0
         visible: modelData.type === "color"
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         NText {
           Layout.fillWidth: true
           text: modelData.label
-          color: AtmoColor.mOnSurface
-          font.pointSize: Style.fontSizeM
+          color: root.theme.mOnSurface
+          font.pointSize: root.theme.fontSizeM
           wrapMode: Text.Wrap
         }
 
         Rectangle {
           Layout.fillWidth: true
-          Layout.preferredHeight: Style.baseWidgetSize
-          radius: Style.radiusM
+          Layout.preferredHeight: root.theme.baseWidgetSize
+          radius: root.theme.radiusM
           color: propertyEditor.colorValue
-          border.width: Style.borderS
-          border.color: Qt.alpha(AtmoColor.mOutline, 0.35)
+          border.width: root.theme.borderS
+          border.color: Qt.alpha(root.theme.mOutline, 0.35)
         }
 
         NColorPicker {
           screen: pluginApi?.panelOpenScreen
           Layout.fillWidth: true
-          Layout.preferredHeight: Style.baseWidgetSize
+          Layout.preferredHeight: root.theme.baseWidgetSize
           selectedColor: propertyEditor.colorValue
           onColorSelected: color => {
             propertyEditor.colorValue = color;
@@ -276,8 +276,8 @@ ColumnLayout {
         NText {
           Layout.fillWidth: true
           text: root.propertyEditorApi?.serializePropertyValue ? root.propertyEditorApi.serializePropertyValue(propertyEditor.colorValue, "color") : ""
-          color: AtmoColor.mOnSurfaceVariant
-          font.pointSize: Style.fontSizeS
+          color: root.theme.mOnSurfaceVariant
+          font.pointSize: root.theme.fontSizeS
         }
       }
     }

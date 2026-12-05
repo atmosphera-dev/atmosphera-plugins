@@ -4,11 +4,11 @@ import Quickshell.Wayland
 import Quickshell.Io
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.Keyboard
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // Plugin API (injected by PluginPanelSlot)
@@ -41,17 +41,17 @@ Item {
     // Panel dimensions - fullscreen transparent container
     property real contentPreferredWidth: (pluginApi?.settingsView?.fullscreenMode ?? false)
         ? (screen?.width ?? 1920)
-        : (pluginApi?.settingsView?.panelWidth ?? 1450) * Style.uiScaleRatio
+        : (pluginApi?.settingsView?.panelWidth ?? 1450) * root.theme.uiScaleRatio
     property var contentPreferredHeight: {
         if (pluginApi?.settingsView?.fullscreenMode ?? false) return screen?.height ?? 900;
         var h = pluginApi?.settingsView?.panelHeight ?? 0;
-        return h > 0 ? h * Style.uiScaleRatio : undefined;
+        return h > 0 ? h * root.theme.uiScaleRatio : undefined;
     }
 
     // SmartPanel background color - transparent when hidePanelBackground is enabled
     property color panelBackgroundColor: (pluginApi?.settingsView?.hidePanelBackground ?? false)
         ? "transparent"
-        : ((typeof AtmoColor !== "undefined") ? AtmoColor.mSurface : "#222222")
+        : ((root.theme) ? root.theme.mSurface : "#222222")
 
     // Keyboard navigation
     property int selectedIndex: 0
@@ -159,14 +159,14 @@ Item {
             visible: pluginApi?.settingsView?.showCloseButton ?? false
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: Style.marginM
+            anchors.margins: root.theme.marginM
             z: 10
             icon: "x"
             tooltipText: pluginApi?.tr("panel.close")
-            colorBg: (typeof AtmoColor !== "undefined") ? AtmoColor.mSurfaceVariant : "#444444"
-            colorBgHover: (typeof AtmoColor !== "undefined") ? AtmoColor.mError : "#CC0000"
-            colorFg: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSurface : "#FFFFFF"
-            colorFgHover: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnError : "#FFFFFF"
+            colorBg: (root.theme) ? root.theme.mSurfaceVariant : "#444444"
+            colorBgHover: (root.theme) ? root.theme.mError : "#CC0000"
+            colorFg: (root.theme) ? root.theme.mOnSurface : "#FFFFFF"
+            colorFgHover: (root.theme) ? root.theme.mOnError : "#FFFFFF"
             onClicked: {
                 if (root.pluginApi) {
                     root.pluginApi.closePanel(screen);
@@ -181,13 +181,13 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             height: Math.min(300, screen?.height * 0.3 || 300)
-            color: (typeof AtmoColor !== "undefined") ? AtmoColor.mSurface : "#222222"
-            radius: Style.radiusM
+            color: (root.theme) ? root.theme.mSurface : "#222222"
+            radius: root.theme.radiusM
             opacity: 1.0  // Override global panel opacity
 
             Rectangle {
-                topLeftRadius: Style.radiusM
-                topRightRadius: Style.radiusM
+                topLeftRadius: root.theme.radiusM
+                topRightRadius: root.theme.radiusM
                 bottomLeftRadius: 0
                 bottomRightRadius: 0
                 opacity: 1.0
@@ -195,19 +195,19 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginL
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginL
+                spacing: root.theme.marginM
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     NText {
                         text: pluginApi?.tr("panel.title")
                         font.bold: true
-                        font.pointSize: Style.fontSizeL
+                        font.pointSize: root.theme.fontSizeL
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.topMargin: -2 * Style.uiScaleRatio
+                        Layout.topMargin: -2 * root.theme.uiScaleRatio
                     }
 
                     Item {
@@ -219,10 +219,10 @@ Item {
                         icon: "settings"
                         tooltipText: pluginApi?.tr("panel.settings")
                         Layout.alignment: Qt.AlignVCenter
-                        colorBg: (typeof AtmoColor !== "undefined") ? AtmoColor.mSurfaceVariant : "#444444"
-                        colorBgHover: (typeof AtmoColor !== "undefined") ? AtmoColor.mHover : "#666666"
-                        colorFg: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSurface : "#FFFFFF"
-                        colorFgHover: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSurface : "#FFFFFF"
+                        colorBg: (root.theme) ? root.theme.mSurfaceVariant : "#444444"
+                        colorBgHover: (root.theme) ? root.theme.mHover : "#666666"
+                        colorFg: (root.theme) ? root.theme.mOnSurface : "#FFFFFF"
+                        colorFgHover: (root.theme) ? root.theme.mOnSurface : "#FFFFFF"
                         onClicked: root.pluginApi?.openSettings(root)
                     }
 
@@ -315,19 +315,19 @@ Item {
                     // Filter type -> accent color key mapping (mirrors ClipboardCard defaults)
                     // All/Text/Link/Emoji -> mPrimary, Image/File -> mTertiary, Color/Code -> mSecondary
                     RowLayout {
-                        spacing: Style.marginXS
+                        spacing: root.theme.marginXS
                         Layout.alignment: Qt.AlignVCenter
 
                         // --- ALL ---
                         Item {
                             readonly property string fType: ""
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mPrimary : "#BB86FC"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnPrimary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mPrimary : "#BB86FC"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnPrimary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: (pluginApi?.mainInstance?.items || []).length
                             // Expand slightly so the burst ring has room without clipping
-                            width: btnAll.width + Style.fontSizeXS
-                            height: btnAll.height + Style.fontSizeXS
+                            width: btnAll.width + root.theme.fontSizeXS
+                            height: btnAll.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnAll
@@ -336,10 +336,10 @@ Item {
                                 focus: true
                                 icon: "apps"
                                 tooltipText: pluginApi?.tr("panel.filter-all")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = ""
                                 Keys.onTabPressed: {
                                     root.filterType = "";
@@ -354,19 +354,19 @@ Item {
                                 height: btnAll.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#BB86FC"
+                                border.color: (root.theme) ? parent.accentColor : "#BB86FC"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -378,27 +378,27 @@ Item {
                                 anchors {
                                     left: btnAll.left
                                     top: btnAll.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeAll.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeAll.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeAll.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeAll.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#BB86FC"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#BB86FC"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -408,9 +408,9 @@ Item {
                                     id: badgeAll
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -418,15 +418,15 @@ Item {
                         // --- TEXT ---
                         Item {
                             readonly property string fType: "Text"
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mPrimary : "#BB86FC"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnPrimary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mPrimary : "#BB86FC"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnPrimary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: {
                                 const all = pluginApi?.mainInstance?.items || [];
                                 return all.filter(i => (pluginApi?.mainInstance?.getItemType(i) || "Text") === "Text").length;
                             }
-                            width: btnText.width + Style.fontSizeXS
-                            height: btnText.height + Style.fontSizeXS
+                            width: btnText.width + root.theme.fontSizeXS
+                            height: btnText.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnText
@@ -435,10 +435,10 @@ Item {
                                 focus: true
                                 icon: "align-left"
                                 tooltipText: pluginApi?.tr("panel.filter-text")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = "Text"
                                 Keys.onTabPressed: {
                                     root.filterType = "Image";
@@ -452,19 +452,19 @@ Item {
                                 height: btnText.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#BB86FC"
+                                border.color: (root.theme) ? parent.accentColor : "#BB86FC"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -475,27 +475,27 @@ Item {
                                 anchors {
                                     left: btnText.left
                                     top: btnText.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeText.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeText.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeText.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeText.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#BB86FC"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#BB86FC"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -504,9 +504,9 @@ Item {
                                     id: badgeText
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -514,15 +514,15 @@ Item {
                         // --- IMAGE ---
                         Item {
                             readonly property string fType: "Image"
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mTertiary : "#03DAC6"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnTertiary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mTertiary : "#03DAC6"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnTertiary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: {
                                 const all = pluginApi?.mainInstance?.items || [];
                                 return all.filter(i => (pluginApi?.mainInstance?.getItemType(i) || "Text") === "Image").length;
                             }
-                            width: btnImage.width + Style.fontSizeXS
-                            height: btnImage.height + Style.fontSizeXS
+                            width: btnImage.width + root.theme.fontSizeXS
+                            height: btnImage.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnImage
@@ -531,10 +531,10 @@ Item {
                                 focus: true
                                 icon: "photo"
                                 tooltipText: pluginApi?.tr("panel.filter-images")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mTertiary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mTertiary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnTertiary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnTertiary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mTertiary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mTertiary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnTertiary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnTertiary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = "Image"
                             }
 
@@ -544,19 +544,19 @@ Item {
                                 height: btnImage.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#03DAC6"
+                                border.color: (root.theme) ? parent.accentColor : "#03DAC6"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -567,27 +567,27 @@ Item {
                                 anchors {
                                     left: btnImage.left
                                     top: btnImage.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeImage.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeImage.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeImage.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeImage.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#03DAC6"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#03DAC6"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -596,9 +596,9 @@ Item {
                                     id: badgeImage
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -606,15 +606,15 @@ Item {
                         // --- COLOR ---
                         Item {
                             readonly property string fType: "Color"
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mSecondary : "#CF6679"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSecondary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mSecondary : "#CF6679"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnSecondary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: {
                                 const all = pluginApi?.mainInstance?.items || [];
                                 return all.filter(i => (pluginApi?.mainInstance?.getItemType(i) || "Text") === "Color").length;
                             }
-                            width: btnColorFilter.width + Style.fontSizeXS
-                            height: btnColorFilter.height + Style.fontSizeXS
+                            width: btnColorFilter.width + root.theme.fontSizeXS
+                            height: btnColorFilter.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnColorFilter
@@ -623,10 +623,10 @@ Item {
                                 focus: true
                                 icon: "palette"
                                 tooltipText: pluginApi?.tr("panel.filter-colors")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mSecondary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mSecondary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnSecondary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnSecondary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mSecondary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mSecondary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnSecondary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnSecondary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = "Color"
                             }
 
@@ -636,19 +636,19 @@ Item {
                                 height: btnColorFilter.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#CF6679"
+                                border.color: (root.theme) ? parent.accentColor : "#CF6679"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -659,27 +659,27 @@ Item {
                                 anchors {
                                     left: btnColorFilter.left
                                     top: btnColorFilter.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeColorFilter.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeColorFilter.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeColorFilter.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeColorFilter.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#CF6679"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#CF6679"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -688,9 +688,9 @@ Item {
                                     id: badgeColorFilter
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -698,15 +698,15 @@ Item {
                         // --- LINK ---
                         Item {
                             readonly property string fType: "Link"
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mPrimary : "#BB86FC"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnPrimary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mPrimary : "#BB86FC"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnPrimary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: {
                                 const all = pluginApi?.mainInstance?.items || [];
                                 return all.filter(i => (pluginApi?.mainInstance?.getItemType(i) || "Text") === "Link").length;
                             }
-                            width: btnLink.width + Style.fontSizeXS
-                            height: btnLink.height + Style.fontSizeXS
+                            width: btnLink.width + root.theme.fontSizeXS
+                            height: btnLink.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnLink
@@ -715,10 +715,10 @@ Item {
                                 focus: true
                                 icon: "link"
                                 tooltipText: pluginApi?.tr("panel.filter-links")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = "Link"
                             }
 
@@ -728,19 +728,19 @@ Item {
                                 height: btnLink.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#BB86FC"
+                                border.color: (root.theme) ? parent.accentColor : "#BB86FC"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -751,27 +751,27 @@ Item {
                                 anchors {
                                     left: btnLink.left
                                     top: btnLink.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeLink.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeLink.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeLink.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeLink.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#BB86FC"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#BB86FC"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -780,9 +780,9 @@ Item {
                                     id: badgeLink
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -790,15 +790,15 @@ Item {
                         // --- CODE ---
                         Item {
                             readonly property string fType: "Code"
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mSecondary : "#CF6679"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSecondary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mSecondary : "#CF6679"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnSecondary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: {
                                 const all = pluginApi?.mainInstance?.items || [];
                                 return all.filter(i => (pluginApi?.mainInstance?.getItemType(i) || "Text") === "Code").length;
                             }
-                            width: btnCode.width + Style.fontSizeXS
-                            height: btnCode.height + Style.fontSizeXS
+                            width: btnCode.width + root.theme.fontSizeXS
+                            height: btnCode.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnCode
@@ -807,10 +807,10 @@ Item {
                                 focus: true
                                 icon: "code"
                                 tooltipText: pluginApi?.tr("panel.filter-code")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mSecondary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mSecondary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnSecondary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnSecondary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mSecondary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mSecondary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnSecondary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnSecondary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = "Code"
                             }
 
@@ -820,19 +820,19 @@ Item {
                                 height: btnCode.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#CF6679"
+                                border.color: (root.theme) ? parent.accentColor : "#CF6679"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -843,27 +843,27 @@ Item {
                                 anchors {
                                     left: btnCode.left
                                     top: btnCode.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeCode.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeCode.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeCode.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeCode.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#CF6679"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#CF6679"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -872,9 +872,9 @@ Item {
                                     id: badgeCode
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -882,15 +882,15 @@ Item {
                         // --- EMOJI ---
                         Item {
                             readonly property string fType: "Emoji"
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mPrimary : "#BB86FC"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnPrimary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mPrimary : "#BB86FC"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnPrimary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: {
                                 const all = pluginApi?.mainInstance?.items || [];
                                 return all.filter(i => (pluginApi?.mainInstance?.getItemType(i) || "Text") === "Emoji").length;
                             }
-                            width: btnEmoji.width + Style.fontSizeXS
-                            height: btnEmoji.height + Style.fontSizeXS
+                            width: btnEmoji.width + root.theme.fontSizeXS
+                            height: btnEmoji.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnEmoji
@@ -899,10 +899,10 @@ Item {
                                 focus: true
                                 icon: "mood-smile"
                                 tooltipText: pluginApi?.tr("panel.filter-emoji")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mPrimary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mPrimary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = "Emoji"
                             }
 
@@ -912,19 +912,19 @@ Item {
                                 height: btnEmoji.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#BB86FC"
+                                border.color: (root.theme) ? parent.accentColor : "#BB86FC"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -935,27 +935,27 @@ Item {
                                 anchors {
                                     left: btnEmoji.left
                                     top: btnEmoji.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeEmoji.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeEmoji.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeEmoji.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeEmoji.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#BB86FC"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#BB86FC"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -964,9 +964,9 @@ Item {
                                     id: badgeEmoji
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -974,15 +974,15 @@ Item {
                         // --- FILE ---
                         Item {
                             readonly property string fType: "File"
-                            readonly property color accentColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mTertiary : "#03DAC6"
-                            readonly property color accentFgColor: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnTertiary : "#FFFFFF"
+                            readonly property color accentColor: (root.theme) ? root.theme.mTertiary : "#03DAC6"
+                            readonly property color accentFgColor: (root.theme) ? root.theme.mOnTertiary : "#FFFFFF"
                             readonly property bool isActive: root.filterType === fType
                             readonly property int itemCount: {
                                 const all = pluginApi?.mainInstance?.items || [];
                                 return all.filter(i => (pluginApi?.mainInstance?.getItemType(i) || "Text") === "File").length;
                             }
-                            width: btnFile.width + Style.fontSizeXS
-                            height: btnFile.height + Style.fontSizeXS
+                            width: btnFile.width + root.theme.fontSizeXS
+                            height: btnFile.height + root.theme.fontSizeXS
 
                             AtmoIconButton {
                                 id: btnFile
@@ -991,10 +991,10 @@ Item {
                                 focus: true
                                 icon: "file"
                                 tooltipText: pluginApi?.tr("panel.filter-files")
-                                colorBg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mTertiary : AtmoColor.mSurfaceVariant) : "#444444"
-                                colorBgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mTertiary : AtmoColor.mHover) : "#666666"
-                                colorFg: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnTertiary : AtmoColor.mOnSurface) : "#FFFFFF"
-                                colorFgHover: (typeof AtmoColor !== "undefined") ? (parent.isActive ? AtmoColor.mOnTertiary : AtmoColor.mOnSurface) : "#FFFFFF"
+                                colorBg: (root.theme) ? (parent.isActive ? root.theme.mTertiary : root.theme.mSurfaceVariant) : "#444444"
+                                colorBgHover: (root.theme) ? (parent.isActive ? root.theme.mTertiary : root.theme.mHover) : "#666666"
+                                colorFg: (root.theme) ? (parent.isActive ? root.theme.mOnTertiary : root.theme.mOnSurface) : "#FFFFFF"
+                                colorFgHover: (root.theme) ? (parent.isActive ? root.theme.mOnTertiary : root.theme.mOnSurface) : "#FFFFFF"
                                 onClicked: root.filterType = "File"
                             }
 
@@ -1004,19 +1004,19 @@ Item {
                                 height: btnFile.height + 8
                                 radius: Math.min(width, height) / 2
                                 color: "transparent"
-                                border.color: (typeof AtmoColor !== "undefined") ? parent.accentColor : "#03DAC6"
+                                border.color: (root.theme) ? parent.accentColor : "#03DAC6"
                                 border.width: 2
                                 opacity: parent.isActive ? 0.85 : 0
                                 scale: parent.isActive ? 1.0 : 0.7
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.InOutCubic
                                     }
                                 }
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: Style.animationFast
+                                        duration: root.theme.animationFast
                                         easing.type: Easing.OutBack
                                     }
                                 }
@@ -1027,27 +1027,27 @@ Item {
                                 anchors {
                                     left: btnFile.left
                                     top: btnFile.top
-                                    leftMargin: -Style.fontSizeXS * 0.55
-                                    topMargin: -Style.fontSizeXS * 0.25
+                                    leftMargin: -root.theme.fontSizeXS * 0.55
+                                    topMargin: -root.theme.fontSizeXS * 0.25
                                 }
-                                width: Math.max(badgeFile.implicitWidth + Style.margin2XS, Style.fontSizeXXS * 2)
-                                height: Math.max(badgeFile.implicitHeight + Style.marginXS, Style.fontSizeXXS * 2)
+                                width: Math.max(badgeFile.implicitWidth + root.theme.margin2XS, root.theme.fontSizeXXS * 2)
+                                height: Math.max(badgeFile.implicitHeight + root.theme.marginXS, root.theme.fontSizeXXS * 2)
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.min(Style.radiusL, width / 2)
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentColor : "#03DAC6"
+                                    radius: Math.min(root.theme.radiusL, width / 2)
+                                    color: (root.theme) ? parent.parent.accentColor : "#03DAC6"
                                     scale: parent.parent.parent.isActive ? 1.0 : 0.85
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Style.animationNormal
+                                            duration: root.theme.animationNormal
                                             easing.type: Easing.OutBack
                                         }
                                     }
                                     Behavior on color {
-                                        enabled: (typeof AtmoColor !== "undefined") && !AtmoColor.isTransitioning
+                                        enabled: (root.theme) && !root.theme.isTransitioning
                                         ColorAnimation {
-                                            duration: Style.animationFast
+                                            duration: root.theme.animationFast
                                             easing.type: Easing.InOutCubic
                                         }
                                     }
@@ -1056,9 +1056,9 @@ Item {
                                     id: badgeFile
                                     anchors.centerIn: parent
                                     text: parent.parent.itemCount > 99 ? "99+" : parent.parent.itemCount
-                                    font.pointSize: (typeof Style !== "undefined") ? Style.fontSizeXS * 0.75 : 8
+                                    font.pointSize: (root.theme) ? root.theme.fontSizeXS * 0.75 : 8
                                     font.bold: true
-                                    color: (typeof AtmoColor !== "undefined") ? parent.parent.accentFgColor : "#FFFFFF"
+                                    color: (root.theme) ? parent.parent.accentFgColor : "#FFFFFF"
                                 }
                             }
                         }
@@ -1068,7 +1068,7 @@ Item {
                         Layout.preferredWidth: 1
                         Layout.preferredHeight: 24
                         Layout.alignment: Qt.AlignVCenter
-                        color: (typeof AtmoColor !== "undefined") ? AtmoColor.mOutline : "#888888"
+                        color: (root.theme) ? root.theme.mOutline : "#888888"
                         opacity: 0.5
                     }
 
@@ -1077,7 +1077,7 @@ Item {
                         text: pluginApi?.tr("panel.clear-all")
                         icon: "trash"
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.topMargin: -2 * Style.uiScaleRatio
+                        Layout.topMargin: -2 * root.theme.uiScaleRatio
                         onClicked: pluginApi?.mainInstance?.wipeAll()
                     }
                 }
@@ -1087,7 +1087,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     orientation: ListView.Horizontal
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
                     clip: true
                     currentIndex: root.selectedIndex
                     focus: false
@@ -1248,7 +1248,7 @@ Item {
                         anchors.centerIn: parent
                         visible: listView.count === 0
                         text: root.filterType || root.searchText ? pluginApi?.tr("panel.no-matches") : pluginApi?.tr("panel.empty")
-                        color: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSurfaceVariant : "#AAAAAA"
+                        color: (root.theme) ? root.theme.mOnSurfaceVariant : "#AAAAAA"
                     }
                 }
             }
@@ -1261,25 +1261,25 @@ Item {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: clipboardPanel.top
-            anchors.bottomMargin: Style.marginM
+            anchors.bottomMargin: root.theme.marginM
             width: Math.min(300, screen?.width * 0.2 || 300)
-            color: (typeof AtmoColor !== "undefined") ? AtmoColor.mSurface : "#222222"
-            radius: Style.radiusM
+            color: (root.theme) ? root.theme.mSurface : "#222222"
+            radius: root.theme.radiusM
             opacity: 1.0  // Override global panel opacity
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginL
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginL
+                spacing: root.theme.marginM
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     NText {
                         text: pluginApi?.tr("panel.pinned-title")
                         font.bold: true
-                        font.pointSize: Style.fontSizeL
+                        font.pointSize: root.theme.fontSizeL
                         Layout.alignment: Qt.AlignVCenter
                     }
 
@@ -1292,7 +1292,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     orientation: ListView.Vertical
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
                     clip: true
 
                     model: root.pluginApi?.mainInstance?.pinnedItems || []
@@ -1353,7 +1353,7 @@ Item {
                         anchors.centerIn: parent
                         visible: pinnedListView.count === 0
                         text: pluginApi?.tr("panel.no-pinned")
-                        color: (typeof AtmoColor !== "undefined") ? AtmoColor.mOnSurfaceVariant : "#AAAAAA"
+                        color: (root.theme) ? root.theme.mOnSurfaceVariant : "#AAAAAA"
                     }
                 }
             }
@@ -1365,7 +1365,7 @@ Item {
             anchors.left: pinnedPanel.right
             anchors.top: parent.top
             anchors.bottom: clipboardPanel.top
-            anchors.bottomMargin: Style.marginM
+            anchors.bottomMargin: root.theme.marginM
             width: 1
             color: "transparent"
 
@@ -1377,7 +1377,7 @@ Item {
                     Rectangle {
                         width: 2
                         height: 8
-                        color: (typeof AtmoColor !== "undefined") ? AtmoColor.mOutline : "#555555"
+                        color: (root.theme) ? root.theme.mOutline : "#555555"
                         opacity: 0.7
                     }
                 }
@@ -1389,11 +1389,11 @@ Item {
             id: noteCardsPanel
             visible: pluginApi?.settingsView?.notecardsEnabled ?? true
             anchors.left: pinnedPanel.visible ? pinnedPanel.right : parent.left
-            anchors.leftMargin: pinnedPanel.visible ? Style.marginM : 0
+            anchors.leftMargin: pinnedPanel.visible ? root.theme.marginM : 0
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: clipboardPanel.top
-            anchors.bottomMargin: Style.marginM
+            anchors.bottomMargin: root.theme.marginM
 
             NoteCardsPanel {
                 id: notecardsPanelInstance

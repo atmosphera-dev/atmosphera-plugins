@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Explicit field intents only; the selected session owns Apply/Reset.
@@ -91,7 +93,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NPluginSettingsField {
     field: root.enabledField
@@ -108,7 +110,7 @@ ColumnLayout {
     field: root.apiUrlField
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         label: tr("settings.url")
@@ -117,20 +119,20 @@ ColumnLayout {
 
       Rectangle {
         Layout.fillWidth: true
-        height: Math.round(36 * Style.uiScaleRatio)
-        radius: Style.radiusM
-        color: AtmoColor.mSurfaceVariant
-        border.color: urlField.activeFocus ? AtmoColor.mPrimary : AtmoColor.mOutline
-        border.width: Style.borderS
+        height: Math.round(36 * root.theme.uiScaleRatio)
+        radius: root.theme.radiusM
+        color: root.theme.mSurfaceVariant
+        border.color: urlField.activeFocus ? root.theme.mPrimary : root.theme.mOutline
+        border.width: root.theme.borderS
 
         TextInput {
           id: urlField
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           verticalAlignment: TextInput.AlignVCenter
-          color: AtmoColor.mOnSurface
-          selectionColor: AtmoColor.mPrimary
-          selectedTextColor: AtmoColor.mOnPrimary
+          color: root.theme.mOnSurface
+          selectionColor: root.theme.mPrimary
+          selectedTextColor: root.theme.mOnPrimary
           clip: true
           text: root.valueApiUrl
           // Focused typing is user intent; binding updates are not.
@@ -158,7 +160,7 @@ ColumnLayout {
     field: root.apiKeyField
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         label: tr("settings.api-key")
@@ -167,20 +169,20 @@ ColumnLayout {
 
       Rectangle {
         Layout.fillWidth: true
-        height: Math.round(36 * Style.uiScaleRatio)
-        radius: Style.radiusM
-        color: AtmoColor.mSurfaceVariant
-        border.color: apiField.activeFocus ? AtmoColor.mPrimary : AtmoColor.mOutline
-        border.width: Style.borderS
+        height: Math.round(36 * root.theme.uiScaleRatio)
+        radius: root.theme.radiusM
+        color: root.theme.mSurfaceVariant
+        border.color: apiField.activeFocus ? root.theme.mPrimary : root.theme.mOutline
+        border.width: root.theme.borderS
 
         TextInput {
           id: apiField
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           verticalAlignment: TextInput.AlignVCenter
-          color: AtmoColor.mOnSurface
-          selectionColor: AtmoColor.mPrimary
-          selectedTextColor: AtmoColor.mOnPrimary
+          color: root.theme.mOnSurface
+          selectionColor: root.theme.mPrimary
+          selectedTextColor: root.theme.mOnPrimary
           clip: true
           echoMode: TextInput.Password
           text: root.valueApiKey
@@ -203,7 +205,7 @@ ColumnLayout {
     field: root.configPathField
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         label: tr("settings.config-path")
@@ -212,20 +214,20 @@ ColumnLayout {
 
       Rectangle {
         Layout.fillWidth: true
-        height: Math.round(36 * Style.uiScaleRatio)
-        radius: Style.radiusM
-        color: AtmoColor.mSurfaceVariant
-        border.color: pathField.activeFocus ? AtmoColor.mPrimary : AtmoColor.mOutline
-        border.width: Style.borderS
+        height: Math.round(36 * root.theme.uiScaleRatio)
+        radius: root.theme.radiusM
+        color: root.theme.mSurfaceVariant
+        border.color: pathField.activeFocus ? root.theme.mPrimary : root.theme.mOutline
+        border.width: root.theme.borderS
 
         TextInput {
           id: pathField
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           verticalAlignment: TextInput.AlignVCenter
-          color: AtmoColor.mOnSurface
-          selectionColor: AtmoColor.mPrimary
-          selectedTextColor: AtmoColor.mOnPrimary
+          color: root.theme.mOnSurface
+          selectionColor: root.theme.mPrimary
+          selectedTextColor: root.theme.mOnPrimary
           clip: true
           text: root.valueConfigPath
           onTextChanged: if (activeFocus)
@@ -256,7 +258,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: tr("settings.poll-interval-label", {
@@ -284,7 +286,7 @@ ColumnLayout {
     field: root.folderIdsField
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         label: tr("settings.folders")
@@ -293,7 +295,7 @@ ColumnLayout {
 
       Flow {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Repeater {
           model: mainInst?.availableFolders ?? []
@@ -302,19 +304,19 @@ ColumnLayout {
             required property var modelData
             readonly property bool isSelected: root.isFolderSelected(modelData.id)
 
-            width: chipLabel.implicitWidth + Math.round(22 * Style.uiScaleRatio)
-            height: Math.round(30 * Style.uiScaleRatio)
+            width: chipLabel.implicitWidth + Math.round(22 * root.theme.uiScaleRatio)
+            height: Math.round(30 * root.theme.uiScaleRatio)
             radius: height / 2
-            color: isSelected ? Qt.alpha(AtmoColor.mPrimary, 0.15) : AtmoColor.mSurfaceVariant
-            border.color: isSelected ? AtmoColor.mPrimary : AtmoColor.mOutline
-            border.width: Style.borderS
+            color: isSelected ? Qt.alpha(root.theme.mPrimary, 0.15) : root.theme.mSurfaceVariant
+            border.color: isSelected ? root.theme.mPrimary : root.theme.mOutline
+            border.width: root.theme.borderS
 
             NText {
               id: chipLabel
               anchors.centerIn: parent
               text: modelData.label
               font.bold: parent.isSelected
-              color: parent.isSelected ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+              color: parent.isSelected ? root.theme.mPrimary : root.theme.mOnSurface
             }
 
             MouseArea {
@@ -331,26 +333,26 @@ ColumnLayout {
         text: tr("settings.no-folders")
         visible: (mainInst?.availableFolders?.length ?? 0) === 0
         wrapMode: Text.Wrap
-        color: Qt.alpha(AtmoColor.mOnSurface, 0.65)
+        color: Qt.alpha(root.theme.mOnSurface, 0.65)
       }
     }
   }
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     Rectangle {
-      Layout.preferredWidth: saveLabel.width + Math.round(24 * Style.uiScaleRatio)
-      Layout.preferredHeight: Math.round(32 * Style.uiScaleRatio)
-      radius: Style.radiusM
-      color: saveMouse.containsMouse ? Qt.darker(AtmoColor.mPrimary, 1.1) : AtmoColor.mPrimary
+      Layout.preferredWidth: saveLabel.width + Math.round(24 * root.theme.uiScaleRatio)
+      Layout.preferredHeight: Math.round(32 * root.theme.uiScaleRatio)
+      radius: root.theme.radiusM
+      color: saveMouse.containsMouse ? Qt.darker(root.theme.mPrimary, 1.1) : root.theme.mPrimary
 
       NText {
         id: saveLabel
         anchors.centerIn: parent
         text: tr("settings.save")
-        color: AtmoColor.mOnPrimary
+        color: root.theme.mOnPrimary
       }
 
       MouseArea {
@@ -365,12 +367,12 @@ ColumnLayout {
     }
 
     Rectangle {
-      Layout.preferredWidth: refreshLabel.width + Math.round(24 * Style.uiScaleRatio)
-      Layout.preferredHeight: Math.round(32 * Style.uiScaleRatio)
-      radius: Style.radiusM
-      color: refreshMouse.containsMouse ? AtmoColor.mOutline : AtmoColor.mSurfaceVariant
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      Layout.preferredWidth: refreshLabel.width + Math.round(24 * root.theme.uiScaleRatio)
+      Layout.preferredHeight: Math.round(32 * root.theme.uiScaleRatio)
+      radius: root.theme.radiusM
+      color: refreshMouse.containsMouse ? root.theme.mOutline : root.theme.mSurfaceVariant
+      border.color: root.theme.mOutline
+      border.width: root.theme.borderS
 
       NText {
         id: refreshLabel
@@ -404,8 +406,8 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    spacing: Style.marginXS
+    Layout.topMargin: root.theme.marginM
+    spacing: root.theme.marginXS
 
     NText {
       text: tr("settings.status")
@@ -414,21 +416,21 @@ ColumnLayout {
 
     NText {
       text: mainInst?.stateLabel(mainInst.enabled ? mainInst.state : "disabled") ?? ""
-      color: mainInst ? mainInst.statusColor(mainInst.enabled ? mainInst.state : "disabled") : AtmoColor.mOutline
+      color: mainInst ? mainInst.statusColor(mainInst.enabled ? mainInst.state : "disabled") : root.theme.mOutline
     }
 
     NText {
       text: mainInst?.statusSummary() ?? ""
       wrapMode: Text.Wrap
-      color: Qt.alpha(AtmoColor.mOnSurface, 0.75)
+      color: Qt.alpha(root.theme.mOnSurface, 0.75)
     }
 
     NText {
       text: tr("settings.url-info", {
                  "value": mainInst?.resolvedUrl || "-"
                })
-      pointSize: Style.fontSizeS
-      color: Qt.alpha(AtmoColor.mOnSurface, 0.6)
+      pointSize: root.theme.fontSizeS
+      color: Qt.alpha(root.theme.mOnSurface, 0.6)
       elide: Text.ElideRight
     }
 
@@ -436,15 +438,15 @@ ColumnLayout {
       text: tr("settings.api-source-info", {
                  "value": root.sourceLabel(mainInst?.apiKeySource ?? "none")
                })
-      pointSize: Style.fontSizeS
-      color: Qt.alpha(AtmoColor.mOnSurface, 0.6)
+      pointSize: root.theme.fontSizeS
+      color: Qt.alpha(root.theme.mOnSurface, 0.6)
     }
   }
 
   ColumnLayout {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    spacing: Style.marginXS
+    Layout.topMargin: root.theme.marginM
+    spacing: root.theme.marginXS
 
     NText {
       text: tr("settings.about")
@@ -454,12 +456,12 @@ ColumnLayout {
     NText {
       text: tr("settings.developer")
       wrapMode: Text.Wrap
-      color: Qt.alpha(AtmoColor.mOnSurface, 0.75)
+      color: Qt.alpha(root.theme.mOnSurface, 0.75)
     }
 
     NText {
       text: "v" + (pluginApi?.manifest?.version ?? "1.0.0")
-      color: Qt.alpha(AtmoColor.mOnSurface, 0.5)
+      color: Qt.alpha(root.theme.mOnSurface, 0.5)
     }
   }
 }

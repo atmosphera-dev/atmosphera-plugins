@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -19,7 +20,7 @@ ColumnLayout {
   readonly property bool valueShowAlways: root.showAlwaysField?.value ?? true
   readonly property bool valueShowCountdown: root.showCountdownField?.value ?? true
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NHeader {
     label: pluginApi?.tr("settings.location.header") || "Location"

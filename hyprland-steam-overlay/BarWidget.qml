@@ -6,6 +6,7 @@ import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -19,22 +20,22 @@ AtmoIconButton {
 
   property bool steamRunning: false
 
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
   icon: "brand-steam"
   tooltipText: steamRunning ? "Steam Running - Toggle Overlay" : "Steam Stopped"
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-  customRadius: Style.radiusL
+  customRadius: root.theme.radiusL
 
-  colorBg: Style.capsuleColor
-  colorFg: AtmoColor.mOnSurface
-  colorBgHover: AtmoColor.mHover
-  colorFgHover: AtmoColor.mOnHover
+  colorBg: root.theme.capsuleColor
+  colorFg: root.theme.mOnSurface
+  colorBgHover: root.theme.mHover
+  colorFgHover: root.theme.mOnHover
   colorBorder: "transparent"
   colorBorderHover: "transparent"
 
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
 
   function openWidgetMenu() {
     pluginApi?.showContextMenu(root, () => [

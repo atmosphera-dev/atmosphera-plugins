@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 import "../utils/storage.js" as Storage
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   required property var pluginApi
@@ -28,8 +28,8 @@ Item {
   readonly property bool hasSelectedNote: selectedNoteId.length > 0
 
   // Provide actual total content height (grid + spacing + top action row)
-  property real listContentHeight: gridFlow.height + (36 * Style.uiScaleRatio) 
-  readonly property real scrollBarReserve: 12 * Style.uiScaleRatio
+  property real listContentHeight: gridFlow.height + (36 * root.theme.uiScaleRatio) 
+  readonly property real scrollBarReserve: 12 * root.theme.uiScaleRatio
   readonly property bool hasVerticalOverflow: {
     var scrollTarget = root.getScrollTarget();
     return !!scrollTarget && (scrollTarget.contentHeight > scrollTarget.height + 1);
@@ -249,22 +249,22 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     // New note button row
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       Item { Layout.fillWidth: true }
 
       AtmoIconButton {
         tooltipApi: root.pluginApi
         icon: "add"
-        baseSize: 28 * Style.uiScaleRatio
-        colorBg: AtmoColor.mPrimary
-        colorFg: AtmoColor.mOnPrimary
-        customRadius: 14 * Style.uiScaleRatio
+        baseSize: 28 * root.theme.uiScaleRatio
+        colorBg: root.theme.mPrimary
+        colorFg: root.theme.mOnPrimary
+        customRadius: 14 * root.theme.uiScaleRatio
         tooltipText: root.pluginApi?.tr("notes.new")
 
         onClicked: {
@@ -295,7 +295,7 @@ Item {
         Column {
           id: gridFlow
           width: Math.max(0, gridScrollView.width - (root.hasVerticalOverflow ? root.scrollBarReserve : 0))
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           // New note card (when creating)
           NewNoteCard {

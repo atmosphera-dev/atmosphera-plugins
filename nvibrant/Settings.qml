@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var vibranceValueField: pluginApi?.field("vibranceValue") ?? null
@@ -11,7 +11,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -22,7 +22,7 @@ ColumnLayout {
 
   NPluginSettingsField {
     field: root.vibranceValueField
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.vibrance-value")
@@ -41,13 +41,13 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NPluginSettingsField {
     field: root.displayIndexField
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.display-index")

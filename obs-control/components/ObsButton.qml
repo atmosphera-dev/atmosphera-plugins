@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import "../lib/Ui.js" as Ui
 
 AtmoIconButtonHot {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -34,8 +34,8 @@ AtmoIconButtonHot {
 
   icon: ""
   hot: root.hasActiveOutput
-  colorBgHot: Ui.accentBackgroundColor(root.outputState, AtmoColor, AtmoColor.mSecondary)
-  colorFgHot: Ui.accentForegroundColor(root.outputState, AtmoColor, AtmoColor.mOnSecondary)
+  colorBgHot: Ui.accentBackgroundColor(root.outputState, root.theme, root.theme.mSecondary)
+  colorFgHot: Ui.accentForegroundColor(root.outputState, root.theme, root.theme.mOnSecondary)
   tooltipText: Ui.quickActionTooltip(root.pluginApi, root.outputState, root.connected, root.obsRunning, root.primaryActionText)
 
   AtmoIcon {
@@ -45,10 +45,10 @@ AtmoIconButtonHot {
     pointSize: Math.max(1, Math.round(root.width * 0.48))
     color: {
       if ((root.enabled && root.hovering) || root.pressed) {
-        return AtmoColor.mOnHover
+        return root.theme.mOnHover
       }
 
-      return Ui.accentForegroundColor(root.outputState, AtmoColor, AtmoColor.mOnSecondary)
+      return Ui.accentForegroundColor(root.outputState, root.theme, root.theme.mOnSecondary)
     }
   }
 
@@ -57,7 +57,7 @@ AtmoIconButtonHot {
     visible: root.currentIconName === ""
     icon: "camera-video"
     pointSize: Math.max(1, Math.round(root.width * 0.42))
-    color: ((root.enabled && root.hovering) || root.pressed) ? AtmoColor.mOnHover : AtmoColor.mOnSurfaceVariant
+    color: ((root.enabled && root.hovering) || root.pressed) ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
   }
 
   onClicked: {
@@ -87,21 +87,21 @@ AtmoIconButtonHot {
   Rectangle {
     anchors.right: parent.right
     anchors.top: parent.top
-    anchors.margins: Style.marginXS
+    anchors.margins: root.theme.marginXS
     visible: root.activeOutputs.length > 1
     width: Math.max(14, Math.round(root.width * 0.3))
     height: width
     radius: width / 2
-    color: AtmoColor.mSurface
-    border.color: AtmoColor.mOutline
+    color: root.theme.mSurface
+    border.color: root.theme.mOutline
     border.width: 1
 
     NText {
       anchors.centerIn: parent
       text: String(root.activeOutputs.length)
-      pointSize: Math.max(1, Math.round(Style.fontSizeXS))
-      font.weight: Style.fontWeightBold
-      color: AtmoColor.mOnSurface
+      pointSize: Math.max(1, Math.round(root.theme.fontSizeXS))
+      font.weight: root.theme.fontWeightBold
+      color: root.theme.mOnSurface
     }
   }
 }

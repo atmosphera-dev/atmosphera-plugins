@@ -1,7 +1,7 @@
 {
   "id": "openvpn3",
   "name": "OpenVPN3",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "minNoctaliaVersion": "4.4.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "minh",

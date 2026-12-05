@@ -12,6 +12,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Explicit field intents only; the selected session owns Apply/Reset.
@@ -33,8 +34,8 @@ ColumnLayout {
     }
   }
 
-  width: parent ? parent.width : 640 * Style.uiScaleRatio
-  implicitHeight: 720 * Style.uiScaleRatio
+  width: parent ? parent.width : 640 * root.theme.uiScaleRatio
+  implicitHeight: 720 * root.theme.uiScaleRatio
   Layout.fillWidth: true
 
   property var pluginApi: null
@@ -88,7 +89,7 @@ ColumnLayout {
 
   readonly property string pluginCacheDir: ColorCacheHelpers.pluginCacheDir(Settings.cacheDir, pluginApi?.manifest?.id || pluginApi?.pluginId || "linux-wallpaperengine-controller")
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -177,8 +178,8 @@ ColumnLayout {
     id: tabView
     Layout.fillWidth: true
     Layout.fillHeight: true
-    Layout.preferredHeight: 640 * Style.uiScaleRatio
-    Layout.minimumHeight: 640 * Style.uiScaleRatio
+    Layout.preferredHeight: 640 * root.theme.uiScaleRatio
+    Layout.minimumHeight: 640 * root.theme.uiScaleRatio
     currentIndex: tabBar.currentIndex
 
     NScrollView {
@@ -192,12 +193,12 @@ ColumnLayout {
       ColumnLayout {
         width: interfaceScroll.availableWidth
         Layout.fillWidth: true
-        spacing: Style.marginL
+        spacing: root.theme.marginL
 
         ColumnLayout {
           id: interfaceSection
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NPluginSettingsField {
             field: root.iconColorField
@@ -236,14 +237,14 @@ ColumnLayout {
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.badges.title")
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             font.weight: Font.Bold
           }
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.badges.description")
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             wrapMode: Text.Wrap
           }
 
@@ -305,9 +306,9 @@ ColumnLayout {
                   if (!refCard)
                     return;
                   const mapped = refCard.mapToItem(badgeEditorContainer, 0, 0);
-                  dropIndicator.width = Math.max(0, refCard.width - Style.marginL * 2);
-                  dropIndicator.x = mapped.x + Style.marginL;
-                  dropIndicator.y = dropTargetIndex <= draggedIndex ? mapped.y - Style.marginXS : mapped.y + refCard.height - dropIndicator.height + Style.marginXS;
+                  dropIndicator.width = Math.max(0, refCard.width - root.theme.marginL * 2);
+                  dropIndicator.x = mapped.x + root.theme.marginL;
+                  dropIndicator.y = dropTargetIndex <= draggedIndex ? mapped.y - root.theme.marginXS : mapped.y + refCard.height - dropIndicator.height + root.theme.marginXS;
                 }
 
                 function resetDrag() {
@@ -323,20 +324,20 @@ ColumnLayout {
                   id: dropIndicator
                   width: 0
                   height: 3
-                  radius: Style.radiusXS
-                  color: AtmoColor.mPrimary
+                  radius: root.theme.radiusXS
+                  color: root.theme.mPrimary
                   visible: badgeEditorContainer.dragStarted && badgeEditorContainer.dropTargetIndex !== -1
                   z: 10
                 }
 
                 Rectangle {
                   id: dragGhost
-                  width: Math.min(badgeEditorContainer.width, ghostRow.implicitWidth + Style.marginL * 2)
-                  height: ghostRow.implicitHeight + Style.marginM * 2
-                  radius: Style.radiusM
-                  color: AtmoColor.mPrimary
-                  border.width: Style.borderS
-                  border.color: Qt.alpha(AtmoColor.mOnPrimary, 0.18)
+                  width: Math.min(badgeEditorContainer.width, ghostRow.implicitWidth + root.theme.marginL * 2)
+                  height: ghostRow.implicitHeight + root.theme.marginM * 2
+                  radius: root.theme.radiusM
+                  color: root.theme.mPrimary
+                  border.width: root.theme.borderS
+                  border.color: Qt.alpha(root.theme.mOnPrimary, 0.18)
                   opacity: 0.9
                   visible: false
                   z: 20
@@ -344,26 +345,26 @@ ColumnLayout {
                   RowLayout {
                     id: ghostRow
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     AtmoIcon {
                       icon: "grip-vertical"
-                      pointSize: Style.fontSizeS
-                      color: Qt.alpha(AtmoColor.mOnPrimary, 0.75)
+                      pointSize: root.theme.fontSizeS
+                      color: Qt.alpha(root.theme.mOnPrimary, 0.75)
                     }
 
                     AtmoIcon {
                       icon: root.badgeIcon(badgeEditorContainer.draggedKey)
-                      pointSize: Style.fontSizeM
-                      color: AtmoColor.mOnPrimary
+                      pointSize: root.theme.fontSizeM
+                      color: root.theme.mOnPrimary
                     }
 
                     NText {
                       id: ghostText
                       Layout.fillWidth: true
                       text: ""
-                      color: AtmoColor.mOnPrimary
+                      color: root.theme.mOnPrimary
                       font.weight: Font.Medium
                       elide: Text.ElideRight
                     }
@@ -373,7 +374,7 @@ ColumnLayout {
                 ColumnLayout {
                   id: badgeEditorColumn
                   width: parent.width
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   Repeater {
                     id: badgeCardRepeater
@@ -384,28 +385,28 @@ ColumnLayout {
                       required property var modelData
                       Layout.fillWidth: true
                       width: badgeEditorColumn.width
-                      height: badgeCardRow.implicitHeight + Style.marginS * 2
-                      radius: Style.radiusM
-                      color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.6)
-                      border.width: Style.borderS
-                      border.color: badgeDragHandleMouseArea.containsMouse ? Qt.alpha(AtmoColor.mPrimary, 0.55) : Qt.alpha(AtmoColor.mOutline, 0.35)
+                      height: badgeCardRow.implicitHeight + root.theme.marginS * 2
+                      radius: root.theme.radiusM
+                      color: Qt.alpha(root.theme.mSurfaceVariant, 0.6)
+                      border.width: root.theme.borderS
+                      border.color: badgeDragHandleMouseArea.containsMouse ? Qt.alpha(root.theme.mPrimary, 0.55) : Qt.alpha(root.theme.mOutline, 0.35)
                       opacity: badgeEditorContainer.draggedIndex === index && badgeEditorContainer.dragStarted ? 0.3 : 1.0
 
                       RowLayout {
                         id: badgeCardRow
                         anchors.fill: parent
-                        anchors.margins: Style.marginS
-                        spacing: Style.marginS
+                        anchors.margins: root.theme.marginS
+                        spacing: root.theme.marginS
 
                         Item {
-                          Layout.preferredWidth: 24 * Style.uiScaleRatio
-                          Layout.preferredHeight: 34 * Style.uiScaleRatio
+                          Layout.preferredWidth: 24 * root.theme.uiScaleRatio
+                          Layout.preferredHeight: 34 * root.theme.uiScaleRatio
 
                           AtmoIcon {
                             anchors.centerIn: parent
                             icon: "grip-vertical"
-                            pointSize: Style.fontSizeS
-                            color: badgeDragHandleMouseArea.containsMouse || badgeEditorContainer.draggedIndex === index ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeS
+                            color: badgeDragHandleMouseArea.containsMouse || badgeEditorContainer.draggedIndex === index ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                           }
 
                           MouseArea {
@@ -464,23 +465,23 @@ ColumnLayout {
                         }
 
                         Rectangle {
-                          Layout.preferredWidth: 34 * Style.uiScaleRatio
-                          Layout.preferredHeight: 34 * Style.uiScaleRatio
-                          radius: Style.radiusS
-                          color: Qt.alpha(AtmoColor.mPrimary, 0.12)
+                          Layout.preferredWidth: 34 * root.theme.uiScaleRatio
+                          Layout.preferredHeight: 34 * root.theme.uiScaleRatio
+                          radius: root.theme.radiusS
+                          color: Qt.alpha(root.theme.mPrimary, 0.12)
 
                           AtmoIcon {
                             anchors.centerIn: parent
                             icon: root.badgeIcon(modelData)
-                            pointSize: Style.fontSizeM
-                            color: AtmoColor.mPrimary
+                            pointSize: root.theme.fontSizeM
+                            color: root.theme.mPrimary
                           }
                         }
 
                         NText {
                           Layout.fillWidth: true
                           text: root.badgeLabel(modelData)
-                          color: AtmoColor.mOnSurface
+                          color: root.theme.mOnSurface
                           font.weight: Font.Medium
                           elide: Text.ElideRight
                         }
@@ -528,27 +529,27 @@ ColumnLayout {
       ColumnLayout {
         width: resourcesScroll.availableWidth
         Layout.fillWidth: true
-        spacing: Style.marginL
+        spacing: root.theme.marginL
 
         NText {
           Layout.fillWidth: true
           text: pluginApi?.tr("settings.category.compatibilityTitle")
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
           font.weight: Font.Bold
-          font.pointSize: Style.fontSizeL
+          font.pointSize: root.theme.fontSizeL
         }
 
         NText {
           Layout.fillWidth: true
           text: pluginApi?.tr("settings.resourcesIntro")
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
           wrapMode: Text.Wrap
         }
 
         ColumnLayout {
           id: resourcesSection
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NPluginSettingsField {
             field: root.wallpapersFolderField
@@ -599,13 +600,13 @@ ColumnLayout {
             text: pluginApi?.tr("settings.cache.currentSize", {
                                   size: root.cacheSizeLabel
                                 })
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             wrapMode: Text.Wrap
           }
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NButton {
               Layout.fillWidth: true
@@ -642,32 +643,32 @@ ColumnLayout {
       ColumnLayout {
         width: defaultsScroll.availableWidth
         Layout.fillWidth: true
-        spacing: Style.marginL
+        spacing: root.theme.marginL
 
         NText {
           Layout.fillWidth: true
           text: pluginApi?.tr("settings.defaults.title")
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
           font.weight: Font.Bold
-          font.pointSize: Style.fontSizeL
+          font.pointSize: root.theme.fontSizeL
         }
 
         NText {
           Layout.fillWidth: true
           text: pluginApi?.tr("settings.defaults.description")
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
           wrapMode: Text.Wrap
         }
 
         ColumnLayout {
           id: defaultsSection
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.category.performanceTitle")
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             font.weight: Font.Bold
           }
 
@@ -732,7 +733,7 @@ ColumnLayout {
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.category.audioTitle")
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             font.weight: Font.Bold
           }
 
@@ -797,7 +798,7 @@ ColumnLayout {
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.category.displayTitle")
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             font.weight: Font.Bold
           }
 

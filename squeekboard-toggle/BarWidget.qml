@@ -4,6 +4,7 @@ import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -39,13 +40,13 @@ AtmoIconButton {
         ? (!mainInstance?.gsettingsOk ? pluginApi?.tr("tooltip.noGsettings") : pluginApi?.tr("tooltip.noSqueekboard"))
         : (keyboardActive ? pluginApi?.tr("tooltip.active") : pluginApi?.tr("tooltip.hidden"))
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+    baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     applyUiScale: false
-    customRadius: Style.radiusL
-    colorBg: Style.capsuleColor
-    colorFg: !available ? AtmoColor.mError : (keyboardActive ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant)
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    customRadius: root.theme.radiusL
+    colorBg: root.theme.capsuleColor
+    colorFg: !available ? root.theme.mError : (keyboardActive ? root.theme.mPrimary : root.theme.mOnSurfaceVariant)
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     onClicked: { if (available) mainInstance?.toggleKeyboard() }
 

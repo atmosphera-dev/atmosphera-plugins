@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
@@ -5,15 +7,16 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   property var pluginApi: null
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
     Layout.fillWidth: true
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     text: root.pluginApi?.tr("settings.shared-effect") ?? ""
   }
   readonly property var inputDevicesField: pluginApi?.field("inputDevices") ?? null
@@ -78,8 +81,8 @@ ColumnLayout {
   readonly property bool settingsDirty: false
 
   // Status colors (with fallback for theme compatibility)
-  readonly property color statusSuccessColor: AtmoColor.mPrimary
-  readonly property color statusErrorColor: AtmoColor.mError ?? "#c00202"
+  readonly property color statusSuccessColor: root.theme.mPrimary
+  readonly property color statusErrorColor: root.theme.mError ?? "#c00202"
 
   property var inputDevices: []
 
@@ -223,50 +226,50 @@ ColumnLayout {
   Text {
     textFormat: Text.PlainText
     text: pluginApi?.tr("settings.requirements")
-    color: AtmoColor.mOnSurface
-    font.pointSize: Style.fontSizeM
+    color: root.theme.mOnSurface
+    font.pointSize: root.theme.fontSizeM
     font.weight: Font.DemiBold
   }
 
   NBox {
     Layout.fillWidth: true
-    implicitHeight: reqContent.implicitHeight + Style.marginM * 2
+    implicitHeight: reqContent.implicitHeight + root.theme.marginM * 2
 
     ColumnLayout {
       id: reqContent
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
-      spacing: Style.marginS
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginS
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         AtmoIcon {
           icon: root.evtestInstalled ? "circle-check-filled" : "circle-x-filled"
           color: root.evtestInstalled ? root.statusSuccessColor : root.statusErrorColor
-          pointSize: Style.fontSizeM
+          pointSize: root.theme.fontSizeM
         }
         Text {
           textFormat: Text.PlainText
           text: root.evtestInstalled ? pluginApi?.tr("settings.evtest-installed") : pluginApi?.tr("settings.evtest-not-installed")
           color: root.evtestInstalled ? root.statusSuccessColor : root.statusErrorColor
-          font.pointSize: Style.fontSizeM
+          font.pointSize: root.theme.fontSizeM
         }
       }
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         AtmoIcon {
           icon: root.inInputGroup ? "circle-check-filled" : "circle-x-filled"
           color: root.inInputGroup ? root.statusSuccessColor : root.statusErrorColor
-          pointSize: Style.fontSizeM
+          pointSize: root.theme.fontSizeM
         }
         Text {
           textFormat: Text.PlainText
           text: root.inInputGroup ? pluginApi?.tr("settings.in-input-group") : pluginApi?.tr("settings.not-in-input-group")
           color: root.inInputGroup ? root.statusSuccessColor : root.statusErrorColor
-          font.pointSize: Style.fontSizeM
+          font.pointSize: root.theme.fontSizeM
         }
       }
     }
@@ -376,8 +379,8 @@ ColumnLayout {
   Text {
     textFormat: Text.PlainText
     text: pluginApi?.tr("settings.input-devices") || "Input Devices"
-    color: AtmoColor.mOnSurface
-    font.pointSize: Style.fontSizeM
+    color: root.theme.mOnSurface
+    font.pointSize: root.theme.fontSizeM
     font.weight: Font.DemiBold
   }
   NPluginSettingsField {
@@ -385,15 +388,15 @@ ColumnLayout {
 
     NBox {
       Layout.fillWidth: true
-      implicitHeight: devContent.implicitHeight + Style.marginM * 2
+      implicitHeight: devContent.implicitHeight + root.theme.marginM * 2
 
       ColumnLayout {
         id: devContent
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: Style.marginM
-        spacing: Style.marginS
+        anchors.margins: root.theme.marginM
+        spacing: root.theme.marginS
 
         Repeater {
           model: root.inputDevices
@@ -406,13 +409,13 @@ ColumnLayout {
             property bool isHovered: mouseArea.containsMouse
 
             Layout.fillWidth: true
-            implicitHeight: rowContent.implicitHeight + Style.marginS * 2
-            radius: Style.iRadiusXS
-            color: isHovered ? AtmoColor.mSurfaceVariant : "transparent"
+            implicitHeight: rowContent.implicitHeight + root.theme.marginS * 2
+            radius: root.theme.iRadiusXS
+            color: isHovered ? root.theme.mSurfaceVariant : "transparent"
 
             Behavior on color {
               ColorAnimation {
-                duration: Style.animationFast
+                duration: root.theme.animationFast
               }
             }
 
@@ -427,27 +430,27 @@ ColumnLayout {
             RowLayout {
               id: rowContent
               anchors.fill: parent
-              anchors.leftMargin: Style.marginS
-              anchors.rightMargin: Style.marginS
-              spacing: Style.marginM
+              anchors.leftMargin: root.theme.marginS
+              anchors.rightMargin: root.theme.marginS
+              spacing: root.theme.marginM
 
               Rectangle {
                 id: checkBox
-                implicitWidth: Math.round(Style.baseWidgetSize * 0.7)
-                implicitHeight: Math.round(Style.baseWidgetSize * 0.7)
-                radius: Style.iRadiusXS
-                color: deviceDelegate.isChecked ? AtmoColor.mPrimary : AtmoColor.mSurface
-                border.color: deviceDelegate.isHovered ? AtmoColor.mPrimary : AtmoColor.mOutline
-                border.width: Style.borderS
+                implicitWidth: Math.round(root.theme.baseWidgetSize * 0.7)
+                implicitHeight: Math.round(root.theme.baseWidgetSize * 0.7)
+                radius: root.theme.iRadiusXS
+                color: deviceDelegate.isChecked ? root.theme.mPrimary : root.theme.mSurface
+                border.color: deviceDelegate.isHovered ? root.theme.mPrimary : root.theme.mOutline
+                border.width: root.theme.borderS
 
                 Behavior on color {
                   ColorAnimation {
-                    duration: Style.animationFast
+                    duration: root.theme.animationFast
                   }
                 }
                 Behavior on border.color {
                   ColorAnimation {
-                    duration: Style.animationFast
+                    duration: root.theme.animationFast
                   }
                 }
 
@@ -456,8 +459,8 @@ ColumnLayout {
                   anchors.centerIn: parent
                   anchors.horizontalCenterOffset: -1
                   icon: "check"
-                  color: AtmoColor.mOnPrimary
-                  pointSize: Math.max(Style.fontSizeXS, checkBox.implicitWidth * 0.5)
+                  color: root.theme.mOnPrimary
+                  pointSize: Math.max(root.theme.fontSizeXS, checkBox.implicitWidth * 0.5)
                 }
               }
 
@@ -468,8 +471,8 @@ ColumnLayout {
                 Text {
                   textFormat: Text.PlainText
                   text: deviceDelegate.modelData.name
-                  color: AtmoColor.mOnSurface
-                  font.pointSize: Style.fontSizeM
+                  color: root.theme.mOnSurface
+                  font.pointSize: root.theme.fontSizeM
                   elide: Text.ElideRight
                   Layout.fillWidth: true
                 }
@@ -477,8 +480,8 @@ ColumnLayout {
                 Text {
                   textFormat: Text.PlainText
                   text: deviceDelegate.modelData.eventDev
-                  color: AtmoColor.mOnSurfaceVariant
-                  font.pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  font.pointSize: root.theme.fontSizeS
                   visible: text !== ""
                   elide: Text.ElideRight
                   Layout.fillWidth: true

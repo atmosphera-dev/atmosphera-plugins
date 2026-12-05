@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Rectangle {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // Properties
@@ -61,9 +61,9 @@ Rectangle {
         const scheme = colorSchemes[noteColor];
         return scheme ? scheme.bg : "#FFF9C4";
     }
-    border.color: AtmoColor.mOnSurfaceVariant
+    border.color: root.theme.mOnSurfaceVariant
     border.width: 1
-    radius: Style.radiusM
+    radius: root.theme.radiusM
 
     // Main layout
     ColumnLayout {
@@ -80,8 +80,8 @@ Rectangle {
                 const scheme = colorSchemes[noteColor];
                 return scheme ? scheme.header : "#FDD835";
             }
-            topLeftRadius: Style.radiusM
-            topRightRadius: Style.radiusM
+            topLeftRadius: root.theme.radiusM
+            topRightRadius: root.theme.radiusM
             bottomLeftRadius: 0
             bottomRightRadius: 0
 

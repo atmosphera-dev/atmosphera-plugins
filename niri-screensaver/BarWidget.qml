@@ -12,6 +12,8 @@
 // respects the user's bar.showCapsule and bar.showOutline preferences.
 //
 // SPDX-License-Identifier: GPL-3.0-only
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -20,6 +22,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var layout: pluginApi?.layoutFor(root)
@@ -30,7 +33,7 @@ Item {
   property int sectionWidgetsCount: 0
 
   property bool hovering: false
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
 
   // Reach back to Main.qml for centralized launcher/kill argv resolution
   readonly property var mainInstance: pluginApi?.mainInstance || null
@@ -41,14 +44,14 @@ Item {
   Rectangle {
     id: capsule
     anchors.fill: parent
-    radius: Math.min(Style.radiusL, width / 2)
-    color: root.hovering ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: Math.min(root.theme.radiusL, width / 2)
+    color: root.hovering ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Behavior on color {
-      enabled: !AtmoColor.isTransitioning
-      ColorAnimation { duration: Style.animationFast; easing.type: Easing.InOutQuad }
+      enabled: !root.theme.isTransitioning
+      ColorAnimation { duration: root.theme.animationFast; easing.type: Easing.InOutQuad }
     }
   }
 
@@ -64,7 +67,7 @@ Item {
     layer.enabled: true
     layer.effect: MultiEffect {
       colorization: 1.0
-      colorizationColor: root.hovering ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+      colorizationColor: root.hovering ? root.theme.mOnHover : root.theme.mOnSurface
     }
   }
 

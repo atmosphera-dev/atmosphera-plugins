@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -7,13 +9,14 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 500 * Style.uiScaleRatio
-    property real contentPreferredHeight: 650 * Style.uiScaleRatio
+    property real contentPreferredWidth: 500 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 650 * root.theme.uiScaleRatio
     readonly property bool allowAttach: true
     
     anchors.fill: parent
@@ -374,19 +377,19 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NText {
                     text: pluginApi?.tr("widget.title", "RSS Feeds") || "RSS Feeds"
-                    pointSize: Style.fontSizeL
+                    pointSize: root.theme.fontSizeL
                     font.bold: true
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     Layout.fillWidth: true
                 }
 
@@ -397,11 +400,11 @@ Item {
                     width: unreadCount > 0 ? (badgeText.implicitWidth + 12) : 0
                     height: unreadCount > 0 ? (badgeText.implicitHeight + 8) : 0
                     radius: height * 0.5
-                    color: AtmoColor.mPrimary
+                    color: root.theme.mPrimary
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: width
                     Layout.preferredHeight: height
-                    anchors.leftMargin: Style.marginS
+                    anchors.leftMargin: root.theme.marginS
 
                     transform: Scale { id: headerBadgeScale; xScale: 1; yScale: 1 }
 
@@ -409,8 +412,8 @@ Item {
                         id: badgeText
                         anchors.centerIn: parent
                         text: unreadCount > 99 ? "99+" : unreadCount.toString()
-                        pointSize: Style.fontSizeS
-                        color: AtmoColor.mOnPrimary
+                        pointSize: root.theme.fontSizeS
+                        color: root.theme.mOnPrimary
                     }
 
                     SequentialAnimation {
@@ -453,7 +456,7 @@ Item {
                         anchors.centerIn: parent
                         icon: "settings"
                         pointSize: 14
-                        color: AtmoColor.mOnSurface
+                        color: root.theme.mOnSurface
                     }
 
                     MouseArea {
@@ -476,7 +479,7 @@ Item {
 
                 ListView {
                     model: displayItems
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     delegate: Rectangle {
                         required property var modelData
@@ -484,8 +487,8 @@ Item {
 
                         width: ListView.view.width
                         height: itemLayout.implicitHeight + 16
-                        color: AtmoColor.mSurfaceVariant
-                        radius: Style.radiusM
+                        color: root.theme.mSurfaceVariant
+                        radius: root.theme.radiusM
 
                         readonly property bool isUnread: !readItems.includes(modelData.guid || modelData.link)
 
@@ -493,7 +496,7 @@ Item {
                             visible: isUnread
                             width: 3
                             height: parent.height
-                            color: isUnread ? AtmoColor.mPrimary : "transparent"
+                            color: isUnread ? root.theme.mPrimary : "transparent"
                         }
 
                         ColumnLayout {
@@ -506,9 +509,9 @@ Item {
                             // Feed name
                             NText {
                                 text: modelData.feedName || "Unknown Feed"
-                                pointSize: Style.fontSizeS
+                                pointSize: root.theme.fontSizeS
                                 font.bold: true
-                                color: AtmoColor.mPrimary
+                                color: root.theme.mPrimary
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -516,9 +519,9 @@ Item {
                             // Title
                             NText {
                                 text: modelData.title || "Untitled"
-                                pointSize: Style.fontSizeM 
+                                pointSize: root.theme.fontSizeM 
                                 font.bold: isUnread
-                                color: AtmoColor.mOnSurface
+                                color: root.theme.mOnSurface
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
@@ -529,8 +532,8 @@ Item {
                             NText {
                                 visible: modelData.description && modelData.description.length > 0
                                 text: modelData.description || ""
-                                pointSize: Style.fontSizeS
-                                color: AtmoColor.mSecondary
+                                pointSize: root.theme.fontSizeS
+                                color: root.theme.mSecondary
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
@@ -540,8 +543,8 @@ Item {
                             // Date
                             NText {
                                 text: formatDate(modelData.pubDate)
-                                pointSize: Style.fontSizeS 
-                                color: AtmoColor.mSecondary
+                                pointSize: root.theme.fontSizeS 
+                                color: root.theme.mSecondary
                             }
                         }
 
@@ -563,8 +566,8 @@ Item {
                         visible: displayItems.length === 0
                         anchors.centerIn: parent
                         text: pluginApi?.tr("widget.noItems", "No items to display") || "No items to display"
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mSecondary
+                        pointSize: root.theme.fontSizeM
+                        color: root.theme.mSecondary
                     }
                 }
             }
@@ -579,8 +582,8 @@ Item {
 
                 NText {
                     text: allItems.length + " total items"
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mSecondary
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mSecondary
                     Layout.fillWidth: true
                 }
             }

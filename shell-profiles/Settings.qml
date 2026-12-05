@@ -5,6 +5,7 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -28,7 +29,7 @@ ColumnLayout {
 
   readonly property int editBackupCount: root.backupCountField?.value ?? 5
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: pluginApi?.scopeKind === "instance"
@@ -68,14 +69,14 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginXS
-    Layout.bottomMargin: Style.marginXS
+    Layout.topMargin: root.theme.marginXS
+    Layout.bottomMargin: root.theme.marginXS
   }
 
   // ── Widget icon ──────────────────────────────────────────────────────────
 
   RowLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NLabel {
       label: pluginApi?.tr("settings.icon-label")
@@ -85,8 +86,8 @@ ColumnLayout {
     AtmoIcon {
       Layout.alignment: Qt.AlignVCenter
       icon: root.editIcon || "bookmark"
-      pointSize: Style.fontSizeXXXL
-      color: AtmoColor.resolveColorKeyOptional(root.editIconColor).a > 0 ? AtmoColor.resolveColorKeyOptional(root.editIconColor) : AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeXXXL
+      color: root.theme.resolveColorKeyOptional(root.editIconColor).a > 0 ? root.theme.resolveColorKeyOptional(root.editIconColor) : root.theme.mOnSurface
     }
   }
 
@@ -121,8 +122,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginXS
-    Layout.bottomMargin: Style.marginXS
+    Layout.topMargin: root.theme.marginXS
+    Layout.bottomMargin: root.theme.marginXS
   }
 
   // ── Include wallpapers toggle ────────────────────────────────────────────
@@ -143,8 +144,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginXS
-    Layout.bottomMargin: Style.marginXS
+    Layout.topMargin: root.theme.marginXS
+    Layout.bottomMargin: root.theme.marginXS
   }
 
   // ── Auto-backup ──────────────────────────────────────────────────────────

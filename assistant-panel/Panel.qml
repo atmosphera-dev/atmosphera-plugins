@@ -7,6 +7,7 @@ import qs.Widgets
 import qs.Services.UI
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   Keys.onPressed: handleKeyPress
 
@@ -83,7 +84,7 @@ Item {
   property int _panelWidth: pluginApi?.pluginSettings?.panelWidth ?? 520
   property real _panelHeightRatio: pluginApi?.pluginSettings?.panelHeightRatio ?? pluginApi?.manifest?.metadata?.panel?.defaultHeightRatio ?? 0.85
   property real contentPreferredWidth: _panelWidth
-  property real contentPreferredHeight: screen ? (screen.height * _panelHeightRatio) : 620 * Style.uiScaleRatio
+  property real contentPreferredHeight: screen ? (screen.height * _panelHeightRatio) : 620 * root.theme.uiScaleRatio
 
   // Plugin UI scale (per-plugin setting)
   property real uiScale: pluginApi?.pluginSettings?.scale ?? pluginApi?.manifest?.metadata?.defaultSettings?.scale ?? 1
@@ -140,15 +141,15 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       // Tab bar
       Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: (tabRow.implicitHeight * root.uiScale) + Style.marginS * 2
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusM
+        Layout.preferredHeight: (tabRow.implicitHeight * root.uiScale) + root.theme.marginS * 2
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusM
         // Scaled host for tab row so top bar scales with plugin `uiScale`.
         Item {
           anchors.fill: parent
@@ -164,9 +165,10 @@ Item {
             RowLayout {
               id: tabRow
               anchors.centerIn: parent
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               AssistantTabButton {
+                theme: root.theme
                 icon: "sparkles"
                 label: pluginApi?.tr("tabs.ai")
                 isActive: root.activeTab === "ai"
@@ -180,6 +182,7 @@ Item {
               }
 
               AssistantTabButton {
+                theme: root.theme
                 icon: "language"
                 label: pluginApi?.tr("tabs.translator")
                 isActive: root.activeTab === "translator"
@@ -200,8 +203,8 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusL
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusL
         clip: true
 
         // Container that will host scaled content. We keep the Rectangle size
@@ -226,7 +229,7 @@ Item {
             AiChatView {
               id: aiChatViewRef
               anchors.fill: parent
-              anchors.margins: Style.marginM
+              anchors.margins: root.theme.marginM
               visible: root.activeTab === "ai"
               pluginApi: root.pluginApi
               mainInstance: root.mainInstance
@@ -238,7 +241,7 @@ Item {
             TranslatorView {
               id: translatorViewRef
               anchors.fill: parent
-              anchors.margins: Style.marginM
+              anchors.margins: root.theme.marginM
               visible: root.activeTab === "translator"
               pluginApi: root.pluginApi
               mainInstance: root.mainInstance
@@ -253,6 +256,7 @@ Item {
 
   // Tab Button Component
   component AssistantTabButton: Rectangle {
+    property var theme
     id: tabButton
 
     property string icon: ""
@@ -261,27 +265,27 @@ Item {
 
     signal clicked
 
-    implicitWidth: tabButtonContent.implicitWidth + Style.marginM * 2
-    implicitHeight: tabButtonContent.implicitHeight + Style.marginS * 2
+    implicitWidth: tabButtonContent.implicitWidth + tabButton.theme.marginM * 2
+    implicitHeight: tabButtonContent.implicitHeight + tabButton.theme.marginS * 2
 
-    color: isActive ? AtmoColor.mPrimary : (tabMouseArea.containsMouse ? AtmoColor.mHover : "transparent")
-    radius: Style.iRadiusS
+    color: isActive ? tabButton.theme.mPrimary : (tabMouseArea.containsMouse ? tabButton.theme.mHover : "transparent")
+    radius: tabButton.theme.iRadiusS
 
     RowLayout {
       id: tabButtonContent
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: tabButton.theme.marginS
 
       AtmoIcon {
         icon: tabButton.icon
-        color: tabButton.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeM
+        color: tabButton.isActive ? tabButton.theme.mOnPrimary : tabButton.theme.mOnSurfaceVariant
+        pointSize: tabButton.theme.fontSizeM
       }
 
       NText {
         text: tabButton.label
-        color: tabButton.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeS
+        color: tabButton.isActive ? tabButton.theme.mOnPrimary : tabButton.theme.mOnSurfaceVariant
+        pointSize: tabButton.theme.fontSizeS
         font.weight: tabButton.isActive ? Font.Medium : Font.Normal
       }
     }

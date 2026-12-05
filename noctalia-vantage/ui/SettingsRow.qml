@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 import qs.Services.System
 
 Item {
+    property var theme
     id: root
 
     property var tooltipApi: null
@@ -21,7 +21,7 @@ Item {
     signal toggled(bool checked)
 
     width: ListView.view.width
-    height: 64 * Style.uiScaleRatio
+    height: 64 * root.theme.uiScaleRatio
 
     MouseArea {
         id: mouseArea
@@ -39,30 +39,30 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
             icon: root.icon
-            pointSize: Style.fontSizeXXL
+            pointSize: root.theme.fontSizeXXL
             Layout.alignment: Qt.AlignVCenter
         }
 
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NText {
                 text: root.title
-                font.weight: Style.fontWeightBold
+                font.weight: root.theme.fontWeightBold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
 
             NText {
                 text: root.description
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }

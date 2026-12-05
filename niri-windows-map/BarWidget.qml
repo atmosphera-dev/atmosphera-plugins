@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -18,14 +19,14 @@ AtmoIconButton {
 
   icon: "map"
   tooltipText: "Niri Windows Map"
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen ? screen.name : "")
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen ? screen.name : "")
   applyUiScale: false
-  colorBg: Style.capsuleColor
-  colorFg: AtmoColor.mOnSurface
-  colorBgHover: AtmoColor.mHover
-  colorFgHover: AtmoColor.mOnHover
-  colorBorder: Style.capsuleBorderColor
-  colorBorderHover: Style.capsuleBorderColor
+  colorBg: root.theme.capsuleColor
+  colorFg: root.theme.mOnSurface
+  colorBgHover: root.theme.mHover
+  colorFgHover: root.theme.mOnHover
+  colorBorder: root.theme.capsuleBorderColor
+  colorBorderHover: root.theme.capsuleBorderColor
 
   readonly property string _size: pluginApi?.pluginSettings?.panelSize || "regular"
   readonly property string _corner: pluginApi?.pluginSettings?.corner || "bottomRight"

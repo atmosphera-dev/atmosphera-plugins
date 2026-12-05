@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -5,14 +7,15 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 320 * Style.uiScaleRatio
-  property real contentPreferredHeight: 400 * Style.uiScaleRatio
+  property real contentPreferredWidth: 320 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 400 * root.theme.uiScaleRatio
 
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property int activeCount: mainInstance?.activeCount ?? 0
@@ -61,22 +64,22 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginXL
+        margins: root.theme.marginXL
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       // ======== Header ========
       NText {
         Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: Style.marginM
+        Layout.topMargin: root.theme.marginM
         text: {
           if (root.activeCount === 0) return pluginApi?.tr("panel.noActive")
           if (root.activeCount === 1) return pluginApi?.tr("bar.oneSession")
           return root.activeCount + " " + pluginApi?.tr("bar.multipleSessions")
         }
-        pointSize: Style.fontSizeL
+        pointSize: root.theme.fontSizeL
         font.weight: Font.DemiBold
-        color: root.activeCount > 0 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+        color: root.activeCount > 0 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
       }
 
       // ======== Search input ========
@@ -124,7 +127,7 @@ Item {
         ColumnLayout {
           id: hostColumn
           width: hostScrollView.availableWidth
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Repeater {
             model: root.getFilteredHosts()
@@ -133,23 +136,23 @@ Item {
               required property var modelData
               required property int index
               Layout.fillWidth: true
-              Layout.preferredHeight: hostRow.implicitHeight + Style.marginM * 2
-              color: index === root.selectedIndex ? Qt.alpha(AtmoColor.mPrimary, 0.15) : AtmoColor.mSurfaceVariant
+              Layout.preferredHeight: hostRow.implicitHeight + root.theme.marginM * 2
+              color: index === root.selectedIndex ? Qt.alpha(root.theme.mPrimary, 0.15) : root.theme.mSurfaceVariant
 
               RowLayout {
                 id: hostRow
                 anchors.fill: parent
-                anchors.margins: Style.marginM
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginM
+                spacing: root.theme.marginM
 
                 // Status dot
                 Rectangle {
-                  width: 8 * Style.uiScaleRatio
+                  width: 8 * root.theme.uiScaleRatio
                   height: width
                   radius: width / 2
-                  color: modelData.isActive ? AtmoColor.mPrimary : "transparent"
-                  border.width: modelData.isActive ? 0 : 1.5 * Style.uiScaleRatio
-                  border.color: AtmoColor.mOnSurfaceVariant
+                  color: modelData.isActive ? root.theme.mPrimary : "transparent"
+                  border.width: modelData.isActive ? 0 : 1.5 * root.theme.uiScaleRatio
+                  border.color: root.theme.mOnSurfaceVariant
                   opacity: modelData.isActive ? 1.0 : 0.5
                   Layout.alignment: Qt.AlignVCenter
                 }
@@ -157,21 +160,21 @@ Item {
                 // Host info
                 ColumnLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginXS
+                  spacing: root.theme.marginXS
 
                   NText {
                     text: modelData.host.name
-                    pointSize: Style.fontSizeM
+                    pointSize: root.theme.fontSizeM
                     font.weight: modelData.isActive ? Font.DemiBold : Font.Normal
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                   }
 
                   NText {
                     text: root.mainInstance?.getHostDescription(modelData.host) ?? ""
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurfaceVariant
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                   }
@@ -180,14 +183,14 @@ Item {
                 // Connect button
                 AtmoIcon {
                   icon: "terminal"
-                  pointSize: Style.fontSizeM
-                  color: connectArea.containsMouse ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeM
+                  color: connectArea.containsMouse ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                   Layout.alignment: Qt.AlignVCenter
 
                   MouseArea {
                     id: connectArea
                     anchors.fill: parent
-                    anchors.margins: -Style.marginS
+                    anchors.margins: -root.theme.marginS
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.mainInstance?.connectToHost(modelData.host.name)
@@ -201,11 +204,11 @@ Item {
           NText {
             visible: (root.mainInstance?.hostList ?? []).length === 0 && root.mainInstance?.configLoaded
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Style.marginXL
-            Layout.bottomMargin: Style.marginXL
+            Layout.topMargin: root.theme.marginXL
+            Layout.bottomMargin: root.theme.marginXL
             text: pluginApi?.tr("panel.noHosts")
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurfaceVariant
           }
         }
       }
@@ -213,7 +216,7 @@ Item {
       // ======== Footer ========
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NButton {
           Layout.fillWidth: true

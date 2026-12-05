@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -35,7 +36,7 @@ ColumnLayout {
   readonly property bool showHorizontal: parallaxDirection === "horizontal" || parallaxDirection === "both"
   readonly property bool showVertical: parallaxDirection === "vertical" || parallaxDirection === "both"
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   // ── Wallpaper Zoom ──
 

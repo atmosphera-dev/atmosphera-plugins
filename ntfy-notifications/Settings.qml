@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   property var pluginApi: null
   readonly property var serverUrlField: pluginApi?.field("serverUrl") ?? null

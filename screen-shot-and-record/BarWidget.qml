@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -23,21 +23,21 @@ AtmoIconButton {
 
   // Per-screen bar properties
   readonly property string screenName: screen?.name ?? ""
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
   // AtmoIconButton configuration
   baseSize: capsuleHeight
   applyUiScale: false
-  customRadius: Style.radiusL
+  customRadius: root.theme.radiusL
   icon: "screenshot"
   tooltipText: pluginApi?.tr("panel.title")
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
-  colorBg: recording ? AtmoColor.mError : Style.capsuleColor
-  colorFg: recording ? AtmoColor.mOnError : AtmoColor.mOnSurface
-  colorBgHover: recording ? AtmoColor.mError : AtmoColor.mHover
-  colorFgHover: recording ? AtmoColor.mOnError : AtmoColor.mOnHover
-  colorBorder: Style.capsuleBorderColor
-  colorBorderHover: Style.capsuleBorderColor
+  colorBg: recording ? root.theme.mError : root.theme.capsuleColor
+  colorFg: recording ? root.theme.mOnError : root.theme.mOnSurface
+  colorBgHover: recording ? root.theme.mError : root.theme.mHover
+  colorFgHover: recording ? root.theme.mOnError : root.theme.mOnHover
+  colorBorder: root.theme.capsuleBorderColor
+  colorBorderHover: root.theme.capsuleBorderColor
 
   onClicked: {
     if (pluginApi) {

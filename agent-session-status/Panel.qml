@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,8 +15,8 @@ Item {
   readonly property var mainInstance: pluginApi?.mainInstance
   readonly property var settingsConsumer: mainInstance?.settingsConsumerFor(pluginApi.settingsContext)
 
-  property real contentPreferredWidth: 420 * Style.uiScaleRatio
-  property real contentPreferredHeight: 520 * Style.uiScaleRatio
+  property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 520 * root.theme.uiScaleRatio
 
   anchors.fill: parent
 
@@ -25,9 +27,9 @@ Item {
   }
 
   function statusColor(status) {
-    if (status === "running") return AtmoColor.mPrimary
-    if (status === "blocked") return AtmoColor.mError
-    return AtmoColor.mSecondary
+    if (status === "running") return root.theme.mPrimary
+    if (status === "blocked") return root.theme.mError
+    return root.theme.mSecondary
   }
 
   Rectangle {
@@ -38,34 +40,34 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: headerRow.implicitHeight + Style.marginM * 2
+        Layout.preferredHeight: headerRow.implicitHeight + root.theme.marginM * 2
 
         RowLayout {
           id: headerRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: "bot"
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
           }
 
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.marginXXS
+            spacing: root.theme.marginXXS
 
             NText {
               text: pluginApi?.tr("panel.title")
-              pointSize: Style.fontSizeM
+              pointSize: root.theme.fontSizeM
               font.weight: Font.DemiBold
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
             }
 
             NText {
@@ -74,8 +76,8 @@ Item {
                 count: root.mainInstance?.runningCount ?? 0,
                 url: root.mainInstance?.serverUrl ?? ""
               })
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
               elide: Text.ElideRight
             }
           }
@@ -92,15 +94,15 @@ Item {
       NBox {
         visible: !!(root.mainInstance?.serviceError)
         Layout.fillWidth: true
-        Layout.preferredHeight: visible ? errorText.implicitHeight + Style.marginM * 2 : 0
+        Layout.preferredHeight: visible ? errorText.implicitHeight + root.theme.marginM * 2 : 0
 
         NText {
           id: errorText
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           text: root.mainInstance?.serviceError ?? ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mError
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mError
           wrapMode: Text.WordWrap
         }
       }
@@ -113,7 +115,7 @@ Item {
 
         ColumnLayout {
           width: sessionScroll.availableWidth
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           Repeater {
             model: root.mainInstance?.agents ?? []
@@ -121,36 +123,36 @@ Item {
             delegate: NBox {
               required property var modelData
               Layout.fillWidth: true
-              Layout.preferredHeight: agentColumn.implicitHeight + Style.marginM * 2
+              Layout.preferredHeight: agentColumn.implicitHeight + root.theme.marginM * 2
 
               ColumnLayout {
                 id: agentColumn
                 anchors.fill: parent
-                anchors.margins: Style.marginM
-                spacing: Style.marginS
+                anchors.margins: root.theme.marginM
+                spacing: root.theme.marginS
 
                 RowLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   AtmoIcon {
                     icon: "terminal"
-                    color: AtmoColor.mPrimary
+                    color: root.theme.mPrimary
                   }
 
                   NText {
                     Layout.fillWidth: true
                     text: modelData.agent
-                    pointSize: Style.fontSizeM
+                    pointSize: root.theme.fontSizeM
                     font.weight: Font.DemiBold
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     elide: Text.ElideRight
                   }
 
                   NText {
                     text: pluginApi?.tr("panel.agentRunning", { count: modelData.runningCount ?? 0 })
-                    pointSize: Style.fontSizeXS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
                   }
                 }
 
@@ -160,7 +162,7 @@ Item {
                   delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     AtmoIcon {
                       icon: root.statusIcon(modelData.status)
@@ -169,13 +171,13 @@ Item {
 
                     ColumnLayout {
                       Layout.fillWidth: true
-                      spacing: Style.marginXXS
+                      spacing: root.theme.marginXXS
 
                       NText {
                         Layout.fillWidth: true
                         text: modelData.title
-                        pointSize: Style.fontSizeS
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeS
+                        color: root.theme.mOnSurface
                         elide: Text.ElideRight
                       }
 
@@ -185,8 +187,8 @@ Item {
                           id: modelData.id,
                           status: pluginApi?.tr("status." + modelData.status)
                         })
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                         elide: Text.ElideMiddle
                       }
                     }
@@ -200,27 +202,27 @@ Item {
             visible: (root.mainInstance?.agents ?? []).length === 0
             width: sessionScroll.availableWidth
             Layout.fillWidth: true
-            Layout.preferredHeight: emptyColumn.implicitHeight + Style.marginXL * 2
+            Layout.preferredHeight: emptyColumn.implicitHeight + root.theme.marginXL * 2
 
             ColumnLayout {
               id: emptyColumn
               width: parent.width
               anchors.verticalCenter: parent.verticalCenter
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 Layout.alignment: Qt.AlignHCenter
                 icon: "bot-off"
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeXXL
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXL
               }
 
               NText {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
                 text: pluginApi?.tr("panel.empty")
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
               }
@@ -231,7 +233,7 @@ Item {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NButton {
           Layout.fillWidth: true

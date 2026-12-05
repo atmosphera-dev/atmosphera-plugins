@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,8 +13,8 @@ Item {
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 400 * Style.uiScaleRatio
-  property real contentPreferredHeight: 300 * Style.uiScaleRatio
+  property real contentPreferredWidth: 400 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 300 * root.theme.uiScaleRatio
 
   property string selectedSource: ""
   property string selectedDestination: ""
@@ -95,24 +95,24 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("panel.title")
-        pointSize: Style.fontSizeL
+        pointSize: root.theme.fontSizeL
         font.weight: Font.DemiBold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("panel.subtitle")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WordWrap
       }
 
@@ -141,16 +141,16 @@ Item {
         Layout.fillWidth: true
         visible: root.sameSelection
         text: pluginApi?.tr("panel.validation.sameSelection")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mError
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mError
       }
 
       NText {
         Layout.fillWidth: true
         visible: !root.hasEnoughMonitors
         text: pluginApi?.tr("panel.validation.needTwoMonitors")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mError
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mError
       }
 
       // No discoveryError needed with Quickshell.screens
@@ -159,22 +159,22 @@ Item {
         Layout.fillWidth: true
         visible: (mainInstance?.lastError ?? "") !== ""
         text: mainInstance?.lastError ?? ""
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mError
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mError
         wrapMode: Text.WordWrap
       }
 
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NButton {
           Layout.fillWidth: true
           text: pluginApi?.tr("panel.actions.start")
           icon: "media-play"
-          backgroundColor: AtmoColor.mPrimary
-          textColor: AtmoColor.mOnPrimary
+          backgroundColor: root.theme.mPrimary
+          textColor: root.theme.mOnPrimary
           enabled: !(mainInstance?.mirroringActive ?? false)
               && !root.controlsLocked
               && root.selectedSource !== ""
@@ -189,8 +189,8 @@ Item {
         visible: mainInstance?.mirroringActive ?? false
         text: pluginApi?.tr("panel.actions.stop")
         icon: "stop"
-        backgroundColor: AtmoColor.mError
-        textColor: AtmoColor.mOnError
+        backgroundColor: root.theme.mError
+        textColor: root.theme.mOnError
         enabled: true
         onClicked: root.stopMirror()
       }

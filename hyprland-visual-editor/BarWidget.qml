@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -31,25 +31,25 @@ AtmoIconButton {
   tooltipText: pluginApi?.tr("widget.tooltip")
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
   
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
-  customRadius: Style.radiusM 
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
+  customRadius: root.theme.radiusM 
 
-  colorBg: Style.capsuleColor
+  colorBg: root.theme.capsuleColor
   
   // Color resolution with transparency protection (Alpha check)
   colorFg: {
-    let resolved = AtmoColor.resolveColorKeyOptional(iconColorKey);
-    if (root.containsMouse) return AtmoColor.mOnHover;
-    return resolved.a > 0 ? resolved : AtmoColor.mOnSurface;
+    let resolved = root.theme.resolveColorKeyOptional(iconColorKey);
+    if (root.containsMouse) return root.theme.mOnHover;
+    return resolved.a > 0 ? resolved : root.theme.mOnSurface;
   }
 
-  border.color: Style.capsuleBorderColor
-  border.width: Style.borderS
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.borderS
 
   // Color transition smoothing
   Behavior on colorFg {
     ColorAnimation { 
-      duration: Style.animationFast
+      duration: root.theme.animationFast
       easing.type: Easing.InOutQuad 
     }
   }

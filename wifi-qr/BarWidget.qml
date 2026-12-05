@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -20,14 +21,14 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
-  readonly property real contentWidth: root.isVertical ? root.capsuleHeight : icon.implicitWidth + Style.marginM * 2
+  readonly property real contentWidth: root.isVertical ? root.capsuleHeight : icon.implicitWidth + root.theme.marginM * 2
   readonly property real contentHeight: root.capsuleHeight
 
-  readonly property color contentColor: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurfaceVariant
+  readonly property color contentColor: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
 
   readonly property string tooltipText: pluginApi?.tr("bar_widget.tooltip") || "Show Wi-Fi QR code"
 
@@ -37,14 +38,14 @@ Item {
   // Visual capsule - pixel-perfect centered
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     AtmoIcon {
       id: icon

@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by the settings dialog system)
@@ -24,7 +24,7 @@ ColumnLayout {
   readonly property bool settingsDirty: false
 
   ColumnLayout {
-    spacing: Style.marginL
+    spacing: root.theme.marginL
 
     NLabel {
       label: pluginApi.tr("settings.nvim.title")

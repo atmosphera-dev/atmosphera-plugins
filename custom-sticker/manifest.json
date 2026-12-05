@@ -1,7 +1,7 @@
 {
   "id": "custom-sticker",
   "name": "Custom Stickers",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "minAtmospheraVersion": "0.14.0",
   "minNoctaliaVersion": "4.6.6",
   "author": "spiros132",

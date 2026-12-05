@@ -8,6 +8,7 @@ import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -45,20 +46,20 @@ Item {
     readonly property string barPosition: root.layout?.barPosition ?? Settings.data.bar.position
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
     readonly property string verticalTooltipSide: barPosition === "left" ? "right" : "left"
-    readonly property real capsuleThickness: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    readonly property real capsuleThickness: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
     implicitWidth: visible ? (isVertical ? capsuleThickness : container.width) : 0
-    implicitHeight: visible ? (isVertical ? container.height : (root.layout?.capsuleHeight ?? Style.capsuleHeight)) : 0
+    implicitHeight: visible ? (isVertical ? container.height : (root.layout?.capsuleHeight ?? root.theme.capsuleHeight)) : 0
 
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: Style.animationNormal
+            duration: root.theme.animationNormal
             easing.type: Easing.InOutCubic
         }
     }
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: Style.animationNormal
+            duration: root.theme.animationNormal
             easing.type: Easing.InOutCubic
         }
     }
@@ -68,24 +69,24 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
 
-        width: isVertical ? capsuleThickness : root.lyricText === "​" ? iconSize + Style.marginS : root.widgetWidth
-        height: isVertical ? (root.lyricText === "​" ? iconSize + Style.marginS : root.widgetWidth) : (root.layout?.capsuleHeight ?? Style.capsuleHeight)
+        width: isVertical ? capsuleThickness : root.lyricText === "​" ? iconSize + root.theme.marginS : root.widgetWidth
+        height: isVertical ? (root.lyricText === "​" ? iconSize + root.theme.marginS : root.widgetWidth) : (root.layout?.capsuleHeight ?? root.theme.capsuleHeight)
 
-        radius: Style.radiusM
-        color: Style.capsuleColor
-        border.width: Style.capsuleBorderWidth
-        border.color: Style.capsuleBorderColor
+        radius: root.theme.radiusM
+        color: root.theme.capsuleColor
+        border.width: root.theme.capsuleBorderWidth
+        border.color: root.theme.capsuleBorderColor
         clip: true
 
         Behavior on width {
             NumberAnimation {
-                duration: Style.animationNormal
+                duration: root.theme.animationNormal
                 easing.type: Easing.InOutCubic
             }
         }
         Behavior on height {
             NumberAnimation {
-                duration: Style.animationNormal
+                duration: root.theme.animationNormal
                 easing.type: Easing.InOutCubic
             }
         }
@@ -96,8 +97,8 @@ Item {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginS * scaling
-                spacing: Style.marginS * scaling
+                anchors.margins: root.theme.marginS * scaling
+                spacing: root.theme.marginS * scaling
                 visible: !isVertical
 
                 AtmoIcon {
@@ -105,8 +106,8 @@ Item {
                     Layout.preferredWidth: iconSize
                     Layout.preferredHeight: iconSize
                     icon: "music"
-                    color: root.hovered ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeL * scaling
+                    color: root.hovered ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeL * scaling
                 }
 
                 Item {
@@ -115,11 +116,12 @@ Item {
                     clip: true
 
                     ScrollingText {
+                        theme: root.theme
                         anchors.fill: parent
                         anchors.verticalCenter: parent.verticalCenter
 
                         text: root.lyricText
-                        textColor: AtmoColor.mOnSurface
+                        textColor: root.theme.mOnSurface
 
                         fontSize: root.customFontSize * scaling
                         fontFamily: root.customFontFamily
@@ -133,8 +135,8 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Style.marginS * scaling
-                spacing: Style.marginS * scaling
+                anchors.margins: root.theme.marginS * scaling
+                spacing: root.theme.marginS * scaling
                 visible: isVertical
 
                 AtmoIcon {
@@ -142,8 +144,8 @@ Item {
                     Layout.preferredWidth: iconSize
                     Layout.preferredHeight: iconSize
                     icon: "music"
-                    color: root.hovered ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeL * scaling
+                    color: root.hovered ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeL * scaling
                 }
 
                 Item {
@@ -159,11 +161,12 @@ Item {
                         transformOrigin: Item.Center
 
                         ScrollingText {
+                            theme: root.theme
                             anchors.fill: parent
                             anchors.verticalCenter: parent.verticalCenter
 
                             text: root.lyricText
-                            textColor: AtmoColor.mOnSurface
+                            textColor: root.theme.mOnSurface
 
                             fontSize: root.customFontSize * scaling
                             fontFamily: root.customFontFamily
@@ -214,10 +217,11 @@ Item {
         applyUiScale: false
         pointSize: root.customFontSize * scaling
         family: root.customFontFamily
-        font.weight: Style.fontWeightMedium
+        font.weight: root.theme.fontWeightMedium
     }
 
     component ScrollingText: Item {
+        property var theme
         id: scrollText
         property string text
         property string _displayedText: ""
@@ -359,7 +363,7 @@ Item {
                     pointSize: fontSize
                     family: scrollText.fontFamily
                     applyUiScale: false
-                    font.weight: Style.fontWeightMedium
+                    font.weight: scrollText.theme.fontWeightMedium
                 }
 
                 NText {
@@ -368,7 +372,7 @@ Item {
                     pointSize: fontSize
                     family: scrollText.fontFamily
                     applyUiScale: false
-                    font.weight: Style.fontWeightMedium
+                    font.weight: scrollText.theme.fontWeightMedium
                     visible: scrollText.needsScroll && scrollText.isScrolling
                 }
             }

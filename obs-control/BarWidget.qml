@@ -7,6 +7,7 @@ import qs.Widgets
 import "lib/Ui.js" as Ui
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -43,26 +44,26 @@ Item {
   readonly property string screenName: root.screen?.name ?? ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(root.screenName)
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (root.barPosition === "left" || root.barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(root.screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(root.screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(root.screenName)
 
   readonly property var activeOutputs: Ui.activeOutputs(root.pluginApi, root.outputState)
   readonly property string statusTooltip: Ui.quickActionTooltip(root.pluginApi, root.outputState, root.connected, root.obsRunning, root.primaryActionText)
   readonly property bool showIdleIcon: root.activeOutputs.length === 0
   readonly property string displayText: Ui.barDisplayText(root.pluginApi, root.outputState, root.barLabelMode, root.showElapsedInBar)
-  readonly property color accentColor: Ui.accentBackgroundColor(root.outputState, AtmoColor, AtmoColor.mOnSurface)
-  readonly property color idleIconColor: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurfaceVariant
+  readonly property color accentColor: Ui.accentBackgroundColor(root.outputState, root.theme, root.theme.mOnSurface)
+  readonly property color idleIconColor: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
   readonly property string primaryIconName: Ui.primaryIcon(root.outputState)
 
   readonly property bool showInBar: root.service?.showInBar ?? false
   readonly property real contentWidth: root.showInBar
                                       ? (root.isBarVertical
                                           ? root.capsuleHeight
-                                          : Math.round(content.implicitWidth + Style.marginM * 2))
+                                          : Math.round(content.implicitWidth + root.theme.marginM * 2))
                                       : 0
   readonly property real contentHeight: root.showInBar
                                        ? (root.isBarVertical
-                                           ? Math.round(content.implicitHeight + Style.marginM * 2)
+                                           ? Math.round(content.implicitHeight + root.theme.marginM * 2)
                                            : root.capsuleHeight)
                                        : 0
 
@@ -74,14 +75,14 @@ Item {
     id: visualCapsule
 
     visible: root.showInBar
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Item {
       id: content
@@ -89,8 +90,8 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       anchors.left: root.isBarVertical || !root.pillDirection ? undefined : parent.left
       anchors.right: root.isBarVertical || root.pillDirection ? undefined : parent.right
-      anchors.leftMargin: Style.marginM
-      anchors.rightMargin: Style.marginM
+      anchors.leftMargin: root.theme.marginM
+      anchors.rightMargin: root.theme.marginM
       implicitWidth: horizontalContent.visible ? horizontalContent.implicitWidth : verticalContent.implicitWidth
       implicitHeight: horizontalContent.visible ? horizontalContent.implicitHeight : verticalContent.implicitHeight
 
@@ -101,7 +102,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         visible: !root.isBarVertical
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         layoutDirection: root.pillDirection ? Qt.LeftToRight : Qt.RightToLeft
 
         AtmoIcon {
@@ -127,7 +128,7 @@ Item {
           text: root.displayText
           pointSize: root.barFontSize
           applyUiScale: false
-          font.weight: Style.fontWeightSemiBold
+          font.weight: root.theme.fontWeightSemiBold
           color: root.accentColor
           Layout.alignment: Qt.AlignVCenter
         }
@@ -138,7 +139,7 @@ Item {
 
         anchors.centerIn: parent
         visible: root.isBarVertical
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         AtmoIcon {
           visible: root.showIdleIcon
@@ -163,7 +164,7 @@ Item {
           text: root.displayText
           pointSize: root.barFontSize * 0.88
           applyUiScale: false
-          font.weight: Style.fontWeightSemiBold
+          font.weight: root.theme.fontWeightSemiBold
           color: root.accentColor
           Layout.alignment: Qt.AlignHCenter
         }

@@ -9,8 +9,9 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   property var pluginApi: null
   readonly property var hideInactiveField: pluginApi?.field("hideInactive") ?? null
@@ -121,7 +122,7 @@ ColumnLayout {
     NComboBox {
       label: I18n.tr("common.select-icon-color")
       description: I18n.tr("common.select-color-description")
-      model: AtmoColor.colorKeyModel
+      model: root.theme.colorKeyModel
       currentKey: root.editIconColor
       onSelected: key => root.iconColorField.set(key)
       minimumWidth: 200
@@ -215,7 +216,7 @@ ColumnLayout {
 
   // Replay Settings
   ColumnLayout {
-    spacing: Style.marginL
+    spacing: root.theme.marginL
     Layout.fillWidth: true
 
     NPluginSettingsField {
@@ -318,7 +319,7 @@ ColumnLayout {
 
   // Video Settings
   ColumnLayout {
-    spacing: Style.marginL
+    spacing: root.theme.marginL
     Layout.fillWidth: true
 
     // Source
@@ -558,7 +559,7 @@ ColumnLayout {
 
   // Audio Settings
   ColumnLayout {
-    spacing: Style.marginL
+    spacing: root.theme.marginL
     Layout.fillWidth: true
 
     // Audio Source

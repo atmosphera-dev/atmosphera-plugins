@@ -1,7 +1,7 @@
 {
   "id": "niri-screensaver",
   "name": "Niri Screensaver",
-  "version": "0.8.15",
+  "version": "0.8.16",
   "minNoctaliaVersion": "4.7.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "jfreed-dev",

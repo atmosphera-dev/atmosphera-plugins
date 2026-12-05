@@ -1,13 +1,15 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
-import qs.Commons
 import qs.Services.Compositor
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -28,8 +30,8 @@ Item {
     readonly property bool hideEmpty: cfg.hideEmptyWorkspaces ?? defaults.hideEmptyWorkspaces
 
     // Reusing the same pill size math using the screen the panel is attached to
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(pluginApi?.panelOpenScreen?.name)
-    readonly property real pillSpacing: Style.marginXS
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(pluginApi?.panelOpenScreen?.name)
+    readonly property real pillSpacing: root.theme.marginXS
 
     readonly property var configuredWorkspaces: {
         var list = cfg.workspaces ?? defaults.workspaces;
@@ -78,8 +80,8 @@ Item {
         return pillsSize;
     }
 
-    property real contentPreferredWidth: isVertical ? maxPillSize + Style.marginS * 2 : fullSize + Style.marginS * 2
-    property real contentPreferredHeight: isVertical ? fullSize + Style.marginS * 2 : maxPillSize + Style.marginS * 2
+    property real contentPreferredWidth: isVertical ? maxPillSize + root.theme.marginS * 2 : fullSize + root.theme.marginS * 2
+    property real contentPreferredHeight: isVertical ? fullSize + root.theme.marginS * 2 : maxPillSize + root.theme.marginS * 2
 
     anchors.fill: parent
 
@@ -94,12 +96,12 @@ Item {
             height: root.contentPreferredHeight
             color: {
                 if (!root.panelBackgroundEnabled) return "transparent";
-                if (root.panelBackgroundColor === "none") return AtmoColor.mOnSurface;
-                return AtmoColor.resolveColorKey(root.panelBackgroundColor);
+                if (root.panelBackgroundColor === "none") return root.theme.mOnSurface;
+                return root.theme.resolveColorKey(root.panelBackgroundColor);
             }
-            radius: Style.radiusL
-            border.color: root.panelBackgroundEnabled ? AtmoColor.mOutline : "transparent"
-            border.width: root.panelBackgroundEnabled ? Style.borderS : 0
+            radius: root.theme.radiusL
+            border.color: root.panelBackgroundEnabled ? root.theme.mOutline : "transparent"
+            border.width: root.panelBackgroundEnabled ? root.theme.borderS : 0
 
             // Render either row or column based on direction
             RowLayout {
@@ -111,6 +113,7 @@ Item {
                 Repeater {
                     model: root.configuredWorkspaces
                     WorkspacePill {
+                        theme: root.theme
                         visible: (!root.hideEmpty || root.activeWorkspaceNames[modelData.name] === true)
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -125,6 +128,7 @@ Item {
                 Repeater {
                     model: root.configuredWorkspaces
                     WorkspacePill {
+                        theme: root.theme
                         visible: (!root.hideEmpty || root.activeWorkspaceNames[modelData.name] === true)
                         Layout.alignment: Qt.AlignHCenter
                     }
@@ -134,12 +138,13 @@ Item {
     }
 
     component WorkspacePill: Rectangle {
+        property var theme
         id: wsPill
         required property var modelData
 
         readonly property bool hasPill: modelData.showPill ?? true
         readonly property real wsPillSize: Math.round(root.capsuleHeight * (modelData.size ?? 0.9) / 2) * 2
-        readonly property real wsIconSize: Style.toOdd(wsPillSize * 0.55)
+        readonly property real wsIconSize: wsPill.theme.toOdd(wsPillSize * 0.55)
         readonly property real wsBorderRadius: modelData.borderRadius ?? 1.0
         readonly property string wsSymbolColor: modelData.symbolColor ?? "none"
         readonly property string wsPillColor: modelData.pillColor ?? "primary"
@@ -149,14 +154,14 @@ Item {
         implicitHeight: wsPillSize
         radius: wsPillSize / 2 * wsBorderRadius
         color: {
-            if (wsPillMouse.containsMouse) return hasPill ? AtmoColor.mHover : AtmoColor.mTertiary;
+            if (wsPillMouse.containsMouse) return hasPill ? wsPill.theme.mHover : wsPill.theme.mTertiary;
             if (isFocused) {
-                if (wsFocusColor === "none") return AtmoColor.mOnSurface;
-                return AtmoColor.resolveColorKey(wsFocusColor);
+                if (wsFocusColor === "none") return wsPill.theme.mOnSurface;
+                return wsPill.theme.resolveColorKey(wsFocusColor);
             }
             if (!hasPill) return "transparent";
-            if (wsPillColor === "none") return AtmoColor.mOnSurface;
-            return AtmoColor.resolveColorKey(wsPillColor);
+            if (wsPillColor === "none") return wsPill.theme.mOnSurface;
+            return wsPill.theme.resolveColorKey(wsPillColor);
         }
 
         readonly property bool isActive: root.activeWorkspaceNames[modelData.name] === true
@@ -164,25 +169,25 @@ Item {
 
         opacity: isActive ? 1.0 : 0.2
 
-        Behavior on color { ColorAnimation { duration: Style.animationFast } }
+        Behavior on color { ColorAnimation { duration: wsPill.theme.animationFast } }
 
         AtmoIcon {
             icon: wsPill.modelData.icon
             pointSize: wsPill.wsIconSize
             applyUiScale: false
             color: {
-                if (wsPillMouse.containsMouse) return wsPill.hasPill ? AtmoColor.mOnHover : AtmoColor.mOnTertiary;
-                if (!wsPill.isActive) return AtmoColor.mOnSurface;
-                if (wsPill.wsSymbolColor !== "none") return AtmoColor.resolveColorKey(wsPill.wsSymbolColor);
+                if (wsPillMouse.containsMouse) return wsPill.hasPill ? wsPill.theme.mOnHover : wsPill.theme.mOnTertiary;
+                if (!wsPill.isActive) return wsPill.theme.mOnSurface;
+                if (wsPill.wsSymbolColor !== "none") return wsPill.theme.resolveColorKey(wsPill.wsSymbolColor);
                 if (wsPill.isFocused) {
-                    if (wsPill.wsFocusColor === "none") return AtmoColor.mSurface;
-                    return AtmoColor.resolveOnColorKey(wsPill.wsFocusColor);
+                    if (wsPill.wsFocusColor === "none") return wsPill.theme.mSurface;
+                    return wsPill.theme.resolveOnColorKey(wsPill.wsFocusColor);
                 }
                 if (wsPill.hasPill) {
-                    if (wsPill.wsPillColor === "none") return AtmoColor.mSurface;
-                    return AtmoColor.resolveOnColorKey(wsPill.wsPillColor);
+                    if (wsPill.wsPillColor === "none") return wsPill.theme.mSurface;
+                    return wsPill.theme.resolveOnColorKey(wsPill.wsPillColor);
                 }
-                return AtmoColor.mOnSurface;
+                return wsPill.theme.mOnSurface;
             }
             anchors.centerIn: parent
         }
@@ -199,6 +204,6 @@ Item {
             }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Style.animationFast } }
+        Behavior on opacity { NumberAnimation { duration: wsPill.theme.animationFast } }
     }
 }

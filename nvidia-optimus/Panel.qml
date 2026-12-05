@@ -1,22 +1,24 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 // Popover: themed NVIDIA header with the Battery⇄HDMI toggle, live dGPU stats, the
 // external-display readout, and the list of processes holding the GPU. Detailed
 // nvidia-smi stats are polled ONLY while this panel is visible.
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 360 * Style.uiScaleRatio
-  property real contentPreferredHeight: (panelCol.implicitHeight + Style.marginL * 2) * Style.uiScaleRatio
+  property real contentPreferredWidth: 360 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: (panelCol.implicitHeight + root.theme.marginL * 2) * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
 
   anchors.fill: parent
@@ -106,18 +108,18 @@ Item {
     ColumnLayout {
       id: panelCol
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // Header: themed NVIDIA mark + title + Battery/HDMI toggle
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         Item {
           id: headerMark
-          implicitWidth: Math.round(Style.fontSizeXXL * 1.7)
-          implicitHeight: Math.round(Style.fontSizeXXL * 1.2)
+          implicitWidth: Math.round(root.theme.fontSizeXXL * 1.7)
+          implicitHeight: Math.round(root.theme.fontSizeXXL * 1.2)
           width: implicitWidth
           height: implicitHeight
 
@@ -136,10 +138,10 @@ Item {
             anchors.fill: headerEye
             source: headerEye
             colorization: 1.0
-            colorizationColor: root.lit ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+            colorizationColor: root.lit ? root.theme.mPrimary : root.theme.mOnSurface
             Behavior on colorizationColor {
               ColorAnimation {
-                duration: Style.animationFast
+                duration: root.theme.animationFast
               }
             }
           }
@@ -151,15 +153,15 @@ Item {
 
           NText {
             text: (root.s && root.s.gpuName) ? root.s.gpuName : root.pluginApi?.tr("panel.title-fallback")
-            font.weight: Style.fontWeightBold
-            pointSize: Style.fontSizeL
-            color: AtmoColor.mOnSurface
+            font.weight: root.theme.fontWeightBold
+            pointSize: root.theme.fontSizeL
+            color: root.theme.mOnSurface
           }
 
           NText {
             text: root.subtitle()
-            pointSize: Style.fontSizeS
-            color: root.needsRestart ? AtmoColor.mError : (root.pending === "hdmi" ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant)
+            pointSize: root.theme.fontSizeS
+            color: root.needsRestart ? root.theme.mError : (root.pending === "hdmi" ? root.theme.mPrimary : root.theme.mOnSurfaceVariant)
           }
         }
 
@@ -179,52 +181,52 @@ Item {
       // Mode context: external display + what is holding the dGPU awake
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           AtmoIcon {
             icon: "device-tv"
-            color: root.ext ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeM
+            color: root.ext ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
           }
           NText {
             text: root.pluginApi?.tr("panel.external")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             Layout.fillWidth: true
           }
           NText {
             text: root.ext ? ((root.s.external || "?") + " · " + (root.s.externalName || "")) : root.pluginApi?.tr("common.none")
-            color: root.ext ? AtmoColor.mPrimary : AtmoColor.mOnSurface
-            pointSize: Style.fontSizeS
-            font.weight: Style.fontWeightBold
+            color: root.ext ? root.theme.mPrimary : root.theme.mOnSurface
+            pointSize: root.theme.fontSizeS
+            font.weight: root.theme.fontWeightBold
           }
         }
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           visible: root.active
           AtmoIcon {
             icon: "stack"
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeM
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
           }
           NText {
             text: root.pluginApi?.tr("panel.gpu-processes")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             Layout.fillWidth: true
           }
           NText {
             text: (root.full && root.full.heldBy && root.full.heldBy.length > 0) ? root.full.heldBy : root.pluginApi?.tr("panel.none-reported")
-            color: AtmoColor.mOnSurface
-            pointSize: Style.fontSizeS
-            font.weight: Style.fontWeightBold
+            color: root.theme.mOnSurface
+            pointSize: root.theme.fontSizeS
+            font.weight: root.theme.fontWeightBold
             elide: Text.ElideRight
-            Layout.maximumWidth: 180 * Style.uiScaleRatio
+            Layout.maximumWidth: 180 * root.theme.uiScaleRatio
           }
         }
       }
@@ -236,32 +238,33 @@ Item {
       // Live dGPU stats (dimmed while the dGPU is asleep)
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         opacity: root.active ? 1.0 : 0.4
 
         Repeater {
           model: root.statRows()
 
           delegate: RowLayout {
+            required property var modelData
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             AtmoIcon {
               icon: modelData.icon
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeM
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeM
             }
             NText {
               text: modelData.label
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
               Layout.fillWidth: true
             }
             NText {
               text: modelData.value
-              color: AtmoColor.mOnSurface
-              pointSize: Style.fontSizeS
-              font.weight: Style.fontWeightBold
+              color: root.theme.mOnSurface
+              pointSize: root.theme.fontSizeS
+              font.weight: root.theme.fontWeightBold
             }
           }
         }
@@ -275,22 +278,22 @@ Item {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         visible: root.needsRestart
 
         NText {
           Layout.fillWidth: true
           wrapMode: Text.WordWrap
           text: root.pluginApi?.tr("panel.apply-note")
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NButton {
           text: root.pluginApi?.tr("panel.apply-button")
-          fontSize: Style.fontSizeS
-          backgroundColor: AtmoColor.mError
-          textColor: AtmoColor.mOnError
+          fontSize: root.theme.fontSizeS
+          backgroundColor: root.theme.mError
+          textColor: root.theme.mOnError
           onClicked: {
             if (root.main)
               root.main.apply();

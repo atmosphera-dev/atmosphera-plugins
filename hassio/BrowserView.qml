@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property var main: null
@@ -101,7 +103,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NTextInput {
             id: searchInput
@@ -123,12 +125,12 @@ Item {
 
             ColumnLayout {
                 anchors.centerIn: parent
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 AtmoIcon {
                     Layout.alignment: Qt.AlignHCenter
                     icon: "loader"
-                    color: AtmoColor.mOnSurfaceVariant
+                    color: root.theme.mOnSurfaceVariant
 
                     RotationAnimation on rotation {
                         running: root._loading
@@ -142,8 +144,8 @@ Item {
                 NText {
                     Layout.alignment: Qt.AlignHCenter
                     text: pluginApi?.tr("browser.loading")
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeM
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeM
                 }
             }
         }
@@ -161,14 +163,15 @@ Item {
                 clip: true
 
                 model: _filteredModel
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 delegate: Rectangle {
+                    required property var model
                     id: entityRow
                     width: ListView.view.width
-                    height: Math.round(56 * Style.uiScaleRatio)
-                    color: AtmoColor.mSurfaceVariant
-                    radius: Style.radiusM
+                    height: Math.round(56 * root.theme.uiScaleRatio)
+                    color: root.theme.mSurfaceVariant
+                    radius: root.theme.radiusM
 
                     readonly property bool pinned: {
                         root._pinVersion;
@@ -178,26 +181,26 @@ Item {
                     RowLayout {
                         anchors {
                             fill: parent
-                            margins: Style.marginM
+                            margins: root.theme.marginM
                         }
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginXXS
+                            spacing: root.theme.marginXXS
 
                             NText {
                                 text: model.friendly_name
-                                color: AtmoColor.mOnSurface
-                                pointSize: Style.fontSizeM
+                                color: root.theme.mOnSurface
+                                pointSize: root.theme.fontSizeM
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
 
                             NText {
                                 text: model.entity_id
-                                color: AtmoColor.mOnSurfaceVariant
-                                pointSize: Style.fontSizeS
+                                color: root.theme.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeS
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -205,7 +208,7 @@ Item {
 
                         AtmoIconButton {
                             icon: entityRow.pinned ? "pin-filled" : "pin"
-                            color: entityRow.pinned ? AtmoColor.mTertiary : AtmoColor.mOutline
+                            color: entityRow.pinned ? root.theme.mTertiary : root.theme.mOutline
 
                             onClicked: root._togglePin(model.entity_id)
                         }

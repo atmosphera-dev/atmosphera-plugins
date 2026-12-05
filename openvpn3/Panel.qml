@@ -4,12 +4,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Portals
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -42,8 +42,8 @@ Item {
     onVisibleChanged: syncPanelDemand()
     readonly property var configList: main?.configList ?? []
     readonly property var sessionList: main?.sessionList ?? []
-    property real contentPreferredWidth: Math.round(400 * Style.uiScaleRatio)
-    property real contentPreferredHeight: Math.min(600, mainColumn.implicitHeight + Style.marginL * 2)
+    property real contentPreferredWidth: Math.round(400 * root.theme.uiScaleRatio)
+    property real contentPreferredHeight: Math.min(600, mainColumn.implicitHeight + root.theme.marginL * 2)
 
     property bool showImport: false
     property bool showLogs: false
@@ -71,29 +71,30 @@ Item {
         ColumnLayout {
             id: mainColumn
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
 
             // --- Header ---
             NBox {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(header.implicitHeight + Style.marginM * 2 + 1)
+                Layout.preferredHeight: Math.round(header.implicitHeight + root.theme.marginM * 2 + 1)
 
                 ColumnLayout {
                     id: header
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         OpenVpnIcon {
+                            theme: root.theme
                             Layout.alignment: Qt.AlignVCenter
-                            pointSize: Style.fontSizeXXL
+                            pointSize: root.theme.fontSizeXXL
                             applyUiScale: false
-                            color: AtmoColor.mPrimary
+                            color: root.theme.mPrimary
                         }
 
                         NLabel {
@@ -107,7 +108,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             icon: "plus"
                             tooltipText: pluginApi?.tr("panel.importConfig")
-                            baseSize: Style.baseWidgetSize * 0.8
+                            baseSize: root.theme.baseWidgetSize * 0.8
                             enabled: true
                             onClicked: root.showImport = !root.showImport
                         }
@@ -117,8 +118,8 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             icon: "file-text"
                             tooltipText: pluginApi?.tr("panel.logs")
-                            baseSize: Style.baseWidgetSize * 0.8
-                            colorBg: root.showLogs ? Qt.alpha(AtmoColor.mPrimary, 0.2) : "transparent"
+                            baseSize: root.theme.baseWidgetSize * 0.8
+                            colorBg: root.showLogs ? Qt.alpha(root.theme.mPrimary, 0.2) : "transparent"
                             onClicked: {
                                 root.showLogs = !root.showLogs
                                 root._logsRequested = root.showLogs
@@ -131,7 +132,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             icon: "refresh"
                             tooltipText: pluginApi?.tr("panel.refresh")
-                            baseSize: Style.baseWidgetSize * 0.8
+                            baseSize: root.theme.baseWidgetSize * 0.8
                             enabled: true
                             onClicked: {
                                 if (main) main.refresh()
@@ -143,7 +144,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             icon: "close"
                             tooltipText: pluginApi?.tr("panel.close")
-                            baseSize: Style.baseWidgetSize * 0.8
+                            baseSize: root.theme.baseWidgetSize * 0.8
                             onClicked: pluginApi.closePanel(pluginApi.panelOpenScreen)
                         }
                     }
@@ -154,13 +155,13 @@ Item {
             NBox {
                 Layout.fillWidth: true
                 visible: root.showImport
-                Layout.preferredHeight: Math.round(importColumn.implicitHeight + Style.marginM * 2 + 1)
+                Layout.preferredHeight: Math.round(importColumn.implicitHeight + root.theme.marginM * 2 + 1)
 
                 ColumnLayout {
                     id: importColumn
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     NLabel {
                         label: pluginApi?.tr("import.title")
@@ -192,12 +193,12 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NText {
                             text: pluginApi?.tr("import.persistent")
-                            pointSize: Style.fontSizeS
-                            color: AtmoColor.mOnSurface
+                            pointSize: root.theme.fontSizeS
+                            color: root.theme.mOnSurface
                             Layout.fillWidth: true
                         }
 
@@ -209,7 +210,7 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NButton {
                             text: pluginApi?.tr("import.importBtn")
@@ -252,24 +253,24 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     // --- Connected section ---
                     NBox {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round(activeColumn.implicitHeight + Style.marginXL)
+                        Layout.preferredHeight: Math.round(activeColumn.implicitHeight + root.theme.marginXL)
                         visible: root.sessionList.length > 0
 
                         ColumnLayout {
                             id: activeColumn
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginM
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginM
 
                             NLabel {
                                 label: pluginApi?.tr("status.connected")
                                 Layout.fillWidth: true
-                                Layout.leftMargin: Style.marginS
+                                Layout.leftMargin: root.theme.marginS
                             }
 
                             Repeater {
@@ -310,7 +311,7 @@ Item {
                     // --- Disconnected section ---
                     NBox {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round(inactiveColumn.implicitHeight + Style.marginXL)
+                        Layout.preferredHeight: Math.round(inactiveColumn.implicitHeight + root.theme.marginXL)
                         visible: {
                             let count = 0
                             for (const c of root.configList) {
@@ -323,13 +324,13 @@ Item {
                         ColumnLayout {
                             id: inactiveColumn
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginM
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginM
 
                             NLabel {
                                 label: pluginApi?.tr("status.disconnected")
                                 Layout.fillWidth: true
-                                Layout.leftMargin: Style.marginS
+                                Layout.leftMargin: root.theme.marginS
                             }
 
                             Repeater {
@@ -377,34 +378,35 @@ Item {
                     NBox {
                         visible: root.configList.length < 1
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round(emptyColumn.implicitHeight + Style.marginM * 2 + 1)
+                        Layout.preferredHeight: Math.round(emptyColumn.implicitHeight + root.theme.marginM * 2 + 1)
 
                         ColumnLayout {
                             id: emptyColumn
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginL
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginL
 
                             Item { Layout.fillHeight: true }
 
                             OpenVpnIcon {
-                                pointSize: Style.fontSizeXXL
+                                theme: root.theme
+                                pointSize: root.theme.fontSizeXXL
                                 applyUiScale: false
-                                color: AtmoColor.mOnSurfaceVariant
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             NText {
                                 text: pluginApi?.tr("panel.noConfigs")
-                                pointSize: Style.fontSizeL
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeL
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             NText {
                                 text: pluginApi?.tr("panel.clickToImport")
-                                pointSize: Style.fontSizeS
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeS
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
@@ -425,44 +427,44 @@ Item {
                     NBox {
                         visible: root.showLogs
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round(logsColumn.implicitHeight + Style.marginM * 2 + 1)
+                        Layout.preferredHeight: Math.round(logsColumn.implicitHeight + root.theme.marginM * 2 + 1)
 
                         ColumnLayout {
                             id: logsColumn
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginS
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginS
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 AtmoIcon {
                                     icon: "file-text"
-                                    pointSize: Style.fontSizeM
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeM
+                                    color: root.theme.mOnSurfaceVariant
                                 }
 
                                 NText {
                                     text: pluginApi?.tr("panel.logs")
-                                    pointSize: Style.fontSizeS
-                                    font.weight: Style.fontWeightMedium
-                                    color: AtmoColor.mOnSurface
+                                    pointSize: root.theme.fontSizeS
+                                    font.weight: root.theme.fontWeightMedium
+                                    color: root.theme.mOnSurface
                                 }
 
                                 NBox { Layout.fillWidth: true }
 
                                 NText {
                                     text: (main?.sessionLogs?.length ?? 0) + " " + pluginApi?.tr("panel.lines")
-                                    pointSize: Style.fontSizeXXS
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeXXS
+                                    color: root.theme.mOnSurfaceVariant
                                 }
 
                                 AtmoIconButton {
                                     tooltipApi: root.pluginApi
                                     icon: "trash"
                                     tooltipText: pluginApi?.tr("panel.clearLogs")
-                                    baseSize: Style.baseWidgetSize * 0.6
+                                    baseSize: root.theme.baseWidgetSize * 0.6
                                     onClicked: {
                                         if (main) main.clearLogs()
                                     }
@@ -479,7 +481,7 @@ Item {
 
                                 Column {
                                     width: parent.width
-                                    spacing: Style.marginXS
+                                    spacing: root.theme.marginXS
 
                                     Repeater {
                                         model: main?.sessionLogs ?? []
@@ -488,7 +490,7 @@ Item {
                                             required property var modelData
                                             width: parent ? parent.width : 0
                                             text: modelData.raw
-                                            pointSize: Style.fontSizeXXS
+                                            pointSize: root.theme.fontSizeXXS
                                             color: _logColor(modelData.raw)
                                             wrapMode: Text.Wrap
                                             font.family: "monospace"
@@ -504,10 +506,10 @@ Item {
     }
 
     function _logColor(raw) {
-        if (raw.match(/ERR|ERROR|FAIL|FATAL/i)) return AtmoColor.mError
-        if (raw.match(/WARN/i)) return AtmoColor.mSurfaceVariant
-        if (raw.match(/INIT|SUCCESS|CONNECTED/i)) return AtmoColor.mPrimary
-        return AtmoColor.mOnSurfaceVariant
+        if (raw.match(/ERR|ERROR|FAIL|FATAL/i)) return root.theme.mError
+        if (raw.match(/WARN/i)) return root.theme.mSurfaceVariant
+        if (raw.match(/INIT|SUCCESS|CONNECTED/i)) return root.theme.mPrimary
+        return root.theme.mOnSurfaceVariant
     }
 
     Connections {

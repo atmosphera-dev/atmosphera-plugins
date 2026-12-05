@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -39,10 +40,10 @@ Item {
   property real paddingRight: cfg.paddingRight ?? defaults.paddingRight
 
   property bool useCustomColors: cfg.useCustomColors ?? defaults.useCustomColors
-  property color colorSilent: root.useCustomColors && cfg.colorSilent || AtmoColor.mSurfaceVariant
-  property color colorTx: root.useCustomColors && cfg.colorTx || AtmoColor.mSecondary
-  property color colorRx: root.useCustomColors && cfg.colorRx || AtmoColor.mPrimary
-  property color colorText: root.useCustomColors && cfg.colorText || AtmoColor.mOnSurfaceVariant
+  property color colorSilent: root.useCustomColors && cfg.colorSilent || root.theme.mSurfaceVariant
+  property color colorTx: root.useCustomColors && cfg.colorTx || root.theme.mSecondary
+  property color colorRx: root.useCustomColors && cfg.colorRx || root.theme.mPrimary
+  property color colorText: root.useCustomColors && cfg.colorText || root.theme.mOnSurfaceVariant
 
   property bool useCustomFont: cfg.useCustomFont ?? defaults.useCustomFont
   property string customFontFamily: cfg.customFontFamily ?? defaults.customFontFamily
@@ -58,7 +59,7 @@ Item {
   readonly property int resolvedFontWeight: {
     if (root.useCustomFont && root.customFontBold)
       return Font.Bold;
-    return Style.fontWeightMedium;
+    return root.theme.fontWeightMedium;
   }
 
   readonly property bool resolvedFontItalic: root.useCustomFont && root.customFontItalic
@@ -73,8 +74,8 @@ Item {
   property bool barIsSpacious: barDensity != "mini"
   property bool barIsVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
-  readonly property real contentWidth: barIsVertical ? (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight) : content.implicitWidth + root.paddingLeft + root.paddingRight
-  readonly property real contentHeight: barIsVertical ? Math.round(content.implicitHeight + Style.marginM * 2) : (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight)
+  readonly property real contentWidth: barIsVertical ? (root.hostLayout?.capsuleHeight ?? root.theme.capsuleHeight) : content.implicitWidth + root.paddingLeft + root.paddingRight
+  readonly property real contentHeight: barIsVertical ? Math.round(content.implicitHeight + root.theme.marginM * 2) : (root.hostLayout?.capsuleHeight ?? root.theme.capsuleHeight)
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -83,21 +84,21 @@ Item {
     id: txIconElement
     icon: root.iconType + "-up"
     color: root.txActive ? root.colorTx : root.colorSilent
-    pointSize: Style.fontSizeL * root.iconSizeModifier
+    pointSize: root.theme.fontSizeL * root.iconSizeModifier
   }
 
   AtmoIcon {
     id: rxIconElement
     icon: root.iconType + "-down"
     color: root.rxActive ? root.colorRx : root.colorSilent
-    pointSize: Style.fontSizeL * root.iconSizeModifier
+    pointSize: root.theme.fontSizeL * root.iconSizeModifier
   }
 
   NText {
     id: txSpeedElement
     text: root.txSpeed
     color: root.colorText
-    pointSize: (root.hostLayout?.barFontSize ?? Style.barFontSize) * root.fontSizeModifier
+    pointSize: (root.hostLayout?.barFontSize ?? root.theme.barFontSize) * root.fontSizeModifier
     font.family: root.resolvedFontFamily
     font.weight: root.resolvedFontWeight
     font.italic: root.resolvedFontItalic
@@ -107,7 +108,7 @@ Item {
     id: rxSpeedElement
     text: root.rxSpeed
     color: root.colorText
-    pointSize: (root.hostLayout?.barFontSize ?? Style.barFontSize) * root.fontSizeModifier
+    pointSize: (root.hostLayout?.barFontSize ?? root.theme.barFontSize) * root.fontSizeModifier
     font.family: root.resolvedFontFamily
     font.weight: root.resolvedFontWeight
     font.italic: root.resolvedFontItalic
@@ -145,14 +146,14 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: Style.capsuleColor
-    radius: Style.radiusM
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: root.theme.capsuleColor
+    radius: root.theme.radiusM
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     GridLayout {
       id: content

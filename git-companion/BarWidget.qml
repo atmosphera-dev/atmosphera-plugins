@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Controls
 import Quickshell
-import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var cfg: pluginApi?.pluginSettings || ({})
@@ -36,8 +36,8 @@ Item {
     barLayout: root.layout
 
     autoHide: false
-    customIconColor: AtmoColor.resolveColorKeyOptional(root.iconColorKey)
-    customTextColor: AtmoColor.resolveColorKeyOptional(root.textColorKey)
+    customIconColor: root.theme.resolveColorKeyOptional(root.iconColorKey)
+    customTextColor: root.theme.resolveColorKeyOptional(root.textColorKey)
     forceClose: isBarVertical || root.displayMode === "alwaysHide" || text === ""
     forceOpen: !isBarVertical && root.displayMode === "alwaysShow"
     icon: platform === 'gitlab' ? 'brand-gitlab' : "brand-github"

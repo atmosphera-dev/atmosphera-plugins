@@ -1,12 +1,14 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Widgets
 import "../utils/utils.js" as U
 import "../utils"
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property var actionPolicy: null
@@ -262,21 +264,21 @@ Item {
                 width: btnW; height: btnH
                 Rectangle {
                     anchors.fill: parent
-                    radius: Style.radiusL
-                    color: stopMA.containsMouse ? AtmoColor.mError || "#f44336" : AtmoColor.mSurface
-                    border.color: AtmoColor.mError || "#f44336"
-                    border.width: Style.borderM
+                    radius: root.theme.radiusL
+                    color: stopMA.containsMouse ? root.theme.mError || "#f44336" : root.theme.mSurface
+                    border.color: root.theme.mError || "#f44336"
+                    border.width: root.theme.borderM
                     Row {
-                        anchors.centerIn: parent; spacing: Style.marginS
+                        anchors.centerIn: parent; spacing: root.theme.marginS
                         Rectangle {
-                            width: 10; height: 10; radius: Style.radiusXXXS
-                            color: stopMA.containsMouse ? "white" : AtmoColor.mError || "#f44336"
+                            width: 10; height: 10; radius: root.theme.radiusXXXS
+                            color: stopMA.containsMouse ? "white" : root.theme.mError || "#f44336"
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         NText {
                             text: root.pluginApi?.tr("record.stop")
-                            color: stopMA.containsMouse ? "white" : AtmoColor.mOnSurface
-                            font.weight: Font.Bold; pointSize: Style.fontSizeS
+                            color: stopMA.containsMouse ? "white" : root.theme.mOnSurface
+                            font.weight: Font.Bold; pointSize: root.theme.fontSizeS
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -304,14 +306,14 @@ Item {
                     : root.uiX + root.regionW + 8       // right of region
                 Rectangle {
                     anchors.fill: parent
-                    radius: Style.radiusL
-                    color: stopCMA.containsMouse ? AtmoColor.mError || "#f44336" : AtmoColor.mSurface
-                    border.color: AtmoColor.mError || "#f44336"
-                    border.width: Style.borderM
+                    radius: root.theme.radiusL
+                    color: stopCMA.containsMouse ? root.theme.mError || "#f44336" : root.theme.mSurface
+                    border.color: root.theme.mError || "#f44336"
+                    border.width: root.theme.borderM
                     Rectangle {
                         anchors.centerIn: parent
-                        width: 12; height: 12; radius: Style.radiusXXXS
-                        color: stopCMA.containsMouse ? "white" : AtmoColor.mError || "#f44336"
+                        width: 12; height: 12; radius: root.theme.radiusXXXS
+                        color: stopCMA.containsMouse ? "white" : root.theme.mError || "#f44336"
                     }
                     MouseArea {
                         id: stopCMA; anchors.fill: parent; hoverEnabled: true
@@ -336,9 +338,9 @@ Item {
                 width:  root.regionW + 8
                 height: root.regionH + 8
                 color: "transparent"
-                border.color: AtmoColor.mError || "#f44336"
-                border.width: Style.borderM
-                radius: Style.radiusS; opacity: 0.85
+                border.color: root.theme.mError || "#f44336"
+                border.width: root.theme.borderM
+                radius: root.theme.radiusS; opacity: 0.85
             }
             Rectangle {
                 visible: isPrimary && !_isFullscreen
@@ -349,12 +351,12 @@ Item {
                     ? root.uiY - badgeH - 6
                     : root.uiY + root.regionH + 8
                 width:  recBadge.implicitWidth + 10
-                height: badgeH; radius: Style.radiusXXS
+                height: badgeH; radius: root.theme.radiusXXS
                 color:  Qt.rgba(0, 0, 0, 0.65)
                 Row {
-                    id: recBadge; anchors.centerIn: parent; spacing: Style.marginXS
+                    id: recBadge; anchors.centerIn: parent; spacing: root.theme.marginXS
                     Rectangle {
-                        width: 7; height: 7; radius: Style.radiusXXS
+                        width: 7; height: 7; radius: root.theme.radiusXXS
                         color: "#FF4444"
                         anchors.verticalCenter: parent.verticalCenter
                         SequentialAnimation on opacity {
@@ -365,7 +367,7 @@ Item {
                     }
                     NText {
                         text: root.pluginApi?.tr("record.recLabel") + " " + root.formatTime(root._elapsed)
-                        color: "white"; font.weight: Font.Bold; pointSize: Style.fontSizeXS
+                        color: "white"; font.weight: Font.Bold; pointSize: root.theme.fontSizeXS
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }

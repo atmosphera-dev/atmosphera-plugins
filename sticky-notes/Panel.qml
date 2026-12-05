@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import "components"
 import "utils/storage.js" as Storage
 
 // Panel Component — Main sticky-note interface
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginPanelSlot)
@@ -14,14 +14,14 @@ Item {
 
   // SmartPanel geometry
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 420 * Style.uiScaleRatio
+  property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
   
   // Calculate dynamic height based on NoteList content, bounded by available screen height.
   property real contentPreferredHeight: {
-      var padding = Style.marginM * 2; // Assuming ~24px total vertical padding in panel Container
+      var padding = root.theme.marginM * 2; // Assuming ~24px total vertical padding in panel Container
       var target = (noteList.listContentHeight || 200) + padding;
-      var maxH = Screen.desktopAvailableHeight ? (Screen.desktopAvailableHeight - 100 * Style.uiScaleRatio) : (1000 * Style.uiScaleRatio);
-      var minH = 200 * Style.uiScaleRatio;
+      var maxH = Screen.desktopAvailableHeight ? (Screen.desktopAvailableHeight - 100 * root.theme.uiScaleRatio) : (1000 * root.theme.uiScaleRatio);
+      var minH = 200 * root.theme.uiScaleRatio;
       return Math.max(minH, Math.min(target, maxH));
   }
   
@@ -130,7 +130,7 @@ Item {
     NoteList {
       id: noteList
       anchors.fill: parent
-      anchors.margins: Style.marginM
+      anchors.margins: root.theme.marginM
       pluginApi: root.pluginApi
       notesModel: notesModel
 

@@ -10,6 +10,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -21,13 +22,13 @@ Item {
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 600 * Style.uiScaleRatio
-  property real contentPreferredHeight: 420 * Style.uiScaleRatio + (pluginApi.pluginSettings.closeButton ?? pluginApi.manifest.metadata.defaultSettings.closeButton ? title.implicitHeight + Style.marginM * 2 : 0)
+  property real contentPreferredWidth: 600 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 420 * root.theme.uiScaleRatio + (pluginApi.pluginSettings.closeButton ?? pluginApi.manifest.metadata.defaultSettings.closeButton ? title.implicitHeight + root.theme.marginM * 2 : 0)
 
   anchors.fill: parent
 
   // Shared column width reference (content area minus outer margins, table inner margins, and column spacing)
-  readonly property real tableContentWidth: panelContainer.width - 2 * Style.marginL - 2 * Style.marginS - 2 * Style.marginS - 2 * Style.marginM
+  readonly property real tableContentWidth: panelContainer.width - 2 * root.theme.marginL - 2 * root.theme.marginS - 2 * root.theme.marginS - 2 * root.theme.marginM
 
   function openPackageMenu(item, point, packageID, source, name, text) {
     pluginApi?.showContextMenu(item, () => [ // Spaces are added here instead of in i18n
@@ -62,6 +63,7 @@ Item {
   }
 
   component TableTooltip: MouseArea {
+    property var theme
     id: cell
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -77,7 +79,7 @@ Item {
       x: parent.mouseX
       y: parent.mouseY
       width: 0
-      height: Style.marginL
+      height: cell.theme.marginL
     }
 
     onEntered: {
@@ -105,38 +107,38 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NBox {
         visible: pluginApi.pluginSettings.closeButton ?? pluginApi.manifest.metadata.defaultSettings.closeButton
         Layout.fillWidth: true
-        Layout.preferredHeight: title.implicitHeight + Style.marginM * 2
+        Layout.preferredHeight: title.implicitHeight + root.theme.marginM * 2
 
         RowLayout {
           id: title
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: "arrow-big-down-lines"
-            color: AtmoColor.mPrimary
-            pointSize: Style.fontSizeXL
+            color: root.theme.mPrimary
+            pointSize: root.theme.fontSizeXL
           }
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("panel.title")
-            font.weight: Style.fontWeightBold
-            pointSize: Style.fontSizeXL
-            color: AtmoColor.mOnSurface
+            font.weight: root.theme.fontWeightBold
+            pointSize: root.theme.fontSizeXL
+            color: root.theme.mOnSurface
           }
 
           AtmoIconButton {
             icon: "close"
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: pluginApi.closePanel(pluginApi.panelOpenScreen)
           }
         }
@@ -150,37 +152,37 @@ Item {
         ColumnLayout {
           id: table
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           // Headers
           RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: Style.marginS
-            spacing: Style.marginS
+            Layout.leftMargin: root.theme.marginS
+            spacing: root.theme.marginS
 
             NText {
               Layout.preferredWidth: 0.4 * root.tableContentWidth
               text: pluginApi?.tr("panel.name")
-              pointSize: Style.fontSizeL
+              pointSize: root.theme.fontSizeL
               font.weight: Font.Bold
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
               horizontalAlignment: Text.AlignLeft
             }
             NText {
               Layout.preferredWidth: 0.3 * root.tableContentWidth
               text: pluginApi?.tr("panel.oldVer")
-              pointSize: Style.fontSizeL
+              pointSize: root.theme.fontSizeL
               font.weight: Font.Bold
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
               horizontalAlignment: Text.AlignHCenter
             }
             NText {
               Layout.preferredWidth: 0.3 * root.tableContentWidth
               text: pluginApi?.tr("panel.newVer")
-              pointSize: Style.fontSizeL
+              pointSize: root.theme.fontSizeL
               font.weight: Font.Bold
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
               horizontalAlignment: Text.AlignHCenter
             }
           }
@@ -189,31 +191,32 @@ Item {
           ClippingRectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Qt.alpha(AtmoColor.mSurface, 0.6)
-            radius: Style.radiusL
+            color: Qt.alpha(root.theme.mSurface, 0.6)
+            radius: root.theme.radiusL
 
             NListView {
               id: tableView
               anchors.fill: parent
-              anchors.margins: Style.marginS
+              anchors.margins: root.theme.marginS
               model: (root.updater?.updates ?? []) ?? []
               clip: true
-              spacing: Style.marginXS
+              spacing: root.theme.marginXS
 
               delegate: RowLayout {
                 required property var modelData
                 width: tableView.width
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 NText { // Name
                   Layout.preferredWidth: 0.4 * root.tableContentWidth
                   text: modelData.name
-                  pointSize: Style.fontSizeM
-                  color: (modelData.source == "flatpak") ? AtmoColor.mTertiary : (modelData.source == "system") ? AtmoColor.mSecondary : AtmoColor.mPrimary
+                  pointSize: root.theme.fontSizeM
+                  color: (modelData.source == "flatpak") ? root.theme.mTertiary : (modelData.source == "system") ? root.theme.mSecondary : root.theme.mPrimary
                   elide: Text.ElideRight
                   maximumLineCount: 1
 
                   TableTooltip {
+                    theme: root.theme
                     anchors.fill: parent
                     packageID: modelData.id
                     source: modelData.source
@@ -225,13 +228,14 @@ Item {
                 NText { // Old Version
                   Layout.preferredWidth: 0.3 * root.tableContentWidth
                   text: modelData.oldVer
-                  pointSize: Style.fontSizeM
-                  color: (modelData.source == "flatpak") ? AtmoColor.mTertiary : (modelData.source == "system") ? AtmoColor.mSecondary : AtmoColor.mPrimary
+                  pointSize: root.theme.fontSizeM
+                  color: (modelData.source == "flatpak") ? root.theme.mTertiary : (modelData.source == "system") ? root.theme.mSecondary : root.theme.mPrimary
                   horizontalAlignment: Text.AlignHCenter
                   elide: Text.ElideRight
                   maximumLineCount: 1
 
                   TableTooltip {
+                    theme: root.theme
                     anchors.fill: parent
                     packageID: modelData.id
                     source: modelData.source
@@ -243,14 +247,15 @@ Item {
                 NText { // New Version
                   Layout.preferredWidth: 0.3 * root.tableContentWidth
                   text: modelData.newVer
-                  pointSize: Style.fontSizeM
+                  pointSize: root.theme.fontSizeM
                   font.weight: (pluginApi.pluginSettings.boldVerPanel ?? pluginApi.manifest.metadata.defaultSettings.boldVerPanel) ? Font.Bold : Font.Normal
-                  color: (modelData.source == "flatpak") ? AtmoColor.mTertiary : (modelData.source == "system") ? AtmoColor.mSecondary : AtmoColor.mPrimary
+                  color: (modelData.source == "flatpak") ? root.theme.mTertiary : (modelData.source == "system") ? root.theme.mSecondary : root.theme.mPrimary
                   horizontalAlignment: Text.AlignHCenter
                   elide: Text.ElideRight
                   maximumLineCount: 1
 
                   TableTooltip {
+                    theme: root.theme
                     anchors.fill: parent
                     packageID: modelData.id
                     source: modelData.source
@@ -268,16 +273,16 @@ Item {
       // Footer
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: footer.implicitHeight + 2 * Style.marginM
+        Layout.preferredHeight: footer.implicitHeight + 2 * root.theme.marginM
 
         ColumnLayout {
           id: footer
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginL
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginL
 
           RowLayout {
-            spacing: Style.marginXL
+            spacing: root.theme.marginXL
             NButton {
               Layout.fillWidth: true
               text: pluginApi?.tr("panel.refresh")

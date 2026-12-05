@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 NBox {
+    property var theme
     id: root
 
     property string name: ""
@@ -16,28 +16,28 @@ NBox {
     signal buttonClicked
 
     Layout.fillWidth: true
-    Layout.leftMargin: Style.marginXS
-    Layout.rightMargin: Style.marginXS
-    implicitHeight: Math.round(netColumn.implicitHeight + (Style.marginXL))
+    Layout.leftMargin: root.theme.marginXS
+    Layout.rightMargin: root.theme.marginXS
+    implicitHeight: Math.round(netColumn.implicitHeight + (root.theme.marginXL))
 
-    color: root.isConnected ? Qt.alpha(AtmoColor.mPrimary, 0.15) : AtmoColor.mSurface
+    color: root.isConnected ? Qt.alpha(root.theme.mPrimary, 0.15) : root.theme.mSurface
 
     ColumnLayout {
         id: netColumn
-        width: parent.width - (Style.marginXL)
-        x: Style.marginM
-        y: Style.marginM
-        spacing: Style.marginS
+        width: parent.width - (root.theme.marginXL)
+        x: root.theme.marginM
+        y: root.theme.marginM
+        spacing: root.theme.marginS
 
         // Main row
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
                 icon: "router"
-                pointSize: Style.fontSizeXXL
-                color: root.isConnected ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeXXL
+                color: root.isConnected ? root.theme.mPrimary : root.theme.mOnSurface
             }
 
             ColumnLayout {
@@ -46,40 +46,40 @@ NBox {
 
                 NText {
                     text: root.name
-                    pointSize: Style.fontSizeM
-                    font.weight: Style.fontWeightMedium
-                    color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeM
+                    font.weight: root.theme.fontWeightMedium
+                    color: root.theme.mOnSurface
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
 
                 RowLayout {
-                    spacing: Style.marginXS
+                    spacing: root.theme.marginXS
 
                     NText {
                         text: root.type
-                        pointSize: Style.fontSizeXXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXXS
+                        color: root.theme.mOnSurfaceVariant
                     }
 
                     Item {
-                        Layout.preferredWidth: Style.marginXXS
+                        Layout.preferredWidth: root.theme.marginXXS
                     }
 
                     
                     Rectangle {
                         visible: root.isConnected
-                        color: AtmoColor.mPrimary
+                        color: root.theme.mPrimary
                         radius: height * 0.5
-                        width: Math.round(connectedText.implicitWidth + (Style.marginS * 2))
-                        height: Math.round(connectedText.implicitHeight + (Style.marginXS))
+                        width: Math.round(connectedText.implicitWidth + (root.theme.marginS * 2))
+                        height: Math.round(connectedText.implicitHeight + (root.theme.marginXS))
 
                         NText {
                             id: connectedText
                             anchors.centerIn: parent
                             text: pluginApi?.tr("common.connected")
-                            pointSize: Style.fontSizeXXS
-                            color: AtmoColor.mOnPrimary
+                            pointSize: root.theme.fontSizeXXS
+                            color: root.theme.mOnPrimary
                         }
                     }
                 }
@@ -87,21 +87,21 @@ NBox {
 
             // Action area
             RowLayout {
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 NBusyIndicator {
                     visible: root.isLoading
                     running: visible
-                    color: AtmoColor.mPrimary
-                    size: Style.baseWidgetSize * 0.5
+                    color: root.theme.mPrimary
+                    size: root.theme.baseWidgetSize * 0.5
                 }
 
                 NButton {
                     visible: root.isConnected
                     text: pluginApi?.tr("common.disconnect")
                     outlined: !hovered
-                    fontSize: Style.fontSizeS
-                    backgroundColor: AtmoColor.mError
+                    fontSize: root.theme.fontSizeS
+                    backgroundColor: root.theme.mError
                     enabled: !root.isLoading
                     onClicked: {
                         root.buttonClicked()
@@ -112,7 +112,7 @@ NBox {
                     visible: !root.isConnected
                     text: pluginApi?.tr("common.connect")
                     outlined: !hovered
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: !root.isLoading
                     onClicked: {
                         root.buttonClicked()

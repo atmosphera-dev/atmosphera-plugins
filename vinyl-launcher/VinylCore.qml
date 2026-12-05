@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -12,6 +14,7 @@ import qs.Widgets
 
 // Space launcher core - Rotational Disk UI (Fixed Initialization)
 Item {
+  property var theme
   id: root
 
   // External interface - set by parent
@@ -157,7 +160,7 @@ Item {
     width: Math.floor(Math.min(parent.width, parent.height) / 2) * 2
     height: width
     radius: width / 2
-    color: AtmoColor.mSurface
+    color: root.theme.mSurface
     border.width: 0
     border.color: "transparent"
 
@@ -168,13 +171,13 @@ Item {
       width: Math.floor((parent.width * 0.6) / 2) * 2
       height: width
       radius: width / 2
-      color: AtmoColor.mSurfaceVariant
+      color: root.theme.mSurfaceVariant
       z: 5
 
       // 3. Selected app in the VERY center
       ColumnLayout {
         anchors.centerIn: parent
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         width: parent.width * 0.7
 
         Item {
@@ -197,9 +200,9 @@ Item {
           text: diskView.currentItemData ? diskView.currentItemData.name : "Loading..."
           horizontalAlignment: Text.AlignHCenter
           elide: Text.ElideRight
-          font.weight: Style.fontWeightBold
-          pointSize: Style.fontSizeL
-          color: AtmoColor.mOnSurface
+          font.weight: root.theme.fontWeightBold
+          pointSize: root.theme.fontSizeL
+          color: root.theme.mOnSurface
         }
       }
     }
@@ -254,7 +257,7 @@ Item {
           let now = Date.now();
           let dt = (now - diskView.lastTime) / 1000.0;
           if (dt > 0) {
-            let sens = 40.0 * Style.uiScaleRatio;
+            let sens = 40.0 * root.theme.uiScaleRatio;
             let delta = -(translation.x + translation.y) / sens;
             diskView.velocity = delta / (dt * 60); // Simple velocity estimation
             diskView.offset += delta;
@@ -267,7 +270,7 @@ Item {
         acceptedDevices: PointerDevice.TouchPad | PointerDevice.Mouse
         onWheel: (event) => {
           inertiaTimer.stop();
-          let sens = 40.0 * Style.uiScaleRatio;
+          let sens = 40.0 * root.theme.uiScaleRatio;
           let dx = event.pixelDelta.x !== 0 ? event.pixelDelta.x : event.angleDelta.x / 8.0;
           let dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 8.0;
           let delta = -(dx + dy) / sens;
@@ -302,8 +305,9 @@ Item {
       }
 
       delegate: Item {
+        required property int index
         id: delegateRoot
-        width: 64 * Style.uiScaleRatio
+        width: 64 * root.theme.uiScaleRatio
         height: width
         scale: PathView.isCurrentItem ? 1.2 : 0.8
         opacity: PathView.isCurrentItem ? 0.0 : 1.0 
@@ -336,20 +340,20 @@ Item {
   // 5. Visible Search Bar (Small, at the bottom of the disk)
   NBox {
     anchors.top: outerRing.bottom
-    anchors.topMargin: Style.marginL
+    anchors.topMargin: root.theme.marginL
     anchors.horizontalCenter: parent.horizontalCenter
-    width: 250 * Style.uiScaleRatio
-    height: 35 * Style.uiScaleRatio
-    radius: Style.radiusM
+    width: 250 * root.theme.uiScaleRatio
+    height: 35 * root.theme.uiScaleRatio
+    radius: root.theme.radiusM
     color: "#1f1f1f"
     visible: root.searchText !== "" 
 
     NText {
       anchors.centerIn: parent
       text: (root.pluginApi ? root.pluginApi.tr("plugin.vinyl-launcher.search") : "Search:") + " " + root.searchText
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
       font.italic: true
-      pointSize: Style.fontSizeS
+      pointSize: root.theme.fontSizeS
     }
   }
 }

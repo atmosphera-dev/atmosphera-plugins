@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import "components" as Components
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -51,8 +51,8 @@ Item {
   }
 
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: Math.min(1040 * Style.uiScaleRatio, Math.max(780 * Style.uiScaleRatio, width * 0.5))
-  property real contentPreferredHeight: Math.max(640 * Style.uiScaleRatio, height - Style.margin2L)
+  property real contentPreferredWidth: Math.min(1040 * root.theme.uiScaleRatio, Math.max(780 * root.theme.uiScaleRatio, width * 0.5))
+  property real contentPreferredHeight: Math.max(640 * root.theme.uiScaleRatio, height - root.theme.margin2L)
   readonly property bool allowAttach: false
   readonly property bool panelAnchorRight: true
   readonly property bool panelAnchorTop: true
@@ -62,11 +62,11 @@ Item {
 
   function statusColor() {
     switch (root.status) {
-      case "offline": return AtmoColor.mError;
+      case "offline": return root.theme.mError;
       case "attention": return "#f59e0b";
       case "degraded": return "#f97316";
-      case "error": return AtmoColor.mError;
-      default: return AtmoColor.mPrimary;
+      case "error": return root.theme.mError;
+      default: return root.theme.mPrimary;
     }
   }
 
@@ -115,58 +115,59 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         Item {
-          Layout.preferredWidth: Style.baseWidgetSize
-          Layout.preferredHeight: Style.baseWidgetSize
+          Layout.preferredWidth: root.theme.baseWidgetSize
+          Layout.preferredHeight: root.theme.baseWidgetSize
           Layout.alignment: Qt.AlignVCenter
 
           Components.HermesAvatar {
+            theme: root.theme
             anchors.fill: parent
             iconPath: root.hermesIconPath
             fallbackIcon: "sparkles"
             statusColor: root.statusColor()
-            iconSize: Style.fontSizeXL
-            dotSize: 9 * Style.uiScaleRatio
+            iconSize: root.theme.fontSizeXL
+            dotSize: 9 * root.theme.uiScaleRatio
           }
         }
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXXS
+          spacing: root.theme.marginXXS
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NText {
               text: pluginApi?.tr("panel.title")
-              pointSize: Style.fontSizeL
-              font.weight: Style.fontWeightBold
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeL
+              font.weight: root.theme.fontWeightBold
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
               elide: Text.ElideRight
             }
 
             NText {
               text: root.statusText()
-              pointSize: Style.fontSizeS
-              font.weight: Style.fontWeightSemiBold
+              pointSize: root.theme.fontSizeS
+              font.weight: root.theme.fontWeightSemiBold
               color: root.statusColor()
             }
           }
 
           NText {
             text: root.modelLabel
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
             elide: Text.ElideRight
             Layout.fillWidth: true
           }
@@ -217,9 +218,9 @@ Item {
       Rectangle {
         visible: root.activityLabel !== "" && (root.showToolActivity || root.isBusy)
         Layout.fillWidth: true
-        implicitHeight: activityRow.implicitHeight + Style.margin2S
-        radius: Style.radiusS
-        color: AtmoColor.mSurfaceVariant
+        implicitHeight: activityRow.implicitHeight + root.theme.margin2S
+        radius: root.theme.radiusS
+        color: root.theme.mSurfaceVariant
 
         RowLayout {
           id: activityRow
@@ -227,21 +228,21 @@ Item {
             left: parent.left
             right: parent.right
             verticalCenter: parent.verticalCenter
-            leftMargin: Style.marginS
-            rightMargin: Style.marginS
+            leftMargin: root.theme.marginS
+            rightMargin: root.theme.marginS
           }
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: root.isBusy ? "loader" : "activity"
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
           }
 
           NText {
             text: root.activityLabel
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
             elide: Text.ElideRight
             Layout.fillWidth: true
           }
@@ -251,36 +252,36 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Style.radiusS
-        color: AtmoColor.mSurface
+        radius: root.theme.radiusS
+        color: root.theme.mSurface
 
         ScrollView {
           id: transcriptScroll
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           clip: true
 
           ColumnLayout {
             id: transcriptLayout
             width: Math.max(transcriptScroll.availableWidth, 1)
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             ColumnLayout {
               visible: root.messages.length === 0
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 icon: root.bridgeOnline ? "message-circle" : "power"
-                pointSize: Style.fontSizeXXL
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXL
+                color: root.theme.mOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
               }
 
               NText {
                 text: root.bridgeOnline ? (pluginApi?.tr("panel.noSession")) : (pluginApi?.tr("panel.bridgeOffline"))
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -301,7 +302,7 @@ Item {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NButton {
           text: pluginApi?.tr("panel.newSession")

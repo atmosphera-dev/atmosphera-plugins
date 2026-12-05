@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -6,6 +8,7 @@ import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -82,15 +85,15 @@ DraggableDesktopWidget {
     id: contentLayout
 
     anchors.fill: parent
-    anchors.margins: Math.round(Style.marginL * widgetScale)
-    spacing: Math.round(Style.marginXXXS * widgetScale)
+    anchors.margins: Math.round(root.theme.marginL * widgetScale)
+    spacing: Math.round(root.theme.marginXXXS * widgetScale)
 
     NText {
       text: currentDate.toLocaleDateString(Qt.locale(), "MMMM yyyy").toUpperCase()
-      color: AtmoColor.mPrimary
+      color: root.theme.mPrimary
       font.weight: Font.Bold
-      font.letterSpacing: Math.round(Style.marginS * widgetScale)
-      font.pointSize: Math.round(Style.fontSizeL * widgetScale)
+      font.letterSpacing: Math.round(root.theme.marginS * widgetScale)
+      font.pointSize: Math.round(root.theme.fontSizeL * widgetScale)
       Layout.alignment: Qt.AlignHCenter
 
       layer.enabled: !root.isScaling
@@ -103,24 +106,25 @@ DraggableDesktopWidget {
 
     NDivider {
       Layout.fillWidth: true
-      Layout.topMargin: Math.round(Style.marginS * widgetScale)
-      Layout.bottomMargin: Math.round(Style.marginS * widgetScale)
+      Layout.topMargin: Math.round(root.theme.marginS * widgetScale)
+      Layout.bottomMargin: Math.round(root.theme.marginS * widgetScale)
     }
 
     GridLayout {
       columns: 7
-      rowSpacing: Math.round(Style.marginS * widgetScale)
-      columnSpacing: Math.round(Style.marginS * widgetScale)
+      rowSpacing: Math.round(root.theme.marginS * widgetScale)
+      columnSpacing: Math.round(root.theme.marginS * widgetScale)
       Layout.fillWidth: true
 
       // Weekday Headers
       Repeater {
         model: root.days
         NText {
+          required property var modelData
           text: modelData
-          color: AtmoColor.mPrimary
+          color: root.theme.mPrimary
           font.weight: Font.Bold
-          font.pointSize: Math.round(Style.fontSizeS * widgetScale)
+          font.pointSize: Math.round(root.theme.fontSizeS * widgetScale)
           Layout.fillWidth: true
           horizontalAlignment: Text.AlignHCenter
         }
@@ -139,6 +143,7 @@ DraggableDesktopWidget {
       Repeater {
         model: root.daysInMonth
         Rectangle {
+          required property int index
           readonly property int dayNum: index + 1
           readonly property bool isActuallyToday: dayNum === root.liveDay &&
           root.currentDate.getMonth() === root.liveMonth &&
@@ -147,15 +152,15 @@ DraggableDesktopWidget {
           Layout.preferredWidth: 28 * widgetScale
           Layout.preferredHeight: 28 * widgetScale
 
-          color: isActuallyToday ? AtmoColor.mSecondary : "transparent"
-          radius: Math.round(Style.radiusS * widgetScale)
+          color: isActuallyToday ? root.theme.mSecondary : "transparent"
+          radius: Math.round(root.theme.radiusS * widgetScale)
 
           NText {
             anchors.centerIn: parent
             text: dayNum
-            color: isActuallyToday ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+            color: isActuallyToday ? root.theme.mOnPrimary : root.theme.mOnSurface
             font.weight: isActuallyToday ? Font.Bold : Font.Light
-            font.pointSize: Math.round(Style.fontSizeS * widgetScale)
+            font.pointSize: Math.round(root.theme.fontSizeS * widgetScale)
           }
         }
       }

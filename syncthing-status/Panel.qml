@@ -1,16 +1,18 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 340 * Style.uiScaleRatio
-    property real contentPreferredHeight: 420 * Style.uiScaleRatio
+    property real contentPreferredWidth: 340 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 420 * root.theme.uiScaleRatio
     readonly property bool allowAttach: true
 
     anchors.fill: parent
@@ -37,8 +39,8 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             NBox {
                 Layout.fillWidth: true
@@ -46,17 +48,17 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
                     clip: true
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         Image {
-                            width: Math.round(22 * Style.uiScaleRatio)
-                            height: Math.round(22 * Style.uiScaleRatio)
+                            width: Math.round(22 * root.theme.uiScaleRatio)
+                            height: Math.round(22 * root.theme.uiScaleRatio)
                             source: Qt.resolvedUrl("icon.svg")
                             sourceSize: Qt.size(width, height)
                             fillMode: Image.PreserveAspectFit
@@ -65,39 +67,39 @@ Item {
                             layer.enabled: true
                             layer.effect: MultiEffect {
                                 colorization: 1.0
-                                colorizationColor: AtmoColor.mPrimary
+                                colorizationColor: root.theme.mPrimary
                             }
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginXXS
+                            spacing: root.theme.marginXXS
 
                             NText {
                                 text: tr("panel.title")
-                                pointSize: Style.fontSizeL
+                                pointSize: root.theme.fontSizeL
                                 font.bold: true
-                                color: AtmoColor.mOnSurface
+                                color: root.theme.mOnSurface
                             }
 
                             NText {
                                 text: mainInst?.stateLabel(mainInst.enabled ? mainInst.state : "disabled")
-                                pointSize: Style.fontSizeS
-                                color: Qt.alpha(AtmoColor.mOnSurface, 0.7)
+                                pointSize: root.theme.fontSizeS
+                                color: Qt.alpha(root.theme.mOnSurface, 0.7)
                             }
                         }
 
                         Rectangle {
-                            Layout.preferredWidth: refreshLabel.width + Math.round(22 * Style.uiScaleRatio)
-                            Layout.preferredHeight: Math.round(30 * Style.uiScaleRatio)
-                            radius: Style.radiusM
-                            color: refreshMouse.containsMouse ? Qt.darker(AtmoColor.mPrimary, 1.1) : AtmoColor.mPrimary
+                            Layout.preferredWidth: refreshLabel.width + Math.round(22 * root.theme.uiScaleRatio)
+                            Layout.preferredHeight: Math.round(30 * root.theme.uiScaleRatio)
+                            radius: root.theme.radiusM
+                            color: refreshMouse.containsMouse ? Qt.darker(root.theme.mPrimary, 1.1) : root.theme.mPrimary
 
                             NText {
                                 id: refreshLabel
                                 anchors.centerIn: parent
                                 text: tr("panel.refresh")
-                                color: AtmoColor.mOnPrimary
+                                color: root.theme.mOnPrimary
                             }
 
                             MouseArea {
@@ -112,20 +114,20 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         Rectangle {
-                            width: Math.round(((mainInst?.statusBadgeIcon(root.currentState) ?? "") !== "" ? 18 : 10) * Style.uiScaleRatio)
-                            height: Math.round(((mainInst?.statusBadgeIcon(root.currentState) ?? "") !== "" ? 18 : 10) * Style.uiScaleRatio)
+                            width: Math.round(((mainInst?.statusBadgeIcon(root.currentState) ?? "") !== "" ? 18 : 10) * root.theme.uiScaleRatio)
+                            height: Math.round(((mainInst?.statusBadgeIcon(root.currentState) ?? "") !== "" ? 18 : 10) * root.theme.uiScaleRatio)
                             radius: width / 2
-                            color: mainInst ? mainInst.statusBadgeBackground(root.currentState) : AtmoColor.mOutline
+                            color: mainInst ? mainInst.statusBadgeBackground(root.currentState) : root.theme.mOutline
 
                             AtmoIcon {
                                 anchors.centerIn: parent
                                 visible: (mainInst?.statusBadgeIcon(root.currentState) ?? "") !== ""
                                 icon: mainInst?.statusBadgeIcon(root.currentState) ?? ""
-                                pointSize: Style.fontSizeXXS
-                                color: mainInst ? mainInst.statusBadgeForeground(root.currentState) : AtmoColor.mOnSurface
+                                pointSize: root.theme.fontSizeXXS
+                                color: mainInst ? mainInst.statusBadgeForeground(root.currentState) : root.theme.mOnSurface
                             }
                         }
 
@@ -139,8 +141,8 @@ Item {
                     GridLayout {
                         Layout.fillWidth: true
                         columns: 3
-                        columnSpacing: Style.marginS
-                        rowSpacing: Style.marginS
+                        columnSpacing: root.theme.marginS
+                        rowSpacing: root.theme.marginS
 
                         Repeater {
                             model: [
@@ -163,27 +165,27 @@ Item {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                implicitHeight: Math.round(68 * Style.uiScaleRatio)
-                                radius: Style.iRadiusM
-                                color: AtmoColor.mSurfaceVariant
+                                implicitHeight: Math.round(68 * root.theme.uiScaleRatio)
+                                radius: root.theme.iRadiusM
+                                color: root.theme.mSurfaceVariant
 
                                 Column {
                                     anchors.centerIn: parent
-                                    spacing: Style.marginXS
+                                    spacing: root.theme.marginXS
 
                                     NText {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: modelData.value
                                         font.bold: true
-                                        pointSize: Style.fontSizeM
-                                        color: AtmoColor.mOnSurface
+                                        pointSize: root.theme.fontSizeM
+                                        color: root.theme.mOnSurface
                                     }
 
                                     NText {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: modelData.label
-                                        pointSize: Style.fontSizeS
-                                        color: Qt.alpha(AtmoColor.mOnSurface, 0.6)
+                                        pointSize: root.theme.fontSizeS
+                                        color: Qt.alpha(root.theme.mOnSurface, 0.6)
                                     }
                                 }
                             }
@@ -192,12 +194,12 @@ Item {
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         NText {
                             text: tr("panel.folders")
                             font.bold: true
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                         }
 
                         Repeater {
@@ -206,39 +208,39 @@ Item {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                implicitHeight: Math.round(46 * Style.uiScaleRatio)
-                                radius: Style.iRadiusM
-                                color: AtmoColor.mSurfaceVariant
-                                border.color: Qt.alpha(mainInst?.statusColor(modelData.state) ?? AtmoColor.mOutline, 0.5)
-                                border.width: Style.borderS
+                                implicitHeight: Math.round(46 * root.theme.uiScaleRatio)
+                                radius: root.theme.iRadiusM
+                                color: root.theme.mSurfaceVariant
+                                border.color: Qt.alpha(mainInst?.statusColor(modelData.state) ?? root.theme.mOutline, 0.5)
+                                border.width: root.theme.borderS
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.margins: Style.marginS
-                                    spacing: Style.marginS
+                                    anchors.margins: root.theme.marginS
+                                    spacing: root.theme.marginS
 
                                     Rectangle {
-                                        width: Math.round(8 * Style.uiScaleRatio)
-                                        height: Math.round(8 * Style.uiScaleRatio)
+                                        width: Math.round(8 * root.theme.uiScaleRatio)
+                                        height: Math.round(8 * root.theme.uiScaleRatio)
                                         radius: width / 2
-                                        color: mainInst?.statusColor(modelData.state) ?? AtmoColor.mOutline
+                                        color: mainInst?.statusColor(modelData.state) ?? root.theme.mOutline
                                     }
 
                                     ColumnLayout {
                                         Layout.fillWidth: true
-                                        spacing: Style.marginXXS
+                                        spacing: root.theme.marginXXS
 
                                         NText {
                                             text: modelData.label
                                             font.bold: true
-                                            color: AtmoColor.mOnSurface
+                                            color: root.theme.mOnSurface
                                             elide: Text.ElideRight
                                         }
 
                                         NText {
                                             text: root.folderStateText(modelData)
-                                            pointSize: Style.fontSizeS
-                                            color: Qt.alpha(AtmoColor.mOnSurface, 0.65)
+                                            pointSize: root.theme.fontSizeS
+                                            color: Qt.alpha(root.theme.mOnSurface, 0.65)
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -249,13 +251,13 @@ Item {
                         NText {
                             text: tr("panel.no-folders")
                             visible: (mainInst?.folders?.length ?? 0) === 0
-                            color: Qt.alpha(AtmoColor.mOnSurface, 0.6)
+                            color: Qt.alpha(root.theme.mOnSurface, 0.6)
                         }
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginXS
+                        spacing: root.theme.marginXS
                         visible: !!(mainInst?.detail ?? "")
 
                         NText {
@@ -267,56 +269,56 @@ Item {
                             Layout.fillWidth: true
                             text: mainInst?.detail ?? ""
                             wrapMode: Text.WrapAnywhere
-                            color: mainInst?.hasProblem ? AtmoColor.mError : Qt.alpha(AtmoColor.mOnSurface, 0.75)
+                            color: mainInst?.hasProblem ? root.theme.mError : Qt.alpha(root.theme.mOnSurface, 0.75)
                         }
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginXS
+                        spacing: root.theme.marginXS
 
                         NText {
                             Layout.fillWidth: true
                             text: tr("panel.last-check-info", { "value": mainInst?.formatCheckedAt(mainInst?.checkedAt ?? "") ?? "-" })
-                            pointSize: Style.fontSizeS
-                            color: Qt.alpha(AtmoColor.mOnSurface, 0.65)
+                            pointSize: root.theme.fontSizeS
+                            color: Qt.alpha(root.theme.mOnSurface, 0.65)
                             wrapMode: Text.WordWrap
                         }
 
                         NText {
                             Layout.fillWidth: true
                             text: tr("panel.url-info", { "value": mainInst?.resolvedUrl || "-" })
-                            pointSize: Style.fontSizeS
-                            color: Qt.alpha(AtmoColor.mOnSurface, 0.65)
+                            pointSize: root.theme.fontSizeS
+                            color: Qt.alpha(root.theme.mOnSurface, 0.65)
                             wrapMode: Text.WrapAnywhere
                         }
 
                         NText {
                             Layout.fillWidth: true
                             text: tr("panel.config-path-info", { "value": mainInst?.resolvedConfigPath || "-" })
-                            pointSize: Style.fontSizeS
-                            color: Qt.alpha(AtmoColor.mOnSurface, 0.65)
+                            pointSize: root.theme.fontSizeS
+                            color: Qt.alpha(root.theme.mOnSurface, 0.65)
                             wrapMode: Text.WrapAnywhere
                         }
 
                         NText {
                             Layout.fillWidth: true
                             text: tr("panel.api-source-info", { "value": mainInst ? mainInst.sourceLabel(mainInst.apiKeySource) : "-" })
-                            pointSize: Style.fontSizeS
-                            color: Qt.alpha(AtmoColor.mOnSurface, 0.65)
+                            pointSize: root.theme.fontSizeS
+                            color: Qt.alpha(root.theme.mOnSurface, 0.65)
                             wrapMode: Text.WordWrap
                         }
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginXS
+                        spacing: root.theme.marginXS
                         visible: (mainInst?.recentErrors?.length ?? 0) > 0
 
                         NText {
                             text: tr("panel.recent-errors")
                             font.bold: true
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                         }
 
                         Repeater {
@@ -327,8 +329,8 @@ Item {
                                 Layout.fillWidth: true
                                 text: modelData.message
                                 wrapMode: Text.WrapAnywhere
-                                pointSize: Style.fontSizeS
-                                color: Qt.alpha(AtmoColor.mOnSurface, 0.75)
+                                pointSize: root.theme.fontSizeS
+                                color: Qt.alpha(root.theme.mOnSurface, 0.75)
                             }
                         }
                     }

@@ -13,6 +13,7 @@ import "./common"
 import "./panel"
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     onPluginApiChanged: pluginApi?.mainInstance?.registerRuntime(pluginApi)
@@ -21,8 +22,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 1000 * Style.uiScaleRatio
-    property real contentPreferredHeight: 700 * Style.uiScaleRatio
+    property real contentPreferredWidth: 1000 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 700 * root.theme.uiScaleRatio
 
 
     /***************************
@@ -45,18 +46,18 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginL
+                margins: root.theme.marginL
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NText {
                     text: root.pluginApi?.tr("panel.title")
-                    pointSize: Style.fontSizeXL
+                    pointSize: root.theme.fontSizeXL
                     font.weight: Font.Bold
                     Layout.fillWidth: true
                 }
@@ -70,7 +71,7 @@ Item {
             // Tool row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NButton {
                     tooltipApi: root.pluginApi

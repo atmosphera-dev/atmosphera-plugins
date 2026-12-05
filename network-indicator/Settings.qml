@@ -6,6 +6,7 @@ import qs.Services.System
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -86,10 +87,10 @@ ColumnLayout {
   readonly property bool editCustomFontBold: root.customFontBoldField?.value ?? defaults.customFontBold
   readonly property bool editCustomFontItalic: root.customFontItalicField?.value ?? defaults.customFontItalic
   readonly property bool editUseCustomColors: root.useCustomColorsField?.value ?? defaults.useCustomColors
-  readonly property color editColorTx: root.editUseCustomColors && root.colorTxField?.value || AtmoColor.mSecondary
-  readonly property color editColorRx: root.editUseCustomColors && root.colorRxField?.value || AtmoColor.mPrimary
-  readonly property color editColorSilent: root.editUseCustomColors && root.colorSilentField?.value || AtmoColor.mSurfaceVariant
-  readonly property color editColorText: root.editUseCustomColors && root.colorTextField?.value || AtmoColor.mOnSurfaceVariant
+  readonly property color editColorTx: root.editUseCustomColors && root.colorTxField?.value || root.theme.mSecondary
+  readonly property color editColorRx: root.editUseCustomColors && root.colorRxField?.value || root.theme.mPrimary
+  readonly property color editColorSilent: root.editUseCustomColors && root.colorSilentField?.value || root.theme.mSurfaceVariant
+  readonly property color editColorText: root.editUseCustomColors && root.colorTextField?.value || root.theme.mOnSurfaceVariant
 
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
@@ -132,8 +133,8 @@ ColumnLayout {
 
   // ── UI ──
 
-  Layout.rightMargin: Style.marginL
-  spacing: Style.marginL
+  Layout.rightMargin: root.theme.marginL
+  spacing: root.theme.marginL
 
   // ── Layout ──
 
@@ -218,7 +219,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       label: pluginApi?.tr("settings.fontSizeModifier.label")
@@ -244,7 +245,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       label: pluginApi?.tr("settings.iconSizeModifier.label")
@@ -342,7 +343,7 @@ ColumnLayout {
   ColumnLayout {
     visible: root.editUseCustomFont
     Layout.fillWidth: true
-    spacing: Style.marginL
+    spacing: root.theme.marginL
 
     NPluginSettingsField {
       field: root.customFontFamilyField

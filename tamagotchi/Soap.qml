@@ -1,7 +1,7 @@
 import QtQuick
-import qs.Commons
 
 Rectangle {
+    property var theme
     id: root
 
     property bool _dragging: false
@@ -11,7 +11,7 @@ Rectangle {
 
     width: 64
     height: 64
-    radius: Style.radiusM
+    radius: root.theme.radiusM
     color: "transparent"
     Drag.active: _dragging
     Drag.keys: ["soap"]
@@ -20,7 +20,7 @@ Rectangle {
 
     Image {
         anchors.fill: parent
-        anchors.margins: Style.marginXS
+        anchors.margins: root.theme.marginXS
         z: 10
         scale: _dragging ? 0.7 : 1
         source: "assets/soap.png"
@@ -40,7 +40,7 @@ Rectangle {
         width: parent.width + 6
         height: parent.height + 6
         radius: parent.radius + 3
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
         opacity: _dragging ? 0 : 1
         z: -1
     }

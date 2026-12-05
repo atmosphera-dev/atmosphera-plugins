@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var settingsConsumer: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.runtimeContext) ?? null
@@ -12,7 +12,7 @@ ColumnLayout {
   readonly property var playerIdField: pluginApi?.field("playerId") ?? null
   readonly property var callbackPortField: pluginApi?.field("callbackPort") ?? null
   readonly property bool settingsDirty: false
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   AuthorizationStatus {
     Layout.fillWidth: true

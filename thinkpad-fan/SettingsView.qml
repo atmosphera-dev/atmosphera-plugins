@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   property var pluginApi: null
   readonly property var colorizeByStatusField: pluginApi?.field("colorizeByStatus") ?? null
@@ -17,8 +19,8 @@ ColumnLayout {
   // ===== EDIT STATE =====
   readonly property bool editColorizeByStatus: root.colorizeByStatusField?.value ?? true
   readonly property bool editAllowPopupOpening: root.allowPopupOpeningField?.value ?? true
-  readonly property string editColorLevel0: root.colorLevel0Field?.value ?? AtmoColor.mError
-  readonly property string editColorActive: root.colorActiveField?.value ?? AtmoColor.mPrimary
+  readonly property string editColorLevel0: root.colorLevel0Field?.value ?? root.theme.mError
+  readonly property string editColorActive: root.colorActiveField?.value ?? root.theme.mPrimary
 
   // Empty = unset → automatic mode stays neutral
   readonly property string editColorAuto: root.colorAutoField?.value ?? ""
@@ -48,29 +50,30 @@ ColumnLayout {
   readonly property int swatchBorderDefault: 1
 
   // All palette colors
-  readonly property var noctaliaPalette: [AtmoColor.mPrimary, AtmoColor.mSecondary, AtmoColor.mTertiary, AtmoColor.mError, AtmoColor.mSurface, AtmoColor.mSurfaceVariant, AtmoColor.mOutline]
+  readonly property var noctaliaPalette: [root.theme.mPrimary, root.theme.mSecondary, root.theme.mTertiary, root.theme.mError, root.theme.mSurface, root.theme.mSurfaceVariant, root.theme.mOutline]
 
   // Reusable palette picker: a "neutral" (no-color) swatch followed by the theme palette.
   // `selected` is the current value (empty = neutral); `picked` fires with the chosen value.
   component ColorSwatchRow: RowLayout {
+    property var theme
     id: swatchRow
     property string selected: ""
     signal picked(string value)
-    spacing: Style.marginS
+    spacing: swatchRow.theme.marginS
 
     // Neutral / no-color option
     Rectangle {
       width: root.swatchSize
       height: root.swatchSize
       radius: root.swatchSize / 2
-      color: Style.capsuleColor
-      border.color: !swatchRow.selected ? AtmoColor.mOnSurface : AtmoColor.mOutline
+      color: swatchRow.theme.capsuleColor
+      border.color: !swatchRow.selected ? swatchRow.theme.mOnSurface : swatchRow.theme.mOutline
       border.width: !swatchRow.selected ? root.swatchBorderSelected : root.swatchBorderDefault
 
       AtmoIcon {
         anchors.centerIn: parent
         icon: "close"
-        color: AtmoColor.mOnSurfaceVariant
+        color: swatchRow.theme.mOnSurfaceVariant
       }
 
       MouseArea {
@@ -84,11 +87,12 @@ ColumnLayout {
       model: root.noctaliaPalette
 
       Rectangle {
+        required property var modelData
         width: root.swatchSize
         height: root.swatchSize
         radius: root.swatchSize / 2
         color: modelData
-        border.color: (swatchRow.selected && Qt.colorEqual(swatchRow.selected, modelData)) ? AtmoColor.mOnSurface : AtmoColor.mOutline
+        border.color: (swatchRow.selected && Qt.colorEqual(swatchRow.selected, modelData)) ? swatchRow.theme.mOnSurface : swatchRow.theme.mOutline
         border.width: (swatchRow.selected && Qt.colorEqual(swatchRow.selected, modelData)) ? root.swatchBorderSelected : root.swatchBorderDefault
 
         MouseArea {
@@ -116,14 +120,14 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     enabled: root.editColorizeByStatus
     opacity: enabled ? 1.0 : 0.5
 
     // Level 0 color
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NText {
         text: pluginApi?.tr("settings.color-level0")
@@ -131,13 +135,14 @@ ColumnLayout {
       }
       NText {
         text: pluginApi?.tr("settings.color-level0-desc")
-        font.pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
       }
 
       NPluginSettingsField {
         field: root.colorLevel0Field
         ColorSwatchRow {
+          theme: root.theme
           selected: root.editColorLevel0
           onPicked: value => {
             root.colorLevel0Field.set(value);
@@ -148,13 +153,13 @@ ColumnLayout {
 
     // Space separator
     Item {
-      Layout.preferredHeight: Style.marginS
+      Layout.preferredHeight: root.theme.marginS
     }
 
     // Active (forced speed) color
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NText {
         text: pluginApi?.tr("settings.color-active")
@@ -162,13 +167,14 @@ ColumnLayout {
       }
       NText {
         text: pluginApi?.tr("settings.color-active-desc")
-        font.pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
       }
 
       NPluginSettingsField {
         field: root.colorActiveField
         ColorSwatchRow {
+          theme: root.theme
           selected: root.editColorActive
           onPicked: value => {
             root.colorActiveField.set(value);
@@ -179,13 +185,13 @@ ColumnLayout {
 
     // Space separator
     Item {
-      Layout.preferredHeight: Style.marginS
+      Layout.preferredHeight: root.theme.marginS
     }
 
     // Automatic mode color (optional, neutral by default)
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NText {
         text: pluginApi?.tr("settings.color-auto")
@@ -193,13 +199,14 @@ ColumnLayout {
       }
       NText {
         text: pluginApi?.tr("settings.color-auto-desc")
-        font.pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        font.pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
       }
 
       NPluginSettingsField {
         field: root.colorAutoField
         ColorSwatchRow {
+          theme: root.theme
           selected: root.editColorAuto
           onPicked: value => {
             root.colorAutoField.set(value);

@@ -6,6 +6,7 @@ import qs.Widgets
 import qs.Services.UI
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -52,11 +53,11 @@ Item {
   }
 
   readonly property real contentWidth: {
-    if (barIsVertical) return (root.layout?.capsuleHeight ?? Style.capsuleHeight)
+    if (barIsVertical) return (root.layout?.capsuleHeight ?? root.theme.capsuleHeight)
     if (isActive && hasContent) return widgetWidth
-    return (root.layout?.capsuleHeight ?? Style.capsuleHeight)
+    return (root.layout?.capsuleHeight ?? root.theme.capsuleHeight)
   }
-  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -64,32 +65,32 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: Style.capsuleColor
-    radius: Style.radiusL
+    color: root.theme.capsuleColor
+    radius: root.theme.radiusL
     clip: true
 
     RowLayout {
       id: contentRow
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       layoutDirection: pillDirection ? Qt.LeftToRight : Qt.RightToLeft
 
       AtmoIcon {
         id: musicIcon
         icon: isActive ? "music" : "music-off"
         applyUiScale: false
-        color: isActive ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+        color: isActive ? root.theme.mPrimary : root.theme.mOnSurface
       }
 
       // Lyric container with scroll
       Item {
         id: lyricContainer
         visible: !barIsVertical && isActive && hasContent
-        Layout.preferredWidth: widgetWidth - Style.marginM * 2 - musicIcon.width - Style.marginS
+        Layout.preferredWidth: widgetWidth - root.theme.marginM * 2 - musicIcon.width - root.theme.marginS
         Layout.preferredHeight: lyricText.implicitHeight
         clip: true
 
@@ -99,9 +100,9 @@ Item {
           id: lyricText
           anchors.verticalCenter: parent.verticalCenter
           family: Settings.data.ui.font || ""
-          pointSize: root.layout?.barFontSize ?? Style.barFontSize
+          pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
           text: displayText
-          color: isActive ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+          color: isActive ? root.theme.mPrimary : root.theme.mOnSurface
 
           x: 0
 

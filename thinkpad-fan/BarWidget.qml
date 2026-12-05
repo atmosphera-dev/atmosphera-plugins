@@ -7,6 +7,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // ===== NOCTALIA REQUIRED PROPERTIES =====
@@ -19,8 +20,8 @@ Item {
     property int sectionWidgetsCount: 0
 
     readonly property string screenName: screen ? (screen.name ?? "") : ""
-    readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(root.screenName)
-    readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(root.screenName)
+    readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(root.screenName)
+    readonly property real barFontSize: root.hostLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(root.screenName)
     readonly property string fixedFont: Settings.data.ui.fontFixed
 
     // Special fan level identifiers as reported by /proc/acpi/ibm/fan
@@ -52,11 +53,11 @@ Item {
     readonly property var rawColorLevel0:
         pluginApi?.pluginSettings?.colorLevel0 ??
         pluginApi?.manifest?.metadata?.defaultSettings?.colorLevel0 ??
-        AtmoColor.mError
+        root.theme.mError
     readonly property var rawColorActive:
         pluginApi?.pluginSettings?.colorActive ??
         pluginApi?.manifest?.metadata?.defaultSettings?.colorActive ??
-        AtmoColor.mPrimary
+        root.theme.mPrimary
     readonly property var rawColorAuto:
         pluginApi?.pluginSettings?.colorAuto ??
         pluginApi?.manifest?.metadata?.defaultSettings?.colorAuto ??
@@ -66,14 +67,14 @@ Item {
     readonly property bool activeIsNeutral: String(rawColorActive).length === 0
     readonly property bool autoIsNeutral: String(rawColorAuto).length === 0
 
-    readonly property string colorLevel0: level0IsNeutral ? Style.capsuleColor : rawColorLevel0
-    readonly property string colorActive: activeIsNeutral ? Style.capsuleColor : rawColorActive
-    readonly property string colorAuto: autoIsNeutral ? Style.capsuleColor : rawColorAuto
+    readonly property string colorLevel0: level0IsNeutral ? root.theme.capsuleColor : rawColorLevel0
+    readonly property string colorActive: activeIsNeutral ? root.theme.capsuleColor : rawColorActive
+    readonly property string colorAuto: autoIsNeutral ? root.theme.capsuleColor : rawColorAuto
 
-    readonly property real contentWidth: layout.implicitWidth + Style.marginS * 2
+    readonly property real contentWidth: layout.implicitWidth + root.theme.marginS * 2
     readonly property real contentHeight: capsuleHeight
     implicitWidth: contentWidth
-    implicitHeight: root.hostLayout?.barHeight ?? Style.barHeight
+    implicitHeight: root.hostLayout?.barHeight ?? root.theme.barHeight
 
     readonly property bool isCustomActive: root.fanLevel !== root.levelAuto && root.fanLevel !== root.levelOff
     readonly property bool isOff: root.fanLevel === root.levelOff
@@ -94,21 +95,21 @@ Item {
         anchors.centerIn: parent
         width: root.contentWidth
         height: root.contentHeight
-        radius: Style.radiusL
+        radius: root.theme.radiusL
         
-        color: root.currentIsNeutral ? Style.capsuleColor : root.currentColor
-        border.color: root.currentIsNeutral ? Style.capsuleBorderColor : root.currentColor
-        border.width: Style.capsuleBorderWidth
+        color: root.currentIsNeutral ? root.theme.capsuleColor : root.currentColor
+        border.color: root.currentIsNeutral ? root.theme.capsuleBorderColor : root.currentColor
+        border.width: root.theme.capsuleBorderWidth
 
         RowLayout {
             id: layout
             anchors.centerIn: parent
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             AtmoIcon {
                 id: fanIcon
                 icon: "car-fan"
-                color: root.currentIsNeutral ? AtmoColor.mOnSurface : AtmoColor.mOnPrimary
+                color: root.currentIsNeutral ? root.theme.mOnSurface : root.theme.mOnPrimary
             }
 
             NText {
@@ -117,7 +118,7 @@ Item {
                 pointSize: barFontSize
                 font.family: root.fixedFont
                 font.weight: Font.Bold
-                color: root.currentIsNeutral ? AtmoColor.mOnSurface : AtmoColor.mOnPrimary
+                color: root.currentIsNeutral ? root.theme.mOnSurface : root.theme.mOnPrimary
             }
         }
     }

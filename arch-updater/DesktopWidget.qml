@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -7,6 +9,7 @@ import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -20,61 +23,61 @@ DraggableDesktopWidget {
   height: implicitHeight
 
   // Shared column width reference
-  readonly property real tableContentWidth: root.implicitWidth - 2 * Style.marginXL
+  readonly property real tableContentWidth: root.implicitWidth - 2 * root.theme.marginXL
 
   Column {
-    spacing: Style.marginL
-    padding: Style.marginXL
+    spacing: root.theme.marginL
+    padding: root.theme.marginXL
 
     Rectangle { // Heading
       width: root.tableContentWidth
-      height: Style.fontSizeXL
+      height: root.theme.fontSizeXL
       color: "transparent"
 
       NText {
         text: ((root.updater?.updates ?? []).length).toString() + " " + pluginApi.trp("desktop.header", (root.updater?.updates ?? []).length)
-        pointSize: Style.fontSizeXL
+        pointSize: root.theme.fontSizeXL
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         anchors.centerIn: parent
       }
     }
 
     NDivider {
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
       width: root.tableContentWidth
       height: 1
-      Layout.topMargin: Style.marginL
-      Layout.bottomMargin: Style.marginL
+      Layout.topMargin: root.theme.marginL
+      Layout.bottomMargin: root.theme.marginL
     }
 
     // Headers
     RowLayout {
       width: root.tableContentWidth
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NText {
         Layout.preferredWidth: 0.4 * root.tableContentWidth
         text: pluginApi.tr("desktop.name")
-        pointSize: Style.fontSizeM
+        pointSize: root.theme.fontSizeM
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         horizontalAlignment: Text.AlignLeft
       }
       NText {
         Layout.preferredWidth: 0.3 * root.tableContentWidth
         text: pluginApi.tr("desktop.oldVer")
-        pointSize: Style.fontSizeM
+        pointSize: root.theme.fontSizeM
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         horizontalAlignment: Text.AlignHCenter
       }
       NText {
         Layout.preferredWidth: 0.3 * root.tableContentWidth
         text: pluginApi.tr("desktop.newVer")
-        pointSize: Style.fontSizeM
+        pointSize: root.theme.fontSizeM
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         horizontalAlignment: Text.AlignHCenter
       }
     }
@@ -83,30 +86,30 @@ DraggableDesktopWidget {
     NListView {
       id: tableView
       width: root.tableContentWidth
-      height: root.implicitHeight - Style.fontSizeXL - Style.fontSizeM - 4 * Style.marginL - 2 * Style.marginXL - 1
+      height: root.implicitHeight - root.theme.fontSizeXL - root.theme.fontSizeM - 4 * root.theme.marginL - 2 * root.theme.marginXL - 1
       model: (root.updater?.updates ?? [])
       clip: true
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       onContentYChanged: hoverTip.visible = false
 
       delegate: RowLayout {
         required property var modelData
         width: tableView.width
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NText { // Name
           Layout.preferredWidth: 0.4 * root.tableContentWidth
           text: modelData.name
-          pointSize: Style.fontSizeM
-          color: (modelData.source == "flatpak") ? AtmoColor.mTertiary : (modelData.source == "system") ? AtmoColor.mSecondary : AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeM
+          color: (modelData.source == "flatpak") ? root.theme.mTertiary : (modelData.source == "system") ? root.theme.mSecondary : root.theme.mPrimary
           elide: Text.ElideRight
           maximumLineCount: 1
         }
         NText { // Old Version
           Layout.preferredWidth: 0.3 * root.tableContentWidth
           text: modelData.oldVer
-          pointSize: Style.fontSizeM
-          color: (modelData.source == "flatpak") ? AtmoColor.mTertiary : (modelData.source == "system") ? AtmoColor.mSecondary : AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeM
+          color: (modelData.source == "flatpak") ? root.theme.mTertiary : (modelData.source == "system") ? root.theme.mSecondary : root.theme.mPrimary
           horizontalAlignment: Text.AlignHCenter
           elide: Text.ElideRight
           maximumLineCount: 1
@@ -114,9 +117,9 @@ DraggableDesktopWidget {
         NText { // New Version
           Layout.preferredWidth: 0.3 * root.tableContentWidth
           text: modelData.newVer
-          pointSize: Style.fontSizeM
+          pointSize: root.theme.fontSizeM
           font.weight: (pluginApi.pluginSettings.boldVerDesktop ?? pluginApi.manifest.metadata.defaultSettings.boldVerDesktop) ? Font.Bold : Font.Normal
-          color: (modelData.source == "flatpak") ? AtmoColor.mTertiary : (modelData.source == "system") ? AtmoColor.mSecondary : AtmoColor.mPrimary
+          color: (modelData.source == "flatpak") ? root.theme.mTertiary : (modelData.source == "system") ? root.theme.mSecondary : root.theme.mPrimary
           horizontalAlignment: Text.AlignHCenter
           elide: Text.ElideRight
           maximumLineCount: 1
@@ -128,12 +131,12 @@ DraggableDesktopWidget {
   Rectangle { // Hover Tip
     id: hoverTip
 
-    width: root.width - (Style.marginL * widgetScale)
-    height: root.height - (Style.marginL * widgetScale)
+    width: root.width - (root.theme.marginL * widgetScale)
+    height: root.height - (root.theme.marginL * widgetScale)
     anchors.centerIn: parent
-    radius: Style.marginL
+    radius: root.theme.marginL
 
-    color: AtmoColor.mShadow
+    color: root.theme.mShadow
     opacity: 0
 
     Behavior on opacity {
@@ -147,9 +150,9 @@ DraggableDesktopWidget {
       anchors.centerIn: parent
       horizontalAlignment: Text.AlignHCenter
 
-      pointSize: Style.fontSizeXL
+      pointSize: root.theme.fontSizeXL
       font.weight: Font.Bold
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
 
       text: pluginApi.tr("desktop.tipLeft") + "\n---------------\n" + pluginApi.tr("desktop.tipMiddle") + "\n---------------\n" + pluginApi.tr("desktop.tipRight")
     }

@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   readonly property int editAnimationCardsDuration: root.animation_cards_durationField?.value
@@ -58,8 +59,8 @@ ColumnLayout {
     });
   }
 
-  Layout.rightMargin: Style.marginL
-  spacing: Style.marginL
+  Layout.rightMargin: root.theme.marginL
+  spacing: root.theme.marginL
 
   NText {
     Layout.fillWidth: true
@@ -76,7 +77,7 @@ ColumnLayout {
       description: I18n.tr("common.select-color-description")
       label: I18n.tr("common.select-icon-color")
       minimumWidth: 200
-      model: AtmoColor.colorKeyModel
+      model: root.theme.colorKeyModel
 
       onSelected: key => root.iconColorField.set(key)
     }
@@ -151,7 +152,7 @@ ColumnLayout {
   // ── Card Layout ──
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.center-card-width.description")
@@ -176,7 +177,7 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.card-height.description")
@@ -201,7 +202,7 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.strip-width.description")
@@ -226,7 +227,7 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.card-spacing.description")
@@ -251,7 +252,7 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.cards-shown.description")
@@ -276,11 +277,11 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginXXS
+      spacing: root.theme.marginXXS
 
       NLabel {
         description: root.pluginApi?.tr("settings.shear-factor.description")
@@ -306,7 +307,7 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.card-animation.description")
@@ -351,7 +352,7 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.background-opacity.description")
@@ -376,7 +377,7 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.window-animation-speed.description")
@@ -417,7 +418,7 @@ ColumnLayout {
   // ── Top Bar ──
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       description: root.pluginApi?.tr("settings.top-bar-height.description")
@@ -442,6 +443,6 @@ ColumnLayout {
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
   }
 }

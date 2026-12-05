@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -27,20 +28,20 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.shared-device") ?? ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
 
   NText {
     visible: !service?.isAvailable
     text: pluginApi?.tr("settings.no-battery-device")
-    pointSize: Style.fontSizeM
-    color: AtmoColor.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeM
+    color: root.theme.mOnSurfaceVariant
   }
 
   NPluginSettingsField {

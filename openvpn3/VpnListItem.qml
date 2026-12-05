@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 NBox {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property string name: ""
@@ -32,15 +34,15 @@ NBox {
     property var pluginApi: null
 
     Layout.fillWidth: true
-    Layout.leftMargin: Style.marginXS
-    Layout.rightMargin: Style.marginXS
-    implicitHeight: Math.round(netColumn.implicitHeight + Style.marginXL)
+    Layout.leftMargin: root.theme.marginXS
+    Layout.rightMargin: root.theme.marginXS
+    implicitHeight: Math.round(netColumn.implicitHeight + root.theme.marginXL)
 
-    color: root.isConnected ? Qt.alpha(AtmoColor.mPrimary, 0.15) : AtmoColor.mSurface
+    color: root.isConnected ? Qt.alpha(root.theme.mPrimary, 0.15) : root.theme.mSurface
 
     MouseArea {
         anchors.fill: parent
-        anchors.margins: -Style.marginXS
+        anchors.margins: -root.theme.marginXS
         hoverEnabled: true
         onContainsMouseChanged: root.hovered = containsMouse
         acceptedButtons: Qt.NoButton
@@ -48,35 +50,35 @@ NBox {
 
     ColumnLayout {
         id: netColumn
-        width: parent.width - Style.marginXL
-        x: Style.marginM
-        y: Style.marginM
-        spacing: Style.marginS
+        width: parent.width - root.theme.marginXL
+        x: root.theme.marginM
+        y: root.theme.marginM
+        spacing: root.theme.marginS
 
         // --- Main row ---
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
                 Layout.alignment: Qt.AlignVCenter
                 icon: root.isConnected ? (root.isPaused ? "shield-pause" : "shield-lock") : "shield"
-                pointSize: Style.fontSizeXXL
-                color: root.isConnected ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeXXL
+                color: root.isConnected ? root.theme.mPrimary : root.theme.mOnSurface
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 Layout.minimumWidth: 0
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 NText {
                     visible: !root.editing
                     text: root.name
-                    pointSize: Style.fontSizeM
-                    font.weight: Style.fontWeightMedium
-                    color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeM
+                    font.weight: root.theme.fontWeightMedium
+                    color: root.theme.mOnSurface
                     horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     Layout.fillWidth: true
@@ -95,12 +97,12 @@ NBox {
 
                 RowLayout {
                     Layout.alignment: Qt.AlignLeft
-                    spacing: Style.marginXS
+                    spacing: root.theme.marginXS
 
                     NText {
                         text: root.isConnected ? (root.isPaused ? pluginApi?.tr("status.paused") : pluginApi?.tr("status.connected")) : pluginApi?.tr("status.disconnected")
-                        pointSize: Style.fontSizeXXS
-                        color: root.isConnected ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXXS
+                        color: root.isConnected ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                         horizontalAlignment: Text.AlignLeft
                     }
 
@@ -108,8 +110,8 @@ NBox {
                         visible: !root.isConnected && !root.isPersistent
                         Layout.alignment: Qt.AlignVCenter
                         icon: "clock"
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
 
                         MouseArea {
                             anchors.fill: parent
@@ -125,7 +127,7 @@ NBox {
 
             RowLayout {
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 // Hover action buttons
                 AtmoIconButton {
@@ -133,7 +135,7 @@ NBox {
                     visible: root.isConnected && !root.editing && !root.confirmingDelete && root.hovered
                     icon: "refresh"
                     tooltipText: pluginApi?.tr("actions.restart")
-                    baseSize: Style.baseWidgetSize * 0.7
+                    baseSize: root.theme.baseWidgetSize * 0.7
                     onClicked: root.restartRequested(root.sessionPath)
                 }
 
@@ -142,7 +144,7 @@ NBox {
                     visible: !root.isConnected && !root.editing && !root.confirmingDelete && root.hovered
                     icon: "pencil"
                     tooltipText: pluginApi?.tr("actions.rename")
-                    baseSize: Style.baseWidgetSize * 0.7
+                    baseSize: root.theme.baseWidgetSize * 0.7
                     onClicked: {
                         root.editing = true
                         renameInput.text = root.name
@@ -155,8 +157,8 @@ NBox {
                     visible: !root.isConnected && !root.editing && !root.confirmingDelete && root.hovered
                     icon: "trash"
                     tooltipText: pluginApi?.tr("actions.delete")
-                    baseSize: Style.baseWidgetSize * 0.7
-                    colorBg: Qt.alpha(AtmoColor.mError, 0.15)
+                    baseSize: root.theme.baseWidgetSize * 0.7
+                    colorBg: Qt.alpha(root.theme.mError, 0.15)
                     onClicked: root.confirmingDelete = true
                 }
 
@@ -166,8 +168,8 @@ NBox {
                     visible: root.editing
                     icon: "check"
                     tooltipText: pluginApi?.tr("actions.confirm")
-                    baseSize: Style.baseWidgetSize * 0.7
-                    colorBg: Qt.alpha(AtmoColor.mPrimary, 0.2)
+                    baseSize: root.theme.baseWidgetSize * 0.7
+                    colorBg: Qt.alpha(root.theme.mPrimary, 0.2)
                     onClicked: root._confirmRename()
                 }
 
@@ -176,7 +178,7 @@ NBox {
                     visible: root.editing
                     icon: "x"
                     tooltipText: pluginApi?.tr("actions.cancel")
-                    baseSize: Style.baseWidgetSize * 0.7
+                    baseSize: root.theme.baseWidgetSize * 0.7
                     onClicked: {
                         root.editing = false
                         renameInput.text = root.name
@@ -189,9 +191,9 @@ NBox {
                     visible: root.confirmingDelete
                     icon: "trash"
                     tooltipText: pluginApi?.tr("actions.confirmDelete")
-                    baseSize: Style.baseWidgetSize * 0.7
-                    colorBg: Qt.alpha(AtmoColor.mError, 0.3)
-                    colorFg: AtmoColor.mError
+                    baseSize: root.theme.baseWidgetSize * 0.7
+                    colorBg: Qt.alpha(root.theme.mError, 0.3)
+                    colorFg: root.theme.mError
                     onClicked: {
                         root.confirmingDelete = false
                         root.deleteRequested(root.configPath)
@@ -203,7 +205,7 @@ NBox {
                     visible: root.confirmingDelete
                     icon: "x"
                     tooltipText: pluginApi?.tr("actions.cancel")
-                    baseSize: Style.baseWidgetSize * 0.7
+                    baseSize: root.theme.baseWidgetSize * 0.7
                     onClicked: root.confirmingDelete = false
                 }
 
@@ -212,8 +214,8 @@ NBox {
                     visible: root.isConnected
                     text: pluginApi?.tr("actions.disconnect")
                     outlined: !hovered
-                    fontSize: Style.fontSizeS
-                    backgroundColor: AtmoColor.mError
+                    fontSize: root.theme.fontSizeS
+                    backgroundColor: root.theme.mError
                     onClicked: root.buttonClicked()
                 }
 
@@ -222,7 +224,7 @@ NBox {
                     visible: !root.isConnected && !root.editing
                     text: pluginApi?.tr("actions.connect")
                     outlined: !hovered
-                    fontSize: Style.fontSizeS
+                    fontSize: root.theme.fontSizeS
                     enabled: !root.isLoading
                     onClicked: root.buttonClicked()
 
@@ -230,8 +232,8 @@ NBox {
                         anchors.centerIn: parent
                         visible: root.isLoading
                         running: visible
-                        color: AtmoColor.mPrimary
-                        size: Style.baseWidgetSize * 0.4
+                        color: root.theme.mPrimary
+                        size: root.theme.baseWidgetSize * 0.4
                     }
                 }
             }
@@ -240,36 +242,36 @@ NBox {
         // --- Stats row (connected sessions only) ---
         RowLayout {
             visible: root.isConnected && root.stats !== null
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             Layout.fillWidth: true
-            Layout.leftMargin: Style.fontSizeXXL + Style.marginS // indent under title column
+            Layout.leftMargin: root.theme.fontSizeXXL + root.theme.marginS // indent under title column
 
             NText {
                 text: pluginApi?.tr("stats.download") + " " + (root.stats ? formatBytes(root.stats.bytesIn) : "0 B")
-                pointSize: Style.fontSizeXXS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXS
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignLeft
             }
 
             NText {
                 text: pluginApi?.tr("stats.upload") + " " + (root.stats ? formatBytes(root.stats.bytesOut) : "0 B")
-                pointSize: Style.fontSizeXXS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXS
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignLeft
             }
 
             NText {
                 text: pluginApi?.tr("stats.packets") + " " + (root.stats ? root.stats.packetsIn + "/" + root.stats.packetsOut : "0/0")
-                pointSize: Style.fontSizeXXS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXS
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignLeft
             }
 
             NText {
                 visible: root.stats && root.stats.nReconnect > 0
                 text: pluginApi?.tr("stats.reconnect") + " " + (root.stats ? root.stats.nReconnect : 0)
-                pointSize: Style.fontSizeXXS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXXS
+                color: root.theme.mOnSurfaceVariant
                 horizontalAlignment: Text.AlignLeft
             }
 
@@ -279,7 +281,7 @@ NBox {
         // --- Config details row (disconnected, double-click to expand) ---
         ColumnLayout {
             visible: root.showDetails && !root.isConnected && root.details !== null
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
             Layout.fillWidth: true
 
             Repeater {
@@ -292,18 +294,19 @@ NBox {
                     { label: pluginApi?.tr("details.username"), value: root.details ? root.details.username : "" }
                 ]
                 delegate: RowLayout {
+                    required property var modelData
                     Layout.fillWidth: true
                     NText {
                         text: modelData.label + ":"
-                        pointSize: Style.fontSizeXXS
-                        font.weight: Style.fontWeightMedium
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXXS
+                        font.weight: root.theme.fontWeightMedium
+                        color: root.theme.mOnSurfaceVariant
                         Layout.preferredWidth: 80
                     }
                     NText {
                         text: modelData.value
-                        pointSize: Style.fontSizeXXS
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeXXS
+                        color: root.theme.mOnSurface
                         Layout.fillWidth: true
                     }
                 }

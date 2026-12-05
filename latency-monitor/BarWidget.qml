@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -19,8 +20,8 @@ Item {
   readonly property string screenName: screen?.name ?? ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property var hosts: mainInstance?.hosts ?? []
@@ -58,13 +59,13 @@ Item {
   readonly property color statusColor: {
     switch (status) {
     case "good":
-      return mainInstance?.colorGood ?? AtmoColor.mOnSurface;
+      return mainInstance?.colorGood ?? root.theme.mOnSurface;
     case "warning":
-      return mainInstance?.colorWarning ?? AtmoColor.mOnSurface;
+      return mainInstance?.colorWarning ?? root.theme.mOnSurface;
     case "critical":
-      return mainInstance?.colorCritical ?? AtmoColor.mOnSurface;
+      return mainInstance?.colorCritical ?? root.theme.mOnSurface;
     default:
-      return AtmoColor.mOnSurface;
+      return root.theme.mOnSurface;
     }
   }
 
@@ -90,11 +91,11 @@ Item {
   readonly property int pulseSpeed: {
     switch (root.status) {
     case "critical":
-      return Style.animationFast;
+      return root.theme.animationFast;
     case "warning":
-      return Style.animationNormal;
+      return root.theme.animationNormal;
     default:
-      return Style.animationSlowest;
+      return root.theme.animationSlowest;
     }
   }
 
@@ -111,12 +112,12 @@ Item {
     }).join("\n");
   }
 
-  readonly property real iconSize: Style.toOdd(capsuleHeight * 0.55)
+  readonly property real iconSize: root.theme.toOdd(capsuleHeight * 0.55)
 
   readonly property real contentWidth: {
     if (isVertical)
       return capsuleHeight;
-    return iconSize + Style.marginS + labelText.implicitWidth + Style.marginM;
+    return iconSize + root.theme.marginS + labelText.implicitWidth + root.theme.marginM;
   }
   readonly property real contentHeight: isVertical ? capsuleHeight * 2 : capsuleHeight
 
@@ -125,38 +126,38 @@ Item {
 
   Rectangle {
     id: capsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Behavior on color {
       ColorAnimation {
-        duration: Style.animationFast
+        duration: root.theme.animationFast
       }
     }
     Behavior on border.color {
       ColorAnimation {
-        duration: Style.animationFast
+        duration: root.theme.animationFast
       }
     }
 
     RowLayout {
       anchors.fill: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       visible: !isVertical
 
       Rectangle {
-        width: Style.toOdd(root.iconSize * 0.55)
+        width: root.theme.toOdd(root.iconSize * 0.55)
         height: width
         radius: width / 2
         color: root.statusColor
         Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: Style.marginS
+        Layout.leftMargin: root.theme.marginS
 
         SequentialAnimation on opacity {
           running: mainInstance?.animations || root.status == "critical"
@@ -195,11 +196,11 @@ Item {
 
     ColumnLayout {
       anchors.centerIn: parent
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       visible: isVertical
 
       Rectangle {
-        width: Style.toOdd(root.capsuleHeight * 0.28)
+        width: root.theme.toOdd(root.capsuleHeight * 0.28)
         height: width
         radius: width / 2
         color: root.statusColor

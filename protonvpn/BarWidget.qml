@@ -5,6 +5,7 @@ import qs.Modules.Bar.Extras
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -69,8 +70,8 @@ Item {
             return pluginApi?.tr("bar.disconnected-state");
         }
 
-        customIconColor: AtmoColor.resolveColorKeyOptional(root.activeColor)
-        customTextColor: AtmoColor.resolveColorKeyOptional(root.activeColor)
+        customIconColor: root.theme.resolveColorKeyOptional(root.activeColor)
+        customTextColor: root.theme.resolveColorKeyOptional(root.activeColor)
 
         forceOpen: !root.isBarVertical && root.displayMode === "alwaysShow"
         forceClose: root.isBarVertical || root.displayMode === "alwaysHide"

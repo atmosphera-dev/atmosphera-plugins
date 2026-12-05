@@ -7,6 +7,7 @@ import qs.Widgets
 
 // World Clock Bar Widget Component
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -23,9 +24,9 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   // Configuration
   property var cfg: pluginApi?.pluginSettings || ({})
@@ -53,16 +54,16 @@ Item {
 
   readonly property real visualContentWidth: {
     if (isVertical) return root.capsuleHeight;
-    var iconWidth = Style.toOdd(root.capsuleHeight * 0.6)
-    var textWidth = timeText ? (timeText.implicitWidth + cityText.implicitWidth + Style.marginS * 2) : 100;
-    return iconWidth + textWidth + Style.marginM * 2;
+    var iconWidth = root.theme.toOdd(root.capsuleHeight * 0.6)
+    var textWidth = timeText ? (timeText.implicitWidth + cityText.implicitWidth + root.theme.marginS * 2) : 100;
+    return iconWidth + textWidth + root.theme.marginM * 2;
   }
 
   readonly property real visualContentHeight: {
     if (!isVertical) return root.capsuleHeight;
-    var iconHeight = Style.toOdd(root.capsuleHeight * 0.45);
+    var iconHeight = root.theme.toOdd(root.capsuleHeight * 0.45);
     var textHeight = root.barFontSize * 0.65 * 1.4; // Approximate text height
-    return iconHeight + textHeight + Style.marginS * 2 + Style.marginM * 2;
+    return iconHeight + textHeight + root.theme.marginS * 2 + root.theme.marginM * 2;
   }
 
   readonly property real contentWidth: isVertical ? root.capsuleHeight : visualContentWidth
@@ -165,36 +166,36 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusM
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusM
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     // Horizontal layout
     RowLayout {
       anchors.fill: parent
-      anchors.leftMargin: isVertical ? 0 : Style.marginS 
-      anchors.rightMargin: isVertical ? 0 : Style.marginS 
-      anchors.topMargin: isVertical ? Style.marginS : 0
-      anchors.bottomMargin: isVertical ? Style.marginS : 0
-      spacing: Style.marginXS
+      anchors.leftMargin: isVertical ? 0 : root.theme.marginS 
+      anchors.rightMargin: isVertical ? 0 : root.theme.marginS 
+      anchors.topMargin: isVertical ? root.theme.marginS : 0
+      anchors.bottomMargin: isVertical ? root.theme.marginS : 0
+      spacing: root.theme.marginXS
       visible: !isVertical
 
       AtmoIcon {
         icon: "history"
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-        pointSize: Style.toOdd((root.layout?.capsuleHeight ?? Style.capsuleHeight) * 0.5)
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
+        pointSize: root.theme.toOdd((root.layout?.capsuleHeight ?? root.theme.capsuleHeight) * 0.5)
         Layout.alignment: Qt.AlignVCenter
       }
 
       NText {
         id: cityText
         text: root.currentCity
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         pointSize: root.barFontSize
         applyUiScale: false
         Layout.alignment: Qt.AlignVCenter
@@ -203,7 +204,7 @@ Item {
       NText {
         id: timeText
         text: root.currentTime
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         pointSize: root.barFontSize
         font.weight: Font.Bold
         applyUiScale: false
@@ -214,19 +215,19 @@ Item {
     // Vertical layout
     ColumnLayout {
       anchors.centerIn: parent
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       visible: isVertical
 
       AtmoIcon {
         icon: "history"
-        pointSize: Style.toOdd(root.capsuleHeight * 0.45)
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        pointSize: root.theme.toOdd(root.capsuleHeight * 0.45)
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         Layout.alignment: Qt.AlignHCenter
       }
 
       NText {
         text: root.currentTime.substring(0, 5)
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         pointSize: root.barFontSize * 0.65
         applyUiScale: false
         Layout.alignment: Qt.AlignHCenter

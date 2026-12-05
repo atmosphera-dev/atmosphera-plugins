@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -22,8 +22,8 @@ Item {
   readonly property int vibranceValue: cfg.vibranceValue ?? defaults.vibranceValue ?? 512
   readonly property int displayIndex: (cfg.displayIndex ?? defaults.displayIndex ?? 1) - 1
 
-  readonly property real contentWidth: root.layout?.capsuleHeight ?? Style.capsuleHeight
-  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentWidth: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
@@ -34,20 +34,20 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     AtmoIcon {
       anchors.centerIn: parent
       icon: "contrast"
       applyUiScale: false
-      color: root.vibrantEnabled ? AtmoColor.mPrimary : (mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface)
+      color: root.vibrantEnabled ? root.theme.mPrimary : (mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface)
     }
   }
 

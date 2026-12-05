@@ -5,25 +5,26 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Bar orientation
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
-  readonly property int capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  readonly property int capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
 
   // Configuration
   property var cfg: pluginApi?.pluginSettings || ({})
   readonly property real visualContentWidth: {
-    var iconWidth = Style.toOdd(capsuleHeight * 0.4);
+    var iconWidth = root.theme.toOdd(capsuleHeight * 0.4);
     if (displayMode === "icon") {
-      return iconWidth + Style.marginM * 2;
+      return iconWidth + root.theme.marginM * 2;
     }
-    var textWidth = rateText.implicitWidth + Style.marginM;
+    var textWidth = rateText.implicitWidth + root.theme.marginM;
     if (displayMode === "compact") {
-      return iconWidth + textWidth + Style.marginM * 2;
+      return iconWidth + textWidth + root.theme.marginM * 2;
     }
     // full mode
-    return iconWidth + textWidth + Style.marginM * 2;
+    return iconWidth + textWidth + root.theme.marginM * 2;
   }
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
 
@@ -92,27 +93,27 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusM
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusM
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     // Horizontal layout
     RowLayout {
       anchors.fill: parent
-      anchors.leftMargin: Style.marginS
-      anchors.rightMargin: Style.marginS
-      spacing: Style.marginS
+      anchors.leftMargin: root.theme.marginS
+      anchors.rightMargin: root.theme.marginS
+      spacing: root.theme.marginS
       visible: !isVertical
 
       // Loading spinner
       AtmoIcon {
         Layout.alignment: Qt.AlignVCenter
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         icon: "loader"
         visible: loading
 
@@ -128,16 +129,16 @@ Item {
         applyUiScale: false
         icon: "currency-dollar"
         visible: !loading
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
       }
       NText {
         id: rateText
 
         Layout.alignment: Qt.AlignVCenter
         applyUiScale: false
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         font.weight: Font.Medium
-        pointSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screen?.name)
+        pointSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screen?.name)
         text: displayText
         visible: displayMode !== "icon"
       }
@@ -146,13 +147,13 @@ Item {
     // Vertical layout - icon only option
     ColumnLayout {
       anchors.fill: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       visible: isVertical
 
       // Loading spinner
       AtmoIcon {
         Layout.alignment: Qt.AlignVCenter
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         icon: "loader"
         visible: loading
 
@@ -167,7 +168,7 @@ Item {
         Layout.alignment: Qt.AlignHCenter
         icon: "currency-dollar"
         visible: !loading
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
       }
     }
   }

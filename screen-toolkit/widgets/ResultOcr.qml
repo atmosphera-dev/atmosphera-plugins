@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 import "../utils/utils.js" as U
 import "../utils"
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var    pluginApi:    null
     property var    mainInstance: null
@@ -73,10 +73,10 @@ Item {
     Column {
         id: contentCol
         width: parent.width
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         Rectangle {
-            width: parent.width; height: 160 * Style.uiScaleRatio
-            radius: Style.radiusM; color: AtmoColor.mSurfaceVariant; clip: true
+            width: parent.width; height: 160 * root.theme.uiScaleRatio
+            radius: root.theme.radiusM; color: root.theme.mSurfaceVariant; clip: true
             visible: root.ocrCapturePath !== "" && root.ocrResult !== "" && ocrThumb.status === Image.Ready
             Image {
                 id: ocrThumb; anchors.fill: parent
@@ -86,22 +86,22 @@ Item {
             }
         }
         Rectangle {
-            width: parent.width; height: 220 * Style.uiScaleRatio
-            radius: Style.radiusM; color: AtmoColor.mSurface; clip: true
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            width: parent.width; height: 220 * root.theme.uiScaleRatio
+            radius: root.theme.radiusM; color: root.theme.mSurface; clip: true
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
             Flickable {
-                id: ocrFlick; anchors.fill: parent; anchors.margins: Style.marginS
+                id: ocrFlick; anchors.fill: parent; anchors.margins: root.theme.marginS
                 contentHeight: ocrText.implicitHeight; clip: true
                 interactive: ocrText.implicitHeight > ocrFlick.height
                 TextEdit {
                     id: ocrText; width: ocrFlick.width; text: root.ocrResult
-                    wrapMode: TextEdit.WordWrap; color: AtmoColor.mOnSurface
-                    font.pointSize: Style.fontSizeS
+                    wrapMode: TextEdit.WordWrap; color: root.theme.mOnSurface
+                    font.pointSize: root.theme.fontSizeS
                     horizontalAlignment: /[\u0600-\u06FF\u0590-\u05FF]/.test(root.ocrResult)
                         ? TextEdit.AlignRight : TextEdit.AlignLeft
-                    selectByMouse: true; selectionColor: AtmoColor.mPrimary
-                    selectedTextColor: AtmoColor.mOnPrimary
+                    selectByMouse: true; selectionColor: root.theme.mPrimary
+                    selectedTextColor: root.theme.mOnPrimary
                     WheelHandler {
                         onWheel: event => { ocrFlick.flick(0, event.angleDelta.y * 5); event.accepted = false }
                     }
@@ -109,25 +109,25 @@ Item {
             }
         }
         Row {
-            width: parent.width; spacing: Style.marginXS
+            width: parent.width; spacing: root.theme.marginXS
             Flow {
-                width: parent.width - _ocrClearBtn.width - Style.marginS
-                spacing: Style.marginXS
+                width: parent.width - _ocrClearBtn.width - root.theme.marginS
+                spacing: root.theme.marginXS
                 Rectangle {
                     visible: root.ocrType === "url" || root.ocrType === "email"
-                    height: 26; width: _ocrOpenRow.implicitWidth + Style.marginS * 2; radius: Style.radiusS
-                    color: _ocrOpenMA.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
+                    height: 26; width: _ocrOpenRow.implicitWidth + root.theme.marginS * 2; radius: root.theme.radiusS
+                    color: _ocrOpenMA.containsMouse ? root.theme.mPrimary : root.theme.mSurfaceVariant
                     Row {
-                        id: _ocrOpenRow; anchors.centerIn: parent; spacing: Style.marginXS
+                        id: _ocrOpenRow; anchors.centerIn: parent; spacing: root.theme.marginXS
                         AtmoIcon {
                             icon: root.ocrType === "email" ? "mail" : "external-link"
-                            color: _ocrOpenMA.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8
+                            color: _ocrOpenMA.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface; scale: 0.8
                         }
                         NText {
                             text: root.ocrType === "email"
                                 ? pluginApi?.tr("panel.composeMail") : pluginApi?.tr("panel.openUrl")
-                            color: _ocrOpenMA.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
-                            pointSize: Style.fontSizeXS
+                            color: _ocrOpenMA.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface
+                            pointSize: root.theme.fontSizeXS
                         }
                     }
                     MouseArea {
@@ -138,12 +138,12 @@ Item {
                     }
                 }
                 Rectangle {
-                    height: 26; width: _ocrSearchRow.implicitWidth + Style.marginS * 2; radius: Style.radiusS
-                    color: _ocrSearchMA.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
+                    height: 26; width: _ocrSearchRow.implicitWidth + root.theme.marginS * 2; radius: root.theme.radiusS
+                    color: _ocrSearchMA.containsMouse ? root.theme.mPrimary : root.theme.mSurfaceVariant
                     Row {
-                        id: _ocrSearchRow; anchors.centerIn: parent; spacing: Style.marginXS
-                        AtmoIcon { icon: "search"; color: _ocrSearchMA.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
-                        NText { text: pluginApi?.tr("panel.searchText"); color: _ocrSearchMA.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS }
+                        id: _ocrSearchRow; anchors.centerIn: parent; spacing: root.theme.marginXS
+                        AtmoIcon { icon: "search"; color: _ocrSearchMA.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface; scale: 0.8 }
+                        NText { text: pluginApi?.tr("panel.searchText"); color: _ocrSearchMA.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface; pointSize: root.theme.fontSizeXS }
                     }
                     MouseArea {
                         id: _ocrSearchMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -151,12 +151,12 @@ Item {
                     }
                 }
                 Rectangle {
-                    height: 26; width: _ocrCopyRow.implicitWidth + Style.marginS * 2; radius: Style.radiusS
-                    color: _ocrCopyMA.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
+                    height: 26; width: _ocrCopyRow.implicitWidth + root.theme.marginS * 2; radius: root.theme.radiusS
+                    color: _ocrCopyMA.containsMouse ? root.theme.mPrimary : root.theme.mSurfaceVariant
                     Row {
-                        id: _ocrCopyRow; anchors.centerIn: parent; spacing: Style.marginXS
-                        AtmoIcon { icon: "copy"; color: _ocrCopyMA.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
-                        NText { text: pluginApi?.tr("panel.copy"); color: _ocrCopyMA.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; pointSize: Style.fontSizeXS }
+                        id: _ocrCopyRow; anchors.centerIn: parent; spacing: root.theme.marginXS
+                        AtmoIcon { icon: "copy"; color: _ocrCopyMA.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface; scale: 0.8 }
+                        NText { text: pluginApi?.tr("panel.copy"); color: _ocrCopyMA.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface; pointSize: root.theme.fontSizeXS }
                     }
                     MouseArea {
                         id: _ocrCopyMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -165,14 +165,14 @@ Item {
                 }
             }
             Rectangle {
-                id: _ocrClearBtn; height: 26; width: _ocrClearRow.implicitWidth + Style.marginM * 2; radius: Style.radiusS
+                id: _ocrClearBtn; height: 26; width: _ocrClearRow.implicitWidth + root.theme.marginM * 2; radius: root.theme.radiusS
                 color: _ocrClearMA.containsMouse
-                    ? Qt.rgba(AtmoColor.mError.r, AtmoColor.mError.g, AtmoColor.mError.b, 0.15) : AtmoColor.mSurfaceVariant
-                border.color: AtmoColor.mError; border.width: Style.capsuleBorderWidth
+                    ? Qt.rgba(root.theme.mError.r, root.theme.mError.g, root.theme.mError.b, 0.15) : root.theme.mSurfaceVariant
+                border.color: root.theme.mError; border.width: root.theme.capsuleBorderWidth
                 Row {
-                    id: _ocrClearRow; anchors.centerIn: parent; spacing: Style.marginXS
-                    AtmoIcon { icon: "trash"; color: _ocrClearMA.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant; scale: 0.8 }
-                    NText { text: pluginApi?.tr("panel.clearResult"); color: _ocrClearMA.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS }
+                    id: _ocrClearRow; anchors.centerIn: parent; spacing: root.theme.marginXS
+                    AtmoIcon { icon: "trash"; color: _ocrClearMA.containsMouse ? root.theme.mError : root.theme.mOnSurfaceVariant; scale: 0.8 }
+                    NText { text: pluginApi?.tr("panel.clearResult"); color: _ocrClearMA.containsMouse ? root.theme.mError : root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS }
                 }
                 MouseArea {
                     id: _ocrClearMA; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -183,29 +183,29 @@ Item {
             }
         }
         Row {
-            width: parent.width; spacing: Style.marginS
-            Rectangle { width: 32; height: 1; color: AtmoColor.mOnSurfaceVariant; opacity: 0.25; anchors.verticalCenter: parent.verticalCenter }
-            AtmoIcon { icon: "world"; color: AtmoColor.mOnSurfaceVariant; scale: 0.75 }
-            NText { text: pluginApi?.tr("ocr.translateSection"); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS }
+            width: parent.width; spacing: root.theme.marginS
+            Rectangle { width: 32; height: 1; color: root.theme.mOnSurfaceVariant; opacity: 0.25; anchors.verticalCenter: parent.verticalCenter }
+            AtmoIcon { icon: "world"; color: root.theme.mOnSurfaceVariant; scale: 0.75 }
+            NText { text: pluginApi?.tr("ocr.translateSection"); color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS }
             Rectangle {
-                height: 1; color: AtmoColor.mOnSurfaceVariant; opacity: 0.25
+                height: 1; color: root.theme.mOnSurfaceVariant; opacity: 0.25
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 32 - Style.marginS * 3 - 16 - _transLabel.implicitWidth
+                width: parent.width - 32 - root.theme.marginS * 3 - 16 - _transLabel.implicitWidth
             }
             NText { id: _transLabel; visible: false; text: pluginApi?.tr("ocr.translateSection") }
         }
         NText {
             visible: !root.transAvailable; width: parent.width
             text: pluginApi?.tr("ocr.noTranslateTool")
-            color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS; wrapMode: Text.WordWrap
+            color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS; wrapMode: Text.WordWrap
         }
         Column {
-            width: parent.width; spacing: Style.marginS
+            width: parent.width; spacing: root.theme.marginS
             visible: root.transAvailable
             Row {
-                width: parent.width; spacing: Style.marginS
+                width: parent.width; spacing: root.theme.marginS
                 NComboBox {
-                    width: parent.width - translateBtn.width - Style.marginS
+                    width: parent.width - translateBtn.width - root.theme.marginS
                     label: pluginApi?.tr("panel.translateTo")
                     model: root.transLangModel
                     currentKey: root.selectedTransLang
@@ -213,9 +213,9 @@ Item {
                     onSelected: (key) => { root.selectedTransLang = key }
                 }
                 Rectangle {
-                    id: translateBtn; height: 34; width: 34; radius: Style.radiusM
-                    color: transBtnMa.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                    AtmoIcon { anchors.centerIn: parent; icon: "world"; color: transBtnMa.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface }
+                    id: translateBtn; height: 34; width: 34; radius: root.theme.radiusM
+                    color: transBtnMa.containsMouse ? root.theme.mPrimary : root.theme.mSurfaceVariant
+                    AtmoIcon { anchors.centerIn: parent; icon: "world"; color: transBtnMa.containsMouse ? root.theme.mOnPrimary : root.theme.mOnSurface }
                     MouseArea {
                         id: transBtnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: root._translate(root.ocrResult, root.selectedTransLang)
@@ -225,31 +225,31 @@ Item {
                 }
             }
             Rectangle {
-                width: parent.width; height: 140 * Style.uiScaleRatio
-                radius: Style.radiusM; color: AtmoColor.mSurface; clip: true
-                border.color: Style.capsuleBorderColor
-                border.width: Style.capsuleBorderWidth
+                width: parent.width; height: 140 * root.theme.uiScaleRatio
+                radius: root.theme.radiusM; color: root.theme.mSurface; clip: true
+                border.color: root.theme.capsuleBorderColor
+                border.width: root.theme.capsuleBorderWidth
                 visible: root.translateResult !== ""
                 Flickable {
-                    id: trFlick; anchors.fill: parent; anchors.margins: Style.marginS
+                    id: trFlick; anchors.fill: parent; anchors.margins: root.theme.marginS
                     contentHeight: trText.implicitHeight; clip: true
                     interactive: trText.implicitHeight > trFlick.height
                     TextEdit {
                         id: trText; width: trFlick.width; text: root.translateResult
-                        color: AtmoColor.mOnSurface; font.pointSize: Style.fontSizeS
+                        color: root.theme.mOnSurface; font.pointSize: root.theme.fontSizeS
                         wrapMode: TextEdit.WordWrap
                         horizontalAlignment: /[\u0600-\u06FF\u0590-\u05FF]/.test(root.translateResult)
                             ? TextEdit.AlignRight : TextEdit.AlignLeft
-                        selectByMouse: true; selectionColor: AtmoColor.mPrimary
-                        selectedTextColor: AtmoColor.mOnPrimary
+                        selectByMouse: true; selectionColor: root.theme.mPrimary
+                        selectedTextColor: root.theme.mOnPrimary
                         WheelHandler {
                             onWheel: event => { trFlick.flick(0, event.angleDelta.y * 5); event.accepted = false }
                         }
                     }
                 }
                 AtmoIcon {
-                    icon: "copy"; color: AtmoColor.mOnSurfaceVariant
-                    anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.marginS
+                    icon: "copy"; color: root.theme.mOnSurfaceVariant
+                    anchors.right: parent.right; anchors.top: parent.top; anchors.margins: root.theme.marginS
                     MouseArea {
                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: {

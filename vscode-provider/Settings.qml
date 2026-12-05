@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by the settings dialog system)
@@ -46,7 +47,7 @@ ColumnLayout {
     }
   ]
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   function findCurrentFork(): string {
     Logger.i("VSCodeWorkspaceProvider", Array.isArray(forks));
@@ -61,7 +62,7 @@ ColumnLayout {
   }
 
   ColumnLayout {
-    spacing: Style.marginL
+    spacing: root.theme.marginL
 
     NPluginSettingsField {
       field: root.includeInSearchField

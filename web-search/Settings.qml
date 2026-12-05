@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -17,14 +18,14 @@ ColumnLayout {
   readonly property bool valueShowSuggestions: root.show_suggestionsField?.value ?? true
   readonly property int valueMaxResults: root.max_resultsField?.value ?? 5
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   Component.onCompleted: {
     Logger.d("WebSearch", "Settings UI loaded");
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     NPluginSettingsField {
@@ -68,31 +69,31 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     RowLayout {
       Layout.fillWidth: true
 
       NText {
         text: pluginApi?.tr("settings.maxResults.label")
-        font.pointSize: Style.fontSizeL
+        font.pointSize: root.theme.fontSizeL
         font.weight: Font.Medium
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         Layout.fillWidth: true
       }
 
       NText {
         text: root.valueMaxResults.toString()
-        font.pointSize: Style.fontSizeM
+        font.pointSize: root.theme.fontSizeM
         font.weight: Font.Medium
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
       }
     }
 
     NText {
       text: pluginApi?.tr("settings.maxResults.description")
-      font.pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurfaceVariant
+      font.pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurfaceVariant
       wrapMode: Text.WordWrap
       Layout.fillWidth: true
     }

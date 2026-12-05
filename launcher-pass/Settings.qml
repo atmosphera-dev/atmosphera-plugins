@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var storePathField: pluginApi?.field("storePath") ?? null
@@ -21,7 +21,7 @@ ColumnLayout {
 
   readonly property string envClipTimeout: Quickshell.env("PASSWORD_STORE_CLIP_TIME") || ""
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NTabBar {
     id: tabBar
@@ -50,7 +50,7 @@ ColumnLayout {
 
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NPluginSettingsField {
         field: root.storePathField
@@ -79,7 +79,7 @@ ColumnLayout {
 
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NPluginSettingsField {
         field: root.typeDelayField

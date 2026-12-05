@@ -3,12 +3,12 @@ import qs.Services.Plugins as Plugins
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.Keyboard
 import qs.Services.UI
 import qs.Widgets
 
 Rectangle {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     focus: true
     property var clipboardItem: null
@@ -39,8 +39,8 @@ Rectangle {
 
     // Helper to safely access Color singleton
     function getColor(propName, fallback) {
-        if (typeof AtmoColor !== "undefined" && AtmoColor[propName])
-            return AtmoColor[propName];
+        if (root.theme && root.theme[propName])
+            return root.theme[propName];
         return fallback;
     }
 
@@ -181,7 +181,7 @@ Rectangle {
     // Body background - Same as accent color
     color: selected ? Qt.darker(accentColor, 1.1) : (mouseArea.containsMouse ? Qt.lighter(accentColor, 1.1) : accentColor)
 
-    radius: (typeof Style !== "undefined") ? Style.radiusM : 16
+    radius: (root.theme) ? root.theme.radiusM : 16
     border.width: 2
     border.color: accentColor // Border same as background
 
@@ -207,8 +207,8 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 35
             color: root.accentColor // Header same as background
-            topLeftRadius: (typeof Style !== "undefined") ? Style.radiusM : 16
-            topRightRadius: (typeof Style !== "undefined") ? Style.radiusM : 16
+            topLeftRadius: (root.theme) ? root.theme.radiusM : 16
+            topRightRadius: (root.theme) ? root.theme.radiusM : 16
             bottomLeftRadius: 0
             bottomRightRadius: 0
 

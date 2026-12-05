@@ -1,9 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -11,7 +14,7 @@ Item {
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 440 * Style.uiScaleRatio
+  property real contentPreferredWidth: 440 * root.theme.uiScaleRatio
   property real contentPreferredHeight: panelContainer.implicitHeight
 
   readonly property var settingsClient: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext)
@@ -27,15 +30,15 @@ Item {
   }
 
   readonly property string iconColorKey: cfg.iconColor !== undefined ? cfg.iconColor : "primary"
-  readonly property color graphColor: AtmoColor.resolveColorKey(iconColorKey === "none" ? "primary" : iconColorKey)
+  readonly property color graphColor: root.theme.resolveColorKey(iconColorKey === "none" ? "primary" : iconColorKey)
 
   // Цвета для разных линий графиков (берем из темы)
   readonly property var lineColors: [
-    AtmoColor.mPrimary,
-    AtmoColor.mSecondary,
-    AtmoColor.mTertiary,
-    AtmoColor.resolveColorKey("error"),
-    AtmoColor.resolveColorKey("warning"),
+    root.theme.mPrimary,
+    root.theme.mSecondary,
+    root.theme.mTertiary,
+    root.theme.resolveColorKey("error"),
+    root.theme.resolveColorKey("warning"),
   ]
 
   function getLineColor(index) {
@@ -45,20 +48,20 @@ Item {
   // Функция для определения цвета на основе процента (75% warning, 90% critical)
   function getThresholdColor(percentValue) {
     if (percentValue >= 90)
-      return AtmoColor.resolveColorKey("error");
+      return root.theme.resolveColorKey("error");
     if (percentValue >= 75)
-      return AtmoColor.mTertiary;
+      return root.theme.mTertiary;
     return graphColor;
   }
 
   // Цвет для температурных датчиков
   function tempGraphColor(sensorType) {
     if (sensorType === "junction")
-      return AtmoColor.mPrimary;
+      return root.theme.mPrimary;
     if (sensorType === "edge")
-      return AtmoColor.mSecondary;
+      return root.theme.mSecondary;
     if (sensorType === "memory")
-      return AtmoColor.mTertiary;
+      return root.theme.mTertiary;
     return graphColor;
   }
 
@@ -69,9 +72,9 @@ Item {
 
     if (sensorType === "junction") {
       if (mon.gpuCritical)
-        return AtmoColor.resolveColorKey("error");
+        return root.theme.resolveColorKey("error");
       if (mon.gpuWarning)
-        return AtmoColor.resolveColorKey("warning");
+        return root.theme.resolveColorKey("warning");
     }
 
     return tempGraphColor(sensorType);
@@ -161,43 +164,43 @@ Item {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: parent.top
-    anchors.margins: Style.marginS
-    implicitHeight: mainColumn.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurface
+    anchors.margins: root.theme.marginS
+    implicitHeight: mainColumn.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurface
     border.width: 0
-    radius: Style.radiusL
+    radius: root.theme.radiusL
 
     ColumnLayout {
       id: mainColumn
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
+      anchors.margins: root.theme.marginM
       spacing: headerToMetricsGap
 
       // Заголовок
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           icon: "device-desktop-analytics"
-          pointSize: 24 * Style.uiScaleRatio
-          color: AtmoColor.mOnSurface
+          pointSize: 24 * root.theme.uiScaleRatio
+          color: root.theme.mOnSurface
         }
 
         NText {
           text: pluginApi?.tr("panel.title") ?? "AMD GPU Monitor"
-          pointSize: Style.fontSizeM
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeM
+          color: root.theme.mOnSurface
         }
 
         Item { Layout.fillWidth: true }
 
         NText {
           text: mon ? mon.productName : "—"
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant
         }
       }
 
@@ -205,32 +208,32 @@ Item {
         id: errorBox
         visible: !dataReady
         Layout.fillWidth: true
-        implicitHeight: errorCol.implicitHeight + Style.marginM * 2
-        color: AtmoColor.resolveColorKey("errorContainer")
-        border.color: AtmoColor.resolveColorKey("error")
+        implicitHeight: errorCol.implicitHeight + root.theme.marginM * 2
+        color: root.theme.resolveColorKey("errorContainer")
+        border.color: root.theme.resolveColorKey("error")
         border.width: 1
-        radius: Style.radiusM
+        radius: root.theme.radiusM
 
         ColumnLayout {
           id: errorCol
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.top: parent.top
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           NText {
             text: pluginApi?.tr("panel.unavailable") ?? "GPU data unavailable"
-            pointSize: Style.fontSizeS
-            color: AtmoColor.resolveColorKey("onErrorContainer")
+            pointSize: root.theme.fontSizeS
+            color: root.theme.resolveColorKey("onErrorContainer")
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
           }
 
           NText {
             text: mon?.lastError || pluginApi?.tr("panel.check_rocm") || ""
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.resolveColorKey("onErrorContainer")
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.resolveColorKey("onErrorContainer")
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
           }
@@ -241,10 +244,11 @@ Item {
       ColumnLayout {
         visible: dataReady
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         // GPU Use
         MetricCard {
+          theme: root.theme
           id: gpuUseCard
           cardIcon: "activity"
           cardTitle: pluginApi?.tr("metrics.gpu_use") ?? "GPU Use"
@@ -262,6 +266,7 @@ Item {
 
         // Temperatures (Grouped)
         GroupedMetricCard {
+          theme: root.theme
           id: tempCard
           cardIcon: "flame"
           cardTitle: pluginApi?.tr("metrics.temperature") ?? "Temperature"
@@ -301,6 +306,7 @@ Item {
 
         // VRAM (Grouped: VRAM Usage + VRAM Activity)
         GroupedMetricCard {
+          theme: root.theme
           id: vramCard
           cardIcon: "database"
           cardTitle: pluginApi?.tr("metrics.vram") ?? "VRAM"
@@ -333,6 +339,7 @@ Item {
 
         // Fan Speed
         MetricCard {
+          theme: root.theme
           id: fanSpeedCard
           cardIcon: "car-fan"
           cardTitle: pluginApi?.tr("metrics.fan_speed") ?? "Fan Speed"
@@ -350,6 +357,7 @@ Item {
 
         // Power
         MetricCard {
+          theme: root.theme
           id: powerCard
           cardIcon: "bolt"
           cardTitle: pluginApi?.tr("metrics.power") ?? "Power"
@@ -367,6 +375,7 @@ Item {
 
         // Clocks (Grouped: SCLK, MCLK, FCLK, SOCCLK, DCEFLK)
         GroupedMetricCard {
+          theme: root.theme
           id: clocksCard
           cardIcon: "clock"
           cardTitle: pluginApi?.tr("metrics.clock_speeds") ?? "Clock speeds"
@@ -427,6 +436,7 @@ Item {
 
         // VRAM Activity (Separate Card if needed)
         MetricCard {
+          theme: root.theme
           id: vramActivityCard
           cardIcon: "chart-line"
           cardTitle: pluginApi?.tr("metrics.vram_activity") ?? "VRAM Activity"
@@ -447,39 +457,40 @@ Item {
 
   // Компонент для одиночных метрик
   component MetricCard: NBox {
+    property var theme
     id: card
 
     property string cardIcon: ""
     property string cardTitle: ""
     property string displayValue: ""
-    property color displayColor: AtmoColor.mPrimary
+    property color displayColor: card.theme.mPrimary
     property var graphValues: []
     property real graphMin: 0
     property real graphMax: 100
     property int pollMs: 1000
 
-    Layout.preferredHeight: (100 + 8) * Style.uiScaleRatio
+    Layout.preferredHeight: (100 + 8) * card.theme.uiScaleRatio
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginS
-      anchors.bottomMargin: Style.radiusM
-      spacing: Style.marginXS
+      anchors.margins: card.theme.marginS
+      anchors.bottomMargin: card.theme.radiusM
+      spacing: card.theme.marginXS
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: card.theme.marginXS
 
         AtmoIcon {
           icon: card.cardIcon
-          pointSize: Style.fontSizeXS
+          pointSize: card.theme.fontSizeXS
           color: card.displayColor
         }
 
         NText {
           text: card.cardTitle
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: card.theme.fontSizeXS
+          color: card.theme.mOnSurfaceVariant
         }
 
         Item {
@@ -488,7 +499,7 @@ Item {
 
         NText {
           text: card.displayValue
-          pointSize: Style.fontSizeXS
+          pointSize: card.theme.fontSizeXS
           color: card.displayColor
           font.family: Settings.data.ui.fontFixed
         }
@@ -497,12 +508,12 @@ Item {
       NGraph {
         id: singleGraph
         Layout.fillWidth: true
-        Layout.preferredHeight: 48 * Style.uiScaleRatio
+        Layout.preferredHeight: 48 * card.theme.uiScaleRatio
         values: card.graphValues
         minValue: card.graphMin
         maxValue: card.graphMax
         color: card.displayColor
-        strokeWidth: Math.max(1, Style.uiScaleRatio)
+        strokeWidth: Math.max(1, card.theme.uiScaleRatio)
         fill: true
         fillOpacity: 0.15
         updateInterval: card.pollMs
@@ -513,12 +524,13 @@ Item {
 
   // Компонент для группированных метрик с несколькими линиями
   component GroupedMetricCard: NBox {
+    property var theme
     id: groupedCard
 
     property string cardIcon: ""
     property string cardTitle: ""
     property string displayValue: ""
-    property color displayColor: AtmoColor.mPrimary
+    property color displayColor: groupedCard.theme.mPrimary
     property real graphMin: 0
     property real graphMax: 100
     property int pollMs: 1000
@@ -526,28 +538,28 @@ Item {
     // Массив объектов, описывающих линии графика: { visible, values, color, isPrimary }
     property var lines: []
 
-    Layout.preferredHeight: (138) * Style.uiScaleRatio
+    Layout.preferredHeight: (138) * groupedCard.theme.uiScaleRatio
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginS
-      anchors.bottomMargin: Style.radiusM
-      spacing: Style.marginXS
+      anchors.margins: groupedCard.theme.marginS
+      anchors.bottomMargin: groupedCard.theme.radiusM
+      spacing: groupedCard.theme.marginXS
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: groupedCard.theme.marginXS
 
         AtmoIcon {
           icon: groupedCard.cardIcon
-          pointSize: Style.fontSizeXS
+          pointSize: groupedCard.theme.fontSizeXS
           color: groupedCard.displayColor
         }
 
         NText {
           text: groupedCard.cardTitle
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: groupedCard.theme.fontSizeXS
+          color: groupedCard.theme.mOnSurfaceVariant
         }
 
         Item {
@@ -556,7 +568,7 @@ Item {
 
         NText {
           text: groupedCard.displayValue
-          pointSize: Style.fontSizeXS
+          pointSize: groupedCard.theme.fontSizeXS
           color: groupedCard.displayColor
           font.family: Settings.data.ui.fontFixed
         }
@@ -565,7 +577,7 @@ Item {
       // Подписи линий
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: groupedCard.theme.marginM
 
         Repeater {
           model: groupedCard.lines.length
@@ -575,7 +587,7 @@ Item {
 
             visible: groupedCard.lines[index].visible
             text: groupedCard.lines[index].label ?? ""
-            pointSize: Style.fontSizeXS
+            pointSize: groupedCard.theme.fontSizeXS
             color: groupedCard.lines[index].color
             font.family: Settings.data.ui.fontFixed
           }
@@ -586,7 +598,7 @@ Item {
       Item {
         id: graphContainer
         Layout.fillWidth: true
-        Layout.preferredHeight: 48 * Style.uiScaleRatio
+        Layout.preferredHeight: 48 * groupedCard.theme.uiScaleRatio
 
         Repeater {
           model: groupedCard.lines.length
@@ -600,7 +612,7 @@ Item {
             minValue: groupedCard.graphMin
             maxValue: groupedCard.graphMax
             color: groupedCard.lines[index].color
-            strokeWidth: Math.max(1, Style.uiScaleRatio)
+            strokeWidth: Math.max(1, groupedCard.theme.uiScaleRatio)
             fill: groupedCard.lines[index].isPrimary // Заполняем только основную линию
             fillOpacity: 0.15
             updateInterval: groupedCard.pollMs

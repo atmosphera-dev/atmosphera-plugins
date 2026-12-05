@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -5,14 +7,15 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 380 * Style.uiScaleRatio
-  property real contentPreferredHeight: 400 * Style.uiScaleRatio
+  property real contentPreferredWidth: 380 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 400 * root.theme.uiScaleRatio
 
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext)
   readonly property int portCount: mainInstance?.portCount ?? 0
@@ -33,18 +36,18 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginXL
+        margins: root.theme.marginXL
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       // Header
       NText {
         Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: Style.marginM
+        Layout.topMargin: root.theme.marginM
         text: root.portCount === 0 ? pluginApi?.tr("panel.noPorts") : pluginApi?.trp("bar.ports", root.portCount)
-        pointSize: Style.fontSizeL
+        pointSize: root.theme.fontSizeL
         font.weight: Font.DemiBold
-        color: root.portCount > 0 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+        color: root.portCount > 0 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
       }
 
       // Confirmation bar
@@ -52,21 +55,21 @@ Item {
         id: confirmBar
         visible: root.pendingKillPort !== ""
         Layout.fillWidth: true
-        Layout.preferredHeight: confirmRow.implicitHeight + Style.marginM * 2
+        Layout.preferredHeight: confirmRow.implicitHeight + root.theme.marginM * 2
 
         RowLayout {
           id: confirmRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           NText {
             Layout.fillWidth: true
             text: root.pendingKillIsSystem
               ? pluginApi?.tr("panel.confirmKillSystem", { port: root.pendingKillPort })
               : pluginApi?.tr("panel.confirmKill", { port: root.pendingKillPort })
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mError
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mError
             wrapMode: Text.WordWrap
           }
 
@@ -107,7 +110,7 @@ Item {
         ColumnLayout {
           id: portColumn
           width: portScrollView.availableWidth
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Repeater {
             model: root.mainInstance?.sortedPorts ?? []
@@ -115,52 +118,52 @@ Item {
             delegate: NBox {
               required property var modelData
               Layout.fillWidth: true
-              Layout.preferredHeight: portRow.implicitHeight + Style.marginM * 2
+              Layout.preferredHeight: portRow.implicitHeight + root.theme.marginM * 2
 
               readonly property bool hasProcess: (modelData.pid ?? "") !== ""
 
               RowLayout {
                 id: portRow
                 anchors.fill: parent
-                anchors.margins: Style.marginM
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginM
+                spacing: root.theme.marginM
 
                 // Port number
                 NText {
                   text: pluginApi?.tr("panel.portNumber", { port: modelData.port })
-                  pointSize: Style.fontSizeM
+                  pointSize: root.theme.fontSizeM
                   font.weight: Font.Bold
                   font.family: Settings.data.ui.fontFixed
-                  color: modelData.proto === "TCP" ? AtmoColor.mPrimary : AtmoColor.mTertiary
-                  Layout.preferredWidth: 60 * Style.uiScaleRatio
+                  color: modelData.proto === "TCP" ? root.theme.mPrimary : root.theme.mTertiary
+                  Layout.preferredWidth: 60 * root.theme.uiScaleRatio
                 }
 
                 // Protocol badge
                 NText {
                   text: modelData.proto
-                  pointSize: Style.fontSizeXS
-                  color: AtmoColor.mOnSurfaceVariant
-                  Layout.preferredWidth: 30 * Style.uiScaleRatio
+                  pointSize: root.theme.fontSizeXS
+                  color: root.theme.mOnSurfaceVariant
+                  Layout.preferredWidth: 30 * root.theme.uiScaleRatio
                 }
 
                 // Address + process info
                 ColumnLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginXS
+                  spacing: root.theme.marginXS
 
                   NText {
                     text: modelData.address
-                    pointSize: Style.fontSizeS
+                    pointSize: root.theme.fontSizeS
                     font.family: Settings.data.ui.fontFixed
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                   }
 
                   NText {
                     text: modelData.processName ? pluginApi?.tr("panel.processInfo", { name: modelData.processName, pid: modelData.pid }) : pluginApi?.tr("panel.unknownProcess")
-                    pointSize: Style.fontSizeS
-                    color: modelData.processName ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: modelData.processName ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                   }
@@ -169,14 +172,14 @@ Item {
                 // Kill button with confirmation
                 AtmoIcon {
                   icon: hasProcess ? "x" : "shield-x"
-                  pointSize: Style.fontSizeM
-                  color: killArea.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeM
+                  color: killArea.containsMouse ? root.theme.mError : root.theme.mOnSurfaceVariant
                   Layout.alignment: Qt.AlignVCenter
 
                   MouseArea {
                     id: killArea
                     anchors.fill: parent
-                    anchors.margins: -Style.marginS
+                    anchors.margins: -root.theme.marginS
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
@@ -201,7 +204,7 @@ Item {
       // Footer
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NButton {
           Layout.fillWidth: true

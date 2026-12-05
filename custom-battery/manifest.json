@@ -1,7 +1,7 @@
 {
     "id": "custom-battery",
     "name": "Custom Battery",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "minNoctaliaVersion": "4.0.0",
     "minAtmospheraVersion": "0.14.0",
     "author": "ronin ck",

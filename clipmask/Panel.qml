@@ -4,12 +4,12 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Services.UI
 import qs.Services.Keyboard
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   property var currentScreen: screen
@@ -274,51 +274,51 @@ Item {
       anchors.centerIn: parent
       width: Math.min(screen?.width ?? 800, 700)
       height: Math.min(screen?.height ?? 600, 520)
-      radius: Style.radiusL
-      color: AtmoColor.mSurface
+      radius: root.theme.radiusL
+      color: root.theme.mSurface
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Style.marginL
-        spacing: Style.marginM
+        anchors.margins: root.theme.marginL
+        spacing: root.theme.marginM
 
         RowLayout {
-          Layout.fillWidth: true; spacing: Style.marginS
+          Layout.fillWidth: true; spacing: root.theme.marginS
           NText {
             text: pluginApi?.tr("panel.title")
             font.weight: Font.Bold
-            font.pointSize: Style.fontSizeL
-            color: AtmoColor.mOnSurface; Layout.alignment: Qt.AlignVCenter
+            font.pointSize: root.theme.fontSizeL
+            color: root.theme.mOnSurface; Layout.alignment: Qt.AlignVCenter
           }
           NText {
             text: pluginApi?.tr("panel.count-filtered", { visible: visibleCount(), total: items.length })
-            font.pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant; Layout.alignment: Qt.AlignVCenter
+            font.pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant; Layout.alignment: Qt.AlignVCenter
           }
           Item { Layout.fillWidth: true }
           Rectangle {
-            color: root.masked === false ? AtmoColor.mPrimary : (root.masked === "partial" ? AtmoColor.mTertiary : AtmoColor.mSurfaceVariant)
-            radius: Style.radiusS || 4; height: Style.baseWidgetSize * 0.65; Layout.alignment: Qt.AlignVCenter; opacity: 0.9
+            color: root.masked === false ? root.theme.mPrimary : (root.masked === "partial" ? root.theme.mTertiary : root.theme.mSurfaceVariant)
+            radius: root.theme.radiusS || 4; height: root.theme.baseWidgetSize * 0.65; Layout.alignment: Qt.AlignVCenter; opacity: 0.9
             RowLayout {
-              anchors.left: parent.left; anchors.leftMargin: Style.marginS
-              anchors.right: parent.right; anchors.rightMargin: Style.marginS
-              anchors.verticalCenter: parent.verticalCenter; spacing: Style.marginXS
+              anchors.left: parent.left; anchors.leftMargin: root.theme.marginS
+              anchors.right: parent.right; anchors.rightMargin: root.theme.marginS
+              anchors.verticalCenter: parent.verticalCenter; spacing: root.theme.marginXS
               AtmoIcon {
                 icon: root.masked === false ? "eye" : "eye-off"
-                pointSize: Style.fontSizeXS
-                color: root.masked === false ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeXS
+                color: root.masked === false ? root.theme.mOnPrimary : root.theme.mOnSurface
               }
               NText {
                 text: root.masked === false ? pluginApi?.tr("panel.revealed") : (root.masked === "partial" ? pluginApi?.tr("panel.partial") : pluginApi?.tr("panel.masked"))
-                font.pointSize: Style.fontSizeXS
-                color: root.masked === false ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                font.pointSize: root.theme.fontSizeXS
+                color: root.masked === false ? root.theme.mOnPrimary : root.theme.mOnSurface
               }
             }
           }
           AtmoIconButton {
             tooltipApi: root.pluginApi
             icon: "x"; tooltipText: pluginApi?.tr("panel.close")
-            colorBg: "transparent"; colorFg: AtmoColor.mOnSurface; colorBgHover: AtmoColor.mHover
+            colorBg: "transparent"; colorFg: root.theme.mOnSurface; colorBgHover: root.theme.mHover
             onClicked: pluginApi?.closePanel(screen)
           }
         }
@@ -327,15 +327,15 @@ Item {
         Rectangle {
           Layout.fillWidth: true
           height: root.searchMode ? 32 : 0
-          radius: Style.radiusM
-          color: AtmoColor.mSurface
+          radius: root.theme.radiusM
+          color: root.theme.mSurface
           NText {
-            anchors.left: parent.left; anchors.leftMargin: Style.marginM
+            anchors.left: parent.left; anchors.leftMargin: root.theme.marginM
             anchors.verticalCenter: parent.verticalCenter
             visible: root.searchMode
             text: root.searchQuery.length > 0 ? "/" + root.searchQuery : pluginApi?.tr("panel.search-hint")
-            color: root.searchQuery.length > 0 ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
-            font.pointSize: Style.fontSizeS
+            color: root.searchQuery.length > 0 ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
+            font.pointSize: root.theme.fontSizeS
             opacity: root.searchQuery.length > 0 ? 1 : 0.5
           }
         }
@@ -344,18 +344,18 @@ Item {
           text: root.searchMode
             ? pluginApi?.tr("panel.hint-search")
             : pluginApi?.tr("panel.hint-normal")
-          font.pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant; opacity: 0.7
+          font.pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant; opacity: 0.7
         }
 
         Rectangle {
           Layout.fillWidth: true; Layout.fillHeight: true
-          radius: Style.radiusM
-          color: AtmoColor.mSurfaceVariant; clip: true
+          radius: root.theme.radiusM
+          color: root.theme.mSurfaceVariant; clip: true
 
           ListView {
             id: itemList
-            anchors.fill: parent; anchors.margins: Style.marginXS
+            anchors.fill: parent; anchors.margins: root.theme.marginXS
             model: root.items; focus: true; spacing: 0
             keyNavigationWraps: false; highlight: null
 
@@ -378,14 +378,14 @@ Item {
               Component.onCompleted: { if (isImg) root.getImage(modelData.id) }
 
               Rectangle {
-                anchors.fill: parent; radius: Style.radiusM
-                color: isSelected ? AtmoColor.mPrimary : (mouseArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface)
+                anchors.fill: parent; radius: root.theme.radiusM
+                color: isSelected ? root.theme.mPrimary : (mouseArea.containsMouse ? root.theme.mHover : root.theme.mSurface)
                 opacity: isSelected ? 0.15 : (mouseArea.containsMouse ? 0.08 : 0.35)
               }
 
               RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Style.marginM; anchors.rightMargin: Style.marginS; spacing: Style.marginM
+                anchors.leftMargin: root.theme.marginM; anchors.rightMargin: root.theme.marginS; spacing: root.theme.marginM
 
                 Item {
                   Layout.preferredWidth: isImg ? 40 : 24
@@ -395,7 +395,7 @@ Item {
                   NImageRounded {
                     tooltipApi: root.pluginApi
                     visible: isImg && root.imageCache[modelData.id]
-                    anchors.fill: parent; radius: Style.radiusM
+                    anchors.fill: parent; radius: root.theme.radiusM
                     imagePath: root.imageCache[modelData.id] || ""
                     imageFillMode: Image.PreserveAspectCrop
                   }
@@ -403,14 +403,14 @@ Item {
                     anchors.centerIn: parent
                     visible: !isImg || !root.imageCache[modelData.id]
                     icon: isImg ? "photo" : "align-left"
-                    pointSize: Style.fontSizeM; color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeM; color: root.theme.mOnSurface
                   }
 
 
                 }
 
                 ColumnLayout {
-                  Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; spacing: Style.marginXS
+                  Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; spacing: root.theme.marginXS
                   NText {
                     Layout.fillWidth: true
                     text: {
@@ -419,38 +419,38 @@ Item {
                       return root.formatPreview(modelData.preview) || ""
                     }
                     elide: Text.ElideRight; maximumLineCount: 2
-                    color: isImg ? AtmoColor.mOnSurfaceVariant : AtmoColor.mOnSurface
+                    color: isImg ? root.theme.mOnSurfaceVariant : root.theme.mOnSurface
                     font.weight: isSelected ? Font.Bold : Font.Normal
-                    font.pointSize: Style.fontSizeS
+                    font.pointSize: root.theme.fontSizeS
                   }
                   NText {
                     visible: !root.masked && !isImg && modelData.preview && modelData.preview.length > 80
                     Layout.fillWidth: true
                     text: root.formatPreview(modelData.preview.slice(80))
                     elide: Text.ElideRight; maximumLineCount: 1
-                    color: AtmoColor.mOnSurfaceVariant; font.pointSize: Style.fontSizeXS; opacity: Style.opacityHeavy
+                    color: root.theme.mOnSurfaceVariant; font.pointSize: root.theme.fontSizeXS; opacity: root.theme.opacityHeavy
                   }
                 }
 
                 Rectangle {
                   visible: isImg
-                  color: AtmoColor.mTertiary; radius: Style.radiusS || 4; height: Style.baseWidgetSize * 0.5
+                  color: root.theme.mTertiary; radius: root.theme.radiusS || 4; height: root.theme.baseWidgetSize * 0.5
                   Layout.alignment: Qt.AlignVCenter
                   RowLayout {
-                    anchors.left: parent.left; anchors.leftMargin: Style.marginS
-                    anchors.right: parent.right; anchors.rightMargin: Style.marginS
-                    anchors.verticalCenter: parent.verticalCenter; spacing: Style.marginXS
-                    AtmoIcon { icon: "photo"; pointSize: Style.fontSizeXS; color: AtmoColor.mOnTertiary }
-                    NText { text: pluginApi?.tr("item.img-badge"); font.pointSize: Style.fontSizeXS; font.bold: true; color: AtmoColor.mOnTertiary }
+                    anchors.left: parent.left; anchors.leftMargin: root.theme.marginS
+                    anchors.right: parent.right; anchors.rightMargin: root.theme.marginS
+                    anchors.verticalCenter: parent.verticalCenter; spacing: root.theme.marginXS
+                    AtmoIcon { icon: "photo"; pointSize: root.theme.fontSizeXS; color: root.theme.mOnTertiary }
+                    NText { text: pluginApi?.tr("item.img-badge"); font.pointSize: root.theme.fontSizeXS; font.bold: true; color: root.theme.mOnTertiary }
                   }
                 }
               }
 
               Rectangle {
-                anchors.left: parent.left; anchors.leftMargin: Style.marginM
-                anchors.right: parent.right; anchors.rightMargin: Style.marginM
+                anchors.left: parent.left; anchors.leftMargin: root.theme.marginM
+                anchors.right: parent.right; anchors.rightMargin: root.theme.marginM
                 anchors.bottom: parent.bottom; height: 1
-                color: AtmoColor.mOnSurface; opacity: 0.08
+                color: root.theme.mOnSurface; opacity: 0.08
               }
 
               MouseArea {
@@ -466,17 +466,17 @@ Item {
             NText {
               anchors.centerIn: parent
               visible: root.loading && items.length === 0
-              text: pluginApi?.tr("panel.loading"); color: AtmoColor.mOnSurfaceVariant
+              text: pluginApi?.tr("panel.loading"); color: root.theme.mOnSurfaceVariant
             }
             NText {
               anchors.centerIn: parent
               visible: !root.loading && items.length === 0
-              text: pluginApi?.tr("panel.empty"); color: AtmoColor.mOnSurfaceVariant
+              text: pluginApi?.tr("panel.empty"); color: root.theme.mOnSurfaceVariant
             }
             NText {
               anchors.centerIn: parent
               visible: !root.loading && items.length > 0 && visibleCount() === 0
-              text: pluginApi?.tr("panel.no-matches"); color: AtmoColor.mOnSurfaceVariant
+              text: pluginApi?.tr("panel.no-matches"); color: root.theme.mOnSurfaceVariant
             }
           }
         }
@@ -492,8 +492,8 @@ Item {
             if (visibleCount() === 0 && items.length > 0) return pluginApi?.tr("panel.count-no-matches")
             return ""
           }
-          font.pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant; opacity: 0.6
+          font.pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant; opacity: 0.6
         }
       }
     }

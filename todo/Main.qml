@@ -5,6 +5,7 @@ import qs.Commons
 import "Pages.js" as Pages
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   property var rawTodos: []
@@ -75,9 +76,9 @@ Item {
       // Initialize priority colors
       if (!pluginApi.pluginSettings.priorityColors) {
         pluginApi.pluginSettings.priorityColors = {
-          "high": AtmoColor.mError,
-          "medium": AtmoColor.mPrimary,
-          "low": AtmoColor.mOnSurfaceVariant
+          "high": root.theme.mError,
+          "medium": root.theme.mPrimary,
+          "low": root.theme.mOnSurfaceVariant
         };
       }
 

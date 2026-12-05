@@ -10,7 +10,6 @@ import QtQuick
 
 import Quickshell
 
-import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 
@@ -22,6 +21,7 @@ import qs.Services.UI
 	Right click to open a context menu
  */
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // Plugin API (injected by PluginPanelSlot)
@@ -73,10 +73,10 @@ Item {
             z: 2
             height: 8
             width: 8
-            radius: Style.radiusXS
-            color: AtmoColor.mTertiary
-            border.color: AtmoColor.mSurface
-            border.width: Style.borderS
+            radius: root.theme.radiusXS
+            color: root.theme.mTertiary
+            border.color: root.theme.mSurface
+            border.width: root.theme.borderS
         }
     }
 

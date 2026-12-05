@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import Quickshell
-import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Modules.Panels.Settings
 import qs.Services.Hardware
@@ -10,6 +9,7 @@ import qs.Widgets
 import "./Services"
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -42,8 +42,8 @@ Item {
 
     screen: root.screen
     oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
-    customIconColor: AtmoColor.resolveColorKeyOptional(root.iconColorKey)
-    customTextColor: AtmoColor.resolveColorKeyOptional(root.textColorKey)
+    customIconColor: root.theme.resolveColorKeyOptional(root.iconColorKey)
+    customTextColor: root.theme.resolveColorKeyOptional(root.textColorKey)
     icon: KDEConnectUtils.getConnectionStateIcon(root.settingsConsumer?.mainDevice ?? null, KDEConnect.daemonAvailable)
     autoHide: false // Important to be false so we can hover as long as we want
     text: !KDEConnect.daemonAvailable || !root.settingsConsumer?.mainDevice || root.settingsConsumer.mainDevice.battery === -1 ? "" : (root.settingsConsumer.mainDevice.battery + "%")

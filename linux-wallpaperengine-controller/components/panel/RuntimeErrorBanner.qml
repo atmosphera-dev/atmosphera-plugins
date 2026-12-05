@@ -2,10 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -26,35 +26,35 @@ Rectangle {
 
   visible: !!(mainInstance?.lastError && mainInstance.lastError.length > 0)
   Layout.fillWidth: true
-  implicitHeight: errorBannerContent.implicitHeight + Style.marginS * 2
+  implicitHeight: errorBannerContent.implicitHeight + root.theme.marginS * 2
   Layout.preferredHeight: implicitHeight
-  radius: Style.radiusM
-  color: Qt.alpha(AtmoColor.mError, 0.08)
-  border.width: Style.borderS
-  border.color: Qt.alpha(AtmoColor.mError, 0.32)
+  radius: root.theme.radiusM
+  color: Qt.alpha(root.theme.mError, 0.08)
+  border.width: root.theme.borderS
+  border.color: Qt.alpha(root.theme.mError, 0.32)
 
   ColumnLayout {
     id: errorBannerContent
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: parent.top
-    anchors.leftMargin: Style.marginS
-    anchors.rightMargin: Style.marginS
-    anchors.topMargin: Style.marginS
-    spacing: Style.marginXS
+    anchors.leftMargin: root.theme.marginS
+    anchors.rightMargin: root.theme.marginS
+    anchors.topMargin: root.theme.marginS
+    spacing: root.theme.marginXS
 
     RowLayout {
       Layout.fillWidth: true
 
       AtmoIcon {
         icon: "alert-triangle"
-        pointSize: Style.fontSizeL
-        color: AtmoColor.mError
+        pointSize: root.theme.fontSizeL
+        color: root.theme.mError
       }
 
       NText {
         text: pluginApi?.tr("panel.errorBannerTitle")
-        color: AtmoColor.mError
+        color: root.theme.mError
         font.weight: Font.Bold
       }
 
@@ -93,7 +93,7 @@ Rectangle {
     NText {
       Layout.fillWidth: true
       text: mainInstance?.lastError ?? ""
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
       wrapMode: Text.WordWrap
       font.weight: Font.Medium
     }
@@ -101,22 +101,22 @@ Rectangle {
     Rectangle {
       visible: root.errorDetailsExpanded && (mainInstance?.lastErrorDetails ?? "").length > 0
       Layout.fillWidth: true
-      Layout.preferredHeight: 136 * Style.uiScaleRatio
-      radius: Style.radiusS
-      color: Qt.alpha(AtmoColor.mSurface, 0.55)
-      border.width: Style.borderS
-      border.color: Qt.alpha(AtmoColor.mError, 0.18)
+      Layout.preferredHeight: 136 * root.theme.uiScaleRatio
+      radius: root.theme.radiusS
+      color: Qt.alpha(root.theme.mSurface, 0.55)
+      border.width: root.theme.borderS
+      border.color: Qt.alpha(root.theme.mError, 0.18)
 
       NScrollView {
         anchors.fill: parent
-        anchors.margins: Style.marginXS
+        anchors.margins: root.theme.marginXS
         showScrollbarWhenScrollable: true
         gradientColor: "transparent"
 
         NText {
           width: parent.width
           text: mainInstance?.lastErrorDetails ?? ""
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
           wrapMode: Text.WrapAnywhere
         }
       }

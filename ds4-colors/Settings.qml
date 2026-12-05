@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var colorField: pluginApi?.field("color") ?? null
@@ -35,7 +37,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -46,9 +48,9 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.lightbar_color")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -68,21 +70,21 @@ ColumnLayout {
     field: root.recentColorsField
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       visible: root.valueRecentColors.length > 0
 
       NText {
         text: pluginApi?.tr("settings.recent_colors")
-        pointSize: Style.fontSizeS
+        pointSize: root.theme.fontSizeS
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       GridLayout {
         Layout.fillWidth: true
         columns: 8
-        rowSpacing: Style.marginS
-        columnSpacing: Style.marginS
+        rowSpacing: root.theme.marginS
+        columnSpacing: root.theme.marginS
 
         Repeater {
           model: root.valueRecentColors
@@ -90,10 +92,10 @@ ColumnLayout {
             required property string modelData
             Layout.preferredWidth: 32
             Layout.preferredHeight: 32
-            radius: Style.radiusS
+            radius: root.theme.radiusS
             color: modelData
-            border.color: root.valueColor === modelData ? AtmoColor.mPrimary : AtmoColor.mOutline
-            border.width: root.valueColor === modelData ? Style.borderS * 2 : Style.borderS
+            border.color: root.valueColor === modelData ? root.theme.mPrimary : root.theme.mOutline
+            border.width: root.valueColor === modelData ? root.theme.borderS * 2 : root.theme.borderS
 
             MouseArea {
               anchors.fill: parent
@@ -112,9 +114,9 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.widget_settings")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -145,14 +147,14 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("settings.info")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NBox {
     Layout.fillWidth: true
-    implicitHeight: infoColumn.implicitHeight + Style.marginXL
+    implicitHeight: infoColumn.implicitHeight + root.theme.marginXL
 
     ColumnLayout {
       id: infoColumn
@@ -160,21 +162,21 @@ ColumnLayout {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
-      spacing: Style.marginS
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginS
 
       NText {
         text: pluginApi?.tr("settings.info_desc1")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurface
         wrapMode: Text.Wrap
         Layout.fillWidth: true
       }
 
       NText {
         text: pluginApi?.tr("settings.info_desc2")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mSecondary
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mSecondary
         wrapMode: Text.Wrap
         Layout.fillWidth: true
       }

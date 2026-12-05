@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -32,7 +33,7 @@ ColumnLayout {
     });
   }
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
   Component.onCompleted: {
     Logger.i("MiniDocker", "Settings UI loaded");
   }
@@ -63,7 +64,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: (pluginApi && pluginApi.tr) ? pluginApi.tr("settings.refresh_interval_label") : "Refresh Interval"
@@ -85,8 +86,8 @@ ColumnLayout {
     Text {
       textFormat: Text.PlainText
       text: ((pluginApi && pluginApi.tr) ? pluginApi.tr("settings.current_value") : "Selected: {value} ms").replace("{value}", root.valueRefreshInterval)
-      color: AtmoColor.mOnSurfaceVariant
-      font.pointSize: Style.fontSizeS
+      color: root.theme.mOnSurfaceVariant
+      font.pointSize: root.theme.fontSizeS
     }
   }
 

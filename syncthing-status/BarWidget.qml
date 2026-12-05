@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -23,26 +24,26 @@ Item {
     readonly property string screenName: screen ? screen.name : ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
     readonly property string badge: mainInst?.badgeText() ?? ""
     readonly property real textWidth: badgeText.implicitWidth
     readonly property string currentState: mainInst?.enabled ? (mainInst?.state ?? "unconfigured") : "disabled"
     readonly property color capsuleBgColor: {
         if (isSelected) {
-            return mouseArea.containsMouse ? Qt.darker(AtmoColor.mPrimary, 1.08) : AtmoColor.mPrimary;
+            return mouseArea.containsMouse ? Qt.darker(root.theme.mPrimary, 1.08) : root.theme.mPrimary;
         }
-        return mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor;
+        return mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor;
     }
     readonly property color iconColor: {
-        if (isSelected) return AtmoColor.mOnPrimary;
-        return mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface;
+        if (isSelected) return root.theme.mOnPrimary;
+        return mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface;
     }
     readonly property color badgeColor: isSelected
-        ? AtmoColor.mOnPrimary
-        : (mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface)
-    readonly property color statusBadgeBg: mainInst ? mainInst.statusBadgeBackground(root.currentState) : AtmoColor.mOutline
-    readonly property color statusBadgeFg: mainInst ? mainInst.statusBadgeForeground(root.currentState) : AtmoColor.mOnSurface
+        ? root.theme.mOnPrimary
+        : (mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface)
+    readonly property color statusBadgeBg: mainInst ? mainInst.statusBadgeBackground(root.currentState) : root.theme.mOutline
+    readonly property color statusBadgeFg: mainInst ? mainInst.statusBadgeForeground(root.currentState) : root.theme.mOnSurface
     readonly property string statusBadgeIcon: mainInst ? mainInst.statusBadgeIcon(root.currentState) : ""
 
     implicitWidth: visualCapsule.width
@@ -82,17 +83,17 @@ Item {
     Rectangle {
         id: visualCapsule
         anchors.centerIn: parent
-        width: Math.max(root.capsuleHeight, iconRow.implicitWidth + Style.marginM * 2)
+        width: Math.max(root.capsuleHeight, iconRow.implicitWidth + root.theme.marginM * 2)
         height: root.capsuleHeight
         color: root.capsuleBgColor
-        radius: Style.radiusL
-        border.color: isSelected ? AtmoColor.mPrimary : Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        radius: root.theme.radiusL
+        border.color: isSelected ? root.theme.mPrimary : root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         Row {
             id: iconRow
             anchors.centerIn: parent
-            spacing: badge ? Style.marginXS : 0
+            spacing: badge ? root.theme.marginXS : 0
 
             Image {
                 width: root.capsuleHeight * 0.55
@@ -115,7 +116,7 @@ Item {
                 text: root.badge
                 visible: text !== ""
                 font.bold: true
-                pointSize: Style.fontSizeS
+                pointSize: root.theme.fontSizeS
                 color: root.badgeColor
             }
         }
@@ -123,10 +124,10 @@ Item {
         Rectangle {
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            anchors.bottomMargin: Style.marginXXS
-            anchors.rightMargin: Style.marginXXS
-            width: Math.round((root.statusBadgeIcon ? 14 : 8) * Style.uiScaleRatio)
-            height: Math.round((root.statusBadgeIcon ? 14 : 8) * Style.uiScaleRatio)
+            anchors.bottomMargin: root.theme.marginXXS
+            anchors.rightMargin: root.theme.marginXXS
+            width: Math.round((root.statusBadgeIcon ? 14 : 8) * root.theme.uiScaleRatio)
+            height: Math.round((root.statusBadgeIcon ? 14 : 8) * root.theme.uiScaleRatio)
             radius: width / 2
             color: root.statusBadgeBg
 
@@ -134,7 +135,7 @@ Item {
                 anchors.centerIn: parent
                 visible: root.statusBadgeIcon !== ""
                 icon: root.statusBadgeIcon
-                pointSize: Style.fontSizeXXS
+                pointSize: root.theme.fontSizeXXS
                 color: root.statusBadgeFg
             }
         }

@@ -6,6 +6,7 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by the settings dialog system)
@@ -33,7 +34,7 @@ ColumnLayout {
 
   readonly property bool recordingNotifications: root.recordingNotificationsField?.value ?? true
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -70,7 +71,7 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NLabel {
       label: pluginApi?.tr("settings.screenshotEditor.label")

@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.Commons
 
 PanelWindow {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -12,11 +13,11 @@ PanelWindow {
 
   readonly property string screenName: panelScreen ? panelScreen.name : ""
   readonly property string barPosition: Settings.getBarPositionForScreen(screenName)
-  readonly property real barHeight: Style.getBarHeightForScreen(screenName)
-  readonly property real sideMargin: Style.marginM
+  readonly property real barHeight: root.theme.getBarHeightForScreen(screenName)
+  readonly property real sideMargin: root.theme.marginM
   readonly property real panelWidth: {
     var screenWidth = panelScreen ? panelScreen.width : 1920;
-    return Math.min(1080 * Style.uiScaleRatio, Math.max(860 * Style.uiScaleRatio, screenWidth * 0.52));
+    return Math.min(1080 * root.theme.uiScaleRatio, Math.max(860 * root.theme.uiScaleRatio, screenWidth * 0.52));
   }
 
   screen: panelScreen
@@ -43,10 +44,10 @@ PanelWindow {
 
   Rectangle {
     anchors.fill: parent
-    color: AtmoColor.mSurface
-    border.color: AtmoColor.mOutline
-    border.width: Style.borderS
-    radius: Style.radiusL
+    color: root.theme.mSurface
+    border.color: root.theme.mOutline
+    border.width: root.theme.borderS
+    radius: root.theme.radiusL
   }
 
   Panel {

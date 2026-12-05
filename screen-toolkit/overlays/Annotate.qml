@@ -4,12 +4,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Widgets
 import "../utils/Feedback.js" as Feedback
 import "../utils/utils.js" as U
 import "../utils"
 Variants {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property string imagePath: ""
     property string backgroundPath: ""
@@ -626,69 +626,69 @@ Variants {
 			id: sharePopover
 			visible: overlayWin.isPrimary && overlayWin.showSharePopover
 			z: 20
-			radius: Style.radiusL
-			color: AtmoColor.mSurface
-			border.color: Style.capsuleBorderColor
-			border.width: Style.capsuleBorderWidth
+			radius: root.theme.radiusL
+			color: root.theme.mSurface
+			border.color: root.theme.capsuleBorderColor
+			border.width: root.theme.capsuleBorderWidth
 			height: 44
 			width: overlayWin.isUploading
-				? (_spLoadRow.implicitWidth + Style.marginM * 2)
+				? (_spLoadRow.implicitWidth + root.theme.marginM * 2)
 				: overlayWin.uploadFailed
-					? (_spErrRow.implicitWidth + Style.marginM * 2)
-					: (_spSuccRow.implicitWidth + Style.marginM * 2)
-			x: Math.max(Style.marginS, Math.min(
+					? (_spErrRow.implicitWidth + root.theme.marginM * 2)
+					: (_spSuccRow.implicitWidth + root.theme.marginM * 2)
+			x: Math.max(root.theme.marginS, Math.min(
 				toolbar.x + (toolbar.width - width) / 2,
-				overlayWin.width - width - Style.marginS
+				overlayWin.width - width - root.theme.marginS
 			))
 			y: toolbar.useVertical
-				? Math.max(Style.marginS, Math.min(
+				? Math.max(root.theme.marginS, Math.min(
 					toolbar.y + (toolbar.height - height) / 2,
-					overlayWin.height - height - Style.marginS
+					overlayWin.height - height - root.theme.marginS
 				))
-				: (toolbar.y >= height + Style.marginS
-					? toolbar.y - height - Style.marginXS
-					: toolbar.y + toolbar.height + Style.marginXS)
+				: (toolbar.y >= height + root.theme.marginS
+					? toolbar.y - height - root.theme.marginXS
+					: toolbar.y + toolbar.height + root.theme.marginXS)
             Row {
                 id: _spLoadRow
                 anchors.centerIn: parent
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 visible: overlayWin.isUploading
                 AtmoIcon {
-                    icon: "upload"; color: AtmoColor.mOnSurfaceVariant
+                    icon: "upload"; color: root.theme.mOnSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 NText {
                     text:      root.mainInstance?.pluginApi?.tr("annotate.sharing")
-                    color:     AtmoColor.mOnSurface
-                    pointSize: Style.fontSizeS
+                    color:     root.theme.mOnSurface
+                    pointSize: root.theme.fontSizeS
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
             Row {
                 id: _spSuccRow
                 anchors.centerIn: parent
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
                 visible: !overlayWin.isUploading && !overlayWin.uploadFailed && overlayWin.shareUrl !== ""
                 AtmoIcon {
-                    icon: "link"; color: AtmoColor.mPrimary
+                    icon: "link"; color: root.theme.mPrimary
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 NText {
                     text:      overlayWin.shareUrl
-                    color:     AtmoColor.mOnSurface
-                    pointSize: Style.fontSizeXS
+                    color:     root.theme.mOnSurface
+                    pointSize: root.theme.fontSizeXS
                     width:     Math.min(implicitWidth, 260)
                     elide:     Text.ElideMiddle
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Rectangle {
-                    width: 28; height: 28; radius: Style.radiusS
-                    color: _copyUrlMA.containsMouse ? AtmoColor.mHover : "transparent"
+                    width: 28; height: 28; radius: root.theme.radiusS
+                    color: _copyUrlMA.containsMouse ? root.theme.mHover : "transparent"
                     anchors.verticalCenter: parent.verticalCenter
                     AtmoIcon {
                         anchors.centerIn: parent
                         icon:  "copy"
-                        color: _copyUrlMA.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+                        color: _copyUrlMA.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
                     }
                     MouseArea {
                         id: _copyUrlMA
@@ -710,16 +710,16 @@ Variants {
             Row {
                 id: _spErrRow
                 anchors.centerIn: parent
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 visible: !overlayWin.isUploading && overlayWin.uploadFailed
                 AtmoIcon {
-                    icon: "alert-circle"; color: AtmoColor.mError
+                    icon: "alert-circle"; color: root.theme.mError
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 NText {
                     text:      root.mainInstance?.pluginApi?.tr("annotate.shareFailed")
-                    color:     AtmoColor.mOnSurface
-                    pointSize: Style.fontSizeS
+                    color:     root.theme.mOnSurface
+                    pointSize: root.theme.fontSizeS
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -786,26 +786,26 @@ Variants {
             height: overlayWin.currentStroke ? Math.abs(overlayWin.currentStroke.y2 - overlayWin.currentStroke.y1) : 0
             color:        "transparent"
             border.color: "#ffffff"
-            border.width: Style.borderM
+            border.width: root.theme.borderM
             opacity:      0.8
         }
         Rectangle {
             visible: overlayWin.isPrimary && root.zoomScale > 1.0
-            x:      overlayWin.localX + root.regionW - width - Style.marginXS
-            y:      overlayWin.localY + Style.marginXS
-            width:  zoomBadgeRow.implicitWidth + Style.marginS * 2
+            x:      overlayWin.localX + root.regionW - width - root.theme.marginXS
+            y:      overlayWin.localY + root.theme.marginXS
+            width:  zoomBadgeRow.implicitWidth + root.theme.marginS * 2
             height: 22
-            radius: Style.radiusS
-            color:  AtmoColor.mPrimary
+            radius: root.theme.radiusS
+            color:  root.theme.mPrimary
             Row {
                 id: zoomBadgeRow
                 anchors.centerIn: parent
-                spacing: Style.marginXS
-                AtmoIcon { icon: "zoom-in"; color: AtmoColor.mOnPrimary }
+                spacing: root.theme.marginXS
+                AtmoIcon { icon: "zoom-in"; color: root.theme.mOnPrimary }
                 NText {
                     text:      root.mainInstance?.pluginApi?.tr("annotate.zoomViewOnly", { scale: Math.round(root.zoomScale) })
-                    color:     AtmoColor.mOnPrimary
-                    pointSize: Style.fontSizeXS
+                    color:     root.theme.mOnPrimary
+                    pointSize: root.theme.fontSizeXS
                 }
             }
         }
@@ -1101,55 +1101,58 @@ Variants {
             readonly property real spaceAbove: overlayWin.localY
             readonly property real spaceRight: overlayWin.width  - (overlayWin.localX + root.regionW)
             readonly property bool useVertical: spaceBelow < 56 && spaceAbove < 52
-            width:  useVertical ? 56 : (toolbarContent.implicitWidth + Style.marginS * 2)
-            height: useVertical ? (toolbarContent.implicitHeight + Style.marginS * 2) : 52
+            width:  useVertical ? 56 : (toolbarContent.implicitWidth + root.theme.marginS * 2)
+            height: useVertical ? (toolbarContent.implicitHeight + root.theme.marginS * 2) : 52
             readonly property real _autoX: useVertical
                 ? (spaceRight >= 56
-                    ? Math.min(overlayWin.localX + root.regionW + Style.marginS, overlayWin.width - width - Style.marginS)
-                    : Math.max(Style.marginS, overlayWin.localX - width - Style.marginS))
-                : Math.max(Style.marginS, Math.min(overlayWin.localX + (root.regionW - width) / 2, overlayWin.width - width - Style.marginS))
+                    ? Math.min(overlayWin.localX + root.regionW + root.theme.marginS, overlayWin.width - width - root.theme.marginS)
+                    : Math.max(root.theme.marginS, overlayWin.localX - width - root.theme.marginS))
+                : Math.max(root.theme.marginS, Math.min(overlayWin.localX + (root.regionW - width) / 2, overlayWin.width - width - root.theme.marginS))
             readonly property real _autoY: useVertical
-                ? Math.max(Style.marginS, Math.min(overlayWin.localY + (root.regionH - height) / 2, overlayWin.height - height - Style.marginS))
+                ? Math.max(root.theme.marginS, Math.min(overlayWin.localY + (root.regionH - height) / 2, overlayWin.height - height - root.theme.marginS))
                 : (spaceBelow >= 56
-                    ? overlayWin.localY + root.regionH + Style.marginS
-                    : Math.max(Style.marginS, overlayWin.localY - height - Style.marginS))
+                    ? overlayWin.localY + root.regionH + root.theme.marginS
+                    : Math.max(root.theme.marginS, overlayWin.localY - height - root.theme.marginS))
             x: overlayWin._tbUserX >= 0
                ? Math.max(0, Math.min(overlayWin.width  - width,  overlayWin._tbUserX))
                : _autoX
             y: overlayWin._tbUserY >= 0
                ? Math.max(0, Math.min(overlayWin.height - height, overlayWin._tbUserY))
                : _autoY
-            radius:       Style.radiusL
-            color:        AtmoColor.mSurface
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            radius:       root.theme.radiusL
+            color:        root.theme.mSurface
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
             component ToolbarSeparator: Rectangle {
+                id: themeToolbarSeparator
+                property var theme
                 readonly property bool vertical: toolbar.useVertical
-                width:   vertical ? 28 : Style.borderS
-                height:  vertical ? Style.borderS : 28
-                color:   AtmoColor.mOnSurfaceVariant
+                width:   vertical ? 28 : themeToolbarSeparator.theme.borderS
+                height:  vertical ? themeToolbarSeparator.theme.borderS : 28
+                color:   themeToolbarSeparator.theme.mOnSurfaceVariant
                 opacity: 0.3
                 anchors.horizontalCenter: vertical ? parent.horizontalCenter : undefined
                 anchors.verticalCenter:   vertical ? undefined               : parent.verticalCenter
             }
             component ToolBtn: Rectangle {
+                property var theme
                 id: toolButton
                 required property var modelData
                 property string toolId:   ""
                 property string iconName: ""
                 property string tip:      ""
                 width:   34; height: 34
-                radius:  Style.radiusS
+                radius:  toolButton.theme.radiusS
                 opacity: root.zoomScale > 1.0 ? 0.35 : 1.0
                 color:   overlayWin.tool === toolId
-                    ? AtmoColor.mPrimary
-                    : (tbHover.containsMouse ? AtmoColor.mHover : "transparent")
+                    ? toolButton.theme.mPrimary
+                    : (tbHover.containsMouse ? toolButton.theme.mHover : "transparent")
                 AtmoIcon {
                     anchors.centerIn: parent
                     icon:  iconName
-                    color: overlayWin.tool === toolId ? AtmoColor.mOnPrimary
-                         : tbHover.containsMouse      ? AtmoColor.mOnHover
-                         : AtmoColor.mOnSurface
+                    color: overlayWin.tool === toolId ? toolButton.theme.mOnPrimary
+                         : tbHover.containsMouse      ? toolButton.theme.mOnHover
+                         : toolButton.theme.mOnSurface
                 }
                 MouseArea {
                     id: tbHover
@@ -1167,21 +1170,22 @@ Variants {
                 }
             }
                         component ZoomBtn: Rectangle {
+                          property var theme
                 id: zoomButton
                 property string iconName:   ""
                 property string tip:        ""
                 property bool   btnEnabled: true
                 width:   28
                 height:  34
-                radius:  Style.radiusS
-                color:   zbHover.containsMouse ? AtmoColor.mHover : "transparent"
+                radius:  zoomButton.theme.radiusS
+                color:   zbHover.containsMouse ? zoomButton.theme.mHover : "transparent"
                 enabled: btnEnabled
                 opacity: enabled ? 1.0 : 0.3
                 signal clicked()
                 AtmoIcon {
                     anchors.centerIn: parent
                     icon:  iconName
-                    color: zbHover.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+                    color: zbHover.containsMouse ? zoomButton.theme.mOnHover : zoomButton.theme.mOnSurface
                 }
                 MouseArea {
                     id:           zbHover
@@ -1194,6 +1198,7 @@ Variants {
                 }
             }
             component ActionBtn: Rectangle {
+                property var theme
                 id: actionButton
                 property string iconName: ""
                 property string tip:      ""
@@ -1201,20 +1206,20 @@ Variants {
                 property bool   disabled: false
                 width:   34
                 height:  34
-                radius:  Style.radiusS
+                radius:  actionButton.theme.radiusS
                 opacity: disabled ? 0.3 : 1.0
                 color:   (!disabled && abHover.containsMouse)
-                         ? (danger ? Qt.alpha(AtmoColor.mError, 0.15) : AtmoColor.mHover)
+                         ? (danger ? Qt.alpha(actionButton.theme.mError, 0.15) : actionButton.theme.mHover)
                          : "transparent"
                 signal clicked()
                 AtmoIcon {
                     anchors.centerIn: parent
                     icon:  iconName
                     color: (!parent.disabled && abHover.containsMouse) && parent.danger
-                           ? AtmoColor.mError
+                           ? actionButton.theme.mError
                            : (!parent.disabled && abHover.containsMouse)
-                             ? AtmoColor.mOnHover
-                             : AtmoColor.mOnSurface
+                             ? actionButton.theme.mOnHover
+                             : actionButton.theme.mOnSurface
                 }
                 MouseArea {
                     id:           abHover
@@ -1228,25 +1233,26 @@ Variants {
                 }
             }
             component SaveBtn: Rectangle {
+                property var theme
                 id: saveButton
                 property string iconName:   ""
                 property string labelText:  ""
                 property string tip:        ""
                 property bool   primary:    false
                 height: 36
-                radius: Style.radiusS
-                width:  _sbRow.implicitWidth + Style.marginL
+                radius: saveButton.theme.radiusS
+                width:  _sbRow.implicitWidth + saveButton.theme.marginL
                 color:  sbHover.containsMouse
-                    ? (primary ? AtmoColor.mPrimary : AtmoColor.mSecondary || AtmoColor.mPrimary)
-                    : (primary ? Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16)) : AtmoColor.mSurfaceVariant)
+                    ? (primary ? saveButton.theme.mPrimary : saveButton.theme.mSecondary || saveButton.theme.mPrimary)
+                    : (primary ? Qt.tint(saveButton.theme.mSurfaceVariant, Qt.alpha(saveButton.theme.mPrimary, 0.16)) : saveButton.theme.mSurfaceVariant)
                 opacity: overlayWin.isSaving ? 0.5 : 1.0
                 signal clicked()
                 Row {
                     id: _sbRow
                     anchors.centerIn: parent
-                    spacing: Style.marginXS
-                    AtmoIcon { icon: iconName; color: sbHover.containsMouse ? AtmoColor.mOnPrimary : (primary ? AtmoColor.mPrimary : AtmoColor.mOnSurface) }
-                    NText { text: labelText; color: sbHover.containsMouse ? AtmoColor.mOnPrimary : (primary ? AtmoColor.mPrimary : AtmoColor.mOnSurface); font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                    spacing: saveButton.theme.marginXS
+                    AtmoIcon { icon: iconName; color: sbHover.containsMouse ? saveButton.theme.mOnPrimary : (primary ? saveButton.theme.mPrimary : saveButton.theme.mOnSurface) }
+                    NText { text: labelText; color: sbHover.containsMouse ? saveButton.theme.mOnPrimary : (primary ? saveButton.theme.mPrimary : saveButton.theme.mOnSurface); font.weight: Font.Bold; pointSize: saveButton.theme.fontSizeS }
                 }
                 MouseArea {
                     id: sbHover
@@ -1262,24 +1268,26 @@ Variants {
             property real _dragSx:  0; property real _dragSy:  0
             property real _dragStx: 0; property real _dragSty: 0
             component DragBtn: Rectangle {
+                id: themeDragBtn
+                property var theme
                 property bool isVertical: false
                 width:  30; height: 30
-                radius: Style.radiusS
-                color:  dragMA.containsMouse || dragMA.pressed ? AtmoColor.mHover : "transparent"
+                radius: themeDragBtn.theme.radiusS
+                color:  dragMA.containsMouse || dragMA.pressed ? themeDragBtn.theme.mHover : "transparent"
                 Column {
-                    anchors.centerIn: parent; spacing: Style.marginXS
+                    anchors.centerIn: parent; spacing: themeDragBtn.theme.marginXS
                     visible: !parent.isVertical
                     Repeater {
                         model: 3
-                        Rectangle { width: Style.marginL; height: Style.marginXXS; radius: Style.radiusXXXS; color: AtmoColor.mOnSurfaceVariant; opacity: 0.6 }
+                        Rectangle { width: themeDragBtn.theme.marginL; height: themeDragBtn.theme.marginXXS; radius: themeDragBtn.theme.radiusXXXS; color: themeDragBtn.theme.mOnSurfaceVariant; opacity: 0.6 }
                     }
                 }
                 Row {
-                    anchors.centerIn: parent; spacing: Style.marginXS
+                    anchors.centerIn: parent; spacing: themeDragBtn.theme.marginXS
                     visible: parent.isVertical
                     Repeater {
                         model: 3
-                        Rectangle { width: Style.marginXXS; height: Style.marginL; radius: Style.radiusXXXS; color: AtmoColor.mOnSurfaceVariant; opacity: 0.6 }
+                        Rectangle { width: themeDragBtn.theme.marginXXS; height: themeDragBtn.theme.marginL; radius: themeDragBtn.theme.radiusXXXS; color: themeDragBtn.theme.mOnSurfaceVariant; opacity: 0.6 }
                     }
                 }
                 MouseArea {
@@ -1391,13 +1399,18 @@ Variants {
             Component {
                 id: rowLayout
                 Row {
-                    spacing: Style.marginXS
+                    spacing: root.theme.marginXS
                     Repeater {
                         model: toolbar.toolDefs
-                        ToolBtn { toolId: modelData.id; iconName: modelData.icon; tip: modelData.tooltip }
+                        ToolBtn {
+                          theme: root.theme
+                          toolId: modelData.id; iconName: modelData.icon; tip: modelData.tooltip }
                     }
-                    ToolbarSeparator {}
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
                     ZoomBtn {
+                        theme: root.theme
                         iconName:   "zoom-out"
                         tip:        root.mainInstance?.pluginApi?.tr("annotate.zoomOut")
                         btnEnabled: root.zoomScale > 1.0
@@ -1406,26 +1419,29 @@ Variants {
                     NText {
                         anchors.verticalCenter: parent.verticalCenter
                         text:                   root.zoomScale === 1.0 ? "1×" : Math.round(root.zoomScale) + "×"
-                        color:                  root.zoomScale > 1.0 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
-                        pointSize:              Style.fontSizeXS
+                        color:                  root.zoomScale > 1.0 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
+                        pointSize:              root.theme.fontSizeXS
                         font.bold:              root.zoomScale > 1.0
                         width:                  22
                         horizontalAlignment:    Text.AlignHCenter
                     }
                     ZoomBtn {
+                        theme: root.theme
                         iconName:   "zoom-in"
                         tip:        root.mainInstance?.pluginApi?.tr("annotate.zoomIn")
                         btnEnabled: root.zoomScale < 5.0
                         onClicked:  overlayWin.requestZoom(Math.min(5.0, root.zoomScale + 1.0))
                     }
-                    ToolbarSeparator {}
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
                     Rectangle {
-                        width:  Style.marginXL; height: Style.marginXL
-                        radius: Math.round(Style.marginXL / 2)
+                        width:  root.theme.marginXL; height: root.theme.marginXL
+                        radius: Math.round(root.theme.marginXL / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         color:        overlayWin.drawColor
-                        border.color: overlayWin.showPopover ? AtmoColor.mPrimary : Qt.rgba(0, 0, 0, 0.2)
-                        border.width: overlayWin.showPopover ? Style.borderM : Style.borderS
+                        border.color: overlayWin.showPopover ? root.theme.mPrimary : Qt.rgba(0, 0, 0, 0.2)
+                        border.width: overlayWin.showPopover ? root.theme.borderM : root.theme.borderS
                         scale: colorBtnH.containsMouse ? 1.1 : 1
                         Behavior on scale { NumberAnimation { duration: 80 } }
                         MouseArea {
@@ -1436,26 +1452,32 @@ Variants {
                             onExited:  root.pluginApi?.hideTooltip?.(parent)
                         }
                     }
-                    ToolbarSeparator {}
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "corner-up-left"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.undo")
                         disabled:  overlayWin.strokes.length === 0
                         onClicked: toolbar.doUndo()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "corner-up-right"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.redo")
                         disabled:  overlayWin._redoStack.length === 0
                         onClicked: toolbar.doRedo()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "trash"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.clearAll")
                         danger:    true
                         onClicked: toolbar.doClear()
                     }
                     SaveBtn {
+                        theme: root.theme
                         iconName:  "copy"
                         labelText: overlayWin.isSaving
                             ? root.mainInstance?.pluginApi?.tr("annotate.copying")
@@ -1465,6 +1487,7 @@ Variants {
                         onClicked: overlayWin.flattenAndCopy()
                     }
                     SaveBtn {
+                        theme: root.theme
                         iconName:  "device-floppy"
                         labelText: overlayWin.isSaving
                             ? root.mainInstance?.pluginApi?.tr("annotate.saving")
@@ -1474,35 +1497,47 @@ Variants {
                         onClicked: overlayWin.flattenAndSave()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "share"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.shareTip")
                         disabled:  overlayWin.isUploading
                         onClicked: overlayWin.flattenAndShare()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "refresh"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.refresh")
                     onClicked: { const api = root.actionPolicy?.api; root.hide(); root.mainInstance?.runAnnotate(api) }
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "x"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.close")
                         onClicked: toolbar.doClose()
                     }
-                    ToolbarSeparator {}
-                    DragBtn { isVertical: false; anchors.verticalCenter: parent.verticalCenter }
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
+                    DragBtn {
+                      theme: root.theme
+                      isVertical: false; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             Component {
                 id: colLayout
                 Column {
-                    spacing: Style.marginXS
+                    spacing: root.theme.marginXS
                     Repeater {
                         model: toolbar.toolDefs
-                        ToolBtn { toolId: modelData.id; iconName: modelData.icon; tip: modelData.tooltip }
+                        ToolBtn {
+                          theme: root.theme
+                          toolId: modelData.id; iconName: modelData.icon; tip: modelData.tooltip }
                     }
-                    ToolbarSeparator {}
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
                     ZoomBtn {
+                        theme: root.theme
                         iconName:   "zoom-out"
                         tip:        root.mainInstance?.pluginApi?.tr("annotate.zoomOut")
                         btnEnabled: root.zoomScale > 1.0
@@ -1511,24 +1546,27 @@ Variants {
                     NText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text:      root.zoomScale === 1.0 ? "1×" : Math.round(root.zoomScale) + "×"
-                        color:     root.zoomScale > 1.0 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeXS
+                        color:     root.zoomScale > 1.0 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
                         font.bold: root.zoomScale > 1.0
                     }
                     ZoomBtn {
+                        theme: root.theme
                         iconName:   "zoom-in"
                         tip:        root.mainInstance?.pluginApi?.tr("annotate.zoomIn")
                         btnEnabled: root.zoomScale < 5.0
                         onClicked:  overlayWin.requestZoom(Math.min(5.0, root.zoomScale + 1.0))
                     }
-                    ToolbarSeparator {}
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
                     Rectangle {
-                        width:  Style.marginXL; height: Style.marginXL
-                        radius: Math.round(Style.marginXL / 2)
+                        width:  root.theme.marginXL; height: root.theme.marginXL
+                        radius: Math.round(root.theme.marginXL / 2)
                         anchors.horizontalCenter: parent.horizontalCenter
                         color:        overlayWin.drawColor
-                        border.color: overlayWin.showPopover ? AtmoColor.mPrimary : Qt.rgba(0, 0, 0, 0.2)
-                        border.width: overlayWin.showPopover ? Style.borderM : Style.borderS
+                        border.color: overlayWin.showPopover ? root.theme.mPrimary : Qt.rgba(0, 0, 0, 0.2)
+                        border.width: overlayWin.showPopover ? root.theme.borderM : root.theme.borderS
                         scale: colorBtnV.containsMouse ? 1.1 : 1
                         Behavior on scale { NumberAnimation { duration: 80 } }
                         MouseArea {
@@ -1539,86 +1577,100 @@ Variants {
                             onExited:  root.pluginApi?.hideTooltip?.(parent)
                         }
                     }
-                    ToolbarSeparator {}
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "corner-up-left"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.undo")
                         disabled:  overlayWin.strokes.length === 0
                         onClicked: toolbar.doUndo()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "corner-up-right"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.redo")
                         disabled:  overlayWin._redoStack.length === 0
                         onClicked: toolbar.doRedo()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "trash"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.clearAll")
                         danger:    true
                         onClicked: toolbar.doClear()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "copy"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.copyTip")
                         onClicked: overlayWin.flattenAndCopy()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "device-floppy"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.saveTip")
                         onClicked: overlayWin.flattenAndSave()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "share"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.shareTip")
                         disabled:  overlayWin.isUploading
                         onClicked: overlayWin.flattenAndShare()
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "refresh"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.refresh")
                         onClicked: { const api = root.actionPolicy?.api; root.hide(); root.mainInstance?.runAnnotate(api) }
                     }
                     ActionBtn {
+                        theme: root.theme
                         iconName:  "x"
                         tip:       root.mainInstance?.pluginApi?.tr("annotate.close")
                         onClicked: toolbar.doClose()
                     }
-                    ToolbarSeparator {}
-                    DragBtn { isVertical: true; anchors.horizontalCenter: parent.horizontalCenter }
+                    ToolbarSeparator {
+                      theme: root.theme
+                    }
+                    DragBtn {
+                      theme: root.theme
+                      isVertical: true; anchors.horizontalCenter: parent.horizontalCenter }
                 }
             }
         }
         Rectangle {
 			id: popover
 			visible: overlayWin.isPrimary && overlayWin.showPopover
-			radius: Style.radiusL
-			color: AtmoColor.mSurface
-			border.color: Style.capsuleBorderColor
-			border.width: Style.capsuleBorderWidth
+			radius: root.theme.radiusL
+			color: root.theme.mSurface
+			border.color: root.theme.capsuleBorderColor
+			border.width: root.theme.capsuleBorderWidth
 			width: toolbar.useVertical
-				? (popContent.implicitWidth + Style.marginS)
-				: (popContent.implicitWidth + Style.marginM)
+				? (popContent.implicitWidth + root.theme.marginS)
+				: (popContent.implicitWidth + root.theme.marginM)
 			height: toolbar.useVertical
-				? (popContent.implicitHeight + Style.marginM)
-				: (popContent.implicitHeight + Style.marginS)
-			readonly property bool _canGoRight: toolbar.x + toolbar.width + width + Style.marginXS <= overlayWin.width
+				? (popContent.implicitHeight + root.theme.marginM)
+				: (popContent.implicitHeight + root.theme.marginS)
+			readonly property bool _canGoRight: toolbar.x + toolbar.width + width + root.theme.marginXS <= overlayWin.width
 			x: toolbar.useVertical
 				? (_canGoRight
-					? toolbar.x + toolbar.width + Style.marginXS
-					: Math.max(Style.marginS, toolbar.x - width - Style.marginXS))
-				: Math.max(Style.marginS, Math.min(
+					? toolbar.x + toolbar.width + root.theme.marginXS
+					: Math.max(root.theme.marginS, toolbar.x - width - root.theme.marginXS))
+				: Math.max(root.theme.marginS, Math.min(
 					toolbar.x + (toolbar.width - width) / 2,
-					overlayWin.width - width - Style.marginS
+					overlayWin.width - width - root.theme.marginS
 				))
 			y: toolbar.useVertical
-				? Math.max(Style.marginS, Math.min(
+				? Math.max(root.theme.marginS, Math.min(
 					toolbar.y + (toolbar.height - height) / 2,
-					overlayWin.height - height - Style.marginS
+					overlayWin.height - height - root.theme.marginS
 				))
-				: (toolbar.y >= height + Style.marginS
-					? toolbar.y - height - Style.marginXS
-					: toolbar.y + toolbar.height + Style.marginXS)
+				: (toolbar.y >= height + root.theme.marginS
+					? toolbar.y - height - root.theme.marginXS
+					: toolbar.y + toolbar.height + root.theme.marginXS)
             Loader {
                 id: popContent
                 anchors.centerIn: parent
@@ -1627,15 +1679,15 @@ Variants {
             Component {
                 id: popRowComp
                 Row {
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
                     Repeater {
                         model: toolbar.colorDefs
                         delegate: Rectangle {
                             id: colorSwatchH
                             required property string modelData
                             width: 20; height: 20; radius: 10; color: modelData
-                            border.color: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? AtmoColor.mPrimary : Qt.rgba(0, 0, 0, 0.15)
-                            border.width: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? Style.borderM : Style.borderS
+                            border.color: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? root.theme.mPrimary : Qt.rgba(0, 0, 0, 0.15)
+                            border.width: overlayWin.drawColor.toString().toUpperCase() === modelData.toUpperCase() ? root.theme.borderM : root.theme.borderS
                             scale: chH.containsMouse ? 1.2 : 1
                             Behavior on scale { NumberAnimation { duration: 80 } }
                             MouseArea {
@@ -1645,20 +1697,20 @@ Variants {
                             }
                         }
                     }
-                    Rectangle { width: Style.borderS; height: 16; color: AtmoColor.mOnSurfaceVariant; opacity: 0.3; anchors.verticalCenter: parent.verticalCenter }
+                    Rectangle { width: root.theme.borderS; height: 16; color: root.theme.mOnSurfaceVariant; opacity: 0.3; anchors.verticalCenter: parent.verticalCenter }
                     Repeater {
                         model: toolbar.sizeDefs
                         delegate: Rectangle {
                             id: sizeButtonH
                             required property var modelData
-                            width: 28; height: 24; radius: Style.radiusS
-                            color: overlayWin.drawSize === modelData.size ? Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16)) : (shH.containsMouse ? AtmoColor.mHover : "transparent")
-                            border.color: overlayWin.drawSize === modelData.size ? AtmoColor.mPrimary : "transparent"
-                            border.width: Style.borderS
+                            width: 28; height: 24; radius: root.theme.radiusS
+                            color: overlayWin.drawSize === modelData.size ? Qt.tint(root.theme.mSurfaceVariant, Qt.alpha(root.theme.mPrimary, 0.16)) : (shH.containsMouse ? root.theme.mHover : "transparent")
+                            border.color: overlayWin.drawSize === modelData.size ? root.theme.mPrimary : "transparent"
+                            border.width: root.theme.borderS
                             Row {
-                                anchors.centerIn: parent; spacing: Style.marginXS
+                                anchors.centerIn: parent; spacing: root.theme.marginXS
                                 Rectangle { width: sizeButtonH.modelData.size * 2; height: sizeButtonH.modelData.size * 2; radius: sizeButtonH.modelData.size; color: overlayWin.drawColor; anchors.verticalCenter: parent.verticalCenter }
-                                NText { text: sizeButtonH.modelData.label; pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                                NText { text: sizeButtonH.modelData.label; pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea {
                                 id: shH
@@ -1672,7 +1724,7 @@ Variants {
             Component {
                 id: popColComp
                 Column {
-                    spacing: Style.marginXS
+                    spacing: root.theme.marginXS
                     Repeater {
                         model: toolbar.colorDefs
                         delegate: Item {
@@ -1680,13 +1732,13 @@ Variants {
                             required property string modelData
                             width: 32; height: 20
                             Rectangle {
-                                width:  Style.marginXL + Style.marginXXS
-                                height: Style.marginXL + Style.marginXXS
-                                radius: Math.round((Style.marginXL + Style.marginXXS) / 2)
+                                width:  root.theme.marginXL + root.theme.marginXXS
+                                height: root.theme.marginXL + root.theme.marginXXS
+                                radius: Math.round((root.theme.marginXL + root.theme.marginXXS) / 2)
                                 anchors.centerIn: parent
                                 color:        colorSwatchV.modelData
-                                border.color: overlayWin.drawColor.toString().toUpperCase() === colorSwatchV.modelData.toUpperCase() ? AtmoColor.mPrimary : Qt.rgba(0, 0, 0, 0.15)
-                                border.width: overlayWin.drawColor.toString().toUpperCase() === colorSwatchV.modelData.toUpperCase() ? Style.borderM : Style.borderS
+                                border.color: overlayWin.drawColor.toString().toUpperCase() === colorSwatchV.modelData.toUpperCase() ? root.theme.mPrimary : Qt.rgba(0, 0, 0, 0.15)
+                                border.width: overlayWin.drawColor.toString().toUpperCase() === colorSwatchV.modelData.toUpperCase() ? root.theme.borderM : root.theme.borderS
                                 scale: chV.containsMouse ? 1.2 : 1
                                 Behavior on scale { NumberAnimation { duration: 80 } }
                                 MouseArea {
@@ -1697,20 +1749,20 @@ Variants {
                             }
                         }
                     }
-                    Rectangle { width: 16; height: Style.borderS; color: AtmoColor.mOnSurfaceVariant; opacity: 0.3; anchors.horizontalCenter: parent.horizontalCenter }
+                    Rectangle { width: 16; height: root.theme.borderS; color: root.theme.mOnSurfaceVariant; opacity: 0.3; anchors.horizontalCenter: parent.horizontalCenter }
                     Repeater {
                         model: toolbar.sizeDefs
                         delegate: Rectangle {
                             id: sizeButtonV
                             required property var modelData
-                            width: 32; height: 24; radius: Style.radiusS
-                            color: overlayWin.drawSize === modelData.size ? Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16)) : (shV.containsMouse ? AtmoColor.mHover : "transparent")
-                            border.color: overlayWin.drawSize === modelData.size ? AtmoColor.mPrimary : "transparent"
-                            border.width: Style.borderS
+                            width: 32; height: 24; radius: root.theme.radiusS
+                            color: overlayWin.drawSize === modelData.size ? Qt.tint(root.theme.mSurfaceVariant, Qt.alpha(root.theme.mPrimary, 0.16)) : (shV.containsMouse ? root.theme.mHover : "transparent")
+                            border.color: overlayWin.drawSize === modelData.size ? root.theme.mPrimary : "transparent"
+                            border.width: root.theme.borderS
                             Row {
-                                anchors.centerIn: parent; spacing: Style.marginXS
+                                anchors.centerIn: parent; spacing: root.theme.marginXS
                                 Rectangle { width: sizeButtonV.modelData.size * 2; height: sizeButtonV.modelData.size * 2; radius: sizeButtonV.modelData.size; color: overlayWin.drawColor; anchors.verticalCenter: parent.verticalCenter }
-                                NText { text: sizeButtonV.modelData.label; pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                                NText { text: sizeButtonV.modelData.label; pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea {
                                 id: shV

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -7,6 +9,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     
@@ -180,8 +183,8 @@ Item {
         return peers;
     }
 
-    property real contentPreferredWidth: panelReady ? 400 * Style.uiScaleRatio : 0
-    property real contentPreferredHeight: panelReady ? Math.min(500, 100 + (mainInstance?.peerList?.length || 0) * 60) * Style.uiScaleRatio : 0
+    property real contentPreferredWidth: panelReady ? 400 * root.theme.uiScaleRatio : 0
+    property real contentPreferredHeight: panelReady ? Math.min(500, 100 + (mainInstance?.peerList?.length || 0) * 60) * root.theme.uiScaleRatio : 0
 
     anchors.fill: parent
 
@@ -194,9 +197,9 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginM
+                margins: root.theme.marginM
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             NBox {
                 Layout.fillWidth: true
@@ -204,32 +207,32 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
                     clip: true
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         AtmoIcon {
                             icon: "network"
-                            pointSize: Style.fontSizeL
-                            color: AtmoColor.mPrimary
+                            pointSize: root.theme.fontSizeL
+                            color: root.theme.mPrimary
                         }
 
                         NText {
                             text: pluginApi?.tr("panel.title") || "NetBird Network"
-                            pointSize: Style.fontSizeL
-                            font.weight: Style.fontWeightBold
-                            color: AtmoColor.mOnSurface
+                            pointSize: root.theme.fontSizeL
+                            font.weight: root.theme.fontWeightBold
+                            color: root.theme.mOnSurface
                             Layout.fillWidth: true
                         }
 
                         NText {
                             text: mainInstance?.netbirdRunning ? (mainInstance?.peerConnected || 0) + "/" + (mainInstance?.peerCount || 0) + " " + (pluginApi?.tr("panel.peers") || "peers") : (pluginApi?.tr("panel.not-connected") || "Not connected")
-                            pointSize: Style.fontSizeS
-                            color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeS
+                            color: root.theme.mOnSurfaceVariant
                         }
                     }
 
@@ -237,8 +240,8 @@ Item {
                         Layout.fillWidth: true
                         text: mainInstance?.netbirdIp || ""
                         visible: (mainInstance?.netbirdRunning ?? false) && (mainInstance?.netbirdIp ?? false)
-                        pointSize: Style.fontSizeS
-                        color: mainIpMouseArea.containsMouse ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
+                        color: mainIpMouseArea.containsMouse ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                         font.family: Settings.data.ui.fontFixed
 
                         MouseArea {
@@ -259,56 +262,56 @@ Item {
                         Layout.fillWidth: true
                         text: mainInstance?.netbirdFqdn || ""
                         visible: (mainInstance?.netbirdRunning ?? false) && (mainInstance?.netbirdFqdn ?? false)
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                         font.family: Settings.data.ui.fontFixed
                         elide: Text.ElideRight
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: connectionStatusLayout.implicitHeight + Style.marginS * 2
+                        Layout.preferredHeight: connectionStatusLayout.implicitHeight + root.theme.marginS * 2
                         visible: (mainInstance?.netbirdRunning ?? false)
-                        color: Qt.alpha(AtmoColor.mPrimary, 0.1)
-                        radius: Style.radiusS
+                        color: Qt.alpha(root.theme.mPrimary, 0.1)
+                        radius: root.theme.radiusS
                         border.width: 1
-                        border.color: Qt.alpha(AtmoColor.mPrimary, 0.3)
+                        border.color: Qt.alpha(root.theme.mPrimary, 0.3)
 
                         RowLayout {
                             id: connectionStatusLayout
                             anchors.fill: parent
-                            anchors.margins: Style.marginS
-                            spacing: Style.marginM
+                            anchors.margins: root.theme.marginS
+                            spacing: root.theme.marginM
 
                             RowLayout {
-                                spacing: Style.marginXS
+                                spacing: root.theme.marginXS
 
                                 AtmoIcon {
                                     icon: "server"
-                                    pointSize: Style.fontSizeXS
-                                    color: (mainInstance?.managementConnected ?? false) ? AtmoColor.mPrimary : AtmoColor.mError
+                                    pointSize: root.theme.fontSizeXS
+                                    color: (mainInstance?.managementConnected ?? false) ? root.theme.mPrimary : root.theme.mError
                                 }
 
                                 NText {
                                     text: pluginApi?.tr("panel.management") || "Management"
-                                    pointSize: Style.fontSizeXS
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeXS
+                                    color: root.theme.mOnSurfaceVariant
                                 }
                             }
 
                             RowLayout {
-                                spacing: Style.marginXS
+                                spacing: root.theme.marginXS
 
                                 AtmoIcon {
                                     icon: "antenna-bars-5"
-                                    pointSize: Style.fontSizeXS
-                                    color: (mainInstance?.signalConnected ?? false) ? AtmoColor.mPrimary : AtmoColor.mError
+                                    pointSize: root.theme.fontSizeXS
+                                    color: (mainInstance?.signalConnected ?? false) ? root.theme.mPrimary : root.theme.mError
                                 }
 
                                 NText {
                                     text: pluginApi?.tr("panel.signal") || "Signal"
-                                    pointSize: Style.fontSizeXS
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeXS
+                                    color: root.theme.mOnSurfaceVariant
                                 }
                             }
                         }
@@ -317,7 +320,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 1
-                        color: Qt.alpha(AtmoColor.mOnSurface, 0.1)
+                        color: Qt.alpha(root.theme.mOnSurface, 0.1)
                         visible: (mainInstance?.netbirdRunning ?? false) && (mainInstance?.peerList?.length ?? 0) > 0
                     }
 
@@ -335,21 +338,22 @@ Item {
                         ColumnLayout {
                             id: peerListColumn
                             width: peerFlickable.width
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
 
                             Repeater {
                                 model: sortedPeerList
 
                                 delegate: ItemDelegate {
+                                    required property var modelData
                                     id: peerDelegate
                                     Layout.fillWidth: true
                                     Layout.preferredWidth: peerFlickable.width
                                     implicitWidth: peerFlickable.width
                                     height: 48
-                                    topPadding: Style.marginS
-                                    bottomPadding: Style.marginS
-                                    leftPadding: Style.marginL
-                                    rightPadding: Style.marginL
+                                    topPadding: root.theme.marginS
+                                    bottomPadding: root.theme.marginS
+                                    leftPadding: root.theme.marginL
+                                    rightPadding: root.theme.marginL
 
                                     readonly property var peerData: modelData
                                     readonly property string peerIp: peerData.netbirdIp || ""
@@ -358,19 +362,19 @@ Item {
 
                                     background: Rectangle {
                                         anchors.fill: parent
-                                        color: peerDelegate.hovered ? Qt.alpha(AtmoColor.mPrimary, 0.1) : "transparent"
-                                        radius: Style.radiusM
+                                        color: peerDelegate.hovered ? Qt.alpha(root.theme.mPrimary, 0.1) : "transparent"
+                                        radius: root.theme.radiusM
                                         border.width: peerDelegate.hovered ? 1 : 0
-                                        border.color: Qt.alpha(AtmoColor.mPrimary, 0.3)
+                                        border.color: Qt.alpha(root.theme.mPrimary, 0.3)
                                     }
 
                                     contentItem: RowLayout {
-                                        spacing: Style.marginM
+                                        spacing: root.theme.marginM
 
                                         AtmoIcon {
                                             icon: root.getConnectionIcon(peerDelegate.peerData.connectionType)
-                                            pointSize: Style.fontSizeM
-                                            color: peerDelegate.peerConnected ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                                            pointSize: root.theme.fontSizeM
+                                            color: peerDelegate.peerConnected ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                                         }
 
                                         ColumnLayout {
@@ -379,8 +383,8 @@ Item {
 
                                             NText {
                                                 text: peerDelegate.peerHostname
-                                                color: AtmoColor.mOnSurface
-                                                font.weight: Style.fontWeightMedium
+                                                color: root.theme.mOnSurface
+                                                font.weight: root.theme.fontWeightMedium
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
                                             }
@@ -388,8 +392,8 @@ Item {
                                             NText {
                                                 visible: peerDelegate.peerData.connectionType !== ""
                                                 text: peerDelegate.peerData.connectionType || ""
-                                                pointSize: Style.fontSizeXS
-                                                color: AtmoColor.mOnSurfaceVariant
+                                                pointSize: root.theme.fontSizeXS
+                                                color: root.theme.mOnSurfaceVariant
                                             }
                                         }
 
@@ -400,8 +404,8 @@ Item {
 
                                             NText {
                                                 text: peerDelegate.peerIp
-                                                pointSize: Style.fontSizeS
-                                                color: AtmoColor.mOnSurfaceVariant
+                                                pointSize: root.theme.fontSizeS
+                                                color: root.theme.mOnSurfaceVariant
                                                 font.family: Settings.data.ui.fontFixed
                                                 Layout.alignment: Qt.AlignRight
                                             }
@@ -409,7 +413,7 @@ Item {
                                             NText {
                                                 visible: (mainInstance?.showPing ?? false) && peerDelegate.peerConnected
                                                 Layout.alignment: Qt.AlignRight
-                                                pointSize: Style.fontSizeXS
+                                                pointSize: root.theme.fontSizeXS
                                                 font.family: Settings.data.ui.fontFixed
                                                 text: {
                                                     var pingVal = mainInstance?.peerPings?.[peerDelegate.peerIp] ?? "";
@@ -422,13 +426,13 @@ Item {
                                                 color: {
                                                     var pingVal = mainInstance?.peerPings?.[peerDelegate.peerIp] ?? "";
                                                     if (pingVal === "" || pingVal === "timeout")
-                                                        return AtmoColor.mError;
+                                                        return root.theme.mError;
                                                     var ms = parseFloat(pingVal);
                                                     if (ms < 50)
-                                                        return AtmoColor.mPrimary;
+                                                        return root.theme.mPrimary;
                                                     if (ms < 150)
                                                         return "#FF9800";
-                                                    return AtmoColor.mError;
+                                                    return root.theme.mError;
                                                 }
                                             }
                                         }
@@ -450,11 +454,11 @@ Item {
                             NText {
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignHCenter
-                                Layout.topMargin: Style.marginL
+                                Layout.topMargin: root.theme.marginL
                                 text: pluginApi?.tr("panel.no-peers") || "No connected peers"
                                 visible: !(mainInstance?.netbirdRunning ?? false) || (mainInstance?.peerList?.length ?? 0) === 0
-                                pointSize: Style.fontSizeM
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeM
+                                color: root.theme.mOnSurfaceVariant
                                 horizontalAlignment: Text.AlignHCenter
                             }
                         }
@@ -479,8 +483,8 @@ Item {
                 Layout.fillWidth: true
                 text: mainInstance?.netbirdRunning ? (pluginApi?.tr("context.disconnect") || "Disconnect") : (pluginApi?.tr("context.connect") || "Connect")
                 icon: mainInstance?.netbirdRunning ? "plug-x" : "plug"
-                backgroundColor: mainInstance?.netbirdRunning ? AtmoColor.mError : AtmoColor.mPrimary
-                textColor: mainInstance?.netbirdRunning ? AtmoColor.mOnError : AtmoColor.mOnPrimary
+                backgroundColor: mainInstance?.netbirdRunning ? root.theme.mError : root.theme.mPrimary
+                textColor: mainInstance?.netbirdRunning ? root.theme.mOnError : root.theme.mOnPrimary
                 enabled: mainInstance?.netbirdInstalled ?? false
                 onClicked: {
                     if (mainInstance) {

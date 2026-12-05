@@ -6,6 +6,7 @@ import qs.Widgets
 import qs.Services.System
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var layout: pluginApi?.layoutFor(root)
@@ -28,7 +29,7 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
   readonly property real contentWidth: capsuleHeight
   readonly property real contentHeight: capsuleHeight
@@ -37,24 +38,24 @@ Item {
   implicitHeight: contentHeight
 
   function accentColor() {
-    if (!binaryAvailable) { return AtmoColor.mOnSurfaceVariant; }
-    if (dangerouslySkip || permissionMode === "bypassPermissions") { return AtmoColor.mError; }
-    if (permissionMode === "acceptEdits") { return AtmoColor.mSecondary; }
-    if (permissionMode === "plan") { return AtmoColor.mTertiary; }
-    if (isGenerating) { return AtmoColor.mPrimary; }
-    return AtmoColor.mOnSurface;
+    if (!binaryAvailable) { return root.theme.mOnSurfaceVariant; }
+    if (dangerouslySkip || permissionMode === "bypassPermissions") { return root.theme.mError; }
+    if (permissionMode === "acceptEdits") { return root.theme.mSecondary; }
+    if (permissionMode === "plan") { return root.theme.mTertiary; }
+    if (isGenerating) { return root.theme.mPrimary; }
+    return root.theme.mOnSurface;
   }
 
   Rectangle {
     id: capsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     AtmoIcon {
       id: icon
@@ -76,12 +77,12 @@ Item {
     // Unread-ish dot for active session
     Rectangle {
       visible: root.sessionId !== ""
-      width: Style.marginS; height: Style.marginS; radius: Style.radiusXXXS
+      width: root.theme.marginS; height: root.theme.marginS; radius: root.theme.radiusXXXS
       color: root.dangerouslySkip || root.permissionMode === "bypassPermissions"
-             ? AtmoColor.mError : AtmoColor.mPrimary
+             ? root.theme.mError : root.theme.mPrimary
       anchors.top: parent.top
       anchors.right: parent.right
-      anchors.margins: Style.radiusXXXS
+      anchors.margins: root.theme.radiusXXXS
     }
   }
 

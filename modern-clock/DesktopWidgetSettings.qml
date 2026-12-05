@@ -5,6 +5,7 @@ import qs.Services.System
 import qs.Widgets
 
 ColumnLayout {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -41,7 +42,7 @@ ColumnLayout {
             settingsChanged(fields);
     }
 
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     width: 700
 
     Component.onCompleted: {
@@ -50,7 +51,7 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         // General Settings
         NHeader {
@@ -70,7 +71,7 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NLabel {
                 label: pluginApi?.tr("settings.font.fontOpacity")
@@ -102,7 +103,7 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             visible: !valueColourChoice
 
             NLabel {
@@ -110,8 +111,8 @@ ColumnLayout {
                 label: pluginApi?.tr("settings.font.day.colour.label")
             }
             NColorPicker {
-                Layout.preferredHeight: Style.baseWidgetSize
-                Layout.preferredWidth: Style.sliderWidth
+                Layout.preferredHeight: root.theme.baseWidgetSize
+                Layout.preferredWidth: root.theme.sliderWidth
                 selectedColor: valueDayColourPicker
 
                 onColorSelected: function (color) {
@@ -153,7 +154,7 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NLabel {
                 label: I18n.tr("panels.bar.appearance-font-scale-label") + ": " + valueDayFontSize.toFixed(1)
@@ -186,7 +187,7 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             visible: !valueColourChoice
 
             NLabel {
@@ -194,8 +195,8 @@ ColumnLayout {
                 label: pluginApi?.tr("settings.font.date.colour.label")
             }
             NColorPicker {
-                Layout.preferredHeight: Style.baseWidgetSize
-                Layout.preferredWidth: Style.sliderWidth
+                Layout.preferredHeight: root.theme.baseWidgetSize
+                Layout.preferredWidth: root.theme.sliderWidth
                 selectedColor: valueDateColourPicker
 
                 onColorSelected: function (color) {
@@ -237,7 +238,7 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NLabel {
                 label: I18n.tr("panels.bar.appearance-font-scale-label") + ": " + valueDateFontSize.toFixed(1)
@@ -270,7 +271,7 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             visible: !valueColourChoice
 
             NLabel {
@@ -278,8 +279,8 @@ ColumnLayout {
                 label: pluginApi?.tr("settings.font.time.colour.label")
             }
             NColorPicker {
-                Layout.preferredHeight: Style.baseWidgetSize
-                Layout.preferredWidth: Style.sliderWidth
+                Layout.preferredHeight: root.theme.baseWidgetSize
+                Layout.preferredWidth: root.theme.sliderWidth
                 selectedColor: valueTimeColourPicker
 
                 onColorSelected: function (color) {
@@ -321,7 +322,7 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NLabel {
                 label: I18n.tr("panels.bar.appearance-font-scale-label") + ": " + valueTimeFontSize.toFixed(1)

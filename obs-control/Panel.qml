@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 import "lib/Ui.js" as Ui
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -34,11 +34,11 @@ Item {
   })
   readonly property string headerIconName: Ui.primaryIcon(root.outputState) || "camera-video"
 
-  readonly property color statusAccentColor: Ui.accentBackgroundColor(root.outputState, AtmoColor, AtmoColor.mOnSurface)
+  readonly property color statusAccentColor: Ui.accentBackgroundColor(root.outputState, root.theme, root.theme.mOnSurface)
 
   property bool allowAttach: true
-  property real contentPreferredWidth: Math.round(372 * Style.uiScaleRatio)
-  property real contentPreferredHeight: content.implicitHeight + (Style.margin2L * 2)
+  property real contentPreferredWidth: Math.round(372 * root.theme.uiScaleRatio)
+  property real contentPreferredHeight: content.implicitHeight + (root.theme.margin2L * 2)
 
   Item {
     id: panelContainer
@@ -47,37 +47,37 @@ Item {
     ColumnLayout {
       id: content
 
-      x: Style.marginL
-      y: Style.marginL
-      width: parent.width - Style.margin2L
-      spacing: Style.marginL
+      x: root.theme.marginL
+      y: root.theme.marginL
+      width: parent.width - root.theme.margin2L
+      spacing: root.theme.marginL
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
           icon: root.headerIconName
-          pointSize: Math.round(Style.fontSizeXXL * 1.4)
-          color: root.recording ? AtmoColor.mError : AtmoColor.mPrimary
+          pointSize: Math.round(root.theme.fontSizeXXL * 1.4)
+          color: root.recording ? root.theme.mError : root.theme.mPrimary
           Layout.alignment: Qt.AlignTop
         }
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXXS
+          spacing: root.theme.marginXXS
 
           NText {
             text: root.pluginApi?.tr("panel.header.title") ?? ""
-            pointSize: Style.fontSizeXL
-            font.weight: Style.fontWeightSemiBold
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXL
+            font.weight: root.theme.fontWeightSemiBold
+            color: root.theme.mPrimary
           }
 
           NText {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             text: Ui.panelHeaderText(root.pluginApi, root.outputState, root.connected, root.obsRunning, root.websocketSupportMissing, root.websocketConfigMissing)
           }
         }
@@ -93,7 +93,7 @@ Item {
 
       NBox {
         Layout.fillWidth: true
-        implicitHeight: statusColumn.implicitHeight + Style.marginXL
+        implicitHeight: statusColumn.implicitHeight + root.theme.marginXL
 
         ColumnLayout {
           id: statusColumn
@@ -101,20 +101,20 @@ Item {
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.top: parent.top
-          anchors.margins: Style.marginM
-          spacing: Style.marginXS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginXS
 
           NText {
             Layout.fillWidth: true
             text: `${root.pluginApi?.tr("panel.status.label") ?? ""}: ${Ui.panelStatusText(root.pluginApi, root.outputState, root.connected, root.obsRunning, root.websocketSupportMissing, root.websocketConfigMissing)}`
-            font.weight: Style.fontWeightSemiBold
+            font.weight: root.theme.fontWeightSemiBold
             color: root.statusAccentColor
           }
 
           NText {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             text: root.websocket
                   ? (root.pluginApi?.tr("panel.status.connected_hint", {
                        primaryAction: root.primaryActionText,
@@ -126,23 +126,23 @@ Item {
             Layout.fillWidth: true
             visible: root.recording && root.recordDurationMs > 0
             text: `${root.pluginApi?.tr("panel.status.recording_elapsed") ?? ""}: ${Ui.formatDuration(root.recordDurationMs)}`
-            font.weight: Style.fontWeightMedium
-            color: AtmoColor.mOnSurface
+            font.weight: root.theme.fontWeightMedium
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.fillWidth: true
             visible: root.streaming && root.streamDurationMs > 0
             text: `${root.pluginApi?.tr("panel.status.streaming_elapsed") ?? ""}: ${Ui.formatDuration(root.streamDurationMs)}`
-            font.weight: Style.fontWeightMedium
-            color: AtmoColor.mOnSurface
+            font.weight: root.theme.fontWeightMedium
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.fillWidth: true
             visible: root.autoCloseManagedObs
             wrapMode: Text.WordWrap
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             text: root.pluginApi?.tr("panel.status.managed_hint") ?? ""
           }
         }
@@ -151,8 +151,8 @@ Item {
       GridLayout {
         Layout.fillWidth: true
         columns: 2
-        columnSpacing: Style.marginM
-        rowSpacing: Style.marginM
+        columnSpacing: root.theme.marginM
+        rowSpacing: root.theme.marginM
 
         NButton {
           Layout.fillWidth: true
@@ -184,8 +184,8 @@ Item {
                 ? (root.pluginApi?.tr("panel.actions.stop_recording") ?? "")
                 : (root.pluginApi?.tr("panel.actions.start_recording") ?? "")
           enabled: root.connected && !root.actionBusy
-          backgroundColor: root.recording ? AtmoColor.mError : AtmoColor.mPrimary
-          textColor: root.recording ? AtmoColor.mOnError : AtmoColor.mOnPrimary
+          backgroundColor: root.recording ? root.theme.mError : root.theme.mPrimary
+          textColor: root.recording ? root.theme.mOnError : root.theme.mOnPrimary
           onClicked: root.service?.toggleRecord()
         }
 
@@ -196,8 +196,8 @@ Item {
                 ? (root.pluginApi?.tr("panel.actions.stop_streaming") ?? "")
                 : (root.pluginApi?.tr("panel.actions.start_streaming") ?? "")
           enabled: root.connected && !root.actionBusy
-          backgroundColor: root.streaming ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-          textColor: root.streaming ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+          backgroundColor: root.streaming ? root.theme.mPrimary : root.theme.mSurfaceVariant
+          textColor: root.streaming ? root.theme.mOnPrimary : root.theme.mOnSurface
           onClicked: root.service?.toggleStream()
         }
 
@@ -208,8 +208,8 @@ Item {
                 ? (root.pluginApi?.tr("panel.actions.stop_replay") ?? "")
                 : (root.pluginApi?.tr("panel.actions.start_replay") ?? "")
           enabled: root.connected && !root.actionBusy
-          backgroundColor: root.replayBuffer ? AtmoColor.mSecondary : AtmoColor.mSurfaceVariant
-          textColor: root.replayBuffer ? AtmoColor.mOnSecondary : AtmoColor.mOnSurface
+          backgroundColor: root.replayBuffer ? root.theme.mSecondary : root.theme.mSurfaceVariant
+          textColor: root.replayBuffer ? root.theme.mOnSecondary : root.theme.mOnSurface
           onClicked: root.service?.toggleReplay()
         }
 

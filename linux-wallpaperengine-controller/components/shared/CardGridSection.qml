@@ -1,18 +1,18 @@
 import QtQuick
 import QtQuick.Layouts
 
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
   property var items: []
   property Component cardDelegate: null
-  property real minCardWidth: 244 * Style.uiScaleRatio
-  property real cardGap: Style.marginS
-  property real cellHeight: 208 * Style.uiScaleRatio
+  property real minCardWidth: 244 * root.theme.uiScaleRatio
+  property real cardGap: root.theme.marginS
+  property real cellHeight: 208 * root.theme.uiScaleRatio
   property bool showEmptyState: items.length === 0
   property string emptyIcon: "photo"
   property string emptyText: ""
@@ -29,7 +29,7 @@ ColumnLayout {
 
   Layout.fillWidth: true
   Layout.fillHeight: true
-  spacing: Style.marginS
+  spacing: root.theme.marginS
 
   NGridView {
     id: gridView
@@ -48,23 +48,23 @@ ColumnLayout {
       visible: root.showEmptyState
       anchors.centerIn: parent
       color: "transparent"
-      width: 320 * Style.uiScaleRatio
-      height: 140 * Style.uiScaleRatio
+      width: 320 * root.theme.uiScaleRatio
+      height: 140 * root.theme.uiScaleRatio
 
       ColumnLayout {
         anchors.centerIn: parent
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           Layout.alignment: Qt.AlignHCenter
           icon: root.emptyIcon
-          pointSize: Style.fontSizeXL
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXL
+          color: root.theme.mOnSurfaceVariant
         }
 
         NText {
           text: root.emptyText
-          color: AtmoColor.mOnSurfaceVariant
+          color: root.theme.mOnSurfaceVariant
           horizontalAlignment: Text.AlignHCenter
           wrapMode: Text.Wrap
         }
@@ -75,17 +75,17 @@ ColumnLayout {
   Rectangle {
     Layout.fillWidth: true
     visible: root.paginationVisible
-    implicitHeight: paginationRow.implicitHeight + Style.marginS * 2
-    radius: Style.radiusM
-    color: Qt.alpha(AtmoColor.mSurface, 0.78)
-    border.width: Style.borderS
-    border.color: Qt.alpha(AtmoColor.mOutline, 0.3)
+    implicitHeight: paginationRow.implicitHeight + root.theme.marginS * 2
+    radius: root.theme.radiusM
+    color: Qt.alpha(root.theme.mSurface, 0.78)
+    border.width: root.theme.borderS
+    border.color: Qt.alpha(root.theme.mOutline, 0.3)
 
     RowLayout {
       id: paginationRow
       anchors.fill: parent
-      anchors.margins: Style.marginS
-      spacing: Style.marginS
+      anchors.margins: root.theme.marginS
+      spacing: root.theme.marginS
 
       NButton {
         text: pluginApi?.tr("panel.prevPage")
@@ -99,7 +99,7 @@ ColumnLayout {
           current: root.currentPageDisplay,
           total: root.pageCount
         })
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         font.weight: Font.Medium
       }
 
@@ -109,7 +109,7 @@ ColumnLayout {
           end: root.currentPageEndIndex,
           total: root.totalVisibleCount
         })
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
       }
 
       Item { Layout.fillWidth: true }

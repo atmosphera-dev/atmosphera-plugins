@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -11,11 +12,11 @@ ColumnLayout {
 
   readonly property int delay: root.delayField?.value ?? 1
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.delay.label")

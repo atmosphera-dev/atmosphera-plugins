@@ -1,16 +1,16 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 320 * Style.uiScaleRatio
-    property real contentPreferredHeight: 460 * Style.uiScaleRatio
+    property real contentPreferredWidth: 320 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 460 * root.theme.uiScaleRatio
     readonly property bool allowAttach: true
     anchors.fill: parent
 
@@ -35,35 +35,35 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginM
+                margins: root.theme.marginM
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusL
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusL
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
 
                     // Header
                     RowLayout {
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         AtmoIcon {
                             icon: "usb"
-                            pointSize: Style.fontSizeXL
+                            pointSize: root.theme.fontSizeXL
                         }
 
                         NText {
                             text: pluginApi?.tr("panel.title")
-                            font.pointSize: Style.fontSizeL
+                            font.pointSize: root.theme.fontSizeL
                             font.weight: Font.Medium
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                             Layout.fillWidth: true
                         }
 
@@ -72,7 +72,7 @@ Item {
                         AtmoIconButton {
                             tooltipApi: root.pluginApi
                             icon: "refresh"
-                            baseSize: Style.baseWidgetSize * 0.8
+                            baseSize: root.theme.baseWidgetSize * 0.8
                             tooltipText: pluginApi?.tr("panel.refresh")
                             onClicked: mainInstance?.refreshDevices()
 
@@ -89,7 +89,7 @@ Item {
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         // Empty state
                         Item {
@@ -99,28 +99,28 @@ Item {
 
                             ColumnLayout {
                                 anchors.centerIn: parent
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 AtmoIcon {
                                     Layout.alignment: Qt.AlignHCenter
                                     icon: "usb"
-                                    pointSize: Style.fontSizeXXL
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeXXL
+                                    color: root.theme.mOnSurfaceVariant
                                     opacity: 0.4
                                 }
 
                                 NText {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: pluginApi?.tr("panel.empty")
-                                    pointSize: Style.fontSizeM
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeM
+                                    color: root.theme.mOnSurfaceVariant
                                 }
 
                                 NText {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: pluginApi?.tr("panel.empty-hint")
-                                    pointSize: Style.fontSizeS
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeS
+                                    color: root.theme.mOnSurfaceVariant
                                     opacity: 0.7
                                 }
                             }
@@ -133,7 +133,7 @@ Item {
                             Layout.fillHeight: true
                             clip: true
                             model: devices
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
                             boundsBehavior: Flickable.StopAtBounds
 
                             delegate: DeviceCard {
@@ -155,18 +155,18 @@ Item {
                     ColumnLayout {
                         visible: devices.length > 0
                         Layout.fillWidth: true
-                        spacing: Style.marginXS
+                        spacing: root.theme.marginXS
 
                         Rectangle {
-                            height: Math.max(1, Style.marginXXS)
-                            color: AtmoColor.mOutline
+                            height: Math.max(1, root.theme.marginXXS)
+                            color: root.theme.mOutline
                             opacity: 0.3
                             Layout.fillWidth: true
                         }
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
 
                             NButton {
                                 Layout.fillWidth: true

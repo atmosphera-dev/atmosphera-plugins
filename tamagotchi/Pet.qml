@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import qs.Commons
 import "./components"
 import QtMultimedia
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -26,10 +28,11 @@ Item {
         id: foodParticles
         model: 5
         delegate: Text {
+            required property int index
             id: foodParticle
 
             text: ["🍗", "✨", "💛", "🌟", "💫"][index]
-            font.pixelSize: Style.fontSizeXL
+            font.pixelSize: root.theme.fontSizeXL
 
             property real startX: 0
             property real startY: 0
@@ -98,9 +101,10 @@ Item {
         id: cleanParticles
         model: 5
         delegate: Text {
+            required property int index
             id: cleanParticle
             text: ["🧼", "✨", "💧", "⭐", "🫧"][index]
-            font.pixelSize: Style.fontSizeXL
+            font.pixelSize: root.theme.fontSizeXL
 
             property real startX: 0
             property real startY: 0

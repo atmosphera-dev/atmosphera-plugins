@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -8,6 +10,7 @@ import qs.Widgets
 import "WeatherUtils.js" as Utils
 
 NBox {
+  property var theme
   id: root
   property int forecastDays: 7
   property bool showLocation: true
@@ -24,7 +27,7 @@ NBox {
   readonly property bool isClearNight: code === 0 && !isDay
 
   visible: Settings.data.location.weatherEnabled
-  implicitHeight: Math.max(100 * Style.uiScaleRatio, content.implicitHeight + (Style.marginL * 2))
+  implicitHeight: Math.max(100 * root.theme.uiScaleRatio, content.implicitHeight + (root.theme.marginL * 2))
 
   Loader {
     anchors.fill: parent
@@ -33,7 +36,7 @@ NBox {
       property real time: 0
       NumberAnimation on time { from: 0; to: 1000; duration: 100000; loops: Animation.Infinite }
       anchors.fill: parent
-      anchors.margins: isRaining ? Style.marginXL : root.border.width
+      anchors.margins: isRaining ? root.theme.marginXL : root.border.width
       property var source: ShaderEffectSource { sourceItem: content; hideSource: root.isRaining }
       property real itemWidth: width; property real itemHeight: height
       property color bgColor: root.color
@@ -45,33 +48,33 @@ NBox {
 
   ColumnLayout {
     id: content
-    anchors.fill: parent; anchors.margins: Style.marginL; spacing: Style.marginM; clip: true
+    anchors.fill: parent; anchors.margins: root.theme.marginL; spacing: root.theme.marginM; clip: true
 
     RowLayout {
-      Layout.fillWidth: true; spacing: Style.marginS
-      Item { Layout.preferredWidth: Style.marginXXS }
+      Layout.fillWidth: true; spacing: root.theme.marginS
+      Item { Layout.preferredWidth: root.theme.marginXXS }
       RowLayout {
-        spacing: Style.marginL; Layout.fillWidth: true
+        spacing: root.theme.marginL; Layout.fillWidth: true
         AtmoIcon {
           icon: weatherReady ? LocationService.weatherSymbolFromCode(code, isDay) : "weather-cloud-off"
-          pointSize: Style.fontSizeXXXL * 1.75; color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeXXXL * 1.75; color: root.theme.mPrimary
         }
         ColumnLayout {
-          spacing: Style.marginXXS
+          spacing: root.theme.marginXXS
           NText {
             text: Settings.data.location.name.split(",")[0]
-            pointSize: Style.fontSizeL; font.weight: Style.fontWeightBold
+            pointSize: root.theme.fontSizeL; font.weight: root.theme.fontWeightBold
             visible: showLocation && !Settings.data.location.hideWeatherCityName
           }
           RowLayout {
             NText {
               visible: weatherReady
               text: weatherReady ? Utils.formatTemp(LocationService.data.weather.current_weather.temperature, Settings.data.location.useFahrenheit, true, LocationService) : ""
-              pointSize: showLocation ? Style.fontSizeXL : Style.fontSizeXL * 1.6; font.weight: Style.fontWeightBold
+              pointSize: showLocation ? root.theme.fontSizeXL : root.theme.fontSizeXL * 1.6; font.weight: root.theme.fontWeightBold
             }
             NText {
               text: weatherReady ? `(${LocationService.data.weather.timezone_abbreviation})` : ""
-              pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
               visible: weatherReady && showLocation && !Settings.data.location.hideWeatherTimezone
             }
           }
@@ -82,33 +85,36 @@ NBox {
     NDivider { visible: weatherReady; Layout.fillWidth: true }
 
     RowLayout {
-      visible: weatherReady; Layout.fillWidth: true; spacing: Style.marginM
+      visible: weatherReady; Layout.fillWidth: true; spacing: root.theme.marginM
       Repeater {
         model: weatherReady ? Math.min(root.forecastDays, LocationService.data.weather.daily.time.length) : 0
         delegate: ColumnLayout {
-          Layout.fillWidth: true; spacing: Style.marginXS
+          required property int index
+          Layout.fillWidth: true; spacing: root.theme.marginXS
           Item { Layout.fillWidth: true }
           NText {
             Layout.alignment: Qt.AlignCenter
             text: I18n.locale.toString(new Date(LocationService.data.weather.daily.time[index].replace(/-/g, "/")), "ddd")
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
           }
           AtmoIcon {
             Layout.alignment: Qt.AlignCenter
             icon: LocationService.weatherSymbolFromCode(LocationService.data.weather.daily.weathercode[index])
-            pointSize: Style.fontSizeXXL * 1.6; color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXXL * 1.6; color: root.theme.mPrimary
           }
           NText {
             Layout.alignment: Qt.AlignCenter
             text: `${Utils.formatTemp(LocationService.data.weather.daily.temperature_2m_max[index], Settings.data.location.useFahrenheit, false, LocationService)}°/${Utils.formatTemp(LocationService.data.weather.daily.temperature_2m_min[index], Settings.data.location.useFahrenheit, false, LocationService)}°`
-            pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
           }
           Repeater {
             model: ["sunrise", "sunset"]
             delegate: NText {
+              required property int index
+              required property var modelData
               Layout.alignment: Qt.AlignCenter
               text: I18n.locale.toString(new Date(LocationService.data.weather.daily[modelData][index]), Settings.data.location.use12hourFormat ? "hh:mm AP" : "HH:mm")
-              pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
             }
           }
         }

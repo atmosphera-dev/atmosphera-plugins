@@ -8,7 +8,6 @@ import QtQuick
 
 import Quickshell
 
-import qs.Commons
 import qs.Widgets
 import qs.Modules.Bar.Extras
 import qs.Services.UI
@@ -21,6 +20,7 @@ import qs.Services.UI
  */
 // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIconButton.qml
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -49,9 +49,9 @@ AtmoIconButton {
         z: 2
         height: 8
         width: 8
-        radius: Style.radiusXS
-        color: AtmoColor.mTertiary
-        border.color: AtmoColor.mSurface
-        border.width: Style.borderS
+        radius: root.theme.radiusXS
+        color: root.theme.mTertiary
+        border.color: root.theme.mSurface
+        border.width: root.theme.borderS
     }
 }

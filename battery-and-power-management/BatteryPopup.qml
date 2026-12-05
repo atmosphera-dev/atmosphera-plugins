@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -11,8 +11,8 @@ Item {
     
     readonly property var mainWidget: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
-    property real contentPreferredWidth: (panelContent.implicitWidth + Style.marginM * 10) * Style.uiScaleRatio
-    property real contentPreferredHeight: (mainLayout.implicitHeight + Style.marginM * 4) * Style.uiScaleRatio
+    property real contentPreferredWidth: (panelContent.implicitWidth + root.theme.marginM * 10) * root.theme.uiScaleRatio
+    property real contentPreferredHeight: (mainLayout.implicitHeight + root.theme.marginM * 4) * root.theme.uiScaleRatio
     
     readonly property var geometryPlaceholder: mainLayout
     readonly property bool allowAttach: true
@@ -28,43 +28,43 @@ Item {
     ColumnLayout {
         id: mainLayout
         anchors.centerIn: parent
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         // --- CAPSULE 1: BATTERY INFO ---
         Rectangle {
             id: batteryCapsule
-            Layout.preferredWidth: root.contentPreferredWidth - (Style.marginM * 2)
-            Layout.preferredHeight: 64 * Style.uiScaleRatio
+            Layout.preferredWidth: root.contentPreferredWidth - (root.theme.marginM * 2)
+            Layout.preferredHeight: 64 * root.theme.uiScaleRatio
             
-            color: AtmoColor.mSurfaceVariant
-            radius: Style.radiusM
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            color: root.theme.mSurfaceVariant
+            radius: root.theme.radiusM
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
 
             RowLayout {
                 id: panelContent
                 anchors.fill: parent
-                anchors.margins: Style.marginL
-                spacing: Style.marginL
+                anchors.margins: root.theme.marginL
+                spacing: root.theme.marginL
 
                 ColumnLayout {
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: false
-                    Layout.leftMargin: Style.marginS * 2
-                    Layout.rightMargin: Style.marginS
+                    Layout.leftMargin: root.theme.marginS * 2
+                    Layout.rightMargin: root.theme.marginS
 
                     AtmoIcon {
                         icon: root.mainWidget?.getBatteryIcon()
-                        pointSize: Style.fontSizeXL
-                        color: AtmoColor.mPrimary
+                        pointSize: root.theme.fontSizeXL
+                        color: root.theme.mPrimary
                         Layout.alignment: Qt.AlignHCenter
                     }
 
                     NText {
                         text: root.mainWidget ? root.mainWidget.batPercent + "%" : "0%"
                         font.weight: Font.Bold
-                        pointSize: Style.fontSizeM
+                        pointSize: root.theme.fontSizeM
                         Layout.alignment: Qt.AlignHCenter
                         horizontalAlignment: Text.AlignHCenter
                     }
@@ -73,20 +73,20 @@ Item {
                 Rectangle {
                     Layout.fillHeight: true
                     width: 1
-                    color: AtmoColor.mOutline
+                    color: root.theme.mOutline
                     opacity: 0.15
                 }
 
                 ColumnLayout {
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
 
                     NText {
                         text: root.mainWidget ? root.mainWidget.batStatus : pluginApi?.tr("battery.status_unknown")
                         font.weight: Font.Bold
-                        pointSize: Style.fontSizeS
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeS
+                        color: root.theme.mOnSurface
                         Layout.fillWidth: true
                     }
 
@@ -103,8 +103,8 @@ Item {
                                 return root.mainWidget.wattNum.toFixed(1) + " W";
                             }
                         }
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mOnSurfaceVariant
                         Layout.fillWidth: true
                         elide: Text.ElideNone
                     }
@@ -116,18 +116,19 @@ Item {
         Rectangle {
             id: profileCapsule
             Layout.preferredWidth: batteryCapsule.Layout.preferredWidth
-            Layout.preferredHeight: 52 * Style.uiScaleRatio
+            Layout.preferredHeight: 52 * root.theme.uiScaleRatio
             
-            color: AtmoColor.mSurfaceVariant
-            radius: Style.radiusM
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            color: root.theme.mSurfaceVariant
+            radius: root.theme.radiusM
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
 
             RowLayout {
                 anchors.centerIn: parent
-                spacing: Style.marginL * 1.5
+                spacing: root.theme.marginL * 1.5
 
                 ProfileButton {
+                    theme: root.theme
                     icon: "leaf"
                     profile: "power-saver"
                     active: root.mainWidget?.currentProfile === "power-saver"
@@ -135,6 +136,7 @@ Item {
                 }
 
                 ProfileButton {
+                    theme: root.theme
                     icon: "scale"
                     profile: "balanced"
                     active: root.mainWidget?.currentProfile === "balanced"
@@ -142,6 +144,7 @@ Item {
                 }
 
                 ProfileButton {
+                    theme: root.theme
                     icon: "gauge"
                     profile: "performance"
                     active: root.mainWidget?.currentProfile === "performance"
@@ -154,23 +157,23 @@ Item {
         Rectangle {
             id: thresholdCapsule
             Layout.preferredWidth: batteryCapsule.Layout.preferredWidth
-            Layout.preferredHeight: 52 * Style.uiScaleRatio
+            Layout.preferredHeight: 52 * root.theme.uiScaleRatio
             
-            color: AtmoColor.mSurfaceVariant
-            radius: Style.radiusM
-            border.color: Style.capsuleBorderColor
-            border.width: Style.capsuleBorderWidth
+            color: root.theme.mSurfaceVariant
+            radius: root.theme.radiusM
+            border.color: root.theme.capsuleBorderColor
+            border.width: root.theme.capsuleBorderWidth
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Style.marginL
-                anchors.rightMargin: Style.marginL
-                spacing: Style.marginM
+                anchors.leftMargin: root.theme.marginL
+                anchors.rightMargin: root.theme.marginL
+                spacing: root.theme.marginM
 
                 AtmoIcon {
                     icon: "shield-heart"
-                    pointSize: Style.fontSizeM
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeM
+                    color: root.theme.mOnSurfaceVariant
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -190,9 +193,9 @@ Item {
                 NText {
                     text: thresholdSlider.value + "%"
                     font.weight: Font.Bold
-                    pointSize: Style.fontSizeS
-                    color: AtmoColor.mOnSurface
-                    Layout.preferredWidth: 40 * Style.uiScaleRatio
+                    pointSize: root.theme.fontSizeS
+                    color: root.theme.mOnSurface
+                    Layout.preferredWidth: 40 * root.theme.uiScaleRatio
                     horizontalAlignment: Text.AlignRight
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -201,30 +204,32 @@ Item {
     }
 
     component ProfileButton: MouseArea {
+        id: themeProfileButton
+        property var theme
         property string icon: ""
         property string profile: ""
         property bool active: false
         
-        implicitWidth: 36 * Style.uiScaleRatio
-        implicitHeight: 36 * Style.uiScaleRatio
+        implicitWidth: 36 * themeProfileButton.theme.uiScaleRatio
+        implicitHeight: 36 * themeProfileButton.theme.uiScaleRatio
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
 
         Rectangle {
             anchors.fill: parent
-            radius: Style.radiusS ?? 4
+            radius: themeProfileButton.theme.radiusS ?? 4
             
-            color: parent.active ? AtmoColor.mPrimary : AtmoColor.mSurface
+            color: parent.active ? themeProfileButton.theme.mPrimary : themeProfileButton.theme.mSurface
             opacity: parent.active ? 1.0 : (parent.containsMouse ? 0.8 : 0.0)
         }
 
         AtmoIcon {
             anchors.centerIn: parent
             icon: parent.icon
-            pointSize: Style.fontSizeS
+            pointSize: themeProfileButton.theme.fontSizeS
             color: parent.active 
-                ? AtmoColor.mOnPrimary 
-                : (parent.containsMouse ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant)
+                ? themeProfileButton.theme.mOnPrimary 
+                : (parent.containsMouse ? themeProfileButton.theme.mPrimary : themeProfileButton.theme.mOnSurfaceVariant)
         }
     }
 }

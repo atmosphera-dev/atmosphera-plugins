@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var overlayPathField: pluginApi?.field("overlayPath") ?? null
@@ -21,21 +22,21 @@ ColumnLayout {
   readonly property string editIcon: root.iconField?.value ?? "adjustments-horizontal"
   readonly property string editIconColor: root.iconColorField?.value ?? "primary"
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // ── Preview ──────────────────────────────────────────────────────────
   RowLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.alignment: Qt.AlignHCenter
-    Layout.topMargin: Style.marginL
-    Layout.bottomMargin: Style.marginL
+    Layout.topMargin: root.theme.marginL
+    Layout.bottomMargin: root.theme.marginL
 
     AtmoIcon {
       icon: root.editIcon
-      pointSize: Style.fontSizeXXL * 2
+      pointSize: root.theme.fontSizeXXL * 2
       color: {
-        let res = AtmoColor.resolveColorKeyOptional(root.editIconColor);
-        return res.a > 0 ? res : AtmoColor.mOnSurface;
+        let res = root.theme.resolveColorKeyOptional(root.editIconColor);
+        return res.a > 0 ? res : root.theme.mOnSurface;
       }
     }
 
