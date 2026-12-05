@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
@@ -17,6 +16,7 @@ import qs.Services.UI
   pure presentation.
 */
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -24,8 +24,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 420 * Style.uiScaleRatio
-    property real contentPreferredHeight: 700 * Style.uiScaleRatio
+    property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 700 * root.theme.uiScaleRatio
 
     readonly property var main: pluginApi ? pluginApi.mainInstance : null
 
@@ -123,10 +123,12 @@ Item {
     // ──────────────────────────────────────────────────────────────────────
 
     component HCard: Rectangle {
-        radius: Style.radiusL
+        id: themeHCard
+        property var theme
+        radius: themeHCard.theme.radiusL
         color: tokens.card
         border.color: tokens.borderSoft
-        border.width: Style.borderS
+        border.width: themeHCard.theme.borderS
     }
 
     component SmallIcon: Rectangle {
@@ -154,6 +156,8 @@ Item {
     }
 
     component MasterToggle: Rectangle {
+        id: themeMasterToggle
+        property var theme
         property bool on: false
         property bool compact: false
         signal toggled()
@@ -169,7 +173,7 @@ Item {
         radius: height / 2
         color: on ? tokens.accent : tokens.cardHi
         border.color: on ? tokens.accent : tokens.border
-        border.width: Style.borderS
+        border.width: themeMasterToggle.theme.borderS
 
         Rectangle {
             width: parent.knob; height: parent.knob
@@ -189,12 +193,14 @@ Item {
 
     // ProtoTag pill: SSH / VLESS / VMess / SS / SOCKS5
     component ProtoTag: Rectangle {
+        id: themeProtoTag
+        property var theme
         property string proto: ""
         readonly property var pc: protoTokens(proto)
-        radius: Style.radiusXXS
+        radius: themeProtoTag.theme.radiusXXS
         color: pc.bg
         border.color: pc.bd
-        border.width: Style.borderS
+        border.width: themeProtoTag.theme.borderS
         implicitWidth: protoLabel.implicitWidth + 12
         implicitHeight: protoLabel.implicitHeight + 3
 
@@ -203,7 +209,7 @@ Item {
             anchors.centerIn: parent
             text: parent.proto.toUpperCase()
             color: parent.pc.fg
-            font.pointSize: Style.fontSizeXS
+            font.pointSize: themeProtoTag.theme.fontSizeXS
             font.family: tokens.fontMono
             font.weight: Font.Bold
             font.letterSpacing: 0.6
@@ -212,33 +218,37 @@ Item {
 
     // Ping badge: dot (with glow) + ms (mono, tabular)
     component PingBadge: Row {
+        id: themePingBadge
+        property var theme
         property int ms: -1
-        spacing: Style.marginS
+        spacing: themePingBadge.theme.marginS
         visible: ms >= 0
 
         Rectangle {
-            width: Style.marginS; height: Style.marginS; radius: width / 2
+            width: themePingBadge.theme.marginS; height: themePingBadge.theme.marginS; radius: width / 2
             anchors.verticalCenter: parent.verticalCenter
             color: pingTone(parent.ms)
             Rectangle {
                 anchors.centerIn: parent
-                width: Style.fontSizeS; height: Style.fontSizeS; radius: width / 2
+                width: themePingBadge.theme.fontSizeS; height: themePingBadge.theme.fontSizeS; radius: width / 2
                 color: "transparent"
                 border.color: pingTone(parent.parent.ms)
-                border.width: Style.borderS
+                border.width: themePingBadge.theme.borderS
                 opacity: 0.4
             }
         }
         NText {
             text: parent.ms + "ms"
             color: tokens.textDim
-            pointSize: Style.fontSizeS
+            pointSize: themePingBadge.theme.fontSizeS
             font.family: tokens.fontMono
         }
     }
 
     // Mode segmented button (chip)
     component ModeChip: Rectangle {
+        id: themeModeChip
+        property var theme
         property string label: ""
         property string value: ""
         property bool selected: false
@@ -246,17 +256,17 @@ Item {
 
         Layout.fillWidth: true
         height: 38
-        radius: Style.radiusM
+        radius: themeModeChip.theme.radiusM
         color: selected ? tokens.accent : tokens.card
         border.color: selected ? tokens.accent : tokens.border
-        border.width: Style.borderS
+        border.width: themeModeChip.theme.borderS
 
         NText {
             anchors.centerIn: parent
             text: parent.label
             color: parent.selected ? tokens.accentText : tokens.textColor
             font.weight: Font.Bold
-            pointSize: Style.fontSizeM
+            pointSize: themeModeChip.theme.fontSizeM
         }
 
         MouseArea {
@@ -278,10 +288,10 @@ Item {
         Rectangle {
             id: surface
             anchors.fill: parent
-            radius: Style.radiusL
+            radius: root.theme.radiusL
             color: tokens.bg
             border.color: tokens.borderSoft
-            border.width: Style.borderS
+            border.width: root.theme.borderS
 
             // ── Main column ────────────────────────────────────────────────
             ColumnLayout {
@@ -311,18 +321,19 @@ Item {
                         anchors.rightMargin: 16
                         anchors.topMargin: 14
                         anchors.bottomMargin: 10
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NText {
                             text: _tr("panel.title", "V2Ray Proxy")
                             color: tokens.textColor
                             font.weight: Font.DemiBold
-                            font.pointSize: Style.fontSizeL
+                            font.pointSize: root.theme.fontSizeL
                             font.letterSpacing: -0.1
                             Layout.fillWidth: true
                         }
 
                         MasterToggle {
+                            theme: root.theme
                             on: root.main && root.main.running
                             onToggled: { if (root.main) root.main.toggleProxy() }
                         }
@@ -342,6 +353,7 @@ Item {
 
                 // ── Status hero card ───────────────────────────────────────
                 HCard {
+                    theme: root.theme
                     Layout.fillWidth: true
                     Layout.leftMargin: 16
                     Layout.rightMargin: 16
@@ -355,43 +367,43 @@ Item {
                         anchors.rightMargin: 14
                         anchors.topMargin: 14
                         anchors.bottomMargin: 14
-                        spacing: Style.marginL
+                        spacing: root.theme.marginL
 
                         // Shield disk
                         Rectangle {
                             Layout.preferredWidth: 38
                             Layout.preferredHeight: 38
-                            radius: Style.radiusL
+                            radius: root.theme.radiusL
                             color: heroAccent(0.14)
                             border.color: heroAccent(0.28)
-                            border.width: Style.borderS
+                            border.width: root.theme.borderS
 
                             AtmoIcon {
                                 anchors.centerIn: parent
                                 icon: heroIconName()
                                 color: heroIconColor()
-                                pointSize: Style.fontSizeXL
+                                pointSize: root.theme.fontSizeXL
                             }
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginXS
+                            spacing: root.theme.marginXS
 
                             RowLayout {
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 Rectangle {
                                     Layout.preferredWidth: 7
                                     Layout.preferredHeight: 7
-                                    radius: Style.radiusXXS
+                                    radius: root.theme.radiusXXS
                                     color: heroIconColor()
                                     Rectangle {
                                         anchors.centerIn: parent
-                                        width: Style.marginL; height: Style.marginL; radius: width / 2
+                                        width: root.theme.marginL; height: root.theme.marginL; radius: width / 2
                                         color: "transparent"
                                         border.color: parent.color
-                                        border.width: Style.borderS
+                                        border.width: root.theme.borderS
                                         opacity: 0.45
                                     }
                                 }
@@ -399,26 +411,26 @@ Item {
                                     text: heroTitle()
                                     color: tokens.textColor
                                     font.weight: Font.DemiBold
-                                    font.pointSize: Style.fontSizeM
+                                    font.pointSize: root.theme.fontSizeM
                                 }
                                 NText {
                                     visible: heroSubtitle().length > 0
                                     text: _tr("panel.bullet-prefix", "· ") + heroSubtitle()
                                     color: tokens.muted
-                                    font.pointSize: Style.fontSizeM
+                                    font.pointSize: root.theme.fontSizeM
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
                             }
 
                             RowLayout {
-                                spacing: Style.marginM
+                                spacing: root.theme.marginM
                                 Layout.fillWidth: true
 
                                 NText {
                                     text: heroLine2()
                                     color: tokens.textDim
-                                    font.pointSize: Style.fontSizeS
+                                    font.pointSize: root.theme.fontSizeS
                                     font.family: tokens.fontMono
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
@@ -430,6 +442,7 @@ Item {
 
                 // ── Speed test card ────────────────────────────────────────
                 HCard {
+                    theme: root.theme
                     Layout.fillWidth: true
                     Layout.leftMargin: 16
                     Layout.rightMargin: 16
@@ -449,23 +462,23 @@ Item {
                             Layout.rightMargin: 14
                             Layout.topMargin: 11
                             Layout.bottomMargin: 10
-                            spacing: Style.marginM
+                            spacing: root.theme.marginM
 
                             AtmoIcon {
                                 icon: "bolt"
                                 color: tokens.textDim
-                                pointSize: Style.fontSizeM
+                                pointSize: root.theme.fontSizeM
                             }
 
                             ColumnLayout {
-                                spacing: Style.marginXXXS
+                                spacing: root.theme.marginXXXS
 
                                 NText {
                                     text: root.testRunning
                                           ? _tr("speed.testing", "Testing…")
                                           : _tr("speed.title", "Network test")
                                     color: tokens.textColor
-                                    font.pointSize: Style.fontSizeM
+                                    font.pointSize: root.theme.fontSizeM
                                     font.weight: Font.DemiBold
                                 }
                                 NText {
@@ -475,7 +488,7 @@ Item {
                                              ? _tr("speed.last-run", "Last run " + root.testTakenAt, { when: root.testTakenAt })
                                              : _tr("speed.prompt", "Tap Run to test current server"))
                                     color: tokens.muted
-                                    font.pointSize: Style.fontSizeXS
+                                    font.pointSize: root.theme.fontSizeXS
                                 }
                             }
 
@@ -484,7 +497,7 @@ Item {
                             Rectangle {
                                 Layout.preferredHeight: 28
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                radius: Style.radiusM
+                                radius: root.theme.radiusM
                                 color: root.testRunning ? tokens.cardHi : tokens.accent
                                 border.width: 0
                                 implicitWidth: runText.implicitWidth + 28
@@ -497,7 +510,7 @@ Item {
                                           : _tr("speed.run", "RUN TEST")
                                     color: root.testRunning ? tokens.textDim : tokens.accentText
                                     font.weight: Font.Bold
-                                    font.pointSize: Style.fontSizeS
+                                    font.pointSize: root.theme.fontSizeS
                                     font.letterSpacing: 0.3
                                     font.family: tokens.fontUi
                                 }
@@ -552,22 +565,22 @@ Item {
                                     ColumnLayout {
                                         id: cellCol
                                         anchors.centerIn: parent
-                                        spacing: Style.marginXS
+                                        spacing: root.theme.marginXS
 
                                         RowLayout {
                                             Layout.alignment: Qt.AlignHCenter
-                                            spacing: Style.marginXS
+                                            spacing: root.theme.marginXS
 
                                             AtmoIcon {
                                                 visible: modelData.icon.length > 0
                                                 icon: modelData.icon
                                                 color: tokens.muted
-                                                pointSize: Style.fontSizeS
+                                                pointSize: root.theme.fontSizeS
                                             }
                                             NText {
                                                 text: modelData.label.toUpperCase()
                                                 color: tokens.muted
-                                                font.pointSize: Style.fontSizeXS
+                                                font.pointSize: root.theme.fontSizeXS
                                                 font.weight: Font.Bold
                                                 font.letterSpacing: 0.7
                                             }
@@ -575,7 +588,7 @@ Item {
 
                                         RowLayout {
                                             Layout.alignment: Qt.AlignHCenter
-                                            spacing: Style.marginXXS
+                                            spacing: root.theme.marginXXS
 
                                             NText {
                                                 text: statValue(modelData.key)
@@ -589,7 +602,7 @@ Item {
                                                 Layout.alignment: Qt.AlignBottom
                                                 text: modelData.unit
                                                 color: tokens.muted
-                                                font.pointSize: Style.fontSizeXS
+                                                font.pointSize: root.theme.fontSizeXS
                                                 font.weight: Font.Medium
                                             }
                                         }
@@ -629,9 +642,10 @@ Item {
                     Layout.leftMargin: 16
                     Layout.rightMargin: 16
                     Layout.topMargin: 12
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     ModeSummaryChip {
+                        theme: root.theme
                         title: _tr("mode.routing", "ROUTING")
                         value: (root.main && root.main.mode === "global")
                                ? _tr("mode.global", "Global")
@@ -643,6 +657,7 @@ Item {
                     }
 
                     ModeSummaryChip {
+                        theme: root.theme
                         title: _tr("mode.via", "VIA")
                         value: (root.main && root.main.proxyMode === "tun")
                                ? _tr("mode.vpn-tun", "VPN (TUN)")
@@ -661,39 +676,39 @@ Item {
                     Layout.rightMargin: 16
                     Layout.topMargin: 16
                     Layout.bottomMargin: 8
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
 
                     NText {
                         text: _tr("panel.servers", "Servers")
                         color: tokens.textColor
                         font.weight: Font.DemiBold
-                        font.pointSize: Style.fontSizeM
+                        font.pointSize: root.theme.fontSizeM
                     }
                     NText {
                         text: _tr("panel.bullet-prefix", "· ") + (root.main ? (root.main.servers || []).length : 0)
                         color: tokens.muted
-                        font.pointSize: Style.fontSizeS
+                        font.pointSize: root.theme.fontSizeS
                         Layout.fillWidth: true
                     }
                     // "+ Add" button
                     Rectangle {
                         Layout.preferredHeight: 28
                         implicitWidth: addRow.implicitWidth + 18
-                        radius: Style.radiusM
+                        radius: root.theme.radiusM
                         color: "transparent"
                         border.color: tokens.border
-                        border.width: Style.borderS
+                        border.width: root.theme.borderS
 
                         RowLayout {
                             id: addRow
                             anchors.centerIn: parent
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
 
-                            AtmoIcon { icon: "plus"; color: tokens.textColor; pointSize: Style.fontSizeM }
+                            AtmoIcon { icon: "plus"; color: tokens.textColor; pointSize: root.theme.fontSizeM }
                             NText {
                                 text: _tr("panel.add", "Add")
                                 color: tokens.textColor
-                                font.pointSize: Style.fontSizeS
+                                font.pointSize: root.theme.fontSizeS
                                 font.family: tokens.fontUi
                             }
                         }
@@ -711,7 +726,7 @@ Item {
                 // ── Server list ────────────────────────────────────────────
                 ListView {
                     id: serverList
-                    readonly property real cardSlot: 58 * Style.uiScaleRatio
+                    readonly property real cardSlot: 58 * root.theme.uiScaleRatio
                     Layout.fillWidth: true
                     Layout.preferredHeight: 4 * cardSlot + 3 * 4
                     Layout.leftMargin: 12
@@ -719,7 +734,7 @@ Item {
                     Layout.topMargin: 0
                     Layout.bottomMargin: 12
                     clip: true
-                    spacing: Style.marginXS
+                    spacing: root.theme.marginXS
                     model: filteredServers()
 
                     delegate: Rectangle {
@@ -733,14 +748,14 @@ Item {
 
                         width: ListView.view ? ListView.view.width : implicitWidth
                         implicitHeight: row.implicitHeight + 20
-                        radius: Style.radiusM
+                        radius: root.theme.radiusM
                         color: isActive
                                ? tokens.cardActive
                                : (isSelected ? withAlpha(tokens.accent, 0.05) : "transparent")
                         border.color: isActive
                                       ? tokens.border
                                       : (isSelected ? withAlpha(tokens.accent, 0.4) : "transparent")
-                        border.width: Style.borderS
+                        border.width: root.theme.borderS
 
                         RowLayout {
                             id: row
@@ -749,54 +764,56 @@ Item {
                             anchors.rightMargin: 8
                             anchors.topMargin: 10
                             anchors.bottomMargin: 10
-                            spacing: Style.marginM
+                            spacing: root.theme.marginM
 
                             // active / selected dot (with halo when active)
                             Rectangle {
                                 Layout.preferredWidth: 7
                                 Layout.preferredHeight: 7
-                                radius: Style.radiusXXS
+                                radius: root.theme.radiusXXS
                                 color: row.parent.isActive
                                        ? tokens.success
                                        : (row.parent.isSelected ? withAlpha(tokens.accent, 0.7) : tokens.border)
                                 Rectangle {
                                     visible: row.parent.isActive
                                     anchors.centerIn: parent
-                                    width: Style.marginL; height: Style.marginL; radius: width / 2
+                                    width: root.theme.marginL; height: root.theme.marginL; radius: width / 2
                                     color: "transparent"
                                     border.color: tokens.success
-                                    border.width: Style.borderS
+                                    border.width: root.theme.borderS
                                     opacity: 0.45
                                 }
                             }
 
                             NText {
                                 text: flagFor(modelData ? (modelData.country || "") : "")
-                                font.pointSize: Style.fontSizeL
+                                font.pointSize: root.theme.fontSizeL
                                 visible: text.length > 0
                             }
 
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: Style.marginXXXS
+                                spacing: root.theme.marginXXXS
 
                                 RowLayout {
-                                    spacing: Style.marginS
+                                    spacing: root.theme.marginS
 
                                     NText {
                                         text: modelData ? (modelData.name || _tr("panel.fallback-server-name", "Server")) : ""
                                         color: tokens.textColor
                                         font.weight: row.parent.isSelected ? Font.DemiBold : Font.Medium
-                                        font.pointSize: Style.fontSizeM
+                                        font.pointSize: root.theme.fontSizeM
                                     }
 
-                                    ProtoTag { proto: protoLabelFor(modelData) }
+                                    ProtoTag {
+                                      theme: root.theme
+                                      proto: protoLabelFor(modelData) }
                                 }
 
                                 NText {
                                     text: serverEndpoint(modelData)
                                     color: tokens.muted
-                                    font.pointSize: Style.fontSizeXS
+                                    font.pointSize: root.theme.fontSizeXS
                                     font.family: tokens.fontMono
                                     elide: Text.ElideMiddle
                                     Layout.fillWidth: true
@@ -805,6 +822,7 @@ Item {
 
                             // Latency for the active server
                             PingBadge {
+                                theme: root.theme
                                 visible: row.parent.isActive && root.main && root.main.healthLatencyMs > 0
                                 ms: root.main ? root.main.healthLatencyMs : -1
                             }
@@ -845,19 +863,19 @@ Item {
 
                         ColumnLayout {
                             anchors.centerIn: parent
-                            spacing: Style.marginM
+                            spacing: root.theme.marginM
 
-                            AtmoIcon { icon: "shield"; color: tokens.textDim; pointSize: Style.fontSizeXXXL; Layout.alignment: Qt.AlignHCenter }
+                            AtmoIcon { icon: "shield"; color: tokens.textDim; pointSize: root.theme.fontSizeXXXL; Layout.alignment: Qt.AlignHCenter }
                             NText {
                                 text: _tr("panel.no-servers-title", "No servers yet")
                                 color: tokens.textDim
-                                font.pointSize: Style.fontSizeM
+                                font.pointSize: root.theme.fontSizeM
                                 Layout.alignment: Qt.AlignHCenter
                             }
                             NText {
                                 text: _tr("panel.no-servers-hint", "Tap + Add to import or paste a share link")
                                 color: tokens.muted
-                                font.pointSize: Style.fontSizeS
+                                font.pointSize: root.theme.fontSizeS
                                 Layout.alignment: Qt.AlignHCenter
                             }
                         }
@@ -875,6 +893,7 @@ Item {
 
     // Mode summary chip (inner component, depends on outer state)
     component ModeSummaryChip: Rectangle {
+        property var theme
         id: chipRoot
         property string title: ""
         property string value: ""
@@ -882,33 +901,33 @@ Item {
 
         Layout.fillWidth: true
         Layout.preferredHeight: chipCol.implicitHeight + 18
-        radius: Style.radiusM
+        radius: chipRoot.theme.radiusM
         color: tokens.card
         border.color: tokens.borderSoft
-        border.width: Style.borderS
+        border.width: chipRoot.theme.borderS
 
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 12
             anchors.rightMargin: 12
-            spacing: Style.marginM
+            spacing: chipRoot.theme.marginM
 
             ColumnLayout {
                 id: chipCol
                 Layout.fillWidth: true
-                spacing: Style.marginXXXS
+                spacing: chipRoot.theme.marginXXXS
 
                 NText {
                     text: chipRoot.title
                     color: tokens.muted
-                    font.pointSize: Style.fontSizeXS
+                    font.pointSize: chipRoot.theme.fontSizeXS
                     font.weight: Font.Bold
                     font.letterSpacing: 0.7
                 }
                 NText {
                     text: chipRoot.value
                     color: tokens.textColor
-                    font.pointSize: Style.fontSizeM
+                    font.pointSize: chipRoot.theme.fontSizeM
                     font.weight: Font.DemiBold
                 }
             }
@@ -916,7 +935,7 @@ Item {
             NText {
                 text: _tr("panel.swap-icon", "⇅")
                 color: tokens.textDim
-                font.pointSize: Style.fontSizeL
+                font.pointSize: chipRoot.theme.fontSizeL
                 font.family: tokens.fontUi
             }
         }
@@ -949,10 +968,10 @@ Item {
             anchors.centerIn: parent
             width: parent.width - 32
             height: Math.min(parent.height - 32, 640)
-            radius: Style.radiusM
+            radius: root.theme.radiusM
             color: tokens.bg
             border.color: tokens.border
-            border.width: Style.borderS
+            border.width: root.theme.borderS
 
             MouseArea { anchors.fill: parent }  // swallow scrim clicks
 
@@ -981,18 +1000,18 @@ Item {
                         anchors.rightMargin: 12
                         anchors.topMargin: 14
                         anchors.bottomMargin: 12
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginXXXS
+                            spacing: root.theme.marginXXXS
                             NText {
                                 text: serverEditorPayload && serverEditorPayload.id
                                       ? _tr("editor.title-edit", "Edit server")
                                       : _tr("editor.title-add",  "Add server")
                                 color: tokens.textColor
                                 font.weight: Font.DemiBold
-                                font.pointSize: Style.fontSizeL
+                                font.pointSize: root.theme.fontSizeL
                                 font.letterSpacing: -0.1
                             }
                             NText {
@@ -1001,7 +1020,7 @@ Item {
                                        : _tr("editor.new-server", "New server"))
                                       + " · " + (currentProto || "VLESS").toUpperCase()
                                 color: tokens.muted
-                                font.pointSize: Style.fontSizeS
+                                font.pointSize: root.theme.fontSizeS
                             }
                         }
                         SmallIcon { icon: "x"; onClicked: root.closeServerEditor() }
@@ -1015,29 +1034,29 @@ Item {
                     Layout.rightMargin: 16
                     Layout.topMargin: 12
                     implicitHeight: importRow.implicitHeight + 14
-                    radius: Style.radiusM
+                    radius: root.theme.radiusM
                     color: withAlpha(tokens.accent, 0.06)
                     border.color: withAlpha(tokens.accent, 0.30)
-                    border.width: Style.borderS
+                    border.width: root.theme.borderS
 
                     RowLayout {
                         id: importRow
                         anchors.fill: parent
                         anchors.leftMargin: 11
                         anchors.rightMargin: 8
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
-                        AtmoIcon { icon: "world"; color: tokens.textDim; pointSize: Style.fontSizeM }
+                        AtmoIcon { icon: "world"; color: tokens.textDim; pointSize: root.theme.fontSizeM }
                         NText {
                             text: _tr("editor.import-banner", "Paste share link to auto-fill")
                             color: tokens.textDim
-                            font.pointSize: Style.fontSizeS
+                            font.pointSize: root.theme.fontSizeS
                             Layout.fillWidth: true
                         }
                         Rectangle {
                             Layout.preferredHeight: 22
                             implicitWidth: importBtnText.implicitWidth + 14
-                            radius: Style.radiusS
+                            radius: root.theme.radiusS
                             color: "transparent"
                             NText {
                                 id: importBtnText
@@ -1045,7 +1064,7 @@ Item {
                                 text: _tr("editor.import", "Import")
                                 color: tokens.accent
                                 font.weight: Font.DemiBold
-                                font.pointSize: Style.fontSizeS
+                                font.pointSize: root.theme.fontSizeS
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -1068,24 +1087,24 @@ Item {
 
                     ColumnLayout {
                         width: serverEditorPanel.width - 32
-                        spacing: Style.marginL
+                        spacing: root.theme.marginL
 
                         // Protocol picker
                         ColumnLayout {
-                            spacing: Style.marginM
+                            spacing: root.theme.marginM
                             Layout.fillWidth: true
 
                             NText {
                                 text: _tr("editor.section-protocol", "PROTOCOL")
                                 color: tokens.textDim
-                                font.pointSize: Style.fontSizeXS
+                                font.pointSize: root.theme.fontSizeXS
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.7
                             }
 
                             Flow {
                                 Layout.fillWidth: true
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 Repeater {
                                     model: ["vless", "vmess", "shadowsocks", "ssh", "socks5"]
@@ -1095,28 +1114,28 @@ Item {
 
                                         implicitWidth: protoCol.implicitWidth + 22
                                         implicitHeight: protoCol.implicitHeight + 14
-                                        radius: Style.radiusM
+                                        radius: root.theme.radiusM
                                         color: selected ? tokens.accent : tokens.card
                                         border.color: selected ? tokens.accent : tokens.borderSoft
-                                        border.width: Style.borderS
+                                        border.width: root.theme.borderS
 
                                         ColumnLayout {
                                             id: protoCol
                                             anchors.left: parent.left
                                             anchors.leftMargin: 11
                                             anchors.verticalCenter: parent.verticalCenter
-                                            spacing: Style.marginXXXS
+                                            spacing: root.theme.marginXXXS
                                             NText {
                                                 text: protoDisplayLabel(modelData)
                                                 color: parent.parent.selected ? tokens.accentText : tokens.textColor
                                                 font.family: tokens.fontMono
                                                 font.weight: Font.Bold
-                                                font.pointSize: Style.fontSizeS
+                                                font.pointSize: root.theme.fontSizeS
                                             }
                                             NText {
                                                 text: protoEngine(modelData)
                                                 color: parent.parent.selected ? tokens.accentText : tokens.muted
-                                                font.pointSize: Style.fontSizeXXS
+                                                font.pointSize: root.theme.fontSizeXXS
                                                 opacity: parent.parent.selected ? 0.7 : 1
                                             }
                                         }
@@ -1132,27 +1151,33 @@ Item {
                         }
 
                         // Identity
-                        SeField { label: _tr("editor.field-name", "NAME"); binding: "name" }
+                        SeField {
+                          theme: root.theme
+                          label: _tr("editor.field-name", "NAME"); binding: "name" }
 
                         // Connection
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginM
+                            spacing: root.theme.marginM
 
                             NText {
                                 text: _tr("editor.section-connection", "CONNECTION")
                                 color: tokens.muted
-                                font.pointSize: Style.fontSizeXS
+                                font.pointSize: root.theme.fontSizeXS
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.7
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: Style.marginM
+                                spacing: root.theme.marginM
 
-                                SeField { Layout.fillWidth: true; Layout.preferredWidth: 2
+                                SeField {
+                                  theme: root.theme
+                                  Layout.fillWidth: true; Layout.preferredWidth: 2
                                           label: _tr("editor.field-host", "HOST"); binding: hostFieldKey(); mono: true }
-                                SeField { Layout.fillWidth: true; Layout.preferredWidth: 1
+                                SeField {
+                                  theme: root.theme
+                                  Layout.fillWidth: true; Layout.preferredWidth: 1
                                           label: _tr("editor.field-port", "PORT"); binding: "port"; mono: true }
                             }
                         }
@@ -1195,23 +1220,23 @@ Item {
                         anchors.rightMargin: 16
                         anchors.topMargin: 12
                         anchors.bottomMargin: 12
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         // Test connection
                         Rectangle {
                             Layout.preferredHeight: 32
                             implicitWidth: testBtnRow.implicitWidth + 22
-                            radius: Style.radiusM
+                            radius: root.theme.radiusM
                             color: "transparent"
                             border.color: tokens.border
-                            border.width: Style.borderS
+                            border.width: root.theme.borderS
 
                             RowLayout {
                                 id: testBtnRow
                                 anchors.centerIn: parent
-                                spacing: Style.marginS
-                                AtmoIcon { icon: "bolt"; color: tokens.textColor; pointSize: Style.fontSizeM }
-                                NText { text: _tr("editor.test-connection", "Test connection"); color: tokens.textColor; font.pointSize: Style.fontSizeM }
+                                spacing: root.theme.marginS
+                                AtmoIcon { icon: "bolt"; color: tokens.textColor; pointSize: root.theme.fontSizeM }
+                                NText { text: _tr("editor.test-connection", "Test connection"); color: tokens.textColor; font.pointSize: root.theme.fontSizeM }
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -1226,10 +1251,10 @@ Item {
                         Rectangle {
                             Layout.preferredHeight: 32
                             implicitWidth: cancelTxt.implicitWidth + 20
-                            radius: Style.radiusM
+                            radius: root.theme.radiusM
                             color: "transparent"
                             NText { id: cancelTxt; anchors.centerIn: parent; text: _tr("editor.cancel", "Cancel")
-                                    color: tokens.textDim; font.pointSize: Style.fontSizeM }
+                                    color: tokens.textDim; font.pointSize: root.theme.fontSizeM }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
@@ -1241,12 +1266,12 @@ Item {
                         Rectangle {
                             Layout.preferredHeight: 32
                             implicitWidth: saveTxt.implicitWidth + 36
-                            radius: Style.radiusM
+                            radius: root.theme.radiusM
                             color: tokens.accent
                             border.width: 0
                             NText { id: saveTxt; anchors.centerIn: parent; text: _tr("editor.save", "Save")
                                     color: tokens.accentText
-                                    font.pointSize: Style.fontSizeM; font.weight: Font.Bold }
+                                    font.pointSize: root.theme.fontSizeM; font.weight: Font.Bold }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
@@ -1263,21 +1288,27 @@ Item {
     Component {
         id: sshAuthBlock
         ColumnLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             NText {
                 text: _tr("editor.section-auth", "AUTHENTICATION")
                 color: tokens.muted
-                font.pointSize: Style.fontSizeXS
+                font.pointSize: root.theme.fontSizeXS
                 font.weight: Font.Bold
                 font.letterSpacing: 0.7
             }
-            SeField { label: _tr("editor.field-user", "USER"); binding: "user"; mono: true }
-            SeField { label: _tr("editor.field-key-file", "KEY FILE"); binding: "keyFile"; mono: true; placeholder: "~/.ssh/id_ed25519" }
-            SeField { label: _tr("editor.field-password", "PASSWORD"); binding: "password"; mono: true; secret: true }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-user", "USER"); binding: "user"; mono: true }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-key-file", "KEY FILE"); binding: "keyFile"; mono: true; placeholder: "~/.ssh/id_ed25519" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-password", "PASSWORD"); binding: "password"; mono: true; secret: true }
             NText {
                 text: _tr("editor.auth-hint-ssh", "Either key file or password is required.")
                 color: tokens.muted
-                font.pointSize: Style.fontSizeS
+                font.pointSize: root.theme.fontSizeS
             }
         }
     }
@@ -1285,57 +1316,90 @@ Item {
     Component {
         id: vlessAuthBlock
         ColumnLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             NText { text: _tr("editor.section-auth", "AUTHENTICATION"); color: tokens.muted
-                    font.pointSize: Style.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
-            SeField { label: _tr("editor.field-uuid", "UUID");      binding: "uuid";      mono: true }
-            SeField { label: _tr("editor.field-transport", "TRANSPORT"); binding: "transport"; mono: true; placeholder: "tcp" }
-            SeField { label: _tr("editor.field-flow", "FLOW");      binding: "flow";      mono: true; placeholder: "xtls-rprx-vision" }
-            SeField { label: _tr("editor.field-security", "SECURITY");  binding: "security";  mono: true; placeholder: "reality | tls | none" }
-            SeField { label: _tr("editor.field-sni", "SNI");       binding: "sni";       mono: true }
-            SeField { label: _tr("editor.field-fingerprint", "FINGERPRINT"); binding: "fp";      mono: true; placeholder: "chrome" }
-            SeField { label: _tr("editor.field-reality-pbk", "REALITY PBK"); binding: "pbk";     mono: true }
-            SeField { label: _tr("editor.field-reality-sid", "REALITY SID"); binding: "sid";     mono: true }
+                    font.pointSize: root.theme.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-uuid", "UUID");      binding: "uuid";      mono: true }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-transport", "TRANSPORT"); binding: "transport"; mono: true; placeholder: "tcp" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-flow", "FLOW");      binding: "flow";      mono: true; placeholder: "xtls-rprx-vision" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-security", "SECURITY");  binding: "security";  mono: true; placeholder: "reality | tls | none" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-sni", "SNI");       binding: "sni";       mono: true }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-fingerprint", "FINGERPRINT"); binding: "fp";      mono: true; placeholder: "chrome" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-reality-pbk", "REALITY PBK"); binding: "pbk";     mono: true }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-reality-sid", "REALITY SID"); binding: "sid";     mono: true }
         }
     }
 
     Component {
         id: vmessAuthBlock
         ColumnLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             NText { text: _tr("editor.section-auth", "AUTHENTICATION"); color: tokens.muted
-                    font.pointSize: Style.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
-            SeField { label: _tr("editor.field-uuid", "UUID");      binding: "uuid";     mono: true }
-            SeField { label: _tr("editor.field-alter-id", "ALTER ID");  binding: "alterId";  mono: true; placeholder: "0" }
-            SeField { label: _tr("editor.field-security", "SECURITY");  binding: "security"; mono: true; placeholder: "auto" }
-            SeField { label: _tr("editor.field-transport", "TRANSPORT"); binding: "transport"; mono: true; placeholder: "tcp" }
+                    font.pointSize: root.theme.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-uuid", "UUID");      binding: "uuid";     mono: true }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-alter-id", "ALTER ID");  binding: "alterId";  mono: true; placeholder: "0" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-security", "SECURITY");  binding: "security"; mono: true; placeholder: "auto" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-transport", "TRANSPORT"); binding: "transport"; mono: true; placeholder: "tcp" }
         }
     }
 
     Component {
         id: ssAuthBlock
         ColumnLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             NText { text: _tr("editor.section-auth", "AUTHENTICATION"); color: tokens.muted
-                    font.pointSize: Style.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
-            SeField { label: _tr("editor.field-method", "METHOD");   binding: "method";   mono: true; placeholder: "aes-256-gcm" }
-            SeField { label: _tr("editor.field-password", "PASSWORD"); binding: "password"; mono: true; secret: true }
+                    font.pointSize: root.theme.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-method", "METHOD");   binding: "method";   mono: true; placeholder: "aes-256-gcm" }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-password", "PASSWORD"); binding: "password"; mono: true; secret: true }
         }
     }
 
     Component {
         id: socks5AuthBlock
         ColumnLayout {
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             NText { text: _tr("editor.section-auth", "AUTHENTICATION"); color: tokens.muted
-                    font.pointSize: Style.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
-            SeField { label: _tr("editor.field-username", "USERNAME"); binding: "username"; mono: true }
-            SeField { label: _tr("editor.field-password", "PASSWORD"); binding: "password"; mono: true; secret: true }
+                    font.pointSize: root.theme.fontSizeXS; font.weight: Font.Bold; font.letterSpacing: 0.7 }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-username", "USERNAME"); binding: "username"; mono: true }
+            SeField {
+              theme: root.theme
+              label: _tr("editor.field-password", "PASSWORD"); binding: "password"; mono: true; secret: true }
         }
     }
 
     // Field used inside the editor — bound to serverEditorPayload[binding]
     component SeField: ColumnLayout {
+        property var theme
         id: seRoot
         property string label: ""
         property string binding: ""
@@ -1344,12 +1408,12 @@ Item {
         property bool secret: false
 
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: seRoot.theme.marginS
 
         NText {
             text: seRoot.label.toUpperCase()
             color: tokens.muted
-            font.pointSize: Style.fontSizeXS
+            font.pointSize: seRoot.theme.fontSizeXS
             font.weight: Font.Bold
             font.letterSpacing: 0.7
         }
@@ -1358,10 +1422,10 @@ Item {
             id: seBox
             Layout.fillWidth: true
             implicitHeight: tin.implicitHeight + 18
-            radius: Style.radiusM
+            radius: seRoot.theme.radiusM
             color: tokens.card
             border.color: tin.activeFocus ? tokens.accent : tokens.borderSoft
-            border.width: Style.borderS
+            border.width: seRoot.theme.borderS
 
             TextInput {
                 id: tin
@@ -1373,7 +1437,7 @@ Item {
                 selectionColor: tokens.accent
                 selectedTextColor: tokens.accentText
                 font.family: seRoot.mono ? tokens.fontMono : tokens.fontUi
-                font.pointSize: Style.fontSizeM
+                font.pointSize: seRoot.theme.fontSizeM
                 selectByMouse: true
                 clip: true
                 activeFocusOnTab: true
@@ -1442,10 +1506,10 @@ Item {
             anchors.centerIn: parent
             width: parent.width - 32
             height: Math.min(parent.height - 32, 700)
-            radius: Style.radiusM
+            radius: root.theme.radiusM
             color: tokens.bg
             border.color: tokens.border
-            border.width: Style.borderS
+            border.width: root.theme.borderS
 
             MouseArea { anchors.fill: parent }
 
@@ -1474,16 +1538,16 @@ Item {
                         anchors.rightMargin: 12
                         anchors.topMargin: 14
                         anchors.bottomMargin: 12
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginXXXS
+                            spacing: root.theme.marginXXXS
                             NText { text: _tr("panel.settings", "Settings"); color: tokens.textColor
-                                    font.weight: Font.DemiBold; font.pointSize: Style.fontSizeL
+                                    font.weight: Font.DemiBold; font.pointSize: root.theme.fontSizeL
                                     font.letterSpacing: -0.1 }
                             NText { text: _tr("panel.settings-subtitle", "V2Ray Proxy · sing-box · OpenSSH")
-                                    color: tokens.muted; font.pointSize: Style.fontSizeS }
+                                    color: tokens.muted; font.pointSize: root.theme.fontSizeS }
                         }
                         SmallIcon { icon: "x"; onClicked: root.closeSettings() }
                     }
@@ -1508,20 +1572,28 @@ Item {
                         anchors.rightMargin: 10
                         anchors.topMargin: 8
                         anchors.bottomMargin: 8
-                        spacing: Style.marginXXS
+                        spacing: root.theme.marginXXS
 
-                        SettingsTab { label: _tr("tabs.general", "General");  value: "general";
+                        SettingsTab {
+                          theme: root.theme
+                          label: _tr("tabs.general", "General");  value: "general";
                                       selected: settingsTab === "general"
                                       onClicked: settingsTab = "general" }
-                        SettingsTab { label: _tr("tabs.routing", "Routing");  value: "rules";
+                        SettingsTab {
+                          theme: root.theme
+                          label: _tr("tabs.routing", "Routing");  value: "rules";
                                       selected: settingsTab === "rules"
                                       badge: (root.main && root.main.rules) ? root.main.rules.length : 0
                                       onClicked: settingsTab = "rules" }
-                        SettingsTab { label: _tr("tabs.subs", "Subs");     value: "lists";
+                        SettingsTab {
+                          theme: root.theme
+                          label: _tr("tabs.subs", "Subs");     value: "lists";
                                       selected: settingsTab === "lists"
                                       badge: (root.main && root.main.subscriptions) ? root.main.subscriptions.length : 0
                                       onClicked: settingsTab = "lists" }
-                        SettingsTab { label: _tr("tabs.advanced", "Advanced"); value: "advanced";
+                        SettingsTab {
+                          theme: root.theme
+                          label: _tr("tabs.advanced", "Advanced"); value: "advanced";
                                       selected: settingsTab === "advanced"
                                       onClicked: settingsTab = "advanced" }
                     }
@@ -1566,11 +1638,11 @@ Item {
                         anchors.rightMargin: 16
                         anchors.topMargin: 8
                         anchors.bottomMargin: 8
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NText { text: _tr("panel.backend-label", "Backend: ") + bridgeStatusText()
                                 color: tokens.muted
-                                font.pointSize: Style.fontSizeS
+                                font.pointSize: root.theme.fontSizeS
                                 Layout.fillWidth: true; elide: Text.ElideRight }
                     }
                 }
@@ -1580,6 +1652,7 @@ Item {
 
     // Settings tab button
     component SettingsTab: Rectangle {
+        property var theme
         id: stRoot
         property string label: ""
         property string value: ""
@@ -1589,19 +1662,19 @@ Item {
 
         implicitWidth: tabRowInner.implicitWidth + 24
         implicitHeight: tabRowInner.implicitHeight + 16
-        radius: Style.radiusXS
+        radius: stRoot.theme.radiusXS
         color: selected ? tokens.cardHi : "transparent"
 
         RowLayout {
             id: tabRowInner
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: stRoot.theme.marginS
 
             NText {
                 text: stRoot.label
                 color: stRoot.selected ? tokens.textColor : tokens.textDim
                 font.weight: stRoot.selected ? Font.DemiBold : Font.Medium
-                font.pointSize: Style.fontSizeS
+                font.pointSize: stRoot.theme.fontSizeS
                 font.family: tokens.fontUi
             }
             Rectangle {
@@ -1616,7 +1689,7 @@ Item {
                     text: stRoot.badge.toString()
                     color: stRoot.selected ? tokens.accentText : tokens.textDim
                     font.weight: Font.Bold
-                    font.pointSize: Style.fontSizeXXS
+                    font.pointSize: stRoot.theme.fontSizeXXS
                     font.family: tokens.fontMono
                 }
             }
@@ -1637,9 +1710,11 @@ Item {
             spacing: 0
 
             SettingsRow {
+                theme: root.theme
                 label: _tr("general.auto-start-label", "Auto-start on shell launch")
                 hint: _tr("general.auto-start-hint", "Activate the last-used server when this plugin loads.")
                 control: MasterToggle {
+                    theme: root.theme
                     on: pluginApi && pluginApi.pluginSettings.autoStart === true
                     onToggled: {
                         if (!pluginApi) return
@@ -1649,6 +1724,7 @@ Item {
                 }
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("general.active-server-label", "Active server")
                 hint: root.main && root.main.activeServer()
                       ? root.main.activeServer().name + " · " + serverEndpoint(root.main.activeServer())
@@ -1656,12 +1732,13 @@ Item {
                 control: null
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("general.bridge-label", "Bridge")
                 hint: bridgeStatusText()
                 control: null
             }
             // ── Bar widget section ──────────────────────────────────────────
-            Item { Layout.fillWidth: true; Layout.preferredHeight: Style.marginM }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: root.theme.marginM }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 14
@@ -1669,14 +1746,16 @@ Item {
                 NText {
                     text: _tr("general.bar-widget", "Bar widget")
                     color: tokens.muted
-                    font.pointSize: Style.fontSizeS
+                    font.pointSize: root.theme.fontSizeS
                     font.weight: Font.DemiBold
                 }
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("general.show-ping-label", "Show ping")
                 hint: _tr("general.show-ping-hint", "Display the active server's latency next to the VPN name (e.g. • 18ms).")
                 control: MasterToggle {
+                    theme: root.theme
                     on: root.main && root.main.showPingInBar === true
                     onToggled: {
                         if (!root.main) return
@@ -1685,9 +1764,11 @@ Item {
                 }
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("general.show-traffic-label", "Show traffic speed")
                 hint: _tr("general.show-traffic-hint", "Display download/upload counters in the bar (↓ down  ↑ up).")
                 control: MasterToggle {
+                    theme: root.theme
                     on: root.main && root.main.showTrafficInBar === true
                     onToggled: {
                         if (!root.main) return
@@ -1697,18 +1778,19 @@ Item {
             }
 
             SettingsRow {
+                theme: root.theme
                 label: _tr("general.reset-servers-label", "Reset all servers")
                 hint: _tr("general.reset-servers-hint", "Clear every server from the backend. Settings stay.")
                 danger: true
                 control: Rectangle {
                     Layout.preferredHeight: 30
                     implicitWidth: resetTxt.implicitWidth + 22
-                    radius: Style.radiusM
+                    radius: root.theme.radiusM
                     color: "transparent"
                     border.color: tokens.danger
-                    border.width: Style.borderS
+                    border.width: root.theme.borderS
                     NText { id: resetTxt; anchors.centerIn: parent; text: _tr("general.remove", "Remove")
-                            color: tokens.danger; font.pointSize: Style.fontSizeM }
+                            color: tokens.danger; font.pointSize: root.theme.fontSizeM }
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -1728,19 +1810,19 @@ Item {
     Component {
         id: rulesPane
         ColumnLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
-            Item { Layout.fillWidth: true; Layout.preferredHeight: Style.marginS }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: root.theme.marginS }
 
             // ── Routing presets section ────────────────────────────────────
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginL
-                Layout.rightMargin: Style.marginL
+                Layout.leftMargin: root.theme.marginL
+                Layout.rightMargin: root.theme.marginL
                 NText {
                     text: _tr("rules.presets", "Routing presets")
                     color: tokens.muted
-                    font.pointSize: Style.fontSizeS
+                    font.pointSize: root.theme.fontSizeS
                     font.weight: Font.DemiBold
                 }
                 Item { Layout.fillWidth: true }
@@ -1748,46 +1830,48 @@ Item {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginL
-                Layout.rightMargin: Style.marginL
-                spacing: Style.marginXS
+                Layout.leftMargin: root.theme.marginL
+                Layout.rightMargin: root.theme.marginL
+                spacing: root.theme.marginXS
 
                 Repeater {
                     model: root.main ? root.main.presets : []
                     delegate: HCard {
+                        theme: root.theme
                         required property var modelData
                         Layout.fillWidth: true
-                        implicitHeight: presetRow.implicitHeight + Style.margin2S
+                        implicitHeight: presetRow.implicitHeight + root.theme.margin2S
 
                         RowLayout {
                             id: presetRow
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginM
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginM
 
                             NText {
                                 text: modelData.flag || ""
-                                font.pointSize: Style.fontSizeXXL
+                                font.pointSize: root.theme.fontSizeXXL
                                 Layout.alignment: Qt.AlignVCenter
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: Style.marginXXXS
+                                spacing: root.theme.marginXXXS
                                 NText {
                                     text: modelData.name || modelData.key
                                     color: tokens.textColor
                                     font.weight: Font.Bold
-                                    font.pointSize: Style.fontSizeM
+                                    font.pointSize: root.theme.fontSizeM
                                 }
                                 NText {
                                     text: modelData.description || ""
                                     color: tokens.muted
-                                    font.pointSize: Style.fontSizeXS
+                                    font.pointSize: root.theme.fontSizeXS
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
                             }
                             MasterToggle {
+                                theme: root.theme
                                 on: modelData.enabled === true
                                 Layout.alignment: Qt.AlignVCenter
                                 onToggled: {
@@ -1804,13 +1888,13 @@ Item {
             // ── Custom rules header ────────────────────────────────────────
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginL
-                Layout.rightMargin: Style.marginL
-                Layout.topMargin: Style.marginS
+                Layout.leftMargin: root.theme.marginL
+                Layout.rightMargin: root.theme.marginL
+                Layout.topMargin: root.theme.marginS
                 NText {
                     text: _tr("rules.custom", "Custom rules")
                     color: tokens.muted
-                    font.pointSize: Style.fontSizeS
+                    font.pointSize: root.theme.fontSizeS
                     font.weight: Font.DemiBold
                 }
                 Item { Layout.fillWidth: true }
@@ -1818,30 +1902,31 @@ Item {
 
             // Add rule row
             HCard {
+                theme: root.theme
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginL
-                Layout.rightMargin: Style.marginL
-                implicitHeight: addRuleCol.implicitHeight + Style.margin2M
+                Layout.leftMargin: root.theme.marginL
+                Layout.rightMargin: root.theme.marginL
+                implicitHeight: addRuleCol.implicitHeight + root.theme.margin2M
 
                 ColumnLayout {
                     id: addRuleCol
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
-                        AtmoIcon { icon: "filter"; color: tokens.textColor; pointSize: Style.fontSizeM }
+                        spacing: root.theme.marginS
+                        AtmoIcon { icon: "filter"; color: tokens.textColor; pointSize: root.theme.fontSizeM }
                         NText { text: _tr("rules.add-title", "Add routing rule"); color: tokens.textColor
-                                font.weight: Font.Bold; font.pointSize: Style.fontSizeM
+                                font.weight: Font.Bold; font.pointSize: root.theme.fontSizeM
                                 Layout.fillWidth: true }
                     }
 
                     // type chips (pill buttons matching design)
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         Repeater {
                             model: [
                                 { v: "force-proxy", t: _tr("rules.type-force-proxy", "Force proxy") },
@@ -1853,16 +1938,16 @@ Item {
                                 readonly property bool selected: ruleType === modelData.v
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 32
-                                radius: Style.radiusM
+                                radius: root.theme.radiusM
                                 color: selected ? tokens.accent : tokens.card
                                 border.color: selected ? tokens.accent : tokens.borderSoft
-                                border.width: Style.borderS
+                                border.width: root.theme.borderS
                                 NText {
                                     anchors.centerIn: parent
                                     text: modelData.t
                                     color: parent.selected ? tokens.accentText : tokens.textColor
                                     font.weight: Font.DemiBold
-                                    font.pointSize: Style.fontSizeM
+                                    font.pointSize: root.theme.fontSizeM
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -1876,10 +1961,10 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 36
-                        radius: Style.radiusM
+                        radius: root.theme.radiusM
                         color: tokens.card
                         border.color: rulePatternInput.activeFocus ? tokens.accent : tokens.borderSoft
-                        border.width: Style.borderS
+                        border.width: root.theme.borderS
 
                         TextInput {
                             id: rulePatternInput
@@ -1893,7 +1978,7 @@ Item {
                             selectByMouse: true
                             cursorVisible: activeFocus
                             font.family: tokens.fontMono
-                            font.pointSize: Style.fontSizeM
+                            font.pointSize: root.theme.fontSizeM
                             clip: true
                             cursorDelegate: Rectangle {
                                 width: 1
@@ -1939,7 +2024,7 @@ Item {
                                  && /\s/.test(rulePatternInput.text.trim())
                         text: _tr("rules.pattern-error", "Use a domain, *.wildcard, or CIDR — no URLs or spaces.")
                         color: tokens.danger
-                        font.pointSize: Style.fontSizeXS
+                        font.pointSize: root.theme.fontSizeXS
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -1948,11 +2033,11 @@ Item {
                         Layout.alignment: Qt.AlignRight
                         Layout.preferredHeight: 32
                         implicitWidth: addRuleBtnTxt.implicitWidth + 28
-                        radius: Style.radiusM
+                        radius: root.theme.radiusM
                         color: tokens.accent
                         NText { id: addRuleBtnTxt; anchors.centerIn: parent; text: _tr("rules.add-rule", "Add rule")
                                 color: tokens.accentText
-                                font.weight: Font.Bold; font.pointSize: Style.fontSizeM }
+                                font.weight: Font.Bold; font.pointSize: root.theme.fontSizeM }
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
@@ -1979,35 +2064,35 @@ Item {
             // Existing rules
             ColumnLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginL
-                Layout.rightMargin: Style.marginL
-                spacing: Style.marginXS
+                Layout.leftMargin: root.theme.marginL
+                Layout.rightMargin: root.theme.marginL
+                spacing: root.theme.marginXS
 
                 Repeater {
                     model: root.main ? root.main.rules : []
                     delegate: Rectangle {
                         required property var modelData
                         Layout.fillWidth: true
-                        implicitHeight: ruleRow.implicitHeight + Style.margin2S
-                        radius: Style.radiusS
+                        implicitHeight: ruleRow.implicitHeight + root.theme.margin2S
+                        radius: root.theme.radiusS
                         color: tokens.card
                         border.color: tokens.border
-                        border.width: Style.borderS
+                        border.width: root.theme.borderS
 
                         RowLayout {
                             id: ruleRow
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginS
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginS
 
                             Rectangle {
-                                Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: Style.radiusXXS
+                                Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: root.theme.radiusXXS
                                 color: ruleTypeColor(modelData.type)
                             }
                             NText {
                                 text: ruleTypeLabel(modelData.type)
                                 color: tokens.textDim
-                                pointSize: Style.fontSizeXS
+                                pointSize: root.theme.fontSizeXS
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.5
                             }
@@ -2015,7 +2100,7 @@ Item {
                                 text: modelData.pattern || ""
                                 color: tokens.textColor
                                 font.family: tokens.fontMono
-                                font.pointSize: Style.fontSizeS
+                                font.pointSize: root.theme.fontSizeS
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                             }
@@ -2031,45 +2116,46 @@ Item {
                     visible: !root.main || (root.main && (root.main.rules || []).length === 0)
                     text: _tr("rules.no-rules", "No rules yet. Add one above.")
                     color: tokens.textDim
-                    pointSize: Style.fontSizeS
+                    pointSize: root.theme.fontSizeS
                     opacity: 0.7
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: Style.marginS
+                    Layout.topMargin: root.theme.marginS
                 }
             }
 
-            Item { Layout.fillWidth: true; Layout.preferredHeight: Style.marginM }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: root.theme.marginM }
         }
     }
 
     Component {
         id: listsPane
         ColumnLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
-            Item { Layout.fillWidth: true; Layout.preferredHeight: Style.marginS }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: root.theme.marginS }
 
             // Add subscription
             HCard {
+                theme: root.theme
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginL
-                Layout.rightMargin: Style.marginL
-                implicitHeight: subAddCol.implicitHeight + Style.margin2M
+                Layout.leftMargin: root.theme.marginL
+                Layout.rightMargin: root.theme.marginL
+                implicitHeight: subAddCol.implicitHeight + root.theme.margin2M
 
                 ColumnLayout {
                     id: subAddCol
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     NText { text: _tr("subs.import-title", "Import subscription"); color: tokens.textColor
-                            font.weight: Font.Bold; font.pointSize: Style.fontSizeM }
+                            font.weight: Font.Bold; font.pointSize: root.theme.fontSizeM }
 
                     Rectangle {
                         Layout.fillWidth: true; implicitHeight: 36
-                        radius: Style.radiusM; color: tokens.card
+                        radius: root.theme.radiusM; color: tokens.card
                         border.color: subUrlInput.activeFocus ? tokens.accent : tokens.borderSoft
-                        border.width: Style.borderS
+                        border.width: root.theme.borderS
                         TextInput {
                             id: subUrlInput
                             anchors.fill: parent
@@ -2079,7 +2165,7 @@ Item {
                             selectionColor: tokens.accent
                             selectedTextColor: tokens.accentText
                             font.family: tokens.fontMono
-                            font.pointSize: Style.fontSizeM
+                            font.pointSize: root.theme.fontSizeM
                             verticalAlignment: TextInput.AlignVCenter
                             selectByMouse: true; clip: true
                             cursorVisible: activeFocus
@@ -2097,9 +2183,9 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true; implicitHeight: 36
-                        radius: Style.radiusM; color: tokens.card
+                        radius: root.theme.radiusM; color: tokens.card
                         border.color: subNameInput.activeFocus ? tokens.accent : tokens.borderSoft
-                        border.width: Style.borderS
+                        border.width: root.theme.borderS
                         TextInput {
                             id: subNameInput
                             anchors.fill: parent
@@ -2108,7 +2194,7 @@ Item {
                             color: tokens.textColor
                             selectionColor: tokens.accent
                             selectedTextColor: tokens.accentText
-                            font.pointSize: Style.fontSizeM
+                            font.pointSize: root.theme.fontSizeM
                             verticalAlignment: TextInput.AlignVCenter
                             selectByMouse: true; clip: true
                             cursorVisible: activeFocus
@@ -2127,11 +2213,11 @@ Item {
                         Layout.alignment: Qt.AlignRight
                         Layout.preferredHeight: 32
                         implicitWidth: addSubBtnTxt.implicitWidth + 28
-                        radius: Style.radiusM
+                        radius: root.theme.radiusM
                         color: tokens.accent
                         NText { id: addSubBtnTxt; anchors.centerIn: parent; text: _tr("subs.add", "Add subscription")
                                 color: tokens.accentText
-                                font.weight: Font.Bold; font.pointSize: Style.fontSizeM }
+                                font.weight: Font.Bold; font.pointSize: root.theme.fontSizeM }
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
@@ -2153,39 +2239,39 @@ Item {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginL
-                Layout.rightMargin: Style.marginL
-                spacing: Style.marginXS
+                Layout.leftMargin: root.theme.marginL
+                Layout.rightMargin: root.theme.marginL
+                spacing: root.theme.marginXS
 
                 Repeater {
                     model: root.main ? root.main.subscriptions : []
                     delegate: Rectangle {
                         required property var modelData
                         Layout.fillWidth: true
-                        implicitHeight: subRow.implicitHeight + Style.margin2S
-                        radius: Style.radiusS
+                        implicitHeight: subRow.implicitHeight + root.theme.margin2S
+                        radius: root.theme.radiusS
                         color: tokens.card
                         border.color: tokens.border
-                        border.width: Style.borderS
+                        border.width: root.theme.borderS
 
                         RowLayout {
                             id: subRow
                             anchors.fill: parent
-                            anchors.margins: Style.marginM
-                            spacing: Style.marginS
+                            anchors.margins: root.theme.marginM
+                            spacing: root.theme.marginS
 
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: Style.marginXXXS
+                                spacing: root.theme.marginXXXS
                                 NText { text: modelData ? (modelData.name || modelData.url) : ""
                                         color: tokens.textColor
                                         font.weight: Font.Bold
-                                        pointSize: Style.fontSizeM
+                                        pointSize: root.theme.fontSizeM
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true }
                                 NText { text: subSummary(modelData)
                                         color: tokens.textDim
-                                        pointSize: Style.fontSizeXS
+                                        pointSize: root.theme.fontSizeXS
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true }
                             }
@@ -2205,14 +2291,14 @@ Item {
                     visible: !root.main || (root.main && (root.main.subscriptions || []).length === 0)
                     text: _tr("subs.none", "No subscriptions imported.")
                     color: tokens.textDim
-                    pointSize: Style.fontSizeS
+                    pointSize: root.theme.fontSizeS
                     opacity: 0.7
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: Style.marginS
+                    Layout.topMargin: root.theme.marginS
                 }
             }
 
-            Item { Layout.fillWidth: true; Layout.preferredHeight: Style.marginM }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: root.theme.marginM }
         }
     }
 
@@ -2221,6 +2307,7 @@ Item {
         ColumnLayout {
             spacing: 0
             SettingsRow {
+                theme: root.theme
                 label: _tr("advanced.kill-switch-label", "Kill switch")
                 hint: (root.main && root.main.killSwitch && root.main.killSwitch.enabled
                        ? (root.main.killSwitch.active
@@ -2228,6 +2315,7 @@ Item {
                           : _tr("advanced.kill-switch-failed", "Setting persisted but nftables rules failed to install (needs root or polkit)."))
                        : _tr("advanced.kill-switch-hint", "Block all traffic when proxy fails. Prevents leaks."))
                 control: MasterToggle {
+                    theme: root.theme
                     on: root.main && root.main.killSwitch && root.main.killSwitch.enabled
                     onToggled: {
                         if (!root.main) return
@@ -2237,17 +2325,18 @@ Item {
                 }
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("advanced.dns-leak-label", "DNS leak status")
                 hint: _tr("advanced.dns-leak-hint", "Run a check against /etc/resolv.conf and current proxy mode.")
                 control: Rectangle {
                     Layout.preferredHeight: 30
                     implicitWidth: dnsCheckTxt.implicitWidth + 22
-                    radius: Style.radiusM
+                    radius: root.theme.radiusM
                     color: "transparent"
                     border.color: tokens.border
-                    border.width: Style.borderS
+                    border.width: root.theme.borderS
                     NText { id: dnsCheckTxt; anchors.centerIn: parent
-                            text: _tr("advanced.check", "Check"); color: tokens.textColor; font.pointSize: Style.fontSizeM }
+                            text: _tr("advanced.check", "Check"); color: tokens.textColor; font.pointSize: root.theme.fontSizeM }
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -2264,22 +2353,25 @@ Item {
                 }
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("advanced.transport-port-label", "Local transport port")
                 hint: _tr("advanced.transport-port-hint", "sing-box / ssh listens here.")
                 control: NText { text: (root.main ? root.main.transportPort : 11080).toString()
                                  color: tokens.textColor
-                                 pointSize: Style.fontSizeS
+                                 pointSize: root.theme.fontSizeS
                                  font.family: tokens.fontMono }
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("advanced.mux-port-label", "Mux port (active)")
                 hint: _tr("advanced.mux-port-hint", "11081 rules · 11082 global")
                 control: NText { text: (root.main ? root.main.muxPort : 11081).toString()
                                  color: tokens.textColor
-                                 pointSize: Style.fontSizeS
+                                 pointSize: root.theme.fontSizeS
                                  font.family: tokens.fontMono }
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("advanced.traffic-label", "Traffic")
                 hint: root.main
                       ? ("↓ " + root.main.formatBytes(root.main.trafficRecv) +
@@ -2289,17 +2381,18 @@ Item {
                 control: null
             }
             SettingsRow {
+                theme: root.theme
                 label: _tr("advanced.open-log-label", "Open log file")
                 hint: _tr("advanced.open-log-hint", "/tmp/noctalia-vpn-backend.log")
                 control: Rectangle {
                     Layout.preferredHeight: 30
                     implicitWidth: openLogTxt.implicitWidth + 22
-                    radius: Style.radiusM
+                    radius: root.theme.radiusM
                     color: "transparent"
                     border.color: tokens.border
-                    border.width: Style.borderS
+                    border.width: root.theme.borderS
                     NText { id: openLogTxt; anchors.centerIn: parent; text: _tr("advanced.reveal", "Reveal")
-                            color: tokens.textColor; font.pointSize: Style.fontSizeM }
+                            color: tokens.textColor; font.pointSize: root.theme.fontSizeM }
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -2312,6 +2405,7 @@ Item {
 
     // Generic settings row
     component SettingsRow: Rectangle {
+        property var theme
         id: srRoot
         property string label: ""
         property string hint: ""
@@ -2337,22 +2431,22 @@ Item {
             anchors.rightMargin: 14
             anchors.topMargin: 12
             anchors.bottomMargin: 12
-            spacing: Style.marginL
+            spacing: srRoot.theme.marginL
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginXXS
+                spacing: srRoot.theme.marginXXS
                 NText {
                     text: srRoot.label
                     color: srRoot.danger ? tokens.danger : tokens.textColor
-                    font.pointSize: Style.fontSizeM
+                    font.pointSize: srRoot.theme.fontSizeM
                     font.weight: Font.Medium
                 }
                 NText {
                     visible: srRoot.hint.length > 0
                     text: srRoot.hint
                     color: tokens.muted
-                    font.pointSize: Style.fontSizeS
+                    font.pointSize: srRoot.theme.fontSizeS
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     lineHeight: 1.35

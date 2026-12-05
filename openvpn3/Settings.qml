@@ -5,8 +5,9 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   property var pluginApi: null
   NText {
@@ -14,7 +15,7 @@ ColumnLayout {
     Layout.fillWidth: true
     text: root.pluginApi?.tr("settings.shared-effect") || ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
   readonly property var displayModeField: pluginApi?.field("displayMode") ?? null
   readonly property var connectedColorField: pluginApi?.field("connectedColor") ?? null

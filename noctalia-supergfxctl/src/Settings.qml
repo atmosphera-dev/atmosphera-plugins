@@ -7,10 +7,10 @@
 import QtQuick
 import QtQuick.Layouts
 
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // noctalia plugin api, injected dynamically
@@ -31,7 +31,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -43,18 +43,18 @@ ColumnLayout {
   // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NText.qml
   NText {
     text: "ROG Control Center"
-    color: AtmoColor.mSecondary
+    color: root.theme.mSecondary
 
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   RowLayout {
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIcon.qml
     AtmoIcon {
       icon: "barrier-block"
-      pointSize: Style.fontSizeL
-      color: AtmoColor.mTertiary
+      pointSize: root.theme.fontSizeL
+      color: root.theme.mTertiary
     }
 
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NToggle.qml
@@ -80,9 +80,9 @@ ColumnLayout {
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NText.qml
     NText {
       text: "supergfxctl"
-      color: AtmoColor.mSecondary
-      Layout.topMargin: Style.marginM
-      Layout.bottomMargin: Style.marginM
+      color: root.theme.mSecondary
+      Layout.topMargin: root.theme.marginM
+      Layout.bottomMargin: root.theme.marginM
     }
 
     NDivider {
@@ -108,8 +108,8 @@ ColumnLayout {
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIcon.qml
     AtmoIcon {
       icon: "flask"
-      pointSize: Style.fontSizeL
-      color: AtmoColor.mTertiary
+      pointSize: root.theme.fontSizeL
+      color: root.theme.mTertiary
     }
 
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NToggle.qml
@@ -151,9 +151,9 @@ ColumnLayout {
     // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NText.qml
     NText {
       text: "Miscellaneous"
-      color: AtmoColor.mSecondary
-      Layout.topMargin: Style.marginM
-      Layout.bottomMargin: Style.marginM
+      color: root.theme.mSecondary
+      Layout.topMargin: root.theme.marginM
+      Layout.bottomMargin: root.theme.marginM
     }
 
     NDivider {

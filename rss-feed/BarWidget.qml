@@ -7,6 +7,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -149,11 +150,11 @@ Item {
         _seenInitialUnreadSet = true;
     }
 
-    readonly property real visualContentWidth: rowLayout.implicitWidth + (unreadCount > 0 ? Style.marginM * 2 : Style.marginS)
-    readonly property real visualContentHeight: rowLayout.implicitHeight + (unreadCount > 0 ? Style.marginM * 2 : Style.marginS)
+    readonly property real visualContentWidth: rowLayout.implicitWidth + (unreadCount > 0 ? root.theme.marginM * 2 : root.theme.marginS)
+    readonly property real visualContentHeight: rowLayout.implicitHeight + (unreadCount > 0 ? root.theme.marginM * 2 : root.theme.marginS)
 
-    readonly property real contentWidth: Math.max(48, isVertical ? (root.layout?.capsuleHeight ?? Style.capsuleHeight) : visualContentWidth)
-    readonly property real contentHeight: Math.max(28, isVertical ? visualContentHeight : (root.layout?.capsuleHeight ?? Style.capsuleHeight))
+    readonly property real contentWidth: Math.max(48, isVertical ? (root.layout?.capsuleHeight ?? root.theme.capsuleHeight) : visualContentWidth)
+    readonly property real contentHeight: Math.max(28, isVertical ? visualContentHeight : (root.layout?.capsuleHeight ?? root.theme.capsuleHeight))
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
@@ -374,24 +375,24 @@ Item {
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        radius: Style.radiusM
-        color: Style.capsuleColor
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        radius: root.theme.radiusM
+        color: root.theme.capsuleColor
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         RowLayout {
             id: rowLayout
             anchors.centerIn: parent
-            spacing: unreadCount > 0 ? Style.marginS : 0
+            spacing: unreadCount > 0 ? root.theme.marginS : 0
 
             AtmoIcon {
                 icon: "rss"
-                pointSize: root.layout?.barFontSize ?? Style.barFontSize
-                color: error ? AtmoColor.mOnError : loading ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+                pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
+                color: error ? root.theme.mOnError : loading ? root.theme.mPrimary : root.theme.mOnSurface
 
                 NumberAnimation on opacity {
                     running: loading
@@ -409,7 +410,7 @@ Item {
                 width: unreadCount > 0 ? (badgeText.implicitWidth + 8) : 0
                 height: unreadCount > 0 ? (badgeText.implicitHeight + 6) : 0
                 radius: height * 0.5
-                color: error ? AtmoColor.mError : AtmoColor.mPrimary
+                color: error ? root.theme.mError : root.theme.mPrimary
                 Layout.preferredWidth: width
                 Layout.preferredHeight: height
 
@@ -419,8 +420,8 @@ Item {
                     id: badgeText
                     anchors.centerIn: parent
                     text: unreadCount > 99 ? "99+" : unreadCount.toString()
-                    pointSize: root.layout?.barFontSize ?? Style.barFontSize
-                    color: error ? AtmoColor.mOnError : AtmoColor.mOnPrimary
+                    pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
+                    color: error ? root.theme.mOnError : root.theme.mOnPrimary
                 }
 
                 SequentialAnimation {

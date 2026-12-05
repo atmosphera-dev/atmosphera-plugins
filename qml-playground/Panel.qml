@@ -3,19 +3,19 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.Plugins
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   required property var pluginApi
   readonly property var engine: pluginApi?.mainInstance?.backend ?? null
   readonly property var geometryPlaceholder: root
   readonly property bool allowAttach: true
-  readonly property real contentPreferredWidth: 660 * Style.uiScaleRatio
-  readonly property real contentPreferredHeight: 560 * Style.uiScaleRatio
+  readonly property real contentPreferredWidth: 660 * root.theme.uiScaleRatio
+  readonly property real contentPreferredHeight: 560 * root.theme.uiScaleRatio
   property string selectedKey: ""
   property string confirmingKey: ""
   property var entries: []
@@ -59,13 +59,13 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: Style.marginL
-    spacing: Style.marginM
+    anchors.margins: root.theme.marginL
+    spacing: root.theme.marginM
 
     NText {
       Layout.fillWidth: true
-      pointSize: Style.fontSizeXL
-      font.weight: Style.fontWeightSemiBold
+      pointSize: root.theme.fontSizeXL
+      font.weight: root.theme.fontWeightSemiBold
       text: root.tr("title")
     }
 
@@ -85,7 +85,7 @@ Item {
 
       ColumnLayout {
         width: scroll.availableWidth
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         Repeater {
           id: catalog
@@ -111,7 +111,7 @@ Item {
                 Layout.fillWidth: true
                 NText {
                   Layout.fillWidth: true
-                  font.weight: Style.fontWeightSemiBold
+                  font.weight: root.theme.fontWeightSemiBold
                   text: pluginRow.modelData.name
                 }
                 NText {
@@ -172,7 +172,7 @@ Item {
             NText {
               Layout.fillWidth: true
               visible: !!pluginRow.conflictInfo
-              color: AtmoColor.mError
+              color: root.theme.mError
               text: pluginRow.conflictInfo ? root.tr("conflict", {version: pluginRow.conflictInfo.upstreamVersion}) : ""
             }
             Repeater {

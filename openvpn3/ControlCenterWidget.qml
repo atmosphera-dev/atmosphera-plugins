@@ -1,11 +1,11 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 // Custom control-center button so we can use the OpenVPN brand icon
 // (AtmoIconButtonHot only accepts built-in icon names)
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property ShellScreen screen
@@ -26,8 +26,8 @@ Item {
     readonly property color iconColor: {
         const key = isConnected ? connectedColor : disconnectedColor
         if (!key || key === "none")
-            return mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mPrimary
-        return AtmoColor.resolveColorKeyOptional(key) ?? AtmoColor.mPrimary
+            return mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mPrimary
+        return root.theme.resolveColorKeyOptional(key) ?? root.theme.mPrimary
     }
 
     function tipText() {
@@ -57,17 +57,18 @@ Item {
         return lines.join("\n")
     }
 
-    implicitWidth: Style.baseWidgetSize
-    implicitHeight: Style.baseWidgetSize
+    implicitWidth: root.theme.baseWidgetSize
+    implicitHeight: root.theme.baseWidgetSize
 
     Rectangle {
         anchors.fill: parent
-        radius: Style.radiusM
-        color: mouseArea.containsMouse ? AtmoColor.mHover : "transparent"
+        radius: root.theme.radiusM
+        color: mouseArea.containsMouse ? root.theme.mHover : "transparent"
 
         OpenVpnIcon {
+            theme: root.theme
             anchors.centerIn: parent
-            pointSize: Style.fontSizeXXL
+            pointSize: root.theme.fontSizeXXL
             applyUiScale: false
             color: root.iconColor
             opacity: root.isLoading ? 0.5 : 1.0

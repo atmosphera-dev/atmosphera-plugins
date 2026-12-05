@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -27,7 +28,7 @@ ColumnLayout {
   readonly property string micFilterRegex: root.micFilterRegexField?.value ?? defaults.micFilterRegex
   readonly property string camFilterRegex: root.camFilterRegexField?.value ?? defaults.camFilterRegex
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     Layout.fillWidth: true
@@ -41,7 +42,7 @@ ColumnLayout {
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     NPluginSettingsField {
@@ -102,8 +103,8 @@ ColumnLayout {
         description: pluginApi?.tr("settings.inactiveColor.desc")
         currentKey: root.inactiveColor
         onSelected: key => root.inactiveColorField.set(key)
-        noneColor: Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.3)
-        noneOnColor: Qt.alpha(AtmoColor.mOnSurface, 0.7)
+        noneColor: Qt.alpha(root.theme.mOnSurfaceVariant, 0.3)
+        noneOnColor: Qt.alpha(root.theme.mOnSurface, 0.7)
       }
     }
 
@@ -115,7 +116,7 @@ ColumnLayout {
 
         model: {
           const labels = ["XXS", "XS", "S", "M", "L", "XL"];
-          const values = [Style.marginXXS, Style.marginXS, Style.marginS, Style.marginM, Style.marginL, Style.marginXL];
+          const values = [root.theme.marginXXS, root.theme.marginXS, root.theme.marginS, root.theme.marginM, root.theme.marginL, root.theme.marginXL];
 
           const result = [];
           for (var i = 0; i < labels.length; ++i) {

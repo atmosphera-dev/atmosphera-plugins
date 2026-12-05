@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
   width: 560
 
   required property var pluginApi
@@ -67,14 +67,14 @@ ColumnLayout {
     visible: root.pluginApi?.scopeKind === "instance"
     Layout.fillWidth: true
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     text: root.pluginApi.tr("settings.shared-effect")
   }
 
   NBox {
     visible: root.service?.websocketSupportMissing || root.service?.websocketConfigMissing
     Layout.fillWidth: true
-    implicitHeight: warningColumn.implicitHeight + Style.marginXL
+    implicitHeight: warningColumn.implicitHeight + root.theme.marginXL
 
     ColumnLayout {
       id: warningColumn
@@ -82,19 +82,19 @@ ColumnLayout {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
-      spacing: Style.marginXS
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginXS
 
       NText {
         text: root.service?.websocketSupportMissing ? root.pluginApi.tr("settings.runtime.qt_websockets_missing_title") : root.pluginApi.tr("settings.runtime.websocket_config_missing_title")
-        font.weight: Style.fontWeightSemiBold
-        color: AtmoColor.mPrimary
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.theme.mPrimary
       }
 
       NText {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         text: root.service?.websocketSupportMissing ? root.pluginApi.tr("settings.runtime.qt_websockets_missing") : root.pluginApi.tr("settings.runtime.websocket_config_missing")
       }
     }
@@ -102,7 +102,7 @@ ColumnLayout {
 
   NBox {
     Layout.fillWidth: true
-    implicitHeight: behaviorSection.implicitHeight + Style.marginXL
+    implicitHeight: behaviorSection.implicitHeight + root.theme.marginXL
 
     ColumnLayout {
       id: behaviorSection
@@ -110,20 +110,20 @@ ColumnLayout {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: root.pluginApi.tr("settings.sections.behavior.label")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightSemiBold
-        color: AtmoColor.mPrimary
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.theme.mPrimary
       }
 
       NText {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         text: root.pluginApi.tr("settings.sections.behavior.description")
       }
 
@@ -193,7 +193,7 @@ ColumnLayout {
 
   NBox {
     Layout.fillWidth: true
-    implicitHeight: barSection.implicitHeight + Style.marginXL
+    implicitHeight: barSection.implicitHeight + root.theme.marginXL
 
     ColumnLayout {
       id: barSection
@@ -201,20 +201,20 @@ ColumnLayout {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: root.pluginApi.tr("settings.sections.bar.label")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightSemiBold
-        color: AtmoColor.mPrimary
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.theme.mPrimary
       }
 
       NText {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         text: root.pluginApi.tr("settings.sections.bar.description")
       }
 
@@ -304,7 +304,7 @@ ColumnLayout {
 
   NBox {
     Layout.fillWidth: true
-    implicitHeight: controlCenterSection.implicitHeight + Style.marginXL
+    implicitHeight: controlCenterSection.implicitHeight + root.theme.marginXL
 
     ColumnLayout {
       id: controlCenterSection
@@ -312,20 +312,20 @@ ColumnLayout {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: root.pluginApi.tr("settings.sections.control_center.label")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightSemiBold
-        color: AtmoColor.mPrimary
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.theme.mPrimary
       }
 
       NText {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         text: root.pluginApi.tr("settings.sections.control_center.description")
       }
 
@@ -377,7 +377,7 @@ ColumnLayout {
 
   NBox {
     Layout.fillWidth: true
-    implicitHeight: videosSection.implicitHeight + Style.marginXL
+    implicitHeight: videosSection.implicitHeight + root.theme.marginXL
 
     ColumnLayout {
       id: videosSection
@@ -385,20 +385,20 @@ ColumnLayout {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: root.pluginApi.tr("settings.sections.videos.label")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightSemiBold
-        color: AtmoColor.mPrimary
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.theme.mPrimary
       }
 
       NText {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         text: root.pluginApi.tr("settings.sections.videos.description")
       }
 

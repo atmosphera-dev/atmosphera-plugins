@@ -1,17 +1,19 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 420 * Style.uiScaleRatio
-    property real contentPreferredHeight: 550 * Style.uiScaleRatio
+    property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 550 * root.theme.uiScaleRatio
     readonly property bool allowAttach: true
 
     anchors.fill: parent
@@ -26,12 +28,12 @@ Item {
     // Priority colors
     function priorityColor(priority) {
         switch (priority) {
-            case 1: return AtmoColor.mOnSurfaceVariant  // min
-            case 2: return AtmoColor.mOnSurfaceVariant  // low
-            case 3: return AtmoColor.mOnSurface         // default
+            case 1: return root.theme.mOnSurfaceVariant  // min
+            case 2: return root.theme.mOnSurfaceVariant  // low
+            case 3: return root.theme.mOnSurface         // default
             case 4: return "#FB8C00" // high
-            case 5: return AtmoColor.mError             // urgent
-            default: return AtmoColor.mOnSurface
+            case 5: return root.theme.mError             // urgent
+            default: return root.theme.mOnSurface
         }
     }
 
@@ -71,32 +73,32 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginM
 
             // --- Header ---
             NBox {
                 Layout.fillWidth: true
-                Layout.preferredHeight: headerContent.implicitHeight + Style.marginL
+                Layout.preferredHeight: headerContent.implicitHeight + root.theme.marginL
 
                 RowLayout {
                     id: headerContent
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     AtmoIcon {
                         icon: "bell"
-                        width: Style.fontSizeXXL
+                        width: root.theme.fontSizeXXL
                         height: width
-                        color: AtmoColor.mPrimary
+                        color: root.theme.mPrimary
                     }
 
                     NText {
                         text: pluginApi?.tr("panel.title")
-                        pointSize: Style.fontSizeL
-                        font.weight: Style.fontWeightBold
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeL
+                        font.weight: root.theme.fontWeightBold
+                        color: root.theme.mOnSurface
                         Layout.fillWidth: true
                     }
 
@@ -104,7 +106,7 @@ Item {
                         tooltipApi: root.pluginApi
                         icon: "circle-check"
                         tooltipText: pluginApi?.tr("panel.markAllRead")
-                        baseSize: Style.baseWidgetSize * 0.8
+                        baseSize: root.theme.baseWidgetSize * 0.8
                         onClicked: {
                             if (main) main.markAllAsRead();
                         }
@@ -114,7 +116,7 @@ Item {
                         tooltipApi: root.pluginApi
                         icon: "refresh"
                         tooltipText: pluginApi?.tr("panel.refresh")
-                        baseSize: Style.baseWidgetSize * 0.8
+                        baseSize: root.theme.baseWidgetSize * 0.8
                         onClicked: {
                             if (main) main.pollMessages();
                         }
@@ -124,7 +126,7 @@ Item {
                         tooltipApi: root.pluginApi
                         icon: "x"
                         tooltipText: pluginApi?.tr("panel.close")
-                        baseSize: Style.baseWidgetSize * 0.8
+                        baseSize: root.theme.baseWidgetSize * 0.8
                         onClicked: {
                             if (pluginApi)
                                 pluginApi.withCurrentScreen(s => pluginApi.closePanel(s));
@@ -137,33 +139,33 @@ Item {
             NBox {
                 visible: errorMessage.length > 0
                 Layout.fillWidth: true
-                Layout.preferredHeight: errorRow.implicitHeight + Style.marginL
+                Layout.preferredHeight: errorRow.implicitHeight + root.theme.marginL
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: Style.radiusS
-                    color: Qt.alpha(AtmoColor.mError, 0.1)
-                    border.width: Style.borderS
-                    border.color: AtmoColor.mError
+                    radius: root.theme.radiusS
+                    color: Qt.alpha(root.theme.mError, 0.1)
+                    border.width: root.theme.borderS
+                    border.color: root.theme.mError
                 }
 
                 RowLayout {
                     id: errorRow
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     AtmoIcon {
                         icon: "alert-triangle"
-                        width: Style.fontSizeL
+                        width: root.theme.fontSizeL
                         height: width
-                        color: AtmoColor.mError
+                        color: root.theme.mError
                     }
 
                     NText {
                         text: errorMessage
-                        color: AtmoColor.mError
-                        pointSize: Style.fontSizeS
+                        color: root.theme.mError
+                        pointSize: root.theme.fontSizeS
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -178,34 +180,34 @@ Item {
                 horizontalPolicy: ScrollBar.AlwaysOff
                 verticalPolicy: ScrollBar.AsNeeded
                 reserveScrollbarSpace: false
-                gradientColor: AtmoColor.mSurface
+                gradientColor: root.theme.mSurface
 
                 ColumnLayout {
                     width: contentScroll.availableWidth
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     // Loading state
                     NBox {
                         visible: isLoading && messages.length === 0
                         Layout.fillWidth: true
-                        Layout.preferredHeight: loadingCol.implicitHeight + Style.marginXL
+                        Layout.preferredHeight: loadingCol.implicitHeight + root.theme.marginXL
 
                         ColumnLayout {
                             id: loadingCol
                             anchors.centerIn: parent
-                            spacing: Style.marginL
+                            spacing: root.theme.marginL
 
                             NBusyIndicator {
                                 running: true
-                                color: AtmoColor.mPrimary
-                                size: Style.baseWidgetSize
+                                color: root.theme.mPrimary
+                                size: root.theme.baseWidgetSize
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             NText {
                                 text: pluginApi?.tr("panel.loading")
-                                pointSize: Style.fontSizeM
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeM
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
                         }
@@ -215,33 +217,33 @@ Item {
                     NBox {
                         visible: !isLoading && topics.length === 0
                         Layout.fillWidth: true
-                        Layout.preferredHeight: noTopicsCol.implicitHeight + Style.marginXL
+                        Layout.preferredHeight: noTopicsCol.implicitHeight + root.theme.marginXL
 
                         ColumnLayout {
                             id: noTopicsCol
                             anchors.centerIn: parent
-                            spacing: Style.marginL
-                            width: parent.width - Style.marginXL
+                            spacing: root.theme.marginL
+                            width: parent.width - root.theme.marginXL
 
                             AtmoIcon {
                                 icon: "bell-off"
                                 width: 48
                                 height: 48
-                                color: AtmoColor.mOnSurfaceVariant
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             NText {
                                 text: pluginApi?.tr("panel.noTopics")
-                                pointSize: Style.fontSizeL
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeL
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             NText {
                                 text: pluginApi?.tr("panel.noTopicsHint")
-                                pointSize: Style.fontSizeS
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeS
+                                color: root.theme.mOnSurfaceVariant
                                 wrapMode: Text.Wrap
                                 horizontalAlignment: Text.AlignHCenter
                                 Layout.fillWidth: true
@@ -253,33 +255,33 @@ Item {
                     NBox {
                         visible: !isLoading && topics.length > 0 && messages.length === 0 && errorMessage.length === 0
                         Layout.fillWidth: true
-                        Layout.preferredHeight: emptyCol.implicitHeight + Style.marginXL
+                        Layout.preferredHeight: emptyCol.implicitHeight + root.theme.marginXL
 
                         ColumnLayout {
                             id: emptyCol
                             anchors.centerIn: parent
-                            spacing: Style.marginL
-                            width: parent.width - Style.marginXL
+                            spacing: root.theme.marginL
+                            width: parent.width - root.theme.marginXL
 
                             AtmoIcon {
                                 icon: "inbox"
                                 width: 48
                                 height: 48
-                                color: AtmoColor.mOnSurfaceVariant
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             NText {
                                 text: pluginApi?.tr("panel.empty")
-                                pointSize: Style.fontSizeL
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeL
+                                color: root.theme.mOnSurfaceVariant
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             NText {
                                 text: pluginApi?.tr("panel.emptyHint")
-                                pointSize: Style.fontSizeS
-                                color: AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeS
+                                color: root.theme.mOnSurfaceVariant
                                 wrapMode: Text.Wrap
                                 horizontalAlignment: Text.AlignHCenter
                                 Layout.fillWidth: true
@@ -292,11 +294,12 @@ Item {
                         model: messages
 
                         NBox {
+                            required property var modelData
                             id: messageItem
                             Layout.fillWidth: true
-                            Layout.leftMargin: Style.marginXS
-                            Layout.rightMargin: Style.marginXS
-                            implicitHeight: messageCol.implicitHeight + Style.marginL
+                            Layout.leftMargin: root.theme.marginXS
+                            Layout.rightMargin: root.theme.marginXS
+                            implicitHeight: messageCol.implicitHeight + root.theme.marginL
 
                             readonly property bool isRead: main ? main.isMessageRead(modelData.id) : false
                             readonly property real itemOpacity: isRead ? 0.6 : 1.0
@@ -304,13 +307,13 @@ Item {
                             ColumnLayout {
                                 id: messageCol
                                 anchors.fill: parent
-                                anchors.margins: Style.marginM
-                                spacing: Style.marginXS
+                                anchors.margins: root.theme.marginM
+                                spacing: root.theme.marginXS
 
                                 // Top row: topic badge + time + priority
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: Style.marginS
+                                    spacing: root.theme.marginS
 
                                     // Unread dot
                                     Rectangle {
@@ -318,25 +321,25 @@ Item {
                                         width: 8
                                         height: 8
                                         radius: width / 2
-                                        color: AtmoColor.mPrimary
+                                        color: root.theme.mPrimary
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
                                     // Topic badge
                                     Rectangle {
-                                        color: Qt.alpha(AtmoColor.mPrimary, 0.15)
-                                        radius: Style.radiusS
-                                        width: topicText.implicitWidth + Style.marginS * 2
-                                        height: topicText.implicitHeight + Style.marginXXS * 2
+                                        color: Qt.alpha(root.theme.mPrimary, 0.15)
+                                        radius: root.theme.radiusS
+                                        width: topicText.implicitWidth + root.theme.marginS * 2
+                                        height: topicText.implicitHeight + root.theme.marginXXS * 2
                                         Layout.alignment: Qt.AlignVCenter
 
                                         NText {
                                             id: topicText
                                             anchors.centerIn: parent
                                             text: modelData.topic || ""
-                                            pointSize: Style.fontSizeXXS
-                                            color: AtmoColor.mPrimary
-                                            font.weight: Style.fontWeightMedium
+                                            pointSize: root.theme.fontSizeXXS
+                                            color: root.theme.mPrimary
+                                            font.weight: root.theme.fontWeightMedium
                                             opacity: messageItem.itemOpacity
                                         }
                                     }
@@ -345,18 +348,18 @@ Item {
                                     Rectangle {
                                         visible: modelData.priority !== 3 && modelData.priority !== undefined
                                         color: Qt.alpha(priorityColor(modelData.priority), 0.15)
-                                        radius: Style.radiusS
-                                        width: prioText.implicitWidth + Style.marginS * 2
-                                        height: prioText.implicitHeight + Style.marginXXS * 2
+                                        radius: root.theme.radiusS
+                                        width: prioText.implicitWidth + root.theme.marginS * 2
+                                        height: prioText.implicitHeight + root.theme.marginXXS * 2
                                         Layout.alignment: Qt.AlignVCenter
 
                                         NText {
                                             id: prioText
                                             anchors.centerIn: parent
                                             text: priorityLabel(modelData.priority)
-                                            pointSize: Style.fontSizeXXS
+                                            pointSize: root.theme.fontSizeXXS
                                             color: priorityColor(modelData.priority)
-                                            font.weight: Style.fontWeightMedium
+                                            font.weight: root.theme.fontWeightMedium
                                         }
                                     }
 
@@ -365,8 +368,8 @@ Item {
                                     // Timestamp
                                     NText {
                                         text: formatRelativeTime(modelData.time)
-                                        pointSize: Style.fontSizeXXS
-                                        color: AtmoColor.mOnSurfaceVariant
+                                        pointSize: root.theme.fontSizeXXS
+                                        color: root.theme.mOnSurfaceVariant
                                         opacity: messageItem.itemOpacity
                                     }
                                 }
@@ -375,9 +378,9 @@ Item {
                                 NText {
                                     visible: modelData.title && modelData.title.length > 0
                                     text: modelData.title || ""
-                                    pointSize: Style.fontSizeM
-                                    font.weight: Style.fontWeightBold
-                                    color: AtmoColor.mOnSurface
+                                    pointSize: root.theme.fontSizeM
+                                    font.weight: root.theme.fontWeightBold
+                                    color: root.theme.mOnSurface
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                     opacity: messageItem.itemOpacity
@@ -387,8 +390,8 @@ Item {
                                 NText {
                                     visible: modelData.message && modelData.message.length > 0
                                     text: modelData.message || ""
-                                    pointSize: Style.fontSizeS
-                                    color: AtmoColor.mOnSurface
+                                    pointSize: root.theme.fontSizeS
+                                    color: root.theme.mOnSurface
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                     opacity: messageItem.itemOpacity
@@ -398,23 +401,24 @@ Item {
                                 Flow {
                                     visible: modelData.tags && modelData.tags.length > 0
                                     Layout.fillWidth: true
-                                    spacing: Style.marginXXS
+                                    spacing: root.theme.marginXXS
 
                                     Repeater {
                                         model: modelData.tags || []
 
                                         Rectangle {
-                                            color: Qt.alpha(AtmoColor.mSecondary, 0.1)
-                                            radius: Style.radiusS
-                                            width: tagLabel.implicitWidth + Style.marginXS * 2
+                                            required property var modelData
+                                            color: Qt.alpha(root.theme.mSecondary, 0.1)
+                                            radius: root.theme.radiusS
+                                            width: tagLabel.implicitWidth + root.theme.marginXS * 2
                                             height: tagLabel.implicitHeight + 2
 
                                             NText {
                                                 id: tagLabel
                                                 anchors.centerIn: parent
                                                 text: modelData
-                                                pointSize: Style.fontSizeXXS
-                                                color: AtmoColor.mSecondary
+                                                pointSize: root.theme.fontSizeXXS
+                                                color: root.theme.mSecondary
                                             }
                                         }
                                     }
@@ -423,7 +427,7 @@ Item {
                                 // Action buttons row
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: Style.marginS
+                                    spacing: root.theme.marginS
 
                                     NButton {
                                         visible: modelData.click && modelData.click.length > 0
@@ -448,8 +452,8 @@ Item {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 propagateComposedEvents: true
-                                onEntered: parent.color = Qt.lighter(AtmoColor.mSurface, 1.05)
-                                onExited: parent.color = AtmoColor.mSurface
+                                onEntered: parent.color = Qt.lighter(root.theme.mSurface, 1.05)
+                                onExited: parent.color = root.theme.mSurface
                                 onClicked: mouse => mouse.accepted = false
                                 onPressed: mouse => mouse.accepted = false
                                 onReleased: mouse => mouse.accepted = false

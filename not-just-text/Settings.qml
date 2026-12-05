@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -29,7 +29,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NPluginSettingsField {
     field: root.fortuneEnabledField
@@ -102,7 +102,7 @@ ColumnLayout {
   ColumnLayout {
     Layout.fillWidth: true
     visible: root.editFortuneEnabled
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.fortuneMaxLength.label", {

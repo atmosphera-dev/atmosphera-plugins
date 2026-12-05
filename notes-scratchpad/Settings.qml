@@ -8,6 +8,7 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var panelWidthField: pluginApi?.field("panelWidth") ?? null
@@ -26,7 +27,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // Check file path writability
   Process {
@@ -66,15 +67,15 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginL
+    spacing: root.theme.marginL
 
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NText {
         text: (pluginApi?.tr("settings.panel_dimensions.width") || "Width") + ": " + root.panelWidth + "px"
-        pointSize: Style.fontSizeM
+        pointSize: root.theme.fontSizeM
       }
 
       NPluginSettingsField {
@@ -96,11 +97,11 @@ ColumnLayout {
 
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NText {
         text: (pluginApi?.tr("settings.panel_dimensions.height") || "Height") + ": " + root.panelHeight + "px"
-        pointSize: Style.fontSizeM
+        pointSize: root.theme.fontSizeM
       }
 
       NPluginSettingsField {
@@ -123,8 +124,8 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
-    Layout.topMargin: Style.marginM
+    spacing: root.theme.marginS
+    Layout.topMargin: root.theme.marginM
 
     NPluginSettingsField {
       field: root.filePathField
@@ -144,26 +145,26 @@ ColumnLayout {
     NText {
       visible: root.filePath !== "" && !root.filePathWritable
       text: pluginApi?.tr("settings.file_storage.not_writable") || "⚠ Warning: No write permission for this location"
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mError
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mError
       Layout.fillWidth: true
     }
   }
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
-    Layout.topMargin: Style.marginM
+    spacing: root.theme.marginS
+    Layout.topMargin: root.theme.marginM
 
     NText {
       text: pluginApi?.tr("settings.text_appearance.title") || "Text Appearance"
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       font.weight: Font.DemiBold
     }
 
     NText {
       text: (pluginApi?.tr("settings.text_appearance.font_size") || "Font Size") + ": " + root.fontSize + "px"
-      pointSize: Style.fontSizeM
+      pointSize: root.theme.fontSizeM
     }
 
     NPluginSettingsField {
@@ -196,8 +197,8 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
-    Layout.topMargin: Style.marginL
+    spacing: root.theme.marginS
+    Layout.topMargin: root.theme.marginL
 
     NLabel {
       label: pluginApi?.tr("settings.keyboard_shortcut.title") || "Keyboard Shortcut"
@@ -206,23 +207,23 @@ ColumnLayout {
 
     Rectangle {
       Layout.fillWidth: true
-      Layout.preferredHeight: commandText.implicitHeight + Style.marginM * 2
-      color: AtmoColor.mSurfaceVariant
-      radius: Style.radiusM
+      Layout.preferredHeight: commandText.implicitHeight + root.theme.marginM * 2
+      color: root.theme.mSurfaceVariant
+      radius: root.theme.radiusM
 
       TextEdit {
         id: commandText
         anchors.fill: parent
-        anchors.margins: Style.marginM
+        anchors.margins: root.theme.marginM
         text: "qs -c noctalia-shell ipc call plugin:notes-scratchpad togglePanel"
-        font.pointSize: Style.fontSizeS
+        font.pointSize: root.theme.fontSizeS
         font.family: Settings.data.ui.fontFixed
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
         wrapMode: TextEdit.WrapAnywhere
         readOnly: true
         selectByMouse: true
-        selectionColor: AtmoColor.mPrimary
-        selectedTextColor: AtmoColor.mOnPrimary
+        selectionColor: root.theme.mPrimary
+        selectedTextColor: root.theme.mOnPrimary
       }
     }
   }
