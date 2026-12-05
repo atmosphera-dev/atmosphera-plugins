@@ -43,7 +43,7 @@ Item {
     property real scaling: 1.0
 
     readonly property int iconSize: Math.round(18 * scaling)
-    readonly property string barPosition: root.layout?.barPosition ?? Settings.data.bar.position
+    readonly property string barPosition: root.layout?.barPosition ?? "none"
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
     readonly property string verticalTooltipSide: barPosition === "left" ? "right" : "left"
     readonly property real capsuleThickness: root.layout?.capsuleHeight ?? root.theme.capsuleHeight

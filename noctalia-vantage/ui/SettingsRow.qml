@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Widgets
-import qs.Services.UI
 import qs.Services.System
+import "TooltipSide.js" as TooltipSide
 
 Item {
     property var theme
@@ -29,7 +29,9 @@ Item {
         anchors.fill: parent
 
         onEntered: {
-            root.tooltipApi?.showTooltip?.(root, root.tooltip, { side: BarService.getTooltipDirection() });
+            root.tooltipApi?.showTooltip?.(root, root.tooltip, {
+                side: TooltipSide.oppositeBarEdge(root.tooltipApi?.globalBarEdge)
+            });
         }
 
         onExited: {

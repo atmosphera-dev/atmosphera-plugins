@@ -20,7 +20,8 @@ The harness uses three fresh Quickshell processes with one disposable profile
 and local catalog. It checks plan 6.3 cases 1-10 plus Keep Editing and busy
 target cancellation (11-12). It compares the live fixture's sibling values,
 revision paths, installed versions, Git refs/parents, and the final disk state.
-The conflict case observes the real ToastService notification signal. Keep
+The conflict case observes the real ToastService notification signal through
+the repository-level `tests/qml-playground/probe.qml`, outside the plugin payload. Keep
 Editing uses a real Settings popup; a held retirement supplies the busy case.
 Logs are `prepare.log`, `exercise.log`, and `remove.log` in the output directory;
 successful execution ends with `PASS: playground cases 1-12 ...`.

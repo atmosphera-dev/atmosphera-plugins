@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
-import qs.Services.UI
 import qs.Widgets
 import "lib/Ui.js" as Ui
 
@@ -18,7 +16,7 @@ Item {
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? false
 
   readonly property var service: root.pluginApi?.mainInstance?.settingsConsumerFor(root.pluginApi.settingsContext)
   readonly property bool actionBusy: root.service?.actionBusy ?? false
@@ -42,7 +40,7 @@ Item {
   })
 
   readonly property string screenName: root.screen?.name ?? ""
-  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(root.screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? "none"
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (root.barPosition === "left" || root.barPosition === "right")
   readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(root.screenName)
   readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(root.screenName)

@@ -83,11 +83,15 @@ Item {
         }
 
         AtmoIconButton {
+          id: settingsButton
           tooltipApi: root.pluginApi
           icon: "settings"
           tooltipText: root.pluginApi?.tr("panel.actions.open_settings") ?? ""
           Layout.alignment: Qt.AlignTop
-          onClicked: root.service?.openSettingsForCurrentContext()
+          onClicked: {
+            if (root.service?.current)
+              root.pluginApi.openSettings(settingsButton, {closeSource: true})
+          }
         }
       }
 
