@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import "../editor" as Editor
 import "../editor/Documents.js" as Documents
+import "../Preview.js" as Preview
 
 Item {
   width: 280
@@ -69,6 +70,42 @@ Item {
       compare(Documents.diagnosticTarget(tab, "catalog:clock", error), null);
       compare(Documents.diagnosticTarget(tab, tab.key, {relativeFile: "Other.js"}), null);
       compare(Documents.diagnosticTarget(null, tab.key, error), null);
+    }
+
+    function test_previewDiagnostics_promoteLinkedScriptError() {
+      const root = "/candidate dir/plugin:weather";
+      const panel = {relativeFile: "Panel.qml", line: 6, column: 1,
+        message: "Script file:///candidate%20dir/plugin%3Aweather/modules/Forecast.js unavailable"};
+      const forecast = {relativeFile: "modules/Forecast.js", line: 5, column: 44, message: "Expected token `,'"};
+      const bar = Object.assign({}, panel, {relativeFile: "BarWidget.qml", line: 5});
+      const feedback = Preview.feedback({generation: 1, root}, [
+        {generation: 1, status: "failed", errors: [bar, forecast]},
+        {generation: 1, status: "failed", errors: [panel, forecast]}
+      ]);
+      const error = Preview.diagnostic(feedback.errors, "Panel.qml");
+      compare(error.relativeFile, forecast.relativeFile);
+      compare(error.line, 5);
+      compare(error.column, 44);
+      compare(error.message, forecast.message);
+      compare(error.importer.relativeFile, "Panel.qml");
+      compare(error.importer.line, 6);
+      compare(error.importer.column, 1);
+      compare(Preview.diagnostic(feedback.errors, "BarWidget.qml").importer.relativeFile, "BarWidget.qml");
+      compare(Preview.diagnostic(feedback.errors, forecast.relativeFile).relativeFile, forecast.relativeFile);
+    }
+
+    function test_previewDiagnostics_leaveUnlinkedErrorsAlone() {
+      const root = "/candidate";
+      const panel = {relativeFile: "Panel.qml", line: 6, column: 1,
+        message: "Script file:///other/modules/Forecast.js unavailable"};
+      const forecast = {relativeFile: "modules/Forecast.js", line: 5, column: 44, message: "Expected token `,'"};
+      const fileOnly = {relativeFile: "modules/Forecast.js", message: "Could not load"};
+      const own = {relativeFile: "Panel.qml", line: 16, column: 8, message: "Expected token `)'"};
+      compare(Preview.parseDiagnosticChains([panel, forecast], root), [panel, forecast]);
+      const importer = Object.assign({}, panel, {message: "Script file:///candidate/modules/Forecast.js unavailable"});
+      compare(Preview.parseDiagnosticChains([importer, fileOnly], root), [importer, fileOnly]);
+      compare(Preview.diagnostic(Preview.parseDiagnosticChains([importer], root), "Panel.qml"), importer);
+      compare(Preview.diagnostic(Preview.parseDiagnosticChains([importer, forecast, own], root), "Panel.qml"), own);
     }
   }
 }

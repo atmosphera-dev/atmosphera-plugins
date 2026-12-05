@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import "Documents.js" as Documents
 import "ConflictSessions.js" as ConflictSessions
+import "../Preview.js" as Preview
 
 Item {
   id: root
@@ -17,7 +18,8 @@ Item {
   required property var isDirty
   required property string draftStatus
   required property bool canApply
-  required property var diagnostic
+  required property var diagnostics
+  readonly property var diagnostic: Preview.diagnostic(diagnostics, document?.file)
   required property var libraryCatalog
   required property var libraryStatus
   required property var libraryActions
@@ -43,13 +45,14 @@ Item {
   objectName: "playgroundEditorPane"
 
   onDocumentChanged: if (pendingDiagnosticJump) Qt.callLater(root.finishDiagnosticJump)
-  onDiagnosticChanged: root.pendingDiagnosticJump = null
+  onDiagnosticsChanged: root.pendingDiagnosticJump = null
   onActiveConflictChanged: root.pendingDiagnosticJump = null
 
   function activateDiagnostic() {
     if (!diagnosticStrip.enabled || !diagnosticStrip.visible)
       return;
     const error = root.diagnostic;
+    const diagnostics = root.diagnostics;
     const key = root.document.key;
     if (root.document.file === error.relativeFile) {
       codeEditor.jumpToLine(error.line);
@@ -57,8 +60,8 @@ Item {
     }
     root.tabRequested(key, error.relativeFile);
     const request = Documents.diagnosticTarget(root.document, key, error);
-    if (request && root.diagnostic === error) {
-      root.pendingDiagnosticJump = {key, error, request};
+    if (request && root.diagnostics === diagnostics) {
+      root.pendingDiagnosticJump = {key, error, request, diagnostics};
       Qt.callLater(root.finishDiagnosticJump);
     }
   }
@@ -67,7 +70,7 @@ Item {
     const jump = root.pendingDiagnosticJump;
     if (!jump)
       return;
-    if (root.diagnostic !== jump.error || Documents.diagnosticTarget(root.document, jump.key, jump.error) !== jump.request) {
+    if (root.diagnostics !== jump.diagnostics || Documents.diagnosticTarget(root.document, jump.key, jump.error) !== jump.request) {
       root.pendingDiagnosticJump = null;
       return;
     }
@@ -382,9 +385,10 @@ Item {
         && (root.diagnostic.relativeFile !== root.document?.file || codeEditor.visible)
       hoverEnabled: enabled
       Accessible.role: enabled ? Accessible.Button : Accessible.StaticText
-      text: root.diagnostic ? root.tr(hasLocation ? "editor.error-location" : "editor.error-file", {
+      text: root.diagnostic ? root.tr(root.diagnostic.importer ? "editor.error-import" : hasLocation ? "editor.error-location" : "editor.error-file", {
         file: root.diagnostic.relativeFile, line: root.diagnostic.line, column: root.diagnostic.column ?? "-",
-        message: root.diagnostic.message}) : ""
+        message: root.diagnostic.message, importer: root.diagnostic.importer?.relativeFile,
+        importLine: root.diagnostic.importer?.line, importColumn: root.diagnostic.importer?.column ?? "-"}) : ""
       onClicked: root.activateDiagnostic()
 
       HoverHandler {

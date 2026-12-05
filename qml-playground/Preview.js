@@ -44,17 +44,41 @@ function appliedGate(states) {
   return !states.some(state => ["loading", "failed", "refused", "cancelled"].includes(state.status));
 }
 
+// Qt prints the import location before the script's parse error. Only join
+// adjacent frames from one attempt when the absolute target matches the draft.
+function parseDiagnosticChains(errors, root) {
+  const result = [];
+  for (let i = 0; i < errors.length; ++i) {
+    const importer = errors[i];
+    const cause = errors[i + 1];
+    const script = /^Script file:\/\/(\/.+) unavailable$/.exec(importer.message ?? "");
+    let path;
+    if (script) {
+      try { path = decodeURIComponent(script[1]); } catch (error) {}
+    }
+    if (root && path === `${root}/${cause?.relativeFile}` && cause?.line > 0 && importer.line > 0
+        && importer.relativeFile !== cause.relativeFile) {
+      result.push(Object.assign({}, cause, {importer}));
+      ++i;
+    } else {
+      result.push(importer);
+    }
+  }
+  return result;
+}
+
 function feedback(staged, states) {
   if (!states.every(state => state.generation === staged.generation))
     return null;
-  const errors = states.reduce((all, state) => all.concat(state.errors), []);
+  const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(state.errors, staged.root)), []);
   const ready = appliedGate(states);
   return {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
 }
 
 function diagnostic(errors, file) {
   const own = errors.filter(error => error.relativeFile === file);
-  return own.find(error => error.line > 0) ?? own[0] ?? errors[0] ?? null;
+  return own.find(error => error.line > 0) ?? errors.find(error => error.importer?.relativeFile === file)
+    ?? own[0] ?? errors[0] ?? null;
 }
 
 function noticeRows(frames) {

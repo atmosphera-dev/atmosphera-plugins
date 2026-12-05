@@ -6,7 +6,6 @@ import Quickshell
 import "Documents.js" as Documents
 import "Drafts.js" as Drafts
 import "../EditorFiles.js" as EditorFiles
-import "../Preview.js" as Preview
 
 FloatingWindow {
   id: root
@@ -452,7 +451,7 @@ FloatingWindow {
         isDirty: tab => Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: Drafts.status(root.openedDraft)
         canApply: Drafts.canApply(root.openedDraft)
-        diagnostic: Preview.diagnostic(root.openedDraft.feedback?.errors ?? [], root.openedFile?.file)
+        diagnostics: root.openedDraft.feedback?.errors ?? []
         onTabRequested: (key, file) => root.openFile(key, file)
         onTabClosed: request => root.documents = Documents.close(root.documents, request)
         onTextEdited: (request, text) => root.editDocument(request, text)

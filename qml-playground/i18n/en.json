@@ -33,6 +33,7 @@
     "draft-apply-failed": "Could not apply. Your changes are still here.",
     "apply": "Apply to disk",
     "error-location": "{file}:{line}:{column}: {message}",
+    "error-import": "{file}:{line}:{column}: {message} (imported from {importer}:{importLine}:{importColumn})",
     "error-file": "{file}: {message}",
     "files": "Files",
     "files-title": "{plugin} files",

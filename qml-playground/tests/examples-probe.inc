@@ -9,7 +9,10 @@
       }
       return null;
     }
-    function managerPanel() { return panelFor("@MANAGER@"); }
+    function settingsContent() {
+      const window = SettingsPanelService.settingsWindow;
+      return window?.visible ? window.contentItem : null;
+    }
     function values(item, property) {
       if (!item?.visible) return [];
       const value = item[property];
@@ -32,40 +35,13 @@
         result.push(...visibleItems(child, predicate));
       return result;
     }
-    function downloadButton(key) {
-      const row = find(managerPanel(), item => item.visible && item["modelData"]?.id === key);
-      return find(row, item => item.visible && item.enabled && item["icon"] === "download");
-    }
     property string captureStatus: ""
   }
 
   IpcHandler {
     target: "m9Examples"
 
-    function openManager(): bool {
-      return Service.invokePluginPanel("@MANAGER@", "open", Quickshell.screens[0], null);
-    }
-
-    function catalogRows(): string {
-      if (!examplesFixture.managerPanel()) return "null";
-      return JSON.stringify(Service.availablePlugins.filter(row => row.source?.url === @SOURCE@)
-        .map(row => [row.id.split(":").pop(), row.downloaded]));
-    }
-    function showAvailable(): bool {
-      const tabs = examplesFixture.find(examplesFixture.managerPanel(), item => item["distributeEvenly"] === true && item["currentIndex"] !== undefined);
-      if (!tabs) return false;
-      tabs.currentIndex = 1;
-      return true;
-    }
-    function download(key: string): bool {
-      const button = examplesFixture.downloadButton(key);
-      if (!button) return false;
-      button.clicked();
-      return true;
-    }
-    function closeManager(): bool {
-      return Service.invokePluginPanel("@MANAGER@", "close", Quickshell.screens[0], null);
-    }
+    function settingsVisible(): bool { return !!examplesFixture.settingsContent(); }
     function nativePanel(key: string, verb: string): bool {
       return Service.invokePluginPanel(key, verb, Quickshell.screens[0], null);
     }
@@ -143,7 +119,10 @@
         const p = item.mapToItem(content, 0, 0);
         return [p.x, p.y, item.width, item.height];
       }
+      const label = diagnostic?.contentItem;
       return JSON.stringify({diagnostic: box(diagnostic), text: diagnostic?.text ?? "", clickable: diagnostic?.enabled ?? false,
+        hovered: diagnostic?.hovered ?? false, visualFocus: diagnostic?.visualFocus ?? false,
+        label: box(label), labelHeight: label?.contentHeight ?? 0, lineCount: label?.lineCount ?? 0,
         source: box(source), highlight: box(highlight), viewport: box(viewport), footer: box(footer),
         caretY: source.mapToItem(content, 0, source.cursorRectangle.y).y,
         cursor: source.cursorPosition, focused: source.activeFocus, undo: source.canUndo});

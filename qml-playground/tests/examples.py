@@ -1,43 +1,29 @@
-"""Exercise example surfaces after a fixture or real Plugin Manager install."""
+"""Exercise example surfaces after a fixture or real Settings install."""
 
 import json
+import re
 import shutil
 from pathlib import Path
 
 from integration import put_json, require
 
-MANAGER = "plugin-manager"
-
-
-def stage(profile, local_catalog, owner, catalog):
+def stage(profile, local_catalog, catalog):
     (profile / "shell" / "VERSION").write_text("0.14.0\n")
     print("FIXTURE examples: disposable profile VERSION set to 0.14.0")
-    prefix = owner.split(":", 1)[0]
-    key = f"{prefix}:{MANAGER}"
-    plugins = profile / "config" / "plugins"
-    config = profile / "config" / "plugins.json"
-    state = json.loads(config.read_text())
+    put_json(profile / "config" / "settings" / "ui.json", {"settingsPanelMode": "window"})
     inventory = json.loads((local_catalog / "registry.json").read_text())
     published = json.loads((catalog / "registry.json").read_text())["plugins"]
-    # The Manager is part of the test setup, not an example. Both examples,
-    # if present, are placed only in the download source, not in config/plugins.
-    manager = json.loads((catalog / MANAGER / "manifest.json").read_text())
-    version = manager["version"]
-    shutil.copytree(catalog / MANAGER, plugins / key / version)
-    put_json(plugins / key / ".versions.json", {"active": version, "previous": None})
-    state["states"][key] = {"enabled": True, "sourceUrl": local_catalog.as_uri()}
-    put_json(config, state)
+    # Examples exist only in the isolated catalog until Settings installs them.
     for row in published:
         name = row["id"]
-        if name == MANAGER or name.startswith("playground-example-"):
+        if name.startswith("playground-example-"):
             shutil.copytree(catalog / name, local_catalog / name)
             inventory["plugins"].append(row)
     put_json(local_catalog / "registry.json", inventory)
-    return key
 
 
 def seed(profile, local_catalog, owner, catalog, example):
-    """Fixture install for rendering and Apply only; never a Manager proof."""
+    """Fixture install for paired controls; never a Settings proof."""
     prefix = owner.split(":", 1)[0]
     slugs = ("clock", "weather") if example == "both" else (example,)
     root = profile / "config"
@@ -61,55 +47,96 @@ def seed(profile, local_catalog, owner, catalog, example):
         installed.append((key, rows[name]["name"], folder / version))
     put_json(root / "plugins.json", state)
     put_json(local_catalog / "registry.json", inventory)
-    print("FIXTURE examples: direct fixture install; Plugin Manager not tested")
+    print("FIXTURE examples: direct fixture install; Settings not tested")
     return missing, installed
 
 
-def probe(manager_key, source_url):
-    return (Path(__file__).with_name("examples-probe.inc").read_text()
-            .replace("@MANAGER@", manager_key).replace("@SOURCE@", json.dumps(source_url)))
+def probe():
+    return Path(__file__).with_name("examples-probe.inc").read_text()
 
 
-def check_catalog(profile, manager_key, example, call, until):
-    def manager(*parts):
-        return call("m9Examples", *parts)
+def install_settings_probe(shell):
+    # Same disposable-shell marker and observer as the native catalog #50 test.
+    available_path = shell / "Modules/Panels/Settings/Tabs/Plugins/AvailableSubTab.qml"
+    available = available_path.read_text()
+    old = '  id: root\n'
+    require(available.count(old) == 1, "Available root marker must be unique")
+    available = available.replace(old, old + '  objectName: "pm-available"\n  readonly property var pmRows: availablePluginsRepeater.model\n', 1)
+    old = '              onClicked: installPlugin(modelData)'
+    require(available.count(old) == 1, "Available Download handler marker must be unique")
+    available_path.write_text(available.replace(old, '''              objectName: "pm-download"
+              onClicked: {
+                console.info("PM_NATIVE_HANDLER", modelData.key, modelData.source?.url);
+                installPlugin(modelData);
+              }''', 1))
+    return Path(__file__).with_name("examples-settings.inc").read_text()
 
-    def rows():
-        data = json.loads(manager("catalogRows") or "null")
-        return data if data and any(row[0] == "playground-conflict" for row in data) else None
 
-    prefix = manager_key.split(":", 1)[0]
+def check_catalog(profile, owner, catalog, example, call, until, fullscreen, capture, gesture):
+    source = (profile / "catalog").as_uri()
+
+    def rows(search):
+        return [row for row in json.loads(call("pmNative", "rows", search) or "[]") if row["source"] == source]
+
+    prefix = owner.split(":", 1)[0]
     slugs = ("clock", "weather") if example == "both" else (example,)
     names = [f"playground-example-{slug}" for slug in slugs]
     root = profile / "config"
     states = json.loads((root / "plugins.json").read_text())["states"]
     require(all(f"{prefix}:{key}" not in states and not (root / "plugins" / f"{prefix}:{key}").exists()
                 for key in names), "example was preseeded")
-    require(manager("openManager") == "true", "Plugin Manager panel request was refused")
-    loaded_rows = until(rows, "Plugin Manager did not open with the local control row")
-    put_json(profile / "manager-catalog.json", loaded_rows)
-    print("PASS examples prerequisites: native Plugin Manager opened; local catalog control row; no installed examples")
-    available = {name for name, downloaded in loaded_rows if not downloaded}
+    call("settings", "openTab", "plugins/1")
+    win = fullscreen()
+    loaded_rows = until(lambda: (data := rows("")) and any(row["id"] == "playground-conflict" for row in data) and data,
+                        "Settings did not open with the local control row")
+    put_json(profile / "settings-catalog.json", loaded_rows)
+    print("PASS examples prerequisites: native Settings opened; local catalog control row; no installed examples")
+    available = {row["id"] for row in loaded_rows if not row["downloaded"]}
     missing = [name for name in names if name not in available]
-    if missing:
-        return missing, []
-    require(manager("showAvailable") == "true", "native Available tab was not found")
+    expected = {row["id"]: row for row in json.loads((catalog / "registry.json").read_text())["plugins"]}
     installed = []
-    for name in names:
+    receipts = []
+    for name in (name for name in names if name not in missing):
         key = f"{prefix}:{name}"
-        until(lambda: manager("download", key) == "true", f"native Download control not found for {name}")
+        title = expected[name]["name"]
+        until(lambda: any(row["id"] == name for row in rows(title)), f"native Available search did not find {name}")
+
+        def target():
+            row = json.loads(call("pmNative", "download", name) or "null")
+            return row if row and (row["width"], row["height"]) == (1920, 1080) and row["key"] == key and row["source"] == source else None
+
+        button = until(target, f"native Download control not found for {name}")
+        point = round(button["x"]), round(button["y"])
+        gesture("move", *point)
+        until(lambda: (row := target()) and row["hovering"], f"pointer did not reach native Download for {name}")
+        capture(f"settings-download-{name}", win)
+        gesture("click", *point)
         folder = root / "plugins" / key
         def enabled():
             states = json.loads((root / "plugins.json").read_text())["states"]
-            return states.get(key, {}).get("enabled") and (folder / ".versions.json").is_file()
-        until(enabled, f"Manager Download did not install and enable {name}")
+            return (states.get(key, {}).get("enabled") and (folder / ".versions.json").is_file()
+                    and any(row["id"] == name and row["downloaded"] and row["enabled"] for row in rows(title)))
+        until(enabled, f"Settings Download did not install and enable {name}")
+        require(not call("pmNative", "download", name), f"Download still visible for {name}")
+        require(f"PM_NATIVE_HANDLER {key} {source}" in (profile / "launch.log").read_text(),
+                f"click did not invoke the real Download handler for {name}")
         version = json.loads((folder / ".versions.json").read_text())["active"]
-        require(version == "1.0.0", f"Manager installed unexpected {name} version: {version}")
-        manifest = json.loads((folder / version / "manifest.json").read_text())
+        require(version == expected[name]["version"], f"Settings installed unexpected {name} version: {version}")
+        def payload(path):
+            return {file.relative_to(path): file.read_bytes() for file in path.rglob("*") if file.is_file()}
+
+        actual = payload(folder / version)
+        require(actual == payload(catalog / name), f"installed {name} bytes differ from the catalog")
+        manifest = json.loads(actual[Path("manifest.json")])
+        receipts.append({"key": key, "version": version, "files": len(actual), "enabled": True})
         installed.append((key, manifest["name"], folder / version))
-    require(manager("closeManager") == "true", "native Plugin Manager did not close")
-    print("PASS examples Manager: native Download installed and enabled " + ", ".join(names))
-    return [], installed
+    if installed:
+        capture("settings-download-installed", win)
+        put_json(profile / "settings-installs.json", receipts)
+        print("PASS examples Settings: real Download installed and enabled byte-exact payloads")
+    call("settings", "toggleTab", "plugins/1")
+    until(lambda: call("m9Examples", "settingsVisible") == "false", "native Settings did not close")
+    return missing, installed
 
 
 def check_previews(profile, installed, call, until, *, record):
@@ -284,8 +311,6 @@ def check_preview_warning(profile, installed, call, until, exact_source, capture
 
 
 def check_diagnostic(profile, call, until, capture, click, source):
-    import re
-
     def state():
         return json.loads(call("m9Examples", "diagnosticGeometry"))
 

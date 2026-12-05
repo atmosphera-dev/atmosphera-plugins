@@ -202,14 +202,13 @@ def run(args):
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
     live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply", "syntax")
     preview = live or args.case == "preview"
-    manager_key = None
     if args.case == "examples":
         import examples
 
         if args.example_seed:
             example_seed = examples.seed(profile, catalog, keys[NAMES[0]], args.catalog, args.example)
         else:
-            manager_key = examples.stage(profile, catalog, keys[NAMES[0]], args.catalog)
+            examples.stage(profile, catalog, args.catalog)
     else:
         seed(profile, catalog, keys, preview=preview, live_preview=live, workspace=args.case in ("workspace", "focus"))
     seed_editor_preferences(profile)
@@ -222,7 +221,9 @@ def run(args):
     probe = (Path(__file__).with_name("editor-probe.inc").read_text()
              .replace("@OWNER@", owner).replace("@ENGINE_MAINS@", mains))
     if args.case == "examples":
-        probe += examples.probe(manager_key or "fixture-without-manager", catalog.as_uri())
+        probe += examples.probe()
+        if not args.example_seed:
+            probe += examples.install_settings_probe(shell)
     if live:
         preview_js = Path(__file__).with_name("Preview.js")
         if not preview_js.is_file():
@@ -425,6 +426,12 @@ def run(args):
             print(f"NIRI syntax window: id={win} size={window['layout']['window_size']}")
         return win
 
+    def fullscreen_settings():
+        win = until(lambda: next((row["id"] for row in windows("Atmosphera") if row["is_focused"]), None),
+                    "no focused Settings window")
+        action("fullscreen-window", win)
+        return win
+
     def recover_after_join(first_pid, recovery):
         key, file, expected, journal, contents, originals, before = recovery
         require(not windows() and journal.read_bytes() == contents, "joined quit altered the unapplied journal")
@@ -458,7 +465,8 @@ def run(args):
         cold_ready(log)
         if args.case == "examples":
             missing_examples, installed = (example_seed if args.example_seed else
-                                          examples.check_catalog(profile, manager_key, args.example, call, until))
+                                          examples.check_catalog(profile, owner, args.catalog, args.example, call, until,
+                                              fullscreen_settings, lambda name, win: capture(name, win, "Atmosphera"), fixture_input))
             if not missing_examples:
                 win = fullscreen_editor()
                 examples.check_previews(profile, installed, call, until, record=args.example_record)
@@ -1624,7 +1632,7 @@ def main():
     parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "syntax", "examples"), default="window")
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
-    parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Plugin Manager")
+    parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
     parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
