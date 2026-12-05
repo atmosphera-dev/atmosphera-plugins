@@ -39,10 +39,12 @@ and `ready` before operating. `busyPlugins[pluginId]` indicates serialization.
   or `{files, upstreamVersion}`. An empty conflict file list means all files
   are staged but the merge still needs to be completed.
 - `fork`, `saveFile`, `revertTo`, and `completeMerge` return the served path.
-- `files` lists tracked relative paths, and `readFile` reads UTF-8 text from
-  the editable tree. `saveFile(pluginId, rel, text)` and
-  `resolveFile(pluginId, rel, text)` accept UTF-8 text for a single relative
-  path. `resolveFile` returns the remaining conflict paths.
+- `files` lists relative paths and `readFile` reads UTF-8 text from the editor
+  view: the selected revision (or installed version) with unapplied draft
+  changes overlaid. `readMergeFile(pluginId, rel)` reads the unresolved file
+  in the editable merge checkout, not the editor draft. `saveFile` and
+  `resolveFile` take `(pluginId, rel, text)` with UTF-8 text; `resolveFile`
+  updates the same merge checkout and returns the remaining conflict paths.
 - `history` returns newest-first `{commit, short, date, subject, upstream}`
   records. `upstream` contains the shipped versions tagging that commit.
   Each row also has a `kind` (`original`, `edit`, `merge`, or `restore`), an

@@ -98,6 +98,26 @@ function decodeConflictParts(output, lines, status) {
   return parts;
 }
 
+function treeEntries(text) {
+  const entries = new Map();
+  for (const row of nul(text)) {
+    const tab = row.indexOf("\t");
+    entries.set(row.slice(tab + 1), row.slice(0, tab));
+  }
+  return entries;
+}
+
+function draftPathUnchanged(before, after, rel) {
+  if (before.get(rel) !== after.get(rel))
+    return false;
+  for (let end = rel.indexOf("/"); end !== -1; end = rel.indexOf("/", end + 1)) {
+    const entry = after.get(rel.slice(0, end));
+    if (entry && !entry.startsWith("040000 tree "))
+      return false;
+  }
+  return true;
+}
+
 function open(run, fs, data) {
   const repository = data + "/repo.git";
   const options = ["-c", "user.name=QML Playground", "-c", "user.email=playground@localhost",
@@ -376,15 +396,17 @@ function open(run, fs, data) {
       if (draft.base === base)
         return Promise.resolve(draft);
       // A draft contains whole files, so carrying a changed path verbatim
-      // would overwrite upstream edits. Compare the immutable Git entries,
-      // including mode changes and file/directory replacements.
-      const entry = (hash, rel) => git(["--literal-pathspecs", "ls-tree", "-r", "-z", hash, "--", rel])
-        .then(result => result.text);
-      return validateDraftChanges(draft).then(() => serial(Object.keys(draft.changes), rel =>
-        Promise.all([entry(draft.base, rel), entry(base, rel)]).then(([before, after]) => {
-          if (before !== after)
-            throw new Error("The applied version also changed " + rel);
-        }))).then(() => Object.assign({}, draft, {base}));
+      // would overwrite upstream edits. Check each exact path and whether
+      // its ancestors can contain it without comparing sibling contents.
+      const entries = hash => git(["ls-tree", "-r", "-t", "-z", hash]).then(result => treeEntries(result.text));
+      return validateDraftChanges(draft).then(() => Promise.all([entries(draft.base), entries(base)]))
+        .then(([before, after]) => {
+          for (const rel of Object.keys(draft.changes)) {
+            if (!draftPathUnchanged(before, after, rel))
+              throw new Error("The applied version also changed " + rel);
+          }
+          return Object.assign({}, draft, {base});
+        });
     }
 
     function advanceLocalFork(hash) {

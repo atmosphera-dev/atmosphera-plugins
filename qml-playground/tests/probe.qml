@@ -95,6 +95,18 @@ ShellRoot {
         return prepareConflict().then(current => checkConflictFlow(phase, current));
       if (phase === "conflict-waiting-reopen")
         return restoreWaitingConflict();
+      if (phase === "merge-file-read")
+        return mergeFileRead();
+      if (phase === "queued-admission")
+        return queuedAdmission();
+      if (phase === "accepted-draft-cleanup")
+        return acceptedDraftCleanup();
+      if (phase === "carry-ancestor")
+        return carryAncestor();
+      if (phase === "fork-capture")
+        return forkCapture();
+      if (phase === "review-units")
+        return reviewUnits();
       throw new Error("Unknown phase " + phase);
     }).then(() => Qt.exit(0), error => {
       console.error("PLAYGROUND_FAIL: " + error.message);
@@ -303,6 +315,211 @@ ShellRoot {
         pass(25);
       });
   }
+  function mergeFileRead() {
+    const engine = backend();
+    const rel = "Value.qml";
+    const edit = oldApi().dataDir + "/edit/" + slot(collide) + "/" + rel;
+    return editedFork(collide).then(() => update(collide))
+      .then(() => waitFor(() => engine.conflict(collide)?.files.includes(rel) && !engine.busyPlugins[collide], "editable conflict"))
+      .then(() => fixture(["/usr/bin/cat", edit])).then(actual => {
+        check(actual.text.includes("<<<<<<<") && actual.text.includes("shipped conflict"), "fixture did not create conflict text");
+        return result(engine.recordDraft(collide, rel, qml("journal text"))).then(() =>
+          result(engine.readFile(collide, rel))).then(draftText => {
+          check(draftText === qml("journal text"), "normal editor read did not return the draft");
+          const mergeRead = typeof engine.readMergeFile === "function" ? engine.readMergeFile(collide, rel) : engine.readFile(collide, rel);
+          return result(mergeRead).then(mergeText => {
+            check(mergeText.trim() === actual.text, "Merge read did not return the editable conflict file");
+            pass(26);
+          });
+        });
+      });
+  }
+
+  function queuedAdmission() {
+    const engine = backend();
+    let release, first, second;
+    const blocked = new Promise(resolve => { release = resolve; });
+    const holder = engine._operation(clean, () => blocked, false, true);
+    engine.files(clean).then(receipt => { first = receipt; });
+    engine.readFile(clean, "Value.qml").then(receipt => { second = receipt; });
+    check(engine.busyPlugins[clean], "queue fixture did not hold operation ownership");
+    // Stop normal admission at a deterministic boundary while retaining the owner.
+    engine.ready = false;
+    release();
+    return result(holder).then(() => waitFor(() => first, "first declined admission"))
+      .then(() => waitFor(() => second, "settling the next queued request").catch(() => {
+        throw new Error("A refused queue head stranded the next request");
+      })).then(() => {
+        check(!first.ok && !second.ok && !engine._operationQueue.has(clean), "queue did not settle both unavailable receipts");
+        engine.ready = true;
+        return result(engine.readFile(clean, "Value.qml"));
+      }).then(text => {
+        check(text === qml("shipped"), "newly admitted read did not run after invalidation");
+        pass(27);
+      });
+  }
+
+  function acceptedDraftCleanup() {
+    const engine = backend();
+    const journal = oldApi().dataDir + "/drafts/" + slot(clean);
+    let accepted;
+    return result(engine.recordDraft(clean, "Value.qml", qml("applied draft"))).then(draft =>
+      fixture(["/usr/bin/chmod", "500", journal]).then(() => result(engine.applyDraft(clean, draft.id, draft.generation))))
+      .then(() => ref(branch(clean))).then(head => {
+        accepted = head;
+        check(value(clean) === "applied draft" && dir(clean).endsWith(head.slice(0, 12)), "draft was not served and accepted");
+        return readJson(journal + "/draft.json");
+      }).then(draft => {
+        check(draft.changes["Value.qml"] === qml("applied draft"), "fixture failed to retain journal after successful Apply");
+        return engine.saveFile(clean, "Value.qml", qml("newer branch"));
+      }).then(receipt => ref(branch(clean)).then(head => {
+        check(head !== accepted, "fixture did not advance the editable branch");
+        check(receipt.ok && value(clean) === "newer branch" && dir(clean).endsWith(head.slice(0, 12)),
+          "An accepted journal blocked publication after HEAD advanced");
+      })).then(() => fixture(["/usr/bin/chmod", "700", journal]), error =>
+        fixture(["/usr/bin/chmod", "700", journal]).then(() => { throw error; })).then(() => result(engine.recoverDraft(clean)))
+      .then(recovered => {
+        check(!recovered, "accepted journal reappeared after a newer revision was served");
+        pass(28);
+      });
+  }
+
+  function carryAncestor() {
+    const engine = backend();
+    const rel = "Group/Sun.qml";
+    let draft;
+    return result(engine.newFile(clean, rel, qml("local component"))).then(recorded => {
+      draft = recorded;
+      return update(clean);
+    }).then(() => waitFor(() => upstream(clean) === "new", "installed ancestor change"))
+      .then(() => engine.applyDraft(clean, draft.id, draft.generation)).then(receipt => {
+        check(!receipt.ok && !Registry.workingCopySelection(clean), "ancestor collision did not refuse Apply");
+        return Promise.all([ref(branch(clean)), result(engine.recoverDraft(clean)), ref(capture(clean))]);
+      }).then(([head, recovered, tip]) => {
+        check(tip !== draft.base && recovered?.changes[rel] === qml("local component"), "fixture did not capture update or lost draft bytes");
+        check(head === draft.base && recovered.base === draft.base, "Carrying a draft advanced HEAD past a non-directory ancestor");
+        pass(29);
+      });
+  }
+
+  function forkCapture() {
+    const engine = backend();
+    const rel = "Value.qml";
+    let draft;
+    return result(engine.recordDraft(collide, rel, qml("my text"))).then(recorded => {
+      draft = recorded;
+      return update(collide);
+    }).then(() => waitFor(() => value(collide) === "shipped conflict", "unclaimed conflicting install"))
+      .then(() => engine.applyDraft(collide, draft.id, draft.generation)).then(receipt => {
+        check(!receipt.ok && !Registry.workingCopySelection(collide), "fixture unexpectedly applied an overlapping draft");
+        return Promise.all([ref(branch(collide)), ref(capture(collide))]);
+      }).then(([head, tip]) => {
+        check(head === draft.base && tip !== head, "fixture did not leave a newer capture off the editable branch");
+        return engine.fork(collide);
+      }).then(receipt => {
+        check(!receipt.ok && !Registry.workingCopySelection(collide), "Fork served a capture not incorporated in the editable branch");
+        return result(engine.recoverDraft(collide));
+      }).then(recovered => {
+        check(recovered?.changes[rel] === qml("my text") && recovered.base === draft.base, "refused Fork lost or rebased the draft");
+        pass(30);
+      });
+  }
+
+  function unitMergePath(engine) {
+    const selection = engine._selection, alerts = engine._alerts;
+    const conflict = {files: ["Value.qml"]};
+    try {
+      engine._selection = {[clean]: "test-selection"};
+      engine._setConflict(clean, conflict);
+      check(engine._activeConflict(clean, "Value.qml") === conflict, "merge gate rejected an unresolved path");
+      let rejected = false;
+      try { engine._activeConflict(clean, "Shipped.qml"); } catch (error) { rejected = true; }
+      check(rejected, "merge gate admitted an unrelated file");
+    } finally {
+      engine._selection = selection;
+      engine._alerts = alerts;
+    }
+  }
+
+  function unitOperationOrder(engine) {
+    const order = [];
+    const run = n => engine._operation(clean, () => {
+      check(engine.busyPlugins[clean], "queue let go of ownership during a request");
+      order.push(n);
+      return n;
+    }, false, true, undefined, true);
+    return Promise.all([result(run(1)), result(run(2)), result(run(3))]).then(values => {
+      check(order.join() === "1,2,3" && order.join() === values.join(), "queued requests lost FIFO order");
+      check(!engine.busyPlugins[clean] && !engine._operationQueue.has(clean), "queue kept ownership after settling");
+      const rejected = engine._operation(clean, () => { throw new Error("unit action refusal"); },
+        false, true, () => { throw new Error("unit feedback refusal"); });
+      return Promise.all([rejected.then(() => {
+        throw new Error("expected the feedback error to propagate");
+      }, error => check(error.message === "unit feedback refusal", "unexpected feedback rejection")), result(run(4))]);
+    }).then(([, value]) => {
+      check(value === 4 && !engine.busyPlugins[clean], "feedback rejection stranded a queued request");
+    });
+  }
+
+  function unitAcceptedDraft(engine) {
+    const draft = {id: "1", generation: 1};
+    let landed = false, cleanupAttempts = 0;
+    const hash = "a".repeat(40);
+    const repo = {
+      draftCandidate: journal => Promise.resolve(journal === draft ? hash : ""),
+      contains: value => Promise.resolve(landed && value === hash),
+      recordDraft: value => {
+        check(value === null, "cleanup tried to write draft text");
+        cleanupAttempts++;
+        return cleanupAttempts === 1 ? Promise.reject(new Error("unit cleanup refusal")) : Promise.resolve();
+      }
+    };
+    return engine._recoverAcceptedDraft(clean, repo, draft).then(pending => {
+      check(pending === draft && cleanupAttempts === 0, "detached candidate was treated as accepted");
+      landed = true;
+      return engine._recoverAcceptedDraft(clean, repo, draft);
+    }).then(accepted => {
+      check(accepted === null && cleanupAttempts === 1, "cleanup refusal resurrected an accepted draft");
+      return engine._recoverAcceptedDraft(clean, repo, draft);
+    }).then(accepted => {
+      check(accepted === null && cleanupAttempts === 2, "accepted cleanup was not retried");
+    });
+  }
+
+  function unitLocalDraftBase(engine) {
+    const order = [], draft = {base: "old"}, receipt = {tip: "incoming"};
+    let overlap = true;
+    const repo = {
+      contains: () => Promise.resolve(false),
+      carryDraft: (value, base) => {
+        check(value === draft && base === receipt.tip, "carry did not inspect the target capture");
+        order.push("carry");
+        return overlap ? Promise.reject(new Error("overlap")) : Promise.resolve({base});
+      },
+      advanceLocalFork: base => {
+        order.push("advance:" + base);
+        return Promise.resolve();
+      }
+    };
+    return engine._prepareLocalDraftBase(repo, draft, receipt).then(() => {
+      throw new Error("overlap was accepted");
+    }, error => {
+      check(error.message === "overlap" && order.join() === "carry", "overlap advanced the editable checkout");
+      overlap = false;
+      return engine._prepareLocalDraftBase(repo, draft, receipt);
+    }).then(prepared => {
+      check(order.join() === "carry,carry,advance:incoming" && prepared.base === receipt.tip
+        && prepared.draft.base === prepared.base, "local preparation failed to carry before advancing");
+    });
+  }
+
+  function reviewUnits() {
+    const engine = backend();
+    unitMergePath(engine);
+    return unitOperationOrder(engine).then(() => unitAcceptedDraft(engine))
+      .then(() => unitLocalDraftBase(engine)).then(() => pass(31));
+  }
+
   function update(key) {
     return waitFor(() => Service.findAvailablePlugin(key), "catalog update entry").then(() =>
       new Promise((resolve, reject) => {

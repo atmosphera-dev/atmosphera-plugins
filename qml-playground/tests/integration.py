@@ -27,6 +27,15 @@ LIBRARY_CASES = {
     "library-retry": (35, "Library Retry showed technical command output"),
     "library-restore": (36, "Library Restore left stale text in the open clean tab"),
 }
+REVIEW_CASES = {
+    "merge-file-read": (26, "Merge read did not return the editable conflict file"),
+    "queued-admission": (27, "A refused queue head stranded the next request"),
+    "accepted-draft-cleanup": (28, "An accepted journal blocked publication after HEAD advanced"),
+    "carry-ancestor": (29, "Carrying a draft advanced HEAD past a non-directory ancestor"),
+    "fork-capture": (30, "Fork served a capture not incorporated in the editable branch"),
+}
+DRAFT_CASES = ("version-names", "drafts", "draft-refusal", "draft-catch-up", *REVIEW_CASES)
+REVIEW_UNITS = "review-units"
 MAIN = """import QtQuick
 Item {
   required property var pluginApi
@@ -168,6 +177,8 @@ def test(shell, work, output, socket, case, payload, expect, capture):
     if case in CONFLICT_CASES:
         installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
         (installed / "[Literal].qml").write_text(qml("before deletion"))
+    if case == "carry-ancestor":
+        (catalog / NAMES[1] / "Group").write_text("upstream now owns this path as a file\n")
     shell_version = (shell / "VERSION").read_text().strip()
     if case == "capture-replay":
         # This development shell still advertises the previous release. Live
@@ -257,6 +268,13 @@ def test(shell, work, output, socket, case, payload, expect, capture):
                 put_json(catalog / "registry.json", entries)
                 run("conflict-waiting-reopen", [28])
             return
+        if case == REVIEW_UNITS:
+            run(case, [31])
+            return
+        if case in REVIEW_CASES:
+            number, failure = REVIEW_CASES[case]
+            run(case, [number], missing=failure if expect == "red" else "")
+            return
         if case == "drafts":
             run(case, [20], missing="Draft editing unavailable" if expect == "red" else "")
             if expect == "green":
@@ -322,7 +340,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=[*RECEIPTS, *CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"], help="run just one regression")
+    parser.add_argument("--case", choices=[*RECEIPTS, *CONFLICT_CASES, *LIBRARY_CASES, *DRAFT_CASES, REVIEW_UNITS],
+                        help="run just one test case")
     parser.add_argument("--payload", type=Path, default=HERE.parent, help="exact Playground payload for the fixture")
     parser.add_argument("--expect", choices=("red", "green"), default="green")
     parser.add_argument("--capture", action="store_true", help="save guest Library frames under --output")
@@ -330,7 +349,7 @@ def main():
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
     payload = args.payload.resolve()
-    if args.expect == "red" and args.case not in (*CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"):
+    if args.expect == "red" and args.case not in (*CONFLICT_CASES, *LIBRARY_CASES, *DRAFT_CASES):
         parser.error("Red mode requires a named failing-first case")
     if args.capture and args.case not in LIBRARY_CASES:
         parser.error("Capture requires a named Library case")
@@ -347,7 +366,7 @@ def main():
     if len(sockets) != 1 or not Path("/run/user/1000/wayland-1").is_socket():
         parser.error("Expected one guest Niri socket and wayland-1")
     output.mkdir(parents=True)
-    cases = [args.case] if args.case else [None, *RECEIPTS, *CONFLICT_CASES, *LIBRARY_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"]
+    cases = [args.case] if args.case else [None, *RECEIPTS, *CONFLICT_CASES, *LIBRARY_CASES, *DRAFT_CASES, REVIEW_UNITS]
     failures = []
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:

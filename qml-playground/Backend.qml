@@ -256,35 +256,61 @@ Item {
   }
 
   function _operation(key, action, internal, readOnly, notify, enqueue) {
-    if (enqueue && ready && !_stopping && busyPlugins[key]) {
+    const request = {action, internal, readOnly, notify};
+    if (busyPlugins[key]) {
+      if (!enqueue || !ready || _stopping)
+        return Promise.resolve({ok: false, error: _tr("errors.busy")});
       return new Promise(resolve => {
         const queue = root._operationQueue.get(key) || [];
-        queue.push(() => resolve(root._operation(key, action, internal, readOnly, notify, true)));
+        queue.push({request, resolve});
         root._operationQueue.set(key, queue);
       });
     }
-    if (_stopping || (!ready && !internal) || !_eligible(key) || busyPlugins[key]) {
-      const error = _tr(busyPlugins[key] ? "errors.busy" : "errors.unavailable");
-      return Promise.resolve({ok: false, error});
-    }
+    if (!_canRunOperation(key, request))
+      return Promise.resolve({ok: false, error: _tr("errors.unavailable")});
     _busy(key, true);
-    return Promise.resolve().then(() => action(root._repository.forPlugin(key))).then(value => ({ok: true, value}), error => {
-      root._report(key, error.message, notify);
-      return {ok: false, error: error.message};
-    }).then(result => {
-      root._busy(key, false);
-      const queue = root._operationQueue.get(key);
-      if (queue?.length) {
-        const next = queue.shift();
-        if (!queue.length)
-          root._operationQueue.delete(key);
-        next();
-      }
-      if (!readOnly)
-        root.historyChanged(key);
-      Qt.callLater(root._drainAll);
+    return _runOperation(key, request);
+  }
+
+  function _canRunOperation(key, request) {
+    return !_stopping && (ready || request.internal) && _eligible(key);
+  }
+
+  function _runOperation(key, request) {
+    const admitted = _canRunOperation(key, request);
+    const receipt = admitted ? Promise.resolve().then(() => request.action(root._repository.forPlugin(key)))
+      .then(value => ({ok: true, value}), error => {
+        root._report(key, error.message, request.notify);
+        return {ok: false, error: error.message};
+      }) : Promise.resolve({ok: false, error: _tr("errors.unavailable")});
+    return receipt.then(result => {
+      root._finishOperation(key, admitted && !request.readOnly);
       return result;
+    }, error => {
+      // Feedback callbacks can also throw; release ownership on that path.
+      root._finishOperation(key, admitted && !request.readOnly);
+      throw error;
     });
+  }
+
+  function _finishOperation(key, refreshHistory) {
+    _advanceOperationQueue(key);
+    if (refreshHistory)
+      historyChanged(key);
+    Qt.callLater(root._drainAll);
+  }
+
+  function _advanceOperationQueue(key) {
+    const queue = _operationQueue.get(key);
+    const next = queue?.shift();
+    if (!queue?.length)
+      _operationQueue.delete(key);
+    // Preserve ownership through the handoff. Even refused work settles via
+    // the same completion path, so it cannot strand the next request.
+    if (next)
+      next.resolve(_runOperation(key, next.request));
+    else
+      _busy(key, false);
   }
 
   function _own(key) {
@@ -511,8 +537,9 @@ Item {
     return _operation(key, repo => {
       if (root.isForked(key) || Registry.pluginWorkingCopy(key))
         throw new Error(root._tr("errors.already-forked"));
-      return root._ensureLocalFork(key, repo).then(receipt =>
-        root._publish(key, repo, receipt.tip, Object.assign({}, receipt, {merging: null, pending: false}), notify)).catch(error => {
+      return root._ensureLocalFork(key, repo).then(() => root._recoverDraft(key, repo))
+        .then(draft => root._checkDraftBase(key, repo, draft)).then(({receipt, base}) =>
+          root._publish(key, repo, base, Object.assign({}, receipt, {merging: null, pending: false}), notify)).catch(error => {
         if (Registry.pluginWorkingCopy(key).startsWith(repo.revisions + "/"))
           throw error;
         // Never tear down a local fork already holding an editor draft.
@@ -688,18 +715,33 @@ Item {
     }), false, true, undefined, true);
   }
 
+  function readMergeFile(key, rel) {
+    return _operation(key, repo => {
+      root._activeConflict(key, rel);
+      return repo.read(rel);
+    }, false, true, undefined, true);
+  }
+
   function _recoverDraft(key, repo) {
     if (_draftBuffers.has(key))
       return Promise.resolve(_draftBuffers.get(key));
-    return repo.recoverDraft().then(draft => {
-      const selected = root._selection[key];
-      if (!draft || !root._serves(key, selected))
+    return repo.recoverDraft().then(draft => draft && !root.cleanupPending(key)
+      ? root._recoverAcceptedDraft(key, repo, draft) : draft);
+  }
+
+  function _recoverAcceptedDraft(key, repo, draft) {
+    return repo.draftCandidate(draft).then(hash => {
+      if (!hash)
         return draft;
-      return repo.draftCandidate(draft).then(hash => {
-        if (!hash || !selected.endsWith("-" + hash.slice(0, 12)))
+      return repo.contains(hash).then(landed => {
+        // Once on the editable branch, even a newer selected revision cannot
+        // turn an accepted draft back into an interrupted publication.
+        if (landed)
+          return root._clearAppliedDraft(key, repo).then(() => null);
+        const selected = root._selection[key];
+        if (!selected?.endsWith("-" + hash.slice(0, 12)) || !root._serves(key, selected))
           return draft;
-        // A matching persisted selection is written only after the success
-        // receipt. Resume bookkeeping, never a pending native publication.
+        // An exact serving receipt is required to resume the fast-forward.
         return repo.revisionHash(selected).then(current => current === hash
           ? root._acceptDraft(key, repo, draft, hash).then(() => null) : draft);
       });
@@ -792,11 +834,25 @@ Item {
   }
 
   function _acceptDraft(key, repo, draft, hash) {
-    return repo.acceptBatch(draft, hash).then(() => repo.recordDraft(null).catch(error => {
-      // The matching persisted selection and candidate witness completion.
-      // Cleanup can be retried after restart; it cannot undo a native receipt.
+    return repo.acceptBatch(draft, hash).then(() => root._clearAppliedDraft(key, repo))
+      .then(() => root.draftChanged(key));
+  }
+
+  function _clearAppliedDraft(key, repo) {
+    return repo.recordDraft(null).catch(error => {
+      // Cleanup can be retried; it cannot undo an accepted native revision.
       root._report(key, error.message);
-    })).then(() => root.draftChanged(key));
+    });
+  }
+
+  function _prepareLocalDraftBase(repo, draft, receipt) {
+    return repo.contains(receipt.tip).then(included => {
+      const head = included ? repo.head() : Promise.resolve(receipt.tip);
+      return head.then(base => (draft ? repo.carryDraft(draft, base) : Promise.resolve(draft)).then(carried => {
+        const advance = included ? Promise.resolve() : repo.advanceLocalFork(base);
+        return advance.then(() => ({draft: carried, receipt, base}));
+      }));
+    });
   }
 
   function _checkDraftBase(key, repo, draft) {
@@ -813,12 +869,11 @@ Item {
           || directory !== Registry.getInstalledPluginDir(key))
         throw new Error("An installed update has not been mixed into this version");
       if (!selected)
-        return repo.carryDraft(draft, receipt.tip).then(carried =>
-          repo.advanceLocalFork(receipt.tip).then(() => ({draft: carried, receipt})));
+        return root._prepareLocalDraftBase(repo, draft, receipt);
       return repo.contains(receipt.tip).then(merged => {
         if (!merged || root._events[key]?.length)
           throw new Error("An installed update has not been mixed into this version");
-        return repo.head().then(base => repo.carryDraft(draft, base)).then(carried => ({draft: carried, receipt}));
+        return repo.head().then(base => repo.carryDraft(draft, base).then(carried => ({draft: carried, receipt, base})));
       });
     }).then(prepared => {
       // A crash after advancing a local head leaves the old journal valid:
@@ -890,7 +945,7 @@ Item {
               label: root.formatVersionLabel(row, now, targets.length === 1 ? targets[0] : null)});
           });
         });
-    }, false, true, notify);
+    }, false, true, notify, true);
   }
 
   function saveFile(key, rel, text) {
