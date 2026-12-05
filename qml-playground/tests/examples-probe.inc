@@ -120,12 +120,24 @@
         return [p.x, p.y, item.width, item.height];
       }
       const label = diagnostic?.contentItem;
+      const paint = diagnostic?.background;
+      const window = source.Window.window;
       return JSON.stringify({diagnostic: box(diagnostic), text: diagnostic?.text ?? "", clickable: diagnostic?.enabled ?? false,
         hovered: diagnostic?.hovered ?? false, visualFocus: diagnostic?.visualFocus ?? false,
+        outline: paint?.border?.width ?? 0, windowActive: window?.active ?? false,
+        focusItem: window?.activeFocusItem?.objectName ?? "",
         label: box(label), labelHeight: label?.contentHeight ?? 0, lineCount: label?.lineCount ?? 0,
         source: box(source), highlight: box(highlight), viewport: box(viewport), footer: box(footer),
         caretY: source.mapToItem(content, 0, source.cursorRectangle.y).y,
         cursor: source.cursorPosition, focused: source.activeFocus, undo: source.canUndo});
+    }
+    function closeSourceTab(file: string): bool {
+      const win = editorFixture.window();
+      const tab = win.documents.tabs.find(tab => tab.key === win.openedFile?.key && tab.file === file);
+      const pane = editorFixture.find(win.contentItem, "playgroundEditorPane");
+      if (!tab || !pane) return false;
+      pane.tabClosed(tab.request);
+      return !win.documents.tabs.some(open => open.request === tab.request);
     }
     function warningGeometry(key: string, message: string): string {
       const content = editorFixture.window()?.contentItem;

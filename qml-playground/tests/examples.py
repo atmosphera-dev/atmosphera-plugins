@@ -334,3 +334,131 @@ def check_diagnostic(profile, call, until, capture, click, source):
     put_json(profile / "diagnostic-after-click.json", after)
     capture("diagnostic-jump")
     return None
+
+
+def check_cross_file(profile, installed, call, until, exact_source, capture, gesture, wait_focus, toggle_fullscreen, input_kind):
+    key, _, path = next(row for row in installed if row[1] == "Weather")
+    sibling, origin = "Forecast.js", "Panel.qml"
+    original = (path / sibling).read_text()
+    offset = original.index('"Sunny" };') + len('"Sunny" ')
+    broken = original[:offset] + original[offset + 1:]
+    require(call("m9Examples", "warningEdit", str(offset)) == "true", "could not break the restored forecast")
+    until(lambda: exact_source(key, sibling, broken), "broken forecast did not reach TextEdit")
+    call("m9Editor", "applyFixtureOpen", key, origin)
+    panel = (path / origin).read_text()
+    until(lambda: exact_source(key, origin, panel), "Weather Panel tab did not open")
+    require(call("m9Examples", "closeSourceTab", sibling) == "true", "could not close forecast source tab")
+
+    def state():
+        return json.loads(call("m9Examples", "diagnosticGeometry") or "null")
+
+    def receipt_chain():
+        workspace = json.loads(call("m9Examples", "workspace") or "null")
+        for island in workspace["islands"]:
+            attempt = island["attempt"]
+            if island["key"] == key and island["file"] == origin and attempt["status"] == "failed":
+                return attempt["errors"]
+        return None
+
+    def layout(row):
+        x, y, w, h = row["diagnostic"]
+        lx, ly, lw, lh = row["label"]
+        require(row["lineCount"] == 1 and min(lx - x, x + w - lx - lw, ly - y, y + h - ly - lh) > 0
+                and abs(lx - x - (x + w - lx - lw)) <= 1 and lh >= row["labelHeight"],
+                f"diagnostic label wraps, clips or lacks balanced padding: {row}")
+        require(abs(row["viewport"][1] + row["viewport"][3] - y) <= 1
+                and 0 <= row["footer"][1] - (y + h) <= 1, f"strip not between viewport and footer: {row}")
+        return round(x + w / 2), round(y + h / 2)
+
+    gesture("move", 900, 850)
+    chain = until(receipt_chain, "Weather Panel did not report the failed Forecast.js attempt")
+    put_json(profile / "diagnostic-receipt-chain.json", chain)
+    require(len(chain) == 2 and (chain[0]["relativeFile"], chain[0]["line"], chain[0]["column"]) == (origin, 6, 1)
+            and (chain[1]["relativeFile"], chain[1]["line"], chain[1]["column"]) == (sibling, 5, 44),
+            f"Weather Panel did not report importer and syntax error locations: {chain}")
+    before = until(lambda: (row := state()) and row["clickable"] and row["text"].startswith(f"{sibling}:5:44:")
+                   and f"(imported from {origin}:6:1)" in row["text"] and row,
+                   "M9_DIAGNOSTIC_ROOT: the Panel strip did not show the Forecast.js location with importer context")
+    tabs = exact_source(key, origin, panel)["tabs"]
+    require(tabs == 1 and not before["highlight"], "expected one unhighlighted Panel tab before jump")
+    wait_focus()
+    point = layout(before)
+    capture("diagnostic-cross-file-rest")
+    gesture("move", *point)
+    hover = until(lambda: (row := state()) and row["hovered"] and row, "strip did not receive pointer hover")
+    layout(hover)
+    capture("diagnostic-cross-file-hover")
+
+    line = int(re.match(r"Forecast\.js:(\d+):", before["text"]).group(1))
+    line_offset = sum(map(len, broken.splitlines(keepends=True)[:line - 1]))
+
+    def jumped():
+        row = state()
+        tab = exact_source(key, sibling, broken)
+        return row if tab and tab["tabs"] == tabs + 1 and row and row["focused"] and row["cursor"] == line_offset else None
+
+    def revealed(row):
+        highlight, (_, top, _, height) = row["highlight"], row["viewport"]
+        require(highlight and highlight[2] > 0 and top <= highlight[1] <= top + height - highlight[3] + 1
+                and abs(highlight[1] - row["caretY"]) <= 1, f"other file's offending line is not visibly highlighted: {row}")
+
+    def keyboard_jump():
+        focused = focus_diagnostic_from_source(profile, origin, panel, key, before, state, until, exact_source, gesture, wait_focus)
+        layout(focused)
+        capture("diagnostic-cross-file-focus")
+        gesture("key", "ret")
+        keyboard = until(jumped, "Enter did not open a new Forecast.js tab and focus its bad line")
+        revealed(keyboard)
+        capture("diagnostic-cross-file-enter")
+        print(f"PASS keyboard diagnostic: Tab focus ring and Enter opened {origin} -> {sibling}:{line}")
+        return focused, keyboard
+
+    focused, keyboard = keyboard_jump() if input_kind != "pointer" else (None, None)
+    if input_kind == "both":
+        require(call("m9Examples", "closeSourceTab", sibling) == "true", "could not close keyboard-opened Forecast tab")
+        until(lambda: (tab := exact_source(key, origin, panel)) and tab["tabs"] == tabs,
+              "the importer was not restored with a single tab before the pointer jump")
+    after = keyboard
+    if input_kind != "keyboard":
+        pointer = until(lambda: (row := state()) and row["clickable"] and row["text"] == before["text"] and row,
+                        "the importer diagnostic was not restored before the pointer jump")
+        wait_focus()
+        gesture("move", *layout(pointer))
+        until(lambda: (row := state()) and row["hovered"], "restored diagnostic did not receive pointer hover")
+        gesture("button", "down")
+        gesture("button", "up")
+        after = until(jumped, "diagnostic click did not open a new Forecast.js tab and focus its bad line")
+        revealed(after)
+        capture("diagnostic-cross-file-jump")
+        print(f"PASS cross-file diagnostics: real click opened {origin} -> {sibling}:{line}, focused and highlighted it")
+    toggle_fullscreen()
+    until(lambda: call("m9Editor", "fullscreen") == "false", "editor did not return to normal size")
+    normal = until(lambda: (row := state()) and row["diagnostic"] and row["diagnostic"][2] < after["diagnostic"][2] and row,
+                   "normal diagnostic strip did not settle")
+    layout(normal)
+    capture("diagnostic-cross-file-normal")
+    put_json(profile / "diagnostic-cross-file.json", {"before": before, "hover": hover, "focus": focused,
+                                                      "keyboard": keyboard, "after": after, "normal": normal,
+                                                      "tabs": [tabs, tabs + 1]})
+
+
+def focus_diagnostic_from_source(profile, origin, panel, key, before, state, until, exact_source, gesture, wait_focus):
+    gesture("move", 900, 850)
+    sx, sy, _, _ = before["source"]
+    _, vy, _, _ = before["viewport"]
+    gesture("move", round(sx + 4), round(max(sy, vy) + 6))
+    gesture("button", "down")
+    gesture("button", "up")
+    try:
+        source_focus = until(lambda: (row := state()) and row["windowActive"] and row["focused"] and row,
+                             "pointer did not establish focus in the importer TextEdit")
+    finally:
+        put_json(profile / "diagnostic-source-focus.json", state())
+    wait_focus()
+    gesture("key", "tab")
+    focused = state()
+    put_json(profile / "diagnostic-tab-state.json", {"before": source_focus, "after": focused})
+    require(focused and focused["visualFocus"] and focused["outline"] > 0,
+            f"M9_DIAGNOSTIC_KEYBOARD: Tab from the source did not focus and outline the diagnostic: {focused}")
+    require(exact_source(key, origin, panel), "Tab edited the importer")
+    return focused

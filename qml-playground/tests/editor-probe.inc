@@ -321,6 +321,15 @@
          readOnly: editor?.readOnly, sourceFocused: !!editor?.activeFocus, gutter: gutter?.text,
          boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, band, gutter, editor].map(box) : null});
     }
+    function sourceTabPoint(index: int): string {
+      const win = editorFixture.window();
+      const tabs = editorFixture.find(win.contentItem, "playgroundSourceTabs");
+      const button = editorFixture.find(tabs?.itemAtIndex(index), "playgroundSourceTab");
+      if (!button?.visible || !button.enabled)
+        return "null";
+      const point = button.mapToItem(win.contentItem, button.width / 2, button.height / 2);
+      return JSON.stringify([Math.round(point.x), Math.round(point.y)]);
+    }
     function syntaxState(): string {
       const win = editorFixture.window();
       const edit = editorFixture.find(win.contentItem, "playgroundCodeText");

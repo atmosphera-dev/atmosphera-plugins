@@ -11,24 +11,91 @@ Item {
   Component {
     id: editorFixture
     Editor.CodeEditor {
+      property var fixtureDocument: ({request: {}, file: "module.js",
+        text: Array.from({length: 80}, (_, index) => `// ${index}`).join("\n")})
       width: 280
       height: 160
       theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
         mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
-      fileName: "module.js"
-      sourceText: Array.from({length: 80}, (_, index) => `// ${index}`).join("\n")
+      document: fixtureDocument
       diagnostic: ({line: 76})
     }
   }
+
+  Component {
+    id: diagnosticFixture
+    Editor.DiagnosticButton { text: "Weather.js:5:44" }
+  }
+
+  SignalSpy { id: activated; signalName: "clicked" }
 
   TestCase {
     id: tests
     name: "DiagnosticNavigation"
     when: windowShown
 
+    function test_repeatedSourceReplacementWhileHighlighting() {
+      const first = {request: {}, file: "One.js", text: "const value = 1;\n".repeat(100)};
+      const second = {request: {}, file: "Two.qml", text: "import QtQuick\nItem {\n" + "  Item {}\n".repeat(96) + "}\n"};
+      const editor = createTemporaryObject(editorFixture, tests.parent, {fixtureDocument: first});
+      verify(editor);
+      let source = findChild(editor, "playgroundCodeText");
+      for (let index = 0; index < 16; ++index) {
+        // Let the highlighter populate block state, then change the state of the first
+        // line and swap sources in the same turn, before queued rehighlighting drains.
+        wait(0);
+        source.insert(0, "/*");
+        const retired = source;
+        const text = retired.text;
+        const target = index % 2 === 0 ? second : first;
+        editor.fixtureDocument = target;
+        source = findChild(editor, "playgroundCodeText");
+        verify(source && source !== retired, "M9_HIGHLIGHT_LIFETIME: source swap reused its native document");
+        compare(retired.text, text);
+        compare(source.text, target.text);
+      }
+      // A same-tab source replacement (e.g. Library Restore) has the same contract.
+      wait(0);
+      source.insert(0, "/*");
+      const previous = source;
+      editor.fixtureDocument = Object.assign({}, first, {text: "const restored = true;\n"});
+      source = findChild(editor, "playgroundCodeText");
+      verify(source && source !== previous);
+      compare(source.text, "const restored = true;\n");
+      wait(0);
+    }
+
+    function test_diagnosticKeyboardSharesClick() {
+      const editor = createTemporaryObject(editorFixture, tests.parent);
+      const diagnostic = createTemporaryObject(diagnosticFixture, tests.parent);
+      verify(editor && diagnostic);
+      editor.diagnosticFocusTarget = diagnostic;
+      activated.target = diagnostic;
+      activated.clear();
+
+      verify(editor.jumpToLine(1));
+      const source = findChild(editor, "playgroundCodeText");
+      const original = source.text;
+      keyClick(Qt.Key_Tab);
+      verify(diagnostic.activeFocus && diagnostic.visualFocus);
+      compare(source.text, original);
+      keyClick(Qt.Key_Return);
+      compare(activated.count, 1);
+      keyClick(Qt.Key_Enter);
+      compare(activated.count, 2);
+
+      diagnostic.enabled = false;
+      verify(!diagnostic.activeFocusOnTab);
+      activated.target = null;
+    }
+
     function test_jumpToLine_revealsOffscreenErrorWithoutEditing() {
       const editor = createTemporaryObject(editorFixture, tests.parent);
       verify(editor);
+      editor.textEdited.connect((request, text) => {
+        verify(request === editor.fixtureDocument.request);
+        editor.fixtureDocument = Object.assign({}, editor.fixtureDocument, {text});
+      });
       const source = findChild(editor, "playgroundCodeText");
       const highlight = findChild(editor, "playgroundErrorLine");
       const original = source.text;
@@ -42,10 +109,13 @@ Item {
       verify(source.activeFocus);
       verify(highlight.visible);
       const y = highlight.mapToItem(editor, 0, 0).y;
-      verify(y >= 0 && y + highlight.height <= editor.height);
+      verify(y >= 0 && y + highlight.height <= editor.height,
+        `line at ${y} + ${highlight.height} outside viewport ${editor.height} (scroll ${editor.contentY} of ${editor.contentHeight})`);
       compare(source.text, edited);
       source.undo();
       compare(source.text, original);
+      compare(editor.fixtureDocument.text, original);
+      compare(findChild(editor, "playgroundCodeText"), source);
       verify(!source.canUndo);
     }
 

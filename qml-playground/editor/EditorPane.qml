@@ -334,11 +334,11 @@ Item {
           id: codeEditor
           anchors.fill: parent
           theme: root.theme
-          fileName: root.document?.file ?? ""
+          document: root.document
           visible: root.document?.text !== undefined
-          sourceText: root.document?.text ?? ""
           diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
-          onTextEdited: text => root.textEdited(root.document?.request, text)
+          diagnosticFocusTarget: diagnosticStrip.visible && diagnosticStrip.enabled ? diagnosticStrip : null
+          onTextEdited: (request, text) => root.textEdited(request, text)
         }
 
         Text {
@@ -372,7 +372,7 @@ Item {
       }
     }
 
-    Button {
+    DiagnosticButton {
       id: diagnosticStrip
       objectName: "playgroundDiagnostic"
       Layout.fillWidth: true
@@ -405,6 +405,7 @@ Item {
       }
 
       background: Rectangle {
+        objectName: "playgroundDiagnosticBackground"
         color: diagnosticStrip.hovered || diagnosticStrip.down ? root.theme.mHover
           : Qt.tint(root.theme.mSurface, Qt.alpha(root.theme.mError, 0.08))
         border.color: root.theme.mPrimary

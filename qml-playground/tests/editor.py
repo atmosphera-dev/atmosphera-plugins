@@ -411,19 +411,30 @@ def run(args):
               and call("m9Editor", "iconsReady") == "true", "fixture icon pack was not registered by the shell")
         require(call("m9Editor", "startupPreferences") == "true", "editor fixture loaded startup prompt defaults")
 
+    def wait_fullscreen_focus(win):
+        last = None
+
+        def committed_fullscreen():
+            nonlocal last
+            last = json.loads(command("niri", "msg", "-j", "focused-window", env=env, check=True).stdout)
+            return last if last and last["id"] == win and last["title"] == "Playground" and last["is_focused"] \
+                and last["layout"]["window_size"] == [1920, 1080] else None
+
+        try:
+            window = until(committed_fullscreen, "niri did not commit the focused 1920x1080 editor")
+        except AssertionError:
+            print(f"NIRI last focused window: {last}")
+            raise
+        print(f"NIRI focused window: id={win} size={window['layout']['window_size']}")
+
     def fullscreen_editor():
         require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "editor toggle failed")
         win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
         action("focus-window", win)
         action("fullscreen-window", win)
         until(lambda: call("m9Editor", "fullscreen") == "true", "preview capture window is not fullscreen")
-        if args.case == "syntax":
-            def committed_fullscreen():
-                return next((row for row in windows() if row["id"] == win and row["is_focused"]
-                             and row["layout"]["window_size"] == [1920, 1080]), None)
-
-            window = until(committed_fullscreen, "niri did not commit the focused 1920x1080 editor")
-            print(f"NIRI syntax window: id={win} size={window['layout']['window_size']}")
+        if args.case == "syntax" or args.example_diagnostics:
+            wait_fullscreen_focus(win)
         return win
 
     def fullscreen_settings():
@@ -477,6 +488,11 @@ def run(args):
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
                             lambda name: capture(name, win),
                             diagnostic_click=click_fixture_point if args.example_diagnostics else None)
+                        if args.example_diagnostics and not diagnostic_failure:
+                            examples.check_cross_file(profile, installed, call, until,
+                                lambda key, file, text: exact_draft_source(probe_json, key, file, text),
+                                lambda name: capture(name, win), fixture_input, lambda: wait_fullscreen_focus(win),
+                                lambda: action("fullscreen-window", win), args.diagnostic_input)
                     elif args.example in ("both", "weather"):
                         examples.check_apply(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
@@ -706,7 +722,9 @@ def fixture_input(gesture, *args):
 
 
 def click_fixture_point(point):
-    fixture_input("click", *point)
+    fixture_input("move", *point)
+    fixture_input("button", "down")
+    fixture_input("button", "up")
 
 
 def focus_pill_from_pointer(probe_json):
@@ -1072,6 +1090,18 @@ def check_release(receipts, profile, log):
                f"{events[receipt['source']]} then exact root absent")
 
 
+def check_repeated_tab_switches(call, exact_source, *targets):
+    points = [json.loads(call("m9Editor", "sourceTabPoint", str(index))) for index in range(len(targets))]
+    require(all(points), f"source tab buttons are not reachable: {points}")
+    for _ in range(6):
+        for point, (file, text) in zip(points, targets):
+            fixture_input("move", *point)
+            fixture_input("button", "down")
+            fixture_input("button", "up")
+            until(lambda: exact_source(file, text), f"tab click did not display the exact {file}")
+    print("PASS 12 consecutive source tab clicks: exact text on every selection")
+
+
 def check_files(args, call, probe_json, profile, owner, win, capture, action, geometry, observe_promotion):
     key = f"{owner.split(':', 1)[0]}:playground-example-clock"
     file = "SpecialPanel.qml"
@@ -1219,8 +1249,10 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
             and not any(row["remove"]["box"] for row in rows.values()), f"incorrect Files descriptions/actions: {rows}")
     capture("files-list", win)
     use_row(file_only, "read")
-    state = until(lambda: exact_source(file_only, (install / file_only).read_text()), "file-only source did not render")
+    settings_source = (install / file_only).read_text()
+    state = until(lambda: exact_source(file_only, settings_source), "file-only source did not render")
     require(state["tabs"] == 2 and not probe_json("filesTarget")["popup"], "file-only row did not use the same tab flow")
+    check_repeated_tab_switches(call, exact_source, (file, source), (file_only, settings_source))
 
     popup, _ = open_list(title)
     if not args.files_legacy_band:
@@ -1639,6 +1671,8 @@ def main():
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
     parser.add_argument("--files-raw", action="store_true", help="measure Files/Apply visuals but gate only existing functional behavior")
+    parser.add_argument("--diagnostic-input", choices=("both", "keyboard", "pointer"), default="both",
+                        help="isolate cross-file diagnostics input without skipping the same-file pointer check")
     parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     args = parser.parse_args()
@@ -1659,7 +1693,8 @@ def main():
     require(args.output.is_relative_to(ROOT / "runs"), "output must be in the guest runs directory")
     if args.syntax_mask is not None:
         args.syntax_mask = args.syntax_mask.resolve(strict=True)
-        require(args.case == "syntax" and args.syntax_plain is None and args.syntax_mask.is_relative_to(ROOT / "tmp")
+        require((args.case == "syntax" or (args.case == "examples" and args.example_diagnostics))
+                and args.syntax_plain is None and args.syntax_mask.is_relative_to(ROOT / "tmp")
                 and args.syntax_mask.is_dir() and not any(args.syntax_mask.iterdir()), "invalid syntax module mask")
     args.output.mkdir(mode=0o700)
     run(args)
