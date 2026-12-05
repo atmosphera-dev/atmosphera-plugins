@@ -507,10 +507,62 @@ def run(args):
             print("PASS releaseRows: idempotent and removes rows without hiding the picker")
             require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "reopened editor did not toggle")
             until(lambda: not windows(), "editor remained open before the saved action")
+            if args.expect == "green":
+                require(call("m9Editor", "libraryHandoffUnit") == "true", "absent or refused source scheduled a Library handoff")
+                print("PASS Library handoff unit: missing source or refused close leaves the editor closed")
+
+            def saved_library():
+                route = probe_json("libraryRoute")
+                native = windows()
+                if (route["editor"] and route["drawer"] and route["tool"] and not route["panelMounted"]
+                        and route["tabs"] == 0 and route["pills"] == 1
+                        and call("m9Editor", "sameEngine") == "true" and len(native) == 1):
+                    return native[0], route
+
+            def capture_library(name, native):
+                print(f"NATIVE saved Library {name}: id={native['id']}, naturally focused={native['is_focused']}")
+                if args.capture:
+                    action("focus-window", native["id"])
+                    capture(name, native["id"])
+
+            def close_legacy_panel():
+                require(ipc("call", "plugin", "togglePanel", owner).returncode == 0, "legacy saved toggle did not close")
+                until(lambda: not probe_json("libraryRoute")["panelMounted"], "legacy panel remained mounted")
+
             require(ipc("call", "plugin", "togglePanel", owner).returncode == 0, "saved panel action failed")
-            until(lambda: call("m9Editor", "panelOpen") == "true", "saved panel route no longer opens the panel")
-            require(not windows(), "saved panel action opened a second editor")
-            print("PASS window: normal and fullscreen frame, rendered searchable picker, isolated Add, same owner on reopen and saved panel")
+            if args.expect in ("no-library", "legacy-panel"):
+                until(lambda: call("m9Editor", "panelOpen") == "true", "saved panel route no longer opens the panel")
+                require(not windows(), "legacy saved panel action opened an editor")
+                until(lambda: (route := probe_json("libraryRoute"))["panelMounted"] and route["panelSurfaces"]
+                      and any(all(slot.values()) for slot in route["nativePanel"]),
+                      "legacy saved route did not mount visible content and own a native host")
+            if args.expect != "no-library":
+                # The baseline uses the ordinary controls to reach the same Library
+                # states after proving the legacy route. Compare diagnostics under
+                # the same window, workspace remount and capture workload.
+                if args.expect == "legacy-panel":
+                    close_legacy_panel()
+                    require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "Main toggle did not open baseline editor")
+                    until(lambda: windows() and call("m9Editor", "pressLibrary") == "true", "baseline Library button not reachable")
+                opened, closed_route = until(saved_library, "action did not open one editor Library and release its panel")
+                capture_library("library-saved-closed", opened)
+                require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "Main toggle did not close Library editor")
+                until(lambda: not windows(), "Main toggle did not close the editor opened by the saved action")
+                require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "Main toggle did not reopen editor")
+                existing = until(lambda: (native := windows()) and len(native) == 1 and native[0], "Main toggle did not create one window")
+                require(not probe_json("libraryRoute")["drawer"], "Main toggle unexpectedly opened Library")
+                require(ipc("call", "plugin", "togglePanel", owner).returncode == 0, "saved action failed on an open editor")
+                if args.expect == "legacy-panel":
+                    until(lambda: call("m9Editor", "panelOpen") == "true", "legacy saved action missed source panel")
+                    require(not probe_json("libraryRoute")["drawer"], "legacy saved action opened Library")
+                    close_legacy_panel()
+                    require(call("m9Editor", "pressLibrary") == "true", "baseline Library button unavailable on reopen")
+                same, open_route = until(saved_library, "action did not open Library in the visible editor")
+                require(existing["id"] == same["id"], "action replaced the native editor window")
+                capture_library("library-saved-open", same)
+                (profile / "library-route.json").write_text(json.dumps({"from_closed": closed_route, "from_open": open_route}, indent=2) + "\n")
+                print(f"PASS {args.expect} Library: both editor states, same engine and open window, no mounted native panel; Main still toggles")
+            print("PASS window: normal and fullscreen frame, rendered searchable picker, isolated Add and same owner on reopen")
             if args.expect == "no-library":
                 route = probe_json("libraryRoute")
                 require(route and route["pills"] == 1 and route["tabs"] == 0 and call("m9Editor", "sameEngine") == "true",
@@ -535,6 +587,7 @@ def run(args):
     if args.expect == "green" and not preview:
         require_no_picker_warnings(log)
         print("PASS picker teardown: rows released on close and no NButton warnings through joined quit")
+    if args.expect in ("green", "legacy-panel") and not preview:
         require(not capture_failures, "; ".join(capture_failures))
 
 
@@ -1398,7 +1451,7 @@ def main():
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
     parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus"), default="window")
-    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library"), required=True)
+    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
     parser.add_argument("--files-raw", action="store_true", help="measure Files/Apply visuals but gate only existing functional behavior")

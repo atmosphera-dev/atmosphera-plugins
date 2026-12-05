@@ -130,14 +130,53 @@
       return JSON.stringify(api?.mainInstance ? {path: api.pluginDir, value: api.mainInstance.value} : null);
     }
     function applyFixtureEnable(key: string): void { Service.enablePlugin(key, true); }
+    function libraryHandoffUnit(): bool {
+      const main = editorFixture.main(editorFixture.owner);
+      let calls = 0;
+      const screen = {name: "refused output"};
+      const source = {panelOpenScreen: null, closePanel: output => {
+        calls += output === screen ? 1 : 99;
+        return false;
+      }};
+      main.openLibraryFromPanel(source);
+      if (calls !== 0 || main.librarySource || main.editorWindow.visible)
+        return false;
+      source.panelOpenScreen = screen;
+      main.openLibraryFromPanel(source);
+      main.finishLibraryHandoff();
+      return calls === 1 && !main.librarySource && !main.editorWindow.visible;
+    }
+    function pressLibrary(): bool {
+      const win = editorFixture.window();
+      const tool = editorFixture.find(win?.contentItem, "playgroundLibraryButton");
+      if (!win?.visible || !tool?.visible || !tool.enabled)
+        return false;
+      tool.clicked();
+      return true;
+    }
     function libraryRoute(): string {
       const win = editorFixture.window();
       const pane = editorFixture.find(win?.contentItem, "playgroundEditorPane");
       const tool = editorFixture.find(pane, "playgroundLibraryButton");
       const drawer = editorFixture.find(pane, "playgroundLibraryDrawer");
       const tabs = editorFixture.find(pane, "playgroundSourceTabs");
+      const owner = editorFixture.owner;
+      // currentPluginId is retained by closed slots for reuse. Inspect native
+      // presentation, actual content, owning host and inventory, not that cache.
+      const nativePanel = [];
+      for (const screen of Quickshell.screens) {
+        for (const id of ["pluginPanel1", "pluginPanel2"]) {
+          const slot = PanelService.getPanel(id, screen, false);
+          if (slot?.currentPluginId === owner)
+            nativePanel.push({open: slot.isPanelOpen, visible: slot.isPanelVisible, content: !!slot.pluginInstance,
+              owned: slot.currentPluginApi?.panelHost === slot});
+        }
+      }
+      const panelSurfaces = Service.pluginSurfaces(owner).filter(row => row.entryPoint === "panel");
+      const panelMounted = nativePanel.some(row => row.open || row.visible || row.content || row.owned) || panelSurfaces.length > 0;
       return JSON.stringify({tool: editorFixture.box(win, tool), drawer: editorFixture.box(win, drawer),
-        editor: !!win?.visible, tabs: tabs?.count ?? 0, pills: win?.workspacePlugins.length ?? 0});
+        editor: !!win?.visible, panelMounted, nativePanel, panelSurfaces,
+        tabs: tabs?.count ?? 0, pills: win?.workspacePlugins.length ?? 0});
     }
     function libraryCardUnits(key: string): string {
       const win = editorFixture.window();

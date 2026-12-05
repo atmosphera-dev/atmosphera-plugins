@@ -12,6 +12,7 @@ Item {
   readonly property alias backend: engine
   readonly property PlaygroundWindow editorWindow: editor.item as PlaygroundWindow
   property int catalogRevision: 0
+  property var librarySource: null
 
   Backend {
     id: engine
@@ -80,6 +81,29 @@ Item {
   function toggleEditor() {
     editor.active = true;
     editorWindow?.toggle();
+  }
+
+  function openLibraryFromPanel(source) {
+    const screen = source.panelOpenScreen;
+    if (!screen || !source.closePanel(screen))
+      return;
+    librarySource = source;
+    Qt.callLater(root.finishLibraryHandoff);
+  }
+
+  // The source keeps keyboard ownership through its close animation. Release
+  // that host before the editor claims focus or remounts its workspace.
+  function finishLibraryHandoff() {
+    if (!librarySource || librarySource.panelOpenScreen)
+      return;
+    librarySource = null;
+    editor.active = true;
+    editorWindow?.openLibrary();
+  }
+
+  Connections {
+    target: root.librarySource
+    function onPanelOpenScreenChanged() { Qt.callLater(root.finishLibraryHandoff); }
   }
 
   IpcHandler {

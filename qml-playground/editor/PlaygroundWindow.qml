@@ -70,6 +70,12 @@ FloatingWindow {
       contentItem.Window.window?.requestActivate();
   }
 
+  function openLibrary() {
+    visible = true;
+    editorPane.openLibrary();
+    contentItem.Window.window?.requestActivate();
+  }
+
   function addPlugin(plugin) {
     if (workspacePlugins.some(row => row.pluginId === plugin.pluginId))
       return false;
