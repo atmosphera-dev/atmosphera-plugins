@@ -31,7 +31,7 @@ AtmoIconButton {
   enabled: !!marker && marker.canMark
 
   icon: resultState === "success" ? "pointer-check" : resultState === "error" ? "pointer-x" : "pointer-exclamation"
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen ? screen.name : "")
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   tooltipText: {
     if (!pluginApi)
       return "Touchpad Incident";

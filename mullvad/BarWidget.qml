@@ -18,7 +18,7 @@ Item {
 	property int sectionWidgetsCount: 0
 
 	readonly property string screenName: screen ? screen.name : ""
-	readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+	readonly property string barPosition: root.hostLayout?.barPosition ?? "none"
 	readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
 	readonly property var main: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext)

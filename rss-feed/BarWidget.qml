@@ -19,7 +19,7 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
 
-    readonly property bool isVertical: root.layout?.barIsVertical ?? (Settings.data.bar.position === "left" || Settings.data.bar.position === "right")
+    readonly property bool isVertical: root.layout?.barIsVertical ?? false
 
     // Configuration
     property var cfg: pluginApi?.pluginSettings || ({})

@@ -1,7 +1,7 @@
 {
   "id": "simple-notes",
   "name": "Simple Notes",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "minNoctaliaVersion": "3.7.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "fusuyfusuy",

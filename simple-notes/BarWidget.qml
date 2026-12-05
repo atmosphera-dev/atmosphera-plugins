@@ -16,7 +16,7 @@ Item {
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property string barPosition: (root.layout?.barPosition ?? Settings.data.bar.position) || "top"
+  readonly property string barPosition: (root.layout?.barPosition ?? "none") || "top"
   readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   // Settings

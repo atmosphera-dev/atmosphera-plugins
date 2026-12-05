@@ -16,7 +16,7 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
 
-    readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? false
 
     readonly property var mainInstance: pluginApi?.mainInstance
 

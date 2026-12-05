@@ -17,11 +17,11 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
 
-    readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? false
 
     readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext)
 
-    readonly property bool barIsVertical: root.layout?.barIsVertical ?? (Settings.data.bar.position === "left" || Settings.data.bar.position === "right")
+    readonly property bool barIsVertical: root.layout?.barIsVertical ?? false
 
     readonly property real contentWidth: {
         if ((mainInstance?.compactMode ?? false) || !(mainInstance?.netbirdRunning ?? false)) {

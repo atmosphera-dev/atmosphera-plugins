@@ -24,7 +24,7 @@ AtmoIconButton {
   customRadius: root.theme.radiusL
   icon: "circle-filled"
   tooltipText: recording ? pluginApi?.tr("widget.tooltip.recording") : pluginApi?.tr("widget.tooltip.idle")
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   colorBg: recording ? root.theme.mError : root.theme.capsuleColor
   colorFg: recording ? root.theme.mOnError : root.theme.mOnSurface
   colorBgHover: recording ? root.theme.mError : root.theme.mHover

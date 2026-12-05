@@ -20,7 +20,7 @@ Item {
   readonly property bool weatherReady: Settings.data.location.weatherEnabled && !!LocationService.data.weather
   readonly property var s: pluginApi?.pluginSettings || pluginApi?.manifest?.metadata?.defaultSettings || {}
   readonly property string screenName: screen?.name || ""
-  readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (["left", "right"].includes(Settings.getBarPositionForScreen(screenName)))
+  readonly property bool isVertical: root.hostLayout?.barIsVertical ?? false
 
   implicitWidth: isVertical ? (root.hostLayout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)) - root.theme.marginL : layout.implicitWidth + root.theme.marginM * 2
   implicitHeight: isVertical ? layout.implicitHeight + root.theme.marginS * 2 : (root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName))

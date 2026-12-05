@@ -1,7 +1,7 @@
 {
   "id": "slowbongo",
   "name": "Slow Bongo",
-  "version": "0.8.13",
+  "version": "0.8.14",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "tui",

@@ -1,7 +1,7 @@
 {
   "id": "rss-feed",
   "name": "RSS Feed Reader",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "description": "Monitor and read RSS/Atom feeds directly from your desktop",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",
   "author": "Lokize",

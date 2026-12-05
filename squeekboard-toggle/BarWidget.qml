@@ -24,7 +24,7 @@ AtmoIconButton {
     readonly property bool hideWhenUnavailable: pluginApi?.pluginSettings?.hideWhenUnavailable ?? pluginDefaults.hideWhenUnavailable ?? false
     readonly property bool disableHoverIcon: pluginApi?.pluginSettings?.disableHoverIcon ?? pluginDefaults.disableHoverIcon ?? false
 
-    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name ?? "")
+    readonly property string barPosition: root.layout?.barPosition ?? "none"
     readonly property bool flipHoverIcons: barPosition === "bottom"
     readonly property bool isVerticalBar: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
@@ -39,7 +39,7 @@ AtmoIconButton {
     tooltipText: !available
         ? (!mainInstance?.gsettingsOk ? pluginApi?.tr("tooltip.noGsettings") : pluginApi?.tr("tooltip.noSqueekboard"))
         : (keyboardActive ? pluginApi?.tr("tooltip.active") : pluginApi?.tr("tooltip.hidden"))
-    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
     baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     applyUiScale: false
     customRadius: root.theme.radiusL

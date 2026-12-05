@@ -20,7 +20,7 @@ Item {
     readonly property var mainInstance: pluginApi?.mainInstance
     readonly property var settingsConsumer: pluginApi?.settingsContext?.current() ? mainInstance?.settingsConsumerFor(pluginApi.settingsContext) : null
     readonly property string screenName: screen?.name ?? ""
-    readonly property string resolvedBarPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property string resolvedBarPosition: root.layout?.barPosition ?? "none"
     readonly property bool isBarVertical: root.layout?.barIsVertical ?? (resolvedBarPosition === "left" || resolvedBarPosition === "right")
     readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
     readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)

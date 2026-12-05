@@ -19,7 +19,7 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
 
-    readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? false
 
     readonly property var mainInstance: pluginApi?.mainInstance
     readonly property bool isRunning: mainInstance?.running ?? false
@@ -27,7 +27,7 @@ Item {
     readonly property int maxVisible: pluginApi?.pluginSettings?.maxVisible ?? 4
 
     readonly property string screenName: screen ? screen.name : ""
-    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property string barPosition: root.layout?.barPosition ?? "none"
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
     readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
     readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)

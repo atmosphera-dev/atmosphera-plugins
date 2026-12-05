@@ -18,7 +18,7 @@ AtmoIconButton {
 
   icon: "file-text"
   tooltipText: pluginApi?.tr("bar_widget.tooltip") || "Scratchpad"
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
   customRadius: root.theme.radiusL

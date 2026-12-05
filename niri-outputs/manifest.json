@@ -1,7 +1,7 @@
 {
   "id": "niri-outputs",
   "name": "Niri Outputs",
-  "version": "1.1.8",
+  "version": "1.1.9",
   "minNoctaliaVersion": "4.1.2",
   "minAtmospheraVersion": "0.14.0",
   "author": "adrlau",

@@ -38,7 +38,7 @@ Item {
       barLayout: root.layout
       Layout.alignment: Qt.AlignVCenter
       screen: root.screen
-      oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+      oppositeDirection: root.layout?.pillOppositeDirection ?? false
       icon: root.main?.getConnectionStateIcon(root.main?.mainDevice ?? null, root.main?.daemonAvailable ?? false) ?? "exclamation-circle"
       autoHide: false
       text: {
