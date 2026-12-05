@@ -57,6 +57,21 @@ function diagnostic(errors, file) {
   return own.find(error => error.line > 0) ?? own[0] ?? errors[0] ?? null;
 }
 
+function noticeRows(frames) {
+  const result = [];
+  for (const pluginFrames of frames.values()) {
+    const seen = new Set();
+    for (const frame of pluginFrames.values()) {
+      const notice = frame.previewNotice;
+      if (notice && !seen.has(notice)) {
+        seen.add(notice);
+        result.push(frame.pluginName + ": " + notice);
+      }
+    }
+  }
+  return result;
+}
+
 // One staging hold plus one hold per actual M8 request. A host ack is not a
 // release of a hold; the production caller hands the closure to M8 itself.
 function retainRevision(prune) {

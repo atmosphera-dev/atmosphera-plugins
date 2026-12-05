@@ -25,6 +25,13 @@
       }
       return null;
     }
+    function visibleItems(item, predicate) {
+      if (!item?.visible) return [];
+      const result = predicate(item) ? [item] : [];
+      for (const child of item.children ?? [])
+        result.push(...visibleItems(child, predicate));
+      return result;
+    }
     function downloadButton(key) {
       const row = find(managerPanel(), item => item.visible && item["modelData"]?.id === key);
       return find(row, item => item.visible && item.enabled && item["icon"] === "download");
@@ -112,6 +119,40 @@
           });
         }
       return false;
+    }
+    function warningEdit(offset: int): bool {
+      const source = editorFixture.find(editorFixture.window()?.contentItem, "playgroundCodeText");
+      if (!source?.visible || (offset >= 0 && source.text[offset] !== "}") || (offset < 0 && !source.canUndo))
+        return false;
+      if (offset < 0)
+        source.undo();
+      else
+        source.remove(offset, offset + 1);
+      return true;
+    }
+    function warningGeometry(key: string, message: string): string {
+      const content = editorFixture.window()?.contentItem;
+      const workspace = editorFixture.find(content, "playgroundWorkspace");
+      if (!workspace) return "null";
+      function box(item) {
+        const p = item.mapToItem(content, 0, 0);
+        return [p.x, p.y, item.width, item.height];
+      }
+      const warnings = examplesFixture.visibleItems(workspace, item =>
+        typeof item["text"] === "string" && item["text"].endsWith(message));
+      const surfaces = [];
+      for (const frames of workspace.frames.values()) {
+        for (const island of frames.values()) {
+          const host = editorFixture.find(island, "playgroundSurfaceHost");
+          const serving = host?._serving?.contentItem;
+          if (serving?.visible && serving.width > 0 && serving.height > 0)
+            surfaces.push({key: island.pluginKey, role: island.role, edge: island.edge, box: box(serving),
+              host: box(host), texts: island.pluginKey === key ? examplesFixture.values(serving, "text") : []});
+        }
+      }
+      return JSON.stringify({workspace: box(workspace), surfaces, warnings: warnings.map(item => ({
+        text: item.text, box: box(item), truncated: item.truncated,
+        content: [item.contentWidth, item.contentHeight]}))});
     }
     function captureStatus(): string { return examplesFixture.captureStatus; }
   }

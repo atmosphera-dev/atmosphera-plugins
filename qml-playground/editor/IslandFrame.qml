@@ -26,7 +26,7 @@ FocusScope {
   readonly property bool vertical: edge === "left" || edge === "right"
   readonly property string hostId: pluginKey + "/" + role + (edge ? "/" + edge : "")
   readonly property string stateLabel: statusText()
-  readonly property real captionHeight: stateLabel && !bar ? caption.implicitHeight + 2 * theme.marginXS : 0
+  readonly property string previewNotice: attempt.serving ? stateLabel : ""
   property var attempt: ({status: "waiting", serving: null, errors: []})
   property var manualPosition: null
   readonly property real maxX: Math.max(0, workArea.width - width)
@@ -36,7 +36,7 @@ FocusScope {
   signal activated(string pluginKey, string file)
   objectName: "playgroundIsland"
   implicitWidth: vertical ? thickness : Math.max(surface.preferredWidth, fallbackWidth())
-  implicitHeight: bar && !vertical ? thickness : Math.max(surface.preferredHeight, fallbackHeight()) + captionHeight
+  implicitHeight: bar && !vertical ? thickness : Math.max(surface.preferredHeight, fallbackHeight())
   activeFocusOnTab: true
   Accessible.role: Accessible.Button
   Accessible.name: pluginName + ": " + file
@@ -113,7 +113,6 @@ FocusScope {
     id: surface
     objectName: "playgroundSurfaceHost"
     anchors.fill: parent
-    anchors.bottomMargin: root.captionHeight
     pluginKey: root.pluginKey
     entryPoint: root.role
     hostId: root.hostId
@@ -146,15 +145,12 @@ FocusScope {
   }
 
   Text {
-    id: caption
-    readonly property bool footer: root.bar || !!root.attempt.serving
-    visible: !!root.stateLabel
+    visible: !root.attempt.serving && !!root.stateLabel
     anchors.left: parent.left
     anchors.right: parent.right
-    anchors.bottom: footer ? parent.bottom : undefined
-    anchors.verticalCenter: footer ? undefined : parent.verticalCenter
+    anchors.verticalCenter: parent.verticalCenter
     anchors.margins: root.theme.marginXS
-    text: root.vertical ? (root.attempt.serving ? "!" : root.pluginName) : root.stateLabel
+    text: root.vertical ? root.pluginName : root.stateLabel
     elide: Text.ElideRight
     horizontalAlignment: Text.AlignHCenter
     color: root.theme.mOnSurface

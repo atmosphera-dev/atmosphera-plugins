@@ -223,3 +223,55 @@ def check_apply(profile, installed, call, until, exact_source, click, gesture, r
     native("28°")
     require(all(file.read_bytes() == body for file, body in originals.items()), "preview or Apply rewrote installed bytes or settings")
     print("PASS examples Apply: preview 28°, native 18° before Apply, native 28° after Apply; installed payloads and settings unchanged")
+
+
+def check_preview_warning(profile, installed, call, until, exact_source, capture):
+    key, _, path = next(row for row in installed if row[1] == "Weather")
+    file = "Forecast.js"
+    original = (path / file).read_text()
+    offset = original.index('"Sunny" };') + len('"Sunny" ')
+    broken = original[:offset] + original[offset + 1:]
+    message = "Showing the previous preview. This edit could not load."
+
+    def measure():
+        return json.loads(call("m9Examples", "warningGeometry", key, message) or "null")
+
+    def state(status):
+        data = json.loads(call("m9Examples", "workspace") or "null")
+        rows = [row for row in data["islands"] if row["key"] == key]
+        return rows if len(rows) == 5 and all(row["attempt"]["status"] == status and row["attempt"]["serving"]
+                                               and "18°" in row["texts"] for row in rows) else None
+
+    before = until(lambda: state("loaded"), "valid previews did not settle before the warning test")
+    healthy = measure()
+    require(not healthy["warnings"], "failed-preview notice on a valid revision")
+    call("m9Editor", "applyFixtureOpen", key, file)
+    until(lambda: exact_source(key, file, original), "Weather source was not visible")
+    capture("preview-warning-healthy")
+    require(call("m9Examples", "warningEdit", str(offset)) == "true", "TextEdit did not remove the Forecast.js brace")
+    until(lambda: exact_source(key, file, broken), "broken Forecast.js edit did not reach TextEdit")
+    failed = until(lambda: state("failed"), "failed edit did not retain all five Weather previews")
+    require([row["attempt"]["serving"] for row in failed] == [row["attempt"]["serving"] for row in before],
+            "failed previews did not keep the same serving revisions")
+    control = json.loads(call("m9Editor", "applyFixtureControl") or "null")
+    require(control is not None and not control["enabled"], "Apply still enabled for a failed attempted preview")
+    candidate = until(lambda: (row := measure()) and row["warnings"] and row, "failed preview did not show its warning")
+    require(any("Sample forecast" in row["texts"] for row in candidate["surfaces"]), "forecast title was not displayed")
+    put_json(profile / "preview-warning-geometry.json", {"healthy": healthy, "failed": candidate})
+    capture("preview-warning-failed")
+    require(call("m9Examples", "warningEdit", "-1") == "true", "TextEdit had no Undo action for the brace removal")
+    until(lambda: exact_source(key, file, original), "Undo did not return to the valid Forecast.js")
+    until(lambda: state("loaded") and not measure()["warnings"], "warning did not retire on the recovered preview")
+    capture("preview-warning-recovered")
+
+    def intersects(a, b):
+        return all(min(a[i] + a[i + 2], b[i] + b[i + 2]) - max(a[i], b[i]) > .5 for i in (0, 1))
+
+    failures = []
+    for warning in candidate["warnings"]:
+        box = warning["box"]
+        if any(intersects(box, item[rect]) for item in candidate["surfaces"] for rect in ("box", "host")):
+            failures.append("overlaps serving preview")
+        if warning.get("truncated") is not False or any(size > limit + .5 for size, limit in zip(warning["content"], box[2:])):
+            failures.append("warning text elided or clipped")
+    return list(dict.fromkeys(failures))

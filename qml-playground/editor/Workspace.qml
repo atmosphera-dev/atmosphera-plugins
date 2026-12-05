@@ -14,7 +14,8 @@ Rectangle {
   required property var stagePreview
   required property var previewCurrent
   required property var openedFile
-  readonly property var frames: new Map()
+  property var frames: new Map()
+  readonly property var previewNotices: Preview.noticeRows(frames)
   readonly property var tickets: new Map()
   readonly property var pending: new Map()
   signal fileRequested(string key, string file)
@@ -52,7 +53,7 @@ Rectangle {
     }
     for (const item of remaining.values())
       retireFrame(item);
-    frames.set(key, next);
+    frames = new Map(frames).set(key, next);
     reindex();
     return next;
   }
@@ -143,7 +144,9 @@ Rectangle {
     pending.delete(key);
     tickets.delete(key);
     const old = frames.get(key);
-    frames.delete(key);
+    const remaining = new Map(frames);
+    remaining.delete(key);
+    frames = remaining;
     if (old)
       for (const item of old.values())
         retireFrame(item);
@@ -293,6 +296,33 @@ Rectangle {
           id: bottomLane
           anchors.centerIn: parent
           spacing: root.theme.marginS
+        }
+      }
+
+      // Notices share a dedicated row, not a view's content box or bar lane.
+      ColumnLayout {
+        visible: root.previewNotices.length > 0
+        Layout.columnSpan: 3
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        Layout.leftMargin: root.theme.marginM
+        Layout.rightMargin: root.theme.marginM
+        Layout.topMargin: root.theme.marginXS
+        Layout.bottomMargin: root.theme.marginS
+        spacing: root.theme.marginXS
+
+        Repeater {
+          model: root.previewNotices
+          delegate: Text {
+            required property string modelData
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            text: modelData
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            color: root.theme.mOnSurfaceVariant
+            font.pixelSize: root.theme.fontSizeS
+          }
         }
       }
     }
