@@ -10,12 +10,14 @@ Button {
   property string iconName: ""
   property bool emphasized: false
   property bool leading: false
+  property bool compact: false
+  property bool outlined: false
   property color ink: theme.mOnSurfaceVariant
   readonly property real uiScale: theme.uiScaleRatio
 
-  implicitHeight: 36 * uiScale
+  implicitHeight: (compact ? 28 : 36) * uiScale
   implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
-  horizontalPadding: emphasized ? theme.marginXL : theme.marginL
+  horizontalPadding: compact ? theme.marginM : emphasized ? theme.marginXL : theme.marginL
   verticalPadding: 0
   hoverEnabled: true
   // Tab and explicit return from a popup can focus the action; pointer
@@ -50,7 +52,7 @@ Button {
         textFormat: Text.PlainText
         elide: Text.ElideRight
         color: root.emphasized ? root.theme.mOnPrimary : root.ink
-        font.pixelSize: 13 * root.uiScale
+        font.pixelSize: (root.compact ? 12 : 13) * root.uiScale
         font.weight: root.theme.fontWeightMedium
       }
     }
@@ -58,8 +60,9 @@ Button {
 
   background: Rectangle {
     radius: root.theme.radiusXS
-    border.width: root.activeFocus && root.enabled && root.visible ? root.theme.borderS : 0
-    border.color: root.emphasized ? root.theme.mOnSurface : root.theme.mPrimary
+    readonly property bool focused: root.activeFocus && root.enabled && root.visible
+    border.width: focused || root.outlined ? root.theme.borderS : 0
+    border.color: focused ? (root.emphasized ? root.theme.mOnSurface : root.theme.mPrimary) : root.theme.mOutline
     color: root.emphasized
       ? (root.down ? Qt.darker(root.theme.mPrimary, 1.18) : root.hovered ? Qt.lighter(root.theme.mPrimary, 1.12) : root.theme.mPrimary)
       : Qt.alpha(root.theme.mOnSurface, root.down ? 0.12 : root.hovered ? 0.06 : 0)

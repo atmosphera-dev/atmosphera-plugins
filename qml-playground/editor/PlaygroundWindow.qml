@@ -24,6 +24,10 @@ FloatingWindow {
   required property var openEditorFiles
   required property var newFile
   required property var deleteAddedFile
+  required property var libraryCatalog
+  required property var libraryStatus
+  required property var libraryActions
+  required property var detachedFeedback
   property var workspacePlugins: []
   property var fileList: null
   property alias pickerWindow: picker
@@ -48,6 +52,7 @@ FloatingWindow {
     if (!visible) {
       picker.closePicker();
       closeFiles();
+      editorPane.dismissLibrary(false);
       draftReads.clear();
       workspace.clear();
       documents = Documents.empty();
@@ -92,6 +97,20 @@ FloatingWindow {
 
   function workspacePlugin(key) {
     return workspacePlugins.find(row => row.pluginId === key);
+  }
+
+  function historyChanged(key) {
+    root.refreshDraft(key);
+    editorPane.refreshLibrary(key);
+  }
+
+  function libraryCleared(key) {
+    draftReads.delete(key);
+    setDraftState(key, Drafts.empty());
+    documents = Documents.removePlugin(documents, key);
+    if (fileList?.request.owner.pluginId === key)
+      closeFiles();
+    refreshDraft(key);
   }
 
   function draftState(key) {
@@ -394,9 +413,14 @@ FloatingWindow {
       }
 
       EditorPane {
+        id: editorPane
         theme: root.theme
         tr: root.tr
         hasWorkspacePlugins: root.workspacePlugins.length > 0
+        libraryCatalog: root.libraryCatalog
+        libraryStatus: root.libraryStatus
+        libraryActions: root.libraryActions
+        detachedFeedback: root.detachedFeedback
         tabs: root.documents.tabs
         openedIndex: root.openedIndex
         fileList: root.fileList

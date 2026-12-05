@@ -493,6 +493,13 @@ Item {
   function updatePaused(key) { return !!_paused[key]; }
   function conflict(key) { return _alerts[key] || null; }
 
+  function libraryStatus(key) {
+    const selected = _selection[key];
+    return {forked: !!selected, serving: !!selected && _serves(key, selected),
+      enabled: Registry.isPluginEnabled(key), busy: !!busyPlugins[key],
+      cleanup: cleanupPending(key), paused: updatePaused(key), conflict: conflict(key)};
+  }
+
   function fork(key, notify) {
     return _operation(key, repo => {
       if (root.isForked(key) || Registry.pluginWorkingCopy(key))
@@ -905,8 +912,10 @@ Item {
         root._setConflict(key, null);
       });
       return clear.then(() => repo.markCleanup()).then(() => repo.drop()).then(() => {
+        root._draftBuffers.delete(key);
         root._setSelection(key, "", null);
         root._setFlag("_cleanup", key, false);
+        root.draftChanged(key);
       });
     }, false, false, notify);
   }

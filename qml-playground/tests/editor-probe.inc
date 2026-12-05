@@ -130,6 +130,50 @@
       return JSON.stringify(api?.mainInstance ? {path: api.pluginDir, value: api.mainInstance.value} : null);
     }
     function applyFixtureEnable(key: string): void { Service.enablePlugin(key, true); }
+    function libraryRoute(): string {
+      const win = editorFixture.window();
+      const pane = editorFixture.find(win?.contentItem, "playgroundEditorPane");
+      const tool = editorFixture.find(pane, "playgroundLibraryButton");
+      const drawer = editorFixture.find(pane, "playgroundLibraryDrawer");
+      const tabs = editorFixture.find(pane, "playgroundSourceTabs");
+      return JSON.stringify({tool: editorFixture.box(win, tool), drawer: editorFixture.box(win, drawer),
+        editor: !!win?.visible, tabs: tabs?.count ?? 0, pills: win?.workspacePlugins.length ?? 0});
+    }
+    function libraryCardUnits(key: string): string {
+      const win = editorFixture.window();
+      const card = editorFixture.find(win.contentItem, "libraryCard:" + key);
+      if (!card?.visible || card.busy || card.historyRequest || card.needsHistory)
+        return "library fixture did not settle";
+      // Deliver synthetic receipts synchronously; restore the real delegate before yielding.
+      const original = card.versions;
+      const saved = {historyRequest: card.historyRequest, actionRequest: card.actionRequest, versions: original,
+        confirming: card.confirming, historyError: card.historyError, feedback: card.feedback};
+      try {
+        const stale = {}, current = {};
+        const commit = original[0]?.commit;
+        if (!commit) return "library fixture had no current receipt";
+        card.historyRequest = current;
+        card.settleHistory(stale, {ok: true, value: []});
+        if (card.historyRequest !== current) return "stale history retired new request";
+        card.settleHistory(current, {ok: true, value: original});
+        if (card.historyRequest || card.versions[0]?.commit !== commit) return "history did not settle";
+        card.historyRequest = current;
+        card.settleHistory(current, {ok: false, error: "read refused"});
+        if (card.historyError !== "read refused" || card.versions[0]?.commit !== commit) return "history failure removed rendered receipt";
+        card.actionRequest = current;
+        card.confirming = true;
+        card.settleAction(stale, "clear", {ok: true});
+        if (!card.confirming || card.actionRequest !== current) return "stale action reset confirmation";
+        card.settleAction(current, "clear", {ok: false, error: "write refused"});
+        if (!card.confirming || card.feedback !== "write refused") return "action refusal not visible";
+        card.actionRequest = current;
+        card.settleAction(current, "clear", {ok: true});
+        if (card.confirming || card.actionRequest) return "clear success did not retire the action";
+        return "PASS";
+      } finally {
+        Object.assign(card, saved);
+      }
+    }
     function inspectFixtures(): bool {
       const engine = editorFixture.engine();
       const rows = engine.editorPlugins();

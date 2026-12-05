@@ -17,6 +17,11 @@ Item {
   required property string draftStatus
   required property bool canApply
   required property var diagnostic
+  required property var libraryCatalog
+  required property var libraryStatus
+  required property var libraryActions
+  required property var detachedFeedback
+  property bool libraryOpen: false
   readonly property var document: tabs[openedIndex] ?? null
   readonly property real uiScale: theme.uiScaleRatio
   signal tabRequested(string key, string file)
@@ -30,6 +35,21 @@ Item {
   signal deleteFileRequested(string file)
 
   objectName: "playgroundEditorPane"
+
+  function openLibrary() {
+    root.filesDismissed();
+    root.libraryOpen = true;
+  }
+
+  function dismissLibrary(returnFocus) {
+    root.libraryOpen = false;
+    if (returnFocus && libraryButton.visible)
+      libraryButton.forceActiveFocus(Qt.TabFocusReason);
+  }
+
+  function refreshLibrary(key) {
+    library.refreshRequested(key);
+  }
 
   ColumnLayout {
     visible: !root.document
@@ -76,7 +96,6 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: false
       Layout.preferredHeight: 44 * root.uiScale
-      visible: root.hasWorkspacePlugins
       spacing: 0
       readonly property real filesEnd: filesButton.x + filesButton.width
 
@@ -175,13 +194,29 @@ Item {
       EditorAction {
         id: filesButton
         objectName: "playgroundFilesButton"
+        visible: root.hasWorkspacePlugins
         Layout.alignment: Qt.AlignVCenter
         Layout.rightMargin: root.theme.marginS
         theme: root.theme
         text: root.tr("editor.files")
         iconName: "files"
         ink: root.fileList ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
-        onClicked: root.filesRequested()
+        onClicked: {
+          root.dismissLibrary(false);
+          root.filesRequested();
+        }
+      }
+
+      EditorAction {
+        id: libraryButton
+        objectName: "playgroundLibraryButton"
+        Layout.alignment: Qt.AlignVCenter
+        Layout.rightMargin: root.theme.marginS
+        theme: root.theme
+        text: root.tr("library.title")
+        iconName: "book"
+        ink: root.libraryOpen ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
+        onClicked: root.libraryOpen ? root.dismissLibrary(true) : root.openLibrary()
       }
     }
 
@@ -192,48 +227,68 @@ Item {
       color: root.theme.mOutline
     }
 
-    ColumnLayout {
+    Item {
       id: body
       Layout.fillWidth: true
       Layout.fillHeight: true
-      spacing: 0
 
-      Text {
-        objectName: "playgroundDiagnostic"
-        Layout.fillWidth: true
-        Layout.margins: root.theme.marginL
-        visible: !!root.document && !!root.diagnostic
-        text: root.diagnostic ? root.tr(root.diagnostic.line ? "editor.error-location" : "editor.error-file", {
-          file: root.diagnostic.relativeFile, line: root.diagnostic.line, column: root.diagnostic.column ?? "-",
-          message: root.diagnostic.message}) : ""
-        elide: Text.ElideRight
-        color: root.theme.mError
-        font.pixelSize: root.theme.fontSizeS
-      }
-
-      Item {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-
-        CodeEditor {
-          anchors.fill: parent
-          theme: root.theme
-          visible: root.document?.text !== undefined
-          sourceText: root.document?.text ?? ""
-          diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
-          onTextEdited: text => root.textEdited(root.document?.request, text)
-        }
+      ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
 
         Text {
-          anchors.centerIn: parent
-          width: Math.max(0, parent.width - 2 * root.theme.marginL)
-          visible: !!root.document && root.document.text === undefined
-          text: root.tr(root.document?.failed ? "editor.source-unavailable" : "editor.source-loading")
-          horizontalAlignment: Text.AlignHCenter
-          wrapMode: Text.WordWrap
-          color: root.theme.mOnSurfaceVariant
-          font.pixelSize: 15 * root.uiScale
+          objectName: "playgroundDiagnostic"
+          Layout.fillWidth: true
+          Layout.margins: root.theme.marginL
+          visible: !!root.document && !!root.diagnostic
+          text: root.diagnostic ? root.tr(root.diagnostic.line ? "editor.error-location" : "editor.error-file", {
+            file: root.diagnostic.relativeFile, line: root.diagnostic.line, column: root.diagnostic.column ?? "-",
+            message: root.diagnostic.message}) : ""
+          elide: Text.ElideRight
+          color: root.theme.mError
+          font.pixelSize: root.theme.fontSizeS
         }
+
+        Item {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+
+          CodeEditor {
+            anchors.fill: parent
+            theme: root.theme
+            visible: root.document?.text !== undefined
+            sourceText: root.document?.text ?? ""
+            diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
+            onTextEdited: text => root.textEdited(root.document?.request, text)
+          }
+
+          Text {
+            anchors.centerIn: parent
+            width: Math.max(0, parent.width - 2 * root.theme.marginL)
+            visible: !!root.document && root.document.text === undefined
+            text: root.tr(root.document?.failed ? "editor.source-unavailable" : "editor.source-loading")
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            color: root.theme.mOnSurfaceVariant
+            font.pixelSize: 15 * root.uiScale
+          }
+        }
+      }
+
+      LibraryDrawer {
+        id: library
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: Math.min(440 * root.uiScale, parent.width)
+        visible: root.libraryOpen
+        theme: root.theme
+        tr: root.tr
+        catalog: root.libraryCatalog
+        statusFor: root.libraryStatus
+        actions: root.libraryActions
+        detachedFeedback: root.detachedFeedback
+        onDismissed: root.dismissLibrary(true)
       }
     }
 

@@ -407,6 +407,7 @@ def run(args):
     log = profile / "launch.log"
     recovery = None
     workspace_failures = None
+    library_failures = None
     with launch(log) as first_pid:
         cold_ready(log)
         if args.case == "focus":
@@ -510,6 +511,17 @@ def run(args):
             until(lambda: call("m9Editor", "panelOpen") == "true", "saved panel route no longer opens the panel")
             require(not windows(), "saved panel action opened a second editor")
             print("PASS window: normal and fullscreen frame, rendered searchable picker, isolated Add, same owner on reopen and saved panel")
+            if args.expect == "no-library":
+                route = probe_json("libraryRoute")
+                require(route and route["pills"] == 1 and route["tabs"] == 0 and call("m9Editor", "sameEngine") == "true",
+                        "legacy saved action or engine prerequisites were not observed")
+                (profile / "library-route.json").write_text(json.dumps(route, indent=2) + "\n")
+                library_failures = [name for name, value in (("saved-action", route["editor"] and route["drawer"]),
+                    ("library-tool", route["tool"])) if not value]
+                print("PASS Library prerequisites: real saved action opens legacy panel with the same engine and no source tabs")
+    if library_failures is not None:
+        require(not capture_failures, "; ".join(capture_failures))
+        require(not library_failures, f"M9_LIBRARY_CUTOVER: {', '.join(library_failures)}")
     if workspace_failures is not None:
         require(not capture_failures, "; ".join(capture_failures))
         require(not workspace_failures, f"M9_WORKSPACE_MOCK: {', '.join(workspace_failures)}")
@@ -1385,11 +1397,13 @@ def main():
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
     parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus"), default="window")
-    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit"), required=True)
+    parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
     parser.add_argument("--files-raw", action="store_true", help="measure Files/Apply visuals but gate only existing functional behavior")
     args = parser.parse_args()
+    if args.expect == "no-library" and args.case != "window":
+        parser.error("no-library requires --case window")
     if (args.expect == "no-files" and args.case != "files") or (args.case == "files" and args.expect not in ("no-files", "green")):
         parser.error("--case files requires --expect no-files or green; no-files requires --case files")
     if (args.expect == "no-edit" and args.case != "drafts") or (args.case == "drafts" and args.expect not in ("no-edit", "green")):

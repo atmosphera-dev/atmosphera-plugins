@@ -55,6 +55,28 @@
     "role-lockScreen": "Draws the lock screen part",
     "role-settings": "The settings page"
   },
+  "library": {
+    "title": "Library",
+    "no-edits": "Your edited versions will appear here.",
+    "show-available": "Show more installed plugins",
+    "hide-available": "Hide other installed plugins",
+    "installed-version": "Installed version {version}",
+    "disabled": "Turned off on your desktop",
+    "installed-active": "Using the installed version",
+    "on-desktop": "On your desktop",
+    "start-history": "Start version history",
+    "history-loading": "Loading versions...",
+    "failed": "That change didn't finish. Try again.",
+    "name-version": "Name this version",
+    "save-name": "Save name",
+    "restore": "Go back to this",
+    "clear": "Clear completely",
+    "confirm-clear": "Go back to the latest installed version? This deletes your version history and any changes you haven't applied.",
+    "discard": "Discard my changes",
+    "waiting": "Update to {version} waiting",
+    "waiting-detail": "An update changed the same lines you did. Your version keeps running until you finish.",
+    "resolve": "Resolve conflict"
+  },
   "panel": {
     "title": "QML Playground",
     "unsupported": "This shell is too old for QML Playground.",

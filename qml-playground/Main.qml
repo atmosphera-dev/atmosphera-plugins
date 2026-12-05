@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Services.Plugins
 import "editor"
 
 Item {
@@ -10,6 +11,7 @@ Item {
   required property var pluginApi
   readonly property alias backend: engine
   readonly property PlaygroundWindow editorWindow: editor.item as PlaygroundWindow
+  property int catalogRevision: 0
 
   Backend {
     id: engine
@@ -20,7 +22,10 @@ Item {
     id: editor
     component: PlaygroundWindow {
       theme: root.pluginApi.theme
-      tr: (key, args) => root.pluginApi.tr(key, args || {})
+      tr: (key, args) => {
+        const revision = root.pluginApi.translationVersion;
+        return root.pluginApi.tr(key, args || {});
+      }
       installedPlugins: () => engine.editorPlugins()
       previewEntries: key => engine.previewEntries(key)
       stagePreview: key => engine.stageIslandPreview(key)
@@ -32,13 +37,37 @@ Item {
       openEditorFiles: key => engine.openEditorFiles(key)
       newFile: (key, file) => engine.newFile(key, file)
       deleteAddedFile: (key, file) => engine.deleteAddedFile(key, file)
+      libraryCatalog: {
+        const revision = root.catalogRevision;
+        return {revision, ready: engine.ready, supported: engine.supported, error: engine.startupError,
+          rows: engine.ready ? engine.forkablePlugins() : []};
+      }
+      libraryStatus: key => engine.libraryStatus(key)
+      libraryActions: ({
+          history: (key, notify) => engine.history(key, notify),
+          fork: (key, notify) => engine.fork(key, notify),
+          retry: (key, notify) => engine.retryUpdate(key, notify),
+          rename: (key, commit, name, notify) => engine.setVersionName(key, commit, name, notify),
+          restore: (key, commit, notify) => engine.revertTo(key, commit, notify),
+          clear: (key, notify) => engine.unfork(key, notify).then(result => {
+            if (result.ok)
+              root.editorWindow?.libraryCleared(key);
+            return result;
+          })
+        })
+      detachedFeedback: request => root.pluginApi.showToast?.(request)
     }
   }
 
   Connections {
     target: engine
     function onDraftChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
-    function onHistoryChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
+    function onHistoryChanged(pluginId) { root.editorWindow?.historyChanged(pluginId); }
+  }
+
+  Connections {
+    target: Registry
+    function onPluginsChanged() { ++root.catalogRevision; }
   }
 
   function toggleEditor() {
