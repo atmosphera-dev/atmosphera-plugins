@@ -15,6 +15,7 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var enabledField: pluginApi?.field("enabled") ?? null
@@ -32,7 +33,7 @@ ColumnLayout {
   readonly property var clockFormatField: pluginApi?.field("clockFormat") ?? null
   readonly property var showNowPlayingField: pluginApi?.field("showNowPlaying") ?? null
   readonly property var nowPlayingDurationField: pluginApi?.field("nowPlayingDuration") ?? null
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     Layout.fillWidth: true
@@ -98,15 +99,15 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.title")
-    pointSize: Style.fontSizeXXL
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeXXL
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.description")
-    color: AtmoColor.mOnSurfaceVariant
-    pointSize: Style.fontSizeM
+    color: root.theme.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeM
     wrapMode: Text.WordWrap
   }
 
@@ -114,23 +115,23 @@ ColumnLayout {
   NBox {
     Layout.fillWidth: true
     visible: root.cliMissing
-    color: AtmoColor.mError
-    Layout.preferredHeight: bannerCol.implicitHeight + Style.marginM * 2
+    color: root.theme.mError
+    Layout.preferredHeight: bannerCol.implicitHeight + root.theme.marginM * 2
 
     ColumnLayout {
       id: bannerCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginXS
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginXS
       NText {
         text: pluginApi?.tr("settings.cli-missing.title")
-        color: AtmoColor.mOnError
-        font.weight: Style.fontWeightBold
-        pointSize: Style.fontSizeL
+        color: root.theme.mOnError
+        font.weight: root.theme.fontWeightBold
+        pointSize: root.theme.fontSizeL
       }
       NText {
         text: pluginApi?.tr("settings.cli-missing.desc")
-        color: AtmoColor.mOnError
+        color: root.theme.mOnError
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
       }
@@ -140,20 +141,20 @@ ColumnLayout {
   // ----- Idle behavior -----
   NBox {
     Layout.fillWidth: true
-    Layout.preferredHeight: idleCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
+    Layout.preferredHeight: idleCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
 
     ColumnLayout {
       id: idleCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("settings.idle-section")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NPluginSettingsField {
@@ -188,20 +189,20 @@ ColumnLayout {
   // ----- Power -----
   NBox {
     Layout.fillWidth: true
-    Layout.preferredHeight: powerCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
+    Layout.preferredHeight: powerCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
 
     ColumnLayout {
       id: powerCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("settings.power-section")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NPluginSettingsField {
@@ -224,20 +225,20 @@ ColumnLayout {
   // ----- Logo -----
   NBox {
     Layout.fillWidth: true
-    Layout.preferredHeight: logoCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
+    Layout.preferredHeight: logoCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
 
     ColumnLayout {
       id: logoCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("settings.logo-section")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NPluginSettingsField {
@@ -288,20 +289,20 @@ ColumnLayout {
   // ----- Effects -----
   NBox {
     Layout.fillWidth: true
-    Layout.preferredHeight: fxCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
+    Layout.preferredHeight: fxCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
 
     ColumnLayout {
       id: fxCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("settings.effects-section")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NPluginSettingsField {
@@ -379,20 +380,20 @@ ColumnLayout {
   // ----- Clock -----
   NBox {
     Layout.fillWidth: true
-    Layout.preferredHeight: clockCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
+    Layout.preferredHeight: clockCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
 
     ColumnLayout {
       id: clockCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("settings.clock-section")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NPluginSettingsField {
@@ -425,20 +426,20 @@ ColumnLayout {
   // ----- Now playing -----
   NBox {
     Layout.fillWidth: true
-    Layout.preferredHeight: nowPlayingCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
+    Layout.preferredHeight: nowPlayingCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
 
     ColumnLayout {
       id: nowPlayingCol
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("settings.now-playing-section")
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NPluginSettingsField {
@@ -473,7 +474,7 @@ ColumnLayout {
   // ----- Manual trigger -----
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NButton {
       text: pluginApi?.tr("settings.trigger-now")

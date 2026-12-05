@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -18,8 +18,8 @@ Item {
 
     readonly property var mainInstance: pluginApi?.mainInstance
 
-    readonly property real contentWidth: contentRow.implicitWidth + (Style.marginM * 2)
-    readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    readonly property real contentWidth: contentRow.implicitWidth + (root.theme.marginM * 2)
+    readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
@@ -34,32 +34,32 @@ Item {
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
         radius: height / 2
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         Behavior on color { ColorAnimation { duration: 150 } }
 
         RowLayout {
             id: contentRow
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
                 icon: root.providerIcons[mainInstance?.activeProviderId || ""] || "globe"
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mPrimary
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mPrimary
             }
 
             NText {
                 text: mainInstance?.currentDnsName || pluginApi?.tr("plugin.short_title") || "DNS"
-                color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
-                pointSize: root.layout?.barFontSize ?? Style.barFontSize
+                color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
+                pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
                 font.weight: Font.Medium
             }
         }

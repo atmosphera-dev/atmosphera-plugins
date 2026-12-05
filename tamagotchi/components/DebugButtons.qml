@@ -1,16 +1,17 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 
 Row {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
-    spacing: Style.marginXS
+    spacing: root.theme.marginXS
 
     property var pluginApi: null
     property var game: null
     visible: pluginApi?.pluginSettings?.showDebug ?? false
 
     component ActionBtn: Rectangle {
+        property var theme
         id: btn
         property string icon: "●"
         property string label: pluginApi?.tr("debug.action")
@@ -18,7 +19,7 @@ Row {
 
         width: 60
         height: 56
-        radius: Style.radiusM
+        radius: btn.theme.radiusM
         color: {
             if (!enabled)
                 return Qt.rgba(1, 1, 1, 0.04);
@@ -29,7 +30,7 @@ Row {
             return Qt.rgba(1, 1, 1, 0.09);
         }
         border.color: Qt.rgba(1, 1, 1, enabled ? 0.12 : 0.05)
-        border.width: Style.marginM
+        border.width: btn.theme.marginM
         opacity: enabled ? 1.0 : 0.4
 
         property bool _hovered: false
@@ -55,17 +56,17 @@ Row {
 
         Column {
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: btn.theme.marginS
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: btn.icon
-                font.pixelSize: Style.fontSizeM
+                font.pixelSize: btn.theme.fontSizeM
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: btn.label
-                font.pixelSize: Style.fontSizeXS
-                color: AtmoColor.mOnSurfaceVariant
+                font.pixelSize: btn.theme.fontSizeXS
+                color: btn.theme.mOnSurfaceVariant
             }
         }
 
@@ -89,6 +90,7 @@ Row {
     }
 
     ActionBtn {
+        theme: root.theme
         icon: "🍗"
         label: pluginApi?.tr("debug.feed")
         action: function () {
@@ -98,6 +100,7 @@ Row {
     }
 
     ActionBtn {
+        theme: root.theme
         icon: "🎮"
         label: pluginApi?.tr("debug.play")
         action: function () {
@@ -107,6 +110,7 @@ Row {
     }
 
     ActionBtn {
+        theme: root.theme
         icon: "🧼"
         label: pluginApi?.tr("debug.clean")
         action: function () {
@@ -116,6 +120,7 @@ Row {
     }
 
     ActionBtn {
+        theme: root.theme
         icon: root.game?.petState === "sleeping" ? "☀️" : "💤"
         label: pluginApi?.tr("debug.sleep")
         action: function () {

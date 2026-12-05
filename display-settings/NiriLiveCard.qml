@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 OutputCard {
+  theme: pluginApi?.theme ?? null
   id: root
 
   property var output
@@ -25,7 +27,7 @@ OutputCard {
   outputName: output.name
   isDisabled: !output.enabled
   disabledText: pluginApi?.tr("panel.statusOff")
-  contentSpacing: Style.marginS
+  contentSpacing: root.theme.marginS
 
   ModeDropdown {
     Layout.fillWidth: true
@@ -39,15 +41,15 @@ OutputCard {
   ColumnLayout {
     visible: root.output.enabled
     Layout.fillWidth: true
-    spacing: Style.marginXS
+    spacing: root.theme.marginXS
 
     NText {
       text: root.pluginApi?.tr("panel.scale")
-      pointSize: Style.fontSizeS; font.weight: Font.DemiBold; color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS; font.weight: Font.DemiBold; color: root.theme.mOnSurfaceVariant
     }
 
     RowLayout {
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIconButton {
         icon: "minus"; baseSize: 28
@@ -57,8 +59,8 @@ OutputCard {
 
       NText {
         text: root.output.scale || "?"
-        pointSize: Style.fontSizeM; font.weight: Font.Bold; color: AtmoColor.mOnSurface
-        Layout.preferredWidth: 50 * Style.uiScaleRatio
+        pointSize: root.theme.fontSizeM; font.weight: Font.Bold; color: root.theme.mOnSurface
+        Layout.preferredWidth: 50 * root.theme.uiScaleRatio
         horizontalAlignment: Text.AlignHCenter
       }
 
@@ -69,6 +71,7 @@ OutputCard {
       }
 
       PillButton {
+        theme: root.theme
         label: root.pluginApi?.tr("panel.auto")
         enabled: !root.modifying
         onActivated: root.autoScaleRequested()
@@ -79,20 +82,22 @@ OutputCard {
   ColumnLayout {
     visible: root.output.enabled
     Layout.fillWidth: true
-    spacing: Style.marginXS
+    spacing: root.theme.marginXS
 
     NText {
       text: root.pluginApi?.tr("panel.transform")
-      pointSize: Style.fontSizeS; font.weight: Font.DemiBold; color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS; font.weight: Font.DemiBold; color: root.theme.mOnSurfaceVariant
     }
 
     Flow {
       Layout.fillWidth: true
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
 
       Repeater {
         model: root.transforms
         delegate: PillButton {
+          required property var modelData
+          theme: root.theme
           label: root.formatTransform(modelData)
           active: root.output.transform === modelData
           enabled: !root.modifying
@@ -104,21 +109,22 @@ OutputCard {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     ColumnLayout {
       visible: root.output.enabled
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
 
       NText {
         text: root.pluginApi?.tr("panel.vrr")
-        pointSize: Style.fontSizeS; font.weight: Font.DemiBold; color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS; font.weight: Font.DemiBold; color: root.theme.mOnSurfaceVariant
       }
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         PillButton {
+          theme: root.theme
           label: root.output.vrrEnabled
             ? root.pluginApi?.tr("panel.on")
             : root.pluginApi?.tr("panel.off")
@@ -131,7 +137,7 @@ OutputCard {
         NText {
           visible: !root.output.vrrSupported
           text: root.pluginApi?.tr("panel.vrrNotSupported")
-          pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
         }
       }
     }
@@ -139,14 +145,15 @@ OutputCard {
     Item { Layout.fillWidth: true }
 
     ColumnLayout {
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
 
       NText {
         text: root.pluginApi?.tr("panel.power")
-        pointSize: Style.fontSizeS; font.weight: Font.DemiBold; color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS; font.weight: Font.DemiBold; color: root.theme.mOnSurfaceVariant
       }
 
       PillButton {
+        theme: root.theme
         label: root.output.enabled
           ? root.pluginApi?.tr("panel.turnOff")
           : root.pluginApi?.tr("panel.turnOn")

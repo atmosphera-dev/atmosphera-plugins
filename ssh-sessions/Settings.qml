@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var terminalCommandField: pluginApi?.field("terminalCommand") ?? null
@@ -14,7 +15,7 @@ ColumnLayout {
   readonly property int editPollInterval: root.pollIntervalField?.value ?? 10
   readonly property bool editShowInactiveHosts: root.showInactiveHostsField?.value ?? true
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // --- Terminal ---
   readonly property string detectedTerminal: pluginApi?.mainInstance?.detectedTerminal ?? ""
@@ -28,8 +29,8 @@ ColumnLayout {
     text: root.detectedTerminal !== "" ? pluginApi?.tr("settings.terminalDetected", {
                                                          terminal: root.detectedTerminal
                                                        }) : pluginApi?.tr("settings.terminalNone")
-    color: root.detectedTerminal !== "" ? AtmoColor.mPrimary : AtmoColor.mError
-    pointSize: Style.fontSizeS
+    color: root.detectedTerminal !== "" ? root.theme.mPrimary : root.theme.mError
+    pointSize: root.theme.fontSizeS
     wrapMode: Text.Wrap
   }
 
@@ -49,7 +50,7 @@ ColumnLayout {
   // --- Poll Interval ---
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.pollInterval")

@@ -10,6 +10,7 @@ import qs.Services.System
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginService)
@@ -29,8 +30,8 @@ Item {
   readonly property string screenName: screen.name ?? ""
   readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isBarVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.hostLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   // Customizable appearance
   readonly property bool boldText: pluginApi?.pluginSettings?.boldText ?? pluginApi?.manifest?.metadata?.defaultSettings?.boldText ?? true
@@ -41,11 +42,11 @@ Item {
   readonly property string customIconPath: pluginApi?.pluginSettings?.customIconPath ?? pluginApi?.manifest?.metadata?.defaultSettings?.customIconPath ?? ""
   readonly property bool enableColorization: pluginApi?.pluginSettings?.enableColorization ?? pluginApi?.manifest?.metadata?.defaultSettings?.enableColorization ?? false
   readonly property string iconColorKey: pluginApi?.pluginSettings?.iconColor ?? pluginApi?.manifest?.metadata?.defaultSettings?.iconColor ?? "none"
-  readonly property color iconColor: enableColorization ? AtmoColor.resolveColorKey(iconColorKey) : AtmoColor.mPrimary
+  readonly property color iconColor: enableColorization ? root.theme.resolveColorKey(iconColorKey) : root.theme.mPrimary
 
   // Content dimensions (visual capsule size)
-  readonly property real contentWidth: isBarVertical ? capsuleHeight : layout.implicitWidth + Style.marginM * 2
-  readonly property real contentHeight: isBarVertical ? layout.implicitHeight + Style.marginM * 2 : capsuleHeight
+  readonly property real contentWidth: isBarVertical ? capsuleHeight : layout.implicitWidth + root.theme.marginM * 2
+  readonly property real contentHeight: isBarVertical ? layout.implicitHeight + root.theme.marginM * 2 : capsuleHeight
 
   // Widget dimensions (extends to full bar height for better click area)
   implicitWidth: contentWidth
@@ -61,14 +62,14 @@ Item {
   // Visual capsule - centered within the full click area
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : ((root.updater?.noctaliaUpdate ?? false) ? "#40" + AtmoColor.mTertiary.toString().slice(1) : Style.capsuleColor)
-    radius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : ((root.updater?.noctaliaUpdate ?? false) ? "#40" + root.theme.mTertiary.toString().slice(1) : root.theme.capsuleColor)
+    radius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
     Item {
       id: layout
       anchors.centerIn: parent
@@ -79,10 +80,10 @@ Item {
         id: contentHorizontal
         visible: !root.isBarVertical
         anchors.centerIn: parent
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         AtmoIcon { // Theme icon
           visible: !(root.updater?.refreshing ?? false) && root.customIconPath === "" && !root.useDistroLogo
-          color: mouseArea.containsMouse ? AtmoColor.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? AtmoColor.mHover : root.iconColor)
+          color: mouseArea.containsMouse ? root.theme.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? root.theme.mHover : root.iconColor)
           icon: ((root.updater?.noctaliaUpdate ?? false) | mouseArea.containsMouse) ? root.iconName + "-filled" : root.iconName
         }
         NImageIcon { // Custom file or distro logo, through the shared image owner
@@ -99,14 +100,14 @@ Item {
           smooth: true
           layer.enabled: root.enableColorization && (root.useDistroLogo || root.customIconPath !== "")
           layer.effect: ShaderEffect {
-            property color targetColor: mouseArea.containsMouse ? AtmoColor.mOnHover : root.iconColor
+            property color targetColor: mouseArea.containsMouse ? root.theme.mOnHover : root.iconColor
             property real colorizeMode: 2.0
             fragmentShader: Qt.resolvedUrl(Quickshell.shellDir + "/Shaders/qsb/appicon_colorize.frag.qsb")
           }
         }
         AtmoIcon { // Loading spinner
           icon: "loader"
-          color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurfaceVariant
+          color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
           visible: (root.updater?.refreshing ?? false)
 
           RotationAnimator on rotation {
@@ -120,7 +121,7 @@ Item {
         NText { // Count
           visible: !(root.updater?.refreshing ?? false)
           text: ((root.updater?.updates ?? []).length).toString()
-          color: mouseArea.containsMouse ? AtmoColor.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? AtmoColor.mSecondary : AtmoColor.mOnSurface)
+          color: mouseArea.containsMouse ? root.theme.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? root.theme.mSecondary : root.theme.mOnSurface)
           pointSize: root.barFontSize
           applyUiScale: false
           font.weight: root.boldText ? Font.Bold : Font.Normal
@@ -131,18 +132,18 @@ Item {
         id: contentVertical
         visible: root.isBarVertical
         anchors.centerIn: parent
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         NText { // Count
           visible: !(root.updater?.refreshing ?? false)
           text: (root.updater?.updates ?? []).length.toString()
-          color: mouseArea.containsMouse ? AtmoColor.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? AtmoColor.mSecondary : AtmoColor.mOnSurface)
+          color: mouseArea.containsMouse ? root.theme.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? root.theme.mSecondary : root.theme.mOnSurface)
           pointSize: root.barFontSize
           applyUiScale: false
           font.weight: root.boldText ? Font.Bold : Font.Normal
         }
         AtmoIcon { // Theme icon
           visible: !(root.updater?.refreshing ?? false) && root.customIconPath === "" && !root.useDistroLogo
-          color: mouseArea.containsMouse ? AtmoColor.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? AtmoColor.mHover : root.iconColor)
+          color: mouseArea.containsMouse ? root.theme.mOnHover : ((root.updater?.noctaliaUpdate ?? false) ? root.theme.mHover : root.iconColor)
           icon: ((root.updater?.noctaliaUpdate ?? false) | mouseArea.containsMouse) ? root.iconName + "-filled" : root.iconName
         }
         NImageIcon { // Custom file or distro logo, through the shared image owner
@@ -159,14 +160,14 @@ Item {
           smooth: true
           layer.enabled: root.enableColorization && (root.useDistroLogo || root.customIconPath !== "")
           layer.effect: ShaderEffect {
-            property color targetColor: mouseArea.containsMouse ? AtmoColor.mOnHover : root.iconColor
+            property color targetColor: mouseArea.containsMouse ? root.theme.mOnHover : root.iconColor
             property real colorizeMode: 2.0
             fragmentShader: Qt.resolvedUrl(Quickshell.shellDir + "/Shaders/qsb/appicon_colorize.frag.qsb")
           }
         }
         AtmoIcon { // Loading spinner
           icon: "loader"
-          color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurfaceVariant
+          color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
           visible: (root.updater?.refreshing ?? false)
 
           RotationAnimator on rotation {

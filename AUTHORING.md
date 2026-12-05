@@ -1,29 +1,34 @@
 # Authoring Atmosphera plugins
 
-## Palette and types
+## Live theme (Atmosphera 0.14.0+)
 
-Use `AtmoColor.<member>` for Atmosphera's palette and helpers, with
-`import qs.Commons`. Never use bare `Color` for the palette: on Qt 6.12+
-it resolves to QtQuick's utility singleton. `AtmoColor` requires Atmosphera
-0.8.0 or newer.
+The host supplies a read-only, live `pluginApi.theme` to runtime, placed and
+Settings entries. Bind to its values rather than copying them at startup.
+Forward the object explicitly to reusable children:
 
-Use only members declared on the singleton in the shell checkout's
-`Commons/AtmoColor.qml`. As of Atmosphera 0.8.0, its root members are:
+```qml
+Item {
+  id: root
+  required property var pluginApi
+  Rectangle {
+    color: root.pluginApi.theme.mPrimary
+  }
+  Badge {
+    theme: root.pluginApi.theme
+  }
+}
+```
 
-| # | Kind | Members |
-|---|---|---|
-| 1 | Accent colours | `mPrimary`, `mOnPrimary`, `mSecondary`, `mOnSecondary`, `mTertiary`, `mOnTertiary` |
-| 2 | Error colours | `mError`, `mOnError` |
-| 3 | Surface colours | `mSurface`, `mOnSurface`, `mSurfaceVariant`, `mOnSurfaceVariant` |
-| 4 | Outline, shadow and hover colours | `mOutline`, `mShadow`, `mHover`, `mOnHover` |
-| 5 | Model and transition state | `colorKeyModel`, `reloadColors`, `skipTransition`, `isTransitioning` |
-| 6 | Colour-key helpers | `resolveColorKey(key)`, `resolveOnColorKey(key)`, `resolveColorKeyOptional(key)` |
-| 7 | Opacity helpers | `adaptiveOpacity(baseOpacity)`, `smartAlpha(baseColor, minAlpha = 0.4)` |
-| 8 | Shell reload/transition functions | `scheduleExternalColorReload()`, `startTransition()` |
-
-The presence of a Material Design name elsewhere does not make it a palette
-member. Check the actual declaration before using it; nested implementation
-objects are not the singleton's public members.
+In `Badge.qml`, declare `required property var theme` and bind to its members.
+Use `theme` for palette colors (`mPrimary`, `mOnSurface`, etc.), font and
+spacing values (`fontSizeM`, `marginM`, etc.), and read helpers such as
+`resolveColorKey`, `resolveOnColorKey`, `resolveColorKeyOptional`,
+`adaptiveOpacity` and `smartAlpha`. `colorKeyModel` provides translated keys.
+Theme colors and scale-dependent values can change; constants are stable.
+Do not write settings, change the palette, or trigger a reload through `theme`.
+For actual bar or panel geometry, use `pluginApi.layoutFor(item)` instead.
+Use `qs.Commons` only for unrelated imports; do not use legacy `Style`,
+`AtmoColor`, or QtQuick's unrelated `Color` to read the host theme.
 
 Atmosphera-specific widget and type names follow the `Atmo*` convention.
 Current examples include `AtmoIcon`, `AtmoIconButton`, `AtmoIconButtonHot`,

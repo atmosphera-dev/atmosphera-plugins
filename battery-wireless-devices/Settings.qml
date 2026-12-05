@@ -2,12 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 // Plugin-wide settings UI (the "settings" entry point). Rendered inside a
 // scroll view by the plugin settings popup. Input remains local until Apply.
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   component DeviceDragCard: Rectangle {
@@ -30,7 +30,7 @@ ColumnLayout {
   readonly property bool settingsDirty: false
   property real preferredWidth: 540
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
   Layout.fillWidth: true
 
   NText {
@@ -51,7 +51,7 @@ ColumnLayout {
 
   // Geometry for the drag-reorderable, absolutely-positioned card list.
   // All cards are the same height, captured from a realized delegate.
-  property real cardSpacing: Style.marginS
+  property real cardSpacing: root.theme.marginS
   property real cardHeight: 0
   readonly property real cardStride: cardHeight + cardSpacing
 
@@ -336,7 +336,7 @@ ColumnLayout {
   NText {
     visible: root.deviceList.length === 0
     text: pluginApi?.tr("settings.noDevices")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.WordWrap
     Layout.fillWidth: true
   }
@@ -364,14 +364,14 @@ ColumnLayout {
             property bool enabledLocal: cfg.enabled === true
 
             width: cardsContainer.width
-            height: cardCol.implicitHeight + Style.marginM * 2
+            height: cardCol.implicitHeight + root.theme.marginM * 2
             onHeightChanged: if (root.cardHeight !== height)
                                root.cardHeight = height
 
-            radius: Style.radiusM
-            color: AtmoColor.mSurfaceVariant
+            radius: root.theme.radiusM
+            color: root.theme.mSurfaceVariant
             border.width: 1
-            border.color: dragging ? AtmoColor.mPrimary : AtmoColor.mOutline
+            border.color: dragging ? root.theme.mPrimary : root.theme.mOutline
             z: dragging ? 10 : 0
 
             // Resting position, with neighbours shifting to make room while
@@ -405,7 +405,7 @@ ColumnLayout {
             Behavior on y {
               enabled: !card.dragging
               NumberAnimation {
-                duration: Style.animationNormal
+                duration: root.theme.animationNormal
                 easing.type: Easing.OutQuad
               }
             }
@@ -413,21 +413,21 @@ ColumnLayout {
             ColumnLayout {
               id: cardCol
               anchors.fill: parent
-              anchors.margins: Style.marginM
-              spacing: Style.marginS
+              anchors.margins: root.theme.marginM
+              spacing: root.theme.marginS
 
               RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 // Drag handle
                 Rectangle {
                   id: dragHandle
-                  Layout.preferredWidth: Style.baseWidgetSize * 0.7
-                  Layout.preferredHeight: Style.baseWidgetSize * 0.7
+                  Layout.preferredWidth: root.theme.baseWidgetSize * 0.7
+                  Layout.preferredHeight: root.theme.baseWidgetSize * 0.7
                   Layout.alignment: Qt.AlignVCenter
-                  radius: Style.iRadiusXS
-                  color: dragMouse.containsMouse ? AtmoColor.mSurface : "transparent"
+                  radius: root.theme.iRadiusXS
+                  color: dragMouse.containsMouse ? root.theme.mSurface : "transparent"
 
                   ColumnLayout {
                     anchors.centerIn: parent
@@ -435,10 +435,10 @@ ColumnLayout {
                     Repeater {
                       model: 3
                       Rectangle {
-                        Layout.preferredWidth: Style.baseWidgetSize * 0.45
+                        Layout.preferredWidth: root.theme.baseWidgetSize * 0.45
                         Layout.preferredHeight: 2
                         radius: 1
-                        color: AtmoColor.mOutline
+                        color: root.theme.mOutline
                       }
                     }
                   }
@@ -487,22 +487,22 @@ ColumnLayout {
 
                 NText {
                   text: card.modelData.name
-                  font.weight: Style.fontWeightBold
-                  color: AtmoColor.mOnSurface
+                  font.weight: root.theme.fontWeightBold
+                  color: root.theme.mOnSurface
                   Layout.fillWidth: true
                   elide: Text.ElideRight
                 }
                 NText {
                   text: card.modelData.online ? (card.modelData.battery >= 0 ? card.modelData.battery + "%" : "—") + (card.modelData.charging ? " ⚡" : "") : pluginApi?.tr("settings.offline")
-                  color: card.modelData.online ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                  color: card.modelData.online ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                 }
 
                 AtmoIconButton {
                   tooltipApi: root.pluginApi
                   icon: "trash"
-                  baseSize: Style.baseWidgetSize * 0.8
+                  baseSize: root.theme.baseWidgetSize * 0.8
                   tooltipText: pluginApi?.tr("settings.removeDevice")
-                  colorFg: AtmoColor.mError
+                  colorFg: root.theme.mError
                   onClicked: root.removeDevice(card.modelData.id)
                 }
               }

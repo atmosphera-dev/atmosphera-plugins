@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   property var pluginApi: null
   readonly property var autoMountField: pluginApi?.field("autoMount") ?? null
@@ -58,9 +58,9 @@ ColumnLayout {
   // ── Section: Bar Widget ───────────────────────────────────────────────────
   NText {
     text: pluginApi?.tr("settings.section-bar")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -96,9 +96,9 @@ ColumnLayout {
   // ── Section: Behavior ─────────────────────────────────────────────────────
   NText {
     text: pluginApi?.tr("settings.section-behavior")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -134,9 +134,9 @@ ColumnLayout {
   // ── Section: File Browser ─────────────────────────────────────────────────
   NText {
     text: pluginApi?.tr("settings.section-browser")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -223,9 +223,9 @@ ColumnLayout {
   // Section: Colors
   NText {
     text: pluginApi?.tr("settings.icon-color")
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
   NPluginSettingsField {
     field: root.iconColorField

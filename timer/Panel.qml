@@ -6,12 +6,13 @@ import qs.Services.System
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: (compactMode ? 340 : 380) * Style.uiScaleRatio
-  property real contentPreferredHeight: (compactMode ? 230 : 350) * Style.uiScaleRatio
+  property real contentPreferredWidth: (compactMode ? 340 : 380) * root.theme.uiScaleRatio
+  property real contentPreferredHeight: (compactMode ? 230 : 350) * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
 
 
@@ -145,9 +146,9 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       NBox {
         Layout.fillWidth: true
@@ -156,25 +157,25 @@ Item {
         ColumnLayout {
           id: content
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
           clip: true
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
               icon: isStopwatchMode ? "clock" : "hourglass"
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mPrimary
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mPrimary
             }
 
             NText {
               text: pluginApi?.tr("panel.title") || "Timer"
-              pointSize: Style.fontSizeL
-              font.weight: Style.fontWeightBold
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeL
+              font.weight: root.theme.fontWeightBold
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
             }
           }
@@ -210,18 +211,18 @@ Item {
         Rectangle {
           id: textboxBorder
           anchors.centerIn: parent
-          width: Math.max(timerInput.implicitWidth + Style.marginM * 2, parent.width * 0.8)
-          height: timerInput.implicitHeight + Style.marginM * 2
-          radius: Style.iRadiusM
-          color: AtmoColor.mSurfaceVariant
-          border.color: (timerInput.activeFocus || timerDisplayItem.isEditing) ? AtmoColor.mPrimary : AtmoColor.mOutline
-          border.width: Style.borderS
+          width: Math.max(timerInput.implicitWidth + root.theme.marginM * 2, parent.width * 0.8)
+          height: timerInput.implicitHeight + root.theme.marginM * 2
+          radius: root.theme.iRadiusM
+          color: root.theme.mSurfaceVariant
+          border.color: (timerInput.activeFocus || timerDisplayItem.isEditing) ? root.theme.mPrimary : root.theme.mOutline
+          border.width: root.theme.borderS
           visible: !isRunning && !isStopwatchMode && totalSeconds === 0
           z: 0
 
           Behavior on border.color {
             ColorAnimation {
-              duration: Style.animationFast
+              duration: root.theme.animationFast
             }
           }
         }
@@ -262,14 +263,14 @@ Item {
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
             ctx.lineWidth = 10;
-            ctx.strokeStyle = Qt.alpha(AtmoColor.mOnSurface, 0.1);
+            ctx.strokeStyle = Qt.alpha(root.theme.mOnSurface, 0.1);
             ctx.stroke();
 
             if (progressRatio > 0) {
               ctx.beginPath();
               ctx.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + progressRatio * 2 * Math.PI);
               ctx.lineWidth = 10;
-              ctx.strokeStyle = AtmoColor.mPrimary;
+              ctx.strokeStyle = root.theme.mPrimary;
               ctx.lineCap = "round";
               ctx.stroke();
             }
@@ -308,20 +309,20 @@ Item {
             font.pointSize: {
               const scale = compactMode ? 0.8 : 1.0;
               if (totalSeconds === 0) {
-                return Style.fontSizeXXXL * 1.5 * scale;
+                return root.theme.fontSizeXXXL * 1.5 * scale;
               }
-              return (showingHours ? Style.fontSizeXXL * 1.3 : (Style.fontSizeXXL * 1.8)) * scale;
+              return (showingHours ? root.theme.fontSizeXXL * 1.3 : (root.theme.fontSizeXXL * 1.8)) * scale;
             }
 
-            font.weight: Style.fontWeightBold
+            font.weight: root.theme.fontWeightBold
             color: {
               if (totalSeconds > 0) {
-                return AtmoColor.mPrimary;
+                return root.theme.mPrimary;
               }
               if (timerDisplayItem.isEditing) {
-                return AtmoColor.mPrimary;
+                return root.theme.mPrimary;
               }
-              return AtmoColor.mOnSurface;
+              return root.theme.mOnSurface;
             }
 
             property string _cachedText: ""
@@ -482,7 +483,7 @@ Item {
       RowLayout {
         id: buttonRow
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Rectangle {
           Layout.fillWidth: true
@@ -533,7 +534,7 @@ Item {
       NTabBar {
         id: modeTabBar
         Layout.fillWidth: true
-        Layout.preferredHeight: Style.baseWidgetSize
+        Layout.preferredHeight: root.theme.baseWidgetSize
         currentIndex: isStopwatchMode ? 1 : 0
         margins: 0
         distributeEvenly: true
@@ -544,7 +545,7 @@ Item {
              setTimerStopwatchMode(newMode);
           }
         }
-        spacing: Style.marginS
+        spacing: root.theme.marginS
         
 
         Component.onCompleted: {
@@ -565,14 +566,14 @@ Item {
           text: pluginApi?.tr("panel.countdown") || "Timer"
           tabIndex: 0
           checked: !isStopwatchMode
-          radius: Style.iRadiusS
+          radius: root.theme.iRadiusS
         }
 
         NTabButton {
           text: pluginApi?.tr("panel.stopwatch") || "Stopwatch"
           tabIndex: 1
           checked: isStopwatchMode
-          radius: Style.iRadiusS
+          radius: root.theme.iRadiusS
         }
       }
         }

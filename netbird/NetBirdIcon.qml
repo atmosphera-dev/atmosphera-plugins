@@ -1,19 +1,19 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
-import qs.Commons
 import qs.Widgets
 
 Item {
+    property var theme
     id: root
 
-    property real pointSize: Style.fontSizeL
+    property real pointSize: root.theme.fontSizeL
     property bool applyUiScale: true
-    property color color: AtmoColor.mOnSurface
+    property color color: root.theme.mOnSurface
     property bool crossed: false
 
-    implicitWidth: Math.max(1, applyUiScale ? root.pointSize * Style.uiScaleRatio : root.pointSize)
-    implicitHeight: Math.max(1, applyUiScale ? root.pointSize * Style.uiScaleRatio : root.pointSize)
+    implicitWidth: Math.max(1, applyUiScale ? root.pointSize * root.theme.uiScaleRatio : root.pointSize)
+    implicitHeight: Math.max(1, applyUiScale ? root.pointSize * root.theme.uiScaleRatio : root.pointSize)
 
     Image {
         id: iconImage

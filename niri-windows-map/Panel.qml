@@ -1,12 +1,12 @@
 import QtQuick
 import Quickshell.Io
-import qs.Commons
 
 // Niri Windows Map — panel content loaded by PluginPanelSlot (a SmartPanel).
 // The slot passes through these behavior opt-outs, making the panel a
 // persistent, click-through, non-dimming, non-exclusive overlay anchored
 // inside the usable screen, bottom-right by default.
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Injected by PluginPanelSlot
@@ -112,7 +112,7 @@ Item {
   readonly property real _screenH: root.screen?.height || 1080
   readonly property real _panelLimitW: Math.min(panelWorkArea.width, Math.round(_screenW * (_sizeKey === "compact" ? 0.25 : (_sizeKey === "large" ? 0.5 : 0.375))))
   readonly property real _panelLimitH: Math.min(panelWorkArea.height, Math.round(_screenH * 0.7))
-  readonly property real _padding: Math.min(Style.marginL, _panelLimitW / 4, _panelLimitH / 4)
+  readonly property real _padding: Math.min(root.theme.marginL, _panelLimitW / 4, _panelLimitH / 4)
 
   // Bounding box is the UPPER LIMIT; the visible panel hugs the content
   // so aspect-mismatch never leaves letterbox gaps around the map.

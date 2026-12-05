@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,6 +8,7 @@ import qs.Commons
 import qs.Widgets
 
 PopupWindow {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -61,7 +64,7 @@ PopupWindow {
   signal refresh()
   signal settings()
 
-  implicitWidth: 400 * Style.uiScaleRatio
+  implicitWidth: 400 * root.theme.uiScaleRatio
   implicitHeight: popupContent.implicitHeight
   visible: false
   color: "transparent"
@@ -70,27 +73,27 @@ PopupWindow {
   anchor.rect.x: {
     if (!anchorItem || !screen) return 0;
     var barPosition = barLayout?.barPosition ?? Settings.getBarPositionForScreen(screen.name);
-    if (barPosition === "right") return -implicitWidth - Style.marginM;
-    if (barPosition === "left") return anchorItem.width + Style.marginM;
+    if (barPosition === "right") return -implicitWidth - root.theme.marginM;
+    if (barPosition === "left") return anchorItem.width + root.theme.marginM;
     var anchorGlobal = anchorItem.mapToItem(null, 0, 0);
     var centered = (anchorItem.width / 2) - (implicitWidth / 2);
     var screenX = anchorGlobal.x + centered;
-    if (screenX < Style.marginM) return centered + (Style.marginM - screenX);
-    if (screenX + implicitWidth > screen.width - Style.marginM) {
-      return centered - ((screenX + implicitWidth) - (screen.width - Style.marginM));
+    if (screenX < root.theme.marginM) return centered + (root.theme.marginM - screenX);
+    if (screenX + implicitWidth > screen.width - root.theme.marginM) {
+      return centered - ((screenX + implicitWidth) - (screen.width - root.theme.marginM));
     }
     return centered;
   }
   anchor.rect.y: {
     if (!anchorItem || !screen) return 0;
     var barPosition = barLayout?.barPosition ?? Settings.getBarPositionForScreen(screen.name);
-    var barHeight = barLayout?.barHeight ?? Style.getBarHeightForScreen(screen.name);
-    if (barPosition === "bottom") return -implicitHeight - Style.marginS;
+    var barHeight = barLayout?.barHeight ?? root.theme.getBarHeightForScreen(screen.name);
+    if (barPosition === "bottom") return -implicitHeight - root.theme.marginS;
     if (barPosition === "top") {
       var anchorGlobal = anchorItem.mapToItem(null, 0, 0);
-      return barHeight + Style.marginS - anchorGlobal.y;
+      return barHeight + root.theme.marginS - anchorGlobal.y;
     }
-    return Math.max(Style.marginM, (screen.height - implicitHeight) / 2) - anchorItem.mapToItem(null, 0, 0).y;
+    return Math.max(root.theme.marginM, (screen.height - implicitHeight) / 2) - anchorItem.mapToItem(null, 0, 0).y;
   }
 
   function statusText(status) {
@@ -107,12 +110,12 @@ PopupWindow {
 
   function statusColor(status) {
     switch (status) {
-      case "offline": return AtmoColor.mError;
-      case "busy": return AtmoColor.mPrimary;
+      case "offline": return root.theme.mError;
+      case "busy": return root.theme.mPrimary;
       case "attention": return "#f59e0b";
       case "degraded": return "#f97316";
-      case "error": return AtmoColor.mError;
-      default: return AtmoColor.mPrimary;
+      case "error": return root.theme.mError;
+      default: return root.theme.mPrimary;
     }
   }
 
@@ -132,11 +135,11 @@ PopupWindow {
   Rectangle {
     id: popupContent
     width: root.implicitWidth
-    implicitHeight: layout.implicitHeight + Style.margin2M
-    color: AtmoColor.mSurface
-    border.color: AtmoColor.mOutline
-    border.width: Style.borderS
-    radius: Style.radiusM
+    implicitHeight: layout.implicitHeight + root.theme.margin2M
+    color: root.theme.mSurface
+    border.color: root.theme.mOutline
+    border.width: root.theme.borderS
+    radius: root.theme.radiusM
 
     ColumnLayout {
       id: layout
@@ -144,44 +147,45 @@ PopupWindow {
         left: parent.left
         right: parent.right
         top: parent.top
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         Item {
-          Layout.preferredWidth: Style.fontSizeXXL
-          Layout.preferredHeight: Style.fontSizeXXL
+          Layout.preferredWidth: root.theme.fontSizeXXL
+          Layout.preferredHeight: root.theme.fontSizeXXL
           Layout.alignment: Qt.AlignVCenter
 
           HermesAvatar {
+            theme: root.theme
             anchors.fill: parent
             iconPath: root.hermesIconPath
             fallbackIcon: root.hermesStatus === "busy" ? "loader" : "sparkles"
             statusColor: root.statusColor(root.hermesStatus)
-            iconSize: Style.fontSizeXL
-            dotSize: 8 * Style.uiScaleRatio
+            iconSize: root.theme.fontSizeXL
+            dotSize: 8 * root.theme.uiScaleRatio
           }
         }
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           NText {
             text: (pluginApi?.tr("summary.hermes"))
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
 
           NText {
             text: root.statusLabel
-            pointSize: Style.fontSizeS
+            pointSize: root.theme.fontSizeS
             color: root.statusColor(root.hermesStatus)
             Layout.fillWidth: true
             elide: Text.ElideRight
@@ -201,26 +205,26 @@ PopupWindow {
       Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 1
-        color: AtmoColor.mOutline
+        color: root.theme.mOutline
         opacity: 0.5
       }
 
       GridLayout {
         Layout.fillWidth: true
         columns: 2
-        columnSpacing: Style.marginM
-        rowSpacing: Style.marginS
+        columnSpacing: root.theme.marginM
+        rowSpacing: root.theme.marginS
 
           NText {
           text: (pluginApi?.tr("summary.model"))
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NText {
           text: root.modelLabel
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           elide: Text.ElideRight
           Layout.fillWidth: true
@@ -228,14 +232,14 @@ PopupWindow {
 
         NText {
           text: (pluginApi?.tr("summary.cron"))
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NText {
           text: root.cronLabel
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           elide: Text.ElideRight
           Layout.fillWidth: true
@@ -243,14 +247,14 @@ PopupWindow {
 
         NText {
           text: (pluginApi?.tr("summary.mcp"))
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NText {
           text: root.mcpLabel
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           elide: Text.ElideRight
           Layout.fillWidth: true
@@ -258,14 +262,14 @@ PopupWindow {
 
         NText {
           text: (pluginApi?.tr("summary.gateway"))
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NText {
           text: root.gatewayLabel
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           elide: Text.ElideRight
           Layout.fillWidth: true
@@ -273,14 +277,14 @@ PopupWindow {
 
         NText {
           text: (pluginApi?.tr("summary.activity"))
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NText {
           text: root.activityLabel
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           elide: Text.ElideRight
           Layout.fillWidth: true
@@ -290,13 +294,13 @@ PopupWindow {
       ColumnLayout {
         visible: root.cronJobs.length > 0
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NText {
           text: pluginApi?.tr("bar.cronJobs")
-          pointSize: Style.fontSizeS
-          font.weight: Style.fontWeightSemiBold
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeS
+          font.weight: root.theme.fontWeightSemiBold
+          color: root.theme.mOnSurface
           Layout.fillWidth: true
         }
 
@@ -306,12 +310,12 @@ PopupWindow {
           delegate: RowLayout {
             required property var modelData
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
               icon: modelData.active ? "circle-check" : "circle-off"
-              pointSize: Style.fontSizeS
-              color: modelData.active ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
+              color: modelData.active ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             }
 
             ColumnLayout {
@@ -320,16 +324,16 @@ PopupWindow {
 
               NText {
                 text: modelData.name || (pluginApi?.tr("summary.unnamedJob"))
-                pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurface
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
 
               NText {
                 text: (modelData.next_run || modelData.schedule || modelData.state || "").replace("T", " ")
-                pointSize: Style.fontSizeXS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXS
+                color: root.theme.mOnSurfaceVariant
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
@@ -337,8 +341,8 @@ PopupWindow {
 
             NText {
               text: modelData.last_status || modelData.state || ""
-              pointSize: Style.fontSizeXS
-              color: modelData.active ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
+              color: modelData.active ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
               elide: Text.ElideRight
             }
           }
@@ -348,8 +352,8 @@ PopupWindow {
       Rectangle {
         visible: root.hasApproval || root.hasError
         Layout.fillWidth: true
-        implicitHeight: alertRow.implicitHeight + Style.margin2S
-        radius: Style.radiusS
+        implicitHeight: alertRow.implicitHeight + root.theme.margin2S
+        radius: root.theme.radiusS
         color: root.hasApproval ? Qt.rgba(0.96, 0.62, 0.04, 0.16) : Qt.rgba(0.94, 0.18, 0.18, 0.16)
 
         RowLayout {
@@ -358,21 +362,21 @@ PopupWindow {
             left: parent.left
             right: parent.right
             verticalCenter: parent.verticalCenter
-            leftMargin: Style.marginS
-            rightMargin: Style.marginS
+            leftMargin: root.theme.marginS
+            rightMargin: root.theme.marginS
           }
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: root.hasApproval ? "bell-ringing" : "alert-triangle"
-            pointSize: Style.fontSizeS
-            color: root.hasApproval ? "#f59e0b" : AtmoColor.mError
+            pointSize: root.theme.fontSizeS
+            color: root.hasApproval ? "#f59e0b" : root.theme.mError
           }
 
           NText {
             text: root.hasApproval ? (approval.message || (pluginApi?.tr("summary.approvalRequired"))) : bridge.error
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurface
             elide: Text.ElideRight
             Layout.fillWidth: true
           }
@@ -381,7 +385,7 @@ PopupWindow {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NButton {
           text: pluginApi?.tr("bar.newSession")

@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -13,8 +15,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 460 * Style.uiScaleRatio
-    property real contentPreferredHeight: 540 * Style.uiScaleRatio
+    property real contentPreferredWidth: 460 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 540 * root.theme.uiScaleRatio
 
     anchors.fill: parent
 
@@ -162,22 +164,22 @@ Item {
         color: "transparent"
 
         ColumnLayout {
-            anchors { fill: parent; margins: Style.marginL }
-            spacing: Style.marginM
+            anchors { fill: parent; margins: root.theme.marginL }
+            spacing: root.theme.marginM
 
             // ── Header ───────────────────────────────────────────────────────
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
-                AtmoIcon { icon: "sparkles"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeL }
+                AtmoIcon { icon: "sparkles"; color: root.theme.mPrimary; pointSize: root.theme.fontSizeL }
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
                     NText {
                         text: pluginApi?.tr("panel.title")
-                        pointSize: Style.fontSizeL; font.weight: Font.Bold; color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeL; font.weight: Font.Bold; color: root.theme.mOnSurface
                         Layout.fillWidth: true
                     }
                     NText {
@@ -186,7 +188,7 @@ Item {
                             : root.kdlFiles.length > 0
                                 ? (pluginApi?.tr("panel.presetsAvailable", { count: root.kdlFiles.length }))
                                 : (pluginApi?.tr("panel.noPresetsFound"))
-                        pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
                     }
                 }
 
@@ -200,30 +202,30 @@ Item {
             // ── Path info card ───────────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                height: pathCol.implicitHeight + Style.marginM * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                height: pathCol.implicitHeight + root.theme.marginM * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
 
                 ColumnLayout {
                     id: pathCol
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Style.marginM }
-                    spacing: Style.marginXS
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: root.theme.marginM }
+                    spacing: root.theme.marginXS
 
                     RowLayout {
-                        spacing: Style.marginS
-                        AtmoIcon { icon: "folder-open"; color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeS }
+                        spacing: root.theme.marginS
+                        AtmoIcon { icon: "folder-open"; color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeS }
                         NText {
                             text: root.resolvedAnimDir || "~/.config/niri/animations"
-                            pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
                             elide: Text.ElideLeft; Layout.fillWidth: true
                         }
                     }
                     RowLayout {
-                        spacing: Style.marginS
-                        AtmoIcon { icon: "file-code"; color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeS }
+                        spacing: root.theme.marginS
+                        AtmoIcon { icon: "file-code"; color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeS }
                         NText {
                             text: root.resolvedTargetFile || "~/.config/niri/animations.kdl"
-                            pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
                             elide: Text.ElideLeft; Layout.fillWidth: true
                         }
                     }
@@ -233,23 +235,23 @@ Item {
             // ── Status bar ───────────────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                height: statusText.implicitHeight + Style.marginS * 2
+                height: statusText.implicitHeight + root.theme.marginS * 2
                 color: root.statusIsError ? Qt.rgba(1,0.2,0.2,0.15) : Qt.rgba(0.2,1,0.4,0.12)
-                radius: Style.radiusS
+                radius: root.theme.radiusS
                 visible: root.statusMessage !== ""
 
                 RowLayout {
-                    anchors { fill: parent; margins: Style.marginS }
-                    spacing: Style.marginS
+                    anchors { fill: parent; margins: root.theme.marginS }
+                    spacing: root.theme.marginS
                     AtmoIcon {
                         icon: root.statusIsError ? "circle-x" : "circle-check"
-                        color: root.statusIsError ? Qt.rgba(1,0.3,0.3,1) : AtmoColor.mPrimary
-                        pointSize: Style.fontSizeS
+                        color: root.statusIsError ? Qt.rgba(1,0.3,0.3,1) : root.theme.mPrimary
+                        pointSize: root.theme.fontSizeS
                     }
                     NText {
                         id: statusText
-                        text: root.statusMessage; pointSize: Style.fontSizeS
-                        color: root.statusIsError ? Qt.rgba(1,0.3,0.3,1) : AtmoColor.mPrimary
+                        text: root.statusMessage; pointSize: root.theme.fontSizeS
+                        color: root.statusIsError ? Qt.rgba(1,0.3,0.3,1) : root.theme.mPrimary
                         wrapMode: Text.WordWrap; Layout.fillWidth: true
                     }
                 }
@@ -259,18 +261,18 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: Qt.rgba(AtmoColor.mSurfaceVariant.r, AtmoColor.mSurfaceVariant.g, AtmoColor.mSurfaceVariant.b, 0.5)
-                radius: Style.radiusL
+                color: Qt.rgba(root.theme.mSurfaceVariant.r, root.theme.mSurfaceVariant.g, root.theme.mSurfaceVariant.b, 0.5)
+                radius: root.theme.radiusL
 
                 // Loading
                 ColumnLayout {
                     anchors.centerIn: parent
                     visible: root.loading
-                    spacing: Style.marginM
-                    AtmoIcon { icon: "loader"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeXXL; Layout.alignment: Qt.AlignHCenter }
+                    spacing: root.theme.marginM
+                    AtmoIcon { icon: "loader"; color: root.theme.mPrimary; pointSize: root.theme.fontSizeXXL; Layout.alignment: Qt.AlignHCenter }
                     NText {
                         text: pluginApi?.tr("panel.scanningAnimations")
-                        color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeM; Layout.alignment: Qt.AlignHCenter
+                        color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeM; Layout.alignment: Qt.AlignHCenter
                     }
                 }
 
@@ -278,50 +280,51 @@ Item {
                 ColumnLayout {
                     anchors.centerIn: parent
                     visible: !root.loading && root.kdlFiles.length === 0
-                    spacing: Style.marginM
-                    AtmoIcon { icon: "folder-open"; color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXXL; Layout.alignment: Qt.AlignHCenter }
+                    spacing: root.theme.marginM
+                    AtmoIcon { icon: "folder-open"; color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXXL; Layout.alignment: Qt.AlignHCenter }
                     NText {
                         text: pluginApi?.tr("panel.noFilesFound")
-                        color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeM
+                        color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeM
                         horizontalAlignment: Text.AlignHCenter; Layout.alignment: Qt.AlignHCenter
                     }
                 }
 
                 // Files
                 NListView {
-                    anchors { fill: parent; margins: Style.marginS }
+                    anchors { fill: parent; margins: root.theme.marginS }
                     visible: !root.loading && root.kdlFiles.length > 0
                     model: root.kdlFiles
-                    gradientColor: Qt.rgba(AtmoColor.mSurfaceVariant.r, AtmoColor.mSurfaceVariant.g, AtmoColor.mSurfaceVariant.b, 0.5)
+                    gradientColor: Qt.rgba(root.theme.mSurfaceVariant.r, root.theme.mSurfaceVariant.g, root.theme.mSurfaceVariant.b, 0.5)
 
                     delegate: Rectangle {
+                        required property var modelData
                         id: fileRow
                         width: ListView.view.width
-                        height: 52 * Style.uiScaleRatio
+                        height: 52 * root.theme.uiScaleRatio
                         property bool isActive: modelData === root.activeFile
                         property bool isHovered: false
 
                         color: isActive
-                            ? Qt.rgba(AtmoColor.mPrimary.r, AtmoColor.mPrimary.g, AtmoColor.mPrimary.b, 0.18)
-                            : isHovered ? AtmoColor.mSurface : "transparent"
-                        radius: Style.radiusM
+                            ? Qt.rgba(root.theme.mPrimary.r, root.theme.mPrimary.g, root.theme.mPrimary.b, 0.18)
+                            : isHovered ? root.theme.mSurface : "transparent"
+                        radius: root.theme.radiusM
                         Behavior on color { ColorAnimation { duration: 100 } }
 
                         RowLayout {
-                            anchors { fill: parent; leftMargin: Style.marginM; rightMargin: Style.marginM }
-                            spacing: Style.marginM
+                            anchors { fill: parent; leftMargin: root.theme.marginM; rightMargin: root.theme.marginM }
+                            spacing: root.theme.marginM
 
                             Rectangle {
                                 width: 3; height: parent.height * 0.5; radius: 2
-                                color: AtmoColor.mPrimary
+                                color: root.theme.mPrimary
                                 opacity: fileRow.isActive ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
                             }
 
                             NText {
                                 text: modelData
-                                color: fileRow.isActive ? AtmoColor.mPrimary : AtmoColor.mOnSurface
-                                pointSize: Style.fontSizeM
+                                color: fileRow.isActive ? root.theme.mPrimary : root.theme.mOnSurface
+                                pointSize: root.theme.fontSizeM
                                 font.weight: fileRow.isActive ? 600 : 400
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
@@ -329,7 +332,7 @@ Item {
 
                             AtmoIcon {
                                 icon: root.writing && root.pendingFile === modelData ? "loader" : "check"
-                                color: AtmoColor.mPrimary; pointSize: Style.fontSizeM
+                                color: root.theme.mPrimary; pointSize: root.theme.fontSizeM
                                 opacity: fileRow.isActive || (root.writing && root.pendingFile === modelData) ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
                             }

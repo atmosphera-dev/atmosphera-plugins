@@ -1,9 +1,9 @@
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -18,12 +18,12 @@ AtmoIconButton {
   property int sectionWidgetsCount: 0
   property string widgetId: ""
 
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
-  colorBg: Style.capsuleColor
-  colorFg: AtmoColor.resolveColorKey(iconColorKey)
-  customRadius: Style.radiusL
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
+  colorBg: root.theme.capsuleColor
+  colorFg: root.theme.resolveColorKey(iconColorKey)
+  customRadius: root.theme.radiusL
   icon: "cards"
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
   tooltipText: pluginApi?.tr("widget.tooltip")

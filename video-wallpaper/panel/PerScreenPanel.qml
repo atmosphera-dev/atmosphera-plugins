@@ -4,7 +4,6 @@ import QtQuick.Layouts
 
 import Quickshell
 
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
@@ -12,6 +11,7 @@ import "../common"
 import "../common/MonitorCommands.js" as Commands
 
 ColumnLayout {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     required property var pluginApi
     required property var selectWallpaper
@@ -41,18 +41,18 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
 
-        color: AtmoColor.mSurfaceVariant;
-        radius: Style.radiusS;
+        color: root.theme.mSurfaceVariant;
+        radius: root.theme.radiusS;
 
         ColumnLayout {
             anchors.fill: parent
             visible: !root.folderModel.ready
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NText {
                 text: root.pluginApi?.tr("panel.loading")
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                pointSize: Style.fontSizeL
+                pointSize: root.theme.fontSizeL
                 font.weight: Font.Bold
             }
         }
@@ -60,13 +60,13 @@ ColumnLayout {
         ColumnLayout {
             anchors.fill: parent
             visible: root.folderModel.ready
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NGridView {
                 id: gridView
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.margins: Style.marginXXS
+                Layout.margins: root.theme.marginXXS
 
                 property int columns: Math.max(1, Math.floor(availableWidth / 300));
                 property int itemSize: Math.floor(availableWidth / columns)
@@ -90,16 +90,16 @@ ColumnLayout {
                         readonly property string presentationIdentity: wallpaper.modelData
                         anchors {
                             fill: parent
-                            margins: Style.marginXXS
+                            margins: root.theme.marginXXS
                         }
 
-                        radius: Style.radiusXS
+                        radius: root.theme.radiusXS
 
                         borderWidth: {
-                            if (root.currentWallpaper == wallpaper.modelData) return Style.borderM;
+                            if (root.currentWallpaper == wallpaper.modelData) return root.theme.borderM;
                             else return 0;
                         }
-                        borderColor: AtmoColor.mPrimary;
+                        borderColor: root.theme.mPrimary;
 
                         imagePath: wallpaper.modelData
                         fallbackIcon: "alert-circle"

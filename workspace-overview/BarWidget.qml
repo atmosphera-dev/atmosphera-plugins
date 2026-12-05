@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property var screen: null
@@ -13,8 +13,8 @@ Item {
     property int sectionWidgetsCount: 0
 
     // Ensures the widget occupies space in the bar
-    implicitWidth: Style.baseWidgetSize
-    implicitHeight: Style.baseWidgetSize
+    implicitWidth: root.theme.baseWidgetSize
+    implicitHeight: root.theme.baseWidgetSize
     
     Layout.preferredWidth: implicitWidth
     Layout.preferredHeight: implicitHeight
@@ -26,7 +26,7 @@ Item {
         icon: "layout-dashboard"
         // Default icon color: white/light gray, like the others. 
         // Add hover color if the mouse is over.
-        color: mouseArea.containsMouse ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mPrimary : root.theme.mOnSurface
     }
 
     MouseArea {

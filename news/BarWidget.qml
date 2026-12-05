@@ -7,6 +7,7 @@ import qs.Widgets
 
 // News Bar Widget Component
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -23,9 +24,9 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real barHeight: root.layout?.barHeight ?? Style.getBarHeightForScreen(screenName)
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   // Configuration
   property var cfg: pluginApi?.pluginSettings || ({})
@@ -59,14 +60,14 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusM
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusM
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     // Mouse interaction for main area (not refresh button)
     MouseArea {
@@ -104,9 +105,9 @@ Item {
     // Horizontal layout
     RowLayout {
       anchors.fill: parent
-      anchors.leftMargin: Style.marginS
-      anchors.rightMargin: Style.marginS
-      spacing: Style.marginXS
+      anchors.leftMargin: root.theme.marginS
+      anchors.rightMargin: root.theme.marginS
+      spacing: root.theme.marginXS
       visible: !isVertical
 
       // News icon
@@ -114,7 +115,7 @@ Item {
         text: "📰"
         font.family: "Noto Color Emoji, sans-serif"
         font.pointSize: root.barFontSize * 1.2
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         Layout.alignment: Qt.AlignVCenter
       }
 
@@ -137,8 +138,8 @@ Item {
           y: (parent.height - height) / 2
           text: parent.displayText
           color: {
-            if (main && main.errorMessage !== "") return AtmoColor.mError
-            return mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+            if (main && main.errorMessage !== "") return root.theme.mError
+            return mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
           }
           pointSize: root.barFontSize
           applyUiScale: false
@@ -174,20 +175,20 @@ Item {
     // Vertical layout (simplified)
     ColumnLayout {
       anchors.centerIn: parent
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       visible: isVertical
 
       Text {
         text: "📰"
         font.family: "Noto Color Emoji, sans-serif"
         font.pointSize: root.barFontSize * 1.2
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         Layout.alignment: Qt.AlignHCenter
       }
 
       NText {
         text: (main && main.newsData && main.newsData.length > 0) ? main.newsData.length.toString() : "?"
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         pointSize: root.barFontSize * 0.65
         applyUiScale: false
         Layout.alignment: Qt.AlignHCenter

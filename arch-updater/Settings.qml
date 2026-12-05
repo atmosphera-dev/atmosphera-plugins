@@ -7,6 +7,7 @@ import qs.Services.UI
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -48,7 +49,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // Runs when the plugin settings are loaded
   Component.onCompleted: {
@@ -59,14 +60,14 @@ ColumnLayout {
   NTabBar {
     id: tabBar
     Layout.fillWidth: true
-    Layout.bottomMargin: Style.marginM
+    Layout.bottomMargin: root.theme.marginM
     distributeEvenly: true
     currentIndex: tabView.currentIndex
 
     NTabButton {
       icon: "settings"
       text: pluginApi.tr("settings.tabs.general")
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       tabIndex: 0
       checked: tabBar.currentIndex === 0
     }
@@ -74,7 +75,7 @@ ColumnLayout {
     NTabButton {
       icon: "crop-16-9"
       text: pluginApi.tr("settings.tabs.bar")
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       tabIndex: 1
       checked: tabBar.currentIndex === 1
     }
@@ -82,7 +83,7 @@ ColumnLayout {
     NTabButton {
       icon: "table"
       text: pluginApi.tr("settings.tabs.panel")
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       tabIndex: 2
       checked: tabBar.currentIndex === 2
     }
@@ -90,7 +91,7 @@ ColumnLayout {
     NTabButton {
       icon: "clock"
       text: pluginApi.tr("settings.tabs.desktop")
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       tabIndex: 3
       checked: tabBar.currentIndex === 3
     }
@@ -101,13 +102,13 @@ ColumnLayout {
     currentIndex: tabBar.currentIndex
 
     ColumnLayout { // General Tab
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NText { // General Title
         text: pluginApi.tr("settings.general.title")
-        pointSize: Style.fontSizeXL
+        pointSize: root.theme.fontSizeXL
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       NLabel { // General Description
@@ -116,8 +117,8 @@ ColumnLayout {
 
       NDivider {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
-        Layout.bottomMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
+        Layout.bottomMargin: root.theme.marginS
       }
 
       NPluginSettingsField { // System Command
@@ -174,8 +175,8 @@ ColumnLayout {
 
       NDivider {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
-        Layout.bottomMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
+        Layout.bottomMargin: root.theme.marginS
       }
 
       // Flatpak Toggle
@@ -238,13 +239,13 @@ ColumnLayout {
     }
 
     ColumnLayout { // Bar Tab
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NText { // Bar Title
         text: pluginApi.tr("settings.bar.title")
-        pointSize: Style.fontSizeXL
+        pointSize: root.theme.fontSizeXL
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       NLabel { // Bar Description
@@ -253,8 +254,8 @@ ColumnLayout {
 
       NDivider {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
-        Layout.bottomMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
+        Layout.bottomMargin: root.theme.marginS
       }
 
       // Noctalia Toggle
@@ -352,7 +353,7 @@ ColumnLayout {
       NPluginSettingsField {
         field: root.iconNameField
         RowLayout {
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NLabel {
             label: pluginApi.tr("settings.bar.iconName.text")
@@ -361,10 +362,10 @@ ColumnLayout {
 
           NImageRounded {
             tooltipApi: root.pluginApi
-            Layout.preferredWidth: Style.fontSizeXL * 2
-            Layout.preferredHeight: Style.fontSizeXL * 2
+            Layout.preferredWidth: root.theme.fontSizeXL * 2
+            Layout.preferredHeight: root.theme.fontSizeXL * 2
             Layout.alignment: Qt.AlignVCenter
-            radius: Math.min(Style.radiusL, Layout.preferredWidth / 2)
+            radius: Math.min(root.theme.radiusL, Layout.preferredWidth / 2)
             imagePath: root.customIconPathField?.value ?? ""
             visible: (root.customIconPathField?.value ?? "") !== "" && !(root.useDistroLogoField?.value ?? false)
           }
@@ -372,7 +373,7 @@ ColumnLayout {
           AtmoIcon {
             Layout.alignment: Qt.AlignVCenter
             icon: root.iconNameField?.value ?? ""
-            pointSize: Style.fontSizeXXL * 1.5
+            pointSize: root.theme.fontSizeXXL * 1.5
             visible: (root.iconNameField?.value ?? "") !== "" && (root.customIconPathField?.value ?? "") === "" && !(root.useDistroLogoField?.value ?? false)
           }
         }
@@ -416,13 +417,13 @@ ColumnLayout {
     }
 
     ColumnLayout { // Panel Tab
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NText { // Panel Title
         text: pluginApi.tr("settings.panel.title")
-        pointSize: Style.fontSizeXL
+        pointSize: root.theme.fontSizeXL
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       NLabel { // Panel Description
@@ -431,8 +432,8 @@ ColumnLayout {
 
       NDivider {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
-        Layout.bottomMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
+        Layout.bottomMargin: root.theme.marginS
       }
 
       // Bold New Version Column Toggle
@@ -502,13 +503,13 @@ ColumnLayout {
     }
 
     ColumnLayout { // Desktop Widget Tab
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NText { // Desktop Widget Title
         text: pluginApi.tr("settings.desktop.title")
-        pointSize: Style.fontSizeXL
+        pointSize: root.theme.fontSizeXL
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       NLabel { // Desktop Widget Description
@@ -517,8 +518,8 @@ ColumnLayout {
 
       NDivider {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
-        Layout.bottomMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
+        Layout.bottomMargin: root.theme.marginS
       }
 
       // Bold New Version Column Toggle

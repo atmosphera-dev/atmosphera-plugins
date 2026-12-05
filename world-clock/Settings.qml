@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,8 +8,9 @@ import qs.Widgets
 
 // Settings Component - Same UI as Panel but adapted for settings page
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   property var pluginApi: null
   readonly property var timezonesField: pluginApi?.field("timezones") ?? null
@@ -246,19 +249,19 @@ ColumnLayout {
   // Header
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     AtmoIcon {
       icon: "history"
-      pointSize: Style.fontSizeXL
-      color: AtmoColor.mPrimary
+      pointSize: root.theme.fontSizeXL
+      color: root.theme.mPrimary
     }
 
     NText {
       text: pluginApi?.tr("world-clock.title")
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       font.weight: Font.Medium
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
 
     Item {
@@ -269,30 +272,30 @@ ColumnLayout {
   Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: 1
-    color: AtmoColor.mOutline
+    color: root.theme.mOutline
   }
 
   // Display Settings
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NText {
       text: pluginApi?.tr("world-clock.display-settings")
-      pointSize: Style.fontSizeM
+      pointSize: root.theme.fontSizeM
       font.weight: Font.Medium
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
 
     // Rotation Interval
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("world-clock.rotation-interval")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         Layout.fillWidth: true
       }
 
@@ -314,12 +317,12 @@ ColumnLayout {
     // Time Format
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: pluginApi?.tr("world-clock.time-format")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         Layout.fillWidth: true
       }
 
@@ -357,7 +360,7 @@ ColumnLayout {
   Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: 1
-    color: AtmoColor.mOutline
+    color: root.theme.mOutline
   }
 
   // Timezones Section
@@ -366,16 +369,16 @@ ColumnLayout {
     ColumnLayout {
       Layout.fillWidth: true
       Layout.fillHeight: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
 
         NText {
           text: pluginApi?.tr("world-clock.timezones")
-          pointSize: Style.fontSizeM
+          pointSize: root.theme.fontSizeM
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
 
         Item {
@@ -402,7 +405,7 @@ ColumnLayout {
       // Timezone list
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Repeater {
           model: root.timezones
@@ -412,17 +415,17 @@ ColumnLayout {
             required property var modelData
 
             Layout.fillWidth: true
-            Layout.preferredHeight: timezoneContent.implicitHeight + Style.marginS * 2
-            color: modelData.enabled ? AtmoColor.mSurface : AtmoColor.mSurfaceVariant
-            radius: Style.radiusM
-            border.color: AtmoColor.mOutline
+            Layout.preferredHeight: timezoneContent.implicitHeight + root.theme.marginS * 2
+            color: modelData.enabled ? root.theme.mSurface : root.theme.mSurfaceVariant
+            radius: root.theme.radiusM
+            border.color: root.theme.mOutline
             border.width: 1
 
             RowLayout {
               id: timezoneContent
               anchors.fill: parent
-              anchors.margins: Style.marginS
-              spacing: Style.marginS
+              anchors.margins: root.theme.marginS
+              spacing: root.theme.marginS
 
               NToggle {
                 id: toggleItem
@@ -498,19 +501,19 @@ ColumnLayout {
       NText {
         Layout.fillWidth: true
         text: `${root.availableTimezones.length} ${pluginApi?.tr("world-clock.available-timezones")}`
-        pointSize: Style.fontSizeXS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
       }
 
       // API info footer
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("world-clock.api-info")
-        pointSize: Style.fontSizeXS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
         opacity: 0.7
         horizontalAlignment: Text.AlignHCenter
-        Layout.topMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
       }
     }
   }

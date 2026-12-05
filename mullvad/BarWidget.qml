@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+	readonly property var theme: pluginApi?.theme ?? null
 	id: root
 
 	property var pluginApi: null
@@ -26,18 +27,18 @@ Item {
 	readonly property bool installed: main?.installed ?? false
 
 	readonly property color stateColor: {
-		if (!installed) return AtmoColor.mError
-		if (vpnState === "connected") return AtmoColor.mPrimary
-		if (vpnState === "connecting" || vpnState === "disconnecting") return AtmoColor.mTertiary
-		if (locked) return AtmoColor.mError
-		if (vpnState === "error") return AtmoColor.mError
-		return AtmoColor.mOnSurface
+		if (!installed) return root.theme.mError
+		if (vpnState === "connected") return root.theme.mPrimary
+		if (vpnState === "connecting" || vpnState === "disconnecting") return root.theme.mTertiary
+		if (locked) return root.theme.mError
+		if (vpnState === "error") return root.theme.mError
+		return root.theme.mOnSurface
 	}
 
-	property real margins: Style.marginM * 2
+	property real margins: root.theme.marginM * 2
 
-	readonly property real contentWidth: isVertical ? (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight) : Math.round(layout.implicitWidth + margins)
-	readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : (root.hostLayout?.capsuleHeight ?? Style.capsuleHeight)
+	readonly property real contentWidth: isVertical ? (root.hostLayout?.capsuleHeight ?? root.theme.capsuleHeight) : Math.round(layout.implicitWidth + margins)
+	readonly property real contentHeight: isVertical ? Math.round(layout.implicitHeight + margins) : (root.hostLayout?.capsuleHeight ?? root.theme.capsuleHeight)
 
 	implicitWidth: contentWidth
 	implicitHeight: contentHeight
@@ -46,14 +47,14 @@ Item {
 
 	Rectangle {
 		id: visualCapsule
-		x: Style.pixelAlignCenter(parent.width, width)
-		y: Style.pixelAlignCenter(parent.height, height)
+		x: root.theme.pixelAlignCenter(parent.width, width)
+		y: root.theme.pixelAlignCenter(parent.height, height)
 		width: root.contentWidth
 		height: root.contentHeight
-		radius: Style.radiusM
-		color: Style.capsuleColor
-		border.color: Style.capsuleBorderColor
-		border.width: Style.capsuleBorderWidth
+		radius: root.theme.radiusM
+		color: root.theme.capsuleColor
+		border.color: root.theme.capsuleBorderColor
+		border.width: root.theme.capsuleBorderWidth
 
 		Item {
 			id: layout
@@ -64,7 +65,7 @@ Item {
 
 			RowLayout {
 				id: iconRow
-				spacing: Style.marginXS
+				spacing: root.theme.marginXS
 
 				AtmoIcon {
 					icon: root.installed ? "shield" : "shield-off"
@@ -74,16 +75,16 @@ Item {
 				NText {
 					visible: !root.isVertical && (root.main?.showCityName ?? false) && root.vpnState === "connected"
 					text: root.main?.currentLocation?.city || ""
-					pointSize: Style.fontSizeXS
-					color: AtmoColor.mOnSurface
+					pointSize: root.theme.fontSizeXS
+					color: root.theme.mOnSurface
 				}
 
 				NText {
 					visible: !root.isVertical && (root.main?.showIp ?? false) && root.vpnState === "connected" && (root.main?.currentLocation?.ipv4 || "").length > 0
 					text: root.main?.currentLocation?.ipv4 || ""
-					pointSize: Style.fontSizeXS
+					pointSize: root.theme.fontSizeXS
 					font.family: Settings.data.ui.fontFixed
-					color: AtmoColor.mOnSurface
+					color: root.theme.mOnSurface
 				}
 			}
 		}

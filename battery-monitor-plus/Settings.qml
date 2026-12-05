@@ -5,6 +5,7 @@ import qs.Services.Hardware
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -30,14 +31,14 @@ ColumnLayout {
   readonly property bool valueShowPowerInBar: root.showPowerInBarField?.value ?? true
   readonly property bool valueShowTimeInBar: root.showTimeInBarField?.value ?? true
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
     Layout.fillWidth: true
     text: root.pluginApi?.tr("settings.shared-effect") || ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
 
   Component.onCompleted: {
@@ -148,7 +149,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginXXS
+    spacing: root.theme.marginXXS
 
     NLabel {
       label: pluginApi?.tr("settings.refreshInterval.label")

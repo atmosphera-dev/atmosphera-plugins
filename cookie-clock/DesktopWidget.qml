@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -11,6 +13,7 @@ import qs.Widgets
 
 
 DraggableDesktopWidget {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // Plugin API (injected by PluginService)
@@ -44,20 +47,20 @@ DraggableDesktopWidget {
 
     // ---- Colors (from Noctalia theme) ----
     readonly property bool isDark: typeof Settings !== "undefined" && Settings.data && Settings.data.colorSchemes ? Settings.data.colorSchemes.darkMode : true
-    readonly property color colBackground: AtmoColor.mSurfaceVariant
-    readonly property color colOnBackground: AtmoColor.mOnSurfaceVariant
-    readonly property color colHourHand: AtmoColor.mPrimary
-    readonly property color colMinuteHand: AtmoColor.mTertiary
-    readonly property color colSecondHand: AtmoColor.mPrimary
-    readonly property color colBackgroundInfo: AtmoColor.mOnSurfaceVariant
+    readonly property color colBackground: root.theme.mSurfaceVariant
+    readonly property color colOnBackground: root.theme.mOnSurfaceVariant
+    readonly property color colHourHand: root.theme.mPrimary
+    readonly property color colMinuteHand: root.theme.mTertiary
+    readonly property color colSecondHand: root.theme.mPrimary
+    readonly property color colBackgroundInfo: root.theme.mOnSurfaceVariant
     
     // Container colors
-    readonly property color colTertiaryContainer: AtmoColor.mTertiary
-    readonly property color colOnTertiaryContainer: AtmoColor.mOnTertiary
-    readonly property color colSecondaryContainer: AtmoColor.mSecondary
-    readonly property color colOnSecondaryContainer: AtmoColor.mOnSecondary
-    readonly property color colSurfaceContainerHighest: AtmoColor.mSurfaceVariant
-    readonly property color colOnSurface: AtmoColor.mOnSurface
+    readonly property color colTertiaryContainer: root.theme.mTertiary
+    readonly property color colOnTertiaryContainer: root.theme.mOnTertiary
+    readonly property color colSecondaryContainer: root.theme.mSecondary
+    readonly property color colOnSecondaryContainer: root.theme.mOnSecondary
+    readonly property color colSurfaceContainerHighest: root.theme.mSurfaceVariant
+    readonly property color colOnSurface: root.theme.mOnSurface
 
     // Transparent background - the cookie shape IS the background
     showBackground: false
@@ -99,6 +102,7 @@ DraggableDesktopWidget {
 
         // Dial marks (dots / numbers / lines)
         DialMarks {
+            theme: root.theme
             anchors {
                 fill: parent
                 margins: Math.round(10 * root.widgetScale)
@@ -185,6 +189,7 @@ DraggableDesktopWidget {
             active: root.dateStyle !== "hide"
             visible: active
             sourceComponent: DateIndicatorItem {
+                theme: root.theme
                 anchors.fill: parent
                 style: root.dateStyle
                 clockDate: sysClock.date
@@ -235,6 +240,7 @@ DraggableDesktopWidget {
 
     // ---- Dial marks (dots / numbers / full lines) ----
     component DialMarks: Item {
+        property var theme
         id: dialMarksRoot
         property color color: "white"
         property string style: "dots"
@@ -299,7 +305,7 @@ DraggableDesktopWidget {
                                 color: dialMarksRoot.color
                                 text: String(12 / 4 * (parent.parent.index + 1))
                                 rotation: -parent.parent.rotation
-                                pointSize: Math.round(Style.fontSizeXXXL * dialMarksRoot.widgetScale)
+                                pointSize: Math.round(dialMarksRoot.theme.fontSizeXXXL * dialMarksRoot.widgetScale)
                                 font.weight: Font.Black
                             }
                         }
@@ -511,6 +517,7 @@ DraggableDesktopWidget {
 
     // ---- Date indicator ----
     component DateIndicatorItem: Item {
+        property var theme
         id: dateIndicator
         property string style: "bubble"
         property var clockDate: new Date()
@@ -535,7 +542,7 @@ DraggableDesktopWidget {
                     anchors.centerIn: parent
                     color: root.colOnSurface
                     text: Qt.locale().toString(dateIndicator.clockDate, "dd")
-                    pointSize: Math.round(Style.fontSizeM * dateIndicator.widgetScale)
+                    pointSize: Math.round(dateIndicator.theme.fontSizeM * dateIndicator.widgetScale)
                     font.weight: Font.Black
                 }
             }
@@ -558,7 +565,7 @@ DraggableDesktopWidget {
                     anchors.centerIn: parent
                     color: root.colOnTertiaryContainer
                     text: Qt.locale().toString(dateIndicator.clockDate, "d")
-                    pointSize: Math.round(Style.fontSizeXL * dateIndicator.widgetScale)
+                    pointSize: Math.round(dateIndicator.theme.fontSizeXL * dateIndicator.widgetScale)
                     font.weight: Font.Black
                 }
             }
@@ -581,7 +588,7 @@ DraggableDesktopWidget {
                     anchors.centerIn: parent
                     color: root.colOnSecondaryContainer
                     text: Qt.locale().toString(dateIndicator.clockDate, "MM")
-                    pointSize: Math.round(Style.fontSizeXL * dateIndicator.widgetScale)
+                    pointSize: Math.round(dateIndicator.theme.fontSizeXL * dateIndicator.widgetScale)
                     font.weight: Font.Black
                 }
             }

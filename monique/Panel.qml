@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -15,8 +17,8 @@ Item {
   readonly property var mainInstance: pluginApi?.mainInstance
   readonly property var settingsConsumer: mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
-  property real contentPreferredWidth: 280 * Style.uiScaleRatio
-  property real contentPreferredHeight: contentColumn.implicitHeight + Style.marginM * 2
+  property real contentPreferredWidth: 280 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: contentColumn.implicitHeight + root.theme.marginM * 2
 
   anchors.fill: parent
 
@@ -31,14 +33,14 @@ Item {
         top: parent.top
         left: parent.left
         right: parent.right
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       // Header
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: headerContent.implicitHeight + Style.marginM * 2
+        Layout.preferredHeight: headerContent.implicitHeight + root.theme.marginM * 2
 
         RowLayout {
           id: headerContent
@@ -46,28 +48,28 @@ Item {
             top: parent.top
             left: parent.left
             right: parent.right
-            margins: Style.marginM
+            margins: root.theme.marginM
           }
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: "device-desktop"
-            pointSize: Style.fontSizeL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeL
+            color: root.theme.mPrimary
           }
 
           NText {
             text: pluginApi?.tr("panel.title")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
 
           NText {
             text: (mainInstance?.activeProfile ?? "") !== "" ? mainInstance?.activeProfile : pluginApi?.tr("panel.no-profile")
-            pointSize: Style.fontSizeS
-            color: (mainInstance?.activeProfile ?? "") !== "" ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: (mainInstance?.activeProfile ?? "") !== "" ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
           }
         }
       }
@@ -76,28 +78,28 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         visible: !(mainInstance?.moniqueInstalled ?? true)
-        Layout.preferredHeight: notInstalledLayout.implicitHeight + Style.marginM * 2
-        color: Qt.alpha(AtmoColor.mError, 0.1)
-        radius: Style.radiusM
-        border.width: Style.borderS
-        border.color: Qt.alpha(AtmoColor.mError, 0.3)
+        Layout.preferredHeight: notInstalledLayout.implicitHeight + root.theme.marginM * 2
+        color: Qt.alpha(root.theme.mError, 0.1)
+        radius: root.theme.radiusM
+        border.width: root.theme.borderS
+        border.color: Qt.alpha(root.theme.mError, 0.3)
 
         RowLayout {
           id: notInstalledLayout
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: "alert-circle"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mError
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mError
           }
 
           NText {
             text: pluginApi?.tr("panel.not-installed")
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mError
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mError
             Layout.fillWidth: true
             wrapMode: Text.Wrap
           }
@@ -108,7 +110,7 @@ Item {
       NBox {
         Layout.fillWidth: true
         visible: (mainInstance?.moniqueInstalled ?? false) && (mainInstance?.profiles?.length ?? 0) > 0
-        Layout.preferredHeight: profilesColumn.implicitHeight + Style.marginS * 2
+        Layout.preferredHeight: profilesColumn.implicitHeight + root.theme.marginS * 2
 
         ColumnLayout {
           id: profilesColumn
@@ -116,9 +118,9 @@ Item {
             top: parent.top
             left: parent.left
             right: parent.right
-            margins: Style.marginS
+            margins: root.theme.marginS
           }
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           Repeater {
             model: mainInstance?.profiles ?? []
@@ -128,8 +130,8 @@ Item {
               Layout.fillWidth: true
               text: modelData
               icon: modelData === (mainInstance?.activeProfile ?? "") ? "check" : "device-desktop"
-              backgroundColor: modelData === (mainInstance?.activeProfile ?? "") ? Qt.alpha(AtmoColor.mPrimary, 0.15) : "transparent"
-              textColor: modelData === (mainInstance?.activeProfile ?? "") ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+              backgroundColor: modelData === (mainInstance?.activeProfile ?? "") ? Qt.alpha(root.theme.mPrimary, 0.15) : "transparent"
+              textColor: modelData === (mainInstance?.activeProfile ?? "") ? root.theme.mPrimary : root.theme.mOnSurface
               enabled: mainInstance?.moniqueInstalled ?? false
 
               onClicked: {
@@ -146,8 +148,8 @@ Item {
         Layout.fillWidth: true
         visible: (mainInstance?.moniqueInstalled ?? false) && (mainInstance?.profiles?.length ?? 0) === 0
         text: pluginApi?.tr("panel.no-profiles")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
       }

@@ -1,9 +1,10 @@
 import QtQuick
 import Quickshell
 import qs.Widgets
-import qs.Commons
 
 AtmoIconButtonHot {
+    id: themeRoot
+    readonly property var theme: pluginApi?.theme ?? null
     tooltipApi: pluginApi
     property ShellScreen screen
     property var pluginApi: null
@@ -22,8 +23,8 @@ AtmoIconButtonHot {
 
     colorFg: {
         const key = connectedCount > 0 ? connectedColor : disconnectedColor;
-        if (!key || key === "none") return AtmoColor.mPrimary;
-        return AtmoColor.resolveColorKeyOptional(key) ?? AtmoColor.mPrimary;
+        if (!key || key === "none") return themeRoot.theme.mPrimary;
+        return themeRoot.theme.resolveColorKeyOptional(key) ?? themeRoot.theme.mPrimary;
     }
 
     onClicked: pluginApi?.togglePanel(screen, this)

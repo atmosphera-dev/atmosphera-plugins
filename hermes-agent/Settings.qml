@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Explicit field intents only; the selected session owns Apply/Reset.
@@ -75,15 +76,15 @@ ColumnLayout {
   readonly property string selectedModelKey: modelKey(valueDefaultProvider, valueDefaultModel)
   property bool showAdvanced: false
   property string testResult: ""
-  property color testResultColor: AtmoColor.mOnSurface
+  property color testResultColor: root.theme.mOnSurface
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     text: pluginApi?.tr("settings.title")
-    pointSize: Style.fontSizeXL
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeXL
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
     Layout.fillWidth: true
   }
 
@@ -99,12 +100,12 @@ ColumnLayout {
     wrapMode: Text.Wrap
     visible: root.mainInstance?.pendingRestart ?? false
     text: pluginApi?.tr("settings.pendingRestart")
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NPluginSettingsField {
       field: root.defaultProviderField
@@ -112,7 +113,7 @@ ColumnLayout {
         field: root.defaultModelField
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NComboBox {
             Layout.fillWidth: true
@@ -194,7 +195,7 @@ ColumnLayout {
 
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
       visible: root.showAdvanced
 
       NPluginSettingsField {
@@ -228,7 +229,7 @@ ColumnLayout {
       RowLayout {
         Layout.fillWidth: true
         visible: root.valueClientOnlyMode
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NButton {
           text: pluginApi?.tr("settings.testConnection")
@@ -254,17 +255,17 @@ ColumnLayout {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           NText {
             text: pluginApi?.tr("settings.bridgePort")
-            pointSize: Style.fontSizeM
-            font.weight: Style.fontWeightSemiBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            font.weight: root.theme.fontWeightSemiBold
+            color: root.theme.mOnSurface
           }
 
           NPluginSettingsField {
@@ -283,13 +284,13 @@ ColumnLayout {
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           NText {
             text: pluginApi?.tr("settings.statusPollIntervalSec")
-            pointSize: Style.fontSizeM
-            font.weight: Style.fontWeightSemiBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            font.weight: root.theme.fontWeightSemiBold
+            color: root.theme.mOnSurface
           }
 
           NPluginSettingsField {
@@ -353,7 +354,7 @@ ColumnLayout {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NTextInput {
           tooltipApi: root.pluginApi
@@ -411,7 +412,7 @@ ColumnLayout {
   function testConnection() {
     cancelProbe();
     root.testResult = pluginApi?.tr("settings.testing");
-    root.testResultColor = AtmoColor.mOnSurface;
+    root.testResultColor = root.theme.mOnSurface;
     var host = root.valueBridgeHost;
     var port = root.valueBridgePort;
     var token = root.valueBridgeTokenManual;
@@ -427,16 +428,16 @@ ColumnLayout {
       root._probe = null;
       if (xhr.status === 0) {
         root.testResult = pluginApi?.tr("settings.testFailedUnreachable");
-        root.testResultColor = AtmoColor.mError;
+        root.testResultColor = root.theme.mError;
       } else if (xhr.status === 403) {
         root.testResult = pluginApi?.tr("settings.testFailedAuth");
-        root.testResultColor = AtmoColor.mError;
+        root.testResultColor = root.theme.mError;
       } else if (xhr.status >= 200 && xhr.status < 300) {
         root.testResult = pluginApi?.tr("settings.testSuccess");
-        root.testResultColor = AtmoColor.mPrimary;
+        root.testResultColor = root.theme.mPrimary;
       } else {
         root.testResult = pluginApi?.tr("settings.testFailed") + " " + xhr.status;
-        root.testResultColor = AtmoColor.mError;
+        root.testResultColor = root.theme.mError;
       }
     };
     xhr.open("GET", url);

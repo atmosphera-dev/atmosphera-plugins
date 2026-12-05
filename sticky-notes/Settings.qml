@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Explicit field intents only; the selected session owns Apply/Reset.
@@ -34,7 +34,7 @@ ColumnLayout {
   readonly property bool valueSyncEnabled: root.syncEnabledField?.value ?? false
   readonly property string valueGithubToken: root.githubTokenField?.value ?? ""
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     Layout.fillWidth: true
@@ -73,15 +73,15 @@ ColumnLayout {
     tooltipApi: root.pluginApi
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.githubToken.help")
-    pointSize: Style.fontSizeS
-    color: AtmoColor.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
+    color: root.theme.mOnSurfaceVariant
     wrapMode: Text.Wrap
     format: "markdown"
   }
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NButton {
       text: pluginApi?.tr("settings.syncNow")
@@ -101,8 +101,8 @@ ColumnLayout {
         }
         return mainInstance?.lastSyncMessage || "";
       }
-      color: mainInstance?.lastSyncOk ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
-      pointSize: Style.fontSizeS
+      color: mainInstance?.lastSyncOk ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS
       wrapMode: Text.Wrap
       Layout.fillWidth: true
       horizontalAlignment: Text.AlignRight

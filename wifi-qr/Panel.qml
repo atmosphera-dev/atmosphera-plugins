@@ -2,18 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 360 * Style.uiScaleRatio
-    property real contentPreferredHeight: 480 * Style.uiScaleRatio
+    property real contentPreferredWidth: 360 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 480 * root.theme.uiScaleRatio
 
     property var qrRows: []
     property int qrSize: 0
@@ -89,19 +89,19 @@ Item {
         color: "transparent"
 
         ColumnLayout {
-            anchors { fill: parent; margins: Style.marginL }
-            spacing: Style.marginL
+            anchors { fill: parent; margins: root.theme.marginL }
+            spacing: root.theme.marginL
 
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NText {
                     text: pluginApi?.tr("panel.title") || "Wi-Fi QR"
-                    pointSize: Style.fontSizeL
+                    pointSize: root.theme.fontSizeL
                     font.weight: Font.Bold
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                 }
 
                 Item { Layout.fillWidth: true }
@@ -109,8 +109,8 @@ Item {
                 NText {
                     visible: root.loading
                     text: "⟳"
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeL
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeL
 
                     RotationAnimator on rotation {
                         running: root.loading
@@ -126,15 +126,15 @@ Item {
             Rectangle {
                 visible: root.errorText !== "" && !root.loading
                 Layout.fillWidth: true
-                implicitHeight: errorLabel.implicitHeight + Style.marginL * 2
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                implicitHeight: errorLabel.implicitHeight + root.theme.marginL * 2
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
 
                 NText {
                     id: errorLabel
-                    anchors { fill: parent; margins: Style.marginL }
+                    anchors { fill: parent; margins: root.theme.marginL }
                     text: root.errorText
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -150,8 +150,8 @@ Item {
                 NText {
                     anchors.centerIn: parent
                     text: pluginApi?.tr("panel.empty_state") || "No QR data available"
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeM
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeM
                 }
             }
 
@@ -160,19 +160,19 @@ Item {
                 id: qrCard
                 visible: root.qrSize > 0 && !root.loading
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: Style.marginM
-                Layout.bottomMargin: Style.marginM
+                Layout.topMargin: root.theme.marginM
+                Layout.bottomMargin: root.theme.marginM
 
-                readonly property int maxDim: 280 * Style.uiScaleRatio
+                readonly property int maxDim: 280 * root.theme.uiScaleRatio
                 readonly property int moduleSize: root.qrSize > 0
                     ? Math.max(3, Math.floor(maxDim / root.qrSize))
                     : 0
                 readonly property int qrDim: moduleSize * root.qrSize
 
-                width: qrDim + Style.marginL * 2
-                height: qrDim + Style.marginL * 2
+                width: qrDim + root.theme.marginL * 2
+                height: qrDim + root.theme.marginL * 2
                 color: "white"
-                radius: Style.radiusM
+                radius: root.theme.radiusM
 
                 Rectangle {
                     anchors.fill: parent
@@ -216,8 +216,8 @@ Item {
             NText {
                 visible: root.ssid !== "" && !root.loading
                 text: (pluginApi?.tr("panel.connected") || "Connected: ") + root.ssid
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
                 Layout.alignment: Qt.AlignHCenter
             }
 
@@ -225,8 +225,8 @@ Item {
             NText {
                 visible: root.qrSize > 0 && !root.loading
                 text: pluginApi?.tr("panel.scan_to_connect") || "Scan to connect"
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeS
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
                 Layout.alignment: Qt.AlignHCenter
             }
 
@@ -235,7 +235,7 @@ Item {
             NButton {
                 text: pluginApi?.tr("panel.refresh") || "Refresh"
                 Layout.alignment: Qt.AlignHCenter
-                Layout.bottomMargin: Style.marginS
+                Layout.bottomMargin: root.theme.marginS
                 onClicked: root.refresh()
             }
         }

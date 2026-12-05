@@ -3,11 +3,11 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
@@ -59,13 +59,13 @@ DraggableDesktopWidget {
 
     Rectangle {
         anchors.fill: parent
-        color: AtmoColor.mSurface
+        color: root.theme.mSurface
         opacity: 0.85
-        radius: Style.radiusM
+        radius: root.theme.radiusM
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginL
+            anchors.margins: root.theme.marginL
 
             // Render only when API is ready to ensure translations work correctly
             visible: root.pluginApi !== null
@@ -75,8 +75,8 @@ DraggableDesktopWidget {
 
                 NText {
                     text: root.pluginApi.tr("widget.heading")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                 }
 
@@ -107,8 +107,8 @@ DraggableDesktopWidget {
                     width: parent.width
                     text: root.calendarVal !== "" ? root.calendarVal : root.pluginApi.tr("widget.loading")
 
-                    color: AtmoColor.mOnSurface
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurface
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     wrapMode: Text.NoWrap
                     elide: Text.ElideRight
                     font.family: "Monospace"

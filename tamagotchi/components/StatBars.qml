@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 
 RowLayout {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
-    spacing: Style.marginXS
+    spacing: root.theme.marginXS
     width: parent.width
 
     property var pluginApi: null
@@ -15,6 +15,7 @@ RowLayout {
     property int energy: game?.energy ?? 100
 
     component Gauge: Item {
+        property var theme
         id: root
 
         property int value: 75
@@ -84,17 +85,17 @@ RowLayout {
             textFormat: Text.PlainText
             anchors.centerIn: parent
             text: root.icon
-            font.pixelSize: Style.fontSizeXXL
+            font.pixelSize: root.theme.fontSizeXXL
         }
 
         Text {
             textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.bottom
-            anchors.topMargin: Style.marginXS
+            anchors.topMargin: root.theme.marginXS
             text: root.value + "%"
             opacity: (pluginApi?.pluginSettings?.showPercentage ?? false) ? 1 : 0
-            font.pixelSize: Style.fontSizeM
+            font.pixelSize: root.theme.fontSizeM
             color: "white"
         }
     }
@@ -103,6 +104,7 @@ RowLayout {
         Layout.fillWidth: true
     }
     Gauge {
+        theme: root.theme
         value: hunger
         icon: "🍗"
     }
@@ -110,6 +112,7 @@ RowLayout {
         Layout.fillWidth: true
     }
     Gauge {
+        theme: root.theme
         value: happiness
         icon: "😃"
     }
@@ -117,6 +120,7 @@ RowLayout {
         Layout.fillWidth: true
     }
     Gauge {
+        theme: root.theme
         value: cleanliness
         icon: "🧼"
     }
@@ -124,6 +128,7 @@ RowLayout {
         Layout.fillWidth: true
     }
     Gauge {
+        theme: root.theme
         value: energy
         icon: "🛏️"
     }

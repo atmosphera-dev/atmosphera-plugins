@@ -1,18 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
-  property real contentPreferredWidth: Math.round((pluginApi?.pluginSettings?.panelWidth ?? pluginApi?.manifest?.metadata?.defaultSettings?.panelWidth ?? 620) * Style.uiScaleRatio)
-  property real contentPreferredHeight: Math.round((pluginApi?.pluginSettings?.panelHeight ?? pluginApi?.manifest?.metadata?.defaultSettings?.panelHeight ?? 680) * Style.uiScaleRatio)
+  property real contentPreferredWidth: Math.round((pluginApi?.pluginSettings?.panelWidth ?? pluginApi?.manifest?.metadata?.defaultSettings?.panelWidth ?? 620) * root.theme.uiScaleRatio)
+  property real contentPreferredHeight: Math.round((pluginApi?.pluginSettings?.panelHeight ?? pluginApi?.manifest?.metadata?.defaultSettings?.panelHeight ?? 680) * root.theme.uiScaleRatio)
 
   readonly property var main: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
@@ -128,26 +130,26 @@ Item {
     ColumnLayout {
       id: mainColumn
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // ═══════════════════════════════════════════════════════════
       // HEADER
       // ═══════════════════════════════════════════════════════════
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.round(headerRow.implicitHeight + Style.marginM * 2 + 1)
+        Layout.preferredHeight: Math.round(headerRow.implicitHeight + root.theme.marginM * 2 + 1)
 
         RowLayout {
           id: headerRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           AtmoIcon {
             icon: "topology-star-3"
-            pointSize: Style.fontSizeXXL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXXL
+            color: root.theme.mPrimary
           }
 
           NLabel {
@@ -159,15 +161,15 @@ Item {
           NText {
             visible: root.showCopiedToast
             text: pluginApi?.tr("actions.copied")
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mTertiary
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mTertiary
           }
 
           AtmoIconButton {
             tooltipApi: root.pluginApi
             icon: "refresh"
             tooltipText: pluginApi?.tr("panel.refresh")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             enabled: !(main?.loading ?? false)
             onClicked: {
               if (main) {
@@ -180,7 +182,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "settings"
             tooltipText: pluginApi?.tr("menu.settings")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: pluginApi?.openSettings(root, {closeSource: true})
           }
 
@@ -188,7 +190,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "x"
             tooltipText: pluginApi?.tr("panel.close")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: {
               if (pluginApi) pluginApi.closePanel(pluginApi.panelOpenScreen);
             }
@@ -201,24 +203,24 @@ Item {
       // ═══════════════════════════════════════════════════════════
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.round(switchersContent.implicitHeight + Style.marginM * 2 + 1)
+        Layout.preferredHeight: Math.round(switchersContent.implicitHeight + root.theme.marginM * 2 + 1)
 
         ColumnLayout {
           id: switchersContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           // Context switcher
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NText {
               text: pluginApi?.tr("panel.context")
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
-              Layout.minimumWidth: Math.round(70 * Style.uiScaleRatio)
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              Layout.minimumWidth: Math.round(70 * root.theme.uiScaleRatio)
             }
 
             NScrollView {
@@ -226,10 +228,10 @@ Item {
               Layout.fillWidth: true
               Layout.preferredHeight: {
                 var count = (main?.contexts ?? []).length;
-                if (count === 0) return Math.round(32 * Style.uiScaleRatio);
+                if (count === 0) return Math.round(32 * root.theme.uiScaleRatio);
                 var rowH = contextList.children.length > 0
                   ? contextList.children[0].implicitHeight
-                  : Math.round((Style.fontSizeM + Style.marginS * 2) * Style.uiScaleRatio + 8);
+                  : Math.round((root.theme.fontSizeM + root.theme.marginS * 2) * root.theme.uiScaleRatio + 8);
                 return Math.min(count, 4) * rowH;
               }
               horizontalPolicy: ScrollBar.AlwaysOff
@@ -257,11 +259,11 @@ Item {
                 NText {
                   visible: (main?.contexts ?? []).length === 0
                   text: pluginApi?.tr("panel.noContexts")
-                  pointSize: Style.fontSizeS
-                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
                   Layout.alignment: Qt.AlignHCenter
-                  Layout.topMargin: Style.marginS
-                  Layout.bottomMargin: Style.marginS
+                  Layout.topMargin: root.theme.marginS
+                  Layout.bottomMargin: root.theme.marginS
                 }
               }
             }
@@ -272,19 +274,19 @@ Item {
           // Namespace switcher
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NText {
               text: pluginApi?.tr("panel.namespace")
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnSurfaceVariant
-              Layout.minimumWidth: Math.round(70 * Style.uiScaleRatio)
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              Layout.minimumWidth: Math.round(70 * root.theme.uiScaleRatio)
               Layout.alignment: Qt.AlignTop | Qt.AlignLeft
             }
 
             ColumnLayout {
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               // Dropdown toggle button
               NButton {
@@ -293,8 +295,8 @@ Item {
                 text: (main?.activeNamespace ?? "") !== ""
                   ? main.activeNamespace
                   : pluginApi?.tr("panel.noNamespaces")
-                backgroundColor: AtmoColor.mSurfaceVariant
-                textColor: AtmoColor.mOnSurface
+                backgroundColor: root.theme.mSurfaceVariant
+                textColor: root.theme.mOnSurface
                 onClicked: {
                   nsDropdown.visible = !nsDropdown.visible;
                   if (nsDropdown.visible) {
@@ -313,7 +315,7 @@ Item {
                 id: nsDropdown
                 visible: false
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 NTextInput {
                   id: nsSearchInput
@@ -350,10 +352,10 @@ Item {
                   Layout.preferredHeight: {
                     var filtered = root.nsFilteredListCache;
                     var count = filtered.length;
-                    if (count === 0) return Math.round(32 * Style.uiScaleRatio);
+                    if (count === 0) return Math.round(32 * root.theme.uiScaleRatio);
                     var rowH = nsListColumn.children.length > 0
                       ? nsListColumn.children[0].implicitHeight
-                      : Math.round((Style.fontSizeM + Style.marginS * 2) * Style.uiScaleRatio + 8);
+                      : Math.round((root.theme.fontSizeM + root.theme.marginS * 2) * root.theme.uiScaleRatio + 8);
                     return Math.min(count, 4) * rowH;
                   }
                   horizontalPolicy: ScrollBar.AlwaysOff
@@ -389,11 +391,11 @@ Item {
                     NText {
                       visible: root.nsFilteredListCache.length === 0
                       text: pluginApi?.tr("panel.noNamespaces")
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurfaceVariant
                       Layout.alignment: Qt.AlignHCenter
-                      Layout.topMargin: Style.marginS
-                      Layout.bottomMargin: Style.marginS
+                      Layout.topMargin: root.theme.marginS
+                      Layout.bottomMargin: root.theme.marginS
                     }
                   }
                 }
@@ -409,7 +411,7 @@ Item {
       // ═══════════════════════════════════════════════════════════
       NScrollView {
         Layout.fillWidth: true
-        Layout.preferredHeight: tabBar.implicitHeight + Style.marginS
+        Layout.preferredHeight: tabBar.implicitHeight + root.theme.marginS
         verticalPolicy: ScrollBar.AlwaysOff
         horizontalPolicy: ScrollBar.AsNeeded
         clip: true
@@ -443,7 +445,7 @@ Item {
         // Delete confirmation overlay
         DeleteConfirm {
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           visible: root.showDeleteConfirm
           z: 10
           pluginApi: root.pluginApi
@@ -458,7 +460,7 @@ Item {
 
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
           spacing: 0
           visible: !root.showDeleteConfirm
 
@@ -466,7 +468,7 @@ Item {
           Item {
             visible: main?.loading ?? false
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(40 * Style.uiScaleRatio)
+            Layout.preferredHeight: Math.round(40 * root.theme.uiScaleRatio)
 
             NBusyIndicator {
               anchors.centerIn: parent
@@ -478,10 +480,10 @@ Item {
           NText {
             visible: (main?.hasError ?? false) && !(main?.loading ?? false)
             text: pluginApi?.tr("panel.error")
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mError
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mError
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Style.marginL
+            Layout.topMargin: root.theme.marginL
           }
 
           // Resource list
@@ -511,7 +513,7 @@ Item {
                   resourceKind: root.tabs[root.activeTab]?.kind ?? ""
                   canLogs: root.activeTab === 0
                   canRestart: root.activeTab === 1 || root.activeTab === 2
-                  rowColor: index % 2 === 1 ? Qt.alpha(AtmoColor.mOnSurface, 0.03) : "transparent"
+                  rowColor: index % 2 === 1 ? Qt.alpha(root.theme.mOnSurface, 0.03) : "transparent"
                   onCopyRequested: name => root.handleCopy(name)
                   onDescribeRequested: (kind, name) => root.handleDescribe(kind, name)
                   onLogsRequested: name => root.handleLogs(name)
@@ -524,13 +526,13 @@ Item {
               Item {
                 visible: root.currentResources().length === 0 && !(main?.loading ?? false)
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(80 * Style.uiScaleRatio)
+                Layout.preferredHeight: Math.round(80 * root.theme.uiScaleRatio)
 
                 NText {
                   anchors.centerIn: parent
                   text: pluginApi?.tr("panel.noResources")
-                  pointSize: Style.fontSizeM
-                  color: AtmoColor.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeM
+                  color: root.theme.mOnSurfaceVariant
                 }
               }
             }

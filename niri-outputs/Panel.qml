@@ -1,19 +1,19 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var pluginCore: pluginApi ? pluginApi.mainInstance : null
     readonly property var geometryPlaceholder: panelContainer
 
-    property real contentPreferredWidth: 550 * Style.uiScaleRatio
-    property real contentPreferredHeight: 750 * Style.uiScaleRatio
+    property real contentPreferredWidth: 550 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 750 * root.theme.uiScaleRatio
 
     readonly property bool allowAttach: true
 
@@ -95,18 +95,18 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginM
+                margins: root.theme.marginM
             }
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             RowLayout {
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 NText {
                     text: pluginApi ? pluginApi.tr("panel.display-configuration") : "Display Configuration"
-                    pointSize: Style.fontSizeL
+                    pointSize: root.theme.fontSizeL
                     font.weight: Font.Medium
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     Layout.fillWidth: true
                 }
 
@@ -120,9 +120,10 @@ Item {
             }
 
             LayoutPreview {
+                theme: root.theme
                 id: layoutPreview
                 Layout.fillWidth: true
-                Layout.preferredHeight: 280 * Style.uiScaleRatio
+                Layout.preferredHeight: 280 * root.theme.uiScaleRatio
 
                 outputNames: root.outputNames
                 pluginCore: root.pluginCore
@@ -139,7 +140,7 @@ Item {
 
             Row {
                 Layout.alignment: Qt.AlignRight
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 AtmoIconButton {
                     tooltipApi: root.pluginApi
@@ -172,12 +173,13 @@ Item {
 
                 ColumnLayout {
                     width: parent.width
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     Repeater {
                         model: root.outputNames
 
                         OutputSettingsCard {
+                            theme: root.theme
                             Layout.fillWidth: true
                             outputName: modelData
                             outputData: pluginCore ? pluginCore.outputs[modelData] : null
@@ -194,14 +196,14 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 visible: root.hasPendingChanges
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 NButton {
                     Layout.fillWidth: true
                     text: pluginApi ? pluginApi.tr("panel.apply") : "Apply"
                     icon: "check"
-                    backgroundColor: AtmoColor.mPrimary
-                    textColor: AtmoColor.mOnPrimary
+                    backgroundColor: root.theme.mPrimary
+                    textColor: root.theme.mOnPrimary
                     onClicked: root.applyChanges()
                 }
 
@@ -215,6 +217,7 @@ Item {
     }
 
     component LayoutPreview: Rectangle {
+        property var theme
         id: preview
 
         property var outputNames: []
@@ -377,8 +380,8 @@ Item {
             positionChanged(outputName, snapResult.x, snapResult.y);
         }
 
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusM
+        color: preview.theme.mSurfaceVariant
+        radius: preview.theme.radiusM
         clip: true
 
         property real viewScale: 1.0
@@ -476,7 +479,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = AtmoColor.mOnSurfaceVariant;
+                ctx.strokeStyle = preview.theme.mOnSurfaceVariant;
                 ctx.lineWidth = 1;
                 ctx.globalAlpha = 0.5;
 
@@ -540,11 +543,11 @@ Item {
         }
 
         Rectangle {
-            anchors { left: parent.left; bottom: parent.bottom; margins: Style.marginS }
-            width: zoomLabel.width + Style.marginS * 2
+            anchors { left: parent.left; bottom: parent.bottom; margins: preview.theme.marginS }
+            width: zoomLabel.width + preview.theme.marginS * 2
             height: 20
-            radius: Style.radiusS
-            color: AtmoColor.mSurface
+            radius: preview.theme.radiusS
+            color: preview.theme.mSurface
             opacity: 0.9
             z: 10
 
@@ -552,8 +555,8 @@ Item {
                 id: zoomLabel
                 anchors.centerIn: parent
                 text: Math.round(preview.totalScale * 100) + "%"
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeXS
+                color: preview.theme.mOnSurfaceVariant
+                pointSize: preview.theme.fontSizeXS
             }
         }
 
@@ -612,11 +615,11 @@ Item {
 
                     color: {
                         void(preview.localSnappedVersion);
-                        return (isDragging || preview.localSnappedPositions[outputName]) ? Qt.alpha(AtmoColor.mTertiary, 0.3) : Qt.alpha(AtmoColor.mPrimary, 0.25);
+                        return (isDragging || preview.localSnappedPositions[outputName]) ? Qt.alpha(preview.theme.mTertiary, 0.3) : Qt.alpha(preview.theme.mPrimary, 0.25);
                     }
                     border.color: {
                         void(preview.localSnappedVersion);
-                        return (isDragging || preview.localSnappedPositions[outputName]) ? AtmoColor.mTertiary : AtmoColor.mPrimary;
+                        return (isDragging || preview.localSnappedPositions[outputName]) ? preview.theme.mTertiary : preview.theme.mPrimary;
                     }
                     border.width: 1
                     radius: 2
@@ -632,15 +635,15 @@ Item {
                         NText {
                             text: displayRect.outputName
                             font.weight: Font.Bold
-                            pointSize: Style.fontSizeM
-                            color: AtmoColor.mOnSurface
+                            pointSize: preview.theme.fontSizeM
+                            color: preview.theme.mOnSurface
                             Layout.alignment: Qt.AlignHCenter
                         }
 
                         NText {
                             text: Math.round(displayRect.x) + ", " + Math.round(displayRect.y)
-                            pointSize: Style.fontSizeS
-                            color: AtmoColor.mOnSurfaceVariant
+                            pointSize: preview.theme.fontSizeS
+                            color: preview.theme.mOnSurfaceVariant
                             Layout.alignment: Qt.AlignHCenter
                         }
                     }
@@ -683,6 +686,7 @@ Item {
     }
 
     component OutputSettingsCard: Rectangle {
+        property var theme
         id: card
 
         property string outputName: ""
@@ -694,9 +698,9 @@ Item {
         signal outputTransformChanged(string value)
         signal outputModeChanged(var mode)
 
-        implicitHeight: cardContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusM
+        implicitHeight: cardContent.implicitHeight + card.theme.marginM * 2
+        color: card.theme.mSurfaceVariant
+        radius: card.theme.radiusM
 
         readonly property bool hasPendingChange: {
             if (!card.pendingChanges) return false;
@@ -717,19 +721,19 @@ Item {
                 left: parent.left
                 right: parent.right
                 top: parent.top
-                margins: Style.marginM
+                margins: card.theme.marginM
             }
-            spacing: Style.marginS
+            spacing: card.theme.marginS
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: card.theme.marginS
 
                 Rectangle {
                     width: 4
                     height: parent.height
                     radius: 2
-                    color: card.hasPendingChange ? AtmoColor.mTertiary : AtmoColor.mPrimary
+                    color: card.hasPendingChange ? card.theme.mTertiary : card.theme.mPrimary
                 }
 
                 ColumnLayout {
@@ -739,8 +743,8 @@ Item {
                     NText {
                         text: card.outputName
                         font.weight: Font.Medium
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mOnSurface
+                        pointSize: card.theme.fontSizeM
+                        color: card.theme.mOnSurface
                     }
 
                     NText {
@@ -749,8 +753,8 @@ Item {
                             var scale = root.getPendingOrDefault("scales", card.outputName, card.currentScale);
                             return card.outputData.logical.width + "x" + card.outputData.logical.height + " @ " + scale.toFixed(1) + "x";
                         }
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: card.theme.fontSizeXS
+                        color: card.theme.mOnSurfaceVariant
                     }
                 }
 
@@ -762,17 +766,17 @@ Item {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: card.theme.marginS
                 visible: card.expanded && card.outputData
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: card.theme.marginS
 
                     NText {
                         text: pluginApi ? pluginApi.tr("panel.scale") : "Scale"
-                        color: AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: card.theme.mOnSurfaceVariant
+                        pointSize: card.theme.fontSizeS
                         Layout.preferredWidth: 60
                     }
 
@@ -788,14 +792,14 @@ Item {
                     Rectangle {
                         width: 36
                         height: 20
-                        radius: Style.radiusS
-                        color: Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16))
+                        radius: card.theme.radiusS
+                        color: Qt.tint(card.theme.mSurfaceVariant, Qt.alpha(card.theme.mPrimary, 0.16))
 
                         NText {
                             anchors.centerIn: parent
                             text: root.getPendingOrDefault("scales", card.outputName, card.currentScale).toFixed(1)
-                            color: AtmoColor.mOnSurface
-                            pointSize: Style.fontSizeXS
+                            color: card.theme.mOnSurface
+                            pointSize: card.theme.fontSizeXS
                             font.weight: Font.Medium
                         }
                     }
@@ -803,12 +807,12 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: card.theme.marginS
 
                     NText {
                         text: pluginApi ? pluginApi.tr("panel.rotate") : "Rotate"
-                        color: AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: card.theme.mOnSurfaceVariant
+                        pointSize: card.theme.fontSizeS
                         Layout.preferredWidth: 60
                     }
 
@@ -825,6 +829,7 @@ Item {
                             ]
 
                             TransformButton {
+                                theme: card.theme
                                 property var transformData: modelData
                                 btnValue: transformData ? transformData.value : ""
                                 label: transformData ? (transformData.label + "\u00B0") : ""
@@ -837,7 +842,7 @@ Item {
                             }
                         }
 
-                        Rectangle { width: 1; height: 24; color: AtmoColor.mOutline }
+                        Rectangle { width: 1; height: 24; color: card.theme.mOutline }
 
                         Repeater {
                             model: [
@@ -846,6 +851,7 @@ Item {
                             ]
 
                             TransformButton {
+                                theme: card.theme
                                 property var transformData: modelData
                                 btnValue: transformData ? transformData.value : ""
                                 label: transformData ? transformData.label : ""
@@ -867,8 +873,8 @@ Item {
 
                     NText {
                         text: pluginApi ? pluginApi.tr("panel.mode") : "Mode"
-                        color: AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: card.theme.mOnSurfaceVariant
+                        pointSize: card.theme.fontSizeS
                     }
 
                     Flow {
@@ -880,9 +886,9 @@ Item {
 
                             Rectangle {
                                 id: modeRect
-                                width: modeLabel.implicitWidth + Style.marginS * 2
+                                width: modeLabel.implicitWidth + card.theme.marginS * 2
                                 height: 22
-                                radius: Style.radiusS
+                                radius: card.theme.radiusS
                                 visible: modelData !== undefined && modelData !== null
 
                                 property var modeData: modelData || null
@@ -897,16 +903,16 @@ Item {
                                     return root.getPendingOrDefault("modes", card.outputName, null) !== null;
                                 }
 
-                                color: modeRect.isPending ? AtmoColor.mTertiary :
-                                       (modeRect.isCurrent && !modeRect.hasPendingMode ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant)
+                                color: modeRect.isPending ? card.theme.mTertiary :
+                                       (modeRect.isCurrent && !modeRect.hasPendingMode ? card.theme.mPrimary : card.theme.mSurfaceVariant)
 
                                 NText {
                                     id: modeLabel
                                     anchors.centerIn: parent
                                     text: modeRect.modeData ? (modeRect.modeData.width + "x" + modeRect.modeData.height + "@" + (modeRect.modeData.refresh_rate / 1000).toFixed(0)) : ""
-                                    color: modeRect.isPending ? AtmoColor.mOnTertiary :
-                                           (modeRect.isCurrent && !modeRect.hasPendingMode ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface)
-                                    pointSize: Style.fontSizeXS
+                                    color: modeRect.isPending ? card.theme.mOnTertiary :
+                                           (modeRect.isCurrent && !modeRect.hasPendingMode ? card.theme.mOnPrimary : card.theme.mOnSurface)
+                                    pointSize: card.theme.fontSizeXS
                                 }
 
                                 MouseArea {
@@ -923,6 +929,8 @@ Item {
     }
 
     component TransformButton: Rectangle {
+        id: themeTransformButton
+        property var theme
         property string btnValue: ""
         property string label: ""
         property bool isActive: false
@@ -931,14 +939,14 @@ Item {
 
         width: 36
         height: 24
-        radius: Style.radiusS
-        color: isActive ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
+        radius: themeTransformButton.theme.radiusS
+        color: isActive ? themeTransformButton.theme.mPrimary : themeTransformButton.theme.mSurfaceVariant
 
         NText {
             anchors.centerIn: parent
             text: label
-            color: isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
-            pointSize: Style.fontSizeXS
+            color: isActive ? themeTransformButton.theme.mOnPrimary : themeTransformButton.theme.mOnSurface
+            pointSize: themeTransformButton.theme.fontSizeXS
         }
 
         MouseArea {

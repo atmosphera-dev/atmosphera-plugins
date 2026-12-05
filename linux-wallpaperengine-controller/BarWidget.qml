@@ -1,11 +1,11 @@
 import QtQuick
 import Quickshell
 
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -22,24 +22,24 @@ AtmoIconButton {
   readonly property var cfg: pluginApi?.pluginSettings || ({})
   readonly property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
   readonly property string iconColorKey: cfg.iconColor ?? defaults.iconColor ?? "none"
-  readonly property color resolvedIconColor: AtmoColor.resolveColorKey(iconColorKey)
+  readonly property color resolvedIconColor: root.theme.resolveColorKey(iconColorKey)
   readonly property bool hasCustomIconColor: iconColorKey !== "none"
 
   icon: "wallpaper-selector"
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
-  customRadius: Style.radiusL
-  colorBg: Style.capsuleColor
+  customRadius: root.theme.radiusL
+  colorBg: root.theme.capsuleColor
   colorFg: {
     if (root.hasCustomIconColor) {
       return root.resolvedIconColor;
     }
-    return AtmoColor.mOnSurface;
+    return root.theme.mOnSurface;
   }
 
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
 
   tooltipText: {
     if (mainInstance?.checkingEngine) {

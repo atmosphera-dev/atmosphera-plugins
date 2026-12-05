@@ -14,6 +14,7 @@ import qs.Services.UI
   bus, the bridge spawns it. On bridge exit we restart with a small backoff.
 */
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -501,10 +502,10 @@ Item {
     }
 
     function pingColor(ms) {
-        if (ms === undefined || ms === null || ms < 0) return AtmoColor.mOnSurfaceVariant
-        if (ms < 60)  return AtmoColor.mTertiary  // green-ish
-        if (ms < 150) return AtmoColor.mSecondary // mid
-        return AtmoColor.mError
+        if (ms === undefined || ms === null || ms < 0) return root.theme.mOnSurfaceVariant
+        if (ms < 60)  return root.theme.mTertiary  // green-ish
+        if (ms < 150) return root.theme.mSecondary // mid
+        return root.theme.mError
     }
 
     // ── IPC for noctalia ctl ──────────────────────────────────────────────

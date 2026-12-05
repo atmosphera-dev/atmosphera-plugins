@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -32,7 +32,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NPluginSettingsField {
     field: root.sourceField
@@ -59,7 +59,7 @@ ColumnLayout {
     Layout.fillWidth: true
     active: root.selectedSource === "bing"
     sourceComponent: ColumnLayout {
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NPluginSettingsField {
         field: root.localeField

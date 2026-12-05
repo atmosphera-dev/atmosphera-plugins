@@ -1264,6 +1264,7 @@ Item {
         : (item.kind === "search"
                ? (mainInstance?.providerLabel(itemProviderKey(item)) || pluginApi?.tr("providers.youtube"))
                : (item.kind === "custom-url" || item.kind === "save-url" ? (pluginApi?.tr("common.customUrl")) : (pluginApi?.tr("common.music")))));
+    previewItem.theme = pluginApi?.theme;
     return previewItem;
   }
 

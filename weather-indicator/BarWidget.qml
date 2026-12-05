@@ -7,6 +7,7 @@ import qs.Widgets
 import "WeatherUtils.js" as Utils
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var hostLayout: pluginApi?.layoutFor(root)
@@ -21,36 +22,36 @@ Item {
   readonly property string screenName: screen?.name || ""
   readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (["left", "right"].includes(Settings.getBarPositionForScreen(screenName)))
 
-  implicitWidth: isVertical ? (root.hostLayout?.barHeight ?? Style.getBarHeightForScreen(screenName)) - Style.marginL : layout.implicitWidth + Style.marginM * 2
-  implicitHeight: isVertical ? layout.implicitHeight + Style.marginS * 2 : (root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName))
+  implicitWidth: isVertical ? (root.hostLayout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)) - root.theme.marginL : layout.implicitWidth + root.theme.marginM * 2
+  implicitHeight: isVertical ? layout.implicitHeight + root.theme.marginS * 2 : (root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName))
   visible: weatherReady
   opacity: weatherReady ? 1.0 : 0.0
 
   Rectangle {
     anchors.centerIn: parent
     width: parent.implicitWidth; height: parent.implicitHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
-    border { color: Style.capsuleBorderColor; width: Style.capsuleBorderWidth }
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
+    border { color: root.theme.capsuleBorderColor; width: root.theme.capsuleBorderWidth }
 
     GridLayout {
       id: layout
       anchors.centerIn: parent
       columns: root.isVertical ? 1 : 2
-      rowSpacing: Style.marginS; columnSpacing: Style.marginS
+      rowSpacing: root.theme.marginS; columnSpacing: root.theme.marginS
 
       AtmoIcon {
         visible: !!root.s.showConditionIcon
         Layout.alignment: Qt.AlignCenter
         icon: weatherReady ? LocationService.weatherSymbolFromCode(LocationService.data.weather.current_weather.weathercode, LocationService.data.weather.current_weather.is_day) : "weather-cloud-off"
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.resolveColorKey(root.s.customColor || "none")
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.resolveColorKey(root.s.customColor || "none")
       }
 
       NText {
         visible: !!root.s.showTempValue
         text: weatherReady ? Utils.formatTemp(LocationService.data.weather.current_weather.temperature, Settings.data.location.useFahrenheit, !root.isVertical && !!root.s.showTempUnit, LocationService) : ""
-        color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.resolveColorKey(root.s.customColor || "none")
-        pointSize: root.hostLayout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+        color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.resolveColorKey(root.s.customColor || "none")
+        pointSize: root.hostLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
         Layout.alignment: Qt.AlignCenter
         features: ({"tnum": 1})
       }

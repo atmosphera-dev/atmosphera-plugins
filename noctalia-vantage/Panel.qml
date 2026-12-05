@@ -8,6 +8,7 @@ import "./ui"
 import "./services"
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -15,8 +16,8 @@ Item {
     readonly property var geometryPlaceholder: mainLayout
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: Math.round(540 * Style.uiScaleRatio)
-    property real contentPreferredHeight: Math.round((mainLayout.implicitHeight + 2 * Style.marginL) * Style.uiScaleRatio )
+    property real contentPreferredWidth: Math.round(540 * root.theme.uiScaleRatio)
+    property real contentPreferredHeight: Math.round((mainLayout.implicitHeight + 2 * root.theme.marginL) * root.theme.uiScaleRatio )
 
     property int fanModeIndex: fanModeToIndex(vantage.fan.value)
 
@@ -72,33 +73,33 @@ Item {
     ColumnLayout {
         id: mainLayout
         anchors.fill: parent
-        anchors.margins: Style.marginL
-        spacing: Style.marginM
+        anchors.margins: root.theme.marginL
+        spacing: root.theme.marginM
 
         NBox {
             Layout.fillWidth: true
-            implicitHeight: headerRow.implicitHeight + Style.margin2M
+            implicitHeight: headerRow.implicitHeight + root.theme.margin2M
 
             RowLayout {
                 id: headerRow
                 anchors.fill: parent
-                anchors.margins: Style.marginM
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginM
+                spacing: root.theme.marginM
 
                 AtmoIcon {
-                    pointSize: Style.fontSizeXXL
+                    pointSize: root.theme.fontSizeXXL
                     icon: "letter-v"
                 }
 
                 ColumnLayout {
-                    spacing: Style.marginXXS
+                    spacing: root.theme.marginXXS
                     Layout.fillWidth: true
 
                     NText {
                         text: pluginApi?.tr("widget.title")
-                        pointSize: Style.fontSizeL
-                        font.weight: Style.fontWeightBold
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeL
+                        font.weight: root.theme.fontWeightBold
+                        color: root.theme.mOnSurface
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }
@@ -108,7 +109,7 @@ Item {
                     tooltipApi: root.pluginApi
                     icon: "close"
                     tooltipText: pluginApi?.tr("panel.close")
-                    baseSize: Style.baseWidgetSize * 0.8
+                    baseSize: root.theme.baseWidgetSize * 0.8
                     onClicked: root.pluginApi.closePanel(root.pluginApi.panelOpenScreen)
                 }
             }
@@ -116,29 +117,29 @@ Item {
 
         NBox {
             Layout.fillWidth: true
-            Layout.preferredHeight: controlsLayout.implicitHeight + Style.margin2L
+            Layout.preferredHeight: controlsLayout.implicitHeight + root.theme.margin2L
 
             ColumnLayout {
                 id: controlsLayout
                 anchors.fill: parent
-                anchors.margins: Style.marginL
-                spacing: Style.marginM
+                anchors.margins: root.theme.marginL
+                spacing: root.theme.marginM
 
                 ColumnLayout {
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         NText {
                             text: pluginApi?.tr("panel.fan.title")
-                            font.weight: Style.fontWeightBold
-                            color: AtmoColor.mOnSurface
+                            font.weight: root.theme.fontWeightBold
+                            color: root.theme.mOnSurface
                             Layout.fillWidth: true
                         }
 
                         NText {
                             text: root.indexToLabel(root.fanModeIndex)
-                            color: AtmoColor.mOnSurfaceVariant
+                            color: root.theme.mOnSurfaceVariant
                         }
                     }
 
@@ -165,25 +166,25 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         AtmoIcon {
                             icon: "moon"
-                            pointSize: Style.fontSizeS
-                            color: root.fanModeIndex === 0 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeS
+                            color: root.fanModeIndex === 0 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                         }
 
                         AtmoIcon {
                             icon: "car-fan"
-                            pointSize: Style.fontSizeS
-                            color: root.fanModeIndex === 1 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeS
+                            color: root.fanModeIndex === 1 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                             Layout.fillWidth: true
                         }
 
                         AtmoIcon {
                             icon: "flame"
-                            pointSize: Style.fontSizeS
-                            color: root.fanModeIndex === 2 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeS
+                            color: root.fanModeIndex === 2 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                         }
                     }
                 }
@@ -194,13 +195,13 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NText {
                         text: pluginApi?.tr("panel.fan.mode.dust_cleaning")
-                        pointSize: Style.fontSizeM
-                        font.weight: Style.fontWeightBold
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeM
+                        font.weight: root.theme.fontWeightBold
+                        color: root.theme.mOnSurface
                         Layout.fillWidth: true
                     }
 
@@ -221,9 +222,9 @@ Item {
 
                 anchors {
                     fill: parent
-                    leftMargin: Style.marginL
+                    leftMargin: root.theme.marginL
                 }
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 model: [
                     {
@@ -302,6 +303,7 @@ Item {
                 ].filter(item => item.visible)
 
                 delegate: SettingsRow {
+                    theme: root.theme
                     required property var modelData
                     tooltipApi: root.pluginApi
                     presentationIdentity: modelData.baseIcon

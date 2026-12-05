@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -28,43 +28,43 @@ Item {
   readonly property bool hasActiveProfile: (mainInstance?.activeProfile ?? "") !== ""
 
   readonly property color resolvedIconColor: {
-    var resolved = AtmoColor.resolveColorKeyOptional(activeColorKey);
+    var resolved = root.theme.resolveColorKeyOptional(activeColorKey);
     if (!resolved || resolved === "transparent" || resolved.a === 0)
-      return mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface;
+      return mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface;
     return resolved;
   }
 
   readonly property real contentWidth: {
     if (!(mainInstance?.moniqueInstalled ?? false)) {
-      return (root.layout?.capsuleHeight ?? Style.capsuleHeight);
+      return (root.layout?.capsuleHeight ?? root.theme.capsuleHeight);
     }
     if (hasActiveProfile && showProfileLabel) {
-      return contentRow.implicitWidth + Style.marginM * 2;
+      return contentRow.implicitWidth + root.theme.marginM * 2;
     }
-    return (root.layout?.capsuleHeight ?? Style.capsuleHeight);
+    return (root.layout?.capsuleHeight ?? root.theme.capsuleHeight);
   }
-  readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+  readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
 
     RowLayout {
       id: contentRow
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: "device-desktop"
-        pointSize: Style.toOdd((root.layout?.capsuleHeight ?? Style.capsuleHeight) * 0.48)
+        pointSize: root.theme.toOdd((root.layout?.capsuleHeight ?? root.theme.capsuleHeight) * 0.48)
         applyUiScale: false
         color: root.resolvedIconColor
         opacity: 1.0
@@ -73,10 +73,10 @@ Item {
       NText {
         visible: root.hasActiveProfile && root.showProfileLabel
         text: mainInstance?.activeProfile ?? ""
-        pointSize: Style.fontSizeXS
+        pointSize: root.theme.fontSizeXS
         color: root.resolvedIconColor
-        Layout.leftMargin: Style.marginXS
-        Layout.rightMargin: Style.marginS
+        Layout.leftMargin: root.theme.marginXS
+        Layout.rightMargin: root.theme.marginS
       }
     }
   }

@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 import "../utils/markdown.js" as Markdown
 
 Rectangle {
+  readonly property var theme: pluginApi?.theme ?? null
   id: noteCard
 
   // Model roles — auto-bound by Repeater
@@ -29,15 +29,15 @@ Rectangle {
   property string renderedContent: ""
   property bool showDisplayScrollbar: false
   property bool showEditScrollbar: false
-  readonly property real footerHeight: 28 * Style.uiScaleRatio
-  readonly property real footerActionWidth: (28 * 4 + 2 * 3) * Style.uiScaleRatio
-  readonly property real minEditHeight: 200 * Style.uiScaleRatio
+  readonly property real footerHeight: 28 * noteCard.theme.uiScaleRatio
+  readonly property real footerActionWidth: (28 * 4 + 2 * 3) * noteCard.theme.uiScaleRatio
+  readonly property real minEditHeight: 200 * noteCard.theme.uiScaleRatio
   readonly property real previewHeight: Math.min(
     Math.max(
-      100 * Style.uiScaleRatio,
-      noteContent.contentHeight + noteCard.footerHeight + (Style.marginM * 2) + Style.marginXS
+      100 * noteCard.theme.uiScaleRatio,
+      noteContent.contentHeight + noteCard.footerHeight + (noteCard.theme.marginM * 2) + noteCard.theme.marginXS
     ),
-    300 * Style.uiScaleRatio
+    300 * noteCard.theme.uiScaleRatio
   )
 
   onContentChanged: updateRendered()
@@ -77,13 +77,13 @@ Rectangle {
     ? Math.max(noteCard.minEditHeight, noteCard.previewHeight)
     : noteCard.previewHeight
   color: noteCard.noteColor || "#FFF9C4"
-  radius: Style.radiusM
+  radius: noteCard.theme.radiusM
   border.color: isEditing
-    ? (editTextArea.activeFocus ? Qt.darker(AtmoColor.mPrimary, 1.35) : AtmoColor.mPrimary)
-    : (isSelected ? AtmoColor.mPrimary : Qt.darker(noteCard.noteColor || "#FFF9C4", 1.06))
+    ? (editTextArea.activeFocus ? Qt.darker(noteCard.theme.mPrimary, 1.35) : noteCard.theme.mPrimary)
+    : (isSelected ? noteCard.theme.mPrimary : Qt.darker(noteCard.noteColor || "#FFF9C4", 1.06))
   border.width: isEditing
-    ? Style.borderM
-    : (isSelected ? (Style.borderM + Style.borderS) : Style.borderS)
+    ? noteCard.theme.borderM
+    : (isSelected ? (noteCard.theme.borderM + noteCard.theme.borderS) : noteCard.theme.borderS)
 
   Behavior on border.color { ColorAnimation { duration: 150 } }
   Behavior on border.width { NumberAnimation { duration: 150 } }
@@ -100,8 +100,8 @@ Rectangle {
     anchors.fill: parent
     color: Qt.rgba(0, 0, 0, 0)
     radius: noteCard.radius
-    border.color: AtmoColor.mPrimary
-    border.width: (!noteCard.isEditing && noteCard.isSelected) ? Style.borderS : 0
+    border.color: noteCard.theme.mPrimary
+    border.width: (!noteCard.isEditing && noteCard.isSelected) ? noteCard.theme.borderS : 0
     visible: !noteCard.isEditing && noteCard.isSelected
     z: 180
   }
@@ -113,15 +113,15 @@ Rectangle {
     anchors.leftMargin: 2
     z: -1
     color: Qt.rgba(0, 0, 0, 0.08)
-    radius: Style.radiusM
+    radius: noteCard.theme.radiusM
   }
 
   // ── Display mode ──
   ColumnLayout {
     id: noteContentCol
     anchors.fill: parent
-    anchors.margins: Style.marginM
-    spacing: Style.marginXS
+    anchors.margins: noteCard.theme.marginM
+    spacing: noteCard.theme.marginXS
     visible: !noteCard.isEditing && !noteCard.confirmingDelete
 
     NScrollView {
@@ -149,8 +149,8 @@ Rectangle {
           height: contentHeight
           text: noteCard.renderedContent
           format: "rich"
-          pointSize: Style.fontSizeS
-          fontScale: Style.uiScaleRatio
+          pointSize: noteCard.theme.fontSizeS
+          fontScale: noteCard.theme.uiScaleRatio
           color: "#37474F"
           wrapMode: TextEdit.Wrap
           selectByMouse: true
@@ -193,8 +193,8 @@ Rectangle {
       Layout.minimumHeight: noteCard.footerHeight
       Layout.preferredHeight: noteCard.footerHeight
       Layout.maximumHeight: noteCard.footerHeight
-      Layout.rightMargin: Style.marginXS
-      spacing: Style.marginXS
+      Layout.rightMargin: noteCard.theme.marginXS
+      spacing: noteCard.theme.marginXS
 
       NText {
         Layout.alignment: Qt.AlignVCenter
@@ -202,7 +202,7 @@ Rectangle {
           ? noteCard.pluginApi?.tr("notes.hint-unselect")
           : noteCard.pluginApi?.tr("notes.hint-click-select")
         visible: noteCard.isSelected || (!noteCard.isSelected && cardHover.hovered)
-        font.pointSize: (Style.fontSizeXS - 1) * Style.uiScaleRatio
+        font.pointSize: (noteCard.theme.fontSizeXS - 1) * noteCard.theme.uiScaleRatio
         color: Qt.rgba(0, 0, 0, 0.35)
       }
 
@@ -221,7 +221,7 @@ Rectangle {
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
           text: noteCard.modifiedStr || ""
-          font.pointSize: (Style.fontSizeXS - 1) * Style.uiScaleRatio
+          font.pointSize: (noteCard.theme.fontSizeXS - 1) * noteCard.theme.uiScaleRatio
           color: Qt.rgba(0, 0, 0, 0.35)
           opacity: cardHover.hovered ? 0.0 : 1.0
           Behavior on opacity { NumberAnimation { duration: 120 } }
@@ -244,8 +244,8 @@ Rectangle {
 
           AtmoIconButton {
             icon: "arrow-up-left"
-            baseSize: 28 * Style.uiScaleRatio
-            customRadius: Style.iRadiusL
+            baseSize: 28 * noteCard.theme.uiScaleRatio
+            customRadius: noteCard.theme.iRadiusL
             colorBg: Qt.rgba(0, 0, 0, 0.06)
             colorBgHover: Qt.rgba(0, 0, 0, 0.12)
             colorFg: "#37474F"
@@ -259,8 +259,8 @@ Rectangle {
           AtmoIconButton {
             id: copyBtn
             icon: "copy"
-            baseSize: 28 * Style.uiScaleRatio
-            customRadius: Style.iRadiusL
+            baseSize: 28 * noteCard.theme.uiScaleRatio
+            customRadius: noteCard.theme.iRadiusL
             colorBg: Qt.rgba(0, 0, 0, 0.06)
             colorBgHover: Qt.rgba(0, 0, 0, 0.12)
             colorFg: "#37474F"
@@ -286,8 +286,8 @@ Rectangle {
 
           AtmoIconButton {
             icon: "pencil"
-            baseSize: 28 * Style.uiScaleRatio
-            customRadius: Style.iRadiusL
+            baseSize: 28 * noteCard.theme.uiScaleRatio
+            customRadius: noteCard.theme.iRadiusL
             colorBg: Qt.rgba(0, 0, 0, 0.06)
             colorBgHover: Qt.rgba(0, 0, 0, 0.12)
             colorFg: "#37474F"
@@ -300,8 +300,8 @@ Rectangle {
 
           AtmoIconButton {
             icon: "trash"
-            baseSize: 28 * Style.uiScaleRatio
-            customRadius: Style.iRadiusL
+            baseSize: 28 * noteCard.theme.uiScaleRatio
+            customRadius: noteCard.theme.iRadiusL
             colorBg: Qt.rgba(0, 0, 0, 0.06)
             colorBgHover: Qt.rgba(0.8, 0, 0, 0.15)
             colorFg: "#C62828"
@@ -326,43 +326,43 @@ Rectangle {
 
     ColumnLayout {
       anchors.centerIn: parent
-      spacing: Style.marginM
+      spacing: noteCard.theme.marginM
 
       NText {
         Layout.alignment: Qt.AlignHCenter
         text: noteCard.pluginApi?.tr("notes.delete-confirm")
         color: "white"
-        font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+        font.pointSize: noteCard.theme.fontSizeM * noteCard.theme.uiScaleRatio
       }
 
       RowLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Style.marginM
+        spacing: noteCard.theme.marginM
 
         NButton {
-          width: 64 * Style.uiScaleRatio
-          height: 30 * Style.uiScaleRatio
-          buttonRadius: Style.radiusS
+          width: 64 * noteCard.theme.uiScaleRatio
+          height: 30 * noteCard.theme.uiScaleRatio
+          buttonRadius: noteCard.theme.radiusS
           backgroundColor: Qt.rgba(1, 1, 1, 0.15)
           hoverColor: Qt.rgba(1, 1, 1, 0.3)
           textColor: "white"
           textHoverColor: "white"
           text: noteCard.pluginApi?.tr("notes.cancel")
-          fontSize: Style.fontSizeS * Style.uiScaleRatio
+          fontSize: noteCard.theme.fontSizeS * noteCard.theme.uiScaleRatio
 
           onClicked: noteCard.confirmingDelete = false
         }
 
         NButton {
-          width: 64 * Style.uiScaleRatio
-          height: 30 * Style.uiScaleRatio
-          buttonRadius: Style.radiusS
+          width: 64 * noteCard.theme.uiScaleRatio
+          height: 30 * noteCard.theme.uiScaleRatio
+          buttonRadius: noteCard.theme.radiusS
           backgroundColor: "#C62828"
           hoverColor: "#E53935"
           textColor: "white"
           textHoverColor: "white"
           text: noteCard.pluginApi?.tr("editor.delete")
-          fontSize: Style.fontSizeS * Style.uiScaleRatio
+          fontSize: noteCard.theme.fontSizeS * noteCard.theme.uiScaleRatio
 
           onClicked: {
             noteCard.confirmingDelete = false;
@@ -380,7 +380,7 @@ Rectangle {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
+      anchors.margins: noteCard.theme.marginM
       spacing: 2
 
       NScrollView {
@@ -397,7 +397,7 @@ Rectangle {
           width: editScrollView.width
           height: Math.ceil(editTextArea.contentHeight) + 1
           color: "#3E2723"
-          font.pointSize: Style.fontSizeS * Style.uiScaleRatio
+          font.pointSize: noteCard.theme.fontSizeS * noteCard.theme.uiScaleRatio
           wrapMode: TextEdit.Wrap
           selectByMouse: true
           selectByKeyboard: true
@@ -458,13 +458,13 @@ Rectangle {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: noteCard.theme.marginXS
 
         // Shortcut hint (#13)
         NText {
           Layout.alignment: Qt.AlignVCenter
           text: noteCard.pluginApi?.tr("editor.hint-esc-save")
-          font.pointSize: (Style.fontSizeXS - 1) * Style.uiScaleRatio
+          font.pointSize: (noteCard.theme.fontSizeXS - 1) * noteCard.theme.uiScaleRatio
           color: Qt.rgba(0, 0, 0, 0.3)
         }
 
@@ -473,8 +473,8 @@ Rectangle {
         AtmoIconButton {
           Layout.alignment: Qt.AlignVCenter
           icon: "check"
-          baseSize: 28 * Style.uiScaleRatio
-          customRadius: Style.iRadiusL
+          baseSize: 28 * noteCard.theme.uiScaleRatio
+          customRadius: noteCard.theme.iRadiusL
           colorBg: Qt.rgba(0, 0, 0, 0.06)
           colorBgHover: Qt.rgba(0, 0, 0, 0.12)
           colorFg: "#37474F"

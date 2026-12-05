@@ -1,12 +1,14 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -18,8 +20,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 550 * Style.uiScaleRatio
-    property real contentPreferredHeight: 650 * Style.uiScaleRatio
+    property real contentPreferredWidth: 550 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 650 * root.theme.uiScaleRatio
 
     anchors.fill: parent
 
@@ -30,35 +32,35 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: root.theme.marginM
+            spacing: root.theme.marginM
 
             // Error Banner
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: errorRow.implicitHeight + Style.marginS * 2
+                Layout.preferredHeight: errorRow.implicitHeight + root.theme.marginS * 2
                 visible: mainInstance && mainInstance.lastError !== ""
-                color: Qt.alpha(AtmoColor.mError, 0.15)
-                radius: Style.radiusS
-                border.color: Qt.alpha(AtmoColor.mError, 0.4)
-                border.width: Style.borderS
+                color: Qt.alpha(root.theme.mError, 0.15)
+                radius: root.theme.radiusS
+                border.color: Qt.alpha(root.theme.mError, 0.4)
+                border.width: root.theme.borderS
 
                 RowLayout {
                     id: errorRow
                     anchors.fill: parent
-                    anchors.margins: Style.marginS
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginS
+                    spacing: root.theme.marginS
 
                     AtmoIcon {
                         icon: "alert-triangle"
-                        pointSize: Style.fontSizeS
-                        color: AtmoColor.mError
+                        pointSize: root.theme.fontSizeS
+                        color: root.theme.mError
                     }
                     NText {
                         Layout.fillWidth: true
                         text: mainInstance ? mainInstance.lastError : ""
-                        color: AtmoColor.mError
-                        pointSize: Style.fontSizeXS
+                        color: root.theme.mError
+                        pointSize: root.theme.fontSizeXS
                         elide: Text.ElideRight
                     }
                     NButton {
@@ -71,19 +73,19 @@ Item {
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 AtmoIcon {
                     icon: "server"
-                    pointSize: Style.fontSizeL
-                    color: AtmoColor.mPrimary
+                    pointSize: root.theme.fontSizeL
+                    color: root.theme.mPrimary
                 }
 
                 NText {
                     text: pluginApi?.tr("panel.title")
-                    color: AtmoColor.mOnSurface
-                    pointSize: Style.fontSizeL
-                    font.weight: Style.fontWeightBold
+                    color: root.theme.mOnSurface
+                    pointSize: root.theme.fontSizeL
+                    font.weight: root.theme.fontWeightBold
                     Layout.fillWidth: true
                 }
 
@@ -99,15 +101,15 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 1
-                color: Qt.alpha(AtmoColor.mOnSurface, 0.1)
+                color: Qt.alpha(root.theme.mOnSurface, 0.1)
             }
 
             // Existing VMs section header
             NText {
                 text: pluginApi?.tr("panel.existing-vms")
-                color: AtmoColor.mPrimary
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                color: root.theme.mPrimary
+                pointSize: root.theme.fontSizeM
+                font.weight: root.theme.fontWeightBold
             }
 
             // VM List — this section gets all remaining vertical space
@@ -119,18 +121,19 @@ Item {
                 ListView {
                     id: vmList
                     anchors.fill: parent
-                    anchors.margins: Style.marginS
+                    anchors.margins: root.theme.marginS
                     model: mainInstance ? mainInstance.vmListModel : null
                     clip: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     delegate: Rectangle {
+                        required property var model
                         width: ListView.view.width
-                        height: delegateRow.implicitHeight + Style.marginS * 2
-                        color: delegateMouseArea.containsMouse ? Qt.alpha(AtmoColor.mPrimary, 0.1) : AtmoColor.mSurfaceVariant
-                        radius: Style.radiusM
+                        height: delegateRow.implicitHeight + root.theme.marginS * 2
+                        color: delegateMouseArea.containsMouse ? Qt.alpha(root.theme.mPrimary, 0.1) : root.theme.mSurfaceVariant
+                        radius: root.theme.radiusM
                         border.width: delegateMouseArea.containsMouse ? 1 : 0
-                        border.color: Qt.alpha(AtmoColor.mPrimary, 0.3)
+                        border.color: Qt.alpha(root.theme.mPrimary, 0.3)
 
                         MouseArea {
                             id: delegateMouseArea
@@ -142,22 +145,22 @@ Item {
                         RowLayout {
                             id: delegateRow
                             anchors.fill: parent
-                            anchors.margins: Style.marginS
-                            spacing: Style.marginS
+                            anchors.margins: root.theme.marginS
+                            spacing: root.theme.marginS
 
                             NText {
                                 text: model.vmName
-                                color: AtmoColor.mOnSurface
-                                pointSize: Style.fontSizeS
-                                font.weight: Style.fontWeightMedium
+                                color: root.theme.mOnSurface
+                                pointSize: root.theme.fontSizeS
+                                font.weight: root.theme.fontWeightMedium
                                 Layout.fillWidth: true
                             }
 
                             NButton {
                                 text: pluginApi?.tr("panel.start")
                                 icon: "play"
-                                backgroundColor: AtmoColor.mPrimary
-                                textColor: AtmoColor.mOnPrimary
+                                backgroundColor: root.theme.mPrimary
+                                textColor: root.theme.mOnPrimary
                                 onClicked: {
                                     if (mainInstance) mainInstance.startVm(model.vmName);
                                 }
@@ -179,8 +182,8 @@ Item {
                             NButton {
                                 text: pluginApi?.tr("panel.delete")
                                 icon: "trash-2"
-                                backgroundColor: AtmoColor.mError
-                                textColor: AtmoColor.mOnError
+                                backgroundColor: root.theme.mError
+                                textColor: root.theme.mOnError
                                 onClicked: {
                                     if (mainInstance) mainInstance.deleteVm(model.vmName);
                                 }
@@ -191,9 +194,9 @@ Item {
                     NText {
                         anchors.centerIn: parent
                         text: pluginApi?.tr("panel.no-vms")
-                        color: AtmoColor.mOnSurfaceVariant
+                        color: root.theme.mOnSurfaceVariant
                         visible: vmList.count === 0
-                        pointSize: Style.fontSizeS
+                        pointSize: root.theme.fontSizeS
                         horizontalAlignment: Text.AlignHCenter
                     }
                 }
@@ -202,15 +205,15 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 1
-                color: Qt.alpha(AtmoColor.mOnSurface, 0.1)
+                color: Qt.alpha(root.theme.mOnSurface, 0.1)
             }
 
             // Create New VM section header
             NText {
                 text: pluginApi?.tr("panel.create-vm")
-                color: AtmoColor.mPrimary
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                color: root.theme.mPrimary
+                pointSize: root.theme.fontSizeM
+                font.weight: root.theme.fontWeightBold
             }
 
             // Category sidebar + search/download — fixed height, does NOT fill
@@ -218,32 +221,32 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 180
                 Layout.maximumHeight: 200
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 // Sidebar with OS categories
                 NBox {
-                    Layout.preferredWidth: 130 * Style.uiScaleRatio
+                    Layout.preferredWidth: 130 * root.theme.uiScaleRatio
                     Layout.fillHeight: true
 
                     ListView {
                         id: categoryList
                         anchors.fill: parent
-                        anchors.margins: Style.marginXS
+                        anchors.margins: root.theme.marginXS
                         clip: true
                         spacing: 2
 
                         header: Rectangle {
                             width: ListView.view ? ListView.view.width : 0
                             height: 28
-                            color: (mainInstance && mainInstance.selectedCategory === "") ? Qt.alpha(AtmoColor.mPrimary, 0.2) : "transparent"
-                            radius: Style.radiusS
+                            color: (mainInstance && mainInstance.selectedCategory === "") ? Qt.alpha(root.theme.mPrimary, 0.2) : "transparent"
+                            radius: root.theme.radiusS
 
                             NText {
                                 anchors.centerIn: parent
                                 text: pluginApi?.tr("panel.all-categories")
-                                pointSize: Style.fontSizeXS
-                                font.weight: Style.fontWeightBold
-                                color: (mainInstance && mainInstance.selectedCategory === "") ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                                pointSize: root.theme.fontSizeXS
+                                font.weight: root.theme.fontWeightBold
+                                color: (mainInstance && mainInstance.selectedCategory === "") ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                             }
 
                             MouseArea {
@@ -258,23 +261,24 @@ Item {
                         model: mainInstance ? mainInstance.osCategoryList : null
 
                         delegate: Rectangle {
+                            required property var model
                             width: ListView.view.width
                             height: 26
-                            color: catMouse.containsMouse ? Qt.alpha(AtmoColor.mPrimary, 0.1)
-                                 : (mainInstance && mainInstance.selectedCategory === model.category) ? Qt.alpha(AtmoColor.mPrimary, 0.15)
+                            color: catMouse.containsMouse ? Qt.alpha(root.theme.mPrimary, 0.1)
+                                 : (mainInstance && mainInstance.selectedCategory === model.category) ? Qt.alpha(root.theme.mPrimary, 0.15)
                                  : "transparent"
-                            radius: Style.radiusS
+                            radius: root.theme.radiusS
 
                             NText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.left: parent.left
-                                anchors.leftMargin: Style.marginS
+                                anchors.leftMargin: root.theme.marginS
                                 anchors.right: parent.right
-                                anchors.rightMargin: Style.marginXS
+                                anchors.rightMargin: root.theme.marginXS
                                 text: model.category
-                                pointSize: Style.fontSizeXS
-                                color: (mainInstance && mainInstance.selectedCategory === model.category) ? AtmoColor.mPrimary : AtmoColor.mOnSurface
-                                font.weight: (mainInstance && mainInstance.selectedCategory === model.category) ? Style.fontWeightBold : Style.fontWeightMedium
+                                pointSize: root.theme.fontSizeXS
+                                color: (mainInstance && mainInstance.selectedCategory === model.category) ? root.theme.mPrimary : root.theme.mOnSurface
+                                font.weight: (mainInstance && mainInstance.selectedCategory === model.category) ? root.theme.fontWeightBold : root.theme.fontWeightMedium
                                 elide: Text.ElideRight
                             }
 
@@ -295,7 +299,7 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     // Track the user's actual selection separately
                     property string selectedOs: ""
@@ -303,7 +307,7 @@ Item {
                     ComboBox {
                         id: osComboBox
                         Layout.fillWidth: true
-                        Layout.preferredHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+                        Layout.preferredHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
                         model: mainInstance ? mainInstance.filteredOsListModel : null
                         textRole: "osName"
                         editable: true
@@ -322,19 +326,19 @@ Item {
                         }
 
                         background: Rectangle {
-                            color: AtmoColor.mSurfaceVariant
-                            radius: Style.radiusS
-                            border.color: osComboBox.activeFocus ? AtmoColor.mPrimary : Qt.alpha(AtmoColor.mOnSurface, 0.1)
-                            border.width: Style.borderS
+                            color: root.theme.mSurfaceVariant
+                            radius: root.theme.radiusS
+                            border.color: osComboBox.activeFocus ? root.theme.mPrimary : Qt.alpha(root.theme.mOnSurface, 0.1)
+                            border.width: root.theme.borderS
                         }
                         contentItem: TextField {
                             text: osComboBox.editText
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                             verticalAlignment: Text.AlignVCenter
-                            leftPadding: Style.marginS
-                            font.pixelSize: Style.fontSizeS * Style.uiScaleRatio
+                            leftPadding: root.theme.marginS
+                            font.pixelSize: root.theme.fontSizeS * root.theme.uiScaleRatio
                             placeholderText: pluginApi?.tr("panel.search-os")
-                            placeholderTextColor: AtmoColor.mOnSurfaceVariant
+                            placeholderTextColor: root.theme.mOnSurfaceVariant
                             background: Item {}
                             onTextChanged: osComboBox.editText = text
                         }
@@ -343,8 +347,8 @@ Item {
                     NText {
                         visible: mainInstance && mainInstance.selectedCategory !== ""
                         text: (pluginApi?.tr("panel.category") || "") + ": " + (mainInstance ? mainInstance.selectedCategory : "")
-                        pointSize: Style.fontSizeXS
-                        color: AtmoColor.mPrimary
+                        pointSize: root.theme.fontSizeXS
+                        color: root.theme.mPrimary
                     }
 
                     Item { Layout.fillHeight: true }
@@ -353,8 +357,8 @@ Item {
                         Layout.fillWidth: true
                         text: pluginApi?.tr("panel.download")
                         icon: "download"
-                        backgroundColor: AtmoColor.mPrimary
-                        textColor: AtmoColor.mOnPrimary
+                        backgroundColor: root.theme.mPrimary
+                        textColor: root.theme.mOnPrimary
                         enabled: (parent.selectedOs !== "" || osComboBox.editText !== "") && (!mainInstance || !mainInstance.isDownloading)
                         onClicked: {
                             // Prefer the dropdown selection; fall back to typed text
@@ -370,21 +374,21 @@ Item {
             // Progress Bar (visible only during download)
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Style.marginL
+                Layout.preferredHeight: root.theme.marginL
                 visible: mainInstance && mainInstance.downloadProgress > 0.0
 
                 Rectangle {
                     anchors.fill: parent
-                    color: AtmoColor.mSurfaceVariant
-                    radius: Style.radiusS
+                    color: root.theme.mSurfaceVariant
+                    radius: root.theme.radiusS
                 }
                 Rectangle {
                     anchors.left: parent.left
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     width: parent.width * (mainInstance ? mainInstance.downloadProgress : 0.0)
-                    color: AtmoColor.mPrimary
-                    radius: Style.radiusS
+                    color: root.theme.mPrimary
+                    radius: root.theme.radiusS
 
                     Behavior on width {
                         NumberAnimation { duration: 150 }
@@ -393,9 +397,9 @@ Item {
                 NText {
                     anchors.centerIn: parent
                     text: mainInstance ? Math.round(mainInstance.downloadProgress * 100) + "%" : "0%"
-                    color: AtmoColor.mOnPrimary
-                    pointSize: Style.fontSizeXS
-                    font.weight: Style.fontWeightBold
+                    color: root.theme.mOnPrimary
+                    pointSize: root.theme.fontSizeXS
+                    font.weight: root.theme.fontWeightBold
                 }
             }
         }
@@ -404,7 +408,7 @@ Item {
         Rectangle {
             id: downloadOverlay
             anchors.fill: parent
-            color: Qt.alpha(AtmoColor.mSurface, 0.85)
+            color: Qt.alpha(root.theme.mSurface, 0.85)
             visible: mainInstance && mainInstance.isDownloading
             z: 100
 
@@ -415,39 +419,39 @@ Item {
 
             ColumnLayout {
                 anchors.centerIn: parent
-                spacing: Style.marginL
+                spacing: root.theme.marginL
 
                 BusyIndicator {
                     Layout.alignment: Qt.AlignHCenter
                     running: downloadOverlay.visible
-                    palette.dark: AtmoColor.mPrimary
+                    palette.dark: root.theme.mPrimary
                 }
 
                 NText {
                     Layout.alignment: Qt.AlignHCenter
                     text: pluginApi?.tr("panel.downloading")
-                    color: AtmoColor.mOnSurface
-                    pointSize: Style.fontSizeM
-                    font.weight: Style.fontWeightBold
+                    color: root.theme.mOnSurface
+                    pointSize: root.theme.fontSizeM
+                    font.weight: root.theme.fontWeightBold
                 }
 
                 Item {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 250 * Style.uiScaleRatio
-                    Layout.preferredHeight: Style.marginL
+                    Layout.preferredWidth: 250 * root.theme.uiScaleRatio
+                    Layout.preferredHeight: root.theme.marginL
 
                     Rectangle {
                         anchors.fill: parent
-                        color: AtmoColor.mSurfaceVariant
-                        radius: Style.radiusS
+                        color: root.theme.mSurfaceVariant
+                        radius: root.theme.radiusS
                     }
                     Rectangle {
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         width: parent.width * (mainInstance ? mainInstance.downloadProgress : 0.0)
-                        color: AtmoColor.mPrimary
-                        radius: Style.radiusS
+                        color: root.theme.mPrimary
+                        radius: root.theme.radiusS
 
                         Behavior on width {
                             NumberAnimation { duration: 150 }
@@ -456,17 +460,17 @@ Item {
                     NText {
                         anchors.centerIn: parent
                         text: mainInstance ? Math.round(mainInstance.downloadProgress * 100) + "%" : "0%"
-                        color: AtmoColor.mOnPrimary
-                        pointSize: Style.fontSizeXS
-                        font.weight: Style.fontWeightBold
+                        color: root.theme.mOnPrimary
+                        pointSize: root.theme.fontSizeXS
+                        font.weight: root.theme.fontWeightBold
                     }
                 }
 
                 NText {
                     Layout.alignment: Qt.AlignHCenter
                     text: pluginApi?.tr("panel.download-wait")
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
                 }
             }
         }

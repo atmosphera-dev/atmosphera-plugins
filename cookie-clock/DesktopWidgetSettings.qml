@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     // Plugin API (injected by the settings dialog system)
     property var pluginApi: null
@@ -111,8 +111,8 @@ ColumnLayout {
 
     NDivider {
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginS
-        Layout.bottomMargin: Style.marginS
+        Layout.topMargin: root.theme.marginS
+        Layout.bottomMargin: root.theme.marginS
     }
 
     NToggle {

@@ -1,8 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 // Settings.qml — overhauled layout.
@@ -12,6 +13,7 @@ import qs.Widgets
 // chunk them. Danger Zone is its own tab with a red accent so it can never
 // be flipped accidentally while scrolling.
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   implicitWidth: 720
   implicitHeight: 560
@@ -101,12 +103,12 @@ Item {
   // pill color is faster than parsing the dropdown text.
   function _modeColor(m) {
     if (cs.dangerouslySkipPermissions === true || m === "bypassPermissions")
-      return AtmoColor.mError;
+      return root.theme.mError;
     if (m === "acceptEdits")
-      return AtmoColor.mSecondary;
+      return root.theme.mSecondary;
     if (m === "plan")
-      return AtmoColor.mTertiary;
-    return AtmoColor.mPrimary;
+      return root.theme.mTertiary;
+    return root.theme.mPrimary;
   }
   function _modeBadge(m) {
     if (cs.dangerouslySkipPermissions === true || m === "bypassPermissions") {
@@ -159,35 +161,36 @@ Item {
   // children declared inside `Section { ... }` are laid out vertically with
   // proper spacing — not stacked at (0,0) like a bare Item child list.
   component Section: ColumnLayout {
+    property var theme
     id: section
     property string title: ""
-    property color accent: AtmoColor.mOutline
+    property color accent: section.theme.mOutline
     default property alias _content: contentCol.data
 
     Layout.fillWidth: true
-    spacing: Style.marginXS
+    spacing: section.theme.marginXS
 
     NText {
       visible: section.title !== ""
       text: section.title
-      pointSize: Style.fontSizeXS
+      pointSize: section.theme.fontSizeXS
       font.weight: Font.DemiBold
-      color: AtmoColor.mOnSurfaceVariant
-      Layout.leftMargin: Style.marginXS
+      color: section.theme.mOnSurfaceVariant
+      Layout.leftMargin: section.theme.marginXS
     }
     Rectangle {
       Layout.fillWidth: true
-      radius: Style.radiusM
-      color: Qt.alpha(AtmoColor.mSurface, 0.6)
+      radius: section.theme.radiusM
+      color: Qt.alpha(section.theme.mSurface, 0.6)
       border.color: section.accent
-      border.width: Style.borderS
-      implicitHeight: contentCol.implicitHeight + Style.marginM * 2
+      border.width: section.theme.borderS
+      implicitHeight: contentCol.implicitHeight + section.theme.marginM * 2
 
       ColumnLayout {
         id: contentCol
         anchors.fill: parent
-        anchors.margins: Style.marginM
-        spacing: Style.marginM
+        anchors.margins: section.theme.marginM
+        spacing: section.theme.marginM
       }
     }
   }
@@ -202,51 +205,53 @@ Item {
     // ---- Tab rail (left) ----
     Rectangle {
       Layout.fillHeight: true
-      Layout.preferredWidth: Math.round(180 * Style.uiScaleRatio)
-      color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.5)
-      border.color: AtmoColor.mOutline
+      Layout.preferredWidth: Math.round(180 * root.theme.uiScaleRatio)
+      color: Qt.alpha(root.theme.mSurfaceVariant, 0.5)
+      border.color: root.theme.mOutline
       border.width: 0
       radius: 0
 
       ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        spacing: Style.marginXS
+        anchors.margins: root.theme.marginS
+        spacing: root.theme.marginXS
 
         Repeater {
           model: root._tabs
           delegate: Rectangle {
+            required property int index
+            required property var modelData
             id: tabItem
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(38 * Style.uiScaleRatio)
-            radius: Style.radiusM
+            Layout.preferredHeight: Math.round(38 * root.theme.uiScaleRatio)
+            radius: root.theme.radiusM
             readonly property bool active: index === root.currentTab
             readonly property bool danger: modelData.key === "danger"
-            color: active ? (danger ? Qt.alpha(AtmoColor.mError, 0.18) : Qt.alpha(AtmoColor.mPrimary, 0.16)) : (tabHover.containsMouse ? AtmoColor.mHover : "transparent")
-            border.color: active ? (danger ? AtmoColor.mError : AtmoColor.mPrimary) : "transparent"
-            border.width: active ? Style.borderS : 0
+            color: active ? (danger ? Qt.alpha(root.theme.mError, 0.18) : Qt.alpha(root.theme.mPrimary, 0.16)) : (tabHover.containsMouse ? root.theme.mHover : "transparent")
+            border.color: active ? (danger ? root.theme.mError : root.theme.mPrimary) : "transparent"
+            border.width: active ? root.theme.borderS : 0
             Behavior on color {
               ColorAnimation {
-                duration: Style.animationFast
+                duration: root.theme.animationFast
               }
             }
 
             RowLayout {
               anchors.fill: parent
-              anchors.leftMargin: Style.marginM
-              anchors.rightMargin: Style.marginS
-              spacing: Style.marginS
+              anchors.leftMargin: root.theme.marginM
+              anchors.rightMargin: root.theme.marginS
+              spacing: root.theme.marginS
 
               AtmoIcon {
                 icon: modelData.icon
-                pointSize: Style.fontSizeS
-                color: tabItem.active ? (tabItem.danger ? AtmoColor.mError : AtmoColor.mPrimary) : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS
+                color: tabItem.active ? (tabItem.danger ? root.theme.mError : root.theme.mPrimary) : root.theme.mOnSurfaceVariant
               }
               NText {
                 text: modelData.label
-                pointSize: Style.fontSizeS
+                pointSize: root.theme.fontSizeS
                 font.weight: tabItem.active ? Font.DemiBold : Font.Normal
-                color: tabItem.danger && !tabItem.active ? AtmoColor.mError : AtmoColor.mOnSurface
+                color: tabItem.danger && !tabItem.active ? root.theme.mError : root.theme.mOnSurface
                 Layout.fillWidth: true
                 elide: Text.ElideRight
               }
@@ -271,31 +276,31 @@ Item {
           Layout.fillWidth: true
           text: pluginApi?.tr("settings.sharedContent")
           wrapMode: Text.Wrap
-          pointSize: Style.fontSizeXS
+          pointSize: root.theme.fontSizeXS
         }
 
         // Reset button at the bottom of the rail.
         Rectangle {
           Layout.fillWidth: true
-          Layout.preferredHeight: Math.round(34 * Style.uiScaleRatio)
-          radius: Style.radiusM
-          color: resetHover.containsMouse ? Qt.alpha(AtmoColor.mError, 0.12) : "transparent"
-          border.color: Qt.alpha(AtmoColor.mError, 0.6)
-          border.width: Style.borderS
+          Layout.preferredHeight: Math.round(34 * root.theme.uiScaleRatio)
+          radius: root.theme.radiusM
+          color: resetHover.containsMouse ? Qt.alpha(root.theme.mError, 0.12) : "transparent"
+          border.color: Qt.alpha(root.theme.mError, 0.6)
+          border.width: root.theme.borderS
 
           RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Style.marginM
-            spacing: Style.marginS
+            anchors.leftMargin: root.theme.marginM
+            spacing: root.theme.marginS
             AtmoIcon {
               icon: "rotate-ccw"
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mError
+              pointSize: root.theme.fontSizeXS
+              color: root.theme.mError
             }
             NText {
               text: pluginApi?.tr("settings.resetDefaults")
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mError
+              pointSize: root.theme.fontSizeXS
+              color: root.theme.mError
               Layout.fillWidth: true
               elide: Text.ElideRight
             }
@@ -331,10 +336,11 @@ Item {
 
             // ============== GENERAL ==============
             ColumnLayout {
-              spacing: Style.marginM
-              Layout.margins: Style.marginM
+              spacing: root.theme.marginM
+              Layout.margins: root.theme.marginM
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupBinary")
                 NTextInput {
                   tooltipApi: root.pluginApi
@@ -346,6 +352,7 @@ Item {
               }
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupWorkspace")
                 NTextInput {
                   tooltipApi: root.pluginApi
@@ -358,7 +365,7 @@ Item {
                 }
                 ColumnLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginXS
+                  spacing: root.theme.marginXS
                   NLabel {
                     label: pluginApi?.tr("settings.additionalDirs")
                     description: pluginApi?.tr("settings.additionalDirsHelp")
@@ -366,7 +373,7 @@ Item {
                   TextArea {
                     id: addlDirsArea
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.round(72 * Style.uiScaleRatio)
+                    Layout.preferredHeight: Math.round(72 * root.theme.uiScaleRatio)
                     text: root.editAdditionalDirsText
                     placeholderText: "/home/you/notes\n/tmp/scratch"
                     // QtQuick.Controls.TextArea has no editingFinished — commit on
@@ -380,27 +387,28 @@ Item {
 
               NText {
                 text: pluginApi?.tr("settings.restartHint")
-                color: AtmoColor.mOnSurfaceVariant
-                pointSize: Style.fontSizeXS
+                color: root.theme.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeXS
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.marginXS
+                Layout.leftMargin: root.theme.marginXS
                 opacity: 0.8
               }
             }
 
             // ============== PERMISSIONS ==============
             ColumnLayout {
-              spacing: Style.marginM
-              Layout.margins: Style.marginM
+              spacing: root.theme.marginM
+              Layout.margins: root.theme.marginM
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.permissionMode")
 
                 // Mode picker + live status pill on the same row.
                 RowLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   NComboBox {
                     Layout.fillWidth: true
@@ -434,18 +442,18 @@ Item {
                   }
 
                   Rectangle {
-                    Layout.preferredHeight: Math.round(28 * Style.uiScaleRatio)
-                    Layout.preferredWidth: badgeText.implicitWidth + Style.marginM * 2
+                    Layout.preferredHeight: Math.round(28 * root.theme.uiScaleRatio)
+                    Layout.preferredWidth: badgeText.implicitWidth + root.theme.marginM * 2
                     radius: height / 2
                     color: Qt.alpha(root._modeColor(cs.permissionMode || "default"), 0.18)
                     border.color: root._modeColor(cs.permissionMode || "default")
-                    border.width: Style.borderS
+                    border.width: root.theme.borderS
 
                     NText {
                       id: badgeText
                       anchors.centerIn: parent
                       text: root._modeBadge(cs.permissionMode || "default")
-                      pointSize: Style.fontSizeXS
+                      pointSize: root.theme.fontSizeXS
                       font.weight: Font.DemiBold
                       color: root._modeColor(cs.permissionMode || "default")
                     }
@@ -454,6 +462,7 @@ Item {
               }
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupTools")
                 NTextInput {
                   tooltipApi: root.pluginApi
@@ -477,16 +486,17 @@ Item {
 
             // ============== SESSION & MODEL ==============
             ColumnLayout {
-              spacing: Style.marginM
-              Layout.margins: Style.marginM
+              spacing: root.theme.marginM
+              Layout.margins: root.theme.marginM
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupModel")
 
                 // Side-by-side primary + fallback to keep the relationship obvious.
                 RowLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
                   NTextInput {
                     tooltipApi: root.pluginApi
                     Layout.fillWidth: true
@@ -508,6 +518,7 @@ Item {
               }
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupSession")
                 NCheckbox {
                   Layout.fillWidth: true
@@ -535,6 +546,7 @@ Item {
               }
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupSystemPrompt")
                 NCheckbox {
                   Layout.fillWidth: true
@@ -545,13 +557,13 @@ Item {
                 }
                 ColumnLayout {
                   Layout.fillWidth: true
-                  spacing: Style.marginXS
+                  spacing: root.theme.marginXS
                   NLabel {
                     label: pluginApi?.tr("settings.appendSystemPrompt")
                   }
                   TextArea {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.round(80 * Style.uiScaleRatio)
+                    Layout.preferredHeight: Math.round(80 * root.theme.uiScaleRatio)
                     text: root.editAppendSystemPrompt
                     onTextChanged: if (activeFocus)
                                      root.set("appendSystemPrompt", text)
@@ -562,10 +574,11 @@ Item {
 
             // ============== MCP ==============
             ColumnLayout {
-              spacing: Style.marginM
-              Layout.margins: Style.marginM
+              spacing: root.theme.marginM
+              Layout.margins: root.theme.marginM
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.sectionMcp")
                 NTextInput {
                   tooltipApi: root.pluginApi
@@ -586,10 +599,11 @@ Item {
 
             // ============== PANEL ==============
             ColumnLayout {
-              spacing: Style.marginM
-              Layout.margins: Style.marginM
+              spacing: root.theme.marginM
+              Layout.margins: root.theme.marginM
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupLayout")
                 NPluginSettingsField {
                   field: root.panelPositionField
@@ -634,6 +648,7 @@ Item {
               }
 
               Section {
+                theme: root.theme
                 title: pluginApi?.tr("settings.groupSize")
                 NPluginSettingsField {
                   field: root.panelWidthField
@@ -668,44 +683,44 @@ Item {
 
             // ============== DANGER ZONE ==============
             ColumnLayout {
-              spacing: Style.marginM
-              Layout.margins: Style.marginM
+              spacing: root.theme.marginM
+              Layout.margins: root.theme.marginM
 
               Rectangle {
                 Layout.fillWidth: true
-                radius: Style.radiusM
-                color: Qt.alpha(AtmoColor.mError, 0.10)
-                border.color: AtmoColor.mError
-                border.width: Style.borderS
-                implicitHeight: dangerCol.implicitHeight + Style.marginM * 2
+                radius: root.theme.radiusM
+                color: Qt.alpha(root.theme.mError, 0.10)
+                border.color: root.theme.mError
+                border.width: root.theme.borderS
+                implicitHeight: dangerCol.implicitHeight + root.theme.marginM * 2
 
                 ColumnLayout {
                   id: dangerCol
                   anchors.fill: parent
-                  anchors.margins: Style.marginM
-                  spacing: Style.marginS
+                  anchors.margins: root.theme.marginM
+                  spacing: root.theme.marginS
 
                   RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
                     AtmoIcon {
                       icon: "alert-triangle"
-                      color: AtmoColor.mError
-                      pointSize: Style.fontSizeM
+                      color: root.theme.mError
+                      pointSize: root.theme.fontSizeM
                     }
                     NText {
                       text: pluginApi?.tr("settings.dangerHeading")
                       font.weight: Font.Bold
-                      pointSize: Style.fontSizeM
-                      color: AtmoColor.mError
+                      pointSize: root.theme.fontSizeM
+                      color: root.theme.mError
                     }
                   }
                   NText {
                     text: pluginApi?.tr("settings.dangerSubheading")
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
-                    pointSize: Style.fontSizeXS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
                   }
 
                   NCheckbox {
@@ -743,8 +758,8 @@ Item {
         id: savedIndicator
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.rightMargin: Style.marginM
-        anchors.bottomMargin: Style.marginM
+        anchors.rightMargin: root.theme.marginM
+        anchors.bottomMargin: root.theme.marginM
         z: 100
         opacity: root._saveBlinking ? 1 : 0
         Behavior on opacity {
@@ -766,27 +781,27 @@ Item {
           y: savedIndicator._slideY
         }
 
-        implicitWidth: savedRow.implicitWidth + Style.marginM * 2
-        implicitHeight: savedRow.implicitHeight + Style.marginS * 2
+        implicitWidth: savedRow.implicitWidth + root.theme.marginM * 2
+        implicitHeight: savedRow.implicitHeight + root.theme.marginS * 2
         radius: height / 2
-        color: AtmoColor.mSecondary
-        border.color: Qt.darker(AtmoColor.mSecondary, 1.2)
-        border.width: Style.borderS
+        color: root.theme.mSecondary
+        border.color: Qt.darker(root.theme.mSecondary, 1.2)
+        border.width: root.theme.borderS
 
         RowLayout {
           id: savedRow
           anchors.centerIn: parent
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
           AtmoIcon {
             icon: "check"
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSecondary
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSecondary
           }
           NText {
             text: pluginApi?.tr("settings.savedFlash")
-            pointSize: Style.fontSizeXS
+            pointSize: root.theme.fontSizeXS
             font.weight: Font.DemiBold
-            color: AtmoColor.mOnSecondary
+            color: root.theme.mOnSecondary
           }
         }
       }
@@ -805,12 +820,12 @@ Item {
     property bool forSkip: false
 
     contentItem: ColumnLayout {
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       NText {
         text: bypassConfirm.forSkip ? pluginApi?.tr("dialog.bypassSkipWarning") : pluginApi?.tr("dialog.bypassModeWarning")
         wrapMode: Text.Wrap
         Layout.fillWidth: true
-        color: AtmoColor.mError
+        color: root.theme.mError
       }
       NText {
         text: pluginApi?.tr("dialog.proceed")

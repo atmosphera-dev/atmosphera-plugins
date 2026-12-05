@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -34,7 +35,7 @@ ColumnLayout {
       root.pluginApi.withCurrentScreen(s => root.pluginApi.closePanel(s));
     }
   }
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   Component.onCompleted: {
     Logger.i("WeatherIndicator", "Settings UI loaded");

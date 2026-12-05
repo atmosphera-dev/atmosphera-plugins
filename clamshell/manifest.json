@@ -2,7 +2,7 @@
   "id": "clamshell",
   "name": "Clamshell Mode",
   "description": "Auto clamshell on external display, with manual override",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "author": "Sovego",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

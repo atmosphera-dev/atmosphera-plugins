@@ -11,6 +11,7 @@ import qs.Widgets
 // Live battery data comes from Main.qml via pluginApi.mainInstance.devices;
 // per-device appearance/behaviour comes from pluginApi.pluginSettings.devices.
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginService).
@@ -30,7 +31,7 @@ Item {
   readonly property bool isBarVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   // Pills are sized to the capsule height (smaller than the full bar height)
   // so the bar centers them, matching the core widgets.
-  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
   // Live data from Main.qml.
   readonly property var liveDevices: (pluginApi && pluginApi.mainInstance) ? (pluginApi.mainInstance.devices || []) : []
@@ -59,7 +60,7 @@ Item {
 
   readonly property bool showCharging: pluginApi && pluginApi.pluginSettings && pluginApi.pluginSettings.showCharging === true
 
-  readonly property real barFontSize: Style.fontSizeXS
+  readonly property real barFontSize: root.theme.fontSizeXS
 
   implicitWidth: layout.implicitWidth
   implicitHeight: layout.implicitHeight
@@ -92,16 +93,16 @@ Item {
   function ringColorFor(device, cfg) {
     var key = cfg ? cfg.ringColor : "";
     if (key && key !== "" && key !== "none")
-      return AtmoColor.resolveColorKey(key);
+      return root.theme.resolveColorKey(key);
     // Auto: colour by charge state / level.
     if (device.charging)
-      return AtmoColor.mTertiary;
+      return root.theme.mTertiary;
     var b = (typeof device.battery === "number") ? device.battery : 100;
     if (b <= 15)
-      return AtmoColor.mError;
+      return root.theme.mError;
     if (b <= 35)
-      return AtmoColor.mSecondary;
-    return AtmoColor.mPrimary;
+      return root.theme.mSecondary;
+    return root.theme.mPrimary;
   }
 
   function launch(cfg) {
@@ -130,8 +131,8 @@ Item {
     id: layout
     anchors.centerIn: parent
     columns: root.isBarVertical ? 1 : Math.max(1, shownDevices.length)
-    rowSpacing: Style.marginXS
-    columnSpacing: Style.marginXS
+    rowSpacing: root.theme.marginXS
+    columnSpacing: root.theme.marginXS
 
     Repeater {
       model: root.shownDevices
@@ -143,20 +144,20 @@ Item {
         readonly property var cfg: root.cfgFor(modelData.id)
         readonly property int battery: (typeof modelData.battery === "number") ? modelData.battery : -1
         readonly property color ringColor: root.ringColorFor(modelData, cfg)
-        readonly property color iconColor: AtmoColor.resolveColorKey((cfg && cfg.iconColor) ? cfg.iconColor : "none")
+        readonly property color iconColor: root.theme.resolveColorKey((cfg && cfg.iconColor) ? cfg.iconColor : "none")
         readonly property string iconName: (cfg && cfg.icon) ? cfg.icon : root.defaultIconForType(modelData.type)
 
         readonly property string tooltipLabel: modelData.name + (pill.battery >= 0 ? " — " + pill.battery + "%" : "") + (modelData.charging ? " ⚡" : "")
 
-        implicitWidth: pillRow.implicitWidth + Style.marginM * 2
+        implicitWidth: pillRow.implicitWidth + root.theme.marginM * 2
         implicitHeight: root.capsuleHeight
-        radius: Style.radiusM
-        color: pillMouse.containsMouse ? AtmoColor.mHover : Style.capsuleColor
+        radius: root.theme.radiusM
+        color: pillMouse.containsMouse ? root.theme.mHover : root.theme.capsuleColor
 
         Behavior on color {
-          enabled: !AtmoColor.isTransitioning
+          enabled: !root.theme.isTransitioning
           ColorAnimation {
-            duration: Style.animationFast
+            duration: root.theme.animationFast
             easing.type: Easing.InOutQuad
           }
         }
@@ -164,7 +165,7 @@ Item {
         RowLayout {
           id: pillRow
           anchors.centerIn: parent
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           // Circular battery ring with the device icon in the centre.
           Item {
@@ -183,7 +184,7 @@ Item {
               readonly property real ratio: pill.battery >= 0 ? Math.max(0, Math.min(1, pill.battery / 100)) : 0
               // Repaint when any visual input changes.
               onRatioChanged: requestPaint()
-              property color trackColor: Qt.alpha(AtmoColor.mOnSurface, 0.22)
+              property color trackColor: Qt.alpha(root.theme.mOnSurface, 0.22)
               property color valueColor: pill.ringColor
               onValueColorChanged: requestPaint()
               onTrackColorChanged: requestPaint()
@@ -228,7 +229,7 @@ Item {
           AtmoIcon {
             visible: root.showCharging && modelData.charging
             icon: "bolt"
-            color: AtmoColor.mTertiary
+            color: root.theme.mTertiary
             applyUiScale: false
             pointSize: Math.round(root.capsuleHeight * 0.4)
             Layout.alignment: Qt.AlignVCenter
@@ -237,7 +238,7 @@ Item {
           NText {
             visible: root.showPercentage && pill.battery >= 0
             text: pill.battery + "%"
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             pointSize: root.barFontSize
             Layout.alignment: Qt.AlignVCenter
           }

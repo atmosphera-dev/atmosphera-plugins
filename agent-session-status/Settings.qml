@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -31,7 +31,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"

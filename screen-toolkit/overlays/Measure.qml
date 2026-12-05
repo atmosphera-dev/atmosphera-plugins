@@ -4,12 +4,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Widgets
 import "../utils/Feedback.js" as Feedback
 import "../utils/utils.js" as U
 import "../utils"
 Variants {
+    readonly property var theme: pluginApi?.theme ?? null
     id: measureVariants
     property bool isVisible: false
     property var mainInstance: null
@@ -163,17 +163,17 @@ Variants {
             color: Qt.rgba(0, 0, 0, 0.45)
             Column {
                 anchors.centerIn: parent
-                spacing: Style.marginS
+                spacing: measureVariants.theme.marginS
                 visible: !overlayWin.measuring && !overlayWin.current && overlayWin.pinned.length === 0
                 AtmoIcon { icon: "ruler"; color: "white"; anchors.horizontalCenter: parent.horizontalCenter; scale: 2 }
                 NText {
                     text: _tr("measure.hint")
-                    color: "white"; font.weight: Font.Bold; pointSize: Style.fontSizeL
+                    color: "white"; font.weight: Font.Bold; pointSize: measureVariants.theme.fontSizeL
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
                 NText {
                     text: _tr("measure.subHint")
-                    color: Qt.rgba(1,1,1,0.5); pointSize: Style.fontSizeS
+                    color: Qt.rgba(1,1,1,0.5); pointSize: measureVariants.theme.fontSizeS
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
             }
@@ -300,24 +300,24 @@ Variants {
                 if (ry + height + 8 > overlayWin.height) ry = ey - height - 16
                 return Math.max(8, ry)
             }
-            width: activeRow.implicitWidth + Style.marginL * 2
-            height: activeRow.implicitHeight + Style.marginM * 2
-            radius: Style.radiusL
-            color: AtmoColor.mSurface
+            width: activeRow.implicitWidth + measureVariants.theme.marginL * 2
+            height: activeRow.implicitHeight + measureVariants.theme.marginM * 2
+            radius: measureVariants.theme.radiusL
+            color: measureVariants.theme.mSurface
             border.color: "white"; border.width: 2
             Row {
                 id: activeRow
                 anchors.centerIn: parent
-                spacing: Style.marginS
+                spacing: measureVariants.theme.marginS
                 Column {
                     spacing: 1; anchors.verticalCenter: parent.verticalCenter
-                    NText { text: overlayWin.curDist + " px"; color: AtmoColor.mOnSurface; font.weight: Font.Bold; pointSize: Style.fontSizeM; anchors.horizontalCenter: parent.horizontalCenter }
-                    NText { text: Math.round(overlayWin.curW) + " × " + Math.round(overlayWin.curH); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS; anchors.horizontalCenter: parent.horizontalCenter }
+                    NText { text: overlayWin.curDist + " px"; color: measureVariants.theme.mOnSurface; font.weight: Font.Bold; pointSize: measureVariants.theme.fontSizeM; anchors.horizontalCenter: parent.horizontalCenter }
+                    NText { text: Math.round(overlayWin.curW) + " × " + Math.round(overlayWin.curH); color: measureVariants.theme.mOnSurfaceVariant; pointSize: measureVariants.theme.fontSizeXS; anchors.horizontalCenter: parent.horizontalCenter }
                 }
                 Rectangle {
-                    width: 28; height: 28; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
-                    color: acopyBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                    AtmoIcon { anchors.centerIn: parent; icon: "copy"; color: acopyBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.85 }
+                    width: 28; height: 28; radius: measureVariants.theme.radiusS; anchors.verticalCenter: parent.verticalCenter
+                    color: acopyBtn.containsMouse ? measureVariants.theme.mPrimary : measureVariants.theme.mSurfaceVariant
+                    AtmoIcon { anchors.centerIn: parent; icon: "copy"; color: acopyBtn.containsMouse ? measureVariants.theme.mOnPrimary : measureVariants.theme.mOnSurface; scale: 0.85 }
                     MouseArea { id: acopyBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { measureVariants.copyResult(overlayWin.curDist + "px (" + Math.round(overlayWin.curW) + "×" + Math.round(overlayWin.curH) + ")"); measureVariants.pluginApi?.showToast?.(overlayWin.contentItem, { kind: "notice", title: overlayWin._tr("messages.measure-copied") }) }
                         onEntered: measureVariants.pluginApi?.showTooltip?.(acopyBtn, overlayWin._tr("measure.copyMeasurement"))
@@ -325,9 +325,9 @@ Variants {
                     }
                 }
                 Rectangle {
-                    width: 28; height: 28; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
-                    color: ascreenshotBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                    AtmoIcon { anchors.centerIn: parent; icon: "camera"; color: ascreenshotBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.85 }
+                    width: 28; height: 28; radius: measureVariants.theme.radiusS; anchors.verticalCenter: parent.verticalCenter
+                    color: ascreenshotBtn.containsMouse ? measureVariants.theme.mPrimary : measureVariants.theme.mSurfaceVariant
+                    AtmoIcon { anchors.centerIn: parent; icon: "camera"; color: ascreenshotBtn.containsMouse ? measureVariants.theme.mOnPrimary : measureVariants.theme.mOnSurface; scale: 0.85 }
                     MouseArea { id: ascreenshotBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: overlayWin.doScreenshot(overlayWin.current, "#ffffff")
                         onEntered: measureVariants.pluginApi?.showTooltip?.(ascreenshotBtn, overlayWin._tr("measure.screenshot"))
@@ -335,9 +335,9 @@ Variants {
                     }
                 }
                 Rectangle {
-                    width: 28; height: 28; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
-                    color: pinBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                    AtmoIcon { anchors.centerIn: parent; icon: "pin"; color: pinBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.85 }
+                    width: 28; height: 28; radius: measureVariants.theme.radiusS; anchors.verticalCenter: parent.verticalCenter
+                    color: pinBtn.containsMouse ? measureVariants.theme.mPrimary : measureVariants.theme.mSurfaceVariant
+                    AtmoIcon { anchors.centerIn: parent; icon: "pin"; color: pinBtn.containsMouse ? measureVariants.theme.mOnPrimary : measureVariants.theme.mOnSurface; scale: 0.85 }
                     MouseArea { id: pinBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { overlayWin.doPin(); measureVariants.pluginApi?.showToast?.(overlayWin.contentItem, { kind: "notice", title: overlayWin._tr("messages.measure-pinned") }) }
                         onEntered: measureVariants.pluginApi?.showTooltip?.(pinBtn, overlayWin._tr("measure.pin"))
@@ -345,9 +345,9 @@ Variants {
                     }
                 }
                 Rectangle {
-                    width: 28; height: 28; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
-                    color: discardBtn.containsMouse ? Qt.alpha(AtmoColor.mError, 0.15) : AtmoColor.mSurfaceVariant
-                    AtmoIcon { anchors.centerIn: parent; icon: "x"; color: discardBtn.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurface; scale: 0.85 }
+                    width: 28; height: 28; radius: measureVariants.theme.radiusS; anchors.verticalCenter: parent.verticalCenter
+                    color: discardBtn.containsMouse ? Qt.alpha(measureVariants.theme.mError, 0.15) : measureVariants.theme.mSurfaceVariant
+                    AtmoIcon { anchors.centerIn: parent; icon: "x"; color: discardBtn.containsMouse ? measureVariants.theme.mError : measureVariants.theme.mOnSurface; scale: 0.85 }
                     MouseArea { id: discardBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { overlayWin.current = null; if (overlayWin.pinned.length === 0) measureVariants.hide() }
                         onEntered: measureVariants.pluginApi?.showTooltip?.(discardBtn, overlayWin._tr("measure.discard"))
@@ -377,25 +377,25 @@ Variants {
                     if (ry + height + 8 > overlayWin.height) ry = mdata.y2 - height - 16
                     return Math.max(8, ry)
                 }
-                width: pinnedRow.implicitWidth + Style.marginL * 2
-                height: pinnedRow.implicitHeight + Style.marginM * 2
-                radius: Style.radiusL
-                color: AtmoColor.mSurface
+                width: pinnedRow.implicitWidth + measureVariants.theme.marginL * 2
+                height: pinnedRow.implicitHeight + measureVariants.theme.marginM * 2
+                radius: measureVariants.theme.radiusL
+                color: measureVariants.theme.mSurface
                 border.color: mdata.color; border.width: 2
                 Row {
                     id: pinnedRow
                     anchors.centerIn: parent
-                    spacing: Style.marginS
+                    spacing: measureVariants.theme.marginS
                     Rectangle { width: 10; height: 10; radius: 5; color: pinnedMeasurement.mdata.color; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         spacing: 1; anchors.verticalCenter: parent.verticalCenter
-                        NText { text: pinnedMeasurement.mdist + " px"; color: AtmoColor.mOnSurface; font.weight: Font.Bold; pointSize: Style.fontSizeM; anchors.horizontalCenter: parent.horizontalCenter }
-                        NText { text: Math.round(pinnedMeasurement.mw) + " × " + Math.round(pinnedMeasurement.mh); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS; anchors.horizontalCenter: parent.horizontalCenter }
+                        NText { text: pinnedMeasurement.mdist + " px"; color: measureVariants.theme.mOnSurface; font.weight: Font.Bold; pointSize: measureVariants.theme.fontSizeM; anchors.horizontalCenter: parent.horizontalCenter }
+                        NText { text: Math.round(pinnedMeasurement.mw) + " × " + Math.round(pinnedMeasurement.mh); color: measureVariants.theme.mOnSurfaceVariant; pointSize: measureVariants.theme.fontSizeXS; anchors.horizontalCenter: parent.horizontalCenter }
                     }
                     Rectangle {
-                        width: 26; height: 26; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
-                        color: pcopyBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                        AtmoIcon { anchors.centerIn: parent; icon: "copy"; color: pcopyBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
+                        width: 26; height: 26; radius: measureVariants.theme.radiusS; anchors.verticalCenter: parent.verticalCenter
+                        color: pcopyBtn.containsMouse ? measureVariants.theme.mPrimary : measureVariants.theme.mSurfaceVariant
+                        AtmoIcon { anchors.centerIn: parent; icon: "copy"; color: pcopyBtn.containsMouse ? measureVariants.theme.mOnPrimary : measureVariants.theme.mOnSurface; scale: 0.8 }
                         MouseArea { id: pcopyBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 measureVariants.copyResult(pinnedMeasurement.mdist + "px (" + Math.round(pinnedMeasurement.mw) + "×" + Math.round(pinnedMeasurement.mh) + ")")
@@ -406,9 +406,9 @@ Variants {
                         }
                     }
                     Rectangle {
-                        width: 26; height: 26; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
-                        color: pscreenshotBtn.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                        AtmoIcon { anchors.centerIn: parent; icon: "camera"; color: pscreenshotBtn.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface; scale: 0.8 }
+                        width: 26; height: 26; radius: measureVariants.theme.radiusS; anchors.verticalCenter: parent.verticalCenter
+                        color: pscreenshotBtn.containsMouse ? measureVariants.theme.mPrimary : measureVariants.theme.mSurfaceVariant
+                        AtmoIcon { anchors.centerIn: parent; icon: "camera"; color: pscreenshotBtn.containsMouse ? measureVariants.theme.mOnPrimary : measureVariants.theme.mOnSurface; scale: 0.8 }
                         MouseArea { id: pscreenshotBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: overlayWin.doScreenshot(pinnedMeasurement.mdata, pinnedMeasurement.mdata.color)
                             onEntered: measureVariants.pluginApi?.showTooltip?.(pscreenshotBtn, overlayWin._tr("measure.screenshot"))
@@ -416,9 +416,9 @@ Variants {
                         }
                     }
                     Rectangle {
-                        width: 26; height: 26; radius: Style.radiusS; anchors.verticalCenter: parent.verticalCenter
-                        color: premoveBtn.containsMouse ? Qt.alpha(AtmoColor.mError, 0.15) : AtmoColor.mSurfaceVariant
-                        AtmoIcon { anchors.centerIn: parent; icon: "x"; color: premoveBtn.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurface; scale: 0.8 }
+                        width: 26; height: 26; radius: measureVariants.theme.radiusS; anchors.verticalCenter: parent.verticalCenter
+                        color: premoveBtn.containsMouse ? Qt.alpha(measureVariants.theme.mError, 0.15) : measureVariants.theme.mSurfaceVariant
+                        AtmoIcon { anchors.centerIn: parent; icon: "x"; color: premoveBtn.containsMouse ? measureVariants.theme.mError : measureVariants.theme.mOnSurface; scale: 0.8 }
                         MouseArea { id: premoveBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: overlayWin.removePinned(pinnedMeasurement.myIdx)
                             onEntered: measureVariants.pluginApi?.showTooltip?.(premoveBtn, overlayWin._tr("measure.remove"))
@@ -433,14 +433,14 @@ Variants {
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottomMargin: 32
-            width: clearRow.implicitWidth + Style.marginL * 2
-            height: 38; radius: Style.radiusM
-            color: clearAllBtn.containsMouse ? Qt.alpha(AtmoColor.mError, 0.15) : AtmoColor.mSurface
-            border.color: AtmoColor.mError; border.width: Style.borderS
+            width: clearRow.implicitWidth + measureVariants.theme.marginL * 2
+            height: 38; radius: measureVariants.theme.radiusM
+            color: clearAllBtn.containsMouse ? Qt.alpha(measureVariants.theme.mError, 0.15) : measureVariants.theme.mSurface
+            border.color: measureVariants.theme.mError; border.width: measureVariants.theme.borderS
             Row {
-                id: clearRow; anchors.centerIn: parent; spacing: Style.marginS
-                AtmoIcon { icon: "trash"; color: AtmoColor.mError }
-                NText { text: _tr("measure.clearAll"); color: AtmoColor.mError; font.weight: Font.Bold; pointSize: Style.fontSizeS }
+                id: clearRow; anchors.centerIn: parent; spacing: measureVariants.theme.marginS
+                AtmoIcon { icon: "trash"; color: measureVariants.theme.mError }
+                NText { text: _tr("measure.clearAll"); color: measureVariants.theme.mError; font.weight: Font.Bold; pointSize: measureVariants.theme.fontSizeS }
             }
             MouseArea { id: clearAllBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                 onClicked: overlayWin.clearAll()

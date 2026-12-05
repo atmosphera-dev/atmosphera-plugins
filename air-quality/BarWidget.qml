@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Injected properties
@@ -24,8 +25,8 @@ Item {
   readonly property string screenName: screen?.name ?? ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   // Main instance reference
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
@@ -34,7 +35,7 @@ Item {
   readonly property bool boldText: cfg.boldText ?? defaults.boldText ?? true
 
   // Sizing
-  readonly property real contentWidth: capsuleRow.implicitWidth + Style.marginM * 2
+  readonly property real contentWidth: capsuleRow.implicitWidth + root.theme.marginM * 2
   readonly property real contentHeight: capsuleHeight
 
   implicitWidth: isBarVertical ? capsuleHeight : contentWidth
@@ -52,25 +53,25 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     RowLayout {
       id: capsuleRow
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       // Loading spinner
       AtmoIcon {
         visible: root.mainInstance?.loading ?? false
         icon: "loader"
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         applyUiScale: true
 
         RotationAnimator on rotation {
@@ -88,10 +89,10 @@ Item {
         text: root.mainInstance?.hasData ? root.mainInstance.getAqi().toString() : "--"
         color: {
           if (mouseArea.containsMouse)
-            return AtmoColor.mOnHover;
+            return root.theme.mOnHover;
           if (root.mainInstance?.hasData)
             return root.mainInstance.getAqiColor(root.mainInstance.getAqi());
-          return AtmoColor.mOnSurface;
+          return root.theme.mOnSurface;
         }
         pointSize: root.barFontSize
         applyUiScale: false

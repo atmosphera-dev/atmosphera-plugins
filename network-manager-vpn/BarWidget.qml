@@ -6,6 +6,7 @@ import qs.Modules.Bar.Extras
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -21,8 +22,8 @@ Item {
     readonly property string screenName: screen?.name ?? ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-    readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+    readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
     readonly property string displayMode: root.pluginSettings.displayMode ?? "onhover"
     readonly property string connectedColor: root.pluginSettings.connectedColor
     readonly property string disconnectedColor: root.pluginSettings.disconnectedColor
@@ -55,8 +56,8 @@ Item {
                 pluginApi.closePanel(root.screen);
             root.pluginApi?.showContextMenu(pill, []);
         }
-        customIconColor: AtmoColor.resolveColorKeyOptional(root.connectedCount > 0 ? root.connectedColor : root.disconnectedColor)
-        customTextColor: AtmoColor.resolveColorKeyOptional(root.connectedCount > 0 ? root.connectedColor : root.disconnectedColor)
+        customIconColor: root.theme.resolveColorKeyOptional(root.connectedCount > 0 ? root.connectedColor : root.disconnectedColor)
+        customTextColor: root.theme.resolveColorKeyOptional(root.connectedCount > 0 ? root.connectedColor : root.disconnectedColor)
         forceOpen: root.displayMode === "alwaysShow"
         forceClose: root.displayMode === "alwaysHide"
     }

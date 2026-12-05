@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,7 +14,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     Layout.fillWidth: true
@@ -23,7 +24,7 @@ ColumnLayout {
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     NPluginSettingsField {

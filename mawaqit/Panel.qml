@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,15 +8,16 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
   readonly property var layout: pluginApi?.layoutFor(root)
 
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 360 * Style.uiScaleRatio
-  readonly property real maxHeight: 680 * Style.uiScaleRatio
-  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + Style.marginL * 2, maxHeight)
+  property real contentPreferredWidth: 360 * root.theme.uiScaleRatio
+  readonly property real maxHeight: 680 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + root.theme.marginL * 2, maxHeight)
   property bool panelReady: false
   Behavior on contentPreferredHeight {
     enabled: panelReady
@@ -65,9 +68,9 @@ Item {
   readonly property int  weekStartDay: parseInt(cfg.weekStartDay ?? defaults.weekStartDay ?? 1)
 
   readonly property color countdownColor: {
-    if (nextPrayerName === "Imsak"   && isRamadan) return AtmoColor.mSecondary
-    if (nextPrayerName === "Maghrib" && isRamadan) return AtmoColor.mTertiary
-    return AtmoColor.mPrimary
+    if (nextPrayerName === "Imsak"   && isRamadan) return root.theme.mSecondary
+    if (nextPrayerName === "Maghrib" && isRamadan) return root.theme.mTertiary
+    return root.theme.mPrimary
   }
 
   // ── Daily Hadith ──────────────────────────────────────────────────────
@@ -300,14 +303,14 @@ Item {
 
     ColumnLayout {
       id: contentColumn
-      anchors { fill: parent; margins: Style.marginL }
-      spacing: Style.marginM
+      anchors { fill: parent; margins: root.theme.marginL }
+      spacing: root.theme.marginM
 
       // ── Header ─────────────────────────────────────────────────────────
       RowLayout {
-        Layout.fillWidth: true; spacing: Style.marginM
-        AtmoIcon { icon: widgetIcon; pointSize: Style.fontSizeXL; color: AtmoColor.mPrimary; Layout.alignment: Qt.AlignVCenter }
-        NText { text: pluginApi?.tr("panel.title"); pointSize: Style.fontSizeL; font.weight: Font.Bold; color: AtmoColor.mOnSurface; Layout.alignment: Qt.AlignVCenter }
+        Layout.fillWidth: true; spacing: root.theme.marginM
+        AtmoIcon { icon: widgetIcon; pointSize: root.theme.fontSizeXL; color: root.theme.mPrimary; Layout.alignment: Qt.AlignVCenter }
+        NText { text: pluginApi?.tr("panel.title"); pointSize: root.theme.fontSizeL; font.weight: Font.Bold; color: root.theme.mOnSurface; Layout.alignment: Qt.AlignVCenter }
         Item { Layout.fillWidth: true }
         AtmoIconButton {
           tooltipApi: root.pluginApi
@@ -338,18 +341,18 @@ Item {
 
       // ── Date row ───────────────────────────────────────────────────────
       RowLayout {
-        Layout.fillWidth: true; spacing: Style.marginS
+        Layout.fillWidth: true; spacing: root.theme.marginS
         visible: gregorianDateStr !== ""
-        NText { text: gregorianDateStr; pointSize: Style.fontSizeS; color: AtmoColor.mSecondary; Layout.alignment: Qt.AlignVCenter }
+        NText { text: gregorianDateStr; pointSize: root.theme.fontSizeS; color: root.theme.mSecondary; Layout.alignment: Qt.AlignVCenter }
         Item { Layout.fillWidth: true }
         Text {
           textFormat: Text.PlainText
           visible: decoFontReady && hijriDateAr !== ""
-          text: hijriDateAr; font.family: decoFont.name; font.pointSize: Style.fontSizeXL
-          color: isRamadan ? AtmoColor.mPrimary : AtmoColor.mSecondary
+          text: hijriDateAr; font.family: decoFont.name; font.pointSize: root.theme.fontSizeXL
+          color: isRamadan ? root.theme.mPrimary : root.theme.mSecondary
           verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
         }
-        NText { visible: !decoFontReady && hijriDateEn !== ""; text: hijriDateEn; pointSize: Style.fontSizeS; color: isRamadan ? AtmoColor.mPrimary : AtmoColor.mSecondary; Layout.alignment: Qt.AlignVCenter }
+        NText { visible: !decoFontReady && hijriDateEn !== ""; text: hijriDateEn; pointSize: root.theme.fontSizeS; color: isRamadan ? root.theme.mPrimary : root.theme.mSecondary; Layout.alignment: Qt.AlignVCenter }
       }
 
       // ── Tab bar ────────────────────────────────────────────────────────
@@ -365,14 +368,14 @@ Item {
       // ── Hint banner ────────────────────────────────────────────────────
       Rectangle {
         Layout.fillWidth: true
-        implicitHeight: eventHintRow.implicitHeight + Style.marginS * 2
-        color: Qt.alpha(AtmoColor.mTertiary, 0.10); radius: Style.radiusM
+        implicitHeight: eventHintRow.implicitHeight + root.theme.marginS * 2
+        color: Qt.alpha(root.theme.mTertiary, 0.10); radius: root.theme.radiusM
         visible: upcomingEvent !== null
         RowLayout {
           id: eventHintRow
           anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter
-                    leftMargin: Style.marginM; rightMargin: Style.marginM }
-          spacing: Style.marginS
+                    leftMargin: root.theme.marginM; rightMargin: root.theme.marginM }
+          spacing: root.theme.marginS
           NText {
             text: {
               const d = upcomingEvent?.daysAway ?? -1
@@ -380,15 +383,15 @@ Item {
               if (d === 1) return pluginApi?.tr("panel.tomorrow")
               return "in " + d + " days"
             }
-            pointSize: Style.fontSizeXS; color: AtmoColor.mTertiary; opacity: 0.6
+            pointSize: root.theme.fontSizeXS; color: root.theme.mTertiary; opacity: 0.6
           }
           Item { Layout.fillWidth: true }
           Text {
             textFormat: Text.PlainText
             text: upcomingEvent?.name ?? ""
             font.family: decoFontReady ? decoFont.name : ""
-            font.pointSize: Style.fontSizeM
-            color: AtmoColor.mTertiary
+            font.pointSize: root.theme.fontSizeM
+            color: root.theme.mTertiary
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignRight
           }
@@ -410,16 +413,16 @@ Item {
         // ══ Tab 0: Prayer Times ═══════════════════════════════════════════
         ColumnLayout {
           id: prayerTab
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           Rectangle {
             Layout.fillWidth: true
-            implicitHeight: countdownColumn.implicitHeight + Style.marginM * 2
-            color: Qt.alpha(countdownColor, 0.12); radius: Style.radiusL
+            implicitHeight: countdownColumn.implicitHeight + root.theme.marginM * 2
+            color: Qt.alpha(countdownColor, 0.12); radius: root.theme.radiusL
             visible: prayerTimings !== null && nextPrayerName !== "" && secondsToNext >= 0
             ColumnLayout {
               id: countdownColumn
-              anchors.centerIn: parent; spacing: Style.marginXS
+              anchors.centerIn: parent; spacing: root.theme.marginXS
               Text {
                 textFormat: Text.PlainText
                 Layout.alignment: Qt.AlignHCenter
@@ -431,7 +434,7 @@ Item {
                   const arName = arNames[nextPrayerName] || ""
                   return arName ? `حان الآن موعد صلاة ${arName}` : ""
                 }
-                font.family: decoFontReady ? decoFont.name : ""; font.pointSize: Style.fontSizeL
+                font.family: decoFontReady ? decoFont.name : ""; font.pointSize: root.theme.fontSizeL
                 color: countdownColor; horizontalAlignment: Text.AlignHCenter
               }
               NText {
@@ -443,19 +446,19 @@ Item {
                     label = pluginApi?.tr("panel.jumuah")
                   return prayerNow ? `${label} — ${pluginApi?.tr("panel.now")}` : `${label} in`
                 }
-                pointSize: Style.fontSizeS; color: countdownColor; opacity: prayerNow ? 0.7 : 1.0
+                pointSize: root.theme.fontSizeS; color: countdownColor; opacity: prayerNow ? 0.7 : 1.0
               }
               NText {
                 Layout.alignment: Qt.AlignHCenter; visible: !prayerNow
-                text: formatCountdown(secondsToNext); pointSize: Style.fontSizeXXL; font.weight: Font.Bold; color: countdownColor
+                text: formatCountdown(secondsToNext); pointSize: root.theme.fontSizeXXL; font.weight: Font.Bold; color: countdownColor
               }
             }
           }
 
           Item {
-            Layout.fillWidth: true; implicitHeight: Style.baseWidgetSize; visible: isLoading || hasError
+            Layout.fillWidth: true; implicitHeight: root.theme.baseWidgetSize; visible: isLoading || hasError
             NBusyIndicator { anchors.centerIn: parent; visible: isLoading; running: isLoading }
-            NText { anchors.centerIn: parent; visible: hasError && !isLoading; text: errorMessage || pluginApi?.tr("error.generic"); color: AtmoColor.mError; pointSize: Style.fontSizeS; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; width: parent.width }
+            NText { anchors.centerIn: parent; visible: hasError && !isLoading; text: errorMessage || pluginApi?.tr("error.generic"); color: root.theme.mError; pointSize: root.theme.fontSizeS; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; width: parent.width }
           }
 
           NScrollView {
@@ -465,7 +468,7 @@ Item {
             visible: prayerTimings !== null
             ColumnLayout {
               id: prayerListColumn
-              width: parent.width; spacing: Style.marginS
+              width: parent.width; spacing: root.theme.marginS
               Repeater {
                 model: root.prayerOrder
                 delegate: Rectangle {
@@ -474,20 +477,20 @@ Item {
                   readonly property bool   isNext:           modelData.key === nextPrayerName
                   readonly property bool   isImsak:          isRamadan && modelData.key === "Imsak"
                   readonly property bool   isMaghribRamadan: isRamadan && modelData.key === "Maghrib"
-                  readonly property color  rowColor:  { if (isNext) return Qt.alpha(countdownColor, 0.15); if (isImsak) return Qt.alpha(AtmoColor.mSecondary, 0.08); if (isMaghribRamadan) return Qt.alpha(AtmoColor.mTertiary, 0.08); return AtmoColor.mSurfaceVariant }
-                  readonly property color  itemColor: { if (isNext) return countdownColor; if (isImsak) return AtmoColor.mSecondary; if (isMaghribRamadan) return AtmoColor.mTertiary; return AtmoColor.mOnSurface }
+                  readonly property color  rowColor:  { if (isNext) return Qt.alpha(countdownColor, 0.15); if (isImsak) return Qt.alpha(root.theme.mSecondary, 0.08); if (isMaghribRamadan) return Qt.alpha(root.theme.mTertiary, 0.08); return root.theme.mSurfaceVariant }
+                  readonly property color  itemColor: { if (isNext) return countdownColor; if (isImsak) return root.theme.mSecondary; if (isMaghribRamadan) return root.theme.mTertiary; return root.theme.mOnSurface }
                   readonly property bool   isBold: isNext || isImsak || isMaghribRamadan
                   Layout.fillWidth: true; implicitWidth: parent.width
-                  implicitHeight: rowLayout.implicitHeight + Style.marginS * 2
-                  radius: Style.radiusM; color: rowColor
+                  implicitHeight: rowLayout.implicitHeight + root.theme.marginS * 2
+                  radius: root.theme.radiusM; color: rowColor
                   Behavior on color { ColorAnimation { duration: 300 } }
                   RowLayout {
                     id: rowLayout
-                    anchors { fill: parent; leftMargin: Style.marginM; rightMargin: Style.marginM; topMargin: Style.marginS; bottomMargin: Style.marginS }
-                    spacing: Style.marginM
-                    AtmoIcon { icon: modelData.icon; pointSize: Style.fontSizeM; color: itemColor; Layout.alignment: Qt.AlignVCenter }
-                    NText { text: pluginApi?.tr(modelData.labelKey); pointSize: Style.fontSizeM; font.weight: isBold ? Style.fontWeightSemiBold : Style.fontWeightRegular; color: itemColor; Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter }
-                    NText { text: rawTime ? formatTime(rawTime) : "—"; pointSize: Style.fontSizeM; font.weight: isBold ? Style.fontWeightBold : Style.fontWeightRegular; color: itemColor; Layout.alignment: Qt.AlignVCenter }
+                    anchors { fill: parent; leftMargin: root.theme.marginM; rightMargin: root.theme.marginM; topMargin: root.theme.marginS; bottomMargin: root.theme.marginS }
+                    spacing: root.theme.marginM
+                    AtmoIcon { icon: modelData.icon; pointSize: root.theme.fontSizeM; color: itemColor; Layout.alignment: Qt.AlignVCenter }
+                    NText { text: pluginApi?.tr(modelData.labelKey); pointSize: root.theme.fontSizeM; font.weight: isBold ? root.theme.fontWeightSemiBold : root.theme.fontWeightRegular; color: itemColor; Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter }
+                    NText { text: rawTime ? formatTime(rawTime) : "—"; pointSize: root.theme.fontSizeM; font.weight: isBold ? root.theme.fontWeightBold : root.theme.fontWeightRegular; color: itemColor; Layout.alignment: Qt.AlignVCenter }
                   }
                 }
               }
@@ -498,9 +501,9 @@ Item {
             Layout.fillWidth: true; Layout.fillHeight: true
             visible: prayerTimings === null && !isLoading && !hasError
             ColumnLayout {
-              anchors.centerIn: parent; spacing: Style.marginM
-              AtmoIcon { icon: widgetIcon; pointSize: Style.fontSizeXXXL; color: AtmoColor.mSecondary; Layout.alignment: Qt.AlignHCenter }
-              NText { text: pluginApi?.tr("panel.configure"); color: AtmoColor.mSecondary; pointSize: Style.fontSizeM; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; Layout.alignment: Qt.AlignHCenter }
+              anchors.centerIn: parent; spacing: root.theme.marginM
+              AtmoIcon { icon: widgetIcon; pointSize: root.theme.fontSizeXXXL; color: root.theme.mSecondary; Layout.alignment: Qt.AlignHCenter }
+              NText { text: pluginApi?.tr("panel.configure"); color: root.theme.mSecondary; pointSize: root.theme.fontSizeM; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; Layout.alignment: Qt.AlignHCenter }
             }
           }
         }
@@ -663,7 +666,7 @@ Item {
           }
 
           implicitWidth:  parent.width
-          implicitHeight: calReady ? calColumn.implicitHeight : 80 * Style.uiScaleRatio
+          implicitHeight: calReady ? calColumn.implicitHeight : 80 * root.theme.uiScaleRatio
           width:          parent.width
           height:         implicitHeight
 
@@ -671,7 +674,7 @@ Item {
 
           ColumnLayout {
             id: calColumn
-            width: parent.width; spacing: Style.marginM
+            width: parent.width; spacing: root.theme.marginM
             visible: calItem.calReady
 
             // Nav row
@@ -684,20 +687,20 @@ Item {
                 NText {
                   Layout.alignment: Qt.AlignHCenter
                   text: calItem.monthNamesEn[calItem.viewMonth - 1] + "  " + calItem.viewYear
-                  pointSize: Style.fontSizeM; font.weight: Font.Bold
-                  color: calItem.viewMonth === 9 ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+                  pointSize: root.theme.fontSizeM; font.weight: Font.Bold
+                  color: calItem.viewMonth === 9 ? root.theme.mPrimary : root.theme.mOnSurface
                 }
                 RowLayout {
                   Layout.alignment: Qt.AlignHCenter; spacing: 4; opacity: 0.6
                   NBusyIndicator {
                     visible: calItem.calLoading; running: calItem.calLoading
-                    implicitWidth: 10 * Style.uiScaleRatio; implicitHeight: 10 * Style.uiScaleRatio
+                    implicitWidth: 10 * root.theme.uiScaleRatio; implicitHeight: 10 * root.theme.uiScaleRatio
                   }
                   AtmoIcon {
                     visible: !calItem.calLoading
                     icon: calItem.calData ? "shield-check" : "calculator"
-                    pointSize: Style.fontSizeXS * 0.85
-                    color: calItem.calData ? AtmoColor.mPrimary : AtmoColor.mSecondary
+                    pointSize: root.theme.fontSizeXS * 0.85
+                    color: calItem.calData ? root.theme.mPrimary : root.theme.mSecondary
                   }
                   NText {
                     text: {
@@ -710,7 +713,7 @@ Item {
                         ? f.month.en + " " + f.year
                         : f.month.en + " – " + l.month.en + " " + l.year
                     }
-                    pointSize: Style.fontSizeXS; color: AtmoColor.mSecondary
+                    pointSize: root.theme.fontSizeXS; color: root.theme.mSecondary
                   }
                 }
               }
@@ -722,7 +725,7 @@ Item {
             NText {
               visible: !calItem.isCurrentMonth
               text: "↩ " + pluginApi?.tr("calendar.today")
-              pointSize: Style.fontSizeXS; color: AtmoColor.mPrimary; Layout.alignment: Qt.AlignHCenter
+              pointSize: root.theme.fontSizeXS; color: root.theme.mPrimary; Layout.alignment: Qt.AlignHCenter
               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: calItem.navigate("reset") }
             }
 
@@ -738,10 +741,10 @@ Item {
                 delegate: Item {
                   required property string modelData
                   required property int    index
-                  width: calColumn.width / 7; height: 20 * Style.uiScaleRatio
+                  width: calColumn.width / 7; height: 20 * root.theme.uiScaleRatio
                   NText {
-                    anchors.centerIn: parent; text: modelData; pointSize: Style.fontSizeXS
-                    color: index === calItem.jumuahColumn() ? AtmoColor.mPrimary : AtmoColor.mSecondary
+                    anchors.centerIn: parent; text: modelData; pointSize: root.theme.fontSizeXS
+                    color: index === calItem.jumuahColumn() ? root.theme.mPrimary : root.theme.mSecondary
                     font.weight: Font.Medium
                   }
                 }
@@ -766,23 +769,23 @@ Item {
                   Rectangle {
                     anchors.centerIn: parent
                     width: Math.min(parent.width, parent.height) - 6; height: width; radius: width / 2
-                    color: model.isToday ? AtmoColor.mPrimary : "transparent"
+                    color: model.isToday ? root.theme.mPrimary : "transparent"
 
                     NText {
                       anchors.centerIn: parent
                       text: model.day > 0 ? String(model.day) : ""
-                      pointSize: Style.fontSizeS; font.weight: model.isToday ? Font.Bold : Font.Normal
-                      color: model.isToday    ? AtmoColor.mOnPrimary
-                           : model.isPast     ? Qt.alpha(AtmoColor.mOnSurface, 0.3)
-                           : model.isFriday   ? AtmoColor.mPrimary
-                           : model.event !== "" ? AtmoColor.mTertiary
-                           : AtmoColor.mOnSurface
+                      pointSize: root.theme.fontSizeS; font.weight: model.isToday ? Font.Bold : Font.Normal
+                      color: model.isToday    ? root.theme.mOnPrimary
+                           : model.isPast     ? Qt.alpha(root.theme.mOnSurface, 0.3)
+                           : model.isFriday   ? root.theme.mPrimary
+                           : model.event !== "" ? root.theme.mTertiary
+                           : root.theme.mOnSurface
                     }
 
                     Rectangle {
                       visible: model.event !== "" && !model.isToday && model.day > 0
                       width: 4; height: 4; radius: 2
-                      color: model.isPast ? Qt.alpha(AtmoColor.mTertiary, 0.3) : AtmoColor.mTertiary
+                      color: model.isPast ? Qt.alpha(root.theme.mTertiary, 0.3) : root.theme.mTertiary
                       anchors.bottom: parent.bottom; anchors.bottomMargin: 2
                       anchors.horizontalCenter: parent.horizontalCenter
                     }
@@ -792,8 +795,8 @@ Item {
                     visible: model.day > 0 && model.greg !== ""
                     anchors.top: parent.top; anchors.right: parent.right
                     anchors.topMargin: 1; anchors.rightMargin: 2
-                    text: model.greg; pointSize: Style.fontSizeXS * 0.75
-                    color: model.isToday ? Qt.alpha(AtmoColor.mOnPrimary, 0.6) : Qt.alpha(AtmoColor.mSecondary, 0.6)
+                    text: model.greg; pointSize: root.theme.fontSizeXS * 0.75
+                    color: model.isToday ? Qt.alpha(root.theme.mOnPrimary, 0.6) : Qt.alpha(root.theme.mSecondary, 0.6)
                   }
 
                   MouseArea {
@@ -812,8 +815,8 @@ Item {
               visible: todayEvAr !== "" && !root.showLast10Nights
               text: "🌙 " + todayEvAr
               font.family: decoFontReady ? decoFont.name : ""
-              font.pointSize: Style.fontSizeM
-              color: AtmoColor.mTertiary
+              font.pointSize: root.theme.fontSizeM
+              color: root.theme.mTertiary
               horizontalAlignment: Text.AlignHCenter
               Layout.alignment: Qt.AlignHCenter
             }
@@ -822,20 +825,20 @@ Item {
             Rectangle {
               visible: calItem.isCurrentMonth && root.showLast10Nights
               Layout.fillWidth: true
-              implicitHeight: last10Text.implicitHeight + Style.marginM * 2
-              color: Qt.alpha(AtmoColor.mPrimary, 0.08); radius: Style.radiusM
+              implicitHeight: last10Text.implicitHeight + root.theme.marginM * 2
+              color: Qt.alpha(root.theme.mPrimary, 0.08); radius: root.theme.radiusM
 
               Text {
                 id: last10Text
                 textFormat: Text.PlainText
                 anchors {
                   left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter
-                  leftMargin: Style.marginM; rightMargin: Style.marginM
+                  leftMargin: root.theme.marginM; rightMargin: root.theme.marginM
                 }
                 text: "العشر الأواخر\nأفضل ليالي رمضان، فيها ليلة القدر خير من ألف شهر"
                 font.family: decoFontReady ? decoFont.name : ""
-                font.pointSize: Style.fontSizeM
-                color: AtmoColor.mPrimary
+                font.pointSize: root.theme.fontSizeM
+                color: root.theme.mPrimary
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
               }
@@ -854,8 +857,8 @@ Item {
                 Layout.fillWidth: true
                 text: root.dailyHadith?.text ?? ""
                 font.family: decoFontReady ? decoFont.name : ""
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurface
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurface
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 opacity: 0.85
@@ -863,8 +866,8 @@ Item {
               NText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.dailyHadith?.src ? ("― " + root.dailyHadith.src) : ""
-                pointSize: Style.fontSizeXS
-                color: AtmoColor.mSecondary
+                pointSize: root.theme.fontSizeXS
+                color: root.theme.mSecondary
                 opacity: 0.6
               }
             }
@@ -878,8 +881,8 @@ Item {
                 if (calItem.calLoading) return "Syncing..."
                 return formatLastSynced(calItem.calTimestamp)
               }
-              pointSize: Style.fontSizeXS * 0.85
-              color: AtmoColor.mSecondary
+              pointSize: root.theme.fontSizeXS * 0.85
+              color: root.theme.mSecondary
               opacity: 0.5
             }
           }

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,8 +8,9 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   property var pluginApi: null
   readonly property var feedsField: pluginApi?.field("feeds") ?? null
@@ -76,7 +79,7 @@ ColumnLayout {
   // Update Interval
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.updateInterval", "Update Interval") || "Update Interval"
@@ -84,7 +87,7 @@ ColumnLayout {
     }
 
     RowLayout {
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NPluginSettingsField {
         field: root.updateIntervalField
@@ -103,8 +106,8 @@ ColumnLayout {
       Text {
         textFormat: Text.PlainText
         text: pluginApi?.tr("settings.seconds", "seconds") || "seconds"
-        color: AtmoColor.mOnSurfaceVariant
-        font.pixelSize: Style.fontSizeM
+        color: root.theme.mOnSurfaceVariant
+        font.pixelSize: root.theme.fontSizeM
       }
     }
   }
@@ -112,7 +115,7 @@ ColumnLayout {
   // Max Items Per Feed
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.maxItems", "Max Items Per Feed") || "Max Items Per Feed"
@@ -137,7 +140,7 @@ ColumnLayout {
   // Show Only Unread
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.showOnlyUnread", "Show Only Unread") || "Show Only Unread"
@@ -158,7 +161,7 @@ ColumnLayout {
   // Mark as Read on Click
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.markOnClick", "Mark as Read on Click") || "Mark as Read on Click"
@@ -179,16 +182,16 @@ ColumnLayout {
   Rectangle {
     Layout.fillWidth: true
     height: 1
-    color: AtmoColor.mOutline
+    color: root.theme.mOutline
   }
 
   // Feeds Management
   Text {
     textFormat: Text.PlainText
     text: pluginApi?.tr("settings.feeds", "RSS Feeds") || "RSS Feeds"
-    font.pixelSize: Style.fontSizeL
+    font.pixelSize: root.theme.fontSizeL
     font.bold: true
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   // Add New Feed
@@ -196,19 +199,19 @@ ColumnLayout {
     field: root.feedsField
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       Text {
         textFormat: Text.PlainText
         text: pluginApi?.tr("settings.addFeed", "Add New Feed") || "Add New Feed"
         font.bold: true
-        color: AtmoColor.mOnSurface
-        font.pixelSize: Style.fontSizeM
+        color: root.theme.mOnSurface
+        font.pixelSize: root.theme.fontSizeM
       }
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         ColumnLayout {
           Layout.fillWidth: true
@@ -217,8 +220,8 @@ ColumnLayout {
           Text {
             textFormat: Text.PlainText
             text: pluginApi?.tr("settings.feedName", "Feed Name") || "Feed Name"
-            font.pixelSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            font.pixelSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
           }
 
           NTextInput {
@@ -237,8 +240,8 @@ ColumnLayout {
           Text {
             textFormat: Text.PlainText
             text: pluginApi?.tr("settings.feedUrl", "Feed URL") || "Feed URL"
-            font.pixelSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            font.pixelSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
           }
 
           NTextInput {
@@ -267,7 +270,7 @@ ColumnLayout {
 
       ListView {
         model: feeds
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         delegate: Rectangle {
           required property var modelData
@@ -275,14 +278,14 @@ ColumnLayout {
 
           width: ListView.view.width
           height: feedItemLayout.implicitHeight + 16
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           RowLayout {
             id: feedItemLayout
             anchors.fill: parent
             anchors.margins: 12
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             ColumnLayout {
               Layout.fillWidth: true
@@ -291,17 +294,17 @@ ColumnLayout {
               Text {
                 textFormat: Text.PlainText
                 text: modelData.name
-                font.pixelSize: Style.fontSizeM
+                font.pixelSize: root.theme.fontSizeM
                 font.bold: true
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 Layout.fillWidth: true
               }
 
               Text {
                 textFormat: Text.PlainText
                 text: modelData.url
-                font.pixelSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                font.pixelSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
@@ -319,8 +322,8 @@ ColumnLayout {
           anchors.centerIn: parent
           textFormat: Text.PlainText
           text: pluginApi?.tr("settings.noFeeds", "No feeds configured. Add one above!") || "No feeds configured. Add one above!"
-          font.pixelSize: Style.fontSizeM
-          color: AtmoColor.mOnSurfaceVariant
+          font.pixelSize: root.theme.fontSizeM
+          color: root.theme.mOnSurfaceVariant
         }
       }
     }

@@ -9,6 +9,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -50,8 +51,8 @@ Item {
     return successIconKey;
   }
 
-  readonly property color iconColor: isHot ? AtmoColor.resolveColorKey(iconColorKey) : AtmoColor.mOnSurfaceVariant
-  readonly property color textColor: isHot ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+  readonly property color iconColor: isHot ? root.theme.resolveColorKey(iconColorKey) : root.theme.mOnSurfaceVariant
+  readonly property color textColor: isHot ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
 
   implicitWidth: pill.width
   implicitHeight: pill.height

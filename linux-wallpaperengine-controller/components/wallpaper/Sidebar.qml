@@ -8,6 +8,7 @@ import "."
 import "../shared"
 
 SidebarPanel {
+  theme: pluginApi?.theme ?? null
   id: root
 
   // Shared context.

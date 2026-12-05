@@ -15,6 +15,7 @@ import qs.Widgets
 import qs.Modules.Bar.Extras
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // Plugin API (injected by PluginPanelSlot)
@@ -26,12 +27,13 @@ Item {
     readonly property Rectangle geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    readonly property int contentPreferredWidth: 420 * Style.uiScaleRatio
-    readonly property int contentPreferredHeight: 170 * Style.uiScaleRatio
+    readonly property int contentPreferredWidth: 420 * root.theme.uiScaleRatio
+    readonly property int contentPreferredHeight: 170 * root.theme.uiScaleRatio
 
     anchors.fill: parent
 
     component GPUButton: Rectangle {
+        property var theme
         id: gpuButton
 
         required property int mode
@@ -63,29 +65,29 @@ Item {
             // retain text color if busy
             // lower opacity will signal the button is currently disabled
             if (!root.pluginCore?.available || !_supported) {
-                return AtmoColor.mOutline;
+                return gpuButton.theme.mOutline;
             }
 
             if (_hovered) {
-                return AtmoColor.mTertiary;
+                return gpuButton.theme.mTertiary;
             }
 
             if (_pending) {
-                return AtmoColor.mOnTertiary;
+                return gpuButton.theme.mOnTertiary;
             }
 
             if (_current) {
-                return AtmoColor.mOnPrimary;
+                return gpuButton.theme.mOnPrimary;
             }
 
-            return AtmoColor.mPrimary;
+            return gpuButton.theme.mPrimary;
         }
 
         readonly property color backgroundColor: {
             // retain background color if busy
             // opacity will signal the button is currently disabled
             if (!root.pluginCore?.available || !_supported) {
-                return Qt.lighter(AtmoColor.mSurfaceVariant, 1.2);
+                return Qt.lighter(gpuButton.theme.mSurfaceVariant, 1.2);
             }
 
             if (_hovered) {
@@ -93,11 +95,11 @@ Item {
             }
 
             if (_current) {
-                return AtmoColor.mPrimary;
+                return gpuButton.theme.mPrimary;
             }
 
             if (_pending) {
-                return AtmoColor.mTertiary;
+                return gpuButton.theme.mTertiary;
             }
 
             // non-current default
@@ -106,28 +108,28 @@ Item {
 
         readonly property color borderColor: {
             if (!_enabled) {
-                return AtmoColor.mOutline;
+                return gpuButton.theme.mOutline;
             }
 
             if (_pending || _hovered) {
-                return AtmoColor.mTertiary;
+                return gpuButton.theme.mTertiary;
             }
 
-            return AtmoColor.mPrimary;
+            return gpuButton.theme.mPrimary;
         }
 
         readonly property ColorAnimation animationBehaviour: ColorAnimation {
-            duration: Style.animationFast
+            duration: gpuButton.theme.animationFast
             easing.type: Easing.OutCubic
         }
 
         Layout.fillWidth: true
-        implicitWidth: contentRow.implicitWidth + (Style.marginL * 2)
-        implicitHeight: contentRow.implicitHeight + (Style.marginL * 2)
+        implicitWidth: contentRow.implicitWidth + (gpuButton.theme.marginL * 2)
+        implicitHeight: contentRow.implicitHeight + (gpuButton.theme.marginL * 2)
 
-        radius: Style.iRadiusS
+        radius: gpuButton.theme.iRadiusS
         color: backgroundColor
-        border.width: Style.borderM
+        border.width: gpuButton.theme.borderM
         border.color: borderColor
 
         opacity: _enabled ? 1.0 : 0.6
@@ -143,12 +145,12 @@ Item {
         RowLayout {
             id: contentRow
             anchors.centerIn: parent
-            spacing: Style.marginXS
+            spacing: gpuButton.theme.marginXS
 
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIcon.qml
             AtmoIcon {
                 icon: root.pluginCore?.getModeIcon(mode) ?? ""
-                pointSize: Style.fontSizeL
+                pointSize: gpuButton.theme.fontSizeL
                 color: gpuButton.textColor
 
                 Behavior on color {
@@ -159,8 +161,8 @@ Item {
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NText.qml
             NText {
                 text: root.pluginCore?.getModeLabel(mode) ?? ""
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                pointSize: gpuButton.theme.fontSizeM
+                font.weight: gpuButton.theme.fontWeightBold
                 color: gpuButton.textColor
 
                 Behavior on color {
@@ -183,31 +185,32 @@ Item {
     }
 
     component Header: NBox {
+        property var theme
         id: header
 
         Layout.fillWidth: true
-        Layout.preferredHeight: headerRow.implicitHeight + Style.marginM * 2
+        Layout.preferredHeight: headerRow.implicitHeight + header.theme.marginM * 2
 
         RowLayout {
             id: headerRow
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: header.theme.marginM
+            spacing: header.theme.marginM
 
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIcon.qml
             AtmoIcon {
                 icon: root.pluginCore?.getModeIcon(pluginCore?.mode) ?? ""
-                pointSize: Style.fontSizeXXL
-                color: AtmoColor.mPrimary
+                pointSize: header.theme.fontSizeXXL
+                color: header.theme.mPrimary
             }
 
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/NText.qml
             NText {
                 Layout.fillWidth: true
                 text: root.pluginApi?.tr("gpu") ?? ""
-                pointSize: Style.fontSizeL
-                font.weight: Style.fontWeightBold
-                color: AtmoColor.mOnSurface
+                pointSize: header.theme.fontSizeL
+                font.weight: header.theme.fontWeightBold
+                color: header.theme.mOnSurface
             }
 
             // https://github.com/noctalia-dev/noctalia-shell/blob/main/Widgets/AtmoIconButton.qml
@@ -215,7 +218,7 @@ Item {
                 tooltipApi: root.pluginApi
                 icon: root.pluginCore?.getActionIcon(root.pluginCore?.pendingAction) ?? ""
                 tooltipText: root.pluginCore?.getActionLabel(root.pluginCore?.pendingAction) ?? ""
-                baseSize: Style.baseWidgetSize * 0.8
+                baseSize: header.theme.baseWidgetSize * 0.8
                 visible: root.pluginCore?.hasPendingAction ?? false
                 onClicked: root.pluginApi?.requestShellPanel?.(root, "sessionMenu", { action: "toggle" })
             }
@@ -226,7 +229,7 @@ Item {
                 tooltipApi: root.pluginApi
                 icon: "refresh"
                 tooltipText: I18n.tr("tooltips.refresh")
-                baseSize: Style.baseWidgetSize * 0.8
+                baseSize: header.theme.baseWidgetSize * 0.8
                 enabled: root.pluginCore?.available && !root.pluginCore?.busy
                 onClicked: root.settingsConsumer?.refresh()
 
@@ -246,7 +249,7 @@ Item {
                 tooltipApi: root.pluginApi
                 icon: "close"
                 tooltipText: I18n.tr("tooltips.close")
-                baseSize: Style.baseWidgetSize * 0.8
+                baseSize: header.theme.baseWidgetSize * 0.8
                 onClicked: root.pluginApi?.withCurrentScreen(screen => {
                     root.pluginApi?.closePanel(screen);
                 })
@@ -256,36 +259,43 @@ Item {
 
     Rectangle {
         id: panelContainer
-        x: Style.marginM
-        y: Style.marginM
+        x: root.theme.marginM
+        y: root.theme.marginM
         color: "transparent"
 
         ColumnLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
-            Header {}
+            Header {
+              theme: root.theme
+            }
 
             RowLayout {
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 GPUButton {
+                    theme: root.theme
                     mode: Main.SGFXMode.Integrated
                 }
                 GPUButton {
+                    theme: root.theme
                     mode: Main.SGFXMode.Hybrid
                 }
                 GPUButton {
+                    theme: root.theme
                     mode: Main.SGFXMode.AsusMuxDgpu
                 }
             }
 
             RowLayout {
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 GPUButton {
+                    theme: root.theme
                     mode: Main.SGFXMode.AsusEgpu
                 }
                 GPUButton {
+                    theme: root.theme
                     mode: Main.SGFXMode.Vfio
                 }
             }

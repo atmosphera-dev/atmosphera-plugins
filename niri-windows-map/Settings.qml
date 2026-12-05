@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -29,9 +30,9 @@ ColumnLayout {
 
   NText {
     text: "Panel"
-    pointSize: Style.fontSizeM
+    pointSize: root.theme.fontSizeM
     font.weight: Font.Bold
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {

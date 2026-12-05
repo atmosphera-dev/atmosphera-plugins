@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var sourceField: pluginApi?.field("dataSource")
@@ -15,7 +15,7 @@ ColumnLayout {
   readonly property var intervalField: pluginApi?.field("refreshInterval")
   readonly property var boldField: pluginApi?.field("boldText")
   readonly property bool settingsDirty: false
-  spacing: Style.marginM
+  spacing: root.theme.marginM
   NPluginSettingsField {
     field: root.sourceField
     NComboBox {

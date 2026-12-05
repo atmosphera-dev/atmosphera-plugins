@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     readonly property var layout: pluginApi?.layoutFor(root)
@@ -20,19 +20,19 @@ Item {
     readonly property real ratioWidth: mainInstance?.ratioWidth ?? 1
 
     implicitWidth: 160
-    implicitHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    implicitHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
     Rectangle {
         id: track
         anchors.fill: parent
-        anchors.margins: Style.marginS
-        color: AtmoColor.mSurfaceVariant
+        anchors.margins: root.theme.marginS
+        color: root.theme.mSurfaceVariant
         opacity: 0.3
-        radius: Style.radiusS
+        radius: root.theme.radiusS
         clip: true
         
-        border.width: Style.borderS
-        border.color: Qt.rgba(AtmoColor.mOnSurface.r, AtmoColor.mOnSurface.g, AtmoColor.mOnSurface.b, 0.1)
+        border.width: root.theme.borderS
+        border.color: Qt.rgba(root.theme.mOnSurface.r, root.theme.mOnSurface.g, root.theme.mOnSurface.b, 0.1)
 
         Rectangle {
             id: viewportIndicator
@@ -42,8 +42,8 @@ Item {
             width: Math.max(12, parent.width * Math.min(1.0, root.ratioWidth))
             x: Math.max(0, Math.min(parent.width - width, parent.width * root.ratioStart))
             
-            color: AtmoColor.mPrimary
-            radius: Math.max(0, Style.radiusS - Style.borderS)
+            color: root.theme.mPrimary
+            radius: Math.max(0, root.theme.radiusS - root.theme.borderS)
             opacity: 0.8
 
             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
@@ -52,10 +52,10 @@ Item {
             // Inner shine for a polished look
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: Style.borderS
+                anchors.margins: root.theme.borderS
                 color: "white"
                 opacity: 0.15
-                radius: Math.max(0, Style.radiusS - Style.borderS * 2)
+                radius: Math.max(0, root.theme.radiusS - root.theme.borderS * 2)
             }
         }
     }

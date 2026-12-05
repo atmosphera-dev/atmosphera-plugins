@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -33,27 +33,27 @@ Item {
     }
 
     readonly property color tintColor: {
-        if (!active) return AtmoColor.mOnSurfaceVariant
-        if (degraded === "failed" || degraded === "error") return AtmoColor.mError
-        if (degraded === "degraded") return AtmoColor.mSecondary
-        return AtmoColor.mPrimary
+        if (!active) return root.theme.mOnSurfaceVariant
+        if (degraded === "failed" || degraded === "error") return root.theme.mError
+        if (degraded === "degraded") return root.theme.mSecondary
+        return root.theme.mPrimary
     }
 
-    implicitWidth: row.implicitWidth + Style.margin2M
+    implicitWidth: row.implicitWidth + root.theme.margin2M
     // The vertical loader sizes itself from this implicit height, even during incubation.
-    implicitHeight: root.layout?.barIsVertical ? row.implicitHeight : (root.layout?.barHeight ?? Style.barHeight)
+    implicitHeight: root.layout?.barIsVertical ? row.implicitHeight : (root.layout?.barHeight ?? root.theme.barHeight)
 
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
             icon: root.active ? "lock" : "lock-open"
             color: root.tintColor
-            pointSize: Style.fontSizeM
+            pointSize: root.theme.fontSizeM
 
-            Behavior on color { ColorAnimation { duration: Style.animationFast } }
+            Behavior on color { ColorAnimation { duration: root.theme.animationFast } }
         }
 
         NText {
@@ -62,9 +62,9 @@ Item {
                   ? (root.serverName.length ? root.serverName : fallbackLabel)
                   : fallbackLabel
             color: root.tintColor
-            pointSize: root.layout?.barFontSize ?? Style.barFontSize
+            pointSize: root.layout?.barFontSize ?? root.theme.barFontSize
 
-            Behavior on color { ColorAnimation { duration: Style.animationFast } }
+            Behavior on color { ColorAnimation { duration: root.theme.animationFast } }
         }
 
         // Ping pip: small dot + ms when running and we have a latency
@@ -76,18 +76,18 @@ Item {
             RowLayout {
                 id: pingRow
                 anchors.centerIn: parent
-                spacing: Style.marginXXS
+                spacing: root.theme.marginXXS
 
                 Rectangle {
-                    width: Style.marginS; height: Style.marginS; radius: width / 2
-                    color: root.main ? root.main.pingColor(root.latencyMs) : AtmoColor.mPrimary
+                    width: root.theme.marginS; height: root.theme.marginS; radius: width / 2
+                    color: root.main ? root.main.pingColor(root.latencyMs) : root.theme.mPrimary
                 }
                 NText {
                     text: pluginApi
                           ? pluginApi.tr("widget.latency-ms", { ms: root.latencyMs })
                           : root.latencyMs + "ms"
-                    color: AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
                     font.family: "JetBrains Mono, monospace"
                 }
             }
@@ -105,8 +105,8 @@ Item {
                      : "↓ " + root.main.formatBytes(root.main.trafficRecv)
                        + " ↑ " + root.main.formatBytes(root.main.trafficSent))
                   : ""
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
             font.family: "JetBrains Mono, monospace"
         }
     }

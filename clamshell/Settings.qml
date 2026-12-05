@@ -1,9 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -34,7 +37,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -48,7 +51,7 @@ ColumnLayout {
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     NPluginSettingsField {
@@ -107,19 +110,19 @@ ColumnLayout {
     visible: root.main?.inhibitorAvailable === false
     Layout.fillWidth: true
     text: pluginApi?.tr("error.noInhibit")
-    color: AtmoColor.mError
-    pointSize: Style.fontSizeM
+    color: root.theme.mError
+    pointSize: root.theme.fontSizeM
     wrapMode: Text.WordWrap
   }
 
   ColumnLayout {
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     Layout.fillWidth: true
 
     NText {
       text: pluginApi?.tr("status.title")
-      color: AtmoColor.mOnSurface
-      pointSize: Style.fontSizeL
+      color: root.theme.mOnSurface
+      pointSize: root.theme.fontSizeL
       font.weight: Font.DemiBold
     }
 
@@ -128,7 +131,7 @@ ColumnLayout {
       text: pluginApi?.tr("status.state", {
                             "value": root.main?.stateLabel ? root.main.stateLabel() : pluginApi?.tr("status.unknown")
                           })
-      color: AtmoColor.mOnSurfaceVariant
+      color: root.theme.mOnSurfaceVariant
       wrapMode: Text.WordWrap
     }
 
@@ -137,7 +140,7 @@ ColumnLayout {
       text: pluginApi?.tr("status.inhibitorPid", {
                             "value": (root.main?.inhibitorPid ?? 0) > 0 ? String(root.main.inhibitorPid) : "-"
                           })
-      color: AtmoColor.mOnSurfaceVariant
+      color: root.theme.mOnSurfaceVariant
       wrapMode: Text.WordWrap
     }
 
@@ -145,9 +148,10 @@ ColumnLayout {
       model: root.main?.outputs || []
 
       NText {
+        required property var modelData
         Layout.fillWidth: true
         text: modelData.name + ": " + (modelData.internal ? "internal" : "external") + ", " + (modelData.active ? "active" : (modelData.connected ? "connected" : "disconnected"))
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WordWrap
       }
     }

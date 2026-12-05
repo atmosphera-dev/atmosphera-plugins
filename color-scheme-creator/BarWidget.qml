@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -22,19 +22,19 @@ AtmoIconButton {
 
   property string iconColorKey: cfg.iconColor ?? defaults.iconColor ?? "none"
 
-  readonly property color iconColor: AtmoColor.resolveColorKey(iconColorKey)  
+  readonly property color iconColor: root.theme.resolveColorKey(iconColorKey)  
 
   icon: "palette"
   tooltipText: pluginApi?.tr("widget.tooltip")
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
-  customRadius: Style.radiusL
-  colorBg: Style.capsuleColor
+  customRadius: root.theme.radiusL
+  colorBg: root.theme.capsuleColor
   colorFg: iconColor
 
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
 
   onClicked: {
     if (pluginApi) {

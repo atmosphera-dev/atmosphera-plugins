@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
@@ -9,6 +11,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+    property var theme
     id: root
 
     // ── Shell integration interface ───────────────────────────────────────────
@@ -465,8 +468,8 @@ Item {
                                 anchors.centerIn: parent
                                 visible: innerImage.imageState === "unavailable"
                                 icon: "photo-off"
-                                pointSize: Style.fontSizeXXL
-                                color: AtmoColor.mError
+                                pointSize: root.theme.fontSizeXXL
+                                color: root.theme.mError
                                 Accessible.name: I18n.tr("widgets.file-picker.preview-unavailable")
                                 Accessible.description: innerImage.errorReason
                             }
@@ -651,6 +654,7 @@ Item {
             Repeater {
                 model: stableModel
                 NImage {
+                    required property string fileUrl
                     width: carousel.itemWidth; height: carousel.itemHeight
                     source: fileUrl
                     sourceSize: Qt.size(carousel.itemWidth, carousel.itemHeight)
@@ -662,6 +666,7 @@ Item {
             Repeater {
                 model: root.extraDirectories
                 Item {
+                    required property var modelData
                     property string dir: modelData
                     FolderListModel {
                         id: extraFolderModel
@@ -681,6 +686,7 @@ Item {
                     Repeater {
                         model: extraFolderModel
                         NImage {
+                            required property string fileUrl
                             width: carousel.itemWidth; height: carousel.itemHeight
                             source: fileUrl
                             sourceSize: Qt.size(carousel.itemWidth, carousel.itemHeight)

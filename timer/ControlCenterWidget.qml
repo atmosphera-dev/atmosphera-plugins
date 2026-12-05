@@ -1,9 +1,10 @@
 import QtQuick
 import Quickshell
 import qs.Widgets
-import qs.Commons
 
 AtmoIconButton {
+    id: themeRoot
+    readonly property var theme: pluginApi?.theme ?? null
     tooltipApi: pluginApi
     property ShellScreen screen
     property var pluginApi: null
@@ -26,16 +27,16 @@ AtmoIconButton {
 
     colorFg: {
         if (mainInstance && (mainInstance.cdRunning || mainInstance.swRunning || mainInstance.cdSoundPlaying)) {
-            return AtmoColor.mOnPrimary
+            return themeRoot.theme.mOnPrimary
         }
-        return AtmoColor.mPrimary
+        return themeRoot.theme.mPrimary
     }
 
     colorBg: {
         if (mainInstance && (mainInstance.cdRunning || mainInstance.swRunning || mainInstance.cdSoundPlaying)) {
-            return AtmoColor.mPrimary
+            return themeRoot.theme.mPrimary
         }
-        return Style.capsuleColor
+        return themeRoot.theme.capsuleColor
     }
 
     onClicked: {

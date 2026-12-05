@@ -1,20 +1,20 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 
 Item {
+  property var theme
   id: root
 
-  property real pointSize: Style.fontSizeL
+  property real pointSize: root.theme.fontSizeL
   property bool applyUiScale: true
   property bool connected: false
   property bool connecting: false
   property bool hovered: false
-  property color litColor: AtmoColor.mPrimary
-  property color dimColor: AtmoColor.mOnSurface
+  property color litColor: root.theme.mPrimary
+  property color dimColor: root.theme.mOnSurface
   property real dimOpacity: hovered ? 0.78 : 0.38
 
-  readonly property real iconSize: Math.max(1, applyUiScale ? root.pointSize * Style.uiScaleRatio : root.pointSize)
+  readonly property real iconSize: Math.max(1, applyUiScale ? root.pointSize * root.theme.uiScaleRatio : root.pointSize)
   readonly property real dotSize: Math.max(3, iconSize * 0.22)
   readonly property real dotGap: Math.max(2, iconSize * 0.17)
   readonly property int activeConnectingDot: connecting ? connectingFrame % 9 : -1

@@ -1,7 +1,7 @@
 {
   "id": "osk-toggle",
   "name": "OSK Toggle",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "minNoctaliaVersion": "4.4.3",
   "minAtmospheraVersion": "0.14.0",
   "author": "blackteaextract",

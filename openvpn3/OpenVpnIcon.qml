@@ -1,18 +1,18 @@
 import QtQuick
 import QtQuick.Effects
-import qs.Commons
 
 Item {
+    property var theme
     id: root
 
-    property real pointSize: Style.fontSizeL
+    property real pointSize: root.theme.fontSizeL
     property bool applyUiScale: true
-    property color color: AtmoColor.mOnSurface
+    property color color: root.theme.mOnSurface
     // Diagonal strike when disconnected (keep off on tiny bar icons)
     property bool crossed: false
 
     // Whole-pixel size avoids half-pixel blur / MultiEffect shimmer
-    readonly property int px: Math.max(1, Math.round(applyUiScale ? root.pointSize * Style.uiScaleRatio : root.pointSize))
+    readonly property int px: Math.max(1, Math.round(applyUiScale ? root.pointSize * root.theme.uiScaleRatio : root.pointSize))
 
     implicitWidth: px
     implicitHeight: px

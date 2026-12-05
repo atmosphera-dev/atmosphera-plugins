@@ -71,33 +71,33 @@ function primaryIcon(state) {
   return ""
 }
 
-function accentBackgroundColor(state, AtmoColor, fallback) {
+function accentBackgroundColor(state, theme, fallback) {
   if (state?.recording) {
-    return AtmoColor.mError
+    return theme.mError
   }
 
   if (state?.streaming) {
-    return AtmoColor.mPrimary
+    return theme.mPrimary
   }
 
   if (state?.replayBuffer) {
-    return AtmoColor.mSecondary
+    return theme.mSecondary
   }
 
   return fallback
 }
 
-function accentForegroundColor(state, AtmoColor, fallback) {
+function accentForegroundColor(state, theme, fallback) {
   if (state?.recording) {
-    return AtmoColor.mOnError
+    return theme.mOnError
   }
 
   if (state?.streaming) {
-    return AtmoColor.mOnPrimary
+    return theme.mOnPrimary
   }
 
   if (state?.replayBuffer) {
-    return AtmoColor.mOnSecondary
+    return theme.mOnSecondary
   }
 
   return fallback

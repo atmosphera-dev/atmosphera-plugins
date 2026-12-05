@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginService)
@@ -19,29 +19,29 @@ Item {
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property real contentWidth: row.implicitWidth + Style.marginS * 2
-  readonly property real contentHeight: root.layout?.barHeight ?? Style.barHeight
+  readonly property real contentWidth: row.implicitWidth + root.theme.marginS * 2
+  readonly property real contentHeight: root.layout?.barHeight ?? root.theme.barHeight
 
   implicitWidth: contentWidth
   implicitHeight: contentHeight
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
 
     RowLayout {
       id: row
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: "lamp"
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
       }
     }
   }

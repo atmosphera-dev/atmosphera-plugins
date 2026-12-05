@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -8,6 +10,7 @@ import qs.Commons
 import qs.Services.UI 
 
 NScrollView {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -23,7 +26,7 @@ NScrollView {
 
     Layout.fillWidth: true
     Layout.fillHeight: true
-    contentHeight: mainLayout.implicitHeight + Style.marginXL
+    contentHeight: mainLayout.implicitHeight + root.theme.marginXL
     clip: true
 
     Process {
@@ -49,24 +52,25 @@ NScrollView {
     Component {
         id: borderDelegate
         NBox {
+            required property var model
             id: cardRoot
             Layout.fillWidth: true
-            radius: Style.radiusM
-            implicitHeight: cardRow.implicitHeight + (Style.marginL * 2)
+            radius: root.theme.radiusM
+            implicitHeight: cardRow.implicitHeight + (root.theme.marginL * 2)
 
             property string cTitleKey: model.title || ""
             property string cDescKey: model.desc || ""
             property string cFile: model.file || ""
             property string cIcon: model.icon || "help"
-            property color cColor: model.color || AtmoColor.mPrimary
+            property color cColor: model.color || root.theme.mPrimary
             property string cTag: model.tag || "USER"
 
             property bool isActive: root.activeBorderFile === cFile
 
             color: isActive ? Qt.alpha(cColor, 0.12) : (hoverArea.containsMouse ? Qt.alpha(cColor, 0.05) : "transparent")
             
-            border.width: isActive ? Style.borderL : (hoverArea.containsMouse ? Style.borderM : Style.borderS)
-            border.color: isActive ? cColor : (hoverArea.containsMouse ? Qt.alpha(cColor, 0.4) : AtmoColor.mOutline)
+            border.width: isActive ? root.theme.borderL : (hoverArea.containsMouse ? root.theme.borderM : root.theme.borderS)
+            border.color: isActive ? cColor : (hoverArea.containsMouse ? Qt.alpha(cColor, 0.4) : root.theme.mOutline)
 
             Behavior on color { ColorAnimation { duration: 150 } }
             Behavior on border.color { ColorAnimation { duration: 150 } }
@@ -77,30 +81,30 @@ NScrollView {
 
             RowLayout {
                 id: cardRow
-                anchors.fill: parent; anchors.margins: Style.marginM; spacing: Style.marginM
+                anchors.fill: parent; anchors.margins: root.theme.marginM; spacing: root.theme.marginM
                 AtmoIcon {
                     icon: cardRoot.cIcon
-                    color: (cardRoot.isActive || hoverArea.containsMouse) ? cardRoot.cColor : AtmoColor.mOnSurfaceVariant
-                    pointSize: Style.fontSizeL
+                    color: (cardRoot.isActive || hoverArea.containsMouse) ? cardRoot.cColor : root.theme.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeL
                 }
                 ColumnLayout {
-                    Layout.fillWidth: true; spacing: Style.marginS
+                    Layout.fillWidth: true; spacing: root.theme.marginS
                     RowLayout {
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         NText {
                             text: pluginApi?.tr(cardRoot.cTitleKey)
                             font.weight: Font.Bold
-                            color: cardRoot.isActive ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+                            color: cardRoot.isActive ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
                         }
                         NBox {
-                            width: tagT.implicitWidth + Style.marginM
-                            height: tagT.implicitHeight + Style.marginXS
-                            radius: Style.radiusS
+                            width: tagT.implicitWidth + root.theme.marginM
+                            height: tagT.implicitHeight + root.theme.marginXS
+                            radius: root.theme.radiusS
                             color: Qt.alpha(cardRoot.cColor, 0.15)
                             NText { 
                                 id: tagT
                                 text: cardRoot.cTag
-                                pointSize: Style.fontSizeS * 0.7
+                                pointSize: root.theme.fontSizeS * 0.7
                                 color: cardRoot.cColor
                                 anchors.centerIn: parent
                                 font.weight: Font.Bold 
@@ -109,8 +113,8 @@ NScrollView {
                     }
                     NText {
                         text: pluginApi?.tr(cardRoot.cDescKey)
-                        pointSize: Style.fontSizeS
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
+                        color: root.theme.mOnSurfaceVariant
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -144,18 +148,18 @@ NScrollView {
     ColumnLayout {
         id: mainLayout
         width: root.availableWidth
-        spacing: Style.marginS
-        Layout.margins: Style.marginM
+        spacing: root.theme.marginS
+        Layout.margins: root.theme.marginM
 
         ColumnLayout {
-            Layout.fillWidth: true; spacing: Style.marginS; Layout.margins: Style.marginL
+            Layout.fillWidth: true; spacing: root.theme.marginS; Layout.margins: root.theme.marginL
             NText {
                 text: pluginApi?.tr("borders.header_title")
-                font.weight: Font.Bold; pointSize: Style.fontSizeL; color: AtmoColor.mPrimary
+                font.weight: Font.Bold; pointSize: root.theme.fontSizeL; color: root.theme.mPrimary
             }
             NText {
                 text: pluginApi?.tr("borders.header_subtitle")
-                pointSize: Style.fontSizeS; color: AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeS; color: root.theme.mOnSurfaceVariant
             }
         }
 
@@ -163,26 +167,26 @@ NScrollView {
 
         NBox {
             Layout.fillWidth: true
-            implicitHeight: geoCol.implicitHeight + (Style.marginL * 2)
-            color: Qt.alpha(AtmoColor.mSurface, 0.4)
-            radius: Style.radiusM
-            border.color: AtmoColor.mOutline
-            border.width: Style.borderS
+            implicitHeight: geoCol.implicitHeight + (root.theme.marginL * 2)
+            color: Qt.alpha(root.theme.mSurface, 0.4)
+            radius: root.theme.radiusM
+            border.color: root.theme.mOutline
+            border.width: root.theme.borderS
 
             ColumnLayout {
                 id: geoCol
-                anchors.fill: parent; anchors.margins: Style.marginL; spacing: Style.marginM
+                anchors.fill: parent; anchors.margins: root.theme.marginL; spacing: root.theme.marginM
                 RowLayout {
-                    spacing: Style.marginS
-                    AtmoIcon { icon: "maximize"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeM }
+                    spacing: root.theme.marginS
+                    AtmoIcon { icon: "maximize"; color: root.theme.mPrimary; pointSize: root.theme.fontSizeM }
                     NText {
                         text: pluginApi?.tr("borders.geometry.title")
-                        font.weight: Font.Bold; color: AtmoColor.mOnSurface
+                        font.weight: Font.Bold; color: root.theme.mOnSurface
                     }
                     Item { Layout.fillWidth: true }
                     NText {
                         text: thicknessSlider ? thicknessSlider.value + "px" : "0px"
-                        color: AtmoColor.mPrimary
+                        color: root.theme.mPrimary
                         font.family: Settings.data.ui.fontFixed
                         font.weight: Font.Bold
                     }
@@ -207,7 +211,7 @@ NScrollView {
             }
         }
 
-        NDivider { Layout.fillWidth: true; Layout.topMargin: Style.marginM; Layout.bottomMargin: Style.marginS; opacity: 0.3 }
+        NDivider { Layout.fillWidth: true; Layout.topMargin: root.theme.marginM; Layout.bottomMargin: root.theme.marginS; opacity: 0.3 }
 
         Repeater {
             model: borderModel

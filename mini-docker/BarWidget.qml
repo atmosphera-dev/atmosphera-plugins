@@ -9,6 +9,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -18,7 +19,7 @@ Item {
     property string section: ""
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
-    property real baseSize: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    property real baseSize: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
     property bool applyUiScale: false
     property string tooltipText: dockerAvailable ? (pluginApi ? pluginApi.tr("tooltip.running_containers").arg(runningCount) : "Containers: " + runningCount) : (pluginApi ? pluginApi.tr("tooltip.docker_not_available") : "Docker not available")
     property string tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
@@ -26,21 +27,21 @@ Item {
     property bool enabled: true
     property bool allowClickWhenDisabled: false
     property bool hovering: false
-    property color colorBg: Style.capsuleColor
+    property color colorBg: root.theme.capsuleColor
     property var cfg: pluginApi?.pluginSettings || ({})
     property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
     readonly property string iconColorKey: cfg.iconColor ?? defaults.iconColor ?? "none"
     readonly property string statusStateKey: cfg.statusState ?? defaults.statusState ?? "all"
-    property color colorFg: AtmoColor.resolveColorKey(iconColorKey)
+    property color colorFg: root.theme.resolveColorKey(iconColorKey)
     readonly property string activeColorKey: cfg.activeColor ?? defaults.activeColor ?? "success"
     readonly property string inactiveColorKey: cfg.inactiveColor ?? defaults.inactiveColor ?? "error"
-    readonly property color activeColor: AtmoColor.resolveColorKey(activeColorKey)
-    readonly property color inactiveColor: AtmoColor.resolveColorKey(inactiveColorKey)
-    property color colorBgHover: AtmoColor.mHover
-    property color colorFgHover: AtmoColor.mOnHover
-    property color colorBorder: Style.capsuleBorderColor
-    property color colorBorderHover: Style.capsuleBorderColor
-    property real customRadius: Style.radiusL
+    readonly property color activeColor: root.theme.resolveColorKey(activeColorKey)
+    readonly property color inactiveColor: root.theme.resolveColorKey(inactiveColorKey)
+    property color colorBgHover: root.theme.mHover
+    property color colorFgHover: root.theme.mOnHover
+    property color colorBorder: root.theme.capsuleBorderColor
+    property color colorBorderHover: root.theme.capsuleBorderColor
+    property real customRadius: root.theme.radiusL
     property bool dockerAvailable: false
     property int runningCount: 0
 
@@ -51,8 +52,8 @@ Item {
     signal middleClicked()
     signal wheel(int angleDelta)
 
-    readonly property real contentWidth: applyUiScale ? Math.round(baseSize * Style.uiScaleRatio) : Math.round(baseSize)
-    readonly property real contentHeight: applyUiScale ? Math.round(baseSize * Style.uiScaleRatio) : Math.round(baseSize)
+    readonly property real contentWidth: applyUiScale ? Math.round(baseSize * root.theme.uiScaleRatio) : Math.round(baseSize)
+    readonly property real contentHeight: applyUiScale ? Math.round(baseSize * root.theme.uiScaleRatio) : Math.round(baseSize)
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
@@ -96,15 +97,15 @@ Item {
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        opacity: root.enabled ? (dockerAvailable ? Style.opacityFull : Style.opacityMedium) : Style.opacityMedium
+        opacity: root.enabled ? (dockerAvailable ? root.theme.opacityFull : root.theme.opacityMedium) : root.theme.opacityMedium
         color: hovering ? colorBgHover : colorBg
-        radius: Math.min((customRadius >= 0 ? customRadius : Style.iRadiusL), width / 2)
+        radius: Math.min((customRadius >= 0 ? customRadius : root.theme.iRadiusL), width / 2)
         border.color: hovering ? colorBorderHover : colorBorder
-        border.width: Style.capsuleBorderWidth
+        border.width: root.theme.capsuleBorderWidth
 
         Behavior on color {
             ColorAnimation {
@@ -123,7 +124,7 @@ Item {
 
             anchors.centerIn: parent
             icon: "brand-docker"
-            color: dockerAvailable ? (hovering ? colorFgHover : colorFg) : AtmoColor.mOnSurfaceVariant
+            color: dockerAvailable ? (hovering ? colorFgHover : colorFg) : root.theme.mOnSurfaceVariant
         }
 
         Rectangle {

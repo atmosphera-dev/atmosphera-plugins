@@ -1,7 +1,7 @@
 {
   "id": "mimeapp-gui",
   "name": "MimeApp GUI",
-  "version": "1.0.14",
+  "version": "1.0.16",
   "minNoctaliaVersion": "4.1.2",
   "minAtmospheraVersion": "0.14.0",
   "author": "Mathew-D",

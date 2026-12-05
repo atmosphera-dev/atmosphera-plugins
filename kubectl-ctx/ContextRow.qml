@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,15 +13,15 @@ Item {
 
   signal activated(string name)
 
-  implicitHeight: Math.round(rowContent.implicitHeight + Style.marginS * 2)
+  implicitHeight: Math.round(rowContent.implicitHeight + root.theme.marginS * 2)
 
   Rectangle {
     anchors.fill: parent
-    radius: Style.radiusM
+    radius: root.theme.radiusM
     color: {
-      if (root.isActive) return Qt.alpha(AtmoColor.mPrimary, 0.15);
-      if (root.highlighted) return Qt.alpha(AtmoColor.mPrimary, 0.08);
-      if (hoverArea.containsMouse) return Qt.alpha(AtmoColor.mOnSurface, 0.06);
+      if (root.isActive) return Qt.alpha(root.theme.mPrimary, 0.15);
+      if (root.highlighted) return Qt.alpha(root.theme.mPrimary, 0.08);
+      if (hoverArea.containsMouse) return Qt.alpha(root.theme.mOnSurface, 0.06);
       return "transparent";
     }
   }
@@ -32,28 +32,28 @@ Item {
       left: parent.left
       right: parent.right
       verticalCenter: parent.verticalCenter
-      leftMargin: Style.marginM
-      rightMargin: Style.marginM
+      leftMargin: root.theme.marginM
+      rightMargin: root.theme.marginM
     }
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     // Active indicator dot
     Rectangle {
-      width: Math.round(Style.fontSizeS * 0.55)
+      width: Math.round(root.theme.fontSizeS * 0.55)
       height: width
       radius: width / 2
-      color: root.isActive ? AtmoColor.mPrimary : "transparent"
-      border.width: root.isActive ? 0 : Style.borderS
-      border.color: AtmoColor.mOnSurfaceVariant
+      color: root.isActive ? root.theme.mPrimary : "transparent"
+      border.width: root.isActive ? 0 : root.theme.borderS
+      border.color: root.theme.mOnSurfaceVariant
       opacity: root.isActive ? 1.0 : 0.4
       Layout.alignment: Qt.AlignVCenter
     }
 
     NText {
       text: root.contextName
-      pointSize: Style.fontSizeM
+      pointSize: root.theme.fontSizeM
       font.weight: root.isActive ? Font.DemiBold : Font.Normal
-      color: root.isActive ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+      color: root.isActive ? root.theme.mPrimary : root.theme.mOnSurface
       elide: Text.ElideRight
       Layout.fillWidth: true
       Layout.alignment: Qt.AlignVCenter
@@ -62,8 +62,8 @@ Item {
     AtmoIcon {
       visible: root.isActive
       icon: "check"
-      pointSize: Style.fontSizeM
-      color: AtmoColor.mPrimary
+      pointSize: root.theme.fontSizeM
+      color: root.theme.mPrimary
       Layout.alignment: Qt.AlignVCenter
     }
   }

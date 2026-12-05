@@ -5,6 +5,7 @@ import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   showBackground: false
   roundedCorners: false
@@ -16,15 +17,15 @@ DraggableDesktopWidget {
   readonly property bool colourChoice: widgetData?.colourChoice ?? true
 
     readonly property color dayColour: colourChoice
-      ? AtmoColor.resolveColorKey(widgetData?.dayColourChoice ?? "secondary")
+      ? root.theme.resolveColorKey(widgetData?.dayColourChoice ?? "secondary")
       : (widgetData?.dayColourPicker ?? "black")
 
     readonly property color dateColour: colourChoice
-      ? AtmoColor.resolveColorKey(widgetData?.dateColourChoice ?? "secondary")
+      ? root.theme.resolveColorKey(widgetData?.dateColourChoice ?? "secondary")
       : (widgetData?.dateColourPicker ?? "black")
 
     readonly property color timeColour: colourChoice
-      ? AtmoColor.resolveColorKey(widgetData?.timeColourChoice ?? "secondary")
+      ? root.theme.resolveColorKey(widgetData?.timeColourChoice ?? "secondary")
       : (widgetData?.timeColourPicker ?? "black")
 
   // Font
@@ -36,33 +37,33 @@ DraggableDesktopWidget {
   readonly property real timeFontSize: widgetData?.timeFontSize ?? 1.0
 
   readonly property real textOpacity: widgetData?.textOpacity ?? 1.0
-  readonly property real contentPadding: Math.round(Style.marginL * widgetScale)
+  readonly property real contentPadding: Math.round(root.theme.marginL * widgetScale)
 
   // Width = Max(FontWidth) + padding
   implicitWidth: Math.round(Math.max(
-      (Style.fontSizeXXL * dayFontSize) * 9,   
-      (Style.fontSizeM * dateFontSize) * 11, 
-      (Style.fontSizeM * timeFontSize) * 10
+      (root.theme.fontSizeXXL * dayFontSize) * 9,   
+      (root.theme.fontSizeM * dateFontSize) * 11, 
+      (root.theme.fontSizeM * timeFontSize) * 10
   ) * widgetScale + (contentPadding * 2))
 
 // Height = sum of fontSize + spacings + margins
   implicitHeight: Math.round((
-      ((Style.fontSizeXXL * dayFontSize) + 
-       (Style.fontSizeM * dateFontSize) + 
-       (Style.fontSizeM * timeFontSize)) 
+      ((root.theme.fontSizeXXL * dayFontSize) + 
+       (root.theme.fontSizeM * dateFontSize) + 
+       (root.theme.fontSizeM * timeFontSize)) 
       * widgetScale * 1.4 // distance between lines of text
-  ) + (Style.marginS * 2) + (contentPadding * 2))
+  ) + (root.theme.marginS * 2) + (contentPadding * 2))
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: Style.marginL
-    spacing: Style.marginS
+    anchors.margins: root.theme.marginL
+    spacing: root.theme.marginS
 
     NText {
         opacity: textOpacity
         text: timeNowFormat("dddd").toUpperCase()
-        font.pointSize: (Style.fontSizeXXL * dayFontSize) * widgetScale
-        minimumPointSize: Style.fontSizeM * widgetScale
+        font.pointSize: (root.theme.fontSizeXXL * dayFontSize) * widgetScale
+        minimumPointSize: root.theme.fontSizeM * widgetScale
         color: dayColour
         wrapMode: Text.WordWrap
         Layout.alignment: Qt.AlignHCenter
@@ -72,8 +73,8 @@ DraggableDesktopWidget {
       NText {
         opacity: textOpacity
         text: timeNowFormat("dd MMM yyyy").toUpperCase()
-        font.pointSize: (Style.fontSizeM * dateFontSize) * widgetScale
-        minimumPointSize: Style.fontSizeM * widgetScale
+        font.pointSize: (root.theme.fontSizeM * dateFontSize) * widgetScale
+        minimumPointSize: root.theme.fontSizeM * widgetScale
         color: dateColour
         wrapMode: Text.WordWrap
         Layout.alignment: Qt.AlignHCenter
@@ -83,8 +84,8 @@ DraggableDesktopWidget {
       NText {
         opacity: textOpacity
         text: "- " + timeNowFormat("h:mm AP") + " -"
-        font.pointSize: (Style.fontSizeM * timeFontSize) * widgetScale
-        minimumPointSize: Style.fontSizeM * widgetScale
+        font.pointSize: (root.theme.fontSizeM * timeFontSize) * widgetScale
+        minimumPointSize: root.theme.fontSizeM * widgetScale
         color: timeColour
         wrapMode: Text.WordWrap
         Layout.alignment: Qt.AlignHCenter

@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -95,8 +97,8 @@ Item {
 
   property bool applyToAll: false
   property var selectedMonitors: []
-  property real contentPreferredWidth: 360 * Style.uiScaleRatio
-  property real contentPreferredHeight: panelContent.implicitHeight + Style.margin2L
+  property real contentPreferredWidth: 360 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: panelContent.implicitHeight + root.theme.margin2L
 
   function toggleMonitor(monitorName) {
     if (root.selectedMonitors.includes(monitorName)) {
@@ -130,10 +132,10 @@ Item {
     width: root.contentPreferredWidth
     height: root.contentPreferredHeight
 
-    color: AtmoColor.mSurface
-    radius: Style.radiusL
+    color: root.theme.mSurface
+    radius: root.theme.radiusL
     border.width: 1
-    border.color: AtmoColor.mOutline
+    border.color: root.theme.mOutline
 
     // Inner Click Catcher (Prevents closing when clicking the panel itself)
     MouseArea {
@@ -144,31 +146,31 @@ Item {
     ColumnLayout {
       id: panelContent
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // Header
       NBox {
         Layout.fillWidth: true
-        implicitHeight: headerRow.implicitHeight + Style.margin2M
+        implicitHeight: headerRow.implicitHeight + root.theme.margin2M
 
         RowLayout {
           id: headerRow
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: "layout-grid"
-            pointSize: Style.fontSizeXL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXL
+            color: root.theme.mPrimary
           }
 
           NText {
             text: "Switch Layout"
-            pointSize: Style.fontSizeXL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeXL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
         }
@@ -180,8 +182,8 @@ Item {
 
         NText {
           text: "Apply to all monitors"
-          pointSize: Style.fontSizeL
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeL
+          color: root.theme.mOnSurfaceVariant
           Layout.fillWidth: true
         }
 
@@ -199,27 +201,27 @@ Item {
       // Monitor Selector (with drag-to-reorder)
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         opacity: root.applyToAll ? 0.6 : 1.0
         enabled: !root.applyToAll
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           NText {
             text: "Select monitors"
-            pointSize: Style.fontSizeL
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeL
+            color: root.theme.mOnSurfaceVariant
             Layout.fillWidth: true
           }
 
           // Subtle hint that items are draggable
           AtmoIcon {
             icon: "grip-vertical"
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
             opacity: 0.5
           }
         }
@@ -284,9 +286,9 @@ Item {
           Rectangle {
             id: dropIndicator
             width: 2
-            height: 36 * Style.uiScaleRatio
+            height: 36 * root.theme.uiScaleRatio
             radius: 1
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
             visible: monitorDragContainer.dragStarted && monitorDragContainer.dropTargetIndex !== -1
             z: 10
 
@@ -304,10 +306,10 @@ Item {
           // Floating ghost chip that follows the cursor
           Rectangle {
             id: dragGhost
-            width: ghostText.implicitWidth + Style.margin2M
-            height: 36 * Style.uiScaleRatio
-            radius: Style.radiusM
-            color: AtmoColor.mPrimary
+            width: ghostText.implicitWidth + root.theme.margin2M
+            height: 36 * root.theme.uiScaleRatio
+            radius: root.theme.radiusM
+            color: root.theme.mPrimary
             opacity: 0.85
             visible: false
             z: 20
@@ -316,16 +318,16 @@ Item {
             NText {
               id: ghostText
               anchors.centerIn: parent
-              pointSize: Style.fontSizeS
+              pointSize: root.theme.fontSizeS
               font.weight: Font.Medium
-              color: AtmoColor.mOnPrimary
+              color: root.theme.mOnPrimary
             }
           }
 
           Flow {
             id: monitorFlow
             width: parent.width
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             Repeater {
               id: monitorRepeater
@@ -336,8 +338,8 @@ Item {
                 required property int index
                 required property string modelData
 
-                width: chipRow.implicitWidth + (Style.marginM * 2)
-                height: 36 * Style.uiScaleRatio
+                width: chipRow.implicitWidth + (root.theme.marginM * 2)
+                height: 36 * root.theme.uiScaleRatio
 
                 property bool isSelected: root.applyToAll || root.selectedMonitors.includes(modelData)
                 property bool isDragging: monitorDragContainer.draggedIndex === index && monitorDragContainer.dragStarted
@@ -348,42 +350,42 @@ Item {
                   return dict[modelData] || ""
                 }
 
-                color: isSelected ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                radius: Style.radiusM
+                color: isSelected ? root.theme.mPrimary : root.theme.mSurfaceVariant
+                radius: root.theme.radiusM
                 border.width: 2
-                border.color: isSelected ? AtmoColor.mPrimary : AtmoColor.mOutline
+                border.color: isSelected ? root.theme.mPrimary : root.theme.mOutline
 
                 opacity: isDragging ? 0.35 : 1.0
                 scale: isDragging ? 0.95 : 1.0
 
-                Behavior on opacity { NumberAnimation { duration: Style.animationFast } }
-                Behavior on scale  { NumberAnimation { duration: Style.animationFast } }
+                Behavior on opacity { NumberAnimation { duration: root.theme.animationFast } }
+                Behavior on scale  { NumberAnimation { duration: root.theme.animationFast } }
 
                 RowLayout {
                   id: chipRow
                   anchors.centerIn: parent
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
 
                   // Drag handle
                   AtmoIcon {
                     icon: "grip-vertical"
-                    pointSize: Style.fontSizeS
-                    color: isSelected ? Qt.alpha(AtmoColor.mOnPrimary, 0.6) : AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeS
+                    color: isSelected ? Qt.alpha(root.theme.mOnPrimary, 0.6) : root.theme.mOnSurfaceVariant
                     opacity: 0.7
                   }
 
                   AtmoIcon {
                     visible: isSelected
                     icon: "check"
-                    pointSize: Style.fontSizeM
-                    color: AtmoColor.mOnPrimary
+                    pointSize: root.theme.fontSizeM
+                    color: root.theme.mOnPrimary
                   }
 
                   NText {
                     text: modelData
-                    color: isSelected ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                    color: isSelected ? root.theme.mOnPrimary : root.theme.mOnSurface
                     font.weight: Font.Medium
-                    pointSize: Style.fontSizeS
+                    pointSize: root.theme.fontSizeS
                   }
                 }
               }
@@ -455,9 +457,9 @@ Item {
                   if (refChip) {
                     var refMapped = refChip.mapToItem(monitorFlow, 0, 0)
                     if (newDrop < count) {
-                      dropIndicator.x = refMapped.x - dropIndicator.width - Style.marginXXS
+                      dropIndicator.x = refMapped.x - dropIndicator.width - root.theme.marginXXS
                     } else {
-                      dropIndicator.x = refMapped.x + refChip.width + Style.marginXXS
+                      dropIndicator.x = refMapped.x + refChip.width + root.theme.marginXXS
                     }
                     dropIndicator.y = refMapped.y + (refChip.height - dropIndicator.height) / 2
                   }
@@ -493,15 +495,16 @@ Item {
       Flow {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Repeater {
           model: root.layouts
 
           delegate: Rectangle {
+            required property var modelData
             id: layoutBtn
-            width: (root.contentPreferredWidth - Style.marginL * 2 - Style.marginS * 2) / 3
-            height: 56 * Style.uiScaleRatio
+            width: (root.contentPreferredWidth - root.theme.marginL * 2 - root.theme.marginS * 2) / 3
+            height: 56 * root.theme.uiScaleRatio
 
             property bool isActive: {
               if (root.selectedMonitors.length === 0) {
@@ -516,13 +519,13 @@ Item {
             }
             property bool isHovered: false
 
-            color: isActive ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-            radius: Style.radiusM
+            color: isActive ? root.theme.mPrimary : root.theme.mSurfaceVariant
+            radius: root.theme.radiusM
 
             Rectangle {
               anchors.fill: parent
               radius: parent.radius
-              color: isHovered && !isActive ? AtmoColor.mHover : "transparent"
+              color: isHovered && !isActive ? root.theme.mHover : "transparent"
               opacity: isHovered && !isActive ? 0.2 : 0
             }
 
@@ -533,16 +536,16 @@ Item {
               AtmoIcon {
                 Layout.alignment: Qt.AlignHCenter
                 icon: root.iconMap[modelData.code] || "layout-board"
-                pointSize: Style.fontSizeL
-                color: layoutBtn.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeL
+                color: layoutBtn.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface
               }
 
               NText {
                 Layout.alignment: Qt.AlignHCenter
                 text: modelData.name
-                color: layoutBtn.isActive ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                color: layoutBtn.isActive ? root.theme.mOnPrimary : root.theme.mOnSurface
                 font.weight: Font.Medium
-                pointSize: Style.fontSizeS
+                pointSize: root.theme.fontSizeS
               }
             }
 

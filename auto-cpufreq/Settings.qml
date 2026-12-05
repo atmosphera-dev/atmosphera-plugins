@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var refreshIntervalField: pluginApi?.field("refreshInterval") ?? null
@@ -19,7 +20,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -63,26 +64,26 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NText {
       text: pluginApi?.tr("settings.refresh.label")
-      pointSize: Style.fontSizeS
+      pointSize: root.theme.fontSizeS
       font.weight: Font.Medium
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
 
     NText {
       text: pluginApi?.tr("settings.refresh.desc")
-      pointSize: Style.fontSizeXS
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeXS
+      color: root.theme.mOnSurfaceVariant
       Layout.fillWidth: true
       wrapMode: Text.WordWrap
     }
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NPluginSettingsField {
         field: root.refreshIntervalField
@@ -100,10 +101,10 @@ ColumnLayout {
 
       NText {
         text: (root.editRefreshInterval / 1000).toFixed(1) + "s"
-        pointSize: Style.fontSizeS
+        pointSize: root.theme.fontSizeS
         font.family: Settings.data?.ui?.fontFixed ?? "monospace"
-        color: AtmoColor.mOnSurface
-        Layout.preferredWidth: 36 * Style.uiScaleRatio
+        color: root.theme.mOnSurface
+        Layout.preferredWidth: 36 * root.theme.uiScaleRatio
         horizontalAlignment: Text.AlignRight
       }
     }

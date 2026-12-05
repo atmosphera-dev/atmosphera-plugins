@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // ===== PROPERTIES =====
@@ -37,9 +37,9 @@ Rectangle {
     }
 
     // ===== APPEARANCE =====
-    color: AtmoColor.mSurface
-    radius: Style.radiusM
-    implicitHeight: cardLayout.implicitHeight + Style.marginM * 2
+    color: root.theme.mSurface
+    radius: root.theme.radiusM
+    implicitHeight: cardLayout.implicitHeight + root.theme.marginM * 2
 
     ColumnLayout {
         id: cardLayout
@@ -47,41 +47,41 @@ Rectangle {
             left: parent.left
             right: parent.right
             top: parent.top
-            margins: Style.marginM
+            margins: root.theme.marginM
         }
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         // ── Header Row ──────────────────────────────────────────────────────
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             // USB icon
             AtmoIcon {
                 icon: "usb"
-                pointSize: Style.fontSizeL
-                color: device?.isMounted ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                pointSize: root.theme.fontSizeL
+                color: device?.isMounted ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             }
 
             // Label + subtitle
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 NText {
                     Layout.fillWidth: true
                     text: root.displayLabel
-                    pointSize: Style.fontSizeM
+                    pointSize: root.theme.fontSizeM
                     font.weight: Font.Medium
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     elide: Text.ElideRight
                 }
 
                 NText {
                     Layout.fillWidth: true
                     text: root.displaySubtitle
-                    pointSize: Style.fontSizeXS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -89,17 +89,17 @@ Rectangle {
             // Mounted status badge
             Rectangle {
                 visible: device?.isMounted ?? false
-                width: statusLabel.implicitWidth + Style.marginS * 2
+                width: statusLabel.implicitWidth + root.theme.marginS * 2
                 height: statusLabel.implicitHeight + 4
                 radius: height / 2
-                color: Qt.tint(AtmoColor.mSurfaceVariant, Qt.alpha(AtmoColor.mPrimary, 0.16))
+                color: Qt.tint(root.theme.mSurfaceVariant, Qt.alpha(root.theme.mPrimary, 0.16))
 
                 NText {
                     id: statusLabel
                     anchors.centerIn: parent
                     text: pluginApi?.tr("device.mounted")
-                    pointSize: Style.fontSizeXXS
-                    color: AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeXXS
+                    color: root.theme.mOnSurface
                     font.weight: Font.Medium
                 }
             }
@@ -110,8 +110,8 @@ Rectangle {
             visible: device?.isMounted ?? false
             Layout.fillWidth: true
             text: device?.mountpoint || ""
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
             elide: Text.ElideMiddle
             font.family: "monospace"
         }
@@ -120,25 +120,25 @@ Rectangle {
         ColumnLayout {
             visible: device?.isMounted ?? false
             Layout.fillWidth: true
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             // Bar
             Rectangle {
                 Layout.fillWidth: true
-                height: Style.marginXS
+                height: root.theme.marginXS
                 radius: height / 2
-                color: Qt.alpha(AtmoColor.mOutline, 0.3)
+                color: Qt.alpha(root.theme.mOutline, 0.3)
 
                 Rectangle {
                     width: parent.width * Math.min((device?.usedPercent ?? 0) / 100, 1)
                     height: parent.height
                     radius: parent.radius
-                    color: (device?.usedPercent ?? 0) > 90 ? AtmoColor.mError
-                         : (device?.usedPercent ?? 0) > 75 ? AtmoColor.mTertiary
-                         : AtmoColor.mPrimary
+                    color: (device?.usedPercent ?? 0) > 90 ? root.theme.mError
+                         : (device?.usedPercent ?? 0) > 75 ? root.theme.mTertiary
+                         : root.theme.mPrimary
 
                     Behavior on width {
-                        NumberAnimation { duration: Style.animationNormal }
+                        NumberAnimation { duration: root.theme.animationNormal }
                     }
                 }
             }
@@ -151,8 +151,8 @@ Rectangle {
                     text: device?.usedSize ?? ""
                         ? pluginApi?.tr("device.used", { size: device?.usedSize ?? "" })
                         : pluginApi?.tr("device.loading")
-                    pointSize: Style.fontSizeXXS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXXS
+                    color: root.theme.mOnSurfaceVariant
                 }
 
                 Item { Layout.fillWidth: true }
@@ -161,8 +161,8 @@ Rectangle {
                     text: device?.freeSize ?? ""
                         ? pluginApi?.tr("device.free", { size: device?.freeSize ?? "" })
                         : ""
-                    pointSize: Style.fontSizeXXS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXXS
+                    color: root.theme.mOnSurfaceVariant
                 }
             }
         }
@@ -170,7 +170,7 @@ Rectangle {
         // ── Action Buttons ───────────────────────────────────────────────────
         RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             // Open in file browser (only when mounted)
             NButton {
@@ -187,11 +187,11 @@ Rectangle {
                 visible: device?.isMounted ?? false
                 icon: "copy"
                 tooltipText: pluginApi?.tr("device.action-copy-path")
-                baseSize: Style.baseWidgetSize * 0.8
-                colorBg: AtmoColor.mSurfaceVariant
-                colorFg: AtmoColor.mOnSurfaceVariant
-                colorBgHover: AtmoColor.mHover
-                colorFgHover: AtmoColor.mOnHover
+                baseSize: root.theme.baseWidgetSize * 0.8
+                colorBg: root.theme.mSurfaceVariant
+                colorFg: root.theme.mOnSurfaceVariant
+                colorBgHover: root.theme.mHover
+                colorFgHover: root.theme.mOnHover
                 colorBorder: "transparent"
                 colorBorderHover: "transparent"
                 onClicked: root.copyPathRequested(device.mountpoint)
@@ -212,11 +212,11 @@ Rectangle {
                 visible: device?.isMounted ?? false
                 icon: "plug-connected-x"
                 tooltipText: pluginApi?.tr("device.action-unmount")
-                baseSize: Style.baseWidgetSize * 0.8
-                colorBg: AtmoColor.mSurfaceVariant
-                colorFg: AtmoColor.mOnSurfaceVariant
-                colorBgHover: AtmoColor.mHover
-                colorFgHover: AtmoColor.mOnHover
+                baseSize: root.theme.baseWidgetSize * 0.8
+                colorBg: root.theme.mSurfaceVariant
+                colorFg: root.theme.mOnSurfaceVariant
+                colorBgHover: root.theme.mHover
+                colorFgHover: root.theme.mOnHover
                 colorBorder: "transparent"
                 colorBorderHover: "transparent"
                 onClicked: root.unmountRequested(device.path, root.displayLabel)
@@ -227,11 +227,11 @@ Rectangle {
                 tooltipApi: root.pluginApi
                 icon: "player-eject"
                 tooltipText: pluginApi?.tr("device.action-eject")
-                baseSize: Style.baseWidgetSize * 0.8
-                colorBg: AtmoColor.mSurfaceVariant
-                colorFg: AtmoColor.mOnSurfaceVariant
-                colorBgHover: AtmoColor.mError
-                colorFgHover: AtmoColor.mOnError
+                baseSize: root.theme.baseWidgetSize * 0.8
+                colorBg: root.theme.mSurfaceVariant
+                colorFg: root.theme.mOnSurfaceVariant
+                colorBgHover: root.theme.mError
+                colorFgHover: root.theme.mOnError
                 colorBorder: "transparent"
                 colorBorderHover: "transparent"
                 onClicked: root.ejectRequested(device.path, device.parentPath, root.displayLabel)

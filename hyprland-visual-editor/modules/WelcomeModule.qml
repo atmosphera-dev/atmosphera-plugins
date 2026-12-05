@@ -6,9 +6,9 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Widgets
-import qs.Commons
 
 NScrollView {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -23,26 +23,26 @@ NScrollView {
 
     Layout.fillWidth: true
     Layout.fillHeight: true
-    contentHeight: mainLayout.implicitHeight + (Style.marginXL * 2)
+    contentHeight: mainLayout.implicitHeight + (root.theme.marginXL * 2)
     clip: true
 
     ColumnLayout {
         id: mainLayout
         width: root.availableWidth
-        spacing: Style.marginXL
-        Layout.margins: Style.marginL
+        spacing: root.theme.marginXL
+        Layout.margins: root.theme.marginL
 
         ColumnLayout {
             Layout.fillWidth: true
-            Layout.topMargin: Style.marginXL
-            Layout.bottomMargin: Style.marginM
+            Layout.topMargin: root.theme.marginXL
+            Layout.bottomMargin: root.theme.marginM
             Layout.alignment: Qt.AlignHCenter
 
             Image {
                 source: "../assets/owl_neon.png"
                 fillMode: Image.PreserveAspectFit
-                Layout.preferredHeight: 400 * Style.uiScaleRatio
-                Layout.preferredWidth: 600 * Style.uiScaleRatio
+                Layout.preferredHeight: 400 * root.theme.uiScaleRatio
+                Layout.preferredWidth: 600 * root.theme.uiScaleRatio
                 Layout.alignment: Qt.AlignHCenter
                 smooth: true
             }
@@ -51,25 +51,26 @@ NScrollView {
         NDivider { Layout.fillWidth: true }
 
         ProCard {
+            theme: root.theme
             title: pluginApi?.tr("welcome.activation_title")
             iconName: "power"
-            accentColor: root.isSystemActive ? AtmoColor.mPrimary : AtmoColor.mError
+            accentColor: root.isSystemActive ? root.theme.mPrimary : root.theme.mError
             description: root.isSystemActive
                 ? (pluginApi?.tr("welcome.system_active"))
                 : (pluginApi?.tr("welcome.system_inactive"))
 
             extraContent: ColumnLayout {
-                spacing: Style.marginM
+                spacing: root.theme.marginM
                 Layout.fillWidth: true
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.margins: Style.marginM
+                    Layout.margins: root.theme.marginM
                     NText {
                         text: pluginApi?.tr("welcome.enable_label")
                         font.weight: Font.Bold
-                        pointSize: Style.fontSizeL
-                        color: AtmoColor.mOnSurface
+                        pointSize: root.theme.fontSizeL
+                        color: root.theme.mOnSurface
                     }
                     Item { Layout.fillWidth: true }
                     
@@ -97,25 +98,25 @@ NScrollView {
                 NBox {
                     visible: !root.isSystemActive
                     Layout.fillWidth: true
-                    implicitHeight: warnCol.implicitHeight + (Style.marginM * 2)
-                    color: Qt.alpha(AtmoColor.mError, 0.08)
-                    radius: Style.radiusM
-                    border.color: Qt.alpha(AtmoColor.mError, 0.3)
-                    border.width: Style.borderS
+                    implicitHeight: warnCol.implicitHeight + (root.theme.marginM * 2)
+                    color: Qt.alpha(root.theme.mError, 0.08)
+                    radius: root.theme.radiusM
+                    border.color: Qt.alpha(root.theme.mError, 0.3)
+                    border.width: root.theme.borderS
                     RowLayout {
                         id: warnCol
-                        anchors.fill: parent; anchors.margins: Style.marginM; spacing: Style.marginM
-                        AtmoIcon { icon: "alert-circle"; color: AtmoColor.mError; pointSize: Style.fontSizeXL; Layout.alignment: Qt.AlignTop }
+                        anchors.fill: parent; anchors.margins: root.theme.marginM; spacing: root.theme.marginM
+                        AtmoIcon { icon: "alert-circle"; color: root.theme.mError; pointSize: root.theme.fontSizeXL; Layout.alignment: Qt.AlignTop }
                         ColumnLayout {
-                            Layout.fillWidth: true; spacing: Style.marginXS
+                            Layout.fillWidth: true; spacing: root.theme.marginXS
                             NText {
                                 text: pluginApi?.tr("welcome.warning.title")
-                                font.weight: Font.Bold; color: AtmoColor.mError; pointSize: Style.fontSizeS
+                                font.weight: Font.Bold; color: root.theme.mError; pointSize: root.theme.fontSizeS
                             }
                             NImageText {
                                 tooltipApi: root.pluginApi
                                 text: pluginApi?.tr("welcome.warning.text")
-                                color: AtmoColor.mOnSurfaceVariant; wrapMode: Text.WordWrap; format: "rich"; Layout.fillWidth: true; pointSize: Style.fontSizeS
+                                color: root.theme.mOnSurfaceVariant; wrapMode: Text.WordWrap; format: "rich"; Layout.fillWidth: true; pointSize: root.theme.fontSizeS
                             }
                         }
                     }
@@ -124,11 +125,12 @@ NScrollView {
         }
 
         ProCard {
+            theme: root.theme
             title: pluginApi?.tr("welcome.features.title")
-            iconName: "star"; accentColor: AtmoColor.mTertiary
+            iconName: "star"; accentColor: root.theme.mTertiary
             description: pluginApi?.tr("welcome.features.description")
             extraContent: ColumnLayout {
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
                 Repeater {
                     model: [
                         "welcome.features.list.fluid_anim",
@@ -138,27 +140,28 @@ NScrollView {
                     ]
                     delegate: RowLayout {
                       required property var modelData
-                        spacing: Style.marginS
-                        AtmoIcon { icon: "check"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeM }
-                        NImageText { tooltipApi: root.pluginApi; text: pluginApi?.tr(modelData); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeS; format: "rich" }
+                        spacing: root.theme.marginS
+                        AtmoIcon { icon: "check"; color: root.theme.mPrimary; pointSize: root.theme.fontSizeM }
+                        NImageText { tooltipApi: root.pluginApi; text: pluginApi?.tr(modelData); color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeS; format: "rich" }
                     }
                 }
             }
         }
         
         ProCard {
+            theme: root.theme
             title: pluginApi?.tr("welcome.docs.title")
-            iconName: "book"; accentColor: AtmoColor.mSecondary
+            iconName: "book"; accentColor: root.theme.mSecondary
             description: pluginApi?.tr("welcome.docs.description")
             extraContent: ColumnLayout {
-                spacing: Style.marginL
+                spacing: root.theme.marginL
                 NImageText {
                     tooltipApi: root.pluginApi
-                    Layout.fillWidth: true; wrapMode: Text.Wrap; color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeS; format: "rich"
+                    Layout.fillWidth: true; wrapMode: Text.Wrap; color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeS; format: "rich"
                     text: pluginApi?.tr("welcome.docs.summary")
                 }
                 RowLayout {
-                    spacing: Style.marginM; Layout.fillWidth: true
+                    spacing: root.theme.marginM; Layout.fillWidth: true
                     NButton {
                         text: pluginApi?.tr("welcome.docs.btn_readme")
                         icon: "external-link"; Layout.fillWidth: true
@@ -174,11 +177,12 @@ NScrollView {
         }
 
         ProCard {
+            theme: root.theme
             title: pluginApi?.tr("welcome.credits.title")
-            iconName: "heart"; accentColor: AtmoColor.mOutline
+            iconName: "heart"; accentColor: root.theme.mOutline
             description: pluginApi?.tr("welcome.credits.description")
             extraContent: ColumnLayout {
-                spacing: Style.marginM
+                spacing: root.theme.marginM
                 NButton {
                     text: pluginApi?.tr("welcome.credits.btn_hyde")
                     icon: "brand-github"; Layout.fillWidth: true
@@ -186,14 +190,14 @@ NScrollView {
                 }
                 NDivider { Layout.fillWidth: true }
                 RowLayout {
-                    spacing: Style.marginM
-                    AtmoIcon { icon: "code"; color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeL }
+                    spacing: root.theme.marginM
+                    AtmoIcon { icon: "code"; color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeL }
                     ColumnLayout {
-                        spacing: Style.marginXS
+                        spacing: root.theme.marginXS
                         NText { text: pluginApi?.tr("welcome.credits.ai_title"); font.weight: Font.Bold }
                         NText {
                             text: pluginApi?.tr("welcome.credits.ai_desc")
-                            color: AtmoColor.mOnSurfaceVariant; wrapMode: Text.Wrap; Layout.fillWidth: true; pointSize: Style.fontSizeS
+                            color: root.theme.mOnSurfaceVariant; wrapMode: Text.Wrap; Layout.fillWidth: true; pointSize: root.theme.fontSizeS
                         }
                     }
                 }
@@ -202,23 +206,24 @@ NScrollView {
     }
 
     component ProCard : NBox {
+        property var theme
         id: cardRoot
         property string title; property string iconName; property string description
         property color accentColor; property Component extraContent: null
-        Layout.fillWidth: true; Layout.leftMargin: Style.marginL; Layout.rightMargin: Style.marginL
-        implicitHeight: cardCol.implicitHeight + (Style.marginL * 2)
-        radius: Style.radiusM
-        border.color: Qt.alpha(accentColor, 0.3); border.width: Style.borderM
+        Layout.fillWidth: true; Layout.leftMargin: cardRoot.theme.marginL; Layout.rightMargin: cardRoot.theme.marginL
+        implicitHeight: cardCol.implicitHeight + (cardRoot.theme.marginL * 2)
+        radius: cardRoot.theme.radiusM
+        border.color: Qt.alpha(accentColor, 0.3); border.width: cardRoot.theme.borderM
         color: Qt.alpha(accentColor, 0.03)
         ColumnLayout {
-            id: cardCol; anchors.fill: parent; anchors.margins: Style.marginL; spacing: Style.marginM
+            id: cardCol; anchors.fill: parent; anchors.margins: cardRoot.theme.marginL; spacing: cardRoot.theme.marginM
             RowLayout {
-                spacing: Style.marginM
-                AtmoIcon { icon: iconName; color: accentColor; pointSize: Style.fontSizeL }
-                NText { text: cardRoot.title; font.weight: Font.Bold; pointSize: Style.fontSizeL }
+                spacing: cardRoot.theme.marginM
+                AtmoIcon { icon: iconName; color: accentColor; pointSize: cardRoot.theme.fontSizeL }
+                NText { text: cardRoot.title; font.weight: Font.Bold; pointSize: cardRoot.theme.fontSizeL }
             }
             NDivider { Layout.fillWidth: true; opacity: 0.2 }
-            NImageText { tooltipApi: root.pluginApi; text: cardRoot.description; color: AtmoColor.mOnSurface; wrapMode: Text.WordWrap; Layout.fillWidth: true; format: "rich" }
+            NImageText { tooltipApi: root.pluginApi; text: cardRoot.description; color: cardRoot.theme.mOnSurface; wrapMode: Text.WordWrap; Layout.fillWidth: true; format: "rich" }
             Loader { active: extraContent !== null; sourceComponent: extraContent; Layout.fillWidth: true }
         }
     }

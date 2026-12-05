@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
@@ -30,7 +30,7 @@ DraggableDesktopWidget {
 
     function getTempColor(tempString) {
         let val = parseFloat(tempString.replace(/[^\d.]/g, ''));
-        if (isNaN(val)) return AtmoColor.mOnSurface;
+        if (isNaN(val)) return root.theme.mOnSurface;
         if (val >= 80) return "#ff5555"; // Red
         if (val >= 65) return "#f1fa8c"; // Yellow
         return "#50fa7b";                // Green
@@ -142,14 +142,14 @@ DraggableDesktopWidget {
     // --- UI Layout ---
     Rectangle {
         anchors.fill: parent
-        color: AtmoColor.mSurface
+        color: root.theme.mSurface
         opacity: 0.85
-        radius: Style.radiusM
+        radius: root.theme.radiusM
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Style.marginL
-            spacing: Style.marginS
+            anchors.margins: root.theme.marginL
+            spacing: root.theme.marginS
 
             GridLayout {
                 columns: 2
@@ -159,14 +159,14 @@ DraggableDesktopWidget {
                 // System
                 NText {
                     text: pluginApi?.tr("widget.distribution")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.distroVal
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }
@@ -174,14 +174,14 @@ DraggableDesktopWidget {
                 // Kernel
                 NText {
                     text: pluginApi?.tr("widget.kernel")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.kernelVal
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }
@@ -189,14 +189,14 @@ DraggableDesktopWidget {
                 // Uptime
                 NText {
                     text: pluginApi?.tr("widget.uptime")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.uptimeVal
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }
@@ -205,52 +205,52 @@ DraggableDesktopWidget {
                 // CPU Label
                 NText {
                     text: pluginApi?.tr("widget.cpu")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
 
                 // CPU Values aligned to the right
                 Row {
                     Layout.fillWidth: true
                     layoutDirection: Qt.RightToLeft
-                    spacing: Style.marginS // Using Style singleton instead of hardcoded 4
+                    spacing: root.theme.marginS // Using Style singleton instead of hardcoded 4
 
                     // Temperature (Colored via native property)
                     NText {
                         text: root.cpuTemp
                         color: root.getTempColor(root.cpuTemp)
                         font.bold: true
-                        font.pointSize: Style.fontSizeL * widgetScale
+                        font.pointSize: root.theme.fontSizeL * widgetScale
                     }
 
                     // Separator (Translated)
                     NText {
                         // Ensure "widget.separator_at" is defined in your i18n files as "@"
                         text: pluginApi?.tr("widget.separator_at")
-                        color: AtmoColor.mOnSurface
-                        font.pointSize: Style.fontSizeL * widgetScale
+                        color: root.theme.mOnSurface
+                        font.pointSize: root.theme.fontSizeL * widgetScale
                     }
 
                     // Usage
                     NText {
                         text: root.cpuUsage
-                        color: AtmoColor.mOnSurface
+                        color: root.theme.mOnSurface
                         font.bold: true
-                        font.pointSize: Style.fontSizeL * widgetScale
+                        font.pointSize: root.theme.fontSizeL * widgetScale
                     }
                 }
 
                 // Memory
                 NText {
                     text: pluginApi?.tr("widget.memory")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.memUsage
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }
@@ -258,14 +258,14 @@ DraggableDesktopWidget {
                 // Root Disk
                 NText {
                     text: pluginApi?.tr("widget.disk_root")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.rootDisk
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }
@@ -273,14 +273,14 @@ DraggableDesktopWidget {
                 // Home Disk
                 NText {
                     text: pluginApi?.tr("widget.disk_home")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.homeDisk
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }
@@ -295,14 +295,14 @@ DraggableDesktopWidget {
                 // LAN
                 NText {
                     text: pluginApi?.tr("widget.lanaddress")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.lanaddressVal
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }
@@ -310,14 +310,14 @@ DraggableDesktopWidget {
                 // IP
                 NText {
                     text: pluginApi?.tr("widget.ipaddress")
-                    color: AtmoColor.mOnSurfaceVariant
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    color: root.theme.mOnSurfaceVariant
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                 }
                 NText {
                     text: root.ipaddressVal
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     font.bold: true
-                    font.pointSize: Style.fontSizeL * widgetScale
+                    font.pointSize: root.theme.fontSizeL * widgetScale
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                 }

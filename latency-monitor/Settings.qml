@@ -7,6 +7,7 @@ import qs.Widgets
 import "ThresholdPolicy.js" as ThresholdPolicy
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -34,7 +35,7 @@ ColumnLayout {
   readonly property var valueHosts: root.hostsField?.value ?? defaults.hosts
   readonly property bool valueAnimations: root.animationsField?.value ?? defaults.animations
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NHeader {
     label: pluginApi?.tr("settings.hosts.header")
@@ -48,13 +49,13 @@ ColumnLayout {
       required property var modelData
       required property int index
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NPluginSettingsField {
         field: root.hostsField
         NTextInput {
           tooltipApi: root.pluginApi
-          Layout.preferredWidth: 120 * Style.uiScaleRatio
+          Layout.preferredWidth: 120 * root.theme.uiScaleRatio
           label: index === 0 ? pluginApi?.tr("settings.hosts.name") : ""
           placeholderText: "Name"
           text: modelData.name
@@ -88,7 +89,7 @@ ColumnLayout {
       AtmoIconButton {
         tooltipApi: root.pluginApi
         Layout.alignment: Qt.AlignBottom
-        Layout.bottomMargin: Style.marginS
+        Layout.bottomMargin: root.theme.marginS
         icon: "trash"
         tooltipText: pluginApi?.tr("settings.hosts.remove")
         enabled: root.valueHosts.length > 1
@@ -103,12 +104,12 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NTextInput {
       id: addNameField
       tooltipApi: root.pluginApi
-      Layout.preferredWidth: 120 * Style.uiScaleRatio
+      Layout.preferredWidth: 120 * root.theme.uiScaleRatio
       placeholderText: pluginApi?.tr("settings.hosts.namePlaceholder")
     }
 
@@ -122,7 +123,7 @@ ColumnLayout {
     AtmoIconButton {
       tooltipApi: root.pluginApi
       Layout.alignment: Qt.AlignBottom
-      Layout.bottomMargin: Style.marginS
+      Layout.bottomMargin: root.theme.marginS
       icon: "plus"
       tooltipText: pluginApi?.tr("settings.hosts.add")
       enabled: addNameField.text.trim() !== "" && addAddrField.text.trim() !== ""
@@ -175,19 +176,19 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NText {
       text: pluginApi?.tr("settings.interval.label")
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurface
       Layout.fillWidth: true
     }
 
     NText {
       text: root.valueIntervalSeconds + " s"
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mSecondary
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mSecondary
       font.family: "monospace"
     }
   }
@@ -217,16 +218,16 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     NText {
       text: pluginApi?.tr("settings.thresholds.good")
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurface
       Layout.fillWidth: true
     }
     NText {
       text: root.valueThresholdGood + " ms"
-      pointSize: Style.fontSizeS
+      pointSize: root.theme.fontSizeS
       color: root.valueColorGood
       font.family: "monospace"
     }
@@ -247,16 +248,16 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     NText {
       text: pluginApi?.tr("settings.thresholds.warning")
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurface
       Layout.fillWidth: true
     }
     NText {
       text: root.valueThresholdWarning + " ms"
-      pointSize: Style.fontSizeS
+      pointSize: root.theme.fontSizeS
       color: root.valueColorWarning
       font.family: "monospace"
     }
@@ -281,7 +282,7 @@ ColumnLayout {
 
   NHeader {
     label: pluginApi?.tr("settings.display.header")
-    Layout.bottomMargin: -Style.marginM
+    Layout.bottomMargin: -root.theme.marginM
   }
 
   NPluginSettingsField {

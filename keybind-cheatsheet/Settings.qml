@@ -4,10 +4,10 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "." as Local
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   spacing: 0
 
@@ -188,7 +188,7 @@ ColumnLayout {
   NTabBar {
     id: tabBar
     Layout.fillWidth: true
-    Layout.bottomMargin: Style.marginM
+    Layout.bottomMargin: root.theme.marginM
     distributeEvenly: true
     currentIndex: tabView.currentIndex
 
@@ -208,7 +208,7 @@ ColumnLayout {
 
   Item {
     Layout.fillWidth: true
-    Layout.preferredHeight: Style.marginS
+    Layout.preferredHeight: root.theme.marginS
   }
 
   // ============ TAB VIEW ============
@@ -219,52 +219,52 @@ ColumnLayout {
     // ============ TAB 1: GENERAL ============
     ColumnLayout {
       id: generalTab
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       // Header
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.title")
-        pointSize: Style.fontSizeXXL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeXXL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.description")
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeM
+        color: root.theme.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeM
         wrapMode: Text.WordWrap
       }
 
       // ===== Window Size =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: sizeContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: sizeContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: sizeContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.window-size")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NText {
               text: pluginApi?.tr("settings.width")
-              color: AtmoColor.mOnSurface
-              pointSize: Style.fontSizeM
+              color: root.theme.mOnSurface
+              pointSize: root.theme.fontSizeM
               Layout.preferredWidth: 120
             }
 
@@ -273,8 +273,8 @@ ColumnLayout {
               NTextInput {
                 id: widthInput
                 tooltipApi: root.pluginApi
-                Layout.preferredWidth: 100 * Style.uiScaleRatio
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredWidth: 100 * root.theme.uiScaleRatio
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 text: root.editWindowWidth.toString()
                 onEditCommitted: {
                   var val = parseInt(text);
@@ -287,18 +287,18 @@ ColumnLayout {
 
             NText {
               text: pluginApi?.tr("settings.width-range")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
             }
           }
 
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NText {
               text: pluginApi?.tr("settings.height")
-              color: AtmoColor.mOnSurface
-              pointSize: Style.fontSizeM
+              color: root.theme.mOnSurface
+              pointSize: root.theme.fontSizeM
               Layout.preferredWidth: 120
             }
 
@@ -319,8 +319,8 @@ ColumnLayout {
               NTextInput {
                 id: heightInput
                 tooltipApi: root.pluginApi
-                Layout.preferredWidth: 100 * Style.uiScaleRatio
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredWidth: 100 * root.theme.uiScaleRatio
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 text: root.editWindowHeight.toString()
                 enabled: !autoHeightToggle.checked
                 opacity: enabled ? 1.0 : 0.5
@@ -335,8 +335,8 @@ ColumnLayout {
 
             NText {
               text: pluginApi?.tr("settings.height-range")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
               opacity: autoHeightToggle.checked ? 0.5 : 1.0
             }
           }
@@ -344,8 +344,8 @@ ColumnLayout {
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.auto-height-hint")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             wrapMode: Text.WordWrap
           }
         }
@@ -354,38 +354,38 @@ ColumnLayout {
       // ===== Layout (Columns) =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: columnContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: columnContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: columnContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.layout")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NText {
               text: pluginApi?.tr("settings.columns")
-              color: AtmoColor.mOnSurface
-              pointSize: Style.fontSizeM
+              color: root.theme.mOnSurface
+              pointSize: root.theme.fontSizeM
             }
 
             NPluginSettingsField {
               field: root.columnCountField
               NComboBox {
                 id: columnCombo
-                Layout.preferredWidth: 150 * Style.uiScaleRatio
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredWidth: 150 * root.theme.uiScaleRatio
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 model: ListModel {
                   ListElement {
                     name: "1"
@@ -415,8 +415,8 @@ ColumnLayout {
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.columns-hint")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             wrapMode: Text.WordWrap
           }
         }
@@ -425,21 +425,21 @@ ColumnLayout {
       // ===== Parsing Options =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: parsingContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: parsingContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: parsingContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.parsing-options")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           NPluginSettingsField {
@@ -471,7 +471,7 @@ ColumnLayout {
           // Bind override management (custom descriptions / hidden binds)
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             function overrideCount(kind) {
               var o = root.editBindOverrides;
@@ -491,15 +491,15 @@ ColumnLayout {
                                     "hidden": parent.overrideCount("hidden"),
                                     "custom": parent.overrideCount("desc")
                                   })
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
               wrapMode: Text.WordWrap
             }
 
             NPluginSettingsField {
               field: root.bindOverridesField
               RowLayout {
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NButton {
                   text: pluginApi?.tr("settings.restore-hidden")
@@ -534,13 +534,13 @@ ColumnLayout {
           }
 
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             visible: root.editSplitLargeWorkspaceCategory
 
             NText {
               text: pluginApi?.tr("settings.split-threshold")
-              color: AtmoColor.mOnSurface
-              pointSize: Style.fontSizeM
+              color: root.theme.mOnSurface
+              pointSize: root.theme.fontSizeM
               Layout.fillWidth: true
             }
 
@@ -549,7 +549,7 @@ ColumnLayout {
               NSpinBox {
                 id: workspaceThreshold
                 objectName: "settings-range-editWorkspaceSplitThreshold"
-                Layout.preferredWidth: 140 * Style.uiScaleRatio
+                Layout.preferredWidth: 140 * root.theme.uiScaleRatio
                 value: root.editWorkspaceSplitThreshold
                 from: 4
                 to: 50
@@ -566,46 +566,46 @@ ColumnLayout {
       // ===== Configuration Files =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: pathsContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: pathsContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: pathsContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.config-paths")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.config-paths-description")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             wrapMode: Text.WordWrap
           }
 
           ColumnLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             RowLayout {
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               AtmoIcon {
                 icon: "keyboard"
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mOnSurface
               }
               NText {
                 text: pluginApi?.tr("settings.mod-var")
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
+                font.weight: root.theme.fontWeightBold
               }
             }
 
@@ -615,7 +615,7 @@ ColumnLayout {
                 id: modVarInput
                 tooltipApi: root.pluginApi
                 Layout.fillWidth: true
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 text: root.editModKeyVariable
                 placeholderText: "$mod"
                 onEditCommitted: {
@@ -628,8 +628,8 @@ ColumnLayout {
             NText {
               Layout.fillWidth: true
               text: pluginApi?.tr("settings.mod-var-hint")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
               wrapMode: Text.WordWrap
             }
           }
@@ -637,25 +637,25 @@ ColumnLayout {
           Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: AtmoColor.mOutline
+            color: root.theme.mOutline
             opacity: 0.3
           }
 
           ColumnLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             RowLayout {
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               AtmoIcon {
                 icon: "terminal"
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mPrimary
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mPrimary
               }
               NText {
                 text: pluginApi?.tr("settings.hyprland-path")
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
+                font.weight: root.theme.fontWeightBold
               }
             }
 
@@ -665,7 +665,7 @@ ColumnLayout {
                 id: hyprlandPathInput
                 tooltipApi: root.pluginApi
                 Layout.fillWidth: true
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 text: root.editHyprlandConfigPath
                 placeholderText: "~/.config/hypr/hyprland.conf"
                 onEditCommitted: {
@@ -678,8 +678,8 @@ ColumnLayout {
             NText {
               Layout.fillWidth: true
               text: pluginApi?.tr("settings.hyprland-format-hint")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
               wrapMode: Text.WordWrap
             }
           }
@@ -687,26 +687,26 @@ ColumnLayout {
           Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: AtmoColor.mOutline
+            color: root.theme.mOutline
             opacity: 0.3
           }
 
           // Hyprland Lua path + parser mode (Hyprland 0.55+)
           ColumnLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             RowLayout {
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               AtmoIcon {
                 icon: "terminal"
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mPrimary
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mPrimary
               }
               NText {
                 text: pluginApi?.tr("settings.hyprland-lua-path")
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
+                font.weight: root.theme.fontWeightBold
               }
             }
 
@@ -716,7 +716,7 @@ ColumnLayout {
                 id: hyprlandLuaPathInput
                 tooltipApi: root.pluginApi
                 Layout.fillWidth: true
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 text: root.editHyprlandLuaConfigPath
                 placeholderText: "~/.config/hypr/hyprland.lua"
                 onEditCommitted: {
@@ -727,18 +727,18 @@ ColumnLayout {
             }
 
             RowLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
               NText {
                 text: pluginApi?.tr("settings.hyprland-parser-mode")
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
               }
               NPluginSettingsField {
                 field: root.hyprlandParserModeField
                 NComboBox {
                   id: parserModeCombo
-                  Layout.preferredWidth: 180 * Style.uiScaleRatio
-                  Layout.preferredHeight: Style.baseWidgetSize
+                  Layout.preferredWidth: 180 * root.theme.uiScaleRatio
+                  Layout.preferredHeight: root.theme.baseWidgetSize
                   model: ListModel {
                     ListElement {
                       name: "Auto"
@@ -764,8 +764,8 @@ ColumnLayout {
             NText {
               Layout.fillWidth: true
               text: pluginApi?.tr("settings.hyprland-lua-hint")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
               wrapMode: Text.WordWrap
             }
           }
@@ -773,25 +773,25 @@ ColumnLayout {
           Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: AtmoColor.mOutline
+            color: root.theme.mOutline
             opacity: 0.3
           }
 
           ColumnLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             RowLayout {
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               AtmoIcon {
                 icon: "layout"
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mSecondary
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mSecondary
               }
               NText {
                 text: pluginApi?.tr("settings.niri-path")
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
+                font.weight: root.theme.fontWeightBold
               }
             }
 
@@ -801,7 +801,7 @@ ColumnLayout {
                 id: niriPathInput
                 tooltipApi: root.pluginApi
                 Layout.fillWidth: true
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 text: root.editNiriConfigPath
                 placeholderText: "~/.config/niri/config.kdl"
                 onEditCommitted: {
@@ -814,8 +814,8 @@ ColumnLayout {
             NText {
               Layout.fillWidth: true
               text: pluginApi?.tr("settings.niri-format-hint")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
               wrapMode: Text.WordWrap
             }
           }
@@ -823,25 +823,25 @@ ColumnLayout {
           Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: AtmoColor.mOutline
+            color: root.theme.mOutline
             opacity: 0.3
           }
 
           ColumnLayout {
-            spacing: Style.marginXS
+            spacing: root.theme.marginXS
 
             RowLayout {
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               AtmoIcon {
                 icon: "terminal"
-                pointSize: Style.fontSizeM
-                color: AtmoColor.mTertiary
+                pointSize: root.theme.fontSizeM
+                color: root.theme.mTertiary
               }
               NText {
                 text: pluginApi?.tr("settings.mango-path")
-                color: AtmoColor.mOnSurface
-                pointSize: Style.fontSizeM
-                font.weight: Style.fontWeightBold
+                color: root.theme.mOnSurface
+                pointSize: root.theme.fontSizeM
+                font.weight: root.theme.fontWeightBold
               }
             }
 
@@ -851,7 +851,7 @@ ColumnLayout {
                 id: mangoPathInput
                 tooltipApi: root.pluginApi
                 Layout.fillWidth: true
-                Layout.preferredHeight: Style.baseWidgetSize
+                Layout.preferredHeight: root.theme.baseWidgetSize
                 text: root.editMangoConfigPath
                 placeholderText: "~/.config/mango/config.conf"
                 onEditCommitted: {
@@ -864,8 +864,8 @@ ColumnLayout {
             NText {
               Layout.fillWidth: true
               text: pluginApi?.tr("settings.mango-format-hint")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
               wrapMode: Text.WordWrap
             }
           }
@@ -875,25 +875,25 @@ ColumnLayout {
       // ===== Actions =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: actionsContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: actionsContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: actionsContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.actions")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           RowLayout {
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NButton {
               text: pluginApi?.tr("settings.refresh-keybinds")
@@ -943,45 +943,45 @@ ColumnLayout {
       // ===== Keybind Setup =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: keybindContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: keybindContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: keybindContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.keybind-setup")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.keybind-setup-description")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             wrapMode: Text.WordWrap
           }
 
           Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: commandText.implicitHeight + Style.marginS * 2
-            color: AtmoColor.mSurface
-            radius: Style.radiusS
+            Layout.preferredHeight: commandText.implicitHeight + root.theme.marginS * 2
+            color: root.theme.mSurface
+            radius: root.theme.radiusS
 
             NText {
               id: commandText
               anchors.fill: parent
-              anchors.margins: Style.marginS
+              anchors.margins: root.theme.marginS
               text: pluginApi?.tr("settings.keybind-ipc-command")
               font.family: "monospace"
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mPrimary
+              pointSize: root.theme.fontSizeS
+              color: root.theme.mPrimary
               wrapMode: Text.WrapAnywhere
             }
           }
@@ -989,31 +989,31 @@ ColumnLayout {
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.keybind-example-hyprland")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
             wrapMode: Text.WordWrap
           }
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.keybind-example-niri")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
             wrapMode: Text.WordWrap
           }
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.keybind-example-mango")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
             wrapMode: Text.WordWrap
           }
         }
       }
 
       Item {
-        Layout.preferredHeight: Style.marginL
+        Layout.preferredHeight: root.theme.marginL
       }
     }
     // ============ END TAB 1 ============
@@ -1021,105 +1021,117 @@ ColumnLayout {
     // ============ TAB 2: APPEARANCE ============
     ColumnLayout {
       id: appearanceTab
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       // Header
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.appearance-section")
-        pointSize: Style.fontSizeXXL
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeXXL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.appearance-description")
-        color: AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeM
+        color: root.theme.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeM
         wrapMode: Text.WordWrap
       }
 
       // ===== Live Preview =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: previewContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: previewContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: previewContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.preview-section")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           Flow {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             Local.PreviewBadge {
+              theme: root.theme
               label: "Super"
-              bg: root.valueKeyColorSuper || AtmoColor.mPrimary
+              bg: root.valueKeyColorSuper || root.theme.mPrimary
               fg: root.valueKeyTextSuper || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "Ctrl"
-              bg: root.valueKeyColorCtrl || AtmoColor.mSecondary
+              bg: root.valueKeyColorCtrl || root.theme.mSecondary
               fg: root.valueKeyTextCtrl || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "Shift"
-              bg: root.valueKeyColorShift || AtmoColor.mTertiary
+              bg: root.valueKeyColorShift || root.theme.mTertiary
               fg: root.valueKeyTextShift || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "Alt"
               bg: root.valueKeyColorAlt
               fg: root.valueKeyTextAlt || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "XF86Audio"
               bg: root.valueKeyColorXF86
               fg: root.valueKeyTextXF86 || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "Print"
               bg: root.valueKeyColorPrint
               fg: root.valueKeyTextPrint || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "1-9"
               bg: root.valueKeyColorNumeric
               fg: root.valueKeyTextNumeric || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "mouse:272"
               bg: root.valueKeyColorMouse
               fg: root.valueKeyTextMouse || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: "Q"
               bg: root.valueKeyColorDefault
               fg: root.valueKeyTextDefault || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: root.valueKeyLabelMod3 || "Mod3"
               bg: root.valueKeyColorMod3 || root.valueKeyColorDefault
               fg: root.valueKeyTextMod3 || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: root.valueKeyLabelMod2 || "Mod2"
               bg: root.valueKeyColorMod2 || root.valueKeyColorDefault
               fg: root.valueKeyTextMod2 || root.valueKeyLabelColor
             }
             Local.PreviewBadge {
+              theme: root.theme
               label: root.valueKeyLabelMod5 || "Mod5"
               bg: root.valueKeyColorMod5 || root.valueKeyColorDefault
               fg: root.valueKeyTextMod5 || root.valueKeyLabelColor
@@ -1129,10 +1141,10 @@ ColumnLayout {
           // Description preview sample
           NText {
             Layout.fillWidth: true
-            Layout.topMargin: Style.marginS
+            Layout.topMargin: root.theme.marginS
             text: pluginApi?.tr("settings.color-description") + " — sample"
             color: root.valueDescriptionTextColor
-            pointSize: Style.fontSizeM
+            pointSize: root.theme.fontSizeM
           }
         }
       }
@@ -1140,44 +1152,44 @@ ColumnLayout {
       // ===== Color Pickers =====
       NBox {
         Layout.fillWidth: true
-        Layout.preferredHeight: colorContent.implicitHeight + Style.marginM * 2
-        color: AtmoColor.mSurfaceVariant
+        Layout.preferredHeight: colorContent.implicitHeight + root.theme.marginM * 2
+        color: root.theme.mSurfaceVariant
 
         ColumnLayout {
           id: colorContent
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.color-pickers")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.color-theme-hint")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             wrapMode: Text.WordWrap
           }
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             AtmoIcon {
               icon: "clipboard"
-              pointSize: Style.fontSizeM
-              color: root.clipboardHex.length > 0 ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeM
+              color: root.clipboardHex.length > 0 ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
             }
             NText {
               Layout.fillWidth: true
               text: pluginApi?.tr("settings.color-paste-hint")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
               wrapMode: Text.WordWrap
             }
           }
@@ -1193,7 +1205,7 @@ ColumnLayout {
                 letter: "S"
                 bgValue: root.valueKeyColorSuper
                 textValue: root.valueKeyTextSuper
-                bgFallback: AtmoColor.mPrimary
+                bgFallback: root.theme.mPrimary
                 textFallback: root.valueKeyLabelColor
                 clipboardHex: root.clipboardHex
                 onBgPicked: c => {
@@ -1224,7 +1236,7 @@ ColumnLayout {
                 letter: "C"
                 bgValue: root.valueKeyColorCtrl
                 textValue: root.valueKeyTextCtrl
-                bgFallback: AtmoColor.mSecondary
+                bgFallback: root.theme.mSecondary
                 textFallback: root.valueKeyLabelColor
                 clipboardHex: root.clipboardHex
                 onBgPicked: c => {
@@ -1255,7 +1267,7 @@ ColumnLayout {
                 letter: "⇧"
                 bgValue: root.valueKeyColorShift
                 textValue: root.valueKeyTextShift
-                bgFallback: AtmoColor.mTertiary
+                bgFallback: root.theme.mTertiary
                 textFallback: root.valueKeyLabelColor
                 clipboardHex: root.clipboardHex
                 onBgPicked: c => {
@@ -1311,8 +1323,8 @@ ColumnLayout {
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("settings.mod-label-hint")
-            color: AtmoColor.mOnSurfaceVariant
-            pointSize: Style.fontSizeS
+            color: root.theme.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
             wrapMode: Text.WordWrap
           }
 
@@ -1599,7 +1611,7 @@ ColumnLayout {
               showBg: false
               bgValue: ""
               textValue: root.valueDescriptionTextColor
-              textFallback: AtmoColor.mOnSurface
+              textFallback: root.theme.mOnSurface
               clipboardHex: root.clipboardHex
               onTextPicked: c => {
                 root._applyPreview("descriptionTextColor", c.toString());
@@ -1614,7 +1626,7 @@ ColumnLayout {
           Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: AtmoColor.mOutline
+            color: root.theme.mOutline
             opacity: 0.3
           }
 
@@ -1630,7 +1642,7 @@ ColumnLayout {
       }
 
       Item {
-        Layout.preferredHeight: Style.marginL
+        Layout.preferredHeight: root.theme.marginL
       }
     }
     // ============ END TAB 2 ============

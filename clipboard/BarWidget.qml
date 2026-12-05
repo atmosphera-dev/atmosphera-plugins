@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
@@ -17,6 +16,7 @@ import qs.Widgets
 //   - docs/specs/plugin-qml-idioms.md (null-guard pluginApi, translations via
 //     pluginApi?.tr, capsule style tokens from qs.Commons).
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -50,20 +50,20 @@ AtmoIconButton {
     // swallows misses and hides broken keys from translators.
     tooltipText: pluginApi?.tr("bar.tooltip")
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+    baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     // The bar renders at its own scale; we opt out of the extra UI scale so
     // the capsule heights line up with neighboring bar widgets.
     applyUiScale: false
-    customRadius: Style.radiusL
+    customRadius: root.theme.radiusL
 
-    colorBg: Style.capsuleColor
-    colorFg: AtmoColor.mOnSurface
-    colorBgHover: AtmoColor.mHover
-    colorFgHover: AtmoColor.mOnHover
+    colorBg: root.theme.capsuleColor
+    colorFg: root.theme.mOnSurface
+    colorBgHover: root.theme.mHover
+    colorFgHover: root.theme.mOnHover
     colorBorder: "transparent"
     colorBorderHover: "transparent"
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     // --- Interaction --------------------------------------------------------
 

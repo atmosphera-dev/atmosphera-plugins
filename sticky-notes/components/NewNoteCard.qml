@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+  readonly property var theme: pluginApi?.theme ?? null
   id: newNoteCard
 
   property string noteColor: "#FFF9C4"
@@ -13,18 +13,18 @@ Rectangle {
   signal saveClicked(string content, string editedColor)
   signal cancelClicked()
 
-  width: parent ? parent.width : 200 * Style.uiScaleRatio
-  height: 200 * Style.uiScaleRatio
+  width: parent ? parent.width : 200 * newNoteCard.theme.uiScaleRatio
+  height: 200 * newNoteCard.theme.uiScaleRatio
   color: noteColor
-  radius: Style.radiusM
-  border.color: textArea.activeFocus ? Qt.darker(AtmoColor.mPrimary, 1.35) : AtmoColor.mPrimary
-  border.width: Style.borderM
+  radius: newNoteCard.theme.radiusM
+  border.color: textArea.activeFocus ? Qt.darker(newNoteCard.theme.mPrimary, 1.35) : newNoteCard.theme.mPrimary
+  border.width: newNoteCard.theme.borderM
 
   Behavior on border.color { ColorAnimation { duration: 150 } }
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: Style.marginM
+    anchors.margins: newNoteCard.theme.marginM
     spacing: 2
 
     Flickable {
@@ -44,7 +44,7 @@ Rectangle {
         width: flickable.width
         height: flickable.contentHeight
         color: "#3E2723"
-        font.pointSize: Style.fontSizeS * Style.uiScaleRatio
+        font.pointSize: newNoteCard.theme.fontSizeS * newNoteCard.theme.uiScaleRatio
         wrapMode: TextEdit.Wrap
         selectByMouse: true
         selectByKeyboard: true
@@ -97,7 +97,7 @@ Rectangle {
         NText {
           visible: textArea.text.length === 0 && !textArea.activeFocus
           text: newNoteCard.pluginApi?.tr("editor.placeholder")
-          font.pointSize: Style.fontSizeS * Style.uiScaleRatio
+          font.pointSize: newNoteCard.theme.fontSizeS * newNoteCard.theme.uiScaleRatio
           color: Qt.rgba(0, 0, 0, 0.3)
         }
 
@@ -112,7 +112,7 @@ Rectangle {
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginL
+      spacing: newNoteCard.theme.marginL
 
       Item {
         Layout.fillWidth: true
@@ -122,15 +122,15 @@ Rectangle {
       NText {
         Layout.alignment: Qt.AlignVCenter
         text: newNoteCard.pluginApi?.tr("editor.hint")
-        font.pointSize: (Style.fontSizeXS - 1) * Style.uiScaleRatio
+        font.pointSize: (newNoteCard.theme.fontSizeXS - 1) * newNoteCard.theme.uiScaleRatio
         color: Qt.rgba(0, 0, 0, 0.3)
       }
 
       AtmoIconButton {
         Layout.alignment: Qt.AlignVCenter
         icon: "check"
-        baseSize: 28 * Style.uiScaleRatio
-        customRadius: Style.iRadiusL
+        baseSize: 28 * newNoteCard.theme.uiScaleRatio
+        customRadius: newNoteCard.theme.iRadiusL
         colorBg: Qt.rgba(0, 0, 0, 0.06)
         colorBgHover: Qt.rgba(0, 0, 0, 0.12)
         colorFg: "#37474F"
