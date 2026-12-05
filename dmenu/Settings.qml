@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -68,7 +69,7 @@ ColumnLayout {
     }
   ]
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // ═══════════════════════════════════════
   // Panel position
@@ -90,8 +91,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // ═══════════════════════════════════════
@@ -143,8 +144,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // ═══════════════════════════════════════
@@ -170,7 +171,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: root.pluginApi?.tr("settings.maxResultsLabel", {

@@ -1,18 +1,18 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
 
-  property real contentPreferredWidth: 500 * Style.uiScaleRatio
-  property real contentPreferredHeight: 640 * Style.uiScaleRatio
+  property real contentPreferredWidth: 500 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 640 * root.theme.uiScaleRatio
 
   anchors.fill: parent
 
@@ -49,25 +49,25 @@ Item {
     color: "transparent"
 
     ColumnLayout {
-      anchors { fill: parent; margins: Style.marginL }
-      spacing: Style.marginM
+      anchors { fill: parent; margins: root.theme.marginL }
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXXS
+          spacing: root.theme.marginXXS
 
           NText {
             text: pluginApi?.tr("panel.title")
-            pointSize: Style.fontSizeL; font.weight: Font.Bold; color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL; font.weight: Font.Bold; color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
           NText {
             text: root.subtitleText
-            pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
           }
         }
 
@@ -96,21 +96,21 @@ Item {
         ColumnLayout {
           id: contentCol
           width: flickable.width
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           ColumnLayout {
             visible: root.loading && root.liveOutputs.length === 0
             Layout.fillWidth: true
-            Layout.topMargin: Style.marginXL
-            spacing: Style.marginM
+            Layout.topMargin: root.theme.marginXL
+            spacing: root.theme.marginM
 
             AtmoIcon {
-              icon: "loader"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeXXL
+              icon: "loader"; color: root.theme.mPrimary; pointSize: root.theme.fontSizeXXL
               Layout.alignment: Qt.AlignHCenter
             }
             NText {
               text: pluginApi?.tr("panel.loading")
-              color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeM
+              color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeM
               Layout.alignment: Qt.AlignHCenter
             }
           }
@@ -118,16 +118,16 @@ Item {
           ColumnLayout {
             visible: !root.loading && root.liveOutputs.length === 0
             Layout.fillWidth: true
-            Layout.topMargin: Style.marginXL
-            spacing: Style.marginM
+            Layout.topMargin: root.theme.marginXL
+            spacing: root.theme.marginM
 
             AtmoIcon {
-              icon: "device-desktop-off"; color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXXL
+              icon: "device-desktop-off"; color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXXL
               Layout.alignment: Qt.AlignHCenter
             }
             NText {
               text: pluginApi?.tr("panel.noOutputs")
-              color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeM
+              color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeM
               Layout.alignment: Qt.AlignHCenter
             }
           }
@@ -135,14 +135,14 @@ Item {
           ColumnLayout {
             visible: root.isNiri && !root.loading && root.liveOutputs.length > 0
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             RowLayout {
-              spacing: Style.marginS
-              AtmoIcon { icon: "activity"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeS }
+              spacing: root.theme.marginS
+              AtmoIcon { icon: "activity"; color: root.theme.mPrimary; pointSize: root.theme.fontSizeS }
               NText {
                 text: pluginApi?.tr("panel.liveSection")
-                pointSize: Style.fontSizeM; font.weight: Font.DemiBold; color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeM; font.weight: Font.DemiBold; color: root.theme.mOnSurface
               }
             }
 
@@ -166,20 +166,20 @@ Item {
           ColumnLayout {
             visible: !root.isNiri && !root.loading && root.liveOutputs.length > 0
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             RowLayout {
-              spacing: Style.marginS
-              AtmoIcon { icon: "activity"; color: AtmoColor.mPrimary; pointSize: Style.fontSizeS }
+              spacing: root.theme.marginS
+              AtmoIcon { icon: "activity"; color: root.theme.mPrimary; pointSize: root.theme.fontSizeS }
               NText {
                 text: pluginApi?.tr("panel.liveSection")
-                pointSize: Style.fontSizeM; font.weight: Font.DemiBold; color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeM; font.weight: Font.DemiBold; color: root.theme.mOnSurface
               }
             }
 
             NText {
               text: pluginApi?.tr("panel.liveDescriptionWlr")
-              pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
               Layout.fillWidth: true
             }
 
@@ -195,18 +195,18 @@ Item {
           ColumnLayout {
             visible: root.isNiri && !root.loading && root.niriOutputs.length > 0
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             NDivider { Layout.fillWidth: true }
 
             NText {
               text: pluginApi?.tr("panel.niriSection")
-              pointSize: Style.fontSizeM; font.weight: Font.DemiBold; color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeM; font.weight: Font.DemiBold; color: root.theme.mOnSurface
             }
 
             NText {
               text: pluginApi?.tr("panel.niriDescription")
-              pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
               Layout.fillWidth: true
             }
 
@@ -222,17 +222,17 @@ Item {
           ColumnLayout {
             visible: root.isNiri && !root.loading && root.niriOutputs.length === 0 && root.liveOutputs.length > 0
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NDivider { Layout.fillWidth: true }
 
             NText {
               text: pluginApi?.tr("panel.niriSection")
-              pointSize: Style.fontSizeM; font.weight: Font.DemiBold; color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeM; font.weight: Font.DemiBold; color: root.theme.mOnSurfaceVariant
             }
             NText {
               text: pluginApi?.tr("panel.noNiriOutputs")
-              pointSize: Style.fontSizeXS; color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS; color: root.theme.mOnSurfaceVariant
               Layout.fillWidth: true
             }
           }

@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -21,30 +22,30 @@ ColumnLayout {
   readonly property string valueFdCommand: root.fdCommandField?.value ?? defaults.fdCommand
   readonly property string valueSearchDirectory: root.searchDirectoryField?.value ?? defaults.searchDirectory
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   Component.onCompleted: {
     Logger.d("FileSearch", "Settings UI loaded");
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     // Show Hidden Files Toggle
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NText {
           text: pluginApi?.tr("settings.showHidden.label")
-          font.pointSize: Style.fontSizeL
+          font.pointSize: root.theme.fontSizeL
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
           Layout.fillWidth: true
         }
       }
@@ -104,31 +105,31 @@ ColumnLayout {
   // Max Results Slider
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     RowLayout {
       Layout.fillWidth: true
 
       NText {
         text: pluginApi?.tr("settings.maxResults.label")
-        font.pointSize: Style.fontSizeL
+        font.pointSize: root.theme.fontSizeL
         font.weight: Font.Medium
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         Layout.fillWidth: true
       }
 
       NText {
         text: root.valueMaxResults === 0 ? pluginApi?.tr("settings.maxResults.unlimited") : root.valueMaxResults.toString()
-        font.pointSize: Style.fontSizeM
+        font.pointSize: root.theme.fontSizeM
         font.weight: Font.Medium
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
       }
     }
 
     NText {
       text: pluginApi?.tr("settings.maxResults.description")
-      font.pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurfaceVariant
+      font.pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurfaceVariant
       wrapMode: Text.WordWrap
       Layout.fillWidth: true
     }

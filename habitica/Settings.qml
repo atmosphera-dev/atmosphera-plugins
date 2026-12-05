@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -42,7 +43,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NLabel {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -99,7 +100,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.refreshInterval.label")
@@ -124,8 +125,8 @@ ColumnLayout {
   GridLayout {
     Layout.fillWidth: true
     columns: 2
-    columnSpacing: Style.marginM
-    rowSpacing: Style.marginS
+    columnSpacing: root.theme.marginM
+    rowSpacing: root.theme.marginS
 
     ColumnLayout {
       Layout.fillWidth: true
@@ -322,30 +323,30 @@ ColumnLayout {
 
   Rectangle {
     Layout.fillWidth: true
-    implicitHeight: infoColumn.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
-    radius: Style.radiusM
+    implicitHeight: infoColumn.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
+    radius: root.theme.radiusM
 
     ColumnLayout {
       id: infoColumn
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginS
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginS
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.ipc.title")
-        pointSize: Style.fontSizeS
+        pointSize: root.theme.fontSizeS
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.ipc.refresh")
-        pointSize: Style.fontSizeXS
+        pointSize: root.theme.fontSizeXS
         font.family: Settings.data.ui.fontFixed
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WrapAnywhere
       }
     }

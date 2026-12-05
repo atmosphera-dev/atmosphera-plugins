@@ -1,18 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 420 * Style.uiScaleRatio
-    property real contentPreferredHeight: 560 * Style.uiScaleRatio
+    property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 560 * root.theme.uiScaleRatio
 
     readonly property var main: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
@@ -28,14 +30,14 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginL
+                margins: root.theme.marginL
             }
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 // Back button (only visible in browser view)
                 AtmoIconButton {
@@ -46,28 +48,28 @@ Item {
 
                 AtmoIcon {
                     icon: "smart-home"
-                    color: root.main?.authenticated ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+                    color: root.main?.authenticated ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
                 }
 
                 NText {
                     text: root.view === "list" ? pluginApi?.tr("panel.title") : pluginApi?.tr("panel.title_add")
-                    pointSize: Style.fontSizeL
+                    pointSize: root.theme.fontSizeL
                     font.weight: Font.Bold
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                     Layout.fillWidth: true
                 }
 
                 // Connection indicator dot
                 Rectangle {
-                    width: Style.marginS
-                    height: Style.marginS
+                    width: root.theme.marginS
+                    height: root.theme.marginS
                     radius: width / 2
                     color: {
                         if (!root.main?.connected)
-                            return AtmoColor.mError;
+                            return root.theme.mError;
                         if (!root.main?.authenticated)
-                            return AtmoColor.mOnError;
-                        return AtmoColor.mPrimary;
+                            return root.theme.mOnError;
+                        return root.theme.mPrimary;
                     }
                 }
 
@@ -95,19 +97,19 @@ Item {
                 // Empty / error states - shown only when there is nothing to list
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: Style.marginM
+                    spacing: root.theme.marginM
                     visible: !(root.main?.entities && root.main.entities.count > 0)
 
                     // Connection error - only after a genuine drop, not during initial startup
                     ColumnLayout {
                         visible: !!(root.main && !root.main.connected && !root.main.authFailed && root.main.haToken !== "" && root.main.isReconnecting)
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NText {
                             Layout.alignment: Qt.AlignHCenter
                             text: pluginApi?.tr("panel.error_connection_failed")
-                            color: AtmoColor.mOnSurfaceVariant
-                            pointSize: Style.fontSizeM
+                            color: root.theme.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeM
                         }
 
                         NButton {
@@ -120,13 +122,13 @@ Item {
                     // Auth error / missing token
                     ColumnLayout {
                         visible: !!(root.main && (root.main.authFailed || root.main.haToken === ""))
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NText {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.main?.haToken === "" ? pluginApi?.tr("panel.error_token_missing") : pluginApi?.tr("panel.error_auth_failed")
-                            color: AtmoColor.mSecondary
-                            pointSize: Style.fontSizeM
+                            color: root.theme.mSecondary
+                            pointSize: root.theme.fontSizeM
                         }
 
                         NButton {
@@ -139,13 +141,13 @@ Item {
                     // Authenticated but nothing pinned yet
                     ColumnLayout {
                         visible: !!(root.main && root.main.authenticated && root.main.entities.count === 0)
-                        spacing: Style.marginM
+                        spacing: root.theme.marginM
 
                         NText {
                             Layout.alignment: Qt.AlignHCenter
                             text: pluginApi?.tr("panel.empty_no_entities")
-                            color: AtmoColor.mOnSurfaceVariant
-                            pointSize: Style.fontSizeM
+                            color: root.theme.mOnSurfaceVariant
+                            pointSize: root.theme.fontSizeM
                         }
 
                         NButton {
@@ -165,14 +167,15 @@ Item {
                     clip: true
                     visible: !!(root.main?.entities && root.main.entities.count > 0)
                     model: root.main?.entities ?? null
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     delegate: Rectangle {
+                        required property var model
                         id: entityDelegate
                         width: ListView.view.width
-                        height: Math.round(64 * Style.uiScaleRatio) + (showBrightness ? Math.round(56 * Style.uiScaleRatio) : 0) + (showColorTemp ? Math.round(56 * Style.uiScaleRatio) : 0) + (showRgb ? Math.round(56 * Style.uiScaleRatio) : 0)
-                        color: AtmoColor.mSurfaceVariant
-                        radius: Style.radiusM
+                        height: Math.round(64 * root.theme.uiScaleRatio) + (showBrightness ? Math.round(56 * root.theme.uiScaleRatio) : 0) + (showColorTemp ? Math.round(56 * root.theme.uiScaleRatio) : 0) + (showRgb ? Math.round(56 * root.theme.uiScaleRatio) : 0)
+                        color: root.theme.mSurfaceVariant
+                        radius: root.theme.radiusM
                         clip: true
 
                         property bool isWaiting: false
@@ -212,14 +215,14 @@ Item {
                         ColumnLayout {
                             anchors {
                                 fill: parent
-                                margins: Style.marginM
+                                margins: root.theme.marginM
                             }
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
 
                             // ── Main row ─────────────────────────────────────
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: Style.marginM
+                                spacing: root.theme.marginM
 
                                 AtmoIcon {
                                     icon: domainIcon(model.domain)
@@ -244,12 +247,12 @@ Item {
 
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: Style.marginXS
+                                    spacing: root.theme.marginXS
 
                                     NText {
                                         text: model.friendly_name
-                                        color: AtmoColor.mOnSurface
-                                        pointSize: Style.fontSizeM
+                                        color: root.theme.mOnSurface
+                                        pointSize: root.theme.fontSizeM
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
@@ -266,8 +269,8 @@ Item {
                                                 });
                                             return model.state;
                                         }
-                                        color: AtmoColor.mOnSurfaceVariant
-                                        pointSize: Style.fontSizeS
+                                        color: root.theme.mOnSurfaceVariant
+                                        pointSize: root.theme.fontSizeS
                                     }
                                 }
 
@@ -275,7 +278,7 @@ Item {
                                 AtmoIconButton {
                                     visible: entityDelegate.canExpand
                                     icon: entityDelegate.isExpanded ? "chevron-up" : "chevron-down"
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    color: root.theme.mOnSurfaceVariant
                                     onClicked: entityDelegate.isExpanded = !entityDelegate.isExpanded
                                 }
 
@@ -284,7 +287,7 @@ Item {
                                     id: automationBtn
                                     visible: isAutomation(model.domain)
                                     icon: entityDelegate.isWaiting ? "refresh" : "player-play"
-                                    color: entityDelegate.isWaiting ? AtmoColor.mOnSurfaceVariant : AtmoColor.mTertiary
+                                    color: entityDelegate.isWaiting ? root.theme.mOnSurfaceVariant : root.theme.mTertiary
 
                                     rotation: entityDelegate.isWaiting ? rotation : 0
 
@@ -309,7 +312,7 @@ Item {
                                     id: switchToggleBtn
                                     visible: isControllable(model.domain) && !isLight(model.domain)
                                     icon: entityDelegate.isWaiting ? "refresh" : (model.state === "on" ? "toggle-right" : "toggle-left")
-                                    color: model.state === "on" ? AtmoColor.mTertiary : AtmoColor.mOutline
+                                    color: model.state === "on" ? root.theme.mTertiary : root.theme.mOutline
 
                                     rotation: entityDelegate.isWaiting ? rotation : 0
 
@@ -333,7 +336,7 @@ Item {
                                     id: lightToggleBtn
                                     visible: isLight(model.domain)
                                     icon: entityDelegate.isWaiting ? "refresh" : (model.state === "on" ? "toggle-right" : "toggle-left")
-                                    color: model.state === "on" ? AtmoColor.mTertiary : AtmoColor.mOutline
+                                    color: model.state === "on" ? root.theme.mTertiary : root.theme.mOutline
 
                                     rotation: entityDelegate.isWaiting ? rotation : 0
 
@@ -357,11 +360,11 @@ Item {
                             RowLayout {
                                 Layout.fillWidth: true
                                 visible: entityDelegate.showBrightness
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 AtmoIcon {
                                     icon: "sun"
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    color: root.theme.mOnSurfaceVariant
                                 }
 
                                 NSlider {
@@ -379,23 +382,23 @@ Item {
 
                                     Rectangle {
                                         visible: brightnessSlider.pressed
-                                        width: ttBrightness.implicitWidth + Style.marginM * 2
-                                        height: ttBrightness.implicitHeight + Style.marginS * 2
-                                        radius: Style.radiusS
-                                        color: AtmoColor.mSurface
-                                        border.color: AtmoColor.mOutline
-                                        border.width: Style.borderS
+                                        width: ttBrightness.implicitWidth + root.theme.marginM * 2
+                                        height: ttBrightness.implicitHeight + root.theme.marginS * 2
+                                        radius: root.theme.radiusS
+                                        color: root.theme.mSurface
+                                        border.color: root.theme.mOutline
+                                        border.width: root.theme.borderS
                                         z: 10
 
                                         x: Math.min(Math.max(0, (brightnessSlider.value - brightnessSlider.from) / (brightnessSlider.to - brightnessSlider.from) * brightnessSlider.width - width / 2), brightnessSlider.width - width)
-                                        y: -height - Style.marginS
+                                        y: -height - root.theme.marginS
 
                                         NText {
                                             id: ttBrightness
                                             anchors.centerIn: parent
                                             text: Math.round(brightnessSlider.value / 255 * 100) + "%"
-                                            color: AtmoColor.mOnSurface
-                                            pointSize: Style.fontSizeS
+                                            color: root.theme.mOnSurface
+                                            pointSize: root.theme.fontSizeS
                                             font.weight: Font.Bold
                                         }
                                     }
@@ -403,9 +406,9 @@ Item {
 
                                 NText {
                                     text: Math.round((model.brightness > 0 ? model.brightness : 255) / 255 * 100) + "%"
-                                    color: AtmoColor.mOnSurfaceVariant
-                                    pointSize: Style.fontSizeS
-                                    Layout.preferredWidth: Math.round(44 * Style.uiScaleRatio)
+                                    color: root.theme.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeS
+                                    Layout.preferredWidth: Math.round(44 * root.theme.uiScaleRatio)
                                 }
                             }
 
@@ -413,11 +416,11 @@ Item {
                             RowLayout {
                                 Layout.fillWidth: true
                                 visible: entityDelegate.showColorTemp
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 AtmoIcon {
                                     icon: "flame"
-                                    color: AtmoColor.mOnSurfaceVariant
+                                    color: root.theme.mOnSurfaceVariant
                                 }
 
                                 NSlider {
@@ -435,23 +438,23 @@ Item {
 
                                     Rectangle {
                                         visible: colorTempSlider.pressed
-                                        width: ttColorTemp.implicitWidth + Style.marginM * 2
-                                        height: ttColorTemp.implicitHeight + Style.marginS * 2
-                                        radius: Style.radiusS
-                                        color: AtmoColor.mSurface
-                                        border.color: AtmoColor.mOutline
-                                        border.width: Style.borderS
+                                        width: ttColorTemp.implicitWidth + root.theme.marginM * 2
+                                        height: ttColorTemp.implicitHeight + root.theme.marginS * 2
+                                        radius: root.theme.radiusS
+                                        color: root.theme.mSurface
+                                        border.color: root.theme.mOutline
+                                        border.width: root.theme.borderS
                                         z: 10
 
                                         x: Math.min(Math.max(0, (colorTempSlider.value - colorTempSlider.from) / (colorTempSlider.to - colorTempSlider.from) * colorTempSlider.width - width / 2), colorTempSlider.width - width)
-                                        y: -height - Style.marginS
+                                        y: -height - root.theme.marginS
 
                                         NText {
                                             id: ttColorTemp
                                             anchors.centerIn: parent
                                             text: Math.round(1000000 / colorTempSlider.value) + "K"
-                                            color: AtmoColor.mOnSurface
-                                            pointSize: Style.fontSizeS
+                                            color: root.theme.mOnSurface
+                                            pointSize: root.theme.fontSizeS
                                             font.weight: Font.Bold
                                         }
                                     }
@@ -459,9 +462,9 @@ Item {
 
                                 NText {
                                     text: Math.round(1000000 / colorTempSlider.value) + "K"
-                                    color: AtmoColor.mOnSurfaceVariant
-                                    pointSize: Style.fontSizeS
-                                    Layout.preferredWidth: Math.round(44 * Style.uiScaleRatio)
+                                    color: root.theme.mOnSurfaceVariant
+                                    pointSize: root.theme.fontSizeS
+                                    Layout.preferredWidth: Math.round(44 * root.theme.uiScaleRatio)
                                 }
                             }
 
@@ -469,16 +472,16 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: entityDelegate.showRgb
-                                spacing: Style.marginS
+                                spacing: root.theme.marginS
 
                                 // Hue slider
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: Style.marginS
+                                    spacing: root.theme.marginS
 
                                     AtmoIcon {
                                         icon: "palette"
-                                        color: AtmoColor.mOnSurfaceVariant
+                                        color: root.theme.mOnSurfaceVariant
                                     }
 
                                     NSlider {
@@ -496,11 +499,11 @@ Item {
 
                                         Rectangle {
                                             visible: hueSlider.pressed
-                                            width: Math.round(32 * Style.uiScaleRatio)
+                                            width: Math.round(32 * root.theme.uiScaleRatio)
                                             height: width
                                             radius: width / 2
-                                            border.color: AtmoColor.mOutline
-                                            border.width: Style.borderS
+                                            border.color: root.theme.mOutline
+                                            border.width: root.theme.borderS
                                             z: 10
 
                                             // HSV to RGB conversion for the preview
@@ -523,28 +526,28 @@ Item {
                                             }
 
                                             x: Math.min(Math.max(0, (hueSlider.value - hueSlider.from) / (hueSlider.to - hueSlider.from) * hueSlider.width - width / 2), hueSlider.width - width)
-                                            y: -height - Style.marginS
+                                            y: -height - root.theme.marginS
                                         }
                                     }
 
                                     // Current color preview
                                     Rectangle {
                                         visible: model.current_color !== "transparent"
-                                        width: Math.round(24 * Style.uiScaleRatio)
+                                        width: Math.round(24 * root.theme.uiScaleRatio)
                                         height: width
                                         radius: width / 2
                                         color: model.current_color
-                                        border.color: AtmoColor.mOutline
-                                        border.width: Style.borderS
+                                        border.color: root.theme.mOutline
+                                        border.width: root.theme.borderS
                                     }
                                 }
 
                                 // Color swatches
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: Style.marginS
+                                    spacing: root.theme.marginS
 
-                                    Item { width: Math.round(24 * Style.uiScaleRatio) } // Spacer to align with slider
+                                    Item { width: Math.round(24 * root.theme.uiScaleRatio) } // Spacer to align with slider
 
                                     Repeater {
                                         model: [
@@ -559,12 +562,13 @@ Item {
                                         ]
 
                                         Rectangle {
-                                            width: Math.round(24 * Style.uiScaleRatio)
+                                            required property var modelData
+                                            width: Math.round(24 * root.theme.uiScaleRatio)
                                             height: width
                                             radius: width / 2
                                             color: Qt.rgba(modelData.r / 255, modelData.g / 255, modelData.b / 255, 1)
-                                            border.color: AtmoColor.mOutline
-                                            border.width: Style.borderS
+                                            border.color: root.theme.mOutline
+                                            border.width: root.theme.borderS
 
                                             MouseArea {
                                                 anchors.fill: parent
@@ -637,7 +641,7 @@ Item {
 
     function stateColor(domain, state) {
         if (isControllable(domain))
-            return state === "on" ? AtmoColor.mTertiary : AtmoColor.mOnSurfaceVariant;
-        return AtmoColor.mTertiary;
+            return state === "on" ? root.theme.mTertiary : root.theme.mOnSurfaceVariant;
+        return root.theme.mTertiary;
     }
 }

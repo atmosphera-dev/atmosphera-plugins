@@ -2,17 +2,17 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import "CurrencyData.js" as CurrencyData
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   readonly property bool allowAttach: true
   property var cfg: pluginApi?.pluginSettings || ({})
-  property real contentPreferredHeight: 280 * Style.uiScaleRatio
-  property real contentPreferredWidth: 420 * Style.uiScaleRatio
+  property real contentPreferredHeight: 280 * root.theme.uiScaleRatio
+  property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
   property var currencyModel: CurrencyData.buildCompactModel()
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
   property real fromAmount: 1.0
@@ -63,36 +63,36 @@ Item {
       id: mainColumn
 
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // Header
       NBox {
         Layout.fillWidth: true
-        implicitHeight: headerRow.implicitHeight + (Style.marginXL)
+        implicitHeight: headerRow.implicitHeight + (root.theme.marginXL)
 
         RowLayout {
           id: headerRow
 
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
             icon: "currency-dollar"
-            pointSize: Style.fontSizeXXL
+            pointSize: root.theme.fontSizeXXL
           }
           NText {
             Layout.fillWidth: true
-            color: AtmoColor.mOnSurface
-            font.weight: Style.fontWeightBold
-            pointSize: Style.fontSizeL
+            color: root.theme.mOnSurface
+            font.weight: root.theme.fontWeightBold
+            pointSize: root.theme.fontSizeL
             text: pluginApi?.tr("panel.title") || "Currency Converter"
           }
           AtmoIconButton {
             tooltipApi: root.pluginApi
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             icon: "settings"
             tooltipText: pluginApi?.tr("panel.settings") || "Settings"
 
@@ -100,7 +100,7 @@ Item {
           }
           AtmoIconButton {
             tooltipApi: root.pluginApi
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             icon: "refresh"
             tooltipText: pluginApi?.tr("panel.refresh") || "Refresh rates"
 
@@ -111,7 +111,7 @@ Item {
           }
           AtmoIconButton {
             tooltipApi: root.pluginApi
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             icon: "close"
             tooltipText: pluginApi?.tr("panel.close") || "Close"
 
@@ -127,38 +127,38 @@ Item {
       NBox {
         Layout.fillHeight: true
         Layout.fillWidth: true
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusM
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusM
 
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           // Row 1: From input + From combo
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             Rectangle {
               id: fromInputRect
 
               Layout.fillWidth: true
-              Layout.preferredHeight: Style.baseWidgetSize
+              Layout.preferredHeight: root.theme.baseWidgetSize
               Layout.preferredWidth: 100
-              border.color: fromInput.activeFocus ? AtmoColor.mPrimary : AtmoColor.mOutline
-              border.width: fromInput.activeFocus ? 2 : Style.borderS
-              color: AtmoColor.mSurfaceVariant
-              radius: Style.iRadiusM
+              border.color: fromInput.activeFocus ? root.theme.mPrimary : root.theme.mOutline
+              border.width: fromInput.activeFocus ? 2 : root.theme.borderS
+              color: root.theme.mSurfaceVariant
+              radius: root.theme.iRadiusM
 
               TextInput {
                 id: fromInput
 
                 anchors.fill: parent
-                anchors.leftMargin: Style.marginL
-                anchors.rightMargin: Style.marginL
-                color: AtmoColor.mOnSurface
-                font.pointSize: Style.fontSizeM
+                anchors.leftMargin: root.theme.marginL
+                anchors.rightMargin: root.theme.marginL
+                color: root.theme.mOnSurface
+                font.pointSize: root.theme.fontSizeM
                 font.weight: Font.Medium
                 horizontalAlignment: Text.AlignRight
                 selectByMouse: true
@@ -179,6 +179,7 @@ Item {
               }
             }
             CurrencyComboBox {
+              theme: root.theme
               id: fromCombo
 
               Layout.fillWidth: true
@@ -196,15 +197,15 @@ Item {
           // Swap row
           RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: Style.baseWidgetSize * 0.8
-            spacing: Style.marginS
+            Layout.preferredHeight: root.theme.baseWidgetSize * 0.8
+            spacing: root.theme.marginS
 
             Item {
               Layout.fillWidth: true
             }
             AtmoIconButton {
               tooltipApi: root.pluginApi
-              baseSize: Style.baseWidgetSize * 0.7
+              baseSize: root.theme.baseWidgetSize * 0.7
               icon: "arrows-exchange"
               tooltipText: pluginApi?.tr("panel.swap") || "Swap currencies"
 
@@ -218,30 +219,30 @@ Item {
           // Row 2: To input (result) + To combo
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             Rectangle {
               id: toInputRect
 
               Layout.fillWidth: true
-              Layout.preferredHeight: Style.baseWidgetSize
+              Layout.preferredHeight: root.theme.baseWidgetSize
               Layout.preferredWidth: 100
-              color: AtmoColor.mPrimary
-              radius: Style.iRadiusM
+              color: root.theme.mPrimary
+              radius: root.theme.iRadiusM
 
               RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Style.marginL
-                anchors.rightMargin: Style.marginS
-                spacing: Style.marginXS
+                anchors.leftMargin: root.theme.marginL
+                anchors.rightMargin: root.theme.marginS
+                spacing: root.theme.marginXS
 
                 NText {
                   Layout.fillHeight: true
                   Layout.fillWidth: true
-                  color: AtmoColor.mOnPrimary
-                  font.weight: Style.fontWeightBold
+                  color: root.theme.mOnPrimary
+                  font.weight: root.theme.fontWeightBold
                   horizontalAlignment: Text.AlignRight
-                  pointSize: Style.fontSizeM
+                  pointSize: root.theme.fontSizeM
                   text: loaded ? toAmount.toFixed(2) : (loading ? "..." : "--")
                   verticalAlignment: Text.AlignVCenter
                 }
@@ -250,7 +251,7 @@ Item {
                   tooltipApi: root.pluginApi
 
                   Layout.alignment: Qt.AlignVCenter
-                  baseSize: Style.baseWidgetSize * 0.7
+                  baseSize: root.theme.baseWidgetSize * 0.7
                   icon: "copy"
                   tooltipText: pluginApi?.tr("panel.copy_result") || "Copy result"
                   visible: loaded && toAmount > 0
@@ -260,6 +261,7 @@ Item {
               }
             }
             CurrencyComboBox {
+              theme: root.theme
               id: toCombo
 
               Layout.fillWidth: true
@@ -280,9 +282,9 @@ Item {
           // Rate info
           NText {
             Layout.fillWidth: true
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             horizontalAlignment: Text.AlignHCenter
-            pointSize: Style.fontSizeS
+            pointSize: root.theme.fontSizeS
             text: {
               if (loading)
                 return pluginApi?.tr("panel.loading") || "Loading rates...";
@@ -299,10 +301,10 @@ Item {
           // Last update time
           NText {
             Layout.fillWidth: true
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             horizontalAlignment: Text.AlignHCenter
             opacity: 0.6
-            pointSize: Style.fontSizeXS
+            pointSize: root.theme.fontSizeXS
             text: {
               if (!main?.lastFetch)
                 return "";

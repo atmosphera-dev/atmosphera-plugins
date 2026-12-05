@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     property var pluginApi: null
     property var widgetSettings: null
@@ -215,7 +215,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         visible: root.valueUseCustomColors
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         NText { text: root.pluginApi?.tr("desktopWidgetSettings.primary-color-label"); Layout.fillWidth: true }
         NColorPicker {
             screen: Screen
@@ -230,7 +230,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         visible: root.valueUseCustomColors
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         NText { text: root.pluginApi?.tr("desktopWidgetSettings.secondary-color-label"); Layout.fillWidth: true }
         NColorPicker {
             screen: Screen

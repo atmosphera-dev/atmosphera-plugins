@@ -12,6 +12,7 @@ import qs.Widgets
 import "./"
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property ShellScreen screen
@@ -83,6 +84,7 @@ Item {
 
 
   BarPill {
+    theme: root.theme
     id: pill
     tooltipApi: root.pluginApi
     barLayout: root.layout

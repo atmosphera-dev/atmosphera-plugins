@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -7,13 +9,14 @@ import qs.Services.Theming
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 480 * Style.uiScaleRatio
-  property real contentPreferredHeight: editorLayout.implicitHeight + Style.margin2L
+  property real contentPreferredWidth: 480 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: editorLayout.implicitHeight + root.theme.margin2L
   readonly property bool allowAttach: true
 
   // ── State ────────────────────────────────────────────────────
@@ -197,22 +200,22 @@ Item {
   // ── Logic ─────────────────────────────────────────────────────
   function seedColors() {
     return {
-      mPrimary: AtmoColor.mPrimary.toString(),
-      mOnPrimary: AtmoColor.mOnPrimary.toString(),
-      mSecondary: AtmoColor.mSecondary.toString(),
-      mOnSecondary: AtmoColor.mOnSecondary.toString(),
-      mTertiary: AtmoColor.mTertiary.toString(),
-      mOnTertiary: AtmoColor.mOnTertiary.toString(),
-      mError: AtmoColor.mError.toString(),
-      mOnError: AtmoColor.mOnError.toString(),
-      mSurface: AtmoColor.mSurface.toString(),
-      mOnSurface: AtmoColor.mOnSurface.toString(),
-      mSurfaceVariant: AtmoColor.mSurfaceVariant.toString(),
-      mOnSurfaceVariant: AtmoColor.mOnSurfaceVariant.toString(),
-      mOutline: AtmoColor.mOutline.toString(),
-      mShadow: AtmoColor.mShadow.toString(),
-      mHover: AtmoColor.mHover.toString(),
-      mOnHover: AtmoColor.mOnHover.toString()
+      mPrimary: root.theme.mPrimary.toString(),
+      mOnPrimary: root.theme.mOnPrimary.toString(),
+      mSecondary: root.theme.mSecondary.toString(),
+      mOnSecondary: root.theme.mOnSecondary.toString(),
+      mTertiary: root.theme.mTertiary.toString(),
+      mOnTertiary: root.theme.mOnTertiary.toString(),
+      mError: root.theme.mError.toString(),
+      mOnError: root.theme.mOnError.toString(),
+      mSurface: root.theme.mSurface.toString(),
+      mOnSurface: root.theme.mOnSurface.toString(),
+      mSurfaceVariant: root.theme.mSurfaceVariant.toString(),
+      mOnSurfaceVariant: root.theme.mOnSurfaceVariant.toString(),
+      mOutline: root.theme.mOutline.toString(),
+      mShadow: root.theme.mShadow.toString(),
+      mHover: root.theme.mHover.toString(),
+      mOnHover: root.theme.mOnHover.toString()
     };
   }
 
@@ -357,32 +360,32 @@ Item {
     ColumnLayout {
       id: editorLayout
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       // Header
       NBox {
         Layout.fillWidth: true
-        implicitHeight: headerContent.implicitHeight + Style.margin2M
+        implicitHeight: headerContent.implicitHeight + root.theme.margin2M
 
         RowLayout {
           id: headerContent
           anchors {
             fill: parent
-            margins: Style.marginM
+            margins: root.theme.marginM
           }
 
           AtmoIcon {
             icon: "palette"
-            pointSize: Style.fontSizeXXL
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeXXL
+            color: root.theme.mPrimary
           }
 
           NText {
             text: pluginApi?.tr("panel.title")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
 
@@ -390,7 +393,7 @@ Item {
             tooltipApi: root.pluginApi
             icon: "close"
             tooltipText: I18n.tr("common.close")
-            baseSize: Style.baseWidgetSize * 0.8
+            baseSize: root.theme.baseWidgetSize * 0.8
             onClicked: pluginApi.closePanel(pluginApi.panelOpenScreen)
           }
         }
@@ -399,7 +402,7 @@ Item {
       // Color roles — two columns: Dark | Light
       NBox {
         Layout.fillWidth: true
-        implicitHeight: colorList.implicitHeight + Style.margin2M
+        implicitHeight: colorList.implicitHeight + root.theme.margin2M
 
         ColumnLayout {
           id: colorList
@@ -407,23 +410,23 @@ Item {
             top: parent.top
             left: parent.left
             right: parent.right
-            margins: Style.marginM
+            margins: root.theme.marginM
           }
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           // Column headers
           RowLayout {
             Layout.fillWidth: true
-            Layout.bottomMargin: Style.marginXS
+            Layout.bottomMargin: root.theme.marginXS
 
             Item {
-              Layout.preferredWidth: 150 * Style.uiScaleRatio
+              Layout.preferredWidth: 150 * root.theme.uiScaleRatio
             }
 
             NText {
               text: pluginApi?.tr("panel.dark")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
               font.weight: Font.Medium
               horizontalAlignment: Text.AlignHCenter
               Layout.fillWidth: true
@@ -431,8 +434,8 @@ Item {
 
             NText {
               text: pluginApi?.tr("panel.light")
-              color: AtmoColor.mOnSurfaceVariant
-              pointSize: Style.fontSizeS
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeS
               font.weight: Font.Medium
               horizontalAlignment: Text.AlignHCenter
               Layout.fillWidth: true
@@ -445,28 +448,28 @@ Item {
             RowLayout {
               required property var modelData
               Layout.fillWidth: true
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               NText {
                 text: modelData.label
-                color: AtmoColor.mOnSurface
-                Layout.preferredWidth: 150 * Style.uiScaleRatio
+                color: root.theme.mOnSurface
+                Layout.preferredWidth: 150 * root.theme.uiScaleRatio
                 elide: Text.ElideRight
               }
 
               // Dark swatch
               Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 25 * Style.uiScaleRatio
+                Layout.preferredHeight: 25 * root.theme.uiScaleRatio
 
                 Rectangle {
                   anchors.centerIn: parent
-                  width: 25 * Style.uiScaleRatio
-                  height: 25 * Style.uiScaleRatio
-                  radius: Style.radiusS
+                  width: 25 * root.theme.uiScaleRatio
+                  height: 25 * root.theme.uiScaleRatio
+                  radius: root.theme.radiusS
                   color: root.editingScheme?.dark?.[modelData.key] ?? "#000000"
-                  border.color: AtmoColor.mOutline
-                  border.width: Style.borderS
+                  border.color: root.theme.mOutline
+                  border.width: root.theme.borderS
 
                   MouseArea {
                     anchors.fill: parent
@@ -484,16 +487,16 @@ Item {
               // Light swatch
               Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 25 * Style.uiScaleRatio
+                Layout.preferredHeight: 25 * root.theme.uiScaleRatio
 
                 Rectangle {
                   anchors.centerIn: parent
-                  width: 25 * Style.uiScaleRatio
-                  height: 25 * Style.uiScaleRatio
-                  radius: Style.radiusS
+                  width: 25 * root.theme.uiScaleRatio
+                  height: 25 * root.theme.uiScaleRatio
+                  radius: root.theme.radiusS
                   color: root.editingScheme?.light?.[modelData.key] ?? "#000000"
-                  border.color: AtmoColor.mOutline
-                  border.width: Style.borderS
+                  border.color: root.theme.mOutline
+                  border.width: root.theme.borderS
 
                   MouseArea {
                     anchors.fill: parent
@@ -515,15 +518,15 @@ Item {
       // Footer
       NBox {
         Layout.fillWidth: true
-        implicitHeight: footerRow.implicitHeight + Style.margin2M
+        implicitHeight: footerRow.implicitHeight + root.theme.margin2M
 
         RowLayout {
           id: footerRow
           anchors {
             fill: parent
-            margins: Style.marginM
+            margins: root.theme.marginM
           }
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NTextInput {
             id: nameInput

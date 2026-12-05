@@ -6,6 +6,7 @@ import qs.Services.System
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   property var widgetSettings: null
@@ -17,14 +18,14 @@ ColumnLayout {
 
   property string valueMessage: widget.message ?? cfg.message ?? defaults.message
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   Component.onCompleted: {
     Logger.d("HelloWorld", "Desktop Widget Settings UI loaded");
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     NTextInput {

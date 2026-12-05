@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -5,6 +7,7 @@ import qs.Commons
 import qs.Widgets
 
 FocusScope {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -15,8 +18,8 @@ FocusScope {
   readonly property bool allowAttach: true
 
   // Match launcher sizing
-  property real contentPreferredWidth: Math.round(500 * Style.uiScaleRatio) + Style.margin2L
-  property real contentPreferredHeight: Math.round(600 * Style.uiScaleRatio)
+  property real contentPreferredWidth: Math.round(500 * root.theme.uiScaleRatio) + root.theme.margin2L
+  property real contentPreferredHeight: Math.round(600 * root.theme.uiScaleRatio)
 
   // ── Positioning ──
   // Reads panelPosition from plugin settings. Values:
@@ -248,19 +251,19 @@ FocusScope {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.topMargin: Style.marginL
-      anchors.bottomMargin: Style.marginL
-      spacing: Style.marginL
+      anchors.topMargin: root.theme.marginL
+      anchors.bottomMargin: root.theme.marginL
+      spacing: root.theme.marginL
 
       // ── Search input — same as LauncherCore ──
       NTextInput {
         id: searchInput
         tooltipApi: root.pluginApi
         Layout.fillWidth: true
-        Layout.leftMargin: Style.marginL
-        Layout.rightMargin: Style.marginL
-        radius: Style.iRadiusM
-        fontSize: Style.fontSizeM
+        Layout.leftMargin: root.theme.marginL
+        Layout.rightMargin: root.theme.marginL
+        radius: root.theme.iRadiusM
+        fontSize: root.theme.fontSizeM
         placeholderText: {
           var st = root.dmenuState;
           return (st && st.prompt) ? st.prompt : root.pluginApi?.tr("provider.typeToFilterPlaceholder");
@@ -285,11 +288,11 @@ FocusScope {
           return st && st.allowCustomInput;
         }
         Layout.fillWidth: true
-        Layout.leftMargin: Style.marginL
-        Layout.rightMargin: Style.marginL
+        Layout.leftMargin: root.theme.marginL
+        Layout.rightMargin: root.theme.marginL
         text: root.pluginApi?.tr("provider.customInputHint")
-        pointSize: Style.fontSizeXS
-        color: AtmoColor.mPrimary
+        pointSize: root.theme.fontSizeXS
+        color: root.theme.mPrimary
       }
 
       // ── Results area ──
@@ -297,43 +300,44 @@ FocusScope {
         id: resultsArea
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.leftMargin: Style.marginL
-        Layout.rightMargin: Style.marginL
-        radius: Style.radiusL
-        color: AtmoColor.mSurfaceVariant
+        Layout.leftMargin: root.theme.marginL
+        Layout.rightMargin: root.theme.marginL
+        radius: root.theme.radiusL
+        color: root.theme.mSurfaceVariant
         clip: true
 
         Flickable {
           id: flickable
           anchors.fill: parent
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
           contentHeight: resultsColumn.height
           boundsBehavior: Flickable.StopAtBounds
 
           Column {
             id: resultsColumn
             width: flickable.width
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             Repeater {
               model: root.filteredItems.length
 
               Rectangle {
+                required property int index
                 id: itemRect
                 width: resultsColumn.width
                 height: 48
-                radius: Style.radiusM
+                radius: root.theme.radiusM
                 property int itemIndex: index
                 property var itemData: root.filteredItems[index] || {}
                 property bool isSelected: index === root.selectedIndex
 
-                color: isSelected ? AtmoColor.mPrimary : itemMouse.containsMouse ? Qt.lighter(AtmoColor.mSurfaceVariant, 1.15) : AtmoColor.mSurface
+                color: isSelected ? root.theme.mPrimary : itemMouse.containsMouse ? Qt.lighter(root.theme.mSurfaceVariant, 1.15) : root.theme.mSurface
 
                 Row {
                   anchors.fill: parent
-                  anchors.leftMargin: Style.marginM
-                  anchors.rightMargin: Style.marginM
-                  spacing: Style.marginM
+                  anchors.leftMargin: root.theme.marginM
+                  anchors.rightMargin: root.theme.marginM
+                  spacing: root.theme.marginM
 
                   // Icon or image
                   Item {
@@ -346,7 +350,7 @@ FocusScope {
                       anchors.centerIn: parent
                       visible: (itemRect.itemData.image || "") === "" && (itemRect.itemData.icon || "") !== ""
                       icon: itemRect.itemData.icon || ""
-                      color: itemRect.isSelected ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                      color: itemRect.isSelected ? root.theme.mOnPrimary : root.theme.mOnSurface
                     }
 
                     // File image (when set), through the shared image owner
@@ -364,16 +368,16 @@ FocusScope {
 
                   Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - Style.marginM * 2 - ((itemRect.itemData.icon || itemRect.itemData.image) ? 44 : 0)
-                    spacing: Style.marginXS
+                    width: parent.width - root.theme.marginM * 2 - ((itemRect.itemData.icon || itemRect.itemData.image) ? 44 : 0)
+                    spacing: root.theme.marginXS
 
                     Text {
                       width: parent.width
                       textFormat: Text.PlainText
                       text: itemRect.itemData.name || ""
-                      font.pointSize: Style.fontSizeM
+                      font.pointSize: root.theme.fontSizeM
                       font.weight: Font.Medium
-                      color: itemRect.isSelected ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
+                      color: itemRect.isSelected ? root.theme.mOnPrimary : root.theme.mOnSurface
                       elide: Text.ElideRight
                     }
 
@@ -382,8 +386,8 @@ FocusScope {
                       visible: (itemRect.itemData.description || "") !== ""
                       textFormat: Text.PlainText
                       text: itemRect.itemData.description || ""
-                      font.pointSize: Style.fontSizeS
-                      color: itemRect.isSelected ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
+                      font.pointSize: root.theme.fontSizeS
+                      color: itemRect.isSelected ? root.theme.mOnPrimary : root.theme.mOnSurfaceVariant
                       elide: Text.ElideRight
                     }
                   }
@@ -417,16 +421,16 @@ FocusScope {
               return root.pluginApi?.tr("provider.noMatches");
             return root.pluginApi?.tr("provider.noItems");
           }
-          pointSize: Style.fontSizeM
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeM
+          color: root.theme.mOnSurfaceVariant
         }
       }
 
       // ── Footer ──
       ColumnLayout {
         visible: root.showFooter
-        Layout.leftMargin: Style.marginL
-        Layout.rightMargin: Style.marginL
+        Layout.leftMargin: root.theme.marginL
+        Layout.rightMargin: root.theme.marginL
 
         NText {
           Layout.fillWidth: true
@@ -444,8 +448,8 @@ FocusScope {
             }
             return root.pluginApi?.trp("provider.resultsCount", root.filteredItems.length);
           }
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant
           horizontalAlignment: Text.AlignCenter
         }
       }

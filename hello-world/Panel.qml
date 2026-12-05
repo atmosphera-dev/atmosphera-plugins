@@ -5,6 +5,7 @@ import qs.Widgets
 
 // Panel Component
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginPanelSlot)
@@ -13,8 +14,8 @@ Item {
   // SmartPanel
   readonly property var geometryPlaceholder: panelContainer
 
-  property real contentPreferredWidth: 440 * Style.uiScaleRatio
-  property real contentPreferredHeight: 580 * Style.uiScaleRatio
+  property real contentPreferredWidth: 440 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 580 * root.theme.uiScaleRatio
 
   readonly property bool allowAttach: true
   // readonly property bool panelAnchorHorizontalCenter: true
@@ -40,58 +41,58 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       // Content area
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusL
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusL
 
         ColumnLayout {
           anchors.centerIn: parent
-          spacing: Style.marginL
+          spacing: root.theme.marginL
 
           // Large hello message
           AtmoIcon {
             icon: "noctalia"
             Layout.alignment: Qt.AlignHCenter
-            pointSize: Style.fontSizeXXL * 3 * Style.uiScaleRatio
+            pointSize: root.theme.fontSizeXXL * 3 * root.theme.uiScaleRatio
           }
 
           // Core I18n translation example
           NText {
             Layout.alignment: Qt.AlignHCenter
             text: I18n.tr("system.welcome-back")
-            pointSize: Style.fontSizeL
+            pointSize: root.theme.fontSizeL
             font.weight: Font.Medium
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
           }
 
           // Local pluginApi translation
           NText {
             Layout.alignment: Qt.AlignHCenter
             text: pluginApi?.tr("panel.test")
-            pointSize: Style.fontSizeL
+            pointSize: root.theme.fontSizeL
             font.weight: Font.Medium
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.alignment: Qt.AlignHCenter
             text: pluginApi?.pluginSettings?.message ?? pluginApi?.manifest?.metadata?.defaultSettings?.message ?? ""
-            font.pointSize: Style.fontSizeXXL * Style.uiScaleRatio
+            font.pointSize: root.theme.fontSizeXXL * root.theme.uiScaleRatio
             font.weight: Font.Bold
-            color: AtmoColor.mPrimary
+            color: root.theme.mPrimary
           }
 
           // Button to open plugin settings - demonstrates using panelOpenScreen
           NButton {
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Style.marginL
+            Layout.topMargin: root.theme.marginL
             text: pluginApi?.tr("panel.open-settings") || "Open Plugin Settings"
             icon: "settings"
 
@@ -103,64 +104,64 @@ Item {
       // Info section
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NText {
           text: "Plugin Information"
-          font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+          font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
 
         Rectangle {
           Layout.fillWidth: true
-          Layout.preferredHeight: infoColumn.implicitHeight + Style.marginM * 2
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          Layout.preferredHeight: infoColumn.implicitHeight + root.theme.marginM * 2
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             id: infoColumn
             anchors {
               fill: parent
-              margins: Style.marginM
+              margins: root.theme.marginM
             }
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               NText {
                 text: "Plugin ID:"
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
                 Layout.preferredWidth: 100
               }
 
               NText {
                 text: pluginApi?.pluginId || "unknown"
-                font.pointSize: Style.fontSizeS
+                font.pointSize: root.theme.fontSizeS
                 font.family: Settings.data.ui.fontFixed
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 Layout.fillWidth: true
               }
             }
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               NText {
                 text: "Plugin Dir:"
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurfaceVariant
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurfaceVariant
                 Layout.preferredWidth: 100
               }
 
               NText {
                 text: pluginApi?.pluginDir || "unknown"
-                font.pointSize: Style.fontSizeS
-                color: AtmoColor.mOnSurface
+                font.pointSize: root.theme.fontSizeS
+                color: root.theme.mOnSurface
                 Layout.fillWidth: true
                 elide: Text.ElideMiddle
               }
@@ -168,21 +169,21 @@ Item {
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               NText {
                 text: "IPC Commands:"
-                font.pointSize: Style.fontSizeS
+                font.pointSize: root.theme.fontSizeS
                  font.family: Settings.data.ui.fontFixed
-                color: AtmoColor.mOnSurfaceVariant
+                color: root.theme.mOnSurfaceVariant
                 Layout.preferredWidth: 100
               }
 
               NText {
                 text: "setMessage"
-                font.pointSize: Style.fontSizeS
+                font.pointSize: root.theme.fontSizeS
                 font.family: Settings.data.ui.fontFixed
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 Layout.fillWidth: true
               }
             }
@@ -191,41 +192,41 @@ Item {
 
         // IPC Examples
         Text {
-          Layout.topMargin: Style.marginM
+          Layout.topMargin: root.theme.marginM
           text: "Try these IPC commands:"
-          font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+          font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
 
         Rectangle {
           Layout.fillWidth: true
-          Layout.preferredHeight: examplesColumn.implicitHeight + Style.marginM * 2
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          Layout.preferredHeight: examplesColumn.implicitHeight + root.theme.marginM * 2
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             id: examplesColumn
             anchors {
               fill: parent
-              margins: Style.marginM
+              margins: root.theme.marginM
             }
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NText {
               text: "$ qs -c noctalia-shell ipc call plugin:hello-world setMessage \"Bonjour\""
-              font.pointSize: Style.fontSizeS
+              font.pointSize: root.theme.fontSizeS
               font.family: Settings.data.ui.fontFixed
-              color: AtmoColor.mPrimary
+              color: root.theme.mPrimary
               Layout.fillWidth: true
               wrapMode: Text.WrapAnywhere
             }
 
             NText {
               text: "$ qs -c noctalia-shell ipc call plugin:hello-world toggle"
-              font.pointSize: Style.fontSizeS
+              font.pointSize: root.theme.fontSizeS
               font.family: Settings.data.ui.fontFixed
-              color: AtmoColor.mPrimary
+              color: root.theme.mPrimary
               Layout.fillWidth: true
               wrapMode: Text.WrapAnywhere
             }

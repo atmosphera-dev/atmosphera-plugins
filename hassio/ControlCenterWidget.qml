@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 AtmoIconButtonHot {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -26,11 +26,11 @@ AtmoIconButtonHot {
     icon: "smart-home"
     colorFg: {
         switch (status) {
-            case "Connected": return AtmoColor.mPrimary;
-            case "Connecting": return AtmoColor.mOnError;
-            case "Disconnected": return AtmoColor.mError;
-            case "AuthFailed": return AtmoColor.mError;
-            default: return AtmoColor.mOnSurfaceVariant;
+            case "Connected": return root.theme.mPrimary;
+            case "Connecting": return root.theme.mOnError;
+            case "Disconnected": return root.theme.mError;
+            case "AuthFailed": return root.theme.mError;
+            default: return root.theme.mOnSurfaceVariant;
         }
     }
 

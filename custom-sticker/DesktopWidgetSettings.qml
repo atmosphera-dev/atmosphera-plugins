@@ -1,14 +1,14 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.System
 import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     property var pluginApi: null
     property var widgetSettings: null
@@ -27,7 +27,7 @@ ColumnLayout {
     }
 
     RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NLabel {
             label:       root.pluginApi?.tr("desktopWidgetSettings.selection-title")       ?? ""

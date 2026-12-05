@@ -1,7 +1,7 @@
 {
   "id": "digest-watcher",
   "name": "Digest Watcher",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "minAtmospheraVersion": "0.14.0",
   "author": "domovoy#arch",
   "license": "MIT",

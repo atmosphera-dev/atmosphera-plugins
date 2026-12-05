@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,14 +14,14 @@ ColumnLayout {
   readonly property string valueApiKey: root.api_keyField?.value ?? ""
   readonly property string valueRating: root.ratingField?.value ?? "g"
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   Component.onCompleted: {
     Logger.d("GiphySearch", "Settings UI loaded");
   }
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     NPluginSettingsField {

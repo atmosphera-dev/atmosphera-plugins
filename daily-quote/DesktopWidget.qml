@@ -9,6 +9,7 @@ import qs.Services.UI
 import qs.Widgets
 
 DraggableDesktopWidget {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
 
@@ -36,8 +37,8 @@ DraggableDesktopWidget {
     readonly property int _effectiveAlign: textAlign === "center" ? Qt.AlignHCenter : textAlign === "right" ? Qt.AlignRight : Qt.AlignLeft
 
     // --- Resolved colors from color key ---
-    readonly property color resolvedTextColor: AtmoColor.resolveColorKey(quoteColor)
-    readonly property color resolvedOnTextColor: AtmoColor.resolveOnColorKey(quoteColor)
+    readonly property color resolvedTextColor: root.theme.resolveColorKey(quoteColor)
+    readonly property color resolvedOnTextColor: root.theme.resolveOnColorKey(quoteColor)
 
     // --- Internal display state ---
     property string displayedQuote: ""
@@ -68,7 +69,7 @@ DraggableDesktopWidget {
 
     // --- Sizing ---
     implicitWidth: Math.round(320 * widgetScale)
-    implicitHeight: Math.round(contentLayout.implicitHeight + Style.marginL * 2 * widgetScale)
+    implicitHeight: Math.round(contentLayout.implicitHeight + root.theme.marginL * 2 * widgetScale)
     width: implicitWidth
     height: implicitHeight
 
@@ -336,7 +337,7 @@ DraggableDesktopWidget {
         anchors.fill: parent
         z: 0
         visible: !root.showBackground && root.showGradientOverlay
-        radius: root.roundedCorners ? Math.min(Math.round(Style.radiusL * widgetScale), Style.radiusL, width / 2, height / 2) : 0
+        radius: root.roundedCorners ? Math.min(Math.round(root.theme.radiusL * widgetScale), root.theme.radiusL, width / 2, height / 2) : 0
         gradient: Gradient {
             orientation: root.gradientDirection === "horizontal" ? Gradient.Horizontal : Gradient.Vertical
             GradientStop {
@@ -359,11 +360,11 @@ DraggableDesktopWidget {
         id: contentLayout
         anchors.fill: parent
         z: 1
-        anchors.leftMargin: Math.round(Style.marginL * widgetScale)
-        anchors.rightMargin: Math.round(Style.marginL * widgetScale)
-        anchors.topMargin: Math.round(Style.marginM * widgetScale)
-        anchors.bottomMargin: Math.round(Style.marginM * widgetScale)
-        spacing: Math.round(Style.marginS * widgetScale)
+        anchors.leftMargin: Math.round(root.theme.marginL * widgetScale)
+        anchors.rightMargin: Math.round(root.theme.marginL * widgetScale)
+        anchors.topMargin: Math.round(root.theme.marginM * widgetScale)
+        anchors.bottomMargin: Math.round(root.theme.marginM * widgetScale)
+        spacing: Math.round(root.theme.marginS * widgetScale)
 
     NImageText {
         id: scrambleDisplay
@@ -373,8 +374,8 @@ DraggableDesktopWidget {
         format: "rich"
         wrapMode: Text.WordWrap
         horizontalAlignment: root._effectiveAlign
-        color: AtmoColor.mOnSurface
-        pointSize: Math.round(Style.fontSizeM * widgetScale)
+        color: root.theme.mOnSurface
+        pointSize: Math.round(root.theme.fontSizeM * widgetScale)
         fontScale: 1
         family: root.quoteFont || "monospace"
     }
@@ -384,7 +385,7 @@ DraggableDesktopWidget {
         Layout.fillWidth: true
         text: root.displayedAuthor ? "\u2014 " + root.displayedAuthor : ""
         color: root.resolvedTextColor
-        pointSize: Math.round(Style.fontSizeS * widgetScale)
+        pointSize: Math.round(root.theme.fontSizeS * widgetScale)
         family: root.authorFont || Settings.data.ui.fontDefault
         font.italic: true
         horizontalAlignment: root._effectiveAlign
@@ -399,7 +400,7 @@ DraggableDesktopWidget {
         Layout.alignment: Qt.AlignHCenter
         text: root._isAnimating ? "" : "click anywhere to refresh"
         color: root.resolvedTextColor
-        pointSize: Math.round(Style.fontSizeXS * widgetScale)
+        pointSize: Math.round(root.theme.fontSizeXS * widgetScale)
         opacity: clickArea.containsMouse && !root._isAnimating ? 0.6 : 0.0
         Behavior on opacity { NumberAnimation { duration: 200 } }
     }

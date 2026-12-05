@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import "CurrencyData.js" as CurrencyData
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Currency model with translated names
@@ -88,14 +88,14 @@ ColumnLayout {
     pluginApi.saveSettings();
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
-      Layout.bottomMargin: Style.marginS
+      Layout.bottomMargin: root.theme.marginS
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.general") || "General Settings"
     }
@@ -133,16 +133,16 @@ ColumnLayout {
     }
   }
   NDivider {
-    Layout.bottomMargin: Style.marginM
+    Layout.bottomMargin: root.theme.marginM
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
   }
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
-      Layout.bottomMargin: Style.marginS
+      Layout.bottomMargin: root.theme.marginS
       // description: "Configure the bar widget appearance and behavior"
       Layout.fillWidth: true
       label: pluginApi?.tr("settings.widget") || "Widget Settings"

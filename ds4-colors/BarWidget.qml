@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Injected properties
@@ -19,7 +20,7 @@ Item {
   readonly property string screenName: screen?.name ?? ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
   // Settings
   readonly property var cfg: pluginApi?.pluginSettings || ({})
@@ -44,20 +45,20 @@ Item {
   implicitWidth: isVertical ? capsuleHeight : contentWidth
   implicitHeight: isVertical ? contentHeight : capsuleHeight
 
-  readonly property real iconSize: Style.toOdd(capsuleHeight * 0.55)
-  readonly property real contentWidth: Style.marginM * 2 + (batteryLevel >= 0 ? batteryIcon.implicitWidth : iconSize)
+  readonly property real iconSize: root.theme.toOdd(capsuleHeight * 0.55)
+  readonly property real contentWidth: root.theme.marginM * 2 + (batteryLevel >= 0 ? batteryIcon.implicitWidth : iconSize)
   readonly property real contentHeight: isVertical ? capsuleHeight * 2 : capsuleHeight
 
   Rectangle {
     id: capsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     AtmoIcon {
       id: mainIcon
@@ -65,7 +66,7 @@ Item {
       anchors.centerIn: parent
       icon: controllerCount === 0 ? "bluetooth-off" : "device-gamepad"
       pointSize: root.iconSize
-      color: controllerCount === 0 ? AtmoColor.mOnSurfaceVariant : (colorIcon ? Qt.color(currentColor) : AtmoColor.mPrimary)
+      color: controllerCount === 0 ? root.theme.mOnSurfaceVariant : (colorIcon ? Qt.color(currentColor) : root.theme.mPrimary)
     }
 
     NBattery {
@@ -80,12 +81,12 @@ Item {
       charged: false
       low: batteryLevel <= 20
       critical: batteryLevel <= 10
-      baseSize: Style.fontSizeM
+      baseSize: root.theme.fontSizeM
 
-      baseColor: colorIcon ? Qt.color(currentColor) : AtmoColor.mPrimary
+      baseColor: colorIcon ? Qt.color(currentColor) : root.theme.mPrimary
       chargingColor: baseColor
-      lowColor: AtmoColor.mError
-      textColor: AtmoColor.mSurface
+      lowColor: root.theme.mError
+      textColor: root.theme.mSurface
     }
 
     NBusyIndicator {

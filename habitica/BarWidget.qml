@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -29,34 +29,34 @@ AtmoIconButton {
 
   function getThemeColor(key) {
     switch (key) {
-      case "Primary": return AtmoColor.mPrimary
-      case "Secondary": return AtmoColor.mSecondary
-      case "Tertiary": return AtmoColor.mTertiary
-      case "Error": return AtmoColor.mError
-      default: return AtmoColor.mOnSurface
+      case "Primary": return root.theme.mPrimary
+      case "Secondary": return root.theme.mSecondary
+      case "Tertiary": return root.theme.mTertiary
+      case "Error": return root.theme.mError
+      default: return root.theme.mOnSurface
     }
   }
 
   icon: "sword"
   tooltipText: buildTooltip()
   tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
-  customRadius: Style.radiusL
-  colorBg: Style.capsuleColor
+  customRadius: root.theme.radiusL
+  colorBg: root.theme.capsuleColor
   colorFg: {
-    if (hasError) return AtmoColor.mError
-    if (!configured) return AtmoColor.mOnSurfaceVariant
+    if (hasError) return root.theme.mError
+    if (!configured) return root.theme.mOnSurfaceVariant
     if (colorizationEnabled && colorizationIcon !== "None") return getThemeColor(colorizationIcon)
-    return AtmoColor.mOnSurface
+    return root.theme.mOnSurface
   }
-  colorBgHover: AtmoColor.mHover
-  colorFgHover: AtmoColor.mOnHover
+  colorBgHover: root.theme.mHover
+  colorFgHover: root.theme.mOnHover
   colorBorder: "transparent"
   colorBorderHover: "transparent"
 
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
 
   function openWidgetMenu() {
     pluginApi?.showContextMenu(root, () => [
@@ -96,15 +96,15 @@ AtmoIconButton {
     visible: root.showNotificationBadge && root.configured && (root.main?.pendingCount || 0) > 0
     anchors.right: parent.right
     anchors.top: parent.top
-    anchors.rightMargin: 2 * Style.uiScaleRatio
-    anchors.topMargin: 2 * Style.uiScaleRatio
+    anchors.rightMargin: 2 * root.theme.uiScaleRatio
+    anchors.topMargin: 2 * root.theme.uiScaleRatio
     z: 2
-    height: 14 * Style.uiScaleRatio
-    width: Math.max(height, badgeText.implicitWidth + 6 * Style.uiScaleRatio)
+    height: 14 * root.theme.uiScaleRatio
+    width: Math.max(height, badgeText.implicitWidth + 6 * root.theme.uiScaleRatio)
     radius: height / 2
-    color: root.colorizationEnabled && root.colorizationBadge !== "None" ? root.getThemeColor(root.colorizationBadge) : AtmoColor.mError
-    border.color: AtmoColor.mSurface
-    border.width: Style.uiScaleRatio
+    color: root.colorizationEnabled && root.colorizationBadge !== "None" ? root.getThemeColor(root.colorizationBadge) : root.theme.mError
+    border.color: root.theme.mSurface
+    border.width: root.theme.uiScaleRatio
 
     NText {
       id: badgeText
@@ -113,9 +113,9 @@ AtmoIconButton {
         var count = root.main?.pendingCount || 0
         return count > 99 ? "99+" : count.toString()
       }
-      pointSize: Style.fontSizeXS * 0.8
+      pointSize: root.theme.fontSizeXS * 0.8
       font.weight: Font.Bold
-      color: root.colorizationEnabled && root.colorizationBadgeText !== "None" ? root.getThemeColor(root.colorizationBadgeText) : AtmoColor.mOnError
+      color: root.colorizationEnabled && root.colorizationBadgeText !== "None" ? root.getThemeColor(root.colorizationBadgeText) : root.theme.mOnError
     }
   }
 
