@@ -25,7 +25,7 @@ AtmoIconButton {
   tooltipText: mirroring
     ? pluginApi?.tr("bar.tooltip.active")
     : pluginApi?.tr("bar.tooltip.inactive")
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
 
   colorBg: mirroring ? root.theme.mError : root.theme.capsuleColor
   colorFg: mirroring ? root.theme.mOnError : root.theme.mOnSurface

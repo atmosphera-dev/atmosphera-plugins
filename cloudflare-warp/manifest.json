@@ -1,7 +1,7 @@
 {
   "id": "cloudflare-warp",
   "name": "Cloudflare WARP",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "minNoctaliaVersion": "4.0.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "ToRvaLDz",

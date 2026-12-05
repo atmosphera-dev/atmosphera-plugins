@@ -52,7 +52,7 @@ Item {
     barLayout: root.layout
 
     screen: root.screen
-    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
 
     // Dynamic Icon
     icon: root.iconMap[root.layoutCode] || "layout-board"

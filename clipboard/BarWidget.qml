@@ -49,7 +49,7 @@ AtmoIconButton {
     // AGENTS.md (noctalia-dev/noctalia-plugins). Adding `?? ""` silently
     // swallows misses and hides broken keys from translators.
     tooltipText: pluginApi?.tr("bar.tooltip")
-    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
     baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     // The bar renders at its own scale; we opt out of the extra UI scale so
     // the capsule heights line up with neighboring bar widgets.

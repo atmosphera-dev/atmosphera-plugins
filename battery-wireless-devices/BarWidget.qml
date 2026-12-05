@@ -27,7 +27,7 @@ Item {
   property int sectionWidgetsCount: 0
 
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property string barPosition: root.hostLayout?.barPosition ?? "none"
   readonly property bool isBarVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   // Pills are sized to the capsule height (smaller than the full bar height)
   // so the bar centers them, matching the core widgets.

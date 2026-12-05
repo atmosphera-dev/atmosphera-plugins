@@ -1,7 +1,7 @@
 {
   "id": "mirror-mirror",
   "name": "Mirror Mirror",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "Mathew-D",

@@ -41,7 +41,7 @@ Item {
     barLayout: root.layout
 
     screen: root.screen
-    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
     customIconColor: root.theme.resolveColorKeyOptional(root.iconColorKey)
     customTextColor: root.theme.resolveColorKeyOptional(root.textColorKey)
     icon: KDEConnectUtils.getConnectionStateIcon(root.settingsConsumer?.mainDevice ?? null, KDEConnect.daemonAvailable)

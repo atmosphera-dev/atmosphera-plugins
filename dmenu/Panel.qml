@@ -25,7 +25,7 @@ FocusScope {
   // Reads panelPosition from plugin settings. Values:
   //   "follow_launcher" (default) — same position as the app launcher
   //   "center", "top_center", "bottom_center", "top_left", etc.
-  readonly property string screenBarPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(pluginApi?.panelOpenScreen?.name)
+  readonly property string screenBarPosition: root.layout?.barPosition ?? "none"
 
   readonly property string configuredPosition: {
     var pos = pluginApi?.pluginSettings?.panelPosition || pluginApi?.manifest?.metadata?.defaultSettings?.panelPosition || "follow_launcher";

@@ -41,7 +41,7 @@ Item {
     forceClose: isBarVertical || root.displayMode === "alwaysHide" || text === ""
     forceOpen: !isBarVertical && root.displayMode === "alwaysShow"
     icon: platform === 'gitlab' ? 'brand-gitlab' : "brand-github"
-    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
     screen: root.screen
     tooltipText: root.tooltipText
 

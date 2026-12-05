@@ -20,7 +20,7 @@ AtmoIconButton {
   applyUiScale: false
   icon: "keyboard"
   tooltipText: pluginApi?.tr("barwidget.tooltip")
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   customRadius: root.theme.radiusL
 
   colorBg: root.theme.capsuleColor

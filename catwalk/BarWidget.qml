@@ -23,7 +23,7 @@ Item {
 
   // Per-screen bar properties
   readonly property string screenName: screen?.name ?? ""
-  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? "none"
   readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
@@ -35,7 +35,7 @@ Item {
     return root.isRunning ? (pluginApi.tr("tooltip.running") || "Running") : (pluginApi.tr("tooltip.sleeping") || "Sleeping");
   }
 
-  property string tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
+  property string tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   property bool allowClickWhenDisabled: false
   property bool hovering: false
 

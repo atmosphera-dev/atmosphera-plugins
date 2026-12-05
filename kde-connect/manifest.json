@@ -1,7 +1,7 @@
 {
   "id": "kde-connect",
   "name": "KDE Connect",
-  "version": "1.2.15",
+  "version": "1.2.16",
   "minNoctaliaVersion": "4.4.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "WerWolv",

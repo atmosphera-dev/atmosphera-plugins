@@ -1,7 +1,7 @@
 {
   "id": "clipmask",
   "name": "ClipMask",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "minNoctaliaVersion": "4.1.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "x0d7x",

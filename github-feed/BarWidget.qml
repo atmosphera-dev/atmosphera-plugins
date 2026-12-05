@@ -43,7 +43,7 @@ AtmoIconButton {
 
     icon: "brand-github"
     tooltipText: buildTooltip()
-    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
+    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
     baseSize: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
     applyUiScale: false
     customRadius: root.theme.radiusL

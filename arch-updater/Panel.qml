@@ -222,7 +222,7 @@ Item {
                     source: modelData.source
                     name: modelData.name
                     text: modelData.name
-                    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)
+                    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
                   }
                 }
                 NText { // Old Version
@@ -241,7 +241,7 @@ Item {
                     source: modelData.source
                     name: modelData.name
                     text: modelData.oldVer
-                    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)
+                    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
                   }
                 }
                 NText { // New Version
@@ -261,7 +261,7 @@ Item {
                     source: modelData.source
                     name: modelData.name
                     text: modelData.newVer
-                    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(root.screen?.name)
+                    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
                   }
                 }
               }
