@@ -13,10 +13,11 @@ Popup {
   required property real paneWidthLimit
   required property real paneHeightLimit
   property bool naming: false
+  property bool keyboardDismissal: false
   readonly property var rows: list?.rows ?? []
   readonly property var request: list?.request
   readonly property real uiScale: theme.uiScaleRatio
-  signal dismissed()
+  signal dismissed(bool keyboard)
   signal readRequested(string file)
   signal newRequested(string file)
   signal deleteRequested(string file)
@@ -27,12 +28,19 @@ Popup {
   modal: true
   dim: false
   focus: true
-  closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+  closePolicy: Popup.CloseOnPressOutside
   visible: !!list
   onClosed: {
     naming = false;
     fileName.clear();
-    dismissed();
+    const keyboard = keyboardDismissal;
+    keyboardDismissal = false;
+    dismissed(keyboard);
+  }
+
+  function dismissFromKeyboard() {
+    keyboardDismissal = true;
+    close();
   }
 
   function beginNaming() {
@@ -74,6 +82,8 @@ Popup {
   contentItem: ColumnLayout {
     objectName: "playgroundFilesPopup"
     spacing: 0
+    focus: true
+    Keys.onEscapePressed: root.dismissFromKeyboard()
 
     Text {
       objectName: "playgroundFilesTitle"

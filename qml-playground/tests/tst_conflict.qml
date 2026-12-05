@@ -2,9 +2,56 @@ import QtQuick
 import QtTest
 import "../Repository.js" as Repository
 import "../editor/ConflictDrafts.js" as Drafts
+import "../editor/ConflictSessions.js" as Sessions
 
 TestCase {
   name: "ConflictReceipt"
+
+  function test_closeReleasesAllSessionsBeforeDisposal() {
+    const sessions = new Map();
+    const disposed = [];
+    const create = session => ({session, drafts: new Map()});
+    const dispose = editor => {
+      compare(sessions.size, 0);
+      disposed.push(editor);
+    };
+    Sessions.releaseAll(sessions, dispose);
+    compare(disposed.length, 0);
+    const first = Sessions.open(sessions, {key: "a:clock", tip: "old"}, create);
+    const second = Sessions.open(sessions, {key: "b:clock", tip: "old"}, create);
+    const third = Sessions.open(sessions, {key: "a:clock", tip: "new"}, create);
+    first.drafts.set("Clock.qml", "unsaved view text");
+    Sessions.releaseAll(sessions, dispose);
+    compare(disposed.length, 3);
+    verify(disposed.includes(first) && disposed.includes(second) && disposed.includes(third));
+    const reopened = Sessions.open(sessions, first.session, create);
+    verify(reopened !== first);
+    compare(reopened.drafts.size, 0);
+    verify(!Sessions.release(sessions, first));
+    verify(Sessions.open(sessions, first.session, create) === reopened);
+  }
+
+  function test_sessionsRetainEditsByPluginAndCapture() {
+    const sessions = new Map();
+    const create = session => ({session, drafts: new Map()});
+    const first = Sessions.open(sessions, {key: "a:clock", tip: "old"}, create);
+    first.drafts.set("Clock.qml", "unsaved");
+    const second = Sessions.open(sessions, {key: "b:clock", tip: "old"}, create);
+    const third = Sessions.open(sessions, {key: "a:clock", tip: "new"}, create);
+    verify(first !== second && first !== third);
+    compare(second.drafts.size, 0);
+    compare(third.drafts.size, 0);
+    verify(Sessions.open(sessions, {key: "a:clock", tip: "old"}, create) === first);
+    compare(first.drafts.get("Clock.qml"), "unsaved");
+    verify(Sessions.release(sessions, first));
+    const reopened = Sessions.open(sessions, first.session, create);
+    verify(!Sessions.release(sessions, first));
+    verify(reopened !== first);
+    compare(reopened.drafts.size, 0);
+    verify(Sessions.open(sessions, third.session, create) === third);
+    compare(Sessions.open(sessions, {key: "unavailable", tip: "new"}, () => null), null);
+    verify(Sessions.open(sessions, {key: "unavailable", tip: "new"}, create) !== null);
+  }
 
   function test_editableConflict_data() {
     return [

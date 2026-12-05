@@ -53,7 +53,7 @@ FloatingWindow {
     if (!visible) {
       picker.closePicker();
       closeFiles();
-      editorPane.dismissConflict(false);
+      editorPane.closeConflictViews();
       editorPane.dismissLibrary(false);
       draftReads.clear();
       workspace.clear();
@@ -197,6 +197,7 @@ FloatingWindow {
       return;
     const next = Documents.select(documents, key, file, plugin.name);
     documents = next.state;
+    editorPane.showDocument();
     if (next.request)
       readFile(key, file).then(result => root.finishRead(plugin, file, next.request, result));
   }
@@ -319,7 +320,7 @@ FloatingWindow {
               required property var modelData
               theme: root.theme
               label: modelData.name
-              current: root.openedFile?.key === modelData.pluginId
+              current: (editorPane.conflictKey || root.openedFile?.key) === modelData.pluginId
               waitingUpdate: !!root.libraryStatus(modelData.pluginId).conflict
               removeLabel: root.tr("editor.remove", {plugin: label})
               waitingLabel: root.tr("library.waiting-detail")

@@ -40,6 +40,17 @@ Button {
   contentItem: RowLayout {
     spacing: 0
 
+    Rectangle {
+      objectName: "playgroundPillWaiting"
+      visible: root.waitingUpdate
+      Layout.rightMargin: root.theme.marginS
+      Layout.alignment: Qt.AlignVCenter
+      implicitWidth: 6 * root.uiScale
+      implicitHeight: implicitWidth
+      radius: width / 2
+      color: root.theme.mStandout
+    }
+
     Text {
       objectName: "playgroundPillLabel"
       Layout.alignment: Qt.AlignVCenter
@@ -49,17 +60,6 @@ Button {
       font.pixelSize: 13 * root.uiScale
       font.weight: root.current ? root.theme.fontWeightMedium : Font.Normal
       color: root.foreground
-    }
-
-    Rectangle {
-      objectName: "playgroundPillWaiting"
-      visible: root.waitingUpdate
-      Layout.leftMargin: root.theme.marginS
-      Layout.alignment: Qt.AlignVCenter
-      implicitWidth: 6 * root.uiScale
-      implicitHeight: implicitWidth
-      radius: width / 2
-      color: root.theme.mStandout
     }
 
     Item {

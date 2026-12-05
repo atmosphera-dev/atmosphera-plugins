@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import "Documents.js" as Documents
+import "ConflictSessions.js" as ConflictSessions
 
 Item {
   id: root
@@ -23,8 +24,9 @@ Item {
   required property var conflictActions
   required property var detachedFeedback
   property bool libraryOpen: false
-  property var conflictSession: null
-  readonly property var conflictStatus: conflictSession ? libraryStatus(conflictSession.key) : null
+  property ConflictEditor activeConflict: null
+  readonly property var conflictEditors: new Map()
+  readonly property string conflictKey: activeConflict?.session.key ?? ""
   readonly property var document: tabs[openedIndex] ?? null
   readonly property real uiScale: theme.uiScaleRatio
   signal tabRequested(string key, string file)
@@ -39,9 +41,20 @@ Item {
 
   objectName: "playgroundEditorPane"
 
+  function dismissFiles(keyboard) {
+    root.filesDismissed();
+    if (!filesButton.visible || !filesButton.enabled)
+      return;
+    const reason = keyboard ? Qt.ShortcutFocusReason : Qt.OtherFocusReason;
+    filesButton.forceActiveFocus(reason);
+    // Popup may already have restored active focus with a non-keyboard reason.
+    filesButton.focusReason = reason;
+  }
+
   function openLibrary() {
     root.filesDismissed();
     root.libraryOpen = true;
+    library.forceActiveFocus(Qt.OtherFocusReason);
   }
 
   function dismissLibrary(returnFocus) {
@@ -59,17 +72,35 @@ Item {
     if (!current)
       return;
     root.dismissLibrary(false);
-    root.conflictSession = {key, name, tip: current.incomingTip};
+    const editor = ConflictSessions.open(root.conflictEditors, {key, name, tip: current.incomingTip},
+      session => conflictEditor.createObject(body, {session}));
+    root.activeConflict = editor;
+    editor?.forceActiveFocus(Qt.OtherFocusReason);
   }
 
-  function dismissConflict(returnFocus) {
-    root.conflictSession = null;
-    if (returnFocus && libraryButton.visible)
-      libraryButton.forceActiveFocus(Qt.TabFocusReason);
+  function showDocument() {
+    root.activeConflict = null;
+    root.dismissLibrary(false);
+  }
+
+  function dismissConflict(editor) {
+    if (!ConflictSessions.release(root.conflictEditors, editor))
+      return;
+    if (root.activeConflict === editor) {
+      root.activeConflict = null;
+      if (libraryButton.visible)
+        libraryButton.forceActiveFocus(Qt.OtherFocusReason);
+    }
+    editor.dispose();
+  }
+
+  function closeConflictViews() {
+    root.activeConflict = null;
+    ConflictSessions.releaseAll(root.conflictEditors, editor => editor.dispose());
   }
 
   ColumnLayout {
-    visible: !root.document && !root.conflictSession
+    visible: !root.document && !root.activeConflict
     anchors.centerIn: parent
     width: Math.min(parent.width - 2 * root.theme.margin2S, 460 * root.uiScale)
     spacing: root.theme.marginXL
@@ -105,7 +136,6 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    visible: !root.conflictSession
     spacing: 0
 
     RowLayout {
@@ -117,94 +147,99 @@ Item {
       spacing: 0
       readonly property real filesEnd: filesButton.x + filesButton.width
 
-      ListView {
-        id: tabsView
-
-        objectName: "playgroundSourceTabs"
+      Item {
+        id: sourceTabs
         Layout.fillWidth: true
         Layout.fillHeight: true
-        // The tab viewport follows the tool controls' natural row height.
         Layout.preferredHeight: 0
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        orientation: ListView.Horizontal
-        leftMargin: root.theme.marginS
-        rightMargin: root.theme.marginS
-        model: root.tabs.length
-        currentIndex: root.openedIndex
-        onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
 
-        delegate: ColumnLayout {
-          id: tabRow
+        ListView {
+          id: tabsView
 
-          required property int index
-          readonly property var row: root.tabs[index]
-          readonly property bool selected: root.openedIndex === index
-          height: tabsView.height
-          width: Math.max(0, Math.min(implicitWidth, tabsView.width - 2 * root.theme.marginS))
-          spacing: 0
+          objectName: "playgroundSourceTabs"
+          anchors.fill: parent
+          visible: !root.activeConflict
+          clip: true
+          boundsBehavior: Flickable.StopAtBounds
+          orientation: ListView.Horizontal
+          leftMargin: root.theme.marginS
+          rightMargin: root.theme.marginS
+          model: root.tabs.length
+          currentIndex: root.openedIndex
+          onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
 
-          RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+          delegate: ColumnLayout {
+            id: tabRow
+
+            required property int index
+            readonly property var row: root.tabs[index]
+            readonly property bool selected: root.openedIndex === index
+            height: tabsView.height
+            width: Math.max(0, Math.min(implicitWidth, tabsView.width - 2 * root.theme.marginS))
             spacing: 0
 
-            Button {
-              id: tabButton
-
-              readonly property bool engaged: hovered || down
-              objectName: "playgroundSourceTab"
+            RowLayout {
               Layout.fillWidth: true
               Layout.fillHeight: true
-              leftPadding: root.theme.marginL
-              rightPadding: root.theme.marginS
-              text: tabRow.row ? Documents.label(root.tabs, tabRow.row) : ""
-              hoverEnabled: true
-              Accessible.role: Accessible.PageTab
-              Accessible.selected: tabRow.selected
-              onClicked: if (tabRow.row) root.tabRequested(tabRow.row.key, tabRow.row.file)
+              spacing: 0
 
-              contentItem: RowLayout {
-                spacing: root.theme.marginS
+              Button {
+                id: tabButton
 
-                Rectangle {
-                  Layout.preferredWidth: 8 * root.uiScale
-                  Layout.preferredHeight: Layout.preferredWidth
-                  radius: width / 2
-                  visible: !!tabRow.row && root.isDirty(tabRow.row)
-                  color: root.theme.mStandout
+                readonly property bool engaged: hovered || down
+                objectName: "playgroundSourceTab"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                leftPadding: root.theme.marginL
+                rightPadding: root.theme.marginS
+                text: tabRow.row ? Documents.label(root.tabs, tabRow.row) : ""
+                hoverEnabled: true
+                Accessible.role: Accessible.PageTab
+                Accessible.selected: tabRow.selected
+                onClicked: if (tabRow.row) root.tabRequested(tabRow.row.key, tabRow.row.file)
+
+                contentItem: RowLayout {
+                  spacing: root.theme.marginS
+
+                  Rectangle {
+                    Layout.preferredWidth: 8 * root.uiScale
+                    Layout.preferredHeight: Layout.preferredWidth
+                    radius: width / 2
+                    visible: !!tabRow.row && root.isDirty(tabRow.row)
+                    color: root.theme.mStandout
+                  }
+
+                  Text {
+                    Layout.fillWidth: true
+                    text: tabButton.text
+                    elide: Text.ElideRight
+                    color: tabButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
+                    font.pixelSize: 13 * root.uiScale
+                    font.weight: tabRow.selected ? root.theme.fontWeightSemiBold : root.theme.fontWeightMedium
+                  }
                 }
 
-                Text {
-                  Layout.fillWidth: true
-                  text: tabButton.text
-                  elide: Text.ElideRight
-                  color: tabButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
-                  font.pixelSize: 13 * root.uiScale
-                  font.weight: tabRow.selected ? root.theme.fontWeightSemiBold : root.theme.fontWeightMedium
+                background: Rectangle {
+                  color: tabButton.engaged ? root.theme.mHover : "transparent"
+                  border.color: root.theme.mPrimary
+                  border.width: tabButton.visualFocus ? root.theme.borderS : 0
                 }
               }
 
-              background: Rectangle {
-                color: tabButton.engaged ? root.theme.mHover : "transparent"
-                border.color: root.theme.mPrimary
-                border.width: tabButton.visualFocus ? root.theme.borderS : 0
+              WindowIconButton {
+                objectName: "playgroundCloseTab"
+                theme: root.theme
+                iconName: "x"
+                label: root.tr("editor.close-file", {file: tabRow.row?.file ?? ""})
+                onClicked: if (tabRow.row) root.tabClosed(tabRow.row.request)
               }
             }
 
-            WindowIconButton {
-              objectName: "playgroundCloseTab"
-              theme: root.theme
-              iconName: "x"
-              label: root.tr("editor.close-file", {file: tabRow.row?.file ?? ""})
-              onClicked: if (tabRow.row) root.tabClosed(tabRow.row.request)
+            Rectangle {
+              Layout.fillWidth: true
+              Layout.preferredHeight: 2 * root.theme.borderS
+              color: tabRow.selected ? root.theme.mPrimary : "transparent"
             }
-          }
-
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 2 * root.theme.borderS
-            color: tabRow.selected ? root.theme.mPrimary : "transparent"
           }
         }
       }
@@ -252,6 +287,7 @@ Item {
 
       ColumnLayout {
         anchors.fill: parent
+        visible: !root.activeConflict
         spacing: 0
 
         Text {
@@ -300,6 +336,7 @@ Item {
         anchors.right: parent.right
         width: Math.min(440 * root.uiScale, parent.width)
         visible: root.libraryOpen
+        z: 1
         theme: root.theme
         tr: root.tr
         catalog: root.libraryCatalog
@@ -312,16 +349,16 @@ Item {
     }
 
     Rectangle {
-      visible: footer.visible
+      visible: documentFooter.visible || !!root.activeConflict
       Layout.fillWidth: true
       Layout.preferredHeight: root.theme.borderS
       color: root.theme.mOutline
     }
 
     RowLayout {
-      id: footer
+      id: documentFooter
       objectName: "playgroundDraftFooter"
-      visible: !!root.document && !!root.draftStatus
+      visible: !root.activeConflict && !!root.document && !!root.draftStatus
       Layout.fillWidth: true
       Layout.preferredHeight: 60 * root.uiScale - root.theme.borderS
       Layout.leftMargin: root.theme.marginXL
@@ -338,7 +375,7 @@ Item {
           objectName: "playgroundDraftStatus"
           Layout.fillWidth: !status.showingDraft
           Layout.minimumWidth: 0
-          text: footer.visible ? root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          text: documentFooter.visible ? root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
           elide: Text.ElideRight
           color: root.theme.mStandout
           font.pixelSize: 13 * root.uiScale
@@ -365,6 +402,12 @@ Item {
         onClicked: root.applyRequested()
       }
     }
+
+    ColumnLayout {
+      id: conflictFooter
+      Layout.fillWidth: true
+      visible: !!root.activeConflict
+    }
   }
 
   FilesPopup {
@@ -376,23 +419,25 @@ Item {
     theme: root.theme
     tr: root.tr
     list: root.fileList
-    onDismissed: root.filesDismissed()
+    onDismissed: keyboard => root.dismissFiles(keyboard)
     onReadRequested: file => root.fileRequested(file)
     onNewRequested: file => root.newFileRequested(file)
     onDeleteRequested: file => root.deleteFileRequested(file)
-    onClosed: if (filesButton.visible && filesButton.enabled) filesButton.forceActiveFocus(Qt.TabFocusReason)
   }
-  Loader {
-    anchors.fill: parent
-    active: !!root.conflictSession
-    sourceComponent: ConflictEditor {
+  Component {
+    id: conflictEditor
+    ConflictEditor {
+      id: editor
+      anchors.fill: parent
+      visible: root.activeConflict === editor
+      tabSeat: sourceTabs
+      footerSeat: conflictFooter
       theme: root.theme
       tr: root.tr
-      session: root.conflictSession
-      status: root.conflictStatus
+      status: root.libraryStatus(session.key)
       actions: root.conflictActions
       detachedFeedback: root.detachedFeedback
-      onDismissed: root.dismissConflict(true)
+      onDismissed: root.dismissConflict(editor)
     }
   }
 }

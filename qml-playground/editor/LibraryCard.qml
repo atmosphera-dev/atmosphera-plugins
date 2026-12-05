@@ -165,23 +165,22 @@ Rectangle {
       border.color: Qt.alpha(root.theme.mStandout, 0.35)
       color: Qt.alpha(root.theme.mStandout, 0.12)
 
-      ColumnLayout {
+      GridLayout {
         id: waiting
         anchors.fill: parent
         anchors.margins: root.theme.marginM
-        spacing: root.theme.marginS
+        columnSpacing: root.theme.marginS
+        rowSpacing: root.theme.marginS
+        columns: width >= waitingVersion.implicitWidth + columnSpacing + resolve.implicitWidth ? 2 : 1
 
-        Text {
+        ColumnLayout {
           Layout.fillWidth: true
-          text: root.tr("library.waiting-detail")
-          wrapMode: Text.WordWrap
-          color: root.theme.mOnSurface
-          font.pixelSize: 13 * root.uiScale
-        }
+          Layout.minimumWidth: 0
+          Layout.alignment: Qt.AlignVCenter
+          spacing: root.theme.marginS
 
-        RowLayout {
-          Layout.fillWidth: true
           Text {
+            id: waitingVersion
             Layout.fillWidth: true
             objectName: "libraryWaitingVersion"
             text: root.tr("library.waiting", {version: root.status.conflict?.upstreamVersion ?? ""})
@@ -189,16 +188,29 @@ Rectangle {
             color: root.theme.mStandout
             font.pixelSize: 13 * root.uiScale
           }
-          EditorAction {
-            objectName: "libraryResolve"
-            theme: root.theme
-            compact: true
-            outlined: true
-            ink: root.theme.mStandout
-            text: root.tr(root.status.conflict?.waiting ? "library.resume" : "library.resolve")
-            enabled: !root.busy && !root.status.cleanup
-            onClicked: root.conflictRequested()
+
+          Text {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            text: root.tr("library.waiting-detail")
+            wrapMode: Text.Wrap
+            color: root.theme.mOnSurface
+            font.pixelSize: 13 * root.uiScale
           }
+        }
+
+        EditorAction {
+          id: resolve
+          objectName: "libraryResolve"
+          Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+          Layout.maximumWidth: Math.min(implicitWidth, waiting.width)
+          theme: root.theme
+          compact: true
+          emphasized: true
+          accent: root.theme.mStandout
+          text: root.tr(root.status.conflict?.waiting ? "library.resume" : "library.resolve")
+          enabled: !root.busy && !root.status.cleanup
+          onClicked: root.conflictRequested()
         }
       }
     }
@@ -292,6 +304,7 @@ Rectangle {
           compact: true
           outlined: true
           ink: root.theme.mError
+          outline: root.theme.mError
           text: root.tr(root.confirming ? "library.discard" : "library.clear")
           onClicked: root.confirming ? root.runAction("clear", []) : root.confirming = true
         }

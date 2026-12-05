@@ -1155,6 +1155,7 @@ def files_mock_failures(witnesses):
     pressed_remove = witnesses["remove-pressed"]
     checks = {
         "quiet-tool": (not idle["outlined"] and idle["paint"]["border"] == 0 and hover["paint"]["border"] == 0
+            and witnesses["focus"]["focus"] and witnesses["focus"]["visualFocus"]
             and witnesses["focus"]["paint"]["border"] > 0),
         "files-seat": right(wide["pane"]) - right(wide["tool"]) > 2 and all(
             abs(right(state["popup"]) - right(state["tool"])) <= 1 for state in (wide, witnesses["narrow"])),

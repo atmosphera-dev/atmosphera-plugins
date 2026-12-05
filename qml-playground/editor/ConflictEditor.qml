@@ -13,6 +13,8 @@ FocusScope {
   required property var status
   required property var actions
   required property var detachedFeedback
+  required property Item tabSeat
+  required property Item footerSeat
   signal dismissed()
   readonly property var current: status?.conflict?.incomingTip === session?.tip ? status?.conflict : null
   readonly property var files: current?.files ?? []
@@ -107,167 +109,188 @@ FocusScope {
     root.run("finish", "conflict.finish-failed", true);
   }
 
-  onIdleChanged: Qt.callLater(root.sync)
-  Component.onCompleted: {
-    root.sync();
-    cancel.forceActiveFocus(Qt.TabFocusReason);
+  function dispose() {
+    root.lifetime.valid = false;
+    root.destroy();
   }
+
+  onIdleChanged: Qt.callLater(root.sync)
+  Component.onCompleted: root.sync()
   Component.onDestruction: lifetime.valid = false
+
+  RowLayout {
+    parent: root.tabSeat
+    visible: root.visible
+    anchors.fill: parent
+    anchors.leftMargin: root.theme.marginXL
+    anchors.rightMargin: root.theme.marginS
+    spacing: root.theme.marginS
+
+    Text {
+      Layout.maximumWidth: implicitWidth
+      Layout.minimumWidth: 0
+      elide: Text.ElideRight
+      text: root.tr("library.resolve")
+      color: root.theme.mOnSurface
+      font.pixelSize: root.theme.fontSizeS
+      font.weight: root.theme.fontWeightSemiBold
+    }
+
+    ListView {
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      Layout.preferredHeight: 0
+      orientation: ListView.Horizontal
+      boundsBehavior: Flickable.StopAtBounds
+      clip: true
+      spacing: root.theme.margin2S
+      model: root.files
+      currentIndex: root.files.indexOf(root.fileRequest?.file)
+      delegate: Item {
+        id: tab
+        required property string modelData
+        width: Math.min(button.implicitWidth, ListView.view.width)
+        height: ListView.view.height
+        readonly property bool selected: modelData === root.fileRequest?.file
+
+        EditorAction {
+          id: button
+          objectName: "conflictFileTab"
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width
+          theme: root.theme
+          text: tab.modelData
+          ink: tab.selected ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
+          enabled: root.idle
+          onClicked: root.selectFile(tab.modelData)
+        }
+
+        Rectangle {
+          anchors.bottom: parent.bottom
+          width: parent.width
+          height: 2 * root.theme.borderS
+          color: root.theme.mPrimary
+          visible: tab.selected
+        }
+      }
+    }
+  }
 
   ColumnLayout {
     anchors.fill: parent
     spacing: 0
 
-    RowLayout {
-      Layout.fillWidth: true
-      Layout.fillHeight: false
-      Layout.preferredHeight: 44 * root.uiScale
-      Layout.leftMargin: root.theme.marginL
-      Layout.rightMargin: root.theme.marginL
-      spacing: root.theme.marginS
-
-      Text {
-        elide: Text.ElideRight
-        text: root.tr("library.resolve")
-        color: root.theme.mOnSurface
-        font.pixelSize: root.theme.fontSizeS
-        font.weight: root.theme.fontWeightSemiBold
-      }
-
-      ListView {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        Layout.preferredHeight: 0
-        orientation: ListView.Horizontal
-        boundsBehavior: Flickable.StopAtBounds
-        clip: true
-        spacing: root.theme.margin2S
-        model: root.files
-        currentIndex: root.files.indexOf(root.fileRequest?.file)
-        delegate: Item {
-          id: tab
-          required property string modelData
-          width: Math.min(button.implicitWidth, ListView.view.width)
-          height: ListView.view.height
-          readonly property bool selected: modelData === root.fileRequest?.file
-
-          EditorAction {
-            id: button
-            objectName: "conflictFileTab"
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            theme: root.theme
-            compact: true
-            text: tab.modelData
-            ink: tab.selected ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
-            enabled: root.idle
-            onClicked: root.selectFile(tab.modelData)
-          }
-
-          Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 2 * root.theme.borderS
-            color: root.theme.mPrimary
-            visible: tab.selected
-          }
-        }
-      }
-    }
-
     Rectangle {
       Layout.fillWidth: true
       color: Qt.alpha(root.theme.mStandout, 0.12)
-      implicitHeight: banner.implicitHeight + 2 * root.theme.marginM
+      implicitHeight: bannerColumn.implicitHeight
 
-      GridLayout {
-        id: banner
+      ColumnLayout {
+        id: bannerColumn
         anchors.fill: parent
-        anchors.margins: root.theme.marginM
-        columnSpacing: root.theme.marginL
-        rowSpacing: root.theme.marginS
-        columns: !wholeFileActions.visible || width < copy.implicitWidth + columnSpacing + wholeFileActions.implicitWidth ? 1 : 2
+        spacing: 0
 
-        ColumnLayout {
-          id: copy
-          objectName: "conflictBannerCopy"
+        GridLayout {
+          id: banner
           Layout.fillWidth: true
-          Layout.alignment: Qt.AlignVCenter
-          Layout.preferredWidth: title.implicitWidth
-          Layout.minimumWidth: 0
-          spacing: root.theme.margin2S
+          Layout.leftMargin: root.theme.marginXL
+          Layout.rightMargin: root.theme.marginXL
+          Layout.topMargin: root.theme.marginM
+          Layout.bottomMargin: root.theme.marginM
+          columnSpacing: root.theme.marginL
+          rowSpacing: root.theme.marginS
+          columns: wholeFileActions.visible && width >= copy.Layout.preferredWidth + columnSpacing + wholeFileActions.implicitWidth ? 2 : 1
 
-          Text {
-            id: title
+          ColumnLayout {
+            id: copy
+            objectName: "conflictBannerCopy"
             Layout.fillWidth: true
-            objectName: "conflictBannerTitle"
-            text: root.tr("conflict.title", {plugin: root.session?.name ?? ""})
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            color: root.theme.mOnSurface
-            font.pixelSize: root.theme.fontSizeM
-            font.weight: root.theme.fontWeightSemiBold
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: title.implicitWidth
+            Layout.minimumWidth: 0
+            spacing: root.theme.marginS
+
+            Text {
+              id: title
+              Layout.fillWidth: true
+              objectName: "conflictBannerTitle"
+              text: root.tr("conflict.title", {plugin: root.session?.name ?? ""})
+              textFormat: Text.PlainText
+              elide: Text.ElideRight
+              color: root.theme.mOnSurface
+              font.pixelSize: 13 * root.uiScale
+              font.weight: root.theme.fontWeightSemiBold
+            }
+
+            Text {
+              Layout.fillWidth: true
+              text: root.tr(root.current?.waiting ? "library.waiting-detail" : "conflict.detail")
+              wrapMode: Text.Wrap
+              color: root.theme.mOnSurfaceVariant
+              font.pixelSize: 13 * root.uiScale
+            }
           }
 
-          Text {
-            Layout.fillWidth: true
-            text: root.tr(root.current?.waiting ? "library.waiting-detail" : "conflict.detail")
-            wrapMode: Text.Wrap
-            color: root.theme.mOnSurfaceVariant
-            font.pixelSize: root.theme.fontSizeM
+          RowLayout {
+            id: wholeFileActions
+            objectName: "conflictWholeFileActions"
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            Layout.maximumWidth: Math.min(implicitWidth, banner.width)
+            visible: !!root.draft || !!root.current?.waiting
+            spacing: root.theme.margin2S
+
+            EditorAction {
+              objectName: "conflictKeepMine"
+              visible: !!root.draft
+              theme: root.theme
+              compact: true
+              outlined: true
+              ink: root.theme.mOnSurface
+              text: root.tr("conflict.keep-mine")
+              enabled: root.idle
+              onClicked: root.resolve(root.draft.file.mine)
+            }
+
+            EditorAction {
+              objectName: "conflictTakeIncoming"
+              visible: !!root.draft
+              theme: root.theme
+              compact: true
+              outlined: true
+              ink: root.theme.mOnSurface
+              text: root.tr("conflict.take-incoming")
+              enabled: root.idle
+              onClicked: root.resolve(root.draft.file.incoming)
+            }
+
+            EditorAction {
+              visible: !!root.draft?.file.parts && root.draft.file.parts.every(part => part.text !== undefined)
+              theme: root.theme
+              compact: true
+              outlined: true
+              ink: root.theme.mOnSurface
+              text: root.tr("conflict.use-this")
+              enabled: root.idle
+              onClicked: root.resolve(Drafts.resolution(root.draft))
+            }
+
+            EditorAction {
+              objectName: "conflictResume"
+              visible: !!root.current?.waiting
+              theme: root.theme
+              emphasized: true
+              compact: true
+              text: root.tr("library.resume")
+              enabled: !root.working && !root.status?.busy
+              onClicked: root.run("resume", "conflict.resume-failed", false)
+            }
           }
         }
 
-        RowLayout {
-          id: wholeFileActions
-          objectName: "conflictWholeFileActions"
-          Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-          Layout.maximumWidth: banner.width
-          visible: !!root.draft || !!root.current?.waiting
-          spacing: root.theme.marginS
-
-          EditorAction {
-            objectName: "conflictKeepMine"
-            visible: !!root.draft
-            theme: root.theme
-            compact: true
-            outlined: true
-            text: root.tr("conflict.keep-mine")
-            enabled: root.idle
-            onClicked: root.resolve(root.draft.file.mine)
-          }
-
-          EditorAction {
-            objectName: "conflictTakeIncoming"
-            visible: !!root.draft
-            theme: root.theme
-            compact: true
-            outlined: true
-            text: root.tr("conflict.take-incoming")
-            enabled: root.idle
-            onClicked: root.resolve(root.draft.file.incoming)
-          }
-
-          EditorAction {
-            visible: !!root.draft?.file.parts && root.draft.file.parts.every(part => part.text !== undefined)
-            theme: root.theme
-            compact: true
-            outlined: true
-            text: root.tr("conflict.use-this")
-            enabled: root.idle
-            onClicked: root.resolve(Drafts.resolution(root.draft))
-          }
-
-          EditorAction {
-            objectName: "conflictResume"
-            visible: !!root.current?.waiting
-            theme: root.theme
-            emphasized: true
-            compact: true
-            text: root.tr("library.resume")
-            enabled: !root.working && !root.status?.busy
-            onClicked: root.run("resume", "conflict.resume-failed", false)
-          }
+        Rectangle {
+          Layout.fillWidth: true
+          Layout.preferredHeight: root.theme.borderS
+          color: Qt.alpha(root.theme.mStandout, 0.35)
         }
       }
     }
@@ -320,7 +343,7 @@ FocusScope {
                 source: region.fileDraft ? Drafts.content(region.fileDraft, region.index, modelData) : ""
                 tint: mine ? root.mineTint : root.incomingTint
                 chosen: root.changeSerial >= 0 && region.fileDraft?.choices.get(region.index) === modelData
-                 available: root.idle
+                available: root.idle
                 onUsed: root.choose(region.index, modelData)
                 onEdited: value => Drafts.edit(region.fileDraft, region.index, modelData, value)
               }
@@ -330,61 +353,60 @@ FocusScope {
       }
     }
 
-    Rectangle {
+  }
+
+  ColumnLayout {
+    parent: root.footerSeat
+    visible: root.visible
+    Layout.fillWidth: true
+    Layout.margins: root.theme.marginL
+    Layout.leftMargin: root.theme.marginXL
+    Layout.rightMargin: root.theme.marginXL
+    spacing: root.theme.marginS
+
+    Text {
       Layout.fillWidth: true
-      Layout.preferredHeight: root.theme.borderS
-      color: root.theme.mOutline
+      visible: !!root.feedback || (!root.current && !root.working)
+      objectName: "conflictFeedback"
+      text: visible ? root.tr(root.feedback || "conflict.changed") : ""
+      wrapMode: Text.WordWrap
+      color: root.theme.mError
+      font.pixelSize: root.theme.fontSizeS
     }
 
-    ColumnLayout {
+    RowLayout {
       Layout.fillWidth: true
-      Layout.margins: root.theme.marginL
       spacing: root.theme.marginS
 
       Text {
         Layout.fillWidth: true
-        visible: !!root.feedback || (!root.current && !root.working)
-        objectName: "conflictFeedback"
-        text: visible ? root.tr(root.feedback || "conflict.changed") : ""
-        wrapMode: Text.WordWrap
-        color: root.theme.mError
-        font.pixelSize: root.theme.fontSizeS
+        objectName: "conflictFileCount"
+        text: !root.current ? "" : root.current.waiting
+          ? root.tr("library.waiting", {version: root.current.upstreamVersion})
+          : root.tr(root.countKey, {count: root.files.length})
+        elide: Text.ElideRight
+        color: root.theme.mOnSurfaceVariant
+        font.pixelSize: 13 * root.uiScale
       }
 
-      RowLayout {
-        Layout.fillWidth: true
-        spacing: root.theme.marginS
+      EditorAction {
+        objectName: "conflictCancel"
+        theme: root.theme
+        outlined: true
+        ink: root.theme.mOnSurface
+        text: root.tr("actions.cancel")
+        enabled: !root.working && !root.status?.busy
+        onClicked: root.idle ? root.run("cancel", "conflict.cancel-failed", true) : root.dismissed()
+      }
 
-        Text {
-          Layout.fillWidth: true
-          objectName: "conflictFileCount"
-          text: !root.current ? "" : root.current.waiting
-            ? root.tr("library.waiting", {version: root.current.upstreamVersion})
-            : root.tr(root.countKey, {count: root.files.length})
-          elide: Text.ElideRight
-          color: root.theme.mOnSurfaceVariant
-          font.pixelSize: root.theme.fontSizeS
-        }
-
-        EditorAction {
-          id: cancel
-          objectName: "conflictCancel"
-          theme: root.theme
-          outlined: true
-          text: root.tr("actions.cancel")
-          enabled: !root.working && !root.status?.busy
-          onClicked: root.idle ? root.run("cancel", "conflict.cancel-failed", true) : root.dismissed()
-        }
-
-        EditorAction {
-          objectName: "conflictFinish"
-          theme: root.theme
-          emphasized: true
-          visible: !!root.current && !root.current.waiting
-          text: root.tr("conflict.finish")
-          enabled: root.idle
-          onClicked: root.finish()
-        }
+      EditorAction {
+        objectName: "conflictFinish"
+        theme: root.theme
+        emphasized: true
+        visible: !!root.current && !root.current.waiting
+        text: root.tr("conflict.finish")
+        enabled: root.idle
+        onClicked: root.finish()
       }
     }
   }

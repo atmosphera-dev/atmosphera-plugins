@@ -18,6 +18,7 @@ Rectangle {
   signal edited(string value)
   readonly property bool choice: heading !== ""
   readonly property real uiScale: theme.uiScaleRatio
+  readonly property real gutterWidth: Math.max(42 * uiScale, lineNumbers.implicitWidth)
 
   color: root.choice ? Qt.alpha(tint, 0.11) : "transparent"
   implicitHeight: column.implicitHeight
@@ -31,20 +32,26 @@ Rectangle {
       visible: root.choice
       Layout.fillWidth: true
       color: Qt.alpha(root.tint, root.chosen ? 0.24 : 0.16)
-      implicitHeight: headingRow.implicitHeight + 2 * root.theme.margin2S
+      implicitHeight: headingRow.implicitHeight + 2 * root.theme.marginXS
 
       RowLayout {
         id: headingRow
         anchors.fill: parent
         anchors.leftMargin: root.theme.marginL
         anchors.rightMargin: root.theme.marginL
+        spacing: root.theme.marginL
+
+        Item {
+          Layout.preferredWidth: root.gutterWidth
+        }
+
         Text {
           Layout.fillWidth: true
           elide: Text.ElideRight
           text: root.heading
           textFormat: Text.PlainText
-          color: root.tint
-          font.pixelSize: root.theme.fontSizeS
+          color: root.theme.mOnSurface
+          font.pixelSize: 13 * root.uiScale
           font.weight: root.theme.fontWeightSemiBold
         }
 
@@ -52,7 +59,7 @@ Rectangle {
           objectName: "conflictUseThis"
           theme: root.theme
           text: root.tr(root.chosen ? "conflict.using-this" : "conflict.use-this")
-          ink: root.tint
+          ink: root.theme.mOnSurface
           compact: true
           outlined: true
           enabled: root.available
@@ -80,9 +87,10 @@ Rectangle {
         spacing: root.theme.marginL
 
         Text {
+          id: lineNumbers
           visible: root.source !== null
           Layout.alignment: Qt.AlignTop
-          Layout.minimumWidth: 30 * root.uiScale
+          Layout.preferredWidth: root.gutterWidth
           horizontalAlignment: Text.AlignRight
           text: Documents.lineNumbers(code.lineCount)
           Accessible.ignored: true
@@ -95,7 +103,7 @@ Rectangle {
           property bool loaded: false
           objectName: "conflictSourceText"
           visible: root.source !== null
-          activeFocusOnTab: visible && !readOnly
+          focusPolicy: root.source !== null && root.choice && root.available ? Qt.StrongFocus : Qt.NoFocus
           selectByMouse: true
           readOnly: !root.choice || !root.available
           textFormat: TextEdit.PlainText

@@ -13,6 +13,9 @@ Button {
   property bool compact: false
   property bool outlined: false
   property color ink: theme.mOnSurfaceVariant
+  property color accent: theme.mPrimary
+  property color accentInk: theme.mOnPrimary
+  property color outline: theme.mOutline
   readonly property real uiScale: theme.uiScaleRatio
 
   implicitHeight: (compact ? 28 : 36) * uiScale
@@ -51,7 +54,7 @@ Button {
         text: root.text
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        color: root.emphasized ? root.theme.mOnPrimary : root.ink
+        color: root.emphasized ? root.accentInk : root.ink
         font.pixelSize: (root.compact ? 12 : 13) * root.uiScale
         font.weight: root.theme.fontWeightMedium
       }
@@ -60,11 +63,11 @@ Button {
 
   background: Rectangle {
     radius: root.theme.radiusXS
-    readonly property bool focused: root.activeFocus && root.enabled && root.visible
+    readonly property bool focused: root.visualFocus && root.enabled && root.visible
     border.width: focused || root.outlined ? root.theme.borderS : 0
-    border.color: focused ? (root.emphasized ? root.theme.mOnSurface : root.theme.mPrimary) : root.theme.mOutline
+    border.color: focused ? (root.emphasized ? root.theme.mOnSurface : root.theme.mPrimary) : root.outline
     color: root.emphasized
-      ? (root.down ? Qt.darker(root.theme.mPrimary, 1.18) : root.hovered ? Qt.lighter(root.theme.mPrimary, 1.12) : root.theme.mPrimary)
+      ? (root.down ? Qt.darker(root.accent, 1.18) : root.hovered ? Qt.lighter(root.accent, 1.12) : root.accent)
       : Qt.alpha(root.theme.mOnSurface, root.down ? 0.12 : root.hovered ? 0.06 : 0)
   }
 }
