@@ -23,7 +23,7 @@
       "author": "Atmosphera",
       "description": "Spatial overview map of niri windows and workspaces. Click tiles to focus, click rows to switch, or drag a window to move it.",
       "license": "GPL-3.0",
-      "version": "1.0.29",
+      "version": "1.0.30",
       "tags": [
         "Panel",
         "Niri",
@@ -31,7 +31,7 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "minAtmospheraVersion": "0.14.0"
     },
     {
@@ -1243,14 +1243,14 @@
       "author": "Mathew-D",
       "description": "GUI for inspecting MIME handlers and updating default applications in mimeapps.list (requires python3).",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Bar",
         "Panel",
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.1.2",
@@ -1262,13 +1262,13 @@
       "author": "MannuVilasara",
       "description": "Manage Docker containers, images, volumes & networks",
       "license": "MIT",
-      "version": "2.2.12",
+      "version": "2.2.13",
       "tags": [
         "Bar",
         "Panel",
         "Development"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1287,7 +1287,7 @@
         "Utility",
         "System"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1305,7 +1305,7 @@
         "Productivity",
         "AI"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1325,7 +1325,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 356,
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1341,7 +1341,7 @@
         "System",
         "Panel"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1353,7 +1353,7 @@
       "author": "Mathew-D",
       "description": "Arrange multiple displays visually and change their resolutions from a Noctalia panel.",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -1362,7 +1362,7 @@
         "Sway",
         "Hyprland"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1380,7 +1380,7 @@
         "Audio",
         "Music"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1397,7 +1397,7 @@
         "Bar",
         "Music"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.8.0",
@@ -1416,7 +1416,7 @@
         "Fun",
         "System"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1434,7 +1434,7 @@
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1454,7 +1454,7 @@
         "Audio",
         "Music"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
@@ -1472,7 +1472,7 @@
         "Network",
         "Panel"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.0.0",
@@ -1490,7 +1490,7 @@
         "Network",
         "Indicator"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.6",
@@ -1508,7 +1508,7 @@
         "Panel",
         "Network"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1527,7 +1527,7 @@
         "Network",
         "Fun"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1546,7 +1546,7 @@
         "Theming",
         "Utility"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "3.6.0",
@@ -1565,7 +1565,7 @@
         "System",
         "Niri"
       ],
-      "lastUpdated": "2026-11-20",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -1586,7 +1586,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 217,
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "minNoctaliaVersion": "4.1.2",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1621,7 +1621,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": false,
       "upstreamPR": 883,
-      "lastUpdated": "2026-10-10",
+      "lastUpdated": "2026-12-04",
       "minNoctaliaVersion": "4.7.0",
       "minAtmospheraVersion": "0.14.0"
     },
@@ -1637,7 +1637,7 @@
         "Utility",
         "Niri"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.7.0",
@@ -1690,7 +1690,7 @@
         "Panel",
         "Utility"
       ],
-      "lastUpdated": "2026-12-03",
+      "lastUpdated": "2026-12-04",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.4.0",
@@ -1988,24 +1988,6 @@
       "upstreamPR": 863,
       "lastUpdated": "2026-08-15",
       "minNoctaliaVersion": "3.6.0"
-    },
-    {
-      "id": "plugin-manager",
-      "name": "Plugin Manager",
-      "author": "blacku",
-      "description": "A full-featured plugin manager with browsing, installation, and README viewer for Noctalia plugins.",
-      "license": "MIT",
-      "version": "1.0.13",
-      "tags": [
-        "Bar",
-        "Panel",
-        "Development"
-      ],
-      "lastUpdated": "2026-12-03",
-      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
-      "official": true,
-      "minNoctaliaVersion": "4.6.6",
-      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "polkit-agent",
