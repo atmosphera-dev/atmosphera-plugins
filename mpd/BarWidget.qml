@@ -9,6 +9,7 @@ import qs.Widgets
 import "state.js" as State
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginService)
@@ -30,8 +31,8 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   // MPD State
   property string mpdStatus: "stopped"  // "playing", "paused", "stopped"
@@ -52,7 +53,7 @@ Item {
   }
 
   // Content dimensions (visual capsule size)
-  readonly property real contentWidth: content.implicitWidth + Style.marginM * 2
+  readonly property real contentWidth: content.implicitWidth + root.theme.marginM * 2
   readonly property real contentHeight: capsuleHeight
 
   // Widget dimensions (extends to full bar height for better click area)
@@ -147,30 +148,30 @@ Item {
   // Visual capsule - centered within the full click area
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    radius: Style.radiusL
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    radius: root.theme.radiusL
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     RowLayout {
       id: content
       anchors.centerIn: parent
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       AtmoIcon {
         icon: root.statusIcon
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         applyUiScale: true
       }
 
       NText {
         visible: root.songName !== ""
         text: root.songName
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
         pointSize: barFontSize
         font.weight: Font.Medium
         elide: Text.ElideRight

@@ -1,7 +1,7 @@
 {
   "id": "niri-ribbon",
   "name": "Niri Ribbon",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minNoctaliaVersion": "4.7.0",
   "minAtmospheraVersion": "0.14.0",
   "license": "MIT",

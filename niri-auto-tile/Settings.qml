@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -35,7 +35,7 @@ ColumnLayout {
     }
   }
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     Layout.fillWidth: true
@@ -98,7 +98,7 @@ ColumnLayout {
   // ─── Max Visible Columns ───
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.max-visible", {
@@ -128,7 +128,7 @@ ColumnLayout {
   // ─── Debounce ───
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.debounce", {
@@ -158,7 +158,7 @@ ColumnLayout {
   // ─── Rate Limit ───
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.rate-limit", {
@@ -188,20 +188,20 @@ ColumnLayout {
   // ─── Status ───
   RowLayout {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    spacing: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    spacing: root.theme.marginM
 
     Rectangle {
-      width: Math.round(8 * Style.uiScaleRatio)
-      height: Math.round(8 * Style.uiScaleRatio)
-      radius: Math.round(4 * Style.uiScaleRatio)
+      width: Math.round(8 * root.theme.uiScaleRatio)
+      height: Math.round(8 * root.theme.uiScaleRatio)
+      radius: Math.round(4 * root.theme.uiScaleRatio)
       color: {
         const status = pluginApi?.mainInstance?.status ?? "stopped";
         if (status === "running")
-          return AtmoColor.mPrimary;
+          return root.theme.mPrimary;
         if (status === "error")
-          return AtmoColor.mError;
-        return AtmoColor.mOutline;
+          return root.theme.mError;
+        return root.theme.mOutline;
       }
     }
 
@@ -221,8 +221,8 @@ ColumnLayout {
   // ─── About ───
   ColumnLayout {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    spacing: Style.marginXS
+    Layout.topMargin: root.theme.marginM
+    spacing: root.theme.marginXS
 
     NText {
       text: pluginApi?.tr("settings.about-title")
@@ -232,7 +232,7 @@ ColumnLayout {
     NText {
       text: pluginApi?.tr("settings.about-credit")
       opacity: 0.7
-      pointSize: Style.fontSizeS
+      pointSize: root.theme.fontSizeS
     }
 
     NText {
@@ -240,13 +240,13 @@ ColumnLayout {
                             "date": "2026-02-19"
                           })
       opacity: 0.5
-      pointSize: Style.fontSizeXS
+      pointSize: root.theme.fontSizeXS
     }
 
     NText {
       text: "v" + (pluginApi?.manifest?.version ?? "1.1.0")
       opacity: 0.5
-      pointSize: Style.fontSizeXS
+      pointSize: root.theme.fontSizeXS
     }
   }
 }

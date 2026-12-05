@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -21,18 +21,18 @@ AtmoIconButton {
 
     // Use "none" as sentinel — when none, omit colorFg so Noctalia's color scheme applies
     property string iconColorKey: cfg.iconColor ?? "none"
-    readonly property color iconColor: AtmoColor.resolveColorKey(iconColorKey)
+    readonly property color iconColor: root.theme.resolveColorKey(iconColorKey)
     readonly property bool hasCustomColor: iconColorKey !== "none"
 
     icon: "sparkles"
     tooltipText: pluginApi?.tr("widget.tooltip")
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
-    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
-    customRadius: Style.radiusL
-    colorBg: Style.capsuleColor
-    colorFg: hasCustomColor ? iconColor : AtmoColor.mOnSurface
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
+    customRadius: root.theme.radiusL
+    colorBg: root.theme.capsuleColor
+    colorFg: hasCustomColor ? iconColor : root.theme.mOnSurface
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     onClicked: {
         if (pluginApi) {

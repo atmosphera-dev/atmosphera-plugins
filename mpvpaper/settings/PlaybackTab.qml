@@ -6,8 +6,9 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
-  spacing: Style.marginM
+  spacing: root.theme.marginM
   Layout.fillWidth: true
 
   required property var pluginApi
@@ -26,7 +27,7 @@ ColumnLayout {
 
   // Wallpaper Folder
   ColumnLayout {
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       enabled: root.active
@@ -35,7 +36,7 @@ ColumnLayout {
     }
 
     RowLayout {
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NPluginSettingsField {
         field: root.wallpapersFolderField
@@ -75,7 +76,7 @@ ColumnLayout {
 
   // Select Wallpaper
   RowLayout {
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       enabled: root.active

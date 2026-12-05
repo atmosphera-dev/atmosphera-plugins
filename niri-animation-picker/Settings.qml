@@ -5,6 +5,7 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -16,16 +17,16 @@ ColumnLayout {
   readonly property string valueTargetFile: root.targetFileField?.value ?? "~/.config/niri/animations.kdl"
   readonly property string valueIconColor: root.iconColorField?.value ?? "none"
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   ColumnLayout {
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.fillWidth: true
 
     // Animations folder — use file picker to select a folder
     ColumnLayout {
       Layout.fillWidth: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       NLabel {
         label: pluginApi?.tr("settings.animationsFolder.label")
@@ -34,12 +35,12 @@ ColumnLayout {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         NText {
           text: root.valueAnimationsFolder
-          color: AtmoColor.mOnSurfaceVariant
-          pointSize: Style.fontSizeS
+          color: root.theme.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeS
           elide: Text.ElideLeft
           Layout.fillWidth: true
         }

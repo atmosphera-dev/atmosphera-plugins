@@ -1,16 +1,18 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
     readonly property var geometryPlaceholder: panelContainer
-    property real contentPreferredWidth: 300 * Style.uiScaleRatio
-    property real contentPreferredHeight: 280 * Style.uiScaleRatio
+    property real contentPreferredWidth: 300 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 280 * root.theme.uiScaleRatio
     readonly property bool allowAttach: true
 
     anchors.fill: parent
@@ -71,9 +73,9 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginM
+                margins: root.theme.marginM
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             NBox {
                 Layout.fillWidth: true
@@ -81,26 +83,26 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginM
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginM
                     clip: true
 
                     // ─── Header ───
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         AtmoIcon {
                             icon: "barrier-block"
-                            pointSize: Style.fontSizeL
-                            color: AtmoColor.mPrimary
+                            pointSize: root.theme.fontSizeL
+                            color: root.theme.mPrimary
                         }
 
                         NText {
                             text: pluginApi?.tr("panel.title")
-                            pointSize: Style.fontSizeL
+                            pointSize: root.theme.fontSizeL
                             font.bold: true
-                            color: AtmoColor.mOnSurface
+                            color: root.theme.mOnSurface
                             Layout.fillWidth: true
                         }
 
@@ -117,8 +119,8 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         columns: 2
-                        rowSpacing: Style.marginM
-                        columnSpacing: Style.marginM
+                        rowSpacing: root.theme.marginM
+                        columnSpacing: root.theme.marginM
 
                         Repeater {
                             model: [1, 2, 3, 4]
@@ -132,20 +134,20 @@ Item {
 
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: Math.round(50 * Style.uiScaleRatio)
+                                Layout.minimumHeight: Math.round(50 * root.theme.uiScaleRatio)
 
-                                radius: Style.iRadiusM
-                                color: isSelected ? Qt.alpha(AtmoColor.mPrimary, 0.15) : AtmoColor.mSurfaceVariant
-                                border.color: isSelected ? AtmoColor.mPrimary : (optionMouse.containsMouse ? AtmoColor.mOutline : "transparent")
-                                border.width: isSelected ? Style.borderM : Style.borderS
+                                radius: root.theme.iRadiusM
+                                color: isSelected ? Qt.alpha(root.theme.mPrimary, 0.15) : root.theme.mSurfaceVariant
+                                border.color: isSelected ? root.theme.mPrimary : (optionMouse.containsMouse ? root.theme.mOutline : "transparent")
+                                border.width: isSelected ? root.theme.borderM : root.theme.borderS
 
-                                Behavior on color { ColorAnimation { duration: Style.animationFast } }
-                                Behavior on border.color { ColorAnimation { duration: Style.animationFast } }
+                                Behavior on color { ColorAnimation { duration: root.theme.animationFast } }
+                                Behavior on border.color { ColorAnimation { duration: root.theme.animationFast } }
 
                                 ColumnLayout {
                                     anchors.fill: parent
-                                    anchors.margins: Style.marginS
-                                    spacing: Style.marginS
+                                    anchors.margins: root.theme.marginS
+                                    spacing: root.theme.marginS
 
                                     // ─── Visual column representation ───
                                     Item {
@@ -154,23 +156,23 @@ Item {
 
                                         Row {
                                             anchors.centerIn: parent
-                                            spacing: Style.marginXXS
+                                            spacing: root.theme.marginXXS
 
                                             Repeater {
                                                 model: layoutOption.columnCount
 
                                                 Rectangle {
                                                     width: {
-                                                        const available = layoutOption.width - Style.marginS * 2 - (layoutOption.columnCount - 1) * Style.marginXXS;
-                                                        return Math.max(Math.round(8 * Style.uiScaleRatio), available / layoutOption.columnCount);
+                                                        const available = layoutOption.width - root.theme.marginS * 2 - (layoutOption.columnCount - 1) * root.theme.marginXXS;
+                                                        return Math.max(Math.round(8 * root.theme.uiScaleRatio), available / layoutOption.columnCount);
                                                     }
                                                     height: layoutOption.height * 0.45
-                                                    radius: Style.iRadiusXXXS
+                                                    radius: root.theme.iRadiusXXXS
                                                     color: layoutOption.isSelected
-                                                        ? AtmoColor.mPrimary
-                                                        : (optionMouse.containsMouse ? Qt.alpha(AtmoColor.mOnSurface, 0.4) : Qt.alpha(AtmoColor.mOnSurface, 0.25))
+                                                        ? root.theme.mPrimary
+                                                        : (optionMouse.containsMouse ? Qt.alpha(root.theme.mOnSurface, 0.4) : Qt.alpha(root.theme.mOnSurface, 0.25))
 
-                                                    Behavior on color { ColorAnimation { duration: Style.animationFast } }
+                                                    Behavior on color { ColorAnimation { duration: root.theme.animationFast } }
                                                 }
                                             }
                                         }
@@ -182,9 +184,9 @@ Item {
                                         text: layoutOption.columnCount === 1
                                             ? pluginApi?.tr("panel.single")
                                             : pluginApi?.tr("panel.columns", {"count": layoutOption.columnCount})
-                                        pointSize: Style.fontSizeS
+                                        pointSize: root.theme.fontSizeS
                                         font.bold: layoutOption.isSelected
-                                        color: layoutOption.isSelected ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+                                        color: layoutOption.isSelected ? root.theme.mPrimary : root.theme.mOnSurface
                                     }
                                 }
 
@@ -205,16 +207,16 @@ Item {
                     // ─── Status bar ───
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
 
                         Rectangle {
-                            width: Math.round(8 * Style.uiScaleRatio)
-                            height: Math.round(8 * Style.uiScaleRatio)
-                            radius: Math.round(4 * Style.uiScaleRatio)
+                            width: Math.round(8 * root.theme.uiScaleRatio)
+                            height: Math.round(8 * root.theme.uiScaleRatio)
+                            radius: Math.round(4 * root.theme.uiScaleRatio)
                             color: {
-                                if (!root.isEnabled) return AtmoColor.mOutline;
-                                if (root.isRunning) return AtmoColor.mPrimary;
-                                return AtmoColor.mSecondary;
+                                if (!root.isEnabled) return root.theme.mOutline;
+                                if (root.isRunning) return root.theme.mPrimary;
+                                return root.theme.mSecondary;
                             }
                         }
 
@@ -229,8 +231,8 @@ Item {
                                 }
                                 return pluginApi?.tr("panel.status-starting");
                             }
-                            pointSize: Style.fontSizeS
-                            color: Qt.alpha(AtmoColor.mOnSurface, 0.6)
+                            pointSize: root.theme.fontSizeS
+                            color: Qt.alpha(root.theme.mOnSurface, 0.6)
                             Layout.fillWidth: true
                         }
                     }

@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -22,8 +23,8 @@ Item {
     readonly property string screenName: screen ? screen.name : ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-    readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+    readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
     property string barMetric: mainInstance?.barMetric ?? "prompts"
 
@@ -73,8 +74,8 @@ Item {
         return tip;
     }
 
-    readonly property real contentWidth: isBarVertical ? capsuleHeight : content.implicitWidth + Style.marginM * 2
-    readonly property real contentHeight: isBarVertical ? content.implicitHeight + Style.marginM * 2 : capsuleHeight
+    readonly property real contentWidth: isBarVertical ? capsuleHeight : content.implicitWidth + root.theme.marginM * 2
+    readonly property real contentHeight: isBarVertical ? content.implicitHeight + root.theme.marginM * 2 : capsuleHeight
 
     anchors.centerIn: parent
     implicitWidth: contentWidth
@@ -96,14 +97,14 @@ Item {
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        radius: Style.radiusL
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        radius: root.theme.radiusL
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         Item {
             id: content
@@ -114,13 +115,13 @@ Item {
             RowLayout {
                 id: rowLayout
                 visible: !root.isBarVertical
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 AtmoIcon {
                     icon: root.activeProvider?.providerIcon ?? "ai"
                     pointSize: root.barFontSize
                     applyUiScale: false
-                    color: AtmoColor.mPrimary
+                    color: root.theme.mPrimary
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -128,8 +129,8 @@ Item {
                     text: root.displayText
                     pointSize: root.barFontSize
                     applyUiScale: false
-                    font.weight: Style.fontWeightSemiBold
-                    color: AtmoColor.mOnSurface
+                    font.weight: root.theme.fontWeightSemiBold
+                    color: root.theme.mOnSurface
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -137,13 +138,13 @@ Item {
             ColumnLayout {
                 id: colLayout
                 visible: root.isBarVertical
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
 
                 AtmoIcon {
                     icon: root.activeProvider?.providerIcon ?? "ai"
                     pointSize: root.barFontSize
                     applyUiScale: false
-                    color: AtmoColor.mPrimary
+                    color: root.theme.mPrimary
                     Layout.alignment: Qt.AlignHCenter
                 }
 
@@ -151,8 +152,8 @@ Item {
                     text: root.displayText
                     pointSize: root.barFontSize
                     applyUiScale: false
-                    font.weight: Style.fontWeightSemiBold
-                    color: AtmoColor.mOnSurface
+                    font.weight: root.theme.fontWeightSemiBold
+                    color: root.theme.mOnSurface
                     Layout.alignment: Qt.AlignHCenter
                 }
             }

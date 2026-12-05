@@ -14,6 +14,7 @@ import qs.Services.UI
 import "./common"
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     
     property var pluginApi: null
@@ -23,8 +24,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 1000 * Style.uiScaleRatio
-    property real contentPreferredHeight: 700 * Style.uiScaleRatio
+    property real contentPreferredWidth: 1000 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 700 * root.theme.uiScaleRatio
 
     readonly property bool folderReady: wallpapersFolderModel.status === FolderListModel.Ready
 
@@ -52,18 +53,18 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginL
+                margins: root.theme.marginL
             }
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NText {
                     text: pluginApi?.tr("panel.title") || "Configure mpvpaper"
-                    pointSize: Style.fontSizeXL
+                    pointSize: root.theme.fontSizeXL
                     font.weight: Font.Bold
                     Layout.fillWidth: true
                 }
@@ -79,7 +80,7 @@ Item {
             // Tool row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NButton {
                     tooltipApi: root.pluginApi
@@ -105,18 +106,18 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                color: AtmoColor.mSurfaceVariant;
-                radius: Style.iRadiusS;
+                color: root.theme.mSurfaceVariant;
+                radius: root.theme.iRadiusS;
 
                 ColumnLayout {
                     anchors.fill: parent
                     visible: !root.folderReady
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NText {
                         text: pluginApi?.tr("panel.loading") || "Loading..."
                         Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                        pointSize: Style.fontSizeL
+                        pointSize: root.theme.fontSizeL
                         font.weight: Font.Bold
                     }
                 }
@@ -124,13 +125,13 @@ Item {
                 ColumnLayout {
                     anchors.fill: parent
                     visible: root.folderReady
-                    spacing: Style.marginS
+                    spacing: root.theme.marginS
 
                     NGridView {
                         id: gridView
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.margins: Style.marginXXS
+                        Layout.margins: root.theme.marginXXS
 
                         property int columns: Math.max(1, Math.floor(availableWidth / 300));
                         property int itemSize: Math.floor(availableWidth / columns)
@@ -156,13 +157,13 @@ Item {
                                 readonly property string presentationIdentity: wallpaper.path
                                 anchors {
                                     fill: parent
-                                    margins: Style.marginXXS
+                                    margins: root.theme.marginXXS
                                 }
 
-                                radius: Style.iRadiusXS
+                                radius: root.theme.iRadiusXS
 
-                                borderWidth: root.currentWallpaper == wallpaper.path ? Style.borderM : 0
-                                borderColor: AtmoColor.mPrimary;
+                                borderWidth: root.currentWallpaper == wallpaper.path ? root.theme.borderM : 0
+                                borderColor: root.theme.mPrimary;
 
                                 imagePath: wallpaper.path
                                 fallbackIcon: "alert-circle"

@@ -6,6 +6,7 @@ import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -24,38 +25,39 @@ Item {
 
     readonly property real contentWidth: {
         if ((mainInstance?.compactMode ?? false) || !(mainInstance?.netbirdRunning ?? false)) {
-            return (root.layout?.capsuleHeight ?? Style.capsuleHeight);
+            return (root.layout?.capsuleHeight ?? root.theme.capsuleHeight);
         }
-        return contentRow.implicitWidth + Style.marginM * 2;
+        return contentRow.implicitWidth + root.theme.marginM * 2;
     }
-    readonly property real contentHeight: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    readonly property real contentHeight: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        radius: Style.radiusL
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        radius: root.theme.radiusL
 
         RowLayout {
             id: contentRow
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: root.theme.marginS
             layoutDirection: Qt.LeftToRight
 
             NetBirdIcon {
-                pointSize: Style.fontSizeL
+                theme: root.theme
+                pointSize: root.theme.fontSizeL
                 applyUiScale: false
                 crossed: !(mainInstance?.netbirdRunning ?? false)
                 color: {
                     if (mainInstance?.netbirdRunning ?? false)
-                        return AtmoColor.mPrimary;
-                    return mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface;
+                        return root.theme.mPrimary;
+                    return mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface;
                 }
                 opacity: (mainInstance?.isRefreshing ?? false) ? 0.5 : 1.0
             }
@@ -63,14 +65,14 @@ Item {
             ColumnLayout {
                 visible: !(mainInstance?.compactMode ?? false) && (mainInstance?.netbirdRunning ?? false) && ((mainInstance?.showIpAddress ?? false) || (mainInstance?.showPeerCount ?? false))
                 spacing: 2
-                Layout.leftMargin: Style.marginXS
-                Layout.rightMargin: Style.marginS
+                Layout.leftMargin: root.theme.marginXS
+                Layout.rightMargin: root.theme.marginS
 
                 NText {
                     visible: (mainInstance?.showIpAddress ?? false) && (mainInstance?.netbirdIp ?? false)
                     text: mainInstance?.netbirdIp || ""
-                    pointSize: Style.fontSizeXS
-                    color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+                    pointSize: root.theme.fontSizeXS
+                    color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
                     font.family: Settings.data.ui.fontFixed
                 }
             }

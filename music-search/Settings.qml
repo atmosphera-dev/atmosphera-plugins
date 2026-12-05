@@ -6,6 +6,7 @@ import qs.Portals
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -117,7 +118,7 @@ ColumnLayout {
                                                                                 }) ?? "";
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   function saveSetting(key, value) {
     if (!pluginApi) {
@@ -254,9 +255,9 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.downloads.title")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NText {
@@ -265,13 +266,13 @@ ColumnLayout {
                           "path": root.editDownloadDirectory
                         })
     wrapMode: Text.Wrap
-    pointSize: Style.fontSizeS
-    color: AtmoColor.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
+    color: root.theme.mOnSurfaceVariant
   }
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NButton {
       text: pluginApi?.tr("settings.downloads.chooseFolder")
@@ -287,7 +288,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.cache.label")
@@ -315,8 +316,8 @@ ColumnLayout {
     visible: root.downloadActionFeedback.length > 0
     text: root.downloadActionFeedback
     wrapMode: Text.Wrap
-    pointSize: Style.fontSizeS
-    color: root.downloadActionFailed ? AtmoColor.mError : AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeS
+    color: root.downloadActionFailed ? root.theme.mError : root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -337,9 +338,9 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.home.title")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -404,9 +405,9 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.panel.title")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -619,9 +620,9 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.bar.title")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -642,9 +643,9 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.preview.title")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -685,8 +686,8 @@ ColumnLayout {
       return pluginApi?.tr("settings.preview.metadata.alwaysHint");
     }
     wrapMode: Text.Wrap
-    pointSize: Style.fontSizeS
-    color: AtmoColor.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
+    color: root.theme.mOnSurfaceVariant
   }
 
   NPluginSettingsField {
@@ -733,9 +734,9 @@ ColumnLayout {
   NText {
     Layout.fillWidth: true
     text: pluginApi?.tr("settings.metadata.title")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
