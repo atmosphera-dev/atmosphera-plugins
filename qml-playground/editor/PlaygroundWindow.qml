@@ -166,16 +166,18 @@ FloatingWindow {
     setDraftState(key, edit.state);
     // Queue while handling the text event, before any close/removal can
     // release the view. Only construction of previews is debounced.
-    recordDraft(key, document.file, text).then(result => root.finishDraftWrite(key, edit.write, result));
+    const owner = workspacePlugin(key);
+    recordDraft(key, document.file, text).then(result => root.finishDraftWrite(key, edit.write, result, owner, request));
   }
 
-  function finishDraftWrite(key, write, result) {
+  function finishDraftWrite(key, write, result, owner, request) {
     const state = draftState(key);
     const next = Drafts.finishWrite(state, write, result);
     if (next === state)
       return;
     setDraftState(key, next);
     refreshDraft(key);
+    openDraftConflict(owner, request, result.value?.resolveTip);
   }
 
   function previewFeedback(key, feedback) {
@@ -190,12 +192,31 @@ FloatingWindow {
       return;
     setDraftState(key, next);
     const draft = next.applying;
-    applyDraft(key, draft.id, draft.generation).then(result => root.finishDraftApply(key, draft, result));
+    const owner = workspacePlugin(key), request = openedFile?.request;
+    applyDraft(key, draft.id, draft.generation).then(result => root.finishDraftApply(key, draft, result, owner, request));
   }
 
-  function finishDraftApply(key, draft, result) {
-    setDraftState(key, Drafts.finishApply(draftState(key), draft, result));
+  function finishDraftApply(key, draft, result, owner, request) {
+    const state = draftState(key);
+    const next = Drafts.finishApply(state, draft, result);
+    if (next === state)
+      return;
+    setDraftState(key, next);
     refreshDraft(key);
+    openDraftConflict(owner, request, result.draftConflict);
+  }
+
+  function openDraftConflict(owner, request, tip) {
+    if (!tip || !visible || !owner || workspacePlugin(owner.pluginId) !== owner || openedFile?.request !== request)
+      return;
+    const conflict = libraryStatus(owner.pluginId).conflict;
+    if (conflict?.kind === "draft" && conflict.incomingTip === tip)
+      editorPane.openConflict(owner.pluginId, owner.name);
+  }
+
+  function draftReconciled(key, files) {
+    const writes = draftState(key).writes;
+    refreshDocuments(tab => tab.key === key && files.includes(tab.file) && !writes.has(tab.file));
   }
 
   function openFile(key, file) {
@@ -209,8 +230,8 @@ FloatingWindow {
       loadDocument(plugin, file, next.read);
   }
 
-  function refreshDocuments() {
-    const next = Documents.refresh(documents, documentRevision);
+  function refreshDocuments(affected) {
+    const next = Documents.refresh(documents, documentRevision, affected);
     documents = next.state;
     for (const tab of next.reads)
       loadDocument(workspacePlugin(tab.key), tab.file, tab.read);

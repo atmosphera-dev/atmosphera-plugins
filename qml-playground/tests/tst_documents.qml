@@ -38,4 +38,20 @@ TestCase {
     verify(reopened.state.active !== loaded.active);
     verify(Documents.settle(reopened.state, again.reads[0].read, {ok: true, value: "stale"}) === reopened.state);
   }
+
+  function test_refreshAffectedFileAtSameRevision() {
+    const opened = Documents.select(Documents.empty(), "clock", "Panel.qml", "Clock", "applied");
+    const loaded = Documents.settle(opened.state, opened.read, {ok: true, value: "draft"});
+    const sibling = Documents.select(loaded, "clock", "Main.qml", "Clock", "applied");
+    const other = Documents.select(sibling.state, "weather", "Panel.qml", "Weather", "applied");
+    const active = Documents.select(other.state, "clock", "Panel.qml", "Clock", "applied").state;
+    const refreshed = Documents.refresh(active, () => "applied", tab => tab.key === "clock" && tab.file === "Panel.qml");
+    compare(refreshed.reads.length, 1);
+    verify(refreshed.state.active === active.active);
+    verify(refreshed.state.tabs[1] === active.tabs[1]);
+    verify(refreshed.state.tabs[2] === active.tabs[2]);
+    const settled = Documents.settle(refreshed.state, refreshed.reads[0].read, {ok: true, value: "incoming"});
+    compare(settled.tabs[0].text, "incoming");
+    verify(settled.tabs[0].request === active.active);
+  }
 }

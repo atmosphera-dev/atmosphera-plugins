@@ -72,6 +72,7 @@ Item {
     target: engine
     function onDraftChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
     function onHistoryChanged(pluginId) { root.editorWindow?.historyChanged(pluginId); }
+    function onDraftReconciled(pluginId, files) { root.editorWindow?.draftReconciled(pluginId, files); }
   }
 
   Connections {

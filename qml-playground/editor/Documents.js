@@ -18,11 +18,11 @@ function select(state, key, file, plugin, revision) {
   return {state: {tabs, active: request}, read};
 }
 
-function refresh(state, revisionFor) {
+function refresh(state, revisionFor, affected) {
   const reads = [];
   const tabs = state.tabs.map(tab => {
     const revision = revisionFor(tab.key);
-    if (tab.revision === revision)
+    if (tab.revision === revision && !affected?.(tab))
       return tab;
     const next = Object.assign({}, tab, {revision, read: {}});
     reads.push(next);

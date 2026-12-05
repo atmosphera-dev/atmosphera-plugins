@@ -114,7 +114,7 @@ Rectangle {
                 plugin: modelData
                 status: root.statusFor(modelData.pluginId)
                 active: root.visible && root.catalog.ready && status.forked
-                visible: status.forked || root.showAvailable || !!actionRequest || feedback !== ""
+                visible: status.forked || !!status.conflict || root.showAvailable || !!actionRequest || feedback !== ""
                 actions: root.actions
                 detachedFeedback: root.detachedFeedback
                 onConflictRequested: root.conflictRequested(plugin.pluginId, plugin.name)

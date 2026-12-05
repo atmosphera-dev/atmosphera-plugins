@@ -73,6 +73,8 @@ ShellRoot {
         return libraryRestore();
       if (phase === "library-clear-reopen")
         return libraryClearReopen();
+      if (phase === "editor-draft-resolve")
+        return editorDraftResolve();
       if (phase === "clean-publication" || phase === "conflict-publication")
         return rejectPublication(phase === "conflict-publication");
       if (phase === "clean-publication-resume" || phase === "conflict-publication-resume")
@@ -105,6 +107,12 @@ ShellRoot {
         return carryAncestor();
       if (phase === "fork-capture")
         return forkCapture();
+      if (phase === "overlap-selected-apply")
+        return overlapRecovery(true, false, 32, "M9_OVERLAP_SELECTED_APPLY");
+      if (phase === "overlap-selected-edit")
+        return overlapRecovery(true, true, 33, "M9_OVERLAP_SELECTED_EDIT");
+      if (phase === "overlap-local-apply")
+        return overlapRecovery(false, false, 34, "M9_OVERLAP_LOCAL_APPLY");
       if (phase === "review-units")
         return reviewUnits();
       throw new Error("Unknown phase " + phase);
@@ -425,6 +433,107 @@ ShellRoot {
       });
   }
 
+  function overlapRecovery(selected, editAfterUpdate, number, red) {
+    const engine = backend(), key = collide, rel = "Value.qml";
+    const expected = ["Options.qml", "Shipped.qml", rel];
+    const mine = qml(editAfterUpdate ? "most recent edit" : "saved draft text");
+    const manual = qml("manual resolution");
+    const journalPath = id => oldApi().dataDir + "/drafts/" + slot(id) + "/draft.json";
+    const journal = id => fixture(["/usr/bin/cat", journalPath(id)]).then(output => output.text);
+    let original, running, head, captured, oldToken, before, otherDraft, rebased;
+    const start = selected ? result(engine.fork(key)).then(() =>
+      result(engine.saveFile(key, "Retained.qml", qml("saved history")))) : Promise.resolve();
+    function nativeUnchanged() {
+      check(dir(key) === running && value(key) === "shipped conflict"
+        && !!Registry.workingCopySelection(key) === selected, "Resolver published a native revision");
+    }
+    function activate(draft) {
+      return (editAfterUpdate ? engine.recordDraft(key, rel, mine) : engine.applyDraft(key, draft.id, draft.generation))
+        .then(receipt => {
+          nativeUnchanged();
+          check(engine.conflict(key)?.files.slice().sort().join() === expected.join(), red);
+          if (!editAfterUpdate)
+            check(!receipt.ok, "Opening a resolver reported a native Apply");
+        });
+    }
+    return start.then(() => result(engine.recordDraft(key, rel, qml("saved draft text"))))
+      .then(() => result(engine.recordDraft(key, "Shipped.qml", qml("local shipped"))))
+      .then(() => result(engine.recordDraft(key, "Options.qml", qml("local options"))))
+      .then(() => result(engine.newFile(key, "Sibling.qml", qml("unrelated file"))))
+      .then(draft => { original = draft; return result(engine.recordDraft(other, rel, qml("other plugin"))); })
+      .then(() => journal(other)).then(bytes => { otherDraft = bytes; return update(key); })
+      .then(() => waitFor(() => value(key) === "shipped conflict" && !engine.busyPlugins[key], "clean installed update"))
+      .then(() => {
+        running = dir(key);
+        check(!engine.conflict(key), "Fixture created an actual Git merge conflict");
+        return ref(branch(key));
+      }).then(current => {
+        head = current;
+        check((head !== original.base) === selected, "Wrong applied base for overlap");
+        return activate(original);
+      }).then(() => Promise.all([ref(capture(key)), journal(key), result(engine.recoverDraft(key))]))
+      .then(([tip, bytes, draft]) => {
+        captured = tip;
+        before = bytes;
+        check(captured !== original.base && draft.base === original.base && draft.changes[rel] === mine,
+          "Resolver lost the current draft or rebased it before Finish");
+        oldToken = engine.conflict(key).incomingTip;
+        check(!!oldToken, "Missing resolver request identity");
+        return engine.completeMerge(key, undefined, oldToken);
+      }).then(receipt => {
+        check(!receipt.ok, "Finish accepted unresolved draft files");
+        return result(engine.conflictFile(key, rel, oldToken));
+      }).then(file => {
+        check(file.mine === mine && file.incoming === qml("shipped conflict"), "Resolver exposed wrong sides");
+        return result(engine.resolveFile(key, rel, file.incoming, undefined, oldToken));
+      }).then(() => result(engine.abortMerge(key, undefined, oldToken)))
+      .then(() => Promise.all([journal(key), ref(branch(key)), ref(capture(key)), result(engine.recoverDraft(key))]))
+      .then(([bytes, current, tip, draft]) => {
+        nativeUnchanged();
+        check(bytes === before && current === head && tip === captured && !engine.conflict(key),
+          "Cancel mutated the journal, Git refs or conflict state");
+        return engine.applyDraft(key, draft.id, draft.generation);
+      }).then(receipt => {
+        check(!receipt.ok && engine.conflict(key)?.files.length === 3, "Apply did not reopen the resolver");
+        const token = engine.conflict(key).incomingTip;
+        check(token !== oldToken, "Reopened resolver reused a stale request identity");
+        return engine.resolveFile(key, rel, mine, undefined, oldToken).then(stale => {
+          check(!stale.ok, "A stale resolution changed the reopened resolver");
+          return result(engine.resolveFile(key, rel, mine, undefined, token));
+        }).then(() => result(engine.conflictFile(key, "Shipped.qml", token)))
+          .then(file => result(engine.resolveFile(key, "Shipped.qml", file.incoming, undefined, token)))
+          .then(() => result(engine.resolveFile(key, "Options.qml", manual, undefined, token)))
+          .then(() => result(engine.completeMerge(key, undefined, token)));
+      }).then(() => Promise.all([result(engine.recoverDraft(key)), optionalRef(draftCandidateRef(key)), journal(other)]))
+      .then(([draft, candidate, otherBytes]) => {
+        nativeUnchanged();
+        rebased = draft;
+        check(!candidate && !engine.conflict(key) && otherBytes === otherDraft,
+          "Finish created an Apply candidate or changed an unrelated journal");
+        check(draft.id === original.id && draft.generation > original.generation && draft.base === (selected ? head : captured)
+          && Object.keys(draft.changes).sort().join() === "Options.qml,Sibling.qml,Value.qml"
+          && draft.changes[rel] === mine && draft.changes["Options.qml"] === manual
+          && draft.changes["Sibling.qml"] === qml("unrelated file"), "Finish did not record the chosen draft on the applied/captured base");
+        return engine.applyDraft(key, original.id, original.generation);
+      }).then(stale => {
+        check(!stale.ok, "Apply admitted an old draft generation");
+        return result(engine.applyDraft(key, rebased.id, rebased.generation));
+      }).then(path => {
+        check(dir(key) === path && dir(key) !== running && value(key) === (editAfterUpdate ? "most recent edit" : "saved draft text")
+          && upstream(key) === "new", "Later Apply did not load the resolved draft natively");
+        return Promise.all([ref(branch(key)), result(engine.history(key)), journal(other), result(engine.recoverDraft(key))]);
+      }).then(([current, history, otherBytes, draft]) => {
+        check(!draft && otherBytes === otherDraft, "Apply disturbed the unrelated draft or left its own journal behind");
+        check(history.some(row => row.commit === current && row.current)
+          && history.some(row => row.commit === head) && history.some(row => row.commit === captured)
+          && (!selected || history.some(row => row.commit === original.base)), "Apply lost fork history");
+        return git(["show", current + ":Options.qml"]);
+      }).then(output => {
+        check(output.text === manual.trim(), "Applied tree lost the manually edited resolution");
+        pass(number);
+      });
+  }
+
   function unitMergePath(engine) {
     const selection = engine._selection, alerts = engine._alerts;
     const conflict = {files: ["Value.qml"]};
@@ -487,29 +596,35 @@ ShellRoot {
   }
 
   function unitLocalDraftBase(engine) {
-    const order = [], draft = {base: "old"}, receipt = {tip: "incoming"};
+    const order = [], draft = {id: "1", generation: 1, base: "old", changes: {"Value.qml": "mine"}};
+    const target = {base: "incoming", head: "old", receipt: {tip: "incoming", version: "1.1.0", activationId: 0},
+      selected: "", directory: "installed", advance: true};
     let overlap = true;
     const repo = {
-      contains: () => Promise.resolve(false),
-      carryDraft: (value, base) => {
-        check(value === draft && base === receipt.tip, "carry did not inspect the target capture");
-        order.push("carry");
-        return overlap ? Promise.reject(new Error("overlap")) : Promise.resolve({base});
+      compareDraft: (value, base) => {
+        check(value === draft && base === target.base, "carry did not inspect the target capture");
+        order.push("compare");
+        return Promise.resolve({files: overlap ? ["Value.qml"] : []});
       },
-      advanceLocalFork: base => {
-        order.push("advance:" + base);
-        return Promise.resolve();
+      validateDraftChanges: () => Promise.resolve(),
+      recordDraft: value => {
+        order.push("write:" + value.base);
+        return Promise.reject(new Error("unit write refusal"));
       }
     };
-    return engine._prepareLocalDraftBase(repo, draft, receipt).then(() => {
-      throw new Error("overlap was accepted");
-    }, error => {
-      check(error.message === "overlap" && order.join() === "carry", "overlap advanced the editable checkout");
+    return engine._prepareDraft(clean, repo, draft, target).then(prepared => {
+      const token = prepared.conflict.incomingTip;
+      check(order.join() === "compare" && engine.conflict(clean).files[0] === "Value.qml",
+        "overlap touched the checkout/journal or lost the conflicted path");
+      check(engine._activeDraftConflict(clean, "Value.qml", token).draft === draft, "resolver rejected its own token");
+      engine._abortDraftConflict(clean, token);
       overlap = false;
-      return engine._prepareLocalDraftBase(repo, draft, receipt);
-    }).then(prepared => {
-      check(order.join() === "carry,carry,advance:incoming" && prepared.base === receipt.tip
-        && prepared.draft.base === prepared.base, "local preparation failed to carry before advancing");
+      return engine._prepareDraft(clean, repo, draft, target);
+    }).then(() => {
+      throw new Error("unit write unexpectedly succeeded");
+    }, error => {
+      check(error.message === "unit write refusal" && order.join() === "compare,compare,write:incoming"
+        && !engine._draftBuffers.has(clean), "failed reconciliation shadowed the previous durable journal");
     });
   }
 
@@ -839,6 +954,72 @@ ShellRoot {
   function visibleSource(win, file) {
     const text = findItem(win.contentItem, "playgroundCodeText");
     return win.openedFile?.file === file && canClick(text) ? text : null;
+  }
+
+  function editorDraftResolve() {
+    const engine = backend(), key = collide, file = "Value.qml";
+    const typed = qml("shipped draft"), latest = qml("shipped draft revised"), incoming = qml("shipped conflict");
+    const journal = oldApi().dataDir + "/drafts/" + slot(key) + "/draft.json";
+    let win, running, request, revision, firstTip;
+    const item = name => findItem(win.contentItem, name);
+    const source = () => visibleSource(win, file);
+    const resolver = () => item("playgroundEditorPane").activeConflict;
+    const click = name => clickVisibleItem(() => item(name), name);
+    function unchanged() {
+      check(dir(key) === running && Registry.workingCopySelection(key) && value(key) === "shipped conflict",
+        "Editor reconciliation changed the native selection");
+    }
+    return result(engine.fork(key)).then(() => {
+      main(owner).toggleEditor();
+      return waitFor(() => main(owner).editorWindow?.visible, "editor window for the overlap test");
+    }).then(() => {
+      win = main(owner).editorWindow;
+      const plugin = engine.editorPlugins().find(row => row.pluginId === key);
+      check(plugin, "The overlap fixture lacks an editor preview role");
+      check(win.addPlugin(plugin), "Could not add the overlap fixture to the editor");
+      win.openFile(key, file);
+      return waitFor(() => source()?.text === qml("shipped"), "fork text in the open tab");
+    }).then(() => {
+      const editor = source();
+      editor.insert(editor.text.indexOf("shipped") + "shipped".length, " draft");
+      check(editor.text === typed, "Fixture did not edit the open document");
+      return waitForFile(() => readJson(journal, true).then(draft => draft.changes?.[file] === typed),
+        "editor persisted the draft before the installed update");
+    }).then(() => update(key))
+      .then(() => waitFor(() => source()?.text === typed && value(key) === "shipped conflict"
+        && win.openedFile.revision === engine.appliedDirectory(key)
+        && !engine.busyPlugins[key], "updated fork text in the open tab"))
+      .then(() => {
+        check(!engine.conflict(key), "Fixture update created a Git conflict");
+        running = dir(key);
+        request = win.openedFile.request;
+        revision = win.openedFile.revision;
+        return click("playgroundApply");
+      }).then(() => waitFor(() => resolver()?.draft, "draft resolver after Apply")
+        .catch(() => { throw new Error("Editor did not open the overlapping draft resolver"); })).then(() => {
+        unchanged();
+        firstTip = resolver().session.tip;
+        check(resolver().current.kind === "draft" && resolver().draft.file.mine === typed
+          && resolver().draft.file.incoming === incoming, "Existing resolver displayed the wrong sides");
+        return click("conflictCancel");
+      }).then(() => waitFor(() => !resolver() && source()?.text === typed, "Cancel restored the draft tab"))
+      .then(() => {
+        const editor = source();
+        editor.insert(editor.text.indexOf("draft") + "draft".length, " revised");
+        check(editor.text === latest, "Fixture did not edit the stale draft");
+        return waitFor(() => resolver()?.draft?.file.mine === latest && resolver().session.tip !== firstTip,
+          "editing the stale draft reopened the resolver with the latest text");
+      })
+      .then(() => click("conflictTakeIncoming"))
+      .then(() => waitFor(() => resolver()?.files.length === 0, "Take incoming resolved the file"))
+      .then(() => click("conflictFinish"))
+      .then(() => waitFor(() => !resolver() && source()?.text === incoming, "Finish refreshed the visible tab"))
+      .then(() => {
+        unchanged();
+        check(win.openedFile.request === request && win.openedFile.revision === revision,
+          "Finish re-opened the tab or changed its native revision");
+        pass(38);
+      });
   }
 
   function libraryRestore() {
