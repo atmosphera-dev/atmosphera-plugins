@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -18,16 +18,16 @@ AtmoIconButton {
 
     readonly property string screenName: screen ? screen.name : ""
 
-    baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
     applyUiScale: false
     icon: "device-desktop"
     tooltipText: pluginApi ? pluginApi.tr("panel.display-configuration") : "Display Configuration"
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
 
-    colorBg: Style.capsuleColor
-    colorFg: AtmoColor.mOnSurface
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    colorBg: root.theme.capsuleColor
+    colorFg: root.theme.mOnSurface
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
     colorBorder: "transparent"
     colorBorderHover: "transparent"
 

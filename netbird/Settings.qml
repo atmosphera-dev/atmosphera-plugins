@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,7 +14,7 @@ ColumnLayout {
     Layout.fillWidth: true
     text: root.pluginApi?.tr("settings.shared-effect") || ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
   readonly property var refreshIntervalField: pluginApi?.field("refreshInterval") ?? null
   readonly property var compactModeField: pluginApi?.field("compactMode") ?? null
@@ -43,25 +44,25 @@ ColumnLayout {
 
   readonly property string editDefaultPeerAction: root.defaultPeerActionField?.value || "copy-ip"
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     text: pluginApi?.tr("settings.title") || "NetBird Settings"
-    font.pointSize: Style.fontSizeXL
+    font.pointSize: root.theme.fontSizeXL
     font.bold: true
   }
 
   NText {
     text: pluginApi?.tr("settings.description") || "Configure NetBird VPN status display and behavior"
-    color: AtmoColor.mSecondary
+    color: root.theme.mSecondary
     Layout.fillWidth: true
     wrapMode: Text.Wrap
   }
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {
@@ -85,8 +86,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {
@@ -154,15 +155,15 @@ ColumnLayout {
     visible: root.editShowPing
     Layout.fillWidth: true
     text: "⚠ " + (pluginApi?.tr("settings.show-ping-warning") || "This feature sends ICMP packets to each connected peer at every refresh interval. It may increase network usage and CPU load.")
-    pointSize: Style.fontSizeXS
-    color: AtmoColor.mError
+    pointSize: root.theme.fontSizeXS
+    color: root.theme.mError
     wrapMode: Text.Wrap
   }
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -219,8 +220,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {

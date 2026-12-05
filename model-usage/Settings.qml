@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
-  readonly property color sectionBackgroundColor: AtmoColor.mSurfaceVariant
+  readonly property color sectionBackgroundColor: root.theme.mSurfaceVariant
 
   readonly property var barCycleIntervalSecField: pluginApi?.field("barCycleIntervalSec") ?? null
   readonly property var barDisplayModeField: pluginApi?.field("barDisplayMode") ?? null
@@ -38,7 +38,7 @@ ColumnLayout {
     pluginApi.saveSettings();
   }
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -49,17 +49,17 @@ ColumnLayout {
 
   NText {
     text: "Model Usage Settings"
-    pointSize: Style.fontSizeXL
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeXL
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
     Layout.fillWidth: true
   }
 
   Rectangle {
     Layout.fillWidth: true
     color: root.sectionBackgroundColor
-    radius: Style.radiusS
-    implicitHeight: generalColumn.implicitHeight + Style.marginXL
+    radius: root.theme.radiusS
+    implicitHeight: generalColumn.implicitHeight + root.theme.marginXL
 
     ColumnLayout {
       id: generalColumn
@@ -67,31 +67,31 @@ ColumnLayout {
         left: parent.left
         right: parent.right
         top: parent.top
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NText {
         text: "General"
-        pointSize: Style.fontSizeL
-        font.weight: Style.fontWeightSemiBold
-        color: AtmoColor.mPrimary
+        pointSize: root.theme.fontSizeL
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.theme.mPrimary
       }
 
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         NText {
           text: "Bar display mode"
-          pointSize: Style.fontSizeM
-          font.weight: Style.fontWeightSemiBold
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeM
+          font.weight: root.theme.fontWeightSemiBold
+          color: root.theme.mOnSurface
         }
         NText {
           text: "Show active provider or cycle between enabled providers"
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NPluginSettingsField {
@@ -119,13 +119,13 @@ ColumnLayout {
       ColumnLayout {
         visible: (editSettings?.barDisplayMode ?? "active") === "cycle"
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         NText {
           text: "Cycle interval (seconds)"
-          pointSize: Style.fontSizeM
-          font.weight: Style.fontWeightSemiBold
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeM
+          font.weight: root.theme.fontWeightSemiBold
+          color: root.theme.mOnSurface
         }
 
         NPluginSettingsField {
@@ -144,18 +144,18 @@ ColumnLayout {
 
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         NText {
           text: "Bar metric"
-          pointSize: Style.fontSizeM
-          font.weight: Style.fontWeightSemiBold
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeM
+          font.weight: root.theme.fontWeightSemiBold
+          color: root.theme.mOnSurface
         }
         NText {
           text: "What number to show in the bar capsule"
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NPluginSettingsField {
@@ -186,18 +186,18 @@ ColumnLayout {
 
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         NText {
           text: "Refresh interval (seconds)"
-          pointSize: Style.fontSizeM
-          font.weight: Style.fontWeightSemiBold
-          color: AtmoColor.mOnSurface
+          pointSize: root.theme.fontSizeM
+          font.weight: root.theme.fontWeightSemiBold
+          color: root.theme.mOnSurface
         }
         NText {
           text: "Fallback polling interval when file watch misses changes"
-          pointSize: Style.fontSizeXS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS
+          color: root.theme.mOnSurfaceVariant
         }
 
         NPluginSettingsField {
@@ -221,8 +221,8 @@ ColumnLayout {
     Rectangle {
       Layout.fillWidth: true
       color: root.sectionBackgroundColor
-      radius: Style.radiusS
-      implicitHeight: providersColumn.implicitHeight + Style.marginXL
+      radius: root.theme.radiusS
+      implicitHeight: providersColumn.implicitHeight + root.theme.marginXL
 
       ColumnLayout {
         id: providersColumn
@@ -230,20 +230,20 @@ ColumnLayout {
           left: parent.left
           right: parent.right
           top: parent.top
-          margins: Style.marginL
+          margins: root.theme.marginL
         }
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NText {
           text: "Providers"
-          pointSize: Style.fontSizeL
-          font.weight: Style.fontWeightSemiBold
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeL
+          font.weight: root.theme.fontWeightSemiBold
+          color: root.theme.mPrimary
         }
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           NToggle {
             checked: editSettings?.providers?.claude?.enabled ?? true
             onToggled: value => {
@@ -252,20 +252,20 @@ ColumnLayout {
           }
           NText {
             text: "Claude Code"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
           NText {
             text: "Local files"
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           NToggle {
             checked: editSettings?.providers?.codex?.enabled ?? true
             onToggled: value => {
@@ -274,20 +274,20 @@ ColumnLayout {
           }
           NText {
             text: "Codex"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
           NText {
             text: "Local files"
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           NToggle {
             checked: editSettings?.providers?.copilot?.enabled ?? false
             onToggled: value => {
@@ -296,20 +296,20 @@ ColumnLayout {
           }
           NText {
             text: "Copilot"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
           NText {
             text: "GitHub auth"
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
           NToggle {
             checked: editSettings?.providers?.gemini?.enabled ?? false
             onToggled: value => {
@@ -318,24 +318,24 @@ ColumnLayout {
           }
           NText {
             text: pluginApi?.tr("settings.providers.gemini.name")
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurface
             Layout.fillWidth: true
           }
           NText {
             text: pluginApi?.tr("settings.providers.gemini.source")
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXS
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             NToggle {
               checked: editSettings?.providers?.openrouter?.enabled ?? false
               onToggled: value => {
@@ -344,14 +344,14 @@ ColumnLayout {
             }
             NText {
               text: "OpenRouter"
-              pointSize: Style.fontSizeM
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeM
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
             }
             NText {
               text: "API key"
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
           }
 
@@ -359,7 +359,7 @@ ColumnLayout {
             tooltipApi: root.pluginApi
             visible: editSettings?.providers?.openrouter?.enabled ?? false
             Layout.fillWidth: true
-            Layout.leftMargin: Style.marginXL
+            Layout.leftMargin: root.theme.marginXL
             placeholderText: "OPENROUTER_API_KEY env var or enter key here"
             text: editSettings?.providers?.openrouter?.apiKey ?? ""
 
@@ -369,11 +369,11 @@ ColumnLayout {
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXS
+          spacing: root.theme.marginXS
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             NToggle {
               checked: editSettings?.providers?.zen?.enabled ?? false
               onToggled: value => {
@@ -382,14 +382,14 @@ ColumnLayout {
             }
             NText {
               text: "Zen (opencode.ai)"
-              pointSize: Style.fontSizeM
-              color: AtmoColor.mOnSurface
+              pointSize: root.theme.fontSizeM
+              color: root.theme.mOnSurface
               Layout.fillWidth: true
             }
             NText {
               text: "API key"
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
           }
 
@@ -397,7 +397,7 @@ ColumnLayout {
             tooltipApi: root.pluginApi
             visible: editSettings?.providers?.zen?.enabled ?? false
             Layout.fillWidth: true
-            Layout.leftMargin: Style.marginXL
+            Layout.leftMargin: root.theme.marginXL
             placeholderText: "OPENCODE_ZEN_API_KEY / OPENCODE_API_KEY env var or enter key here"
             text: editSettings?.providers?.zen?.apiKey ?? ""
 
@@ -414,7 +414,7 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     Item {
       Layout.fillWidth: true

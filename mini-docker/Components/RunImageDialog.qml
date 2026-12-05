@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Dialog {
+    readonly property var theme: pluginApi?.theme ?? null
     id: runImageDialog
 
     property string imageRepo: ""
@@ -58,15 +60,15 @@ Dialog {
     }
 
     ColumnLayout {
-        spacing: Style.marginM
-        width: 400 * Style.uiScaleRatio
+        spacing: runImageDialog.theme.marginM
+        width: 400 * runImageDialog.theme.uiScaleRatio
 
         Text {
             textFormat: Text.PlainText
             text: "Run " + runImageDialog.imageRepo + ":" + runImageDialog.imageTag
             font.bold: true
             font.pixelSize: 16
-            color: AtmoColor.mOnSurface
+            color: runImageDialog.theme.mOnSurface
             Layout.fillWidth: true
             elide: Text.ElideRight
         }
@@ -74,14 +76,14 @@ Dialog {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: AtmoColor.mOutline
+            color: runImageDialog.theme.mOutline
             opacity: 0.5
         }
 
         // --- Container Name ---
         Text {
             text: "Container Name (Optional)"
-            color: AtmoColor.mOnSurfaceVariant
+            color: runImageDialog.theme.mOnSurfaceVariant
             font.bold: true
         }
         TextField {
@@ -93,21 +95,21 @@ Dialog {
         // --- Network & Port ---
         GridLayout {
             columns: 2
-            rowSpacing: Style.marginS
-            columnSpacing: Style.marginM
+            rowSpacing: runImageDialog.theme.marginS
+            columnSpacing: runImageDialog.theme.marginM
             Layout.fillWidth: true
 
             // Network Label
             Text {
                 text: "Network:"
-                color: AtmoColor.mOnSurfaceVariant
+                color: runImageDialog.theme.mOnSurfaceVariant
                 font.bold: true
             }
 
             // Port Label
              Text {
                 text: "Host Port:"
-                color: AtmoColor.mOnSurfaceVariant
+                color: runImageDialog.theme.mOnSurfaceVariant
                 opacity: exposePortCheck.checked ? 1 : 0.5
                 font.bold: true
             }
@@ -142,7 +144,7 @@ Dialog {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: AtmoColor.mOutline
+            color: runImageDialog.theme.mOutline
             opacity: 0.5
         }
 
@@ -151,7 +153,7 @@ Dialog {
             Layout.fillWidth: true
             Text {
                 text: "Environment Variables"
-                color: AtmoColor.mOnSurfaceVariant
+                color: runImageDialog.theme.mOnSurfaceVariant
                 font.bold: true
                 Layout.fillWidth: true
             }
@@ -172,6 +174,8 @@ Dialog {
             spacing: 5
             
             delegate: RowLayout {
+                required property int index
+                required property var model
                 width: ListView.view.width
                 spacing: 5
                 
@@ -182,7 +186,7 @@ Dialog {
                     text: model.key
                     onTextEdited: model.key = text
                 }
-                Text { text: "="; color: AtmoColor.mOnSurfaceVariant }
+                Text { text: "="; color: runImageDialog.theme.mOnSurfaceVariant }
                 TextField {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1 // flexible
@@ -203,7 +207,7 @@ Dialog {
         Text {
             textFormat: Text.PlainText
             text: runImageDialog.errorMessage
-            color: AtmoColor.mError
+            color: runImageDialog.theme.mError
             visible: text !== ""
             font.bold: true
             Layout.fillWidth: true

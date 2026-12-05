@@ -1,13 +1,17 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 import "MusicUtils.js" as MusicUtils
 
 Item {
+  readonly property var previewTheme: pluginApi?.theme ?? currentItem?.theme
+  readonly property var theme: previewTheme ?? ({ mError: "transparent", mOnPrimary: "transparent", mOnSecondary: "transparent", mOnSurface: "transparent", mOnSurfaceVariant: "transparent", mPrimary: "transparent", mSecondary: "transparent", mSurfaceVariant: "transparent", baseWidgetSize: 0, fontSizeL: 1, fontSizeM: 1, fontSizeS: 1, fontSizeXS: 1, fontWeightBold: Font.Bold, marginL: 0, marginM: 0, marginS: 0, marginXS: 0, radiusM: 0, uiScaleRatio: 1 })
+  visible: !!previewTheme
   id: previewPanel
 
   property var pluginApi: null
@@ -28,8 +32,8 @@ Item {
   readonly property var cfg: detailCacheOwner?.pluginApi?.settingsView ?? ({})
   readonly property string previewMetadataMode: cfg.previewMetadataMode ?? currentItem?.previewMetadataMode ?? "always"
   readonly property string previewThumbnailSize: cfg.previewThumbnailSize ?? currentItem?.previewThumbnailSize ?? "comfortable"
-  readonly property real compactArtworkHeight: Math.round((previewThumbnailSize === "small" ? 120 : (previewThumbnailSize === "large" ? 190 : 150)) * Style.uiScaleRatio)
-  readonly property real fullArtworkHeight: Math.round((previewThumbnailSize === "small" ? 180 : (previewThumbnailSize === "large" ? 280 : 220)) * Style.uiScaleRatio)
+  readonly property real compactArtworkHeight: Math.round((previewThumbnailSize === "small" ? 120 : (previewThumbnailSize === "large" ? 190 : 150)) * previewPanel.theme.uiScaleRatio)
+  readonly property real fullArtworkHeight: Math.round((previewThumbnailSize === "small" ? 180 : (previewThumbnailSize === "large" ? 280 : 220)) * previewPanel.theme.uiScaleRatio)
   readonly property real effectiveArtworkHeight: {
     if (contentArea.height <= 0) {
       return fullArtworkHeight;
@@ -37,16 +41,16 @@ Item {
     var responsiveHeight = Math.round(contentArea.height * 0.4);
     return Math.max(compactArtworkHeight, Math.min(fullArtworkHeight, responsiveHeight));
   }
-  readonly property bool compactLayout: contentArea.height > 0 && effectiveArtworkHeight < (fullArtworkHeight - Math.round(8 * Style.uiScaleRatio))
+  readonly property bool compactLayout: contentArea.height > 0 && effectiveArtworkHeight < (fullArtworkHeight - Math.round(8 * previewPanel.theme.uiScaleRatio))
   readonly property bool showUploaderMetadata: cfg.showUploaderMetadata !== false
   readonly property bool showAlbumMetadata: cfg.showAlbumMetadata !== false
   readonly property bool showDurationMetadata: cfg.showDurationMetadata !== false
   readonly property bool showPlayStatsMetadata: cfg.showPlayStatsMetadata !== false
   readonly property bool showStatusMetadata: cfg.showStatusMetadata !== false
   readonly property real currentSpeed: detailCacheOwner?.mainInstance?.currentSpeed || 1
-  readonly property real maxPreviewHeight: Math.round(560 * Style.uiScaleRatio)
+  readonly property real maxPreviewHeight: Math.round(560 * previewPanel.theme.uiScaleRatio)
 
-  implicitHeight: Math.min(previewContent.implicitHeight + (Style.marginS * 2), maxPreviewHeight)
+  implicitHeight: Math.min(previewContent.implicitHeight + (previewPanel.theme.marginS * 2), maxPreviewHeight)
 
   function previewTr(key, params) {
     return detailCacheOwner?.pluginApi?.tr(key, params) ?? "";
@@ -409,31 +413,31 @@ Item {
   NScrollView {
     id: contentArea
     anchors.fill: parent
-    anchors.margins: Style.marginS
+    anchors.margins: previewPanel.theme.marginS
     clip: true
     horizontalPolicy: ScrollBar.AlwaysOff
     verticalPolicy: ScrollBar.AsNeeded
     reserveScrollbarSpace: false
-    gradientColor: AtmoColor.mSurfaceVariant
+    gradientColor: previewPanel.theme.mSurfaceVariant
 
     Item {
       id: previewContent
       width: contentArea.availableWidth
-      implicitHeight: previewLayout.implicitHeight + (Style.marginS * 2)
+      implicitHeight: previewLayout.implicitHeight + (previewPanel.theme.marginS * 2)
 
       ColumnLayout {
       id: previewLayout
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.margins: Style.marginS
-      spacing: Style.marginS
+      anchors.margins: previewPanel.theme.marginS
+      spacing: previewPanel.theme.marginS
 
       NImageRounded {
         tooltipApi: previewPanel.pluginApi
         Layout.fillWidth: true
         Layout.preferredHeight: effectiveArtworkHeight
-        radius: Style.radiusM
+        radius: previewPanel.theme.radiusM
         visible: imagePath !== ""
         imagePath: effectiveThumbnail()
         imageFillMode: Image.PreserveAspectCrop
@@ -442,7 +446,7 @@ Item {
       RowLayout {
         Layout.fillWidth: true
         visible: previewPanel.showChips && previewPanel.cfg.showPreviewChips !== false
-        spacing: Style.marginXS
+        spacing: previewPanel.theme.marginXS
 
         Repeater {
           model: {
@@ -483,17 +487,18 @@ Item {
           }
 
           Rectangle {
-            radius: Style.radiusM
-            color: AtmoColor.mSecondary
-            implicitHeight: chipLabel.implicitHeight + Style.marginXS
-            implicitWidth: chipLabel.implicitWidth + Style.marginM
+            required property var modelData
+            radius: previewPanel.theme.radiusM
+            color: previewPanel.theme.mSecondary
+            implicitHeight: chipLabel.implicitHeight + previewPanel.theme.marginXS
+            implicitWidth: chipLabel.implicitWidth + previewPanel.theme.marginM
 
             NText {
               id: chipLabel
               anchors.centerIn: parent
               text: modelData?.label || ""
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSecondary
+              pointSize: previewPanel.theme.fontSizeXS
+              color: previewPanel.theme.mOnSecondary
             }
 
             MouseArea {
@@ -523,53 +528,53 @@ Item {
         wrapMode: Text.Wrap
         maximumLineCount: compactLayout ? 2 : 3
         elide: Text.ElideRight
-        font.weight: Style.fontWeightBold
-        pointSize: Style.fontSizeL
-        color: AtmoColor.mOnSurface
+        font.weight: previewPanel.theme.fontWeightBold
+        pointSize: previewPanel.theme.fontSizeL
+        color: previewPanel.theme.mOnSurface
       }
 
       RowLayout {
         Layout.fillWidth: true
         visible: (showUploaderMetadata && effectiveUploader() !== "") || isItemPlayingNow(currentItem)
-        spacing: Style.marginXS
+        spacing: previewPanel.theme.marginXS
 
         NText {
           Layout.fillWidth: true
           visible: showUploaderMetadata && text !== ""
           text: effectiveUploader()
-          pointSize: Style.fontSizeM
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeM
+          color: previewPanel.theme.mOnSurfaceVariant
           wrapMode: compactLayout ? Text.NoWrap : Text.Wrap
           elide: Text.ElideRight
         }
 
         RowLayout {
           visible: isItemPlayingNow(currentItem) && previewPanel.showInlineSpeedControls
-          spacing: Math.max(2, Math.round(Style.marginXS * 0.5))
+          spacing: Math.max(2, Math.round(previewPanel.theme.marginXS * 0.5))
 
           NButton {
             text: "-"
             backgroundColor: "transparent"
-            textColor: AtmoColor.mOnSurfaceVariant
+            textColor: previewPanel.theme.mOnSurfaceVariant
             outlined: false
             enabled: isItemPlayingNow(currentItem)
-            implicitWidth: Math.round(24 * Style.uiScaleRatio)
-            implicitHeight: Math.round(24 * Style.uiScaleRatio)
+            implicitWidth: Math.round(24 * previewPanel.theme.uiScaleRatio)
+            implicitHeight: Math.round(24 * previewPanel.theme.uiScaleRatio)
             onClicked: detailCacheOwner?.mainInstance?.adjustSpeed(-0.05)
           }
 
           Rectangle {
-            radius: Style.radiusM
-            color: AtmoColor.mPrimary
-            implicitHeight: Math.round(24 * Style.uiScaleRatio)
-            implicitWidth: speedChipLabel.implicitWidth + Math.round(18 * Style.uiScaleRatio)
+            radius: previewPanel.theme.radiusM
+            color: previewPanel.theme.mPrimary
+            implicitHeight: Math.round(24 * previewPanel.theme.uiScaleRatio)
+            implicitWidth: speedChipLabel.implicitWidth + Math.round(18 * previewPanel.theme.uiScaleRatio)
 
             NText {
               id: speedChipLabel
               anchors.centerIn: parent
               text: formatSpeed(currentSpeed)
-              pointSize: Style.fontSizeS
-              color: AtmoColor.mOnPrimary
+              pointSize: previewPanel.theme.fontSizeS
+              color: previewPanel.theme.mOnPrimary
             }
 
             MouseArea {
@@ -582,11 +587,11 @@ Item {
           NButton {
             text: "+"
             backgroundColor: "transparent"
-            textColor: AtmoColor.mOnSurfaceVariant
+            textColor: previewPanel.theme.mOnSurfaceVariant
             outlined: false
             enabled: isItemPlayingNow(currentItem)
-            implicitWidth: Math.round(24 * Style.uiScaleRatio)
-            implicitHeight: Math.round(24 * Style.uiScaleRatio)
+            implicitWidth: Math.round(24 * previewPanel.theme.uiScaleRatio)
+            implicitHeight: Math.round(24 * previewPanel.theme.uiScaleRatio)
             onClicked: detailCacheOwner?.mainInstance?.adjustSpeed(0.05)
           }
         }
@@ -595,7 +600,7 @@ Item {
       Item {
         id: progressWrapper
         Layout.fillWidth: true
-        Layout.preferredHeight: progressSlider.implicitHeight + progressTimes.implicitHeight + Style.marginXS
+        Layout.preferredHeight: progressSlider.implicitHeight + progressTimes.implicitHeight + previewPanel.theme.marginXS
         visible: previewPanel.showPlaybackProgress && isItemPlayingNow(currentItem) && effectiveDuration() > 0
         property real localSeekRatio: -1
         property real lastSentSeekRatio: -1
@@ -675,8 +680,8 @@ Item {
 
           NText {
             text: MusicUtils.formatDuration(previewPanel.livePosition)
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: previewPanel.theme.fontSizeXS
+            color: previewPanel.theme.mOnSurfaceVariant
           }
 
           Item {
@@ -685,8 +690,8 @@ Item {
 
           NText {
             text: MusicUtils.formatDuration(effectiveDuration())
-            pointSize: Style.fontSizeXS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: previewPanel.theme.fontSizeXS
+            color: previewPanel.theme.mOnSurfaceVariant
           }
         }
       }
@@ -698,20 +703,20 @@ Item {
       GridLayout {
         Layout.fillWidth: true
         columns: 2
-        rowSpacing: Style.marginXS
-        columnSpacing: Style.marginS
+        rowSpacing: previewPanel.theme.marginXS
+        columnSpacing: previewPanel.theme.marginS
 
         NText {
           visible: showDurationMetadata && previewPanel.showLengthDetails
           text: visible ? previewTr("preview.length") : ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
         NText {
           visible: showDurationMetadata && previewPanel.showLengthDetails
           text: MusicUtils.formatDuration(effectiveDuration()) || "-"
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           Layout.fillWidth: true
         }
@@ -719,14 +724,14 @@ Item {
         NText {
           visible: showAlbumMetadata && effectiveAlbum() !== ""
           text: visible ? previewTr("preview.album") : ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
         NText {
           visible: showAlbumMetadata && effectiveAlbum() !== ""
           text: effectiveAlbum()
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           Layout.fillWidth: true
         }
@@ -734,14 +739,14 @@ Item {
         NText {
           visible: showPlayStatsMetadata && (currentItem?.playCount || 0) > 0
           text: visible ? previewTr("preview.plays") : ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
         NText {
           visible: showPlayStatsMetadata && (currentItem?.playCount || 0) > 0
           text: currentItem?.playCount || 0
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           Layout.fillWidth: true
         }
@@ -749,14 +754,14 @@ Item {
         NText {
           visible: showPlayStatsMetadata && MusicUtils.formatRelativeTime(currentItem?.lastPlayedAt) !== ""
           text: visible ? previewTr("preview.lastPlayed") : ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
         NText {
           visible: showPlayStatsMetadata && MusicUtils.formatRelativeTime(currentItem?.lastPlayedAt) !== ""
           text: MusicUtils.formatRelativeTime(currentItem?.lastPlayedAt)
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           Layout.fillWidth: true
         }
@@ -764,14 +769,14 @@ Item {
         NText {
           visible: previewPanel.richMetadataAllowedForItem(previewPanel.currentItem) && formatUploadDate(detailData?.uploadDate) !== ""
           text: visible ? previewTr("preview.uploaded") : ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
         NText {
           visible: previewPanel.richMetadataAllowedForItem(previewPanel.currentItem) && formatUploadDate(detailData?.uploadDate) !== ""
           text: formatUploadDate(detailData?.uploadDate)
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           Layout.fillWidth: true
         }
@@ -779,14 +784,14 @@ Item {
         NText {
           visible: previewPanel.richMetadataAllowedForItem(previewPanel.currentItem) && formatViews(detailData?.viewCount) !== ""
           text: visible ? previewTr("preview.reach") : ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
         NText {
           visible: previewPanel.richMetadataAllowedForItem(previewPanel.currentItem) && formatViews(detailData?.viewCount) !== ""
           text: formatViews(detailData?.viewCount)
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           Layout.fillWidth: true
         }
@@ -794,14 +799,14 @@ Item {
         NText {
           visible: showStatusMetadata && previewPanel.richMetadataAllowedForItem(previewPanel.currentItem) && !!detailData?.availability
           text: visible ? previewTr("preview.status") : ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
         NText {
           visible: showStatusMetadata && previewPanel.richMetadataAllowedForItem(previewPanel.currentItem) && !!detailData?.availability
           text: detailData?.availability || ""
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurface
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurface
           horizontalAlignment: Text.AlignRight
           Layout.fillWidth: true
         }
@@ -817,7 +822,7 @@ Item {
         ColumnLayout {
           id: descriptionColumn
           anchors.fill: parent
-          spacing: Math.max(4, Math.round(Style.marginXS * 0.75))
+          spacing: Math.max(4, Math.round(previewPanel.theme.marginXS * 0.75))
 
           NText {
             id: descriptionText
@@ -830,8 +835,8 @@ Item {
                 return previewTr("preview.lastPlaybackError", {"error": currentItem.lastError});
               return effectiveDescription();
             }
-            pointSize: Style.fontSizeS
-            color: (previewError || currentItem?.lastError) ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+            pointSize: previewPanel.theme.fontSizeS
+            color: (previewError || currentItem?.lastError) ? previewPanel.theme.mError : previewPanel.theme.mOnSurfaceVariant
           }
 
           NButton {
@@ -839,16 +844,16 @@ Item {
             text: previewPanel.descriptionExpanded ? previewTr("preview.readLess") : previewTr("preview.readMore")
             backgroundColor: "transparent"
             outlined: false
-            textColor: AtmoColor.mPrimary
-            implicitHeight: Math.round(24 * Style.uiScaleRatio)
-            implicitWidth: readMoreMeasure.implicitWidth + Math.round(16 * Style.uiScaleRatio)
+            textColor: previewPanel.theme.mPrimary
+            implicitHeight: Math.round(24 * previewPanel.theme.uiScaleRatio)
+            implicitWidth: readMoreMeasure.implicitWidth + Math.round(16 * previewPanel.theme.uiScaleRatio)
             onClicked: previewPanel.descriptionExpanded = !previewPanel.descriptionExpanded
 
             NText {
               id: readMoreMeasure
               visible: false
               text: parent.text
-              pointSize: Style.fontSizeS
+              pointSize: previewPanel.theme.fontSizeS
             }
           }
         }
@@ -857,19 +862,19 @@ Item {
       RowLayout {
         Layout.fillWidth: true
         visible: isItemStartingNow(currentItem)
-        spacing: Style.marginXS
+        spacing: previewPanel.theme.marginXS
 
         NBusyIndicator {
           running: true
-          size: Math.round(Style.baseWidgetSize * 0.75)
-          color: AtmoColor.mPrimary
+          size: Math.round(previewPanel.theme.baseWidgetSize * 0.75)
+          color: previewPanel.theme.mPrimary
         }
 
         NText {
           Layout.fillWidth: true
           text: startupMessage()
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
           wrapMode: Text.Wrap
         }
       }
@@ -880,14 +885,14 @@ Item {
 
         NBusyIndicator {
           running: true
-          size: Math.round(Style.baseWidgetSize * 0.75)
-          color: AtmoColor.mPrimary
+          size: Math.round(previewPanel.theme.baseWidgetSize * 0.75)
+          color: previewPanel.theme.mPrimary
         }
 
         NText {
           text: previewTr("preview.loadingMetadata")
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: previewPanel.theme.fontSizeS
+          color: previewPanel.theme.mOnSurfaceVariant
         }
       }
     }

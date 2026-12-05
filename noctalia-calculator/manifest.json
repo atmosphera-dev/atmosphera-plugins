@@ -1,7 +1,7 @@
 {
   "id": "noctalia-calculator",
   "name": "Calculator",
-  "version": "1.1.15",
+  "version": "1.1.16",
   "minNoctaliaVersion": "4.4.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "pir0c0pter0",

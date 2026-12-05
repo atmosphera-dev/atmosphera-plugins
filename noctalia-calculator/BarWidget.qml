@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -23,18 +24,18 @@ Item {
     readonly property string screenName: screen ? screen.name : ""
     readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
     readonly property string badge: mainInst?.badgeText ?? ""
     readonly property color capsuleBgColor: {
         if (isSelected) {
-            return mouseArea.containsMouse ? Qt.darker(AtmoColor.mPrimary, 1.08) : AtmoColor.mPrimary;
+            return mouseArea.containsMouse ? Qt.darker(root.theme.mPrimary, 1.08) : root.theme.mPrimary;
         }
-        return mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor;
+        return mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor;
     }
     readonly property color contentColor: isSelected
-        ? AtmoColor.mOnPrimary
-        : (mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface)
+        ? root.theme.mOnPrimary
+        : (mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface)
     implicitWidth: visualCapsule.width
     implicitHeight: visualCapsule.height
 
@@ -53,17 +54,17 @@ Item {
     Rectangle {
         id: visualCapsule
         anchors.centerIn: parent
-        width: Math.max(root.capsuleHeight, iconRow.implicitWidth + Style.marginM * 2)
+        width: Math.max(root.capsuleHeight, iconRow.implicitWidth + root.theme.marginM * 2)
         height: root.capsuleHeight
-        radius: Style.radiusL
+        radius: root.theme.radiusL
         color: root.capsuleBgColor
-        border.color: root.isSelected ? AtmoColor.mPrimary : Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        border.color: root.isSelected ? root.theme.mPrimary : root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         Row {
             id: iconRow
             anchors.centerIn: parent
-            spacing: badge !== "" ? Style.marginS : 0
+            spacing: badge !== "" ? root.theme.marginS : 0
 
             AtmoIcon {
                 icon: "calculator"
@@ -74,7 +75,7 @@ Item {
                 text: badge
                 visible: text !== ""
                 font.bold: true
-                pointSize: Style.fontSizeS
+                pointSize: root.theme.fontSizeS
                 color: root.contentColor
             }
         }
