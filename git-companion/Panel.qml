@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,11 +8,12 @@ import qs.Widgets
 
 // Panel Component
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   readonly property bool allowAttach: true
-  property real contentPreferredHeight: 600 * Style.uiScaleRatio + Style.marginM
-  property real contentPreferredWidth: 440 * Style.uiScaleRatio
+  property real contentPreferredHeight: 600 * root.theme.uiScaleRatio + root.theme.marginM
+  property real contentPreferredWidth: 440 * root.theme.uiScaleRatio
 
   property var cfg: pluginApi?.pluginSettings || ({})
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
@@ -36,12 +39,13 @@ Item {
     id: itemDelegate
 
     Rectangle {
+      required property var modelData
       id: itemCard
 
       width: ListView.view.width
-      height: itemContent.implicitHeight + Style.margin2M
-      radius: Style.radiusM
-      color: itemMouseArea.containsMouse ? AtmoColor.mHover : AtmoColor.mSurface
+      height: itemContent.implicitHeight + root.theme.margin2M
+      radius: root.theme.radiusM
+      color: itemMouseArea.containsMouse ? root.theme.mHover : root.theme.mSurface
 
       Behavior on color {
         ColorAnimation {
@@ -61,23 +65,23 @@ Item {
         id: itemContent
 
         anchors.fill: parent
-        anchors.margins: Style.marginM
-        spacing: Style.marginXXS
+        anchors.margins: root.theme.marginM
+        spacing: root.theme.marginXXS
 
         NText {
           Layout.fillWidth: true
           text: modelData.title ?? ""
           elide: Text.ElideRight
-          pointSize: Style.fontSizeM
+          pointSize: root.theme.fontSizeM
           font.weight: Font.Bold
-          color: itemMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+          color: itemMouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
         }
         NText {
           Layout.fillWidth: true
           text: modelData.ref ?? ""
           elide: Text.ElideRight
-          pointSize: Style.fontSizeXXS
-          color: itemMouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXXS
+          color: itemMouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
         }
       }
     }
@@ -91,50 +95,50 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginL
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginL
 
       // HEADER (title row + tab row in a single card)
       NBox {
         id: headerBox
 
         Layout.fillWidth: true
-        implicitHeight: headerColumn.implicitHeight + Style.margin2M
+        implicitHeight: headerColumn.implicitHeight + root.theme.margin2M
 
         ColumnLayout {
           id: headerColumn
 
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginM
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginM
 
           RowLayout {
             id: headerRow
 
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             AtmoIcon {
-              color: AtmoColor.mPrimary
+              color: root.theme.mPrimary
               icon: root.platformIcon
-              pointSize: Style.fontSizeXXL
+              pointSize: root.theme.fontSizeXXL
             }
             ColumnLayout {
               Layout.fillWidth: true
-              spacing: Style.marginXXS
+              spacing: root.theme.marginXXS
 
               NText {
                 Layout.fillWidth: true
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 elide: Text.ElideRight
-                font.weight: Style.fontWeightBold
-                pointSize: Style.fontSizeL
+                font.weight: root.theme.fontWeightBold
+                pointSize: root.theme.fontSizeL
                 text: pluginApi?.tr("panel.title")
               }
             }
             AtmoIconButton {
               tooltipApi: root.pluginApi
-              baseSize: Style.baseWidgetSize * 0.8
+              baseSize: root.theme.baseWidgetSize * 0.8
               icon: "refresh"
               tooltipText: pluginApi?.tr("panel.refresh")
 
@@ -142,7 +146,7 @@ Item {
             }
             AtmoIconButton {
               tooltipApi: root.pluginApi
-              baseSize: Style.baseWidgetSize * 0.8
+              baseSize: root.theme.baseWidgetSize * 0.8
               icon: "settings"
               tooltipText: I18n.tr("common.settings")
 
@@ -150,7 +154,7 @@ Item {
             }
             AtmoIconButton {
               tooltipApi: root.pluginApi
-              baseSize: Style.baseWidgetSize * 0.8
+              baseSize: root.theme.baseWidgetSize * 0.8
               icon: "close"
               tooltipText: I18n.tr("common.close")
 
@@ -172,39 +176,39 @@ Item {
             id: userRow
 
             Layout.fillWidth: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             visible: root.ready && (root.main?.username ?? "").length > 0
 
             NImageRounded {
               tooltipApi: root.pluginApi
               Layout.alignment: Qt.AlignVCenter
-              borderColor: AtmoColor.mPrimary
+              borderColor: root.theme.mPrimary
               borderWidth: 2
               fallbackIcon: "user"
               fallbackIconSize: 24
-              height: Math.round(40 * Style.uiScaleRatio)
+              height: Math.round(40 * root.theme.uiScaleRatio)
               imagePath: root.main?.avatarUrl ?? ""
-              radius: Math.min(Style.radiusL, width / 2)
-              width: Math.round(40 * Style.uiScaleRatio)
+              radius: Math.min(root.theme.radiusL, width / 2)
+              width: Math.round(40 * root.theme.uiScaleRatio)
             }
             ColumnLayout {
               Layout.fillWidth: true
-              spacing: Style.marginXS
+              spacing: root.theme.marginXS
 
               NText {
                 Layout.fillWidth: true
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 elide: Text.ElideRight
                 font.weight: Font.Bold
-                pointSize: Style.fontSizeM
+                pointSize: root.theme.fontSizeM
                 text: root.main?.username ?? ""
               }
               NText {
                 Layout.fillWidth: true
-                color: AtmoColor.mOnSurface
+                color: root.theme.mOnSurface
                 elide: Text.ElideRight
                 font.weight: Font.Thin
-                pointSize: Style.fontSizeXS
+                pointSize: root.theme.fontSizeXS
                 text: root.main?.repo || root.main?.bio || pluginApi?.tr("panel.no-bio")
               }
             }
@@ -218,13 +222,13 @@ Item {
 
             Layout.fillWidth: true
             distributeEvenly: true
-            spacing: Style.marginXS
-            tabHeight: Style.toOdd(Style.baseWidgetSize * 0.8)
+            spacing: root.theme.marginXS
+            tabHeight: root.theme.toOdd(root.theme.baseWidgetSize * 0.8)
             visible: root.showLists
 
             NTabButton {
               tabIndex: 0
-              pointSize: Style.fontSizeXS
+              pointSize: root.theme.fontSizeXS
               checked: tabBar.currentIndex === 0
               text: pluginApi?.tr(root.platform === 'gitlab' ? "panel.mr-count" : "panel.pr-count", {
                                     count: root.main?.prsCount ?? 0
@@ -232,7 +236,7 @@ Item {
             }
             NTabButton {
               tabIndex: 1
-              pointSize: Style.fontSizeXS
+              pointSize: root.theme.fontSizeXS
               checked: tabBar.currentIndex === 1
               text: pluginApi?.tr("panel.issues-count", {
                                     count: root.main?.issuesCount ?? 0
@@ -271,27 +275,27 @@ Item {
           return pluginApi?.tr("panel.no-scope");
         }
         Layout.fillWidth: true
-        Layout.preferredHeight: statusError.implicitHeight + Style.margin2M
+        Layout.preferredHeight: statusError.implicitHeight + root.theme.margin2M
         visible: !root.showLists && !(root.main?.loading ?? false)
 
         ColumnLayout {
           id: statusError
 
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginL
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginL
 
           AtmoIcon {
             Layout.alignment: Qt.AlignHCenter
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             icon: statusBox.statusIcon
-            pointSize: Style.fontSizeXXL
+            pointSize: root.theme.fontSizeXXL
           }
           NText {
             Layout.fillWidth: true
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             horizontalAlignment: Text.AlignHLeft
-            pointSize: Style.fontSizeL
+            pointSize: root.theme.fontSizeL
             text: statusBox.statusText
             wrapMode: Text.WordWrap
           }
@@ -316,7 +320,7 @@ Item {
 
             ColumnLayout {
               anchors.fill: parent
-              spacing: Style.marginXS
+              spacing: root.theme.marginXS
 
               NBox {
                 Layout.fillWidth: true
@@ -326,12 +330,12 @@ Item {
                   id: prListView
 
                   anchors.fill: parent
-                  anchors.margins: Style.marginS
+                  anchors.margins: root.theme.marginS
                   clip: true
                   interactive: true
                   model: root.main?.prsList ?? []
                   delegate: itemDelegate
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
                   visible: (root.main?.prsList?.length ?? 0) > 0
 
                   ScrollBar.vertical: ScrollBar {}
@@ -339,16 +343,16 @@ Item {
 
                 NText {
                   anchors.centerIn: parent
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                   text: pluginApi?.tr("panel.loading")
                   visible: (root.main?.loading ?? false) && (root.main?.prsList?.length ?? 0) === 0
                 }
 
                 NText {
                   anchors.centerIn: parent
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                   text: pluginApi?.tr(root.platform === 'gitlab' ? "panel.no-mrs" : "panel.no-prs")
                   visible: !root.main?.loading && (root.main?.prsList?.length ?? 0) === 0
                 }
@@ -362,7 +366,7 @@ Item {
 
             ColumnLayout {
               anchors.fill: parent
-              spacing: Style.marginS
+              spacing: root.theme.marginS
 
               NBox {
                 Layout.fillWidth: true
@@ -372,12 +376,12 @@ Item {
                   id: issueListView
 
                   anchors.fill: parent
-                  anchors.margins: Style.marginS
+                  anchors.margins: root.theme.marginS
                   clip: true
                   interactive: true
                   model: root.main?.issuesList ?? []
                   delegate: itemDelegate
-                  spacing: Style.marginM
+                  spacing: root.theme.marginM
                   visible: (root.main?.issuesList?.length ?? 0) > 0
 
                   ScrollBar.vertical: ScrollBar {}
@@ -385,16 +389,16 @@ Item {
 
                 NText {
                   anchors.centerIn: parent
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                   text: pluginApi?.tr("panel.loading")
                   visible: (root.main?.loading ?? false) && (root.main?.issuesList?.length ?? 0) === 0
                 }
 
                 NText {
                   anchors.centerIn: parent
-                  color: AtmoColor.mOnSurfaceVariant
-                  pointSize: Style.fontSizeS
+                  color: root.theme.mOnSurfaceVariant
+                  pointSize: root.theme.fontSizeS
                   text: pluginApi?.tr("panel.no-issues")
                   visible: !root.main?.loading && (root.main?.issuesList?.length ?? 0) === 0
                 }

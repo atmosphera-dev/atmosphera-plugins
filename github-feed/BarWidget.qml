@@ -7,6 +7,7 @@ import qs.Services.UI
 import qs.Services.System
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: root.pluginApi
 
@@ -32,34 +33,34 @@ AtmoIconButton {
 
     function getThemeColor(type) {
         switch (type) {
-            case "Primary": return AtmoColor.mPrimary
-            case "Secondary": return AtmoColor.mSecondary
-            case "Tertiary": return AtmoColor.mTertiary
-            case "Error": return AtmoColor.mError
-            default: return AtmoColor.mOnSurface
+            case "Primary": return root.theme.mPrimary
+            case "Secondary": return root.theme.mSecondary
+            case "Tertiary": return root.theme.mTertiary
+            case "Error": return root.theme.mError
+            default: return root.theme.mOnSurface
         }
     }
 
     icon: "brand-github"
     tooltipText: buildTooltip()
     tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
-    baseSize: root.layout?.capsuleHeight ?? Style.capsuleHeight
+    baseSize: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
     applyUiScale: false
-    customRadius: Style.radiusL
-    colorBg: Style.capsuleColor
+    customRadius: root.theme.radiusL
+    colorBg: root.theme.capsuleColor
     colorFg: {
-        if (hasError) return AtmoColor.mError
-        if (!hasUsername) return AtmoColor.mOnSurfaceVariant
+        if (hasError) return root.theme.mError
+        if (!hasUsername) return root.theme.mOnSurfaceVariant
         if (colorizationEnabled && colorizationIcon !== "None") return getThemeColor(colorizationIcon)
-        return AtmoColor.mOnSurface
+        return root.theme.mOnSurface
     }
-    colorBgHover: AtmoColor.mHover
-    colorFgHover: AtmoColor.mOnHover
+    colorBgHover: root.theme.mHover
+    colorFgHover: root.theme.mOnHover
     colorBorder: "transparent"
     colorBorderHover: "transparent"
 
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Rectangle {
         id: badge
@@ -69,11 +70,11 @@ AtmoIconButton {
         anchors.rightMargin: 2
         anchors.topMargin: 2
         z: 2
-        height: 14 * Style.uiScaleRatio
-        width: Math.max(height, badgeText.implicitWidth + 6 * Style.uiScaleRatio)
+        height: 14 * root.theme.uiScaleRatio
+        width: Math.max(height, badgeText.implicitWidth + 6 * root.theme.uiScaleRatio)
         radius: height / 2
-        color: (colorizationEnabled && colorizationBadge !== "None") ? getThemeColor(colorizationBadge) : AtmoColor.mError
-        border.color: AtmoColor.mSurface
+        color: (colorizationEnabled && colorizationBadge !== "None") ? getThemeColor(colorizationBadge) : root.theme.mError
+        border.color: root.theme.mSurface
         border.width: 1
 
         NText {
@@ -83,9 +84,9 @@ AtmoIconButton {
                 var count = mainInstance?.notificationCount || 0
                 return count > 99 ? "99+" : count.toString()
             }
-            pointSize: Style.fontSizeXS * 0.8
+            pointSize: root.theme.fontSizeXS * 0.8
             font.weight: Font.Bold
-            color: (colorizationEnabled && colorizationBadgeText !== "None") ? getThemeColor(colorizationBadgeText) : AtmoColor.mOnError
+            color: (colorizationEnabled && colorizationBadgeText !== "None") ? getThemeColor(colorizationBadgeText) : root.theme.mOnError
         }
     }
 

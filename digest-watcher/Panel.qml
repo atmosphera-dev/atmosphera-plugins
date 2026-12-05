@@ -4,10 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -15,7 +15,7 @@ Item {
 
   // SmartPanel contract (PluginPanelSlot reads these)
   readonly property real contentPreferredWidth: 460
-  readonly property real contentPreferredHeight: Math.min(600, column.implicitHeight + Style.margin2L)
+  readonly property real contentPreferredHeight: Math.min(600, column.implicitHeight + root.theme.margin2L)
 
   property var index: ({ "maxMtime": 0, "count": 0, "entries": [] })
 
@@ -45,19 +45,19 @@ Item {
   ColumnLayout {
     id: column
     anchors.fill: parent
-    anchors.margins: Style.marginL
-    spacing: Style.marginM
+    anchors.margins: root.theme.marginL
+    spacing: root.theme.marginM
 
     NText {
       text: "Model digests — " + root.index.count + " finds"
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       font.weight: Font.Bold
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
     }
     NText {
       text: "click = copy path · shift+click = open"
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurfaceVariant
     }
 
     ListView {
@@ -66,36 +66,36 @@ Item {
       Layout.minimumHeight: 0
       implicitHeight: Math.max(contentHeight, emptyLabel.visible ? emptyLabel.implicitHeight : 0)
       clip: true
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       model: root.index.entries
 
       delegate: Rectangle {
         required property var modelData
         width: ListView.view.width
-        implicitHeight: delegateColumn.implicitHeight + Style.marginM
-        radius: Style.radiusM
-        color: mouseArea.containsMouse ? AtmoColor.mSurfaceVariant : AtmoColor.mSurface
+        implicitHeight: delegateColumn.implicitHeight + root.theme.marginM
+        radius: root.theme.radiusM
+        color: mouseArea.containsMouse ? root.theme.mSurfaceVariant : root.theme.mSurface
 
         ColumnLayout {
           id: delegateColumn
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.top: parent.top
-          anchors.margins: Style.marginS
+          anchors.margins: root.theme.marginS
           spacing: 2
 
           NText {
             text: modelData.title || modelData.rel
-            pointSize: Style.fontSizeM
+            pointSize: root.theme.fontSizeM
             font.weight: Font.DemiBold
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             wrapMode: Text.Wrap
             Layout.fillWidth: true
           }
           NText {
             text: modelData.summary || ""
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
             wrapMode: Text.Wrap
             Layout.fillWidth: true
             visible: (modelData.summary || "") !== ""
@@ -103,8 +103,8 @@ Item {
           NText {
             text: (modelData.week || "") + " · " + (modelData.date || "") +
                   (modelData.fit ? " · fits: " + modelData.fit : "")
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mPrimary
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mPrimary
             wrapMode: Text.NoWrap
             Layout.fillWidth: true
             elide: Text.ElideRight
@@ -132,8 +132,8 @@ Item {
         anchors.centerIn: parent
         visible: root.index.count === 0
         text: "No digests yet — the scout runs Fridays 18:00"
-        pointSize: Style.fontSizeM
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeM
+        color: root.theme.mOnSurfaceVariant
       }
     }
   }

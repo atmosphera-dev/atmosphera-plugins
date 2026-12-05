@@ -10,6 +10,7 @@ import qs.Widgets
 import qs.Services.UI
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     property var pluginApi: null
@@ -17,8 +18,8 @@ Item {
     readonly property var geometryPlaceholder: panelContainer
     readonly property bool allowAttach: true
 
-    property real contentPreferredWidth: 420 * Style.uiScaleRatio
-    property real contentPreferredHeight: 500 * Style.uiScaleRatio
+    property real contentPreferredWidth: 420 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 500 * root.theme.uiScaleRatio
 
     anchors.fill: parent
 
@@ -124,32 +125,32 @@ Item {
         ColumnLayout {
             anchors {
                 fill: parent
-                margins: Style.marginL
+                margins: root.theme.marginL
             }
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 AtmoIcon {
                     icon: "brand-github"
-                    pointSize: Style.fontSizeL
-                    color: AtmoColor.mPrimary
+                    pointSize: root.theme.fontSizeL
+                    color: root.theme.mPrimary
                 }
 
                 NText {
                     Layout.fillWidth: true
                     text: "GitHub Activity"
-                    pointSize: Style.fontSizeM
+                    pointSize: root.theme.fontSizeM
                     font.weight: Font.Bold
-                    color: AtmoColor.mOnSurface
+                    color: root.theme.mOnSurface
                 }
 
                 AtmoIconButton {
                     icon: "refresh"
                     enabled: !root.isLoading && root.hasUsername
-                    colorFg: root.isLoading ? AtmoColor.mOnSurfaceVariant : AtmoColor.mOnSurface
+                    colorFg: root.isLoading ? root.theme.mOnSurfaceVariant : root.theme.mOnSurface
 
                     onClicked: {
                         if (root.mainInstance) {
@@ -161,27 +162,27 @@ Item {
                 AtmoIconButton {
                     icon: "checks"
                     visible: root.currentTab === 1 && (root.mainInstance?.notificationCount || 0) > 0
-                    colorFg: AtmoColor.mOnSurfaceVariant
+                    colorFg: root.theme.mOnSurfaceVariant
                     onClicked: root.mainInstance?.markAllNotificationsAsRead()
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
 
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: activityBtn.implicitHeight
-                    color: root.currentTab === 0 ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                    radius: Style.radiusM
+                    color: root.currentTab === 0 ? root.theme.mPrimary : root.theme.mSurfaceVariant
+                    radius: root.theme.radiusM
 
                     NText {
                         id: activityBtn
                         anchors.centerIn: parent
                         text: "Activity"
-                        color: root.currentTab === 0 ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: root.currentTab === 0 ? root.theme.mOnPrimary : root.theme.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
                         font.weight: Font.Medium
                     }
 
@@ -195,8 +196,8 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: notifBtn.implicitHeight
-                    color: root.currentTab === 1 ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-                    radius: Style.radiusM
+                    color: root.currentTab === 1 ? root.theme.mPrimary : root.theme.mSurfaceVariant
+                    radius: root.theme.radiusM
 
                     NText {
                         id: notifBtn
@@ -205,8 +206,8 @@ Item {
                             var count = root.mainInstance?.notificationCount || 0
                             return count > 0 ? "Notifications (" + count + ")" : "Notifications"
                         }
-                        color: root.currentTab === 1 ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: root.currentTab === 1 ? root.theme.mOnPrimary : root.theme.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
                         font.weight: Font.Medium
                     }
 
@@ -220,7 +221,7 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 visible: root.hasUsername && root.mainInstance?.lastFetchTimestamp > 0
 
                 NText {
@@ -235,67 +236,67 @@ Item {
                         if (hours < 24) return "Updated " + hours + "h ago"
                         return "Updated " + Math.floor(hours / 24) + "d ago"
                     }
-                    pointSize: Style.fontSizeXS
-                    color: AtmoColor.mOnSurfaceVariant
+                    pointSize: root.theme.fontSizeXS
+                    color: root.theme.mOnSurfaceVariant
                 }
             }
 
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: AtmoColor.mSurfaceVariant
-                radius: Style.radiusL
+                color: root.theme.mSurfaceVariant
+                radius: root.theme.radiusL
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: Style.marginL
+                    spacing: root.theme.marginL
                     visible: !root.hasUsername
 
                     AtmoIcon {
                         Layout.alignment: Qt.AlignHCenter
                         icon: "user-circle"
-                        pointSize: Style.fontSizeXXL * 2
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeXXL * 2
+                        color: root.theme.mOnSurfaceVariant
                     }
 
                     NText {
                         Layout.alignment: Qt.AlignHCenter
                         text: "No username configured"
-                        pointSize: Style.fontSizeM
+                        pointSize: root.theme.fontSizeM
                         font.weight: Font.Medium
-                        color: AtmoColor.mOnSurface
+                        color: root.theme.mOnSurface
                     }
                 }
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: Style.marginL
+                    spacing: root.theme.marginL
                     visible: root.hasError && root.hasUsername && root.currentTab === 0 && root.events.length === 0
 
                     NText {
                         Layout.alignment: Qt.AlignHCenter
                         text: "Failed to fetch events"
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeM
+                        color: root.theme.mOnSurfaceVariant
                     }
                 }
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: Style.marginL
+                    spacing: root.theme.marginL
                     visible: root.isLoading && root.events.length === 0
 
                     NText {
                         Layout.alignment: Qt.AlignHCenter
                         text: "Loading GitHub events..."
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeM
+                        color: root.theme.mOnSurfaceVariant
                     }
                 }
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: Style.marginL
+                    spacing: root.theme.marginL
                     visible: !root.isLoading && root.hasUsername && (
                         (root.currentTab === 0 && !root.hasError && root.events.length === 0) ||
                         (root.currentTab === 1 && (!mainInstance?.notificationsList || mainInstance.notificationsList.length === 0))
@@ -304,14 +305,14 @@ Item {
                     NText {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.currentTab === 0 ? "No recent activity" : "No notifications"
-                        pointSize: Style.fontSizeM
-                        color: AtmoColor.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeM
+                        color: root.theme.mOnSurfaceVariant
                     }
                 }
 
                 NScrollView {
                     anchors.fill: parent
-                    anchors.margins: Style.marginS
+                    anchors.margins: root.theme.marginS
                     visible: root.hasUsername && (
                         (root.currentTab === 0 && root.events.length > 0) ||
                         (root.currentTab === 1 && mainInstance?.notificationsList && mainInstance.notificationsList.length > 0)
@@ -323,7 +324,7 @@ Item {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Style.marginS
+                            spacing: root.theme.marginS
                             visible: root.currentTab === 0
 
                         NText {
@@ -339,9 +340,9 @@ Item {
                               required property var modelData
                                 id: eventCard
                                 Layout.fillWidth: true
-                                height: cardContent.implicitHeight + Style.marginM * 2
-                                color: cardMouse.containsMouse ? Qt.lighter(AtmoColor.mSurface, 1.05) : AtmoColor.mSurface
-                                radius: Style.radiusM
+                                height: cardContent.implicitHeight + root.theme.marginM * 2
+                                color: cardMouse.containsMouse ? Qt.lighter(root.theme.mSurface, 1.05) : root.theme.mSurface
+                                radius: root.theme.radiusM
 
                                 Behavior on color {
                                     ColorAnimation { duration: 100 }
@@ -356,9 +357,9 @@ Item {
                                         left: parent.left
                                         right: parent.right
                                         verticalCenter: parent.verticalCenter
-                                        margins: Style.marginM
+                                        margins: root.theme.marginM
                                     }
-                                    spacing: Style.marginM
+                                    spacing: root.theme.marginM
 
                                     NImageRounded {
                                         tooltipApi: root.pluginApi
@@ -380,32 +381,32 @@ Item {
 
                                             NText {
                                                 text: eventCard.event?.actor?.login || ""
-                                                pointSize: Style.fontSizeS
+                                                pointSize: root.theme.fontSizeS
                                                 font.weight: Font.Bold
-                                                color: AtmoColor.mOnSurface
+                                                color: root.theme.mOnSurface
                                             }
 
                                             NText {
                                                 text: formatEventType(eventCard.event)
-                                                pointSize: Style.fontSizeS
-                                                color: AtmoColor.mOnSurfaceVariant
+                                                pointSize: root.theme.fontSizeS
+                                                color: root.theme.mOnSurfaceVariant
                                             }
 
                                             Item { Layout.fillWidth: true }
 
                                             NText {
                                                 text: formatRelativeTime(eventCard.event?.created_at)
-                                                pointSize: Style.fontSizeXS
-                                                color: AtmoColor.mOnSurfaceVariant
+                                                pointSize: root.theme.fontSizeXS
+                                                color: root.theme.mOnSurfaceVariant
                                             }
                                         }
 
                                         NText {
                                             Layout.fillWidth: true
                                             text: formatRepoName(eventCard.event?.repo)
-                                            pointSize: Style.fontSizeS
+                                            pointSize: root.theme.fontSizeS
                                             font.weight: Font.Medium
-                                            color: AtmoColor.mPrimary
+                                            color: root.theme.mPrimary
                                             elide: Text.ElideRight
                                         }
 
@@ -413,8 +414,8 @@ Item {
                                             Layout.fillWidth: true
                                             visible: eventCard.eventDetail !== ""
                                             text: eventCard.eventDetail
-                                            pointSize: Style.fontSizeXS
-                                            color: AtmoColor.mOnSurfaceVariant
+                                            pointSize: root.theme.fontSizeXS
+                                            color: root.theme.mOnSurfaceVariant
                                             elide: Text.ElideRight
                                             maximumLineCount: 1
                                         }
@@ -440,7 +441,7 @@ Item {
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Style.marginS
+                        spacing: root.theme.marginS
                         visible: root.currentTab === 1
 
                         Repeater {
@@ -449,9 +450,9 @@ Item {
                               required property var modelData
                                 id: notifCard
                                 Layout.fillWidth: true
-                                height: notifContent.implicitHeight + Style.marginM * 2
-                                color: cardHover.hovered ? Qt.lighter(AtmoColor.mSurface, 1.05) : AtmoColor.mSurface
-                                radius: Style.radiusM
+                                height: notifContent.implicitHeight + root.theme.marginM * 2
+                                color: cardHover.hovered ? Qt.lighter(root.theme.mSurface, 1.05) : root.theme.mSurface
+                                radius: root.theme.radiusM
 
                                 Behavior on color {
                                     ColorAnimation { duration: 100 }
@@ -467,14 +468,14 @@ Item {
                                         left: parent.left
                                         right: parent.right
                                         verticalCenter: parent.verticalCenter
-                                        margins: Style.marginM
+                                        margins: root.theme.marginM
                                     }
-                                    spacing: Style.marginM
+                                    spacing: root.theme.marginM
 
                                     AtmoIcon {
                                         icon: root.getNotificationIcon(notifCard.notification.type)
-                                        pointSize: Style.fontSizeL
-                                        color: AtmoColor.mPrimary
+                                        pointSize: root.theme.fontSizeL
+                                        color: root.theme.mPrimary
                                     }
 
                                     ColumnLayout {
@@ -487,15 +488,15 @@ Item {
 
                                             NText {
                                                 text: notifCard.notification.repo
-                                                pointSize: Style.fontSizeS
+                                                pointSize: root.theme.fontSizeS
                                                 font.weight: Font.Bold
-                                                color: AtmoColor.mOnSurface
+                                                color: root.theme.mOnSurface
                                             }
 
                                             NText {
                                                 text: "• " + notifCard.notification.type
-                                                pointSize: Style.fontSizeXS
-                                                color: AtmoColor.mOnSurfaceVariant
+                                                pointSize: root.theme.fontSizeXS
+                                                color: root.theme.mOnSurfaceVariant
                                             }
 
                                             Item { Layout.fillWidth: true }
@@ -503,16 +504,16 @@ Item {
                                             NText {
                                                 visible: !cardHover.hovered
                                                 text: formatRelativeTime(notifCard.notification.updated_at)
-                                                pointSize: Style.fontSizeXS
-                                                color: AtmoColor.mOnSurfaceVariant
+                                                pointSize: root.theme.fontSizeXS
+                                                color: root.theme.mOnSurfaceVariant
                                             }
                                         }
 
                                         NText {
                                             Layout.fillWidth: true
                                             text: notifCard.notification.title
-                                            pointSize: Style.fontSizeS
-                                            color: AtmoColor.mOnSurface
+                                            pointSize: root.theme.fontSizeS
+                                            color: root.theme.mOnSurface
                                             elide: Text.ElideRight
                                             maximumLineCount: 2
                                         }
@@ -538,10 +539,10 @@ Item {
                                     anchors {
                                         right: parent.right
                                         verticalCenter: parent.verticalCenter
-                                        rightMargin: Style.marginM
+                                        rightMargin: root.theme.marginM
                                     }
                                     icon: "check"
-                                    colorFg: AtmoColor.mOnSurfaceVariant
+                                    colorFg: root.theme.mOnSurfaceVariant
                                     onClicked: root.mainInstance?.markNotificationAsRead(notifCard.notification.id)
                                 }
                             }

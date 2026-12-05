@@ -4,18 +4,18 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
-  property real contentPreferredWidth: 500 * Style.uiScaleRatio
-  property real contentPreferredHeight: 680 * Style.uiScaleRatio
+  property real contentPreferredWidth: 500 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 680 * root.theme.uiScaleRatio
 
   anchors.fill: parent
 
@@ -79,11 +79,11 @@ Item {
 
   function taskToneColor(task) {
     var value = Number(task?.value || 0)
-    if (task?.type === "todo") return AtmoColor.mTertiary
-    if (value < -10) return AtmoColor.mError
-    if (value < -1) return AtmoColor.mTertiary
-    if (value < 1) return AtmoColor.mSecondary
-    return AtmoColor.mPrimary
+    if (task?.type === "todo") return root.theme.mTertiary
+    if (value < -10) return root.theme.mError
+    if (value < -1) return root.theme.mTertiary
+    if (value < 1) return root.theme.mSecondary
+    return root.theme.mPrimary
   }
 
   function taskToneLabel(task) {
@@ -98,30 +98,30 @@ Item {
   Rectangle {
     id: panelContainer
     anchors.fill: parent
-    color: AtmoColor.mSurface
+    color: root.theme.mSurface
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginM
+      spacing: root.theme.marginM
 
       RowLayout {
         id: headerContent
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         ColumnLayout {
-          Layout.preferredWidth: 128 * Style.uiScaleRatio
-          spacing: Style.marginS
+          Layout.preferredWidth: 128 * root.theme.uiScaleRatio
+          spacing: root.theme.marginS
 
           Rectangle {
             id: avatarFrame
-            Layout.preferredWidth: 112 * Style.uiScaleRatio
-            Layout.preferredHeight: 116 * Style.uiScaleRatio
-            radius: Style.radiusS
-            color: Qt.alpha(AtmoColor.mPrimary, 0.24)
-            border.color: AtmoColor.mPrimary
-            border.width: Style.uiScaleRatio * 2
+            Layout.preferredWidth: 112 * root.theme.uiScaleRatio
+            Layout.preferredHeight: 116 * root.theme.uiScaleRatio
+            radius: root.theme.radiusS
+            color: Qt.alpha(root.theme.mPrimary, 0.24)
+            border.color: root.theme.mPrimary
+            border.width: root.theme.uiScaleRatio * 2
 
             HabiticaAvatar {
               id: avatarImage
@@ -135,27 +135,27 @@ Item {
               anchors.centerIn: parent
               visible: !avatarImage.hasAvatarData
               icon: "sword"
-              pointSize: Style.fontSizeXXL * 1.6
-              color: AtmoColor.mPrimary
+              pointSize: root.theme.fontSizeXXL * 1.6
+              color: root.theme.mPrimary
             }
           }
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
               icon: "sword"
-              pointSize: Style.fontSizeL
-              color: AtmoColor.mPrimary
+              pointSize: root.theme.fontSizeL
+              color: root.theme.mPrimary
             }
 
             NText {
               Layout.fillWidth: true
               text: root.configured ? root.main.levelText().replace("Level", "Lv.") + (root.classText() ? " " + root.classText() : "") : "Lv. --"
-              pointSize: Style.fontSizeS
+              pointSize: root.theme.fontSizeS
               font.weight: Font.Bold
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
               elide: Text.ElideRight
             }
           }
@@ -163,18 +163,18 @@ Item {
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             NText {
               Layout.fillWidth: true
               text: root.configured ? root.main.displayName() : "Habitica"
-              pointSize: Style.fontSizeXL
+              pointSize: root.theme.fontSizeXL
               font.weight: Font.Bold
-              color: AtmoColor.mOnSurface
+              color: root.theme.mOnSurface
               elide: Text.ElideRight
             }
 
@@ -183,7 +183,7 @@ Item {
               icon: "refresh"
               enabled: root.configured && !root.main?.isLoading && !root.main?.isScoring
               tooltipText: pluginApi?.tr("panel.refreshTooltip")
-              baseSize: Style.baseWidgetSize * 0.85
+              baseSize: root.theme.baseWidgetSize * 0.85
               onClicked: root.main.refresh()
             }
 
@@ -191,53 +191,57 @@ Item {
               tooltipApi: root.pluginApi
               icon: "x"
               tooltipText: pluginApi?.tr("panel.closeTooltip")
-              baseSize: Style.baseWidgetSize * 0.85
+              baseSize: root.theme.baseWidgetSize * 0.85
               onClicked: root.closePanel()
             }
           }
 
           StatBar {
+            theme: root.theme
             Layout.fillWidth: true
             label: pluginApi?.tr("panel.health")
             value: root.main?.hpText() || "--"
             ratio: root.hpRatio()
-            fillColor: AtmoColor.mError
+            fillColor: root.theme.mError
           }
 
           StatBar {
+            theme: root.theme
             Layout.fillWidth: true
             label: pluginApi?.tr("panel.experience")
             value: root.main?.xpText() || "--"
             ratio: root.xpRatio()
-            fillColor: AtmoColor.mPrimary
+            fillColor: root.theme.mPrimary
           }
 
           StatBar {
+            theme: root.theme
             Layout.fillWidth: true
             label: pluginApi?.tr("panel.mana")
             value: root.mpText()
             ratio: root.mpRatio()
-            fillColor: AtmoColor.mSecondary
+            fillColor: root.theme.mSecondary
             visible: root.main?.stats?.mp !== undefined
           }
 
           RowLayout {
             Layout.fillWidth: true
             visible: root.configured
-            spacing: Style.marginL
+            spacing: root.theme.marginL
 
             CurrencyPill {
+              theme: root.theme
               icon: "coin"
               value: root.main?.goldText().replace(" gold", "") || "--"
-              colorKey: AtmoColor.mTertiary
+              colorKey: root.theme.mTertiary
             }
 
             Item { Layout.fillWidth: true }
 
             NText {
               text: root.relativeUpdateText()
-              pointSize: Style.fontSizeXS
-              color: AtmoColor.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeXS
+              color: root.theme.mOnSurfaceVariant
             }
           }
         }
@@ -246,19 +250,19 @@ Item {
       Rectangle {
         visible: root.main?.hasError ?? false
         Layout.fillWidth: true
-        implicitHeight: errorText.implicitHeight + Style.marginM * 2
-        radius: Style.radiusM
-        color: Qt.alpha(AtmoColor.mError, 0.12)
-        border.color: AtmoColor.mError
-        border.width: Style.uiScaleRatio
+        implicitHeight: errorText.implicitHeight + root.theme.marginM * 2
+        radius: root.theme.radiusM
+        color: Qt.alpha(root.theme.mError, 0.12)
+        border.color: root.theme.mError
+        border.width: root.theme.uiScaleRatio
 
         NText {
           id: errorText
           anchors.fill: parent
-          anchors.margins: Style.marginM
+          anchors.margins: root.theme.marginM
           text: root.main?.errorMessage || ""
-          color: AtmoColor.mError
-          pointSize: Style.fontSizeS
+          color: root.theme.mError
+          pointSize: root.theme.fontSizeS
           wrapMode: Text.Wrap
         }
       }
@@ -269,13 +273,14 @@ Item {
         horizontalPolicy: ScrollBar.AlwaysOff
         verticalPolicy: ScrollBar.AsNeeded
         reserveScrollbarSpace: false
-        gradientColor: AtmoColor.mSurface
+        gradientColor: root.theme.mSurface
 
         ColumnLayout {
           width: parent.width
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           EmptyState {
+            theme: root.theme
             visible: !root.configured
             Layout.fillWidth: true
             icon: "user-circle"
@@ -284,6 +289,7 @@ Item {
           }
 
           EmptyState {
+            theme: root.theme
             visible: root.configured && root.main?.isLoading && (root.main?.visibleDailies.length || 0) === 0 && (root.main?.visibleTodos.length || 0) === 0
             Layout.fillWidth: true
             icon: "loader"
@@ -292,6 +298,7 @@ Item {
           }
 
           TaskSection {
+            theme: root.theme
             visible: root.configured
             Layout.fillWidth: true
             title: pluginApi?.tr("panel.today")
@@ -303,6 +310,7 @@ Item {
           }
 
           TaskSection {
+            theme: root.theme
             visible: root.configured
             Layout.fillWidth: true
             title: pluginApi?.tr("panel.todos")
@@ -314,6 +322,7 @@ Item {
           }
 
           TaskSection {
+            theme: root.theme
             visible: root.configured && root.showHabits
             Layout.fillWidth: true
             title: pluginApi?.tr("panel.habits")
@@ -329,47 +338,49 @@ Item {
   }
 
   component StatBar: Rectangle {
+    id: themeStatBar
+    property var theme
     property string label
     property string value: ""
     property real ratio: 0
-    property color fillColor: AtmoColor.mPrimary
+    property color fillColor: themeStatBar.theme.mPrimary
 
-    implicitHeight: statLayout.implicitHeight + Style.marginXS * 2
-    radius: Style.radiusS
+    implicitHeight: statLayout.implicitHeight + themeStatBar.theme.marginXS * 2
+    radius: themeStatBar.theme.radiusS
     color: "transparent"
 
     ColumnLayout {
       id: statLayout
       anchors.fill: parent
-      anchors.margins: Style.marginXS
-      spacing: Style.marginXS
+      anchors.margins: themeStatBar.theme.marginXS
+      spacing: themeStatBar.theme.marginXS
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginS
+        spacing: themeStatBar.theme.marginS
 
         NText {
           Layout.fillWidth: true
           text: value
-          pointSize: Style.fontSizeS
+          pointSize: themeStatBar.theme.fontSizeS
           font.weight: Font.Bold
-          color: AtmoColor.mOnSurface
+          color: themeStatBar.theme.mOnSurface
           elide: Text.ElideRight
         }
 
         NText {
           text: label
-          pointSize: Style.fontSizeXS
+          pointSize: themeStatBar.theme.fontSizeXS
           font.weight: Font.Bold
-          color: AtmoColor.mOnSurfaceVariant
+          color: themeStatBar.theme.mOnSurfaceVariant
         }
       }
 
       Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: 8 * Style.uiScaleRatio
+        Layout.preferredHeight: 8 * themeStatBar.theme.uiScaleRatio
         radius: height / 2
-        color: Qt.alpha(AtmoColor.mOnSurface, 0.12)
+        color: Qt.alpha(themeStatBar.theme.mOnSurface, 0.12)
         clip: true
 
         Rectangle {
@@ -382,7 +393,7 @@ Item {
 
           Behavior on width {
             NumberAnimation {
-              duration: Style.animationNormal
+              duration: themeStatBar.theme.animationNormal
               easing.type: Easing.OutCubic
             }
           }
@@ -392,71 +403,73 @@ Item {
   }
 
   component CurrencyPill: RowLayout {
+    property var theme
     id: currencyRoot
 
     property string icon: ""
     property string value: ""
-    property color colorKey: AtmoColor.mPrimary
+    property color colorKey: currencyRoot.theme.mPrimary
 
-    spacing: Style.marginXS
+    spacing: currencyRoot.theme.marginXS
 
     Rectangle {
-      Layout.preferredWidth: 22 * Style.uiScaleRatio
-      Layout.preferredHeight: 22 * Style.uiScaleRatio
+      Layout.preferredWidth: 22 * currencyRoot.theme.uiScaleRatio
+      Layout.preferredHeight: 22 * currencyRoot.theme.uiScaleRatio
       radius: width / 2
       color: Qt.alpha(colorKey, 0.18)
 
       AtmoIcon {
         anchors.centerIn: parent
         icon: currencyRoot.icon
-        pointSize: Style.fontSizeS
+        pointSize: currencyRoot.theme.fontSizeS
         color: currencyRoot.colorKey
       }
     }
 
     NText {
       text: value
-      pointSize: Style.fontSizeS
+      pointSize: currencyRoot.theme.fontSizeS
       font.weight: Font.Bold
       color: currencyRoot.colorKey
     }
   }
 
   component EmptyState: NBox {
+    property var theme
     id: emptyRoot
 
     property string icon: "info-circle"
     property string title: ""
     property string description
 
-    implicitHeight: emptyLayout.implicitHeight + Style.marginL
+    implicitHeight: emptyLayout.implicitHeight + emptyRoot.theme.marginL
 
     ColumnLayout {
       id: emptyLayout
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      spacing: Style.marginS
+      anchors.margins: emptyRoot.theme.marginM
+      spacing: emptyRoot.theme.marginS
 
       AtmoIcon {
         Layout.alignment: Qt.AlignHCenter
         icon: emptyRoot.icon
-        pointSize: Style.fontSizeXXL
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: emptyRoot.theme.fontSizeXXL
+        color: emptyRoot.theme.mOnSurfaceVariant
       }
 
       NText {
         Layout.alignment: Qt.AlignHCenter
         text: emptyRoot.title
-        pointSize: Style.fontSizeM
+        pointSize: emptyRoot.theme.fontSizeM
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: emptyRoot.theme.mOnSurface
       }
 
       NText {
         Layout.fillWidth: true
         text: emptyRoot.description
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: emptyRoot.theme.fontSizeS
+        color: emptyRoot.theme.mOnSurfaceVariant
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
       }
@@ -464,6 +477,8 @@ Item {
   }
 
   component TaskSection: ColumnLayout {
+    id: themeTaskSection
+    property var theme
     property string title: ""
     property string emptyText: ""
     property var tasks: []
@@ -471,33 +486,33 @@ Item {
     property var main: null
     property bool showChecklistItems: false
 
-    spacing: Style.marginS
+    spacing: themeTaskSection.theme.marginS
 
     RowLayout {
       Layout.fillWidth: true
 
       NText {
         text: title
-        pointSize: Style.fontSizeS
+        pointSize: themeTaskSection.theme.fontSizeS
         font.weight: Font.Bold
-        color: AtmoColor.mSecondary
+        color: themeTaskSection.theme.mSecondary
       }
 
       Item { Layout.fillWidth: true }
 
       Rectangle {
-        implicitWidth: countText.implicitWidth + Style.marginS * 2
-        implicitHeight: countText.implicitHeight + Style.marginXS * 2
+        implicitWidth: countText.implicitWidth + themeTaskSection.theme.marginS * 2
+        implicitHeight: countText.implicitHeight + themeTaskSection.theme.marginXS * 2
         radius: implicitHeight / 2
-        color: Qt.alpha(AtmoColor.mSecondary, 0.14)
+        color: Qt.alpha(themeTaskSection.theme.mSecondary, 0.14)
 
         NText {
           id: countText
           anchors.centerIn: parent
           text: tasks.length.toString()
-          pointSize: Style.fontSizeXS
+          pointSize: themeTaskSection.theme.fontSizeXS
           font.weight: Font.Bold
-          color: AtmoColor.mSecondary
+          color: themeTaskSection.theme.mSecondary
         }
       }
     }
@@ -505,14 +520,14 @@ Item {
     NBox {
       visible: tasks.length === 0
       Layout.fillWidth: true
-      implicitHeight: emptyLabel.implicitHeight + Style.marginL
+      implicitHeight: emptyLabel.implicitHeight + themeTaskSection.theme.marginL
 
       NText {
         id: emptyLabel
         anchors.centerIn: parent
         text: emptyText
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: themeTaskSection.theme.fontSizeS
+        color: themeTaskSection.theme.mOnSurfaceVariant
       }
     }
 
@@ -523,11 +538,11 @@ Item {
         id: taskCard
         required property var modelData
         Layout.fillWidth: true
-        implicitHeight: taskContent.implicitHeight + Style.marginM * 2
-        radius: Style.radiusM
-        color: taskMouse.containsMouse ? Qt.alpha(root.taskToneColor(taskCard.task), 0.12) : AtmoColor.mSurface
+        implicitHeight: taskContent.implicitHeight + themeTaskSection.theme.marginM * 2
+        radius: themeTaskSection.theme.radiusM
+        color: taskMouse.containsMouse ? Qt.alpha(root.taskToneColor(taskCard.task), 0.12) : themeTaskSection.theme.mSurface
         border.color: Qt.alpha(root.taskToneColor(taskCard.task), taskMouse.containsMouse ? 0.42 : 0.22)
-        border.width: Style.uiScaleRatio
+        border.width: themeTaskSection.theme.uiScaleRatio
 
         property var task: modelData
         property string taskId: task?.id || task?._id || ""
@@ -535,7 +550,7 @@ Item {
 
         Behavior on color {
           ColorAnimation {
-            duration: Style.animationFast
+            duration: themeTaskSection.theme.animationFast
           }
         }
 
@@ -544,8 +559,8 @@ Item {
           anchors.left: parent.left
           anchors.top: parent.top
           anchors.bottom: parent.bottom
-          width: 52 * Style.uiScaleRatio
-          radius: Style.radiusM
+          width: 52 * themeTaskSection.theme.uiScaleRatio
+          radius: themeTaskSection.theme.radiusM
           color: Qt.alpha(taskCard.toneColor, 0.82)
 
           Rectangle {
@@ -563,11 +578,11 @@ Item {
             enabled: main && !main.isScoring
             icon: taskCard.task?.completed ? "check-check" : "check"
             tooltipText: pluginApi?.tr("panel.complete")
-            baseSize: Style.baseWidgetSize * 0.78
-            colorBg: Qt.alpha(AtmoColor.mSurface, 0.78)
+            baseSize: themeTaskSection.theme.baseWidgetSize * 0.78
+            colorBg: Qt.alpha(themeTaskSection.theme.mSurface, 0.78)
             colorFg: taskCard.toneColor
-            colorBgHover: AtmoColor.mHover
-            colorFgHover: AtmoColor.mOnHover
+            colorBgHover: themeTaskSection.theme.mHover
+            colorFgHover: themeTaskSection.theme.mOnHover
             onClicked: main.completeTask(taskCard.task, root.captureFeedback())
           }
 
@@ -578,15 +593,15 @@ Item {
             enabled: false
             icon: "plus"
             tooltipText: pluginApi?.tr("panel.scoreUpDisabled")
-            baseSize: Style.baseWidgetSize * 0.78
-            colorBg: Qt.alpha(AtmoColor.mSurface, 0.26)
-            colorFg: Qt.alpha(AtmoColor.mOnSurface, 0.42)
+            baseSize: themeTaskSection.theme.baseWidgetSize * 0.78
+            colorBg: Qt.alpha(themeTaskSection.theme.mSurface, 0.26)
+            colorFg: Qt.alpha(themeTaskSection.theme.mOnSurface, 0.42)
           }
 
           ColumnLayout {
             anchors.centerIn: parent
             visible: kind === "habit" && (taskCard.task?.up ?? true)
-            spacing: Style.marginXS
+            spacing: themeTaskSection.theme.marginXS
 
             AtmoIconButton {
               tooltipApi: root.pluginApi
@@ -594,11 +609,11 @@ Item {
               enabled: main && !main.isScoring
               icon: "plus"
               tooltipText: pluginApi?.tr("panel.scoreUp")
-              baseSize: Style.baseWidgetSize * 0.58
-              colorBg: Qt.alpha(AtmoColor.mSurface, 0.78)
+              baseSize: themeTaskSection.theme.baseWidgetSize * 0.58
+              colorBg: Qt.alpha(themeTaskSection.theme.mSurface, 0.78)
               colorFg: taskCard.toneColor
-              colorBgHover: AtmoColor.mHover
-              colorFgHover: AtmoColor.mOnHover
+              colorBgHover: themeTaskSection.theme.mHover
+              colorFgHover: themeTaskSection.theme.mOnHover
               onClicked: main.scoreHabit(taskCard.task, "up", root.captureFeedback())
             }
 
@@ -610,10 +625,10 @@ Item {
           anchors.right: parent.right
           anchors.top: parent.top
           anchors.bottom: parent.bottom
-          width: kind === "habit" ? 52 * Style.uiScaleRatio : 0
+          width: kind === "habit" ? 52 * themeTaskSection.theme.uiScaleRatio : 0
           visible: kind === "habit"
-          radius: Style.radiusM
-          color: (taskCard.task?.down ?? false) ? Qt.alpha(taskCard.toneColor, 0.82) : Qt.alpha(AtmoColor.mOnSurfaceVariant, 0.18)
+          radius: themeTaskSection.theme.radiusM
+          color: (taskCard.task?.down ?? false) ? Qt.alpha(taskCard.toneColor, 0.82) : Qt.alpha(themeTaskSection.theme.mOnSurfaceVariant, 0.18)
 
           Rectangle {
             anchors.left: parent.left
@@ -629,11 +644,11 @@ Item {
             enabled: main && !main.isScoring && (taskCard.task?.down ?? false)
             icon: "minus"
             tooltipText: (taskCard.task?.down ?? false) ? pluginApi?.tr("panel.scoreDown") : pluginApi?.tr("panel.scoreDownDisabled")
-            baseSize: Style.baseWidgetSize * 0.78
-            colorBg: Qt.alpha(AtmoColor.mSurface, enabled ? 0.78 : 0.16)
-            colorFg: enabled ? taskCard.toneColor : Qt.alpha(AtmoColor.mOnSurface, 0.42)
-            colorBgHover: AtmoColor.mHover
-            colorFgHover: AtmoColor.mOnHover
+            baseSize: themeTaskSection.theme.baseWidgetSize * 0.78
+            colorBg: Qt.alpha(themeTaskSection.theme.mSurface, enabled ? 0.78 : 0.16)
+            colorFg: enabled ? taskCard.toneColor : Qt.alpha(themeTaskSection.theme.mOnSurface, 0.42)
+            colorBgHover: themeTaskSection.theme.mHover
+            colorFgHover: themeTaskSection.theme.mOnHover
               onClicked: main.scoreHabit(taskCard.task, "down", root.captureFeedback())
           }
         }
@@ -648,26 +663,26 @@ Item {
         ColumnLayout {
           id: taskContent
           anchors.fill: parent
-          anchors.leftMargin: controlRail.width + Style.marginM
-          anchors.rightMargin: (rightControlRail.visible ? rightControlRail.width : 0) + Style.marginM
-          anchors.topMargin: Style.marginM
-          anchors.bottomMargin: Style.marginM
-          spacing: Style.marginS
+          anchors.leftMargin: controlRail.width + themeTaskSection.theme.marginM
+          anchors.rightMargin: (rightControlRail.visible ? rightControlRail.width : 0) + themeTaskSection.theme.marginM
+          anchors.topMargin: themeTaskSection.theme.marginM
+          anchors.bottomMargin: themeTaskSection.theme.marginM
+          spacing: themeTaskSection.theme.marginS
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: themeTaskSection.theme.marginS
 
             ColumnLayout {
               Layout.fillWidth: true
-              spacing: Style.uiScaleRatio * 2
+              spacing: themeTaskSection.theme.uiScaleRatio * 2
 
               NText {
                 Layout.fillWidth: true
                 text: taskCard.task?.text || pluginApi?.tr("panel.untitledTask")
-                pointSize: Style.fontSizeS
+                pointSize: themeTaskSection.theme.fontSizeS
                 font.weight: Font.Medium
-                color: AtmoColor.mOnSurface
+                color: themeTaskSection.theme.mOnSurface
                 wrapMode: Text.Wrap
               }
 
@@ -675,15 +690,15 @@ Item {
                 Layout.fillWidth: true
                 visible: (taskCard.task?.notes || "") !== "" || (main?.taskSummary(taskCard.task) || "") !== ""
                 text: (main?.taskSummary(taskCard.task) || "") || taskCard.task.notes
-                pointSize: Style.fontSizeXS
-                color: AtmoColor.mOnSurfaceVariant
+                pointSize: themeTaskSection.theme.fontSizeXS
+                color: themeTaskSection.theme.mOnSurfaceVariant
                 elide: Text.ElideRight
               }
             }
 
             Rectangle {
-              implicitWidth: toneText.implicitWidth + Style.marginS * 2
-              implicitHeight: toneText.implicitHeight + Style.marginXS * 2
+              implicitWidth: toneText.implicitWidth + themeTaskSection.theme.marginS * 2
+              implicitHeight: toneText.implicitHeight + themeTaskSection.theme.marginXS * 2
               radius: implicitHeight / 2
               color: Qt.alpha(taskCard.toneColor, 0.14)
 
@@ -691,7 +706,7 @@ Item {
                 id: toneText
                 anchors.centerIn: parent
                 text: root.taskToneLabel(taskCard.task)
-                pointSize: Style.fontSizeXS
+                pointSize: themeTaskSection.theme.fontSizeXS
                 color: taskCard.toneColor
               }
             }
@@ -700,7 +715,7 @@ Item {
           ColumnLayout {
             Layout.fillWidth: true
             visible: showChecklistItems && taskCard.task?.checklist && taskCard.task.checklist.length > 0
-            spacing: Style.uiScaleRatio * 2
+            spacing: themeTaskSection.theme.uiScaleRatio * 2
 
             Repeater {
               model: taskCard.task?.checklist || []
@@ -708,22 +723,22 @@ Item {
               RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
-                spacing: Style.marginXS
+                spacing: themeTaskSection.theme.marginXS
 
                 AtmoIconButton {
                   tooltipApi: root.pluginApi
                   enabled: main && !main.isScoring
                   icon: modelData.completed ? "checkbox" : "square"
                   tooltipText: pluginApi?.tr("panel.toggleChecklist")
-                  baseSize: Style.baseWidgetSize * 0.55
+                  baseSize: themeTaskSection.theme.baseWidgetSize * 0.55
                   onClicked: main.scoreChecklistItem(taskCard.task, modelData, root.captureFeedback())
                 }
 
                 NText {
                   Layout.fillWidth: true
                   text: modelData.text || ""
-                  pointSize: Style.fontSizeXS
-                  color: modelData.completed ? AtmoColor.mOnSurfaceVariant : AtmoColor.mOnSurface
+                  pointSize: themeTaskSection.theme.fontSizeXS
+                  color: modelData.completed ? themeTaskSection.theme.mOnSurfaceVariant : themeTaskSection.theme.mOnSurface
                   font.strikeout: modelData.completed
                   elide: Text.ElideRight
                 }

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -5,6 +7,7 @@ import qs.Commons
 import qs.Widgets
 
 RowLayout {
+  property var theme
   id: root
 
   // The active model used for the popup list (source model or filtered results)
@@ -22,7 +25,7 @@ RowLayout {
   }
   property string placeholder: ""
   property real popupHeight: 180
-  readonly property real preferredHeight: Math.round(Style.baseWidgetSize * 1.1)
+  readonly property real preferredHeight: Math.round(root.theme.baseWidgetSize * 1.1)
   property string searchPlaceholder: "Search..."
   property string searchText: ""
 
@@ -104,22 +107,22 @@ RowLayout {
     id: combo
 
     Layout.fillWidth: true
-    Layout.minimumWidth: Math.round(root.minimumWidth * Style.uiScaleRatio)
-    Layout.preferredHeight: Math.round(root.preferredHeight * Style.uiScaleRatio)
+    Layout.minimumWidth: Math.round(root.minimumWidth * root.theme.uiScaleRatio)
+    Layout.preferredHeight: Math.round(root.preferredHeight * root.theme.uiScaleRatio)
     currentIndex: findIndexInActiveModel(currentKey)
     model: root.activeModel
 
     background: Rectangle {
-      border.color: combo.activeFocus ? AtmoColor.mSecondary : AtmoColor.mOutline
-      border.width: Style.borderS
-      color: AtmoColor.mSurface
+      border.color: combo.activeFocus ? root.theme.mSecondary : root.theme.mOutline
+      border.width: root.theme.borderS
+      color: root.theme.mSurface
       // implicitWidth: Math.round(Style.baseWidgetSize * 3.75 * Style.uiScaleRatio)
-      implicitHeight: Math.round(root.preferredHeight * Style.uiScaleRatio)
-      radius: Style.iRadiusM
+      implicitHeight: Math.round(root.preferredHeight * root.theme.uiScaleRatio)
+      radius: root.theme.iRadiusM
 
       Behavior on border.color {
         ColorAnimation {
-          duration: Style.animationFast
+          duration: root.theme.animationFast
         }
       }
     }
@@ -129,41 +132,41 @@ RowLayout {
       // Look up current selection directly in source model by key
       readonly property int sourceIndex: root.findIndexByKey(root.currentKey)
 
-      color: hasSelection ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
+      color: hasSelection ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
       elide: Text.ElideRight
-      leftPadding: Style.marginL
-      pointSize: Style.fontSizeM
-      rightPadding: combo.indicator.width + Style.marginL
+      leftPadding: root.theme.marginL
+      pointSize: root.theme.fontSizeM
+      rightPadding: combo.indicator.width + root.theme.marginL
       text: hasSelection ? root.model.get(sourceIndex).name : root.placeholder
       verticalAlignment: Text.AlignVCenter
     }
     indicator: AtmoIcon {
       icon: "caret-down"
-      pointSize: Style.fontSizeL
-      x: combo.width - width - Style.marginM
+      pointSize: root.theme.fontSizeL
+      x: combo.width - width - root.theme.marginM
       y: combo.topPadding + (combo.availableHeight - height) / 2
     }
     popup: Popup {
-      height: Math.round((root.popupHeight + 60) * Style.uiScaleRatio)
-      padding: Style.marginM
+      height: Math.round((root.popupHeight + 60) * root.theme.uiScaleRatio)
+      padding: root.theme.marginM
       width: combo.width
-      y: combo.height + Style.marginS
+      y: combo.height + root.theme.marginS
 
       background: Rectangle {
-        border.color: AtmoColor.mOutline
-        border.width: Style.borderS
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.iRadiusM
+        border.color: root.theme.mOutline
+        border.width: root.theme.borderS
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.iRadiusM
       }
       contentItem: ColumnLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         // Search input
         NTextInput {
           id: searchInput
 
           Layout.fillWidth: true
-          fontSize: Style.fontSizeS
+          fontSize: root.theme.fontSizeS
           inputIconName: "search"
           placeholderText: root.searchPlaceholder
           text: root.searchText
@@ -181,37 +184,39 @@ RowLayout {
           verticalPolicy: ScrollBar.AsNeeded
 
           delegate: ItemDelegate {
+            required property int index
+            required property string name
             id: delegateRoot
 
-            bottomPadding: Style.marginS
+            bottomPadding: root.theme.marginS
             highlighted: ListView.view.currentIndex === index
             hoverEnabled: true
-            leftPadding: Style.marginM
-            rightPadding: Style.marginM
-            topPadding: Style.marginS
+            leftPadding: root.theme.marginM
+            rightPadding: root.theme.marginM
+            topPadding: root.theme.marginS
             width: listView.width
 
             background: Rectangle {
               anchors.fill: parent
-              color: highlighted ? AtmoColor.mHover : "transparent"
-              radius: Style.iRadiusS
+              color: highlighted ? root.theme.mHover : "transparent"
+              radius: root.theme.iRadiusS
 
               Behavior on color {
                 ColorAnimation {
-                  duration: Style.animationFast
+                  duration: root.theme.animationFast
                 }
               }
             }
             contentItem: NText {
-              color: highlighted ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+              color: highlighted ? root.theme.mOnHover : root.theme.mOnSurface
               elide: Text.ElideRight
-              pointSize: Style.fontSizeM
+              pointSize: root.theme.fontSizeM
               text: name
               verticalAlignment: Text.AlignVCenter
 
               Behavior on color {
                 ColorAnimation {
-                  duration: Style.animationFast
+                  duration: root.theme.animationFast
                 }
               }
             }

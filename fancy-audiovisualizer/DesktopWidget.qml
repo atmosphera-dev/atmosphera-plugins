@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Modules.DesktopWidgets
 import qs.Services.Media
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -15,7 +15,7 @@ DraggableDesktopWidget {
   showBackground: false
 
   // Scaled dimensions
-  readonly property int scaledRadiusL: Math.round(Style.radiusL * widgetScale)
+  readonly property int scaledRadiusL: Math.round(root.theme.radiusL * widgetScale)
 
   // Settings from plugin
   readonly property real sensitivity: widgetData?.sensitivity ?? pluginApi?.pluginSettings?.sensitivity ?? pluginApi?.manifest?.metadata?.defaultSettings?.sensitivity
@@ -118,8 +118,8 @@ DraggableDesktopWidget {
     property real time: root.shaderTime
     property real itemWidth: visualizer.width
     property real itemHeight: visualizer.height
-    property color primaryColor: root.useCustomColors ? root.customPrimaryColor : AtmoColor.mPrimary
-    property color secondaryColor: root.useCustomColors ? root.customSecondaryColor : AtmoColor.mSecondary
+    property color primaryColor: root.useCustomColors ? root.customPrimaryColor : root.theme.mPrimary
+    property color secondaryColor: root.useCustomColors ? root.customSecondaryColor : root.theme.mSecondary
     property real sensitivity: root.sensitivity
     property real rotationSpeed: root.rotationSpeed
     property real barWidth: root.barWidth
@@ -136,15 +136,15 @@ DraggableDesktopWidget {
   // Fallback when shader not loaded
   Rectangle {
     anchors.fill: parent
-    color: AtmoColor.mSurface
+    color: root.theme.mSurface
     radius: scaledRadiusL
     visible: !visualizer.visible || visualizer.fragmentShader === ""
 
     Text {
       anchors.centerIn: parent
       text: "Loading..."
-      color: AtmoColor.mOnSurface
-      font.pointSize: Math.round(Style.fontSizeM * widgetScale)
+      color: root.theme.mOnSurface
+      font.pointSize: Math.round(root.theme.fontSizeM * widgetScale)
     }
   }
 }

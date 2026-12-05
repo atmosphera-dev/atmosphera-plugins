@@ -1,8 +1,8 @@
 import QtQuick
-import qs.Commons
 import qs.Services.Media
 
 Item {
+    property var theme
     id: core
 
     property string orientation:     "up"
@@ -19,8 +19,8 @@ Item {
     property color  customPrimary:   "#6750A4"
     property color  customSecondary: "#625B71"
 
-    readonly property color colorA: useCustomColors ? customPrimary   : AtmoColor.mPrimary
-    readonly property color colorB: useCustomColors ? customSecondary : AtmoColor.mSecondary
+    readonly property color colorA: useCustomColors ? customPrimary   : core.theme.mPrimary
+    readonly property color colorB: useCustomColors ? customSecondary : core.theme.mSecondary
     readonly property bool isVertical: orientation === "left" || orientation === "right"
 
     opacity: (fadeWhenIdle && SpectrumService.isIdle) ? 0.0 : 1.0

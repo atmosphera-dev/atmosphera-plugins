@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 AtmoIconButton {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   tooltipApi: root.pluginApi
 
@@ -21,15 +22,15 @@ AtmoIconButton {
   readonly property int seenMtime: pluginApi && pluginApi.pluginSettings ? (pluginApi.pluginSettings.seenMtime || 0) : 0
   readonly property bool hasNew: index.maxMtime > seenMtime && index.count > 0
 
-  baseSize: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen ? screen.name : "")
+  baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen ? screen.name : "")
   applyUiScale: false
-  customRadius: Style.radiusL
-  colorBg: Style.capsuleColor
-  colorFg: hasNew ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+  customRadius: root.theme.radiusL
+  colorBg: root.theme.capsuleColor
+  colorFg: hasNew ? root.theme.mPrimary : root.theme.mOnSurface
   colorBorder: "transparent"
   colorBorderHover: "transparent"
-  border.color: Style.capsuleBorderColor
-  border.width: Style.capsuleBorderWidth
+  border.color: root.theme.capsuleBorderColor
+  border.width: root.theme.capsuleBorderWidth
   icon: Icon.bell
   tooltipText: hasNew
                ? "Digests: new finds since last look (" + index.count + " total)"

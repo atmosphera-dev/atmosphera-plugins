@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -64,7 +65,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -118,8 +119,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NLabel {
@@ -128,7 +129,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Refresh Interval"
@@ -164,7 +165,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Maximum Events"
@@ -188,8 +189,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NLabel {
@@ -200,8 +201,8 @@ ColumnLayout {
   GridLayout {
     Layout.fillWidth: true
     columns: 2
-    columnSpacing: Style.marginM
-    rowSpacing: Style.marginS
+    columnSpacing: root.theme.marginM
+    rowSpacing: root.theme.marginS
 
     NPluginSettingsField {
       field: root.showStarsField
@@ -258,8 +259,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NLabel {
@@ -270,8 +271,8 @@ ColumnLayout {
   GridLayout {
     Layout.fillWidth: true
     columns: 2
-    columnSpacing: Style.marginM
-    rowSpacing: Style.marginS
+    columnSpacing: root.theme.marginM
+    rowSpacing: root.theme.marginS
 
     NPluginSettingsField {
       field: root.showMyRepoStarsField
@@ -302,8 +303,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NLabel {
@@ -474,8 +475,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NLabel {
@@ -500,8 +501,8 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: root.editEnableSystemNotifications
     columns: 2
-    columnSpacing: Style.marginM
-    rowSpacing: Style.marginS
+    columnSpacing: root.theme.marginM
+    rowSpacing: root.theme.marginS
 
     NPluginSettingsField {
       field: root.notifyGitHubNotificationsField
@@ -597,56 +598,56 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   Rectangle {
     Layout.fillWidth: true
-    Layout.preferredHeight: infoCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
-    radius: Style.radiusM
+    Layout.preferredHeight: infoCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
+    radius: root.theme.radiusM
 
     ColumnLayout {
       id: infoCol
       anchors {
         fill: parent
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           icon: "info-circle"
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mPrimary
         }
 
         NText {
           text: "IPC Commands"
-          pointSize: Style.fontSizeS
+          pointSize: root.theme.fontSizeS
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
       }
 
       NText {
         Layout.fillWidth: true
         text: "Refresh: qs -c noctalia-shell ipc call plugin:github-feed refresh"
-        pointSize: Style.fontSizeXS
+        pointSize: root.theme.fontSizeXS
         font.family: Settings.data.ui.fontFixed
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WrapAnywhere
       }
 
       NText {
         Layout.fillWidth: true
         text: "Toggle panel: qs -c noctalia-shell ipc call plugin:github-feed toggle"
-        pointSize: Style.fontSizeXS
+        pointSize: root.theme.fontSizeXS
         font.family: Settings.data.ui.fontFixed
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WrapAnywhere
       }
     }

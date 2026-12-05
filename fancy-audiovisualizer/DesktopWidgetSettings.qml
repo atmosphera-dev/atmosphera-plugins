@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -11,7 +11,7 @@ ColumnLayout {
   signal settingsChanged(var settings)
   property var screen: null
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // Local state for editing
   property real valueSensitivity: widgetSettings?.data?.sensitivity ?? pluginApi?.pluginSettings?.sensitivity ?? 1.5
@@ -191,7 +191,7 @@ ColumnLayout {
   RowLayout {
     Layout.fillWidth: true
     visible: root.valueUseCustomColors
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NText {
       text: pluginApi?.tr("settings.customPrimaryColor") ?? "Primary Color"
@@ -212,7 +212,7 @@ ColumnLayout {
   RowLayout {
     Layout.fillWidth: true
     visible: root.valueUseCustomColors
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NText {
       text: pluginApi?.tr("settings.customSecondaryColor") ?? "Secondary Color"

@@ -1,10 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Modules.DesktopWidgets
 import qs.Widgets
 
 DraggableDesktopWidget {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
@@ -54,8 +56,8 @@ DraggableDesktopWidget {
   readonly property real cellStep: 13 * widgetScale
   readonly property real cellSize: 10 * widgetScale
   readonly property real dayLabelWidth: showLabels && !compact ? 30 * widgetScale : 0
-  readonly property real statsWidth: compact && showTotal ? statsColumn.implicitWidth + Style.marginM * widgetScale : 0
-  readonly property real contentMargin: Style.marginL * widgetScale
+  readonly property real statsWidth: compact && showTotal ? statsColumn.implicitWidth + root.theme.marginM * widgetScale : 0
+  readonly property real contentMargin: root.theme.marginL * widgetScale
 
   implicitWidth: hasData ? dayLabelWidth + statsWidth + columns * cellStep - (3 * widgetScale) + contentMargin * 2 : 240 * widgetScale
   implicitHeight: contentColumn.implicitHeight + contentMargin * 2
@@ -69,8 +71,8 @@ DraggableDesktopWidget {
 
   function cellColor(level) {
     if (level <= 0)
-      return Qt.alpha(AtmoColor.mOnSurface, 0.08);
-    return Qt.alpha(AtmoColor.mPrimary, [0.25, 0.45, 0.7, 1.0][Math.min(level, 4) - 1]);
+      return Qt.alpha(root.theme.mOnSurface, 0.08);
+    return Qt.alpha(root.theme.mPrimary, [0.25, 0.45, 0.7, 1.0][Math.min(level, 4) - 1]);
   }
 
   function footerText() {
@@ -108,21 +110,21 @@ DraggableDesktopWidget {
     id: contentColumn
     anchors.fill: parent
     anchors.margins: root.contentMargin
-    spacing: Style.marginS * root.widgetScale
+    spacing: root.theme.marginS * root.widgetScale
 
     // Total + streak header
     RowLayout {
       Layout.fillWidth: true
       visible: !root.compact && root.showTotal && root.hasData
-      spacing: Style.marginM * root.widgetScale
+      spacing: root.theme.marginM * root.widgetScale
 
       NText {
         text: pluginApi?.tr("desktop.total", {
                               "total": root.mainInstance?.totalContributions ?? 0
                             })
-        pointSize: Style.fontSizeS * root.widgetScale
+        pointSize: root.theme.fontSizeS * root.widgetScale
         font.weight: Font.Bold
-        color: AtmoColor.mOnSurface
+        color: root.theme.mOnSurface
       }
 
       Item {
@@ -134,8 +136,8 @@ DraggableDesktopWidget {
         text: pluginApi?.tr("desktop.streak", {
                               "count": root.mainInstance?.currentStreak ?? 0
                             })
-        pointSize: Style.fontSizeXS * root.widgetScale
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS * root.widgetScale
+        color: root.theme.mOnSurfaceVariant
       }
     }
 
@@ -143,15 +145,16 @@ DraggableDesktopWidget {
     Item {
       Layout.fillWidth: true
       visible: !root.compact && root.showLabels && root.hasData
-      implicitHeight: Style.fontSizeXS * root.widgetScale * 1.6
+      implicitHeight: root.theme.fontSizeXS * root.widgetScale * 1.6
 
       Repeater {
         model: root.monthLabels
         NText {
+          required property var modelData
           x: root.dayLabelWidth + modelData.col * root.cellStep
           text: modelData.name
-          pointSize: Style.fontSizeXS * root.widgetScale
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS * root.widgetScale
+          color: root.theme.mOnSurfaceVariant
         }
       }
     }
@@ -159,7 +162,7 @@ DraggableDesktopWidget {
     // Heatmap grid with stats or weekday labels alongside
     RowLayout {
       visible: root.hasData
-      spacing: root.compact ? Style.marginM * root.widgetScale : 0
+      spacing: root.compact ? root.theme.marginM * root.widgetScale : 0
 
       ColumnLayout {
         id: statsColumn
@@ -169,28 +172,28 @@ DraggableDesktopWidget {
 
         NText {
           text: (root.mainInstance?.currentStreak ?? 0).toString()
-          pointSize: Style.fontSizeXXL * 1.4 * root.widgetScale
+          pointSize: root.theme.fontSizeXXL * 1.4 * root.widgetScale
           font.weight: Font.Bold
-          color: AtmoColor.mPrimary
+          color: root.theme.mPrimary
         }
         NText {
           text: pluginApi?.tr("desktop.streakLabel")
-          pointSize: Style.fontSizeXS * root.widgetScale
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS * root.widgetScale
+          color: root.theme.mOnSurfaceVariant
         }
         Item {
-          implicitHeight: Style.marginM * root.widgetScale
+          implicitHeight: root.theme.marginM * root.widgetScale
         }
         NText {
           text: Number(root.mainInstance?.totalContributions ?? 0).toLocaleString(Qt.locale(), 'f', 0)
-          pointSize: Style.fontSizeXXL * 1.4 * root.widgetScale
+          pointSize: root.theme.fontSizeXXL * 1.4 * root.widgetScale
           font.weight: Font.Bold
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
         NText {
           text: pluginApi?.tr("desktop.contributionsLabel")
-          pointSize: Style.fontSizeXS * root.widgetScale
-          color: AtmoColor.mOnSurfaceVariant
+          pointSize: root.theme.fontSizeXS * root.widgetScale
+          color: root.theme.mOnSurfaceVariant
         }
       }
 
@@ -202,10 +205,11 @@ DraggableDesktopWidget {
         Repeater {
           model: [1, 3, 5]
           NText {
+            required property var modelData
             y: modelData * root.cellStep + (root.cellSize - height) / 2
             text: Qt.locale().dayName(modelData, Locale.ShortFormat)
-            pointSize: Style.fontSizeXXS * root.widgetScale
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeXXS * root.widgetScale
+            color: root.theme.mOnSurfaceVariant
           }
         }
       }
@@ -218,6 +222,8 @@ DraggableDesktopWidget {
         Repeater {
           model: root.slicedDays
           Rectangle {
+            required property int index
+            required property var modelData
             readonly property int gridIndex: index + root.padOffset
             x: Math.floor(gridIndex / 7) * root.cellStep
             y: (gridIndex % 7) * root.cellStep
@@ -226,7 +232,7 @@ DraggableDesktopWidget {
             radius: 2 * root.widgetScale
             color: root.cellColor(modelData.level)
             border.width: root.hoveredIndex === index ? Math.max(1, root.widgetScale) : 0
-            border.color: AtmoColor.mOnSurface
+            border.color: root.theme.mOnSurface
           }
         }
 
@@ -250,15 +256,15 @@ DraggableDesktopWidget {
       Layout.fillWidth: true
       visible: root.hasData
       text: root.footerText()
-      pointSize: Style.fontSizeXS * root.widgetScale
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeXS * root.widgetScale
+      color: root.theme.mOnSurfaceVariant
       elide: Text.ElideRight
     }
 
     // Placeholder when not configured or loading
     NText {
       Layout.alignment: Qt.AlignHCenter
-      Layout.margins: Style.marginL * root.widgetScale
+      Layout.margins: root.theme.marginL * root.widgetScale
       visible: !root.hasData
       text: {
         if (root.mainInstance?.errorMessage)
@@ -267,8 +273,8 @@ DraggableDesktopWidget {
           return pluginApi?.tr("desktop.loading");
         return pluginApi?.tr("errors.noUsername");
       }
-      pointSize: Style.fontSizeS * root.widgetScale
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS * root.widgetScale
+      color: root.theme.mOnSurfaceVariant
     }
   }
 }

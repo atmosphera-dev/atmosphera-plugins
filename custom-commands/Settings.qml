@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -33,8 +34,8 @@ ColumnLayout {
       root.loadCommands();
   }
 
-  property real preferredWidth: 800 * Style.uiScaleRatio
-  spacing: Style.marginL
+  property real preferredWidth: 800 * root.theme.uiScaleRatio
+  spacing: root.theme.marginL
 
   Component.onCompleted: {
     loadCommands();
@@ -126,13 +127,13 @@ ColumnLayout {
 
   NText {
     text: pluginApi.tr("settings.title")
-    pointSize: Style.fontSizeL
+    pointSize: root.theme.fontSizeL
     font.bold: true
   }
 
   NText {
     text: pluginApi.tr("settings.description")
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
     Layout.fillWidth: true
     wrapMode: Text.Wrap
   }
@@ -154,7 +155,7 @@ ColumnLayout {
       ColumnLayout {
         id: commandsColumn
         width: commandsScrollView.availableWidth
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Repeater {
           model: {
@@ -167,7 +168,7 @@ ColumnLayout {
             required property int index
 
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             readonly property var cmd: {
               void root.commandsRevision;
@@ -176,7 +177,7 @@ ColumnLayout {
 
             RowLayout {
               Layout.fillWidth: true
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               AtmoIconButton {
                 tooltipApi: root.pluginApi
