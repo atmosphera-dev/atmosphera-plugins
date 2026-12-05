@@ -116,7 +116,7 @@ Item {
         tooltipApi: root.pluginApi
         barLayout: root.layout
         screen: root.screen
-        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? false
         forceClose: true
         
         icon: "calendar-week"

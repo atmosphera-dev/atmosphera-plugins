@@ -25,7 +25,7 @@ AtmoIconButton {
   colorFg: root.theme.resolveColorKey(iconColorKey)
   customRadius: root.theme.radiusL
   icon: "cards"
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   tooltipText: pluginApi?.tr("widget.tooltip")
 
   onClicked: {
