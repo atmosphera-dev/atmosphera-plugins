@@ -103,6 +103,8 @@ ShellRoot {
         return overlapRecovery(true, true, 33, "M9_OVERLAP_SELECTED_EDIT");
       if (phase === "overlap-local-apply")
         return overlapRecovery(false, false, 34, "M9_OVERLAP_LOCAL_APPLY");
+      if (phase === "overlap-original-text" || phase === "overlap-binary")
+        return overlapWholeFile(phase === "overlap-binary");
       if (phase === "review-units")
         return reviewUnits();
       throw new Error("Unknown phase " + phase);
@@ -524,6 +526,57 @@ ShellRoot {
       });
   }
 
+  function overlapWholeFile(binary) {
+    const engine = backend(), key = collide, rel = binary ? "Options.qml" : "Value.qml";
+    const original = qml("shipped"), mine = qml("saved draft");
+    let running, head, token;
+    return result(engine.fork(key)).then(() => result(engine.recordDraft(key, rel, mine)))
+      .then(draft => update(key).then(() => waitFor(() => value(key) === "shipped conflict"
+        && !engine.busyPlugins[key], "clean update under draft")).then(() => draft))
+      .then(draft => {
+        check(!engine.conflict(key), "Fixture created a Git conflict");
+        running = dir(key);
+        return ref(branch(key)).then(current => {
+          head = current;
+          check(head !== draft.base, "Fixture did not advance the applied base");
+          return binary ? engine.applyDraft(key, draft.id, draft.generation) : engine.recordDraft(key, rel, original);
+        });
+      }).then(receipt => {
+        token = engine.conflict(key)?.incomingTip;
+        if (binary)
+          check(!receipt.ok && token === receipt.draftConflict, "Apply did not flag the overlapping blob");
+        else
+          check(receipt.ok && receipt.value?.changes[rel] === original && !!token && receipt.value.resolveTip === token,
+            "Retyping the original bytes erased an overlapping edit");
+        return engine.conflictFile(key, rel, token);
+      }).then(receipt => {
+        if (binary) {
+          check(receipt.ok && receipt.value.mine === mine && receipt.value.incoming === undefined,
+            "Resolver could not offer whole-file incoming for an undecodable blob");
+          return result(engine.resolveFile(key, rel, receipt.value.wholeIncoming, undefined, token));
+        }
+        check(receipt.ok && receipt.value.mine === original, "Resolver did not expose the retained edit");
+        return result(engine.resolveFile(key, rel, original, undefined, token));
+      }).then(() => result(engine.completeMerge(key, undefined, token)))
+      .then(() => Promise.all([result(engine.recoverDraft(key)), ref(branch(key))]))
+      .then(([draft, current]) => {
+        check(current === head && dir(key) === running, "Finish changed applied history or native selection");
+        if (binary) {
+          check(!draft, "Taking the undecodable blob retained a draft overlay");
+          return git(["rev-parse", head + ":" + rel]).then(blob =>
+            fixture(["/usr/bin/git", "hash-object", running + "/" + rel]).then(bytes => {
+              check(blob.text === bytes.text, "Taking incoming changed the installed blob bytes");
+              pass(40);
+            }));
+        }
+        check(draft.base === head && draft.changes[rel] === original, "Finish lost the restored text");
+        return result(engine.applyDraft(key, draft.id, draft.generation)).then(() => {
+          check(value(key) === "shipped", "Explicit Apply did not load the preserved edit");
+          pass(39);
+        });
+      });
+  }
+
   function unitMergePath(engine) {
     const selection = engine._selection, alerts = engine._alerts;
     const conflict = {files: ["Value.qml"]};
@@ -618,11 +671,53 @@ ShellRoot {
     });
   }
 
+  function unitDraftEditNormalization(engine) {
+    const rel = "Value.qml";
+    let head = "old", files = [], available = true, comparisons = 0;
+    const repo = {
+      captureTip: () => available ? Promise.resolve({tip: head, version: Registry.getPluginManifest(clean).version})
+        : Promise.reject(new Error("unit capture unavailable")),
+      contains: () => Promise.resolve(true), head: () => Promise.resolve(head),
+      revisionHash: () => Promise.resolve(head),
+      compareDraft: (draft, base) => {
+        ++comparisons;
+        check(draft.base === "old" && base === head && draft.changes[rel] === "old text", "wrong equality comparison");
+        return Promise.resolve({files});
+      }
+    };
+    const selection = engine._selection;
+    // Target lookup takes the old/capture branches through production code;
+    // use the actual selected fork so the serving receipt guard still runs.
+    return result(engine.fork(clean)).then(() => {
+      const canDrop = text => engine._canDropDraftEdit(clean, repo, "old", rel, text, "old text");
+      return canDrop("new text").then(drop => {
+        check(!drop && comparisons === 0, "normalization erased different text");
+        return canDrop("old text");
+      }).then(drop => {
+        check(drop && comparisons === 0, "same target did not cancel an unchanged edit");
+        head = "new";
+        return canDrop("old text");
+      }).then(drop => {
+        check(drop && comparisons === 1, "disjoint target did not cancel an unchanged path");
+        files = [rel];
+        return canDrop("old text");
+      }).then(drop => {
+        check(!drop && comparisons === 2, "normalization erased an overlapping edit");
+        available = false;
+        return canDrop("old text");
+      }).then(drop => {
+        check(!drop && comparisons === 2, "unavailable target erased the edit");
+      });
+    }).then(() => result(engine.unfork(clean))).then(() => {
+      check(engine._selection[clean] === selection[clean], "unit left fixture selected");
+    });
+  }
+
   function reviewUnits() {
     const engine = backend();
     unitMergePath(engine);
     return unitOperationOrder(engine).then(() => unitAcceptedDraft(engine))
-      .then(() => unitLocalDraftBase(engine)).then(() => pass(31));
+      .then(() => unitLocalDraftBase(engine)).then(() => unitDraftEditNormalization(engine)).then(() => pass(31));
   }
 
   function update(key) {

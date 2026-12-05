@@ -28,6 +28,8 @@ REVIEW_CASES = {
     "overlap-selected-apply": (32, "M9_OVERLAP_SELECTED_APPLY"),
     "overlap-selected-edit": (33, "M9_OVERLAP_SELECTED_EDIT"),
     "overlap-local-apply": (34, "M9_OVERLAP_LOCAL_APPLY"),
+    "overlap-original-text": (39, "Retyping the original bytes erased an overlapping edit"),
+    "overlap-binary": (40, "Resolver could not offer whole-file incoming for an undecodable blob"),
 }
 DRAFT_CASES = ("version-names", "drafts", "draft-refusal", "draft-catch-up", *REVIEW_CASES)
 REVIEW_UNITS = "review-units"
@@ -164,7 +166,11 @@ def test(shell, work, output, socket, case, payload, expect):
     if case and case.startswith("overlap-"):
         collision = NAMES[2]
         (work / "config" / "plugins" / keys[collision] / "1.0.0" / "Options.qml").write_text(qml("old options"))
-        (catalog / collision / "Options.qml").write_text(qml("incoming options"))
+        incoming = catalog / collision / "Options.qml"
+        if case == "overlap-binary":
+            incoming.write_bytes(b"incoming\x00\xff\n")
+        else:
+            incoming.write_text(qml("incoming options"))
     if case == "carry-ancestor":
         (catalog / NAMES[1] / "Group").write_text("upstream now owns this path as a file\n")
     shell_version = (shell / "VERSION").read_text().strip()
