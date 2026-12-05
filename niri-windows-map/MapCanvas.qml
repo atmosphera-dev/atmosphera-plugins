@@ -10,11 +10,11 @@ import qs.Widgets
 // Spatial niri overview. MapGeometry owns the fitted rows and tiles used
 // for both painting and drop hit testing.
 Item {
-  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
+  required property var pluginApi
+  readonly property var theme: pluginApi.theme
   property var screen: null
-  property var pluginApi: null
   // When true, app icons are not drawn on tiles (user setting)
   property bool hideIcons: false
   // Terminal identity from Panel's bridge process: winId -> {cwd, fg, ...}.

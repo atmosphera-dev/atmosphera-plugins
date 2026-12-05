@@ -7,6 +7,7 @@ import "../dockerUtils.js" as DockerUtils
 Rectangle {
     property var theme
     id: containerDelegate
+    required property var model
     property var containerData: model
     property bool expanded: false
 
