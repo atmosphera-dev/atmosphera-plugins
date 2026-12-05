@@ -43,6 +43,13 @@ Item {
           rows: engine.ready ? engine.forkablePlugins() : []};
       }
       libraryStatus: key => engine.libraryStatus(key)
+      conflictActions: ({
+          inspect: (key, tip, file) => engine.conflictFile(key, file, tip),
+          resolve: (key, tip, file, text, notify) => engine.resolveFile(key, file, text, notify, tip),
+          finish: (key, tip, notify) => engine.completeMerge(key, notify, tip),
+          cancel: (key, tip, notify) => engine.abortMerge(key, notify, tip),
+          resume: (key, tip, notify) => engine.resumeMerge(key, notify, tip)
+        })
       libraryActions: ({
           history: (key, notify) => engine.history(key, notify),
           fork: (key, notify) => engine.fork(key, notify),

@@ -11,6 +11,8 @@ Button {
   required property string label
   required property string removeLabel
   required property bool current
+  required property bool waitingUpdate
+  required property string waitingLabel
   readonly property real uiScale: theme.uiScaleRatio
   readonly property real seatPadding: theme.marginL + theme.borderS
   readonly property real glyphSize: 16 * uiScale
@@ -25,6 +27,7 @@ Button {
   rightPadding: showRemove ? 0 : seatPadding
   hoverEnabled: true
   Accessible.name: removeLabel
+  Accessible.description: waitingUpdate ? waitingLabel : ""
   onClicked: removed()
 
   background: Rectangle {
@@ -46,6 +49,17 @@ Button {
       font.pixelSize: 13 * root.uiScale
       font.weight: root.current ? root.theme.fontWeightMedium : Font.Normal
       color: root.foreground
+    }
+
+    Rectangle {
+      objectName: "playgroundPillWaiting"
+      visible: root.waitingUpdate
+      Layout.leftMargin: root.theme.marginS
+      Layout.alignment: Qt.AlignVCenter
+      implicitWidth: 6 * root.uiScale
+      implicitHeight: implicitWidth
+      radius: width / 2
+      color: root.theme.mStandout
     }
 
     Item {

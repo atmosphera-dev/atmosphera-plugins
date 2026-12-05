@@ -929,23 +929,26 @@ Item {
       waiting: receipt.waiting, files};
   }
 
-  function _activeConflict(key, rel) {
+  function _activeConflict(key, rel, tip) {
     root._activeFork(key);
     const current = root.conflict(key);
-    if (!current || current.waiting || (rel !== undefined && !current.files.includes(rel)))
+    if (!current || current.waiting || (tip !== undefined && current.incomingTip !== tip)
+        || (rel !== undefined && !current.files.includes(rel)))
       throw new Error(root._tr("errors.not-conflicted"));
     return current;
   }
 
-  function conflictFile(key, rel) {
+  function conflictFile(key, rel, tip) {
     return _operation(key, repo => {
-      root._activeConflict(key, rel);
-      return repo.inspectConflict(rel).then(contents => {
+      root._activeConflict(key, rel, tip);
+      return repo.inspectConflict(rel).catch(() => {
+        throw new Error(root._tr("conflict.read-failed"));
+      }).then(contents => {
         if (!contents)
           throw new Error(root._tr("errors.not-conflicted"));
         return contents;
       });
-    }, false, true);
+    }, false, true, () => {});
   }
 
   function _activeConflictReceipt(repo, current) {
@@ -953,9 +956,9 @@ Item {
       version: current.upstreamVersion}, current.baseTip));
   }
 
-  function resolveFile(key, rel, text, notify) {
+  function resolveFile(key, rel, text, notify, tip) {
     return _operation(key, repo => {
-      const current = root._activeConflict(key, rel);
+      const current = root._activeConflict(key, rel, tip);
       if (text !== null && typeof text !== "string")
         throw new Error(root._tr("errors.not-conflicted"));
       return Promise.all([root._activeConflictReceipt(repo, current), repo.fileStages(rel)]).then(([receipt, stages]) => {
@@ -979,9 +982,9 @@ Item {
     });
   }
 
-  function completeMerge(key, notify) {
+  function completeMerge(key, notify, tip) {
     return _operation(key, repo => {
-      const current = root._activeConflict(key);
+      const current = root._activeConflict(key, undefined, tip);
       if (current.files.length)
         throw new Error(root._tr("errors.unresolved"));
       return repo.contains(current.incomingTip).then(included => included ? null : repo.complete())
@@ -999,9 +1002,9 @@ Item {
     }).then(() => root._selection[key]);
   }
 
-  function abortMerge(key, notify) {
+  function abortMerge(key, notify, tip) {
     return _operation(key, repo => {
-      const current = root._activeConflict(key);
+      const current = root._activeConflict(key, undefined, tip);
       return Promise.all([root._activeConflictReceipt(repo, current), repo.mergeHead()]).then(([receipt, merging]) => {
         if (merging !== current.incomingTip)
           throw new Error(root._tr("errors.not-conflicted"));
@@ -1010,11 +1013,11 @@ Item {
     }, false, false, notify);
   }
 
-  function resumeMerge(key, notify) {
+  function resumeMerge(key, notify, tip) {
     return _operation(key, repo => {
       root._activeFork(key);
       const current = root.conflict(key);
-      if (!current?.waiting)
+      if (!current?.waiting || (tip !== undefined && current.incomingTip !== tip))
         throw new Error(root._tr("errors.not-conflicted"));
       return Promise.all([repo.readConflict(), repo.mergeHead(), repo.head()]).then(([receipt, merging, base]) => {
         if (!receipt?.waiting || receipt.incomingTip !== current.incomingTip || (merging && merging !== receipt.incomingTip))

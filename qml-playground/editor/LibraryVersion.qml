@@ -158,7 +158,7 @@ Rectangle {
           theme: root.theme
           compact: true
           outlined: true
-          text: root.tr("panel.cancel")
+          text: root.tr("actions.cancel")
           onClicked: root.nameDismissed()
         }
 

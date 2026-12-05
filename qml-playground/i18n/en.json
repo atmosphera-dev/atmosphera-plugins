@@ -55,6 +55,9 @@
     "role-lockScreen": "Draws the lock screen part",
     "role-settings": "The settings page"
   },
+  "actions": {
+    "cancel": "Cancel"
+  },
   "library": {
     "title": "Library",
     "no-edits": "Your edited versions will appear here.",
@@ -75,7 +78,29 @@
     "discard": "Discard my changes",
     "waiting": "Update to {version} waiting",
     "waiting-detail": "An update changed the same lines you did. Your version keeps running until you finish.",
-    "resolve": "Resolve conflict"
+    "resolve": "Resolve conflict",
+    "resume": "Resume"
+  },
+  "conflict": {
+    "title": "{plugin} got an update that changed the same lines you did",
+    "detail": "Pick a version for each block, or edit the text yourself. Your version keeps running until you press Finish.",
+    "keep-mine": "Keep mine",
+    "take-incoming": "Take the new one",
+    "yours": "Yours",
+    "incoming": "From the update",
+    "use-this": "Use this",
+    "using-this": "Using this",
+    "removed": "File removed",
+    "one-file-left": "1 file left to resolve",
+    "files-left": "{count} files left to resolve",
+    "finish": "Finish",
+    "incomplete": "Resolve every file before you finish.",
+    "changed": "This update is no longer waiting here. Reopen Library for the latest status.",
+    "read-failed": "This file cannot be shown as editable text.",
+    "save-failed": "This file could not be resolved. Try again.",
+    "finish-failed": "The update could not be finished. Check Library for the latest status.",
+    "cancel-failed": "The update could not be set aside. Check Library for the latest status.",
+    "resume-failed": "The update could not be resumed. Try again."
   },
   "panel": {
     "title": "QML Playground",

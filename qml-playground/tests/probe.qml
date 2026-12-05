@@ -87,7 +87,7 @@ ShellRoot {
         return resumeRefusedDraft();
       if (phase === "draft-catch-up")
         return draftCatchUp();
-      if (phase === "conflict-inspection" || phase === "conflict-waiting" || phase === "conflict-resume")
+      if (phase === "conflict-inspection" || phase === "conflict-waiting" || phase === "conflict-resume" || phase === "conflict-regions")
         return prepareConflict().then(current => checkConflictFlow(phase, current));
       if (phase === "conflict-waiting-reopen")
         return restoreWaitingConflict();
@@ -379,6 +379,22 @@ ShellRoot {
 
   function checkConflictFlow(stage, current) {
     const engine = backend();
+    if (stage === "conflict-regions") {
+      return result(engine.conflictFile(collide, "Value.qml")).then(file => {
+        check(Array.isArray(file.parts), "Conflict regions unavailable");
+        const reconstruct = side => file.parts.map(part => part.text ?? part[side]).join("");
+        const blocks = file.parts.filter(part => part.text === undefined);
+        check(blocks.length === 1 && blocks[0].mine.includes('"kid"') && blocks[0].incoming.includes('"shipped conflict"')
+          && file.parts.some(part => part.text?.includes("import QtQuick")), "Expected a real edit region and common source");
+        check(reconstruct("mine") === file.mine && reconstruct("incoming") === file.incoming,
+          "Conflict region text did not round-trip both sides");
+        check(dir(collide) === current.path && value(collide) === "kid", "Inspection changed native selection");
+        return result(engine.conflictFile(collide, "[Literal].qml"));
+      }).then(file => {
+        check(file.parts === null && file.incoming === null, "Deletion must be selected as a whole file");
+        pass(34);
+      });
+    }
     if (stage === "conflict-inspection") {
       check(typeof engine.conflictFile === "function", "Conflict side inspection unavailable");
       return result(engine.conflictFile(collide, "Value.qml")).then(file => {

@@ -20,8 +20,11 @@ Item {
   required property var libraryCatalog
   required property var libraryStatus
   required property var libraryActions
+  required property var conflictActions
   required property var detachedFeedback
   property bool libraryOpen: false
+  property var conflictSession: null
+  readonly property var conflictStatus: conflictSession ? libraryStatus(conflictSession.key) : null
   readonly property var document: tabs[openedIndex] ?? null
   readonly property real uiScale: theme.uiScaleRatio
   signal tabRequested(string key, string file)
@@ -51,8 +54,22 @@ Item {
     library.refreshRequested(key);
   }
 
+  function openConflict(key, name) {
+    const current = root.libraryStatus(key).conflict;
+    if (!current)
+      return;
+    root.dismissLibrary(false);
+    root.conflictSession = {key, name, tip: current.incomingTip};
+  }
+
+  function dismissConflict(returnFocus) {
+    root.conflictSession = null;
+    if (returnFocus && libraryButton.visible)
+      libraryButton.forceActiveFocus(Qt.TabFocusReason);
+  }
+
   ColumnLayout {
-    visible: !root.document
+    visible: !root.document && !root.conflictSession
     anchors.centerIn: parent
     width: Math.min(parent.width - 2 * root.theme.margin2S, 460 * root.uiScale)
     spacing: root.theme.marginXL
@@ -88,6 +105,7 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
+    visible: !root.conflictSession
     spacing: 0
 
     RowLayout {
@@ -289,6 +307,7 @@ Item {
         actions: root.libraryActions
         detachedFeedback: root.detachedFeedback
         onDismissed: root.dismissLibrary(true)
+        onConflictRequested: (key, name) => root.openConflict(key, name)
       }
     }
 
@@ -362,5 +381,18 @@ Item {
     onNewRequested: file => root.newFileRequested(file)
     onDeleteRequested: file => root.deleteFileRequested(file)
     onClosed: if (filesButton.visible && filesButton.enabled) filesButton.forceActiveFocus(Qt.TabFocusReason)
+  }
+  Loader {
+    anchors.fill: parent
+    active: !!root.conflictSession
+    sourceComponent: ConflictEditor {
+      theme: root.theme
+      tr: root.tr
+      session: root.conflictSession
+      status: root.conflictStatus
+      actions: root.conflictActions
+      detachedFeedback: root.detachedFeedback
+      onDismissed: root.dismissConflict(true)
+    }
   }
 }

@@ -20,8 +20,9 @@ NAMES = ("qml-playground", "playground-clean", "playground-conflict", "playgroun
 RECEIPTS = {"import-retry": 13, "clean-publication": 14, "conflict-publication": 15, "unfork-retry": 16,
             "capture-replay": 17}
 CONFLICT_CASES = {"conflict-inspection": (26, "Conflict side inspection unavailable"),
-                  "conflict-waiting": (27, "Cancel lost the exact waiting update"),
-                  "conflict-resume": (29, "Explicit conflict resume unavailable")}
+                   "conflict-waiting": (27, "Cancel lost the exact waiting update"),
+                   "conflict-resume": (29, "Explicit conflict resume unavailable"),
+                   "conflict-regions": (34, "Conflict regions unavailable")}
 MAIN = """import QtQuick
 Item {
   required property var pluginApi

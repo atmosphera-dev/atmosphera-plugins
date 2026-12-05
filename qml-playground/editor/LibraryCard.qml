@@ -195,7 +195,7 @@ Rectangle {
             compact: true
             outlined: true
             ink: root.theme.mStandout
-            text: root.tr("library.resolve")
+            text: root.tr(root.status.conflict?.waiting ? "library.resume" : "library.resolve")
             enabled: !root.busy && !root.status.cleanup
             onClicked: root.conflictRequested()
           }
@@ -280,7 +280,7 @@ Rectangle {
           theme: root.theme
           compact: true
           outlined: true
-          text: root.tr("panel.cancel")
+          text: root.tr("actions.cancel")
           onClicked: root.confirming = false
         }
 

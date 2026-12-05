@@ -50,6 +50,54 @@ function conflictRecovery(receipt, mergeHead, included) {
   return mergeHead && !receipt.waiting ? "active" : "waiting";
 }
 
+function encodeConflictLines(contents) {
+  const lines = [];
+  const ids = new Map();
+  const inputs = contents.map(content => (content.match(/[^\n]*\n|[^\n]+$/g) || []).map(line => {
+    if (!ids.has(line)) {
+      ids.set(line, lines.length);
+      lines.push(line);
+    }
+    return ids.get(line) + "\n";
+  }).join(""));
+  return {lines, inputs};
+}
+
+function decodeConflictParts(output, lines, status) {
+  const markers = ["<<<<<<< mine", "||||||| base", "=======", ">>>>>>> incoming"];
+  const fields = ["text", "mine", "base", "incoming"];
+  let field = 0;
+  let conflicts = 0;
+  let part = {text: ""};
+  const parts = [];
+  const tokens = output.split("\n");
+  if (tokens.pop() !== "")
+    throw new Error("Invalid conflict output");
+  for (const token of tokens) {
+    if (token === markers[field]) {
+      if (field === 0) {
+        if (part.text)
+          parts.push(part);
+        part = {mine: "", base: "", incoming: ""};
+      } else if (field === 3) {
+        parts.push(part);
+        ++conflicts;
+        part = {text: ""};
+      }
+      field = (field + 1) % fields.length;
+    } else {
+      if (!/^(0|[1-9][0-9]*)$/.test(token) || Number(token) >= lines.length)
+        throw new Error("Invalid conflict output");
+      part[fields[field]] += lines[Number(token)];
+    }
+  }
+  if (field !== 0 || Math.min(conflicts, 127) !== status)
+    throw new Error("Invalid conflict output");
+  if (part.text)
+    parts.push(part);
+  return parts;
+}
+
 function open(run, fs, data) {
   const repository = data + "/repo.git";
   const options = ["-c", "user.name=QML Playground", "-c", "user.email=playground@localhost",
@@ -187,9 +235,57 @@ function open(run, fs, data) {
     }
 
     function inspectConflict(rel) {
-      const blobText = entry => entry ? git(["cat-file", "blob", entry.blob]).then(result => result.text) : null;
-      return fileStages(rel).then(stages => stages ? Promise.all([blobText(stages.mine), blobText(stages.incoming)]) : null)
-        .then(contents => contents ? {mine: contents[0], incoming: contents[1]} : null);
+      return fileStages(rel).then(stages => {
+        if (!stages)
+          return null;
+        // Resolution writes regular text; it cannot select a different file mode.
+        if (Object.values(stages).some(entry => entry && entry.mode !== "100644"))
+          throw new Error("Unsupported conflict mode");
+        return Promise.all([conflictBlob(stages.mine), conflictBlob(stages.base), conflictBlob(stages.incoming)])
+          .then(([mine, base, incoming]) => {
+            const parts = mine === null || incoming === null ? Promise.resolve(null)
+              : splitConflict([mine, base ?? "", incoming]);
+            return parts.then(regions => ({mine, incoming, parts: regions}));
+          });
+      });
+    }
+
+    function conflictBlob(entry) {
+      if (!entry)
+        return Promise.resolve(null);
+      return git(["cat-file", "blob", entry.blob]).then(result => {
+        const content = result.text;
+        if (content.includes("\0"))
+          throw new Error("Unsupported conflict text");
+        // Reject replacement characters introduced by UTF-8 decoding, not ones
+        // genuinely present in the input. Hash without writing any objects.
+        return text(git(["hash-object", "--stdin"], null, null, null, content)).then(hash => {
+          if (hash !== entry.blob)
+            throw new Error("Unsupported conflict text");
+          return content;
+        });
+      });
+    }
+
+    function splitConflict(contents) {
+      const {lines, inputs} = encodeConflictLines(contents);
+      const names = ["mine", "base", "incoming"];
+      const payload = {};
+      names.forEach((name, i) => { payload[name] = inputs[i]; });
+      const conflicts = Array.from({length: 127}, (_, i) => i + 1);
+      return fs(["stage", data]).then(result => {
+        const dir = result.text.replace(/\n$/, "");
+        const paths = names.map(name => dir + "/" + name);
+        const cleanup = () => serial(paths, path => fs(["unlink", path])).then(() => fs(["rmdir", dir]));
+        // Decimal tokens cannot collide with diff3 markers. Each token owns
+        // the exact original line, including CRLF or a missing terminator.
+        return fs(["overlay", dir], JSON.stringify(payload)).then(() =>
+          git(["merge-file", "-p", "--diff3", "-L", "mine", "-L", "base", "-L", "incoming", ...paths],
+            null, null, conflicts)).then(result => decodeConflictParts(result.text, lines, result.code))
+          .then(parts => cleanup().then(() => parts), error => cleanup().catch(failure => {
+            console.warn("QML Playground conflict cleanup: " + failure.message);
+          }).then(() => { throw error; }));
+      });
     }
 
     function resolve(rel, content) {

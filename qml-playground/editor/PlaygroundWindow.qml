@@ -27,6 +27,7 @@ FloatingWindow {
   required property var libraryCatalog
   required property var libraryStatus
   required property var libraryActions
+  required property var conflictActions
   required property var detachedFeedback
   property var workspacePlugins: []
   property var fileList: null
@@ -52,6 +53,7 @@ FloatingWindow {
     if (!visible) {
       picker.closePicker();
       closeFiles();
+      editorPane.dismissConflict(false);
       editorPane.dismissLibrary(false);
       draftReads.clear();
       workspace.clear();
@@ -318,7 +320,9 @@ FloatingWindow {
               theme: root.theme
               label: modelData.name
               current: root.openedFile?.key === modelData.pluginId
+              waitingUpdate: !!root.libraryStatus(modelData.pluginId).conflict
               removeLabel: root.tr("editor.remove", {plugin: label})
+              waitingLabel: root.tr("library.waiting-detail")
               onRemoved: root.removePlugin(modelData.pluginId)
             }
           }
@@ -420,6 +424,7 @@ FloatingWindow {
         libraryCatalog: root.libraryCatalog
         libraryStatus: root.libraryStatus
         libraryActions: root.libraryActions
+        conflictActions: root.conflictActions
         detachedFeedback: root.detachedFeedback
         tabs: root.documents.tabs
         openedIndex: root.openedIndex
