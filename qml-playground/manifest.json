@@ -1,7 +1,7 @@
 {
   "id": "qml-playground",
   "name": "QML Playground",
-  "version": "1.0.4",
+  "version": "1.0.32",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -19,9 +19,9 @@
     {
       "id": "toggle",
       "label": "QML Playground",
-      "description": "Open or close the QML Playground panel.",
+      "description": "Open or close the QML Playground editor.",
       "icon": "terminal",
-      "panel": "toggle"
+      "command": "atmosphera ipc plugin:qml-playground toggle"
     }
   ]
 }

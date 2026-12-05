@@ -339,7 +339,8 @@ Item {
           var reload = root.pluginApi?.requestProfileThemeReload
           if (typeof reload !== "function") { fail("profile-colors-reload"); return }
           var admitted = reload(function (colors) {
-            if (!lifetime.alive || !_current(request)) return
+            if (!lifetime.alive) return
+            if (!_current(request)) { fail("profile-origin-retired"); return }
             outcomes.colors = colors
             if (colors.status !== "reloaded") { fail("profile-colors-reload"); return }
             Registry.reloadFromDisk(function (registry) {

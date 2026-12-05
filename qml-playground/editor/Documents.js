@@ -1,0 +1,101 @@
+.pragma library
+
+function empty() {
+  return {tabs: [], active: null};
+}
+
+function select(state, key, file, plugin, revision) {
+  const index = state.tabs.findIndex(tab => tab.key === key && tab.file === file);
+  const previous = state.tabs[index];
+  if (previous && (!previous.failed || previous.read))
+    return {state: {tabs: state.tabs, active: previous.request}, read: null};
+
+  const request = previous?.request ?? {};
+  const read = {};
+  const tab = {key, file, plugin, request, read, revision, loading: true};
+  const tabs = state.tabs.slice();
+  tabs[index === -1 ? tabs.length : index] = tab;
+  return {state: {tabs, active: request}, read};
+}
+
+function refresh(state, revisionFor, affected) {
+  const reads = [];
+  const tabs = state.tabs.map(tab => {
+    const revision = revisionFor(tab.key);
+    if (tab.revision === revision && !affected?.(tab))
+      return tab;
+    const next = Object.assign({}, tab, {revision, read: {}});
+    reads.push(next);
+    return next;
+  });
+  return {state: reads.length ? {tabs, active: state.active} : state, reads};
+}
+
+function settle(state, read, result) {
+  if (!read)
+    return state;
+  const index = state.tabs.findIndex(tab => tab.read === read);
+  if (index === -1)
+    return state;
+  const tabs = state.tabs.slice();
+  tabs[index] = Object.assign({}, tabs[index], {read: null, loading: false, failed: !result.ok, text: result.ok ? result.value : undefined});
+  return {tabs, active: state.active};
+}
+
+function edit(state, request, text) {
+  const index = state.tabs.findIndex(tab => tab.request === request && tab.text !== undefined);
+  if (index < 0 || request !== state.active || state.tabs[index].text === text)
+    return state;
+  const tabs = state.tabs.slice();
+  // A refresh started before this edit can no longer replace it.
+  tabs[index] = Object.assign({}, tabs[index], {text, read: null});
+  return {tabs, active: request};
+}
+
+function close(state, request) {
+  return removeTabs(state, tab => tab.request === request);
+}
+
+function activeIndex(state) {
+  return state.tabs.findIndex(tab => tab.request === state.active);
+}
+
+function removePlugin(state, key) {
+  return removeTabs(state, tab => tab.key === key);
+}
+
+function removeFile(state, key, file) {
+  return removeTabs(state, tab => tab.key === key && tab.file === file);
+}
+
+function removeTabs(state, matches) {
+  const index = activeIndex(state);
+  const tabs = state.tabs.filter(tab => !matches(tab));
+  const active = index >= 0 && matches(state.tabs[index]) ? tabs[Math.min(index, tabs.length - 1)]?.request ?? null : state.active;
+  return {tabs, active};
+}
+
+function label(tabs, tab) {
+  return tabs.some(other => other.file === tab.file && other.key !== tab.key) ? `${tab.plugin} / ${tab.file}` : tab.file;
+}
+
+function lineNumbers(count) {
+  return Array.from({length: count}, (_, index) => index + 1).join("\n");
+}
+
+function lineOffset(text, line) {
+  if (!Number.isInteger(line) || line < 1)
+    return -1;
+  let offset = 0;
+  for (let index = 1; index < line; ++index) {
+    const newline = text.indexOf("\n", offset);
+    if (newline < 0)
+      return -1;
+    offset = newline + 1;
+  }
+  return offset;
+}
+
+function diagnosticTarget(tab, key, error) {
+  return tab?.key === key && tab.file === error?.relativeFile ? tab.request : null;
+}

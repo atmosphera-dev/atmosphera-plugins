@@ -2,6 +2,9 @@ import QtQuick
 import Quickshell
 import qs.Services.Plugins
 import "Repository.js" as Repository
+import "Preview.js" as Preview
+import "EditorFiles.js" as EditorFiles
+import "editor/LibraryFeedback.js" as LibraryFeedback
 
 Item {
   id: root
@@ -22,15 +25,24 @@ Item {
   property var _selection: ({})
   property var _upstream: ({})
   property var _alerts: ({})
+  property var _draftAlerts: ({})
+  property int _draftConflictSequence: 0
   property var _events: ({})
   property var _paused: ({})
   property var _cleanup: ({})
+  property var _draftBuffers: new Map()
+  property var _operationQueue: new Map()
+  property int _previewSequence: 0
+  readonly property var _previewRoles: Preview.roles
+  property int _requestSequence: 0
   property bool _started: false
   property bool _registered: false
   property bool _replayComplete: false
   property bool _stopping: false
 
   signal historyChanged(string pluginId)
+  signal draftChanged(string pluginId)
+  signal draftReconciled(string pluginId, var files)
 
   Component {
     id: commandFactory
@@ -152,6 +164,8 @@ Item {
   }
 
   function _setSelection(key, path, meta) {
+    if ((_selection[key] || "") !== path)
+      _setDraftConflict(key, null);
     const next = Object.assign({}, _selection);
     if (path)
       next[key] = path;
@@ -185,22 +199,37 @@ Item {
   }
 
   function _report(key, message, notify = root._backgroundFeedback) {
-    notify({kind: "error", title: _tr("panel.title"),
-      description: key ? (Registry.getPluginManifest(key)?.name || key) + ": " + message : message});
+    const description = key ? (Registry.getPluginManifest(key)?.name || key) + ": " + message : message;
+    console.warn("QML Playground: " + description);
+    notify({kind: "error", title: _tr("panel.title"), description});
+  }
+
+  function _backgroundUpdateFeedback(key, notice) {
+    root._backgroundFeedback(LibraryFeedback.forDisplay(notice, root._tr,
+      Registry.getPluginManifest(key)?.name || notice.title));
   }
 
   function _shellSelection(key, path) {
     return new Promise((resolve, reject) => {
+      const requestId = "playground-" + (++root._requestSequence);
       const callback = result => {
-        if (result?.ok)
-          resolve();
-        else
+        if (!result?.ok) {
           reject(new Error(result?.error?.code || result?.error || root._tr("errors.selection")));
+          return;
+        }
+        if (result.pluginKey !== key || result.requestId !== requestId
+            || (path && result.requestedRevisionId !== path)
+            || !["loaded", "unchanged", "selected-not-loaded"].includes(result.outcome)
+            || (path && result.outcome !== "selected-not-loaded" && result.servingRevisionId !== path)) {
+          reject(new Error(root._tr("errors.selection")));
+          return;
+        }
+        resolve(result);
       };
       if (path)
-        Service.setPluginWorkingCopy(key, path, root.pluginApi.pluginId, callback);
+        Service.setPluginWorkingCopy(key, path, root.pluginApi.pluginId, callback, {requestId});
       else
-        Service.clearPluginWorkingCopy(key, callback);
+        Service.clearPluginWorkingCopy(key, callback, {ownerPluginId: root.pluginApi.pluginId, requestId});
     });
   }
 
@@ -231,22 +260,64 @@ Item {
     busyPlugins = next;
   }
 
-  function _operation(key, action, internal, readOnly, notify) {
-    if (_stopping || (!ready && !internal) || !_eligible(key) || busyPlugins[key]) {
-      const error = _tr(busyPlugins[key] ? "errors.busy" : "errors.unavailable");
-      return Promise.resolve({ok: false, error});
+  function _operation(key, action, internal, readOnly, notify, enqueue) {
+    const request = {action, internal, readOnly, notify};
+    if (busyPlugins[key]) {
+      if (!enqueue || !ready || _stopping)
+        return Promise.resolve({ok: false, error: _tr("errors.busy")});
+      return new Promise(resolve => {
+        const queue = root._operationQueue.get(key) || [];
+        queue.push({request, resolve});
+        root._operationQueue.set(key, queue);
+      });
     }
+    if (!_canRunOperation(key, request))
+      return Promise.resolve({ok: false, error: _tr("errors.unavailable")});
     _busy(key, true);
-    return Promise.resolve().then(() => action(root._repository.forPlugin(key))).then(value => ({ok: true, value}), error => {
-      root._report(key, error.message, notify);
-      return {ok: false, error: error.message};
-    }).then(result => {
-      root._busy(key, false);
-      if (!readOnly)
-        root.historyChanged(key);
-      Qt.callLater(root._drainAll);
+    return _runOperation(key, request);
+  }
+
+  function _canRunOperation(key, request) {
+    return !_stopping && (ready || request.internal) && _eligible(key);
+  }
+
+  function _runOperation(key, request) {
+    const admitted = _canRunOperation(key, request);
+    const receipt = admitted ? Promise.resolve().then(() => request.action(root._repository.forPlugin(key)))
+      .then(value => ({ok: true, value}), error => {
+        if (error.draftConflict)
+          return {ok: false, error: error.message, draftConflict: error.draftConflict};
+        root._report(key, error.message, request.notify);
+        return {ok: false, error: error.message};
+      }) : Promise.resolve({ok: false, error: _tr("errors.unavailable")});
+    return receipt.then(result => {
+      root._finishOperation(key, admitted && !request.readOnly);
       return result;
+    }, error => {
+      // Feedback callbacks can also throw; release ownership on that path.
+      root._finishOperation(key, admitted && !request.readOnly);
+      throw error;
     });
+  }
+
+  function _finishOperation(key, refreshHistory) {
+    _advanceOperationQueue(key);
+    if (refreshHistory)
+      historyChanged(key);
+    Qt.callLater(root._drainAll);
+  }
+
+  function _advanceOperationQueue(key) {
+    const queue = _operationQueue.get(key);
+    const next = queue?.shift();
+    if (!queue?.length)
+      _operationQueue.delete(key);
+    // Preserve ownership through the handoff. Even refused work settles via
+    // the same completion path, so it cannot strand the next request.
+    if (next)
+      next.resolve(_runOperation(key, next.request));
+    else
+      _busy(key, false);
   }
 
   function _own(key) {
@@ -262,7 +333,7 @@ Item {
 
   function _editable(key) {
     _activeFork(key);
-    if (conflict(key))
+    if (_gitConflict(key))
       throw new Error(_tr("errors.merge-open"));
   }
 
@@ -280,37 +351,38 @@ Item {
           root._setSelection(key, "", null);
         return;
       }
-      if (!Registry.isPluginEnabled(key))
-        return;
       const select = root._serves(key, path) ? Promise.resolve() : root._shellSelection(key, path).then(() => {
         if (root._replayComplete)
           root._enqueueCatchUp(key);
       });
-      return select.then(() => root._resumeFork(key, repo));
+      return select.then(() => root._recoverDraft(key, repo)).then(() => root._resumeFork(key, repo));
     });
   }
 
   function _resumeFork(key, repo) {
-    return Promise.all([repo.mergeHead(), repo.captureTip()]).then(([head, receipt]) => {
-      const cached = root._upstream[key];
-      if (head) {
-        const merging = head === receipt.tip ? Promise.resolve(receipt) : repo.captureAt(head);
-        return Promise.all([merging, repo.unmerged()]).then(([incoming, files]) => {
-          root._meta(key, Object.assign({}, receipt, {merging: incoming.version, pending: head !== receipt.tip}));
-          root._setConflict(key, {files, upstreamVersion: incoming.version});
-        });
-      }
-      return repo.contains(receipt.tip).then(merged => {
-        // A cache for this exact tip can remember an explicit Abort. A cache
-        // for an older tip cannot veto recovery of the durable newer capture.
-        const pending = !merged && (cached?.tip !== receipt.tip || cached.pending);
-        const meta = Object.assign({}, receipt, {merging: null, pending});
-        root._meta(key, meta);
-      });
-    }).then(() => root._resumeUpdate(key, repo)).catch(error => {
+    return root._recoverConflict(key, repo).then(() => repo.captureTip()).then(receipt =>
+      repo.contains(receipt.tip).then(merged => root._meta(key, Object.assign({}, receipt, {pending: !merged}))))
+      .then(() => root._resumeUpdate(key, repo)).catch(error => {
       root._setFlag("_paused", key, true);
       throw error;
     });
+  }
+
+  function _recoverConflict(key, repo) {
+    return Promise.all([repo.mergeHead(), repo.readConflict()]).then(([merging, saved]) =>
+      (saved && !merging ? repo.contains(saved.incomingTip) : Promise.resolve(false)).then(included => {
+        const state = Repository.conflictRecovery(saved, merging, included);
+        if (state === "mismatch")
+          throw new Error(root._tr("errors.not-conflicted"));
+        if (state === "finished")
+          return repo.writeConflict(null);
+        if (state === "waiting")
+          return root._cancelConflict(key, repo, saved, merging);
+        if (state === "active")
+          return Promise.all([repo.captureAt(merging), repo.head(), repo.unmerged()]).then(([incoming, base, files]) => {
+            root._setConflict(key, root._conflictStatus(root._conflictReceipt(incoming, base), files));
+          });
+      }));
   }
 
   function _serves(key, path) {
@@ -319,7 +391,7 @@ Item {
   }
 
   function _enqueueCatchUp(key) {
-    if (cleanupPending(key) || !Registry.isPluginEnabled(key) || !_serves(key, _selection[key]))
+    if (cleanupPending(key) || !_serves(key, _selection[key]))
       return;
     const version = Registry.getPluginManifest(key)?.version;
     const directory = Registry.getInstalledPluginDir(key);
@@ -367,7 +439,7 @@ Item {
       delete root._events[key];
   }
 
-  function retryUpdate(key, notify) {
+  function retryUpdate(key, notify = notice => root._backgroundUpdateFeedback(key, notice)) {
     return _operation(key, repo => {
       root._activeFork(key);
       const queue = root._events[key];
@@ -386,6 +458,8 @@ Item {
   }
 
   function _setConflict(key, value) {
+    if (value)
+      _setDraftConflict(key, null);
     const next = Object.assign({}, _alerts);
     if (value)
       next[key] = value;
@@ -408,9 +482,11 @@ Item {
   }
 
   function _publishHead(key, repo, notify) {
-    // A committed edit or merge is pending whenever the selected worktree is
-    // not on the durable branch tip. Only _publish's shell receipt changes it.
-    return repo.head().then(hash => {
+    // Only legacy saves and upstream merges can leave a newer branch tip.
+    // Explicit Apply candidates stay off the branch until a native receipt.
+    if (!root._selection[key])
+      return Promise.resolve();
+    return root._recoverDraft(key, repo).then(() => repo.head()).then(hash => {
       const path = root._selection[key];
       return path?.endsWith("-" + hash.slice(0, 12)) && root._serves(key, path)
         ? path : root._publish(key, repo, hash, undefined, notify);
@@ -418,30 +494,36 @@ Item {
   }
 
   function _resumeUpdate(key, repo, notify) {
+    if (root._gitConflict(key)?.waiting)
+      return Promise.resolve(root._selection[key]);
     return root._publishHead(key, repo, notify).then(() => root._mergePending(key, repo, notify))
       .then(() => root._selection[key]);
   }
 
   function _mergePending(key, repo, notify = root._backgroundFeedback) {
     const meta = _upstream[key];
-    if (!meta?.pending || meta.merging)
+    if (!meta?.pending || root._gitConflict(key))
       return Promise.resolve();
-    return repo.merge(meta.tip).then(files => {
-      root._meta(key, Object.assign({}, meta, {pending: false, merging: files.length ? meta.version : null}));
-      if (!files.length)
-        return root._publishHead(key, repo, notify);
-      root._setConflict(key, {files, upstreamVersion: meta.version});
-      notify({kind: "warning", title: root._tr("panel.title"), description: root._tr("panel.conflict-toast", {
-        plugin: Registry.getPluginManifest(key)?.name || key, version: meta.version
-      })});
+    return repo.oldestPending(meta.tip).then(tip => {
+      if (!tip) {
+        root._meta(key, Object.assign({}, meta, {pending: false}));
+        return;
+      }
+      return Promise.all([repo.captureAt(tip), repo.head()]).then(([incoming, base]) => repo.merge(tip).then(files => {
+        if (!files.length)
+          return root._resumeUpdate(key, repo, notify);
+        root._setConflict(key, root._conflictStatus(root._conflictReceipt(incoming, base), files));
+        notify({kind: "warning", title: root._tr("panel.title"), description: root._tr("panel.conflict-toast", {
+          plugin: Registry.getPluginManifest(key)?.name || key, version: incoming.version
+        })});
+      }));
     });
   }
 
   function forkablePlugins() {
     if (!supported)
       return [];
-    return Registry.getAllInstalledPluginIds().filter(key => root._eligible(key)
-      && (root.isForked(key) || Registry.isPluginEnabled(key))).map(key => {
+    return Registry.getAllInstalledPluginIds().filter(key => root._eligible(key)).map(key => {
       const manifest = Registry.getPluginManifest(key);
       return {pluginId: key, name: manifest.name || manifest.id, version: manifest.version,
         source: Registry.getSourceNameByUrl(Registry.getPluginSourceUrl(key)) || ""};
@@ -451,20 +533,28 @@ Item {
   function isForked(key) { return !!_selection[key]; }
   function cleanupPending(key) { return !!_cleanup[key]; }
   function updatePaused(key) { return !!_paused[key]; }
-  function conflict(key) { return _alerts[key] || null; }
+  function _gitConflict(key) { return _alerts[key] || null; }
+  function conflict(key) { return _gitConflict(key) || _draftAlerts[key] || null; }
+
+  function libraryStatus(key) {
+    const selected = _selection[key];
+    return {forked: !!selected, serving: !!selected && _serves(key, selected),
+      enabled: Registry.isPluginEnabled(key), busy: !!busyPlugins[key],
+      cleanup: cleanupPending(key), paused: updatePaused(key), conflict: conflict(key)};
+  }
 
   function fork(key, notify) {
     return _operation(key, repo => {
       if (root.isForked(key) || Registry.pluginWorkingCopy(key))
         throw new Error(root._tr("errors.already-forked"));
-      if (!Registry.isPluginEnabled(key))
-        throw new Error(root._tr("errors.unavailable"));
-      const version = Registry.getPluginManifest(key).version;
-      return repo.create(Registry.getInstalledPluginDir(key), version).then(receipt =>
-        root._publish(key, repo, receipt.tip, Object.assign({}, receipt, {merging: null, pending: false}), notify)).catch(error => {
+      return root._ensureLocalFork(key, repo).then(() => root._recoverDraft(key, repo))
+        .then(draft => root._checkDraftBase(key, repo, draft)).then(({receipt, base}) =>
+          root._publish(key, repo, base, Object.assign({}, receipt, {merging: null, pending: false}), notify)).catch(error => {
         if (Registry.pluginWorkingCopy(key).startsWith(repo.revisions + "/"))
           throw error;
-        return repo.drop().then(() => { throw error; }, cleanup => {
+        // Never tear down a local fork already holding an editor draft.
+        return repo.recoverDraft().then(draft => draft || root._draftBuffers.has(key) ? null : repo.drop())
+          .then(() => { throw error; }, cleanup => {
           root._report(key, cleanup.message, notify);
           throw error;
         });
@@ -472,9 +562,511 @@ Item {
     }, false, false, notify);
   }
 
-  function files(key) { return _operation(key, repo => { root._activeFork(key); return repo.files(); }, false, true); }
-  function readFile(key, rel) { return _operation(key, repo => { root._activeFork(key); return repo.read(rel); }, false, true); }
-  function history(key, notify) { return _operation(key, repo => { root._activeFork(key); return repo.history(); }, false, true, notify); }
+  function editorPlugins() {
+    return forkablePlugins().filter(row => {
+      const entries = Registry.getPluginManifest(row.pluginId)?.entryPoints || {};
+      return _previewRoles.some(role => entries[role]);
+    }).map(row => {
+      const key = row.pluginId;
+      const id = Registry.getPluginManifest(key).id;
+      const installed = Registry.getInstalledPluginDir(key);
+      return Object.assign(row, {
+        enabled: Registry.isPluginEnabled(key),
+        example: id === "playground-example-clock" || id === "playground-example-weather",
+        preview: "file://" + installed.split("/").map(part => encodeURIComponent(part)).join("/") + "/preview.png"
+      });
+    }).sort((a, b) => Number(b.example) - Number(a.example) || a.name.localeCompare(b.name));
+  }
+
+  function _ensureLocalFork(key, repo) {
+    if (root.cleanupPending(key))
+      throw new Error(root._tr("errors.cleanup-pending"));
+    const copy = Registry.workingCopySelection(key);
+    if (copy && copy.owner !== root.pluginApi.pluginId)
+      throw new Error(root._tr("errors.already-forked"));
+    return repo.exists().then(exists => exists ? repo.captureTip()
+      : repo.create(Registry.getInstalledPluginDir(key), Registry.getPluginManifest(key).version));
+  }
+
+  function ensureLocalFork(key) {
+    return _operation(key, repo => root._ensureLocalFork(key, repo), false, false, undefined, true);
+  }
+
+  function appliedDirectory(key) {
+    return _selection[key] || Registry.getInstalledPluginDir(key);
+  }
+
+  function _inspectPreviewRevision(directory, entry, excluded, generation) {
+    const request = JSON.stringify({entry, excluded, generation});
+    return _run(["python3", pluginApi.pluginDir + "/preview_admission.py", directory], null, request).then(result => {
+      const receipt = JSON.parse(result.text);
+      if (receipt.generation !== generation || typeof receipt.admitted !== "boolean"
+          || typeof receipt.reason !== "string" || typeof receipt.file !== "string")
+        throw new Error("Invalid preview admission receipt");
+      return receipt;
+    });
+  }
+
+  function previewEntries(key) {
+    return Object.assign({}, Registry.getPluginManifest(key)?.entryPoints);
+  }
+
+  function previewCurrent(key, staged) {
+    return _eligible(key) && staged.directory === appliedDirectory(key)
+      && staged.declaration === Preview.declaration(previewEntries(key));
+  }
+
+  function _previewDraftChanges(draft, entries) {
+    return Preview.draftChanges(draft.changes, _previewExclusions(entries));
+  }
+
+  function _previewExclusions(entries) {
+    return Object.keys(entries).filter(name => !_previewRoles.includes(name))
+      .map(name => entries[name]).filter(name => typeof name === "string" && !!name);
+  }
+
+  function _previewRelease(remove) {
+    let release;
+    return () => release || (release = remove().catch(error => {
+      release = undefined;
+      throw error;
+    }));
+  }
+
+  // Capture and inspect a private generation in the same per-plugin queue as
+  // writes. Only this frozen root can be handed to the island hosts.
+  function stageIslandPreview(key) {
+    return _operation(key, repo => {
+      const entries = root.previewEntries(key);
+      const directory = root.appliedDirectory(key);
+      const generation = ++root._previewSequence;
+      const declaration = Preview.declaration(entries);
+      const excluded = root._previewExclusions(entries);
+      return root._recoverDraft(key, repo).then(draft => {
+        const path = draft ? repo.stageDraftGeneration(draft, root._previewDraftChanges(draft, entries))
+          : repo.stageAppliedPreview(directory);
+        return path.then(revision => {
+          const release = root._previewRelease(() => draft ? repo.removeWorktree(revision)
+            : root._fs(["remove-preview", revision]));
+          const roles = root._previewRoles.filter(role => typeof entries[role] === "string" && !!entries[role]);
+          return Promise.all(roles.map(role => root._inspectPreviewRevision(revision, entries[role], excluded, generation)
+            .then(receipt => [role, receipt], () => [role, {admitted: false, reason: "unknown", file: entries[role], generation}]))
+          ).then(results => {
+            const admissions = {};
+            for (const [role, receipt] of results)
+              admissions[role] = receipt;
+            return {root: revision, release, directory, generation, declaration, admissions,
+              draft: draft ? {id: draft.id, generation: draft.generation} : null};
+          });
+        });
+      });
+    }, false, true, undefined, true);
+  }
+
+  // Inspect only. These receipts intentionally do not confer a mountable
+  // root: installed versions can be replaced/pruned outside this operation.
+  function inspectPreviewTree(key, role) {
+    return _operation(key, () => {
+      const entries = Registry.getPluginManifest(key)?.entryPoints || {};
+      const selected = role ?? root._previewRoles.find(name => entries[name]);
+      const entry = entries[selected];
+      const directory = root.appliedDirectory(key);
+      const generation = ++root._previewSequence;
+      if (!root._previewRoles.includes(selected) || typeof entry !== "string" || !entry)
+        return {admitted: false, reason: "entry-role", file: "", generation};
+      const excluded = root._previewExclusions(entries);
+      return root._inspectPreviewRevision(directory, entry, excluded, generation).then(receipt => {
+        if (directory !== root.appliedDirectory(key))
+          return {admitted: false, reason: "changed", file: entry, generation};
+        return receipt;
+      });
+    }, false, true, undefined, true).then(result => result.ok ? result.value
+      : {admitted: false, reason: "unknown", file: ""});
+  }
+
+  function _filePaths(directory) {
+    return root._fs(["list-files", directory]).then(result => JSON.parse(result.text));
+  }
+
+  function _effectiveFiles(key, repo, applied) {
+    return Promise.all([root._recoverDraft(key, repo), applied])
+      .then(([draft, paths]) => EditorFiles.paths(paths, draft));
+  }
+
+  function files(key) {
+    return _operation(key, repo => root._effectiveFiles(key, repo, root._filePaths(root.appliedDirectory(key))),
+                      false, true, undefined, true);
+  }
+
+  function openEditorFiles(key) {
+    return _operation(key, repo => {
+      const entries = Registry.getPluginManifest(key)?.entryPoints || {};
+      const installedDir = Registry.getInstalledPluginDir(key);
+      const appliedDir = root.appliedDirectory(key);
+      const applied = root._filePaths(appliedDir);
+      return Promise.all([root._effectiveFiles(key, repo, applied), repo.exists()]).then(([paths, forked]) => {
+        if (!forked)
+          return EditorFiles.project(paths, entries, new Set(), false);
+        const installed = installedDir === appliedDir ? applied : root._filePaths(installedDir);
+        return Promise.all([repo.shippedPaths(), installed]).then(([history, current]) =>
+          EditorFiles.project(paths, entries, new Set(history.concat(current)), true));
+      });
+    }, false, true, undefined, true);
+  }
+
+  function readFile(key, rel) {
+    return _operation(key, repo => root._recoverDraft(key, repo).then(draft => {
+      if (Object.prototype.hasOwnProperty.call(draft?.changes || {}, rel)) {
+        if (draft.changes[rel] === null)
+          throw new Error(root._tr("errors.unavailable"));
+        return draft.changes[rel];
+      }
+      return root._fs(["read", root.appliedDirectory(key), rel]).then(result => JSON.parse(result.text));
+    }), false, true, undefined, true);
+  }
+
+  function readMergeFile(key, rel) {
+    return _operation(key, repo => {
+      root._activeConflict(key, rel);
+      return repo.read(rel);
+    }, false, true, undefined, true);
+  }
+
+  function _recoverDraft(key, repo) {
+    if (_draftBuffers.has(key))
+      return Promise.resolve(_draftBuffers.get(key));
+    return repo.recoverDraft().then(draft => draft && !root.cleanupPending(key)
+      ? root._recoverAcceptedDraft(key, repo, draft) : draft);
+  }
+
+  function _recoverAcceptedDraft(key, repo, draft) {
+    return repo.draftCandidate(draft).then(hash => {
+      if (!hash)
+        return draft;
+      return repo.contains(hash).then(landed => {
+        // Once on the editable branch, even a newer selected revision cannot
+        // turn an accepted draft back into an interrupted publication.
+        if (landed)
+          return root._clearAppliedDraft(key, repo).then(() => null);
+        const selected = root._selection[key];
+        if (!selected?.endsWith("-" + hash.slice(0, 12)) || !root._serves(key, selected))
+          return draft;
+        // An exact serving receipt is required to resume the fast-forward.
+        return repo.revisionHash(selected).then(current => current === hash
+          ? root._acceptDraft(key, repo, draft, hash).then(() => null) : draft);
+      });
+    });
+  }
+
+  function recoverDraft(key) {
+    return _operation(key, repo => root._recoverDraft(key, repo), false, true, undefined, true);
+  }
+
+  function _writeDraft(key, repo, draft, buffer = true) {
+    if (buffer)
+      root._draftBuffers.set(key, draft ? Object.assign({}, draft, {persisted: false}) : null);
+    return repo.recordDraft(draft).then(() => {
+      root._draftBuffers.delete(key);
+      root.draftChanged(key);
+      return draft;
+    }, error => {
+      root.draftChanged(key);
+      throw error;
+    });
+  }
+
+  function _canDropDraftEdit(key, repo, base, rel, content, before) {
+    if (content !== before)
+      return Promise.resolve(false);
+    // Deleting an addition cancels it. Text equality alone only means no-op
+    // when the current target still has the same immutable entry.
+    if (content === null)
+      return Promise.resolve(true);
+    if (!root._draftTargetReady(key))
+      return Promise.resolve(false);
+    return Promise.resolve().then(() => root._draftTarget(key, repo)).then(target => target.base === base ||
+      repo.compareDraft({base, changes: {[rel]: content}}, target.base)
+        .then(comparison => !comparison.files.length)).catch(() => false);
+  }
+
+  function _draftChange(key, repo, draft, base, rel, content, mode) {
+    const changes = Object.assign(Object.create(null), draft?.changes);
+    const known = Object.prototype.hasOwnProperty.call(changes, rel);
+    return repo.readDraftPath(base, rel).then(before => {
+      const text = known ? changes[rel] : before;
+      if (mode === "new" && (text !== null || !/^(?:[A-Za-z_][\w-]*\/)*[A-Z][A-Za-z0-9_]*\.qml$/.test(rel)))
+        throw new Error("Expected a unique QML component name");
+      if (mode !== "new" && text === null)
+        throw new Error(root._tr("errors.unavailable"));
+      const provenance = mode === "delete" || mode === "new"
+        ? repo.shippedPath(rel).then(shipped => shipped || root._filePaths(Registry.getInstalledPluginDir(key))
+            .then(paths => paths.includes(rel))) : Promise.resolve(false);
+      return provenance.then(shipped => {
+        if (shipped)
+          throw new Error("File belongs to a shipped version: " + rel);
+        return root._canDropDraftEdit(key, repo, base, rel, content, before);
+      }).then(drop => {
+        if (drop)
+          delete changes[rel];
+        else
+          changes[rel] = content;
+        return changes;
+      });
+    });
+  }
+
+  function _changeDraft(key, rel, content, mode) {
+    return _operation(key, repo => {
+      if (root.cleanupPending(key) || typeof rel !== "string" || (mode !== "delete" && typeof content !== "string"))
+        throw new Error(root._tr("errors.unavailable"));
+      // Refuse deletion of a shipped install without creating a fork.
+      const exists = repo.exists().then(forked => {
+        if (!forked && mode === "delete")
+          throw new Error("Only added files can be deleted");
+        return root._ensureLocalFork(key, repo);
+      });
+      return exists.then(() => root._recoverDraft(key, repo))
+        .then(draft => root._persistDraftEdit(key, repo, draft, rel, content, mode))
+        .then(draft => root._reconcileDraftEdit(key, repo, draft));
+    }, false, false, undefined, true);
+  }
+
+  function _persistDraftEdit(key, repo, draft, rel, content, mode) {
+    const path = _selection[key];
+    const original = draft ? Promise.resolve(draft.base) : path ? repo.revisionHash(path) : repo.head();
+    return original.then(base => root._draftChange(key, repo, draft, base, rel, content, mode).then(changes => {
+      root._setDraftConflict(key, null);
+      if (!Object.keys(changes).length)
+        return root._writeDraft(key, repo, null);
+      const id = draft ? Promise.resolve(draft.id) : repo.nextDraftId();
+      return id.then(value => root._writeDraft(key, repo, {base, id: value,
+        generation: (draft?.generation || 0) + 1, changes}));
+    }));
+  }
+
+  function _reconcileDraftEdit(key, repo, draft) {
+    if (!draft || !root.isForked(key) || !root._draftTargetReady(key))
+      return draft;
+    return root._draftTarget(key, repo).then(target => root._prepareDraft(key, repo, draft, target)
+      .then(prepared => prepared.conflict
+        ? Object.assign({}, draft, {resolveTip: prepared.conflict.incomingTip}) : prepared.draft)).catch(error => {
+      // Typing was already kept on disk. An unavailable target or a failed
+      // carry leaves that generation intact and can be retried by Apply.
+      root._report(key, error.message);
+      return draft;
+    });
+  }
+
+  function recordDraft(key, rel, text) { return _changeDraft(key, rel, text, "edit"); }
+  function newFile(key, rel, text = "import QtQuick\n\nItem {}\n") { return _changeDraft(key, rel, text, "new"); }
+  function deleteAddedFile(key, rel) { return _changeDraft(key, rel, null, "delete"); }
+
+  function _draftGeneration(key, repo, id, generation) {
+    return root._recoverDraft(key, repo).then(draft => {
+      if (!draft || draft.id !== id || draft.generation !== generation || draft.persisted === false)
+        throw new Error("The draft changed or was not kept on disk");
+      return draft;
+    });
+  }
+
+  function stageDraftGeneration(key, id, generation) {
+    return _operation(key, repo => root._draftGeneration(key, repo, id, generation).then(draft => {
+      const changes = root._previewDraftChanges(draft, root.previewEntries(key));
+      return repo.stageDraftGeneration(draft, changes).then(path => ({root: path,
+        release: root._previewRelease(() => repo.removeWorktree(path))}));
+    }), false, true, undefined, true);
+  }
+
+  function _acceptDraft(key, repo, draft, hash) {
+    return repo.acceptBatch(draft, hash).then(() => root._clearAppliedDraft(key, repo))
+      .then(() => root.draftChanged(key));
+  }
+
+  function _clearAppliedDraft(key, repo) {
+    return repo.recordDraft(null).catch(error => {
+      // Cleanup can be retried; it cannot undo an accepted native revision.
+      root._report(key, error.message);
+    });
+  }
+
+  function _draftTargetReady(key) {
+    return !root._events[key]?.length && !root._gitConflict(key) && !root.updatePaused(key);
+  }
+
+  function _draftTarget(key, repo) {
+    const unavailable = "An installed update has not been mixed into this version";
+    if (!root._draftTargetReady(key))
+      throw new Error(unavailable);
+    const version = Registry.getPluginManifest(key).version;
+    const directory = Registry.getInstalledPluginDir(key);
+    const selected = _selection[key] || "";
+    // Only a local-only fork cannot have claimed activations. For selected
+    // forks the normal interceptor exclusively orders captures and acks.
+    const capture = selected ? repo.captureTip() : repo.captureUpdate(directory, version, 0);
+    return capture.then(receipt => Promise.all([repo.contains(receipt.tip), repo.head(),
+      selected ? repo.revisionHash(selected) : ""]).then(([included, head, applied]) => {
+        if (!root._draftTargetReady(key) || receipt.version !== Registry.getPluginManifest(key)?.version
+            || directory !== Registry.getInstalledPluginDir(key) || selected !== (root._selection[key] || "")
+            || (selected && (!included || head !== applied || !root._serves(key, selected))))
+          throw new Error(unavailable);
+        return {base: included ? head : receipt.tip, advance: !included, head, receipt, directory, selected};
+      }));
+  }
+
+  function _checkDraftBase(key, repo, draft) {
+    return root._draftTarget(key, repo).then(target => root._prepareDraft(key, repo, draft, target).then(prepared => {
+      if (prepared.conflict) {
+        const error = new Error("The applied version also changed " + prepared.conflict.files.join(", "));
+        error.draftConflict = prepared.conflict.incomingTip;
+        throw error;
+      }
+      const advance = target.advance ? repo.advanceLocalFork(target.base) : Promise.resolve();
+      return advance.then(() => ({draft: prepared.draft, receipt: target.receipt, base: target.base}));
+    }));
+  }
+
+  function _prepareDraft(key, repo, draft, target) {
+    if (!draft || draft.base === target.base)
+      return Promise.resolve({draft});
+    const current = _draftAlerts[key];
+    if (current && Repository.sameDraftTarget(current.target, target)
+        && Repository.sameDraftGeneration(current.draft, draft))
+      return Promise.resolve({conflict: current});
+    return repo.compareDraft(draft, target.base).then(comparison => {
+      if (comparison.files.length) {
+        const conflict = {kind: "draft", incomingTip: "draft-" + (++root._draftConflictSequence),
+          upstreamVersion: target.receipt.version, files: comparison.files, target, draft, comparison,
+          changes: Object.assign(Object.create(null), draft.changes)};
+        root._setDraftConflict(key, conflict);
+        return {conflict};
+      }
+      return root._rebaseDraft(key, repo, draft, target.base, draft.changes).then(draft => ({draft}));
+    });
+  }
+
+  function _rebaseDraft(key, repo, draft, base, changes) {
+    const next = Repository.rebasedDraft(draft, base, changes);
+    const checked = next ? repo.validateDraftChanges(next) : Promise.resolve();
+    return checked.then(() => root._writeDraft(key, repo, next, false)).then(saved => {
+      root._setDraftConflict(key, null);
+      return saved;
+    });
+  }
+
+  function _setDraftConflict(key, value) {
+    if (!value && !_draftAlerts[key])
+      return;
+    const next = Object.assign({}, _draftAlerts);
+    if (value)
+      next[key] = value;
+    else
+      delete next[key];
+    _draftAlerts = next;
+  }
+
+  function _activeDraftConflict(key, rel, tip) {
+    const current = _draftAlerts[key];
+    if (!current || current.incomingTip !== tip || !root._draftTargetReady(key)
+        || (rel !== undefined && !current.files.includes(rel)))
+      throw new Error(root._tr("errors.not-conflicted"));
+    return current;
+  }
+
+  function _resolveDraftConflict(key, repo, current, rel, text) {
+    if (!Repository.isDraftResolution(text))
+      throw new Error(root._tr("errors.not-conflicted"));
+    return repo.resolveDraftPath(current.target.base, current.comparison, rel, text)
+      .then(choice => {
+        const changes = Object.assign(Object.create(null), current.changes);
+        if (choice.drop)
+          delete changes[rel];
+        else
+          changes[rel] = choice.text;
+        const files = current.files.filter(file => file !== rel);
+        root._setDraftConflict(key, Object.assign({}, current, {files, changes}));
+        return files;
+      });
+  }
+
+  function _completeDraftConflict(key, repo, current) {
+    const {draft, files, target, comparison, changes} = current;
+    if (files.length)
+      throw new Error(root._tr("errors.unresolved"));
+    return root._draftGeneration(key, repo, draft.id, draft.generation)
+      .then(() => root._draftTarget(key, repo)).then(latest => {
+        if (!Repository.sameDraftTarget(target, latest))
+          throw new Error("The applied version changed while resolving the draft");
+        // No checkout, candidate or selection changes before explicit Apply.
+        return root._rebaseDraft(key, repo, draft, target.base, changes).then(() => {
+          root.draftReconciled(key, comparison.files);
+          return root.appliedDirectory(key);
+        });
+      });
+  }
+
+  function applyDraft(key, id, generation, notify) {
+    return _operation(key, repo => root._draftGeneration(key, repo, id, generation)
+      .then(draft => root._checkDraftBase(key, repo, draft)).then(({draft, receipt}) => repo.saveBatch(draft).then(hash => {
+        if (!hash)
+          return repo.recordDraft(null).then(() => {
+            root.draftChanged(key);
+            return root.appliedDirectory(key);
+          });
+        const meta = Object.assign({}, receipt, {pending: false, merging: null});
+        return root._publish(key, repo, hash, meta, notify).then(path =>
+          root._acceptDraft(key, repo, draft, hash).then(() => path));
+      })), false, false, notify, true);
+  }
+  function setVersionName(key, commit, name, notify) {
+    return _operation(key, repo => {
+      root._activeFork(key);
+      if (typeof name !== "string" || /[\r\n\u2028\u2029]/.test(name.trim()))
+        throw new Error(root._tr("errors.invalid-version-name"));
+      if (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))
+        throw new Error(root._tr("errors.invalid-revision"));
+      return repo.setVersionName(commit, name.trim());
+    }, false, false, notify);
+  }
+
+  function _historyTime(date, now) {
+    const value = new Date(date);
+    const clock = Qt.formatDateTime(value, "HH:mm");
+    const day = date => Qt.formatDateTime(date, "yyyy-MM-dd");
+    if (day(value) === day(now))
+      return _tr("versions.today", {time: clock});
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (day(value) === day(yesterday))
+      return _tr("versions.yesterday", {time: clock});
+    return Qt.formatDateTime(value, "yyyy-MM-dd HH:mm");
+  }
+
+  function formatVersionLabel(row, now = new Date(), restored = null) {
+    if (row.name)
+      return row.name;
+    if (row.kind === "original" && row.version)
+      return _tr("versions.original", {version: row.version});
+    if (row.kind === "merge" && row.version)
+      return _tr("versions.merge", {version: row.version});
+    if (row.kind === "restore" && restored)
+      return _tr("versions.restore", {version: restored.name || _historyTime(restored.date, now)});
+    return _historyTime(row.date, now);
+  }
+
+  function history(key, notify) {
+    return _operation(key, repo => {
+      root._activeFork(key);
+      const selected = root._selection[key];
+      return Promise.all([repo.history(), root._serves(key, selected) ? repo.revisionHash(selected) : ""])
+        .then(([rows, applied]) => {
+          const now = new Date();
+          return rows.map(row => {
+            const targets = row.restored ? rows.filter(candidate => candidate.commit.startsWith(row.restored)) : [];
+            return Object.assign(row, {current: row.commit === applied,
+              label: root.formatVersionLabel(row, now, targets.length === 1 ? targets[0] : null)});
+          });
+        });
+    }, false, true, notify, true);
+  }
 
   function saveFile(key, rel, text) {
     return _operation(key, repo => {
@@ -502,52 +1094,148 @@ Item {
         root._setConflict(key, null);
       });
       return clear.then(() => repo.markCleanup()).then(() => repo.drop()).then(() => {
+        root._draftBuffers.delete(key);
         root._setSelection(key, "", null);
         root._setFlag("_cleanup", key, false);
+        root.draftChanged(key);
       });
     }, false, false, notify);
   }
 
-  function resolveFile(key, rel, text) {
+  function _conflictReceipt(incoming, baseTip) {
+    return {incomingTip: incoming.tip, upstreamVersion: incoming.version, baseTip, waiting: false, resolutions: []};
+  }
+
+  function _conflictStatus(receipt, files) {
+    return {incomingTip: receipt.incomingTip, upstreamVersion: receipt.upstreamVersion, baseTip: receipt.baseTip,
+      waiting: receipt.waiting, files};
+  }
+
+  function _activeConflict(key, rel, tip) {
+    root._activeFork(key);
+    const current = root._gitConflict(key);
+    if (!current || current.waiting || (tip !== undefined && current.incomingTip !== tip)
+        || (rel !== undefined && !current.files.includes(rel)))
+      throw new Error(root._tr("errors.not-conflicted"));
+    return current;
+  }
+
+  function conflictFile(key, rel, tip) {
     return _operation(key, repo => {
-      root._activeFork(key);
-      const current = root.conflict(key);
-      if (!current?.files.includes(rel))
+      if (root._routesDraftConflict(key, tip)) {
+        const current = root._activeDraftConflict(key, rel, tip);
+        return repo.inspectDraftConflict(current.draft, current.comparison, rel)
+          .then(contents => repo.splitConflictFile(contents));
+      }
+      root._activeConflict(key, rel, tip);
+      return repo.inspectConflict(rel).catch(() => {
+        throw new Error(root._tr("conflict.read-failed"));
+      }).then(contents => {
+        if (!contents)
+          throw new Error(root._tr("errors.not-conflicted"));
+        return contents;
+      });
+    }, false, true, () => {});
+  }
+
+  function _activeConflictReceipt(repo, current) {
+    return repo.readConflict().then(saved => saved || root._conflictReceipt({tip: current.incomingTip,
+      version: current.upstreamVersion}, current.baseTip));
+  }
+
+  function resolveFile(key, rel, text, notify, tip) {
+    return _operation(key, repo => {
+      if (root._routesDraftConflict(key, tip))
+        return root._resolveDraftConflict(key, repo, root._activeDraftConflict(key, rel, tip), rel, text);
+      const current = root._activeConflict(key, rel, tip);
+      if (text !== null && typeof text !== "string")
         throw new Error(root._tr("errors.not-conflicted"));
-      return repo.resolve(rel, text).then(files => {
-        root._setConflict(key, {files, upstreamVersion: current.upstreamVersion});
+      return Promise.all([root._activeConflictReceipt(repo, current), repo.fileStages(rel)]).then(([receipt, stages]) => {
+        if (!stages)
+          throw new Error(root._tr("errors.not-conflicted"));
+        return repo.writeConflict(Repository.rememberResolution(receipt, rel, text, stages));
+      }).then(() => repo.resolve(rel, text)).then(files => {
+        root._setConflict(key, root._conflictStatus(current, files));
         return files;
       });
+    }, false, false, notify);
+  }
+
+  function _finishConflict(key, repo, notify) {
+    return repo.writeConflict(null).then(() => {
+      root._setConflict(key, null);
+      return root._resumeUpdate(key, repo, notify);
+    }).catch(error => {
+      root._setFlag("_paused", key, true);
+      throw error;
     });
   }
 
-  function completeMerge(key) {
+  function completeMerge(key, notify, tip) {
+    return _operation(key, repo => {
+      if (root._routesDraftConflict(key, tip))
+        return root._completeDraftConflict(key, repo, root._activeDraftConflict(key, undefined, tip));
+      const current = root._activeConflict(key, undefined, tip);
+      if (current.files.length)
+        throw new Error(root._tr("errors.unresolved"));
+      return repo.contains(current.incomingTip).then(included => included ? null : repo.complete())
+        .then(() => root._finishConflict(key, repo, notify));
+    }, false, false, notify);
+  }
+
+  function _cancelConflict(key, repo, receipt, merging) {
+    const waiting = receipt.waiting ? receipt : Object.assign({}, receipt, {waiting: true});
+    // Persist the exact incoming object before Git removes MERGE_HEAD.
+    const persist = receipt.waiting ? Promise.resolve() : repo.writeConflict(waiting);
+    return persist.then(() => {
+      root._setConflict(key, root._conflictStatus(waiting, []));
+      return merging ? repo.abort() : null;
+    }).then(() => root._selection[key]);
+  }
+
+  function abortMerge(key, notify, tip) {
+    return _operation(key, repo => {
+      if (root._routesDraftConflict(key, tip))
+        return root._abortDraftConflict(key, tip);
+      const current = root._activeConflict(key, undefined, tip);
+      return Promise.all([root._activeConflictReceipt(repo, current), repo.mergeHead()]).then(([receipt, merging]) => {
+        if (merging !== current.incomingTip)
+          throw new Error(root._tr("errors.not-conflicted"));
+        return root._cancelConflict(key, repo, receipt, merging);
+      });
+    }, false, false, notify);
+  }
+
+  function resumeMerge(key, notify, tip) {
     return _operation(key, repo => {
       root._activeFork(key);
-      const current = root.conflict(key);
-      if (!current || current.files.length)
-        throw new Error(root._tr("errors.unresolved"));
-      return repo.complete().then(() => {
-        root._meta(key, Object.assign({}, root._upstream[key], {merging: null}));
-        root._setConflict(key, null);
-        return root._resumeUpdate(key, repo).catch(error => {
-          root._setFlag("_paused", key, true);
-          throw error;
+      const current = root._gitConflict(key);
+      if (!current?.waiting || (tip !== undefined && current.incomingTip !== tip))
+        throw new Error(root._tr("errors.not-conflicted"));
+      return Promise.all([repo.readConflict(), repo.mergeHead(), repo.head()]).then(([receipt, merging, base]) => {
+        if (!receipt?.waiting || receipt.incomingTip !== current.incomingTip || (merging && merging !== receipt.incomingTip))
+          throw new Error(root._tr("errors.not-conflicted"));
+        return (merging ? repo.abort() : Promise.resolve()).then(() => repo.merge(receipt.incomingTip)).then(files => {
+          if (!files.length)
+            return root._finishConflict(key, repo, notify);
+          return repo.replayResolutions(receipt).then(resolutions => repo.unmerged().then(unresolved => {
+            const active = Object.assign({}, receipt, {baseTip: base, waiting: false, resolutions});
+            return repo.writeConflict(active).then(() => root._setConflict(key, root._conflictStatus(active, unresolved)));
+          }));
         });
       });
-    });
+    }, false, false, notify);
   }
 
-  function abortMerge(key) {
-    return _operation(key, repo => {
-      root._activeFork(key);
-      if (!root.conflict(key))
-        throw new Error(root._tr("errors.not-conflicted"));
-      return repo.abort().then(() => {
-        root._meta(key, Object.assign({}, root._upstream[key], {merging: null}));
-        root._setConflict(key, null);
-        return root._resumeUpdate(key, repo);
-      });
-    });
+  function _routesDraftConflict(key, tip) {
+    return !!_draftAlerts[key] || (typeof tip === "string" && tip.startsWith("draft-"));
+  }
+
+  function _abortDraftConflict(key, tip) {
+    const current = _draftAlerts[key];
+    if (!current || current.incomingTip !== tip)
+      throw new Error(root._tr("errors.not-conflicted"));
+    root._setDraftConflict(key, null);
+    return root.appliedDirectory(key);
   }
 }
