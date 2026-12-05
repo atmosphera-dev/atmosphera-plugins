@@ -310,6 +310,7 @@ Item {
           CodeEditor {
             anchors.fill: parent
             theme: root.theme
+            fileName: root.document?.file ?? ""
             visible: root.document?.text !== undefined
             sourceText: root.document?.text ?? ""
             diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null

@@ -9,8 +9,10 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import zlib
+from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -198,7 +200,7 @@ def check_edges(boxes):
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply")
+    live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply", "syntax")
     preview = live or args.case == "preview"
     seed(profile, catalog, keys, preview=preview, live_preview=live, workspace=args.case in ("workspace", "focus"))
     seed_editor_preferences(profile)
@@ -250,13 +252,20 @@ def run(args):
     (profile / "config" / "colorschemes").mkdir()
     socket, = Path("/run/user/1000").glob("niri.wayland-*.sock")
     env = dict(os.environ, HOME=str(profile / "home"), XDG_CONFIG_HOME=str(profile / "home" / ".config"),
-               XDG_RUNTIME_DIR=str(profile / "r"), XDG_CACHE_HOME=str(profile / "cache"),
+                XDG_CACHE_HOME=str(profile / "cache"),
                XDG_DATA_HOME=str(profile / "data"),
                XDG_STATE_HOME=str(profile / "state"), NIRI_SOCKET=str(socket),
                WAYLAND_DISPLAY=str(socket.parent / socket.name.split(".")[1]), QT_QPA_PLATFORM="wayland",
                ATMOSPHERA_CONFIG_DIR=str(profile / "config"), ATMOSPHERA_CACHE_DIR=str(profile / "cache"),
                ATMOSPHERA_STATE_DIR=str(profile / "state"), ATMOSPHERA_UPGRADELOG_URL="http://127.0.0.1:9")
     qs = ["qs", "--no-color", "-p", str(shell)]
+    launch_qs = qs
+    if args.syntax_mask:
+        # Keep the fixture's sudo identity check, input relay and compositor
+        # queries outside the mount namespace. Preserve the guest's mounts,
+        # including working device nodes; only the QML import is overlaid.
+        launch_qs = ["bwrap", "--die-with-parent", "--dev-bind", "/", "/",
+                      "--ro-bind", str(args.syntax_mask), "/usr/lib/qt6/qml/org/kde/syntaxhighlighting", "--", *qs]
 
     def ipc(*parts):
         result = command(*qs, "ipc", *parts, env=env)
@@ -353,19 +362,35 @@ def run(args):
 
     @contextmanager
     def launch(log):
-        with log.open("w") as handle:
-            process = subprocess.Popen([*qs, "-n"], env=env, stdout=handle, stderr=subprocess.STDOUT)
-            try:
-                yield process.pid
-            finally:
+        # Quickshell appends its instance path below XDG_RUNTIME_DIR; the
+        # long evidence/profile name must not consume the UNIX socket budget.
+        runtime = tempfile.mkdtemp(prefix="q.", dir=ROOT / "tmp")
+        previous_runtime = env.get("XDG_RUNTIME_DIR")
+        env["XDG_RUNTIME_DIR"] = runtime
+        process = None
+        print(f"FIXTURE IPC runtime: {runtime}")
+        try:
+            with log.open("w") as handle:
+                process = subprocess.Popen([*launch_qs, "-n"], env=env, stdout=handle, stderr=subprocess.STDOUT)
                 try:
-                    require(ipc("call", "m9Editor", "quit").returncode == 0, "fixture quit failed")
+                    yield process.pid
                 finally:
-                    require(process.wait(timeout=20) == 0, "fixture shell did not join cleanly")
-                    print("JOINED")
-                    if preview:
-                        require(REFUSED_CONSTRUCTION not in log.read_text(), "refused panel was constructed")
-                        print("PASS preview: refused panel completion marker absent through joined quit")
+                    try:
+                        require(ipc("call", "m9Editor", "quit").returncode == 0, "fixture quit failed")
+                    finally:
+                        require(process.wait(timeout=20) == 0, "fixture shell did not join cleanly")
+                        print("JOINED")
+                        if preview:
+                            require(REFUSED_CONSTRUCTION not in log.read_text(), "refused panel was constructed")
+                            print("PASS preview: refused panel completion marker absent through joined quit")
+        finally:
+            if previous_runtime is None:
+                del env["XDG_RUNTIME_DIR"]
+            else:
+                env["XDG_RUNTIME_DIR"] = previous_runtime
+            if process is None or process.poll() is not None:
+                shutil.rmtree(runtime)
+                print(f"REMOVED fixture IPC runtime: {runtime}")
 
     def cold_ready(log):
         until(lambda: "Configuration Loaded" in log.read_text() and call("m9Editor", "readiness") == "ready",
@@ -380,6 +405,13 @@ def run(args):
         action("focus-window", win)
         action("fullscreen-window", win)
         until(lambda: call("m9Editor", "fullscreen") == "true", "preview capture window is not fullscreen")
+        if args.case == "syntax":
+            def committed_fullscreen():
+                return next((row for row in windows() if row["id"] == win and row["is_focused"]
+                             and row["layout"]["window_size"] == [1920, 1080]), None)
+
+            window = until(committed_fullscreen, "niri did not commit the focused 1920x1080 editor")
+            print(f"NIRI syntax window: id={win} size={window['layout']['window_size']}")
         return win
 
     def recover_after_join(first_pid, recovery):
@@ -579,6 +611,9 @@ def run(args):
         require(not workspace_failures, f"M9_WORKSPACE_MOCK: {', '.join(workspace_failures)}")
         print("PASS workspace mock: header, canvas, four bars, central islands and pointer selection")
         return
+    if args.case == "syntax":
+        require("org.kde.syntaxhighlighting" not in log.read_text(), "optional import leaked into shell diagnostics")
+        check_syntax_colors(args.syntax_plain, json.loads((profile / "syntax.json").read_text()))
     if recovery:
         recover_after_join(first_pid, recovery)
     if args.case in ("files", "apply") and args.expect == "green" and not args.files_raw:
@@ -1405,20 +1440,23 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
             f"missing completion marker or an out-of-owner/refused view appeared: {state}")
     require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
             "preview changed installed/native state")
-    boxes = until(lambda: probe_json("refusalGeometry"), "refused pane has no visible caption")
-    _, _, pane_width, pane_height = boxes["pane"]
-    x, y, width, height = boxes["caption"]
-    delta = (x + width / 2 - pane_width / 2, y + height / 2 - pane_height / 2)
-    require(width > 0 and height > 0 and abs(delta[0]) <= 0.5, f"refusal caption is not horizontally centered: {boxes}")
-    require(delta[1] > 0.5 if args.expect == "old-caption" else abs(delta[1]) <= 0.5,
-            f"unexpected refusal caption vertical offset {delta[1]}: {boxes}")
-    (profile / "refusal-geometry.json").write_text(json.dumps(boxes) + "\n")
-    print(f"PASS refusal caption ({args.expect}): center offset {delta}")
-    capture("live-preview", win)
-    if args.capture:
-        pixels = command("magick", str(profile / "live-preview.png"), "-fill", "black", "+opaque", "#ba187c",
-                         "-fill", "white", "-opaque", "#ba187c", "-format", "%[fx:mean*w*h]", "info:", check=True)
-        require(float(pixels.stdout) > 1000, "admitted panel pixels missing from output")
+    if args.case != "syntax":
+        # The preview regressions own the caption and its geometry. The syntax
+        # case proves its render in the source pane, not the refusal placeholder.
+        boxes = until(lambda: probe_json("refusalGeometry"), "refused pane has no laid-out caption")
+        _, _, pane_width, pane_height = boxes["pane"]
+        x, y, width, height = boxes["caption"]
+        delta = (x + width / 2 - pane_width / 2, y + height / 2 - pane_height / 2)
+        require(abs(delta[0]) <= 0.5, f"refusal caption is not horizontally centered: {boxes}")
+        require(delta[1] > 0.5 if args.expect == "old-caption" else abs(delta[1]) <= 0.5,
+                f"unexpected refusal caption vertical offset {delta[1]}: {boxes}")
+        (profile / "refusal-geometry.json").write_text(json.dumps(boxes) + "\n")
+        print(f"PASS refusal caption ({args.expect}): center offset {delta}")
+        capture("live-preview", win)
+        if args.capture:
+            pixels = command("magick", str(profile / "live-preview.png"), "-fill", "black", "+opaque", "#ba187c",
+                             "-fill", "white", "-opaque", "#ba187c", "-format", "%[fx:mean*w*h]", "info:", check=True)
+            require(float(pixels.stdout) > 1000, "admitted panel pixels missing from output")
     if args.case == "code-tabs":
         check_code_tabs(args, call, win, capture, profile, owner, action, geometry)
     files_mock = []
@@ -1429,6 +1467,8 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
         recovery = check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before)
     if args.case == "apply":
         files_mock = check_apply_readback(call, probe_json, profile, owner, observe_promotion, before, win, capture)
+    if args.case == "syntax":
+        check_syntax(call, probe_json, win, capture, profile, owner)
     if args.case in ("code-tabs", "files"):
         require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
                 "opening source changed installed/native state")
@@ -1445,17 +1485,111 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
     return recovery, files_mock
 
 
+def glyph_colors(frame, box):
+    x, y, width, height = box
+    require(x >= 0 and y >= 0 and width > 0 and height > 0, f"invalid glyph box: {box}")
+    pixels = subprocess.run(["magick", str(frame), "-crop", f"{width}x{height}+{x}+{y}",
+                             "-depth", "8", "rgb:-"], check=True, capture_output=True, timeout=5).stdout
+    require(len(pixels) == width * height * 3, f"clipped glyph box: {box}")
+    colors = Counter(zip(pixels[::3], pixels[1::3], pixels[2::3]))
+    return strongest_glyph_color(colors)
+
+
+def strongest_glyph_color(colors):
+    background = colors.most_common(1)[0][0]
+    # With LCD antialiasing, the red, green and blue glyph coverages can
+    # peak at different pixels. Estimate the ink one channel at a time;
+    # require support beyond isolated pixels rather than choosing a fringe.
+    support = max(2, sum(colors.values()) // 100)
+    ink = []
+    for channel, backdrop in enumerate(background):
+        histogram = Counter()
+        for rgb, count in colors.items():
+            histogram[rgb[channel]] += count
+        count = 0
+        for value in sorted(histogram, key=lambda v: abs(v - backdrop), reverse=True):
+            count += histogram[value]
+            if count >= support:
+                ink.append(value)
+                break
+    require(sum(abs(a - b) for a, b in zip(ink, background)) >= 48, "glyph box contains no readable text")
+    return tuple(ink)
+
+
+def check_syntax(call, probe_json, win, capture, profile, owner):
+    plugin = "playground-example-clock"
+    key = f"{owner.split(':', 1)[0]}:{plugin}"
+    file = "SpecialPanel.qml"
+    installed = profile / "config" / "plugins" / key / "1.0.0" / file
+    source = installed.read_text()
+    open_draft_source(call, probe_json, key, file, source)
+
+    def laid_out_source():
+        exact = exact_draft_source(probe_json, key, file, source) or {}
+        boxes = exact.get("boxes")
+        return exact if boxes and all(width > 0 and height > 0 for _, _, width, height in boxes) else None
+
+    state = until(laid_out_source, "syntax source pane did not acquire positive geometry after niri committed fullscreen")
+    print(f"GEOMETRY syntax editor: {state['boxes']}")
+    check_code_geometry(state)
+    lines = "\n".join(str(i) for i in range(1, source.count("\n") + 2))
+    require(not state["readOnly"] and state["gutter"] == lines and state["tabs"] == 1,
+            "syntax fixture did not render editable source and its exact gutter")
+    point = probe_json("syntaxState")
+    require(point and all(point["tokens"]),
+            f"unexpected source before edit: {point}")
+    capture("syntax-source", win)
+    result = {"boxes": state["boxes"], "tokens": point["tokens"],
+              "colors": [glyph_colors(profile / "syntax-source.png", box) for box in point["tokens"]]}
+    (profile / "syntax.json").write_text(json.dumps(result) + "\n")
+    print(f"PASS syntax prerequisites: exact installed text, editable control, gutter and rendered glyph samples {result['colors']}")
+
+    x, y, _, _ = state["boxes"][-1]
+    click_fixture_point((round(x + 8), round(y + 8)))
+    until(lambda: probe_json("sourceTabState")["sourceFocused"], "native click did not focus source")
+    fixture_input("key", "ctrl-home")
+    fixture_input("key", "spc")
+    edited = until(lambda: exact_draft_source(probe_json, key, file, " " + source), "native edit did not reach the document")
+    require(edited["gutter"] == lines, "native edit changed the gutter")
+    capture("syntax-edited", win)
+    fixture_input("key", "ctrl-z")
+    restored = until(lambda: exact_draft_source(probe_json, key, file, source), "native undo did not restore the document")
+    require(restored["gutter"] == lines, "native undo changed the gutter")
+    require(installed.read_text() == source, "syntax edit changed installed source")
+    print("PASS syntax editing: native edit and undo, gutter and installed source unchanged")
+
+
+def check_syntax_colors(plain_path, result):
+    def separated(first, second):
+        return max(abs(a - b) for a, b in zip(first, second)) > 20
+
+    if plain_path is None:
+        require(not separated(*result["colors"]), f"plain editor has unlike token colors: {result}")
+        return
+    plain = json.loads(plain_path.read_text())
+    require(plain["tokens"] == result["tokens"] and plain["boxes"] == result["boxes"],
+            f"paired capture moved editor geometry: plain={plain}, present={result}")
+    colors = result["colors"]
+    require(separated(*colors) and all(separated(color, other) for color, other in zip(colors, plain["colors"])),
+            f"M9_SYNTAX_COLORS_MISSING: keyword and string did not acquire separate glyph colors: plain={plain['colors']}, present={colors}")
+    print(f"PASS syntax colors: keyword and string differ from plain at unchanged geometry: {colors}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus"), default="window")
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "syntax"), default="window")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
     parser.add_argument("--files-raw", action="store_true", help="measure Files/Apply visuals but gate only existing functional behavior")
+    parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
+    parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     args = parser.parse_args()
+    if args.case == "syntax" and (not args.capture or args.expect != "green"):
+        parser.error("--case syntax requires --capture and --expect green")
     if args.expect == "no-library" and args.case != "window":
         parser.error("no-library requires --case window")
     if (args.expect == "no-files" and args.case != "files") or (args.case == "files" and args.expect not in ("no-files", "green")):
@@ -1467,6 +1601,10 @@ def main():
     dmi = command("sudo", "-n", "cat", "/sys/class/dmi/id/product_uuid", check=True).stdout.strip()
     require(dmi == args.guest_uuid, "wrong guest identity")
     require(args.output.is_relative_to(ROOT / "runs"), "output must be in the guest runs directory")
+    if args.syntax_mask is not None:
+        args.syntax_mask = args.syntax_mask.resolve(strict=True)
+        require(args.case == "syntax" and args.syntax_plain is None and args.syntax_mask.is_relative_to(ROOT / "tmp")
+                and args.syntax_mask.is_dir() and not any(args.syntax_mask.iterdir()), "invalid syntax module mask")
     args.output.mkdir(mode=0o700)
     run(args)
 

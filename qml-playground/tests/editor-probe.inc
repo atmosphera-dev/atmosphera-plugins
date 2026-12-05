@@ -280,10 +280,10 @@
       const workspace = win["previewOwner"];
       const refused = editorFixture.engine().editorPlugins()[1].pluginId;
       const frame = workspace?.frames.get(refused)?.values().next().value;
-      if (!frame)
+      if (!frame?.visible || frame.width <= 0 || frame.height <= 0)
         return "null";
       const label = frame.children.find(item => item.visible && item["text"] === "No live preview. Click to edit.");
-      if (!label || frame.attempt.status !== "static-refusal" || frame.attempt.serving)
+      if (!label || label.width <= 0 || label.height <= 0 || frame.attempt.status !== "static-refusal" || frame.attempt.serving)
         return "null";
       const offset = label.mapToItem(frame, 0, 0);
       const point = frame.mapToItem(win.contentItem, 0, 0);
@@ -319,7 +319,24 @@
          tabLabel: editorFixture.find(tabs?.currentItem, "playgroundSourceTab")?.text ?? tabs?.currentItem?.text,
          selected,
          readOnly: editor?.readOnly, sourceFocused: !!editor?.activeFocus, gutter: gutter?.text,
-        boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, band, gutter, editor].map(box) : null});
+         boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, band, gutter, editor].map(box) : null});
+    }
+    function syntaxState(): string {
+      const win = editorFixture.window();
+      const edit = editorFixture.find(win.contentItem, "playgroundCodeText");
+      if (!win.fullscreen || !edit?.visible)
+        return "null";
+      const tokens = ["import", '"Fixture calendar"'];
+      const boxes = tokens.map(token => {
+        const index = edit.text.indexOf(token);
+        if (index < 0)
+          return null;
+        const start = edit.positionToRectangle(index);
+        const end = edit.positionToRectangle(index + token.length);
+        const point = edit.mapToItem(win.contentItem, start.x, start.y);
+        return [Math.round(point.x), Math.round(point.y), Math.round(end.x - start.x), Math.round(start.height)];
+      });
+      return JSON.stringify({tokens: boxes});
     }
     function filesTarget(): string {
       const win = editorFixture.window();

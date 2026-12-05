@@ -1,6 +1,8 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import "Documents.js" as Documents
+import "SyntaxHighlighting.js" as SyntaxHighlighting
 
 Flickable {
   id: root
@@ -8,6 +10,7 @@ Flickable {
   objectName: "playgroundCodeViewport"
 
   required property var theme
+  required property string fileName
   required property string sourceText
   required property var diagnostic
   signal textEdited(string text)
@@ -68,6 +71,8 @@ Flickable {
       selectedTextColor: root.theme.mOnPrimary
       text: root.sourceText
       onTextChanged: if (text !== root.sourceText) root.textEdited(text)
+      Component.onCompleted: SyntaxHighlighting.attachHighlighter(source,
+        Qt.binding(() => root.fileName), Qt.binding(() => root.theme.mSurface))
     }
   }
 }
