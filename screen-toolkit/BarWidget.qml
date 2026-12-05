@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Modules.Bar.Extras
 import qs.Services.UI
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property ShellScreen screen
     property string widgetId: ""
@@ -37,9 +37,9 @@ Item {
     }
     Rectangle {
         visible: root._isRecording
-        width: 8; height: 8; radius: Style.radiusXXS
-        color: AtmoColor.mError
-        anchors { top: pill.top; right: pill.right; topMargin: Style.marginXS; rightMargin: Style.marginXS }
+        width: 8; height: 8; radius: root.theme.radiusXXS
+        color: root.theme.mError
+        anchors { top: pill.top; right: pill.right; topMargin: root.theme.marginXS; rightMargin: root.theme.marginXS }
         SequentialAnimation on opacity {
             running: root._isRecording; loops: Animation.Infinite
             NumberAnimation { to: 0.3; duration: 600 }

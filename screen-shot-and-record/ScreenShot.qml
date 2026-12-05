@@ -8,6 +8,7 @@ import qs.Widgets
 import QtQuick.Layouts
 
 PanelWindow {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property var actionPolicy: null
@@ -112,7 +113,7 @@ PanelWindow {
     property real regionY: Math.min(dragStartY, draggingY)
     property real regionWidth: Math.abs(draggingX - dragStartX)
     property real regionHeight: Math.abs(draggingY - dragStartY)
-    readonly property real uiScale: Style.uiScaleRatio
+    readonly property real uiScale: root.theme.uiScaleRatio
     property var targetMeta: root
     property var onNonRecordingStart: null
     property var resolveFallbackRegion: null
@@ -156,6 +157,7 @@ PanelWindow {
     }
 
     ScreenShotOverlayCommon {
+        theme: root.theme
         host: root
     }
 

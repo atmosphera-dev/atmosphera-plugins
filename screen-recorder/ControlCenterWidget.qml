@@ -2,9 +2,9 @@
 import QtQuick
 import Quickshell
 import qs.Widgets
-import qs.Commons
 
 AtmoIconButton {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     tooltipApi: pluginApi
     property ShellScreen screen
@@ -14,8 +14,8 @@ AtmoIconButton {
     enabled: mainInstance?.isAvailable ?? false
     icon: "camera-video"
     tooltipText: mainInstance?.buildTooltip()
-    colorFg: mainInstance?.isRecording ? AtmoColor.mOnPrimary : (mainInstance?.isReplaying ? AtmoColor.mSecondary : AtmoColor.mPrimary)
-    colorBg: mainInstance?.isRecording ? AtmoColor.mPrimary : (mainInstance?.isReplaying ? Qt.alpha(AtmoColor.mSecondary, 0.25) : Style.capsuleColor)
+    colorFg: mainInstance?.isRecording ? root.theme.mOnPrimary : (mainInstance?.isReplaying ? root.theme.mSecondary : root.theme.mPrimary)
+    colorBg: mainInstance?.isRecording ? root.theme.mPrimary : (mainInstance?.isReplaying ? Qt.alpha(root.theme.mSecondary, 0.25) : root.theme.capsuleColor)
     function prepareCapture(onPrepared) {
         return pluginApi?.prepareCapture?.(root, onPrepared) ?? false;
     }

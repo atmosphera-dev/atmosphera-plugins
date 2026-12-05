@@ -2148,7 +2148,7 @@
       "author": "Kermut572",
       "description": "A simple plugin that fetches the current, past, and future weeks menu for UCLouvain's Restaurants Universitaires",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "Panel"
@@ -2165,7 +2165,7 @@
       "author": "spiros132",
       "description": "A plugin that allows you to have multiple setups for your desktop widgets based on the wallpaper.",
       "license": "MIT",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "tags": [
         "Fun",
         "System"
@@ -2182,7 +2182,7 @@
       "author": "Noctalia Team",
       "description": "Hardware-accelerated screen recording using gpu-screen-recorder with customizable video and audio settings",
       "license": "MIT",
-      "version": "1.3.20",
+      "version": "1.3.21",
       "tags": [
         "Bar",
         "Utility"
@@ -2199,7 +2199,7 @@
       "author": "Pulsar",
       "description": "A screenshot plugin with OCR, Google Lens integration, and screen recording. Supports Sway, Hyprland and MangoWM.",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "tags": [
         "Bar",
         "Panel",
@@ -2219,7 +2219,7 @@
       "author": "ycf-anon",
       "description": "A set of screen tools: color picker, annotate, record, pin, OCR, QR scanner, palette, measure, and webcam mirror (deps: README).",
       "license": "MIT",
-      "version": "1.3.17",
+      "version": "1.3.18",
       "tags": [
         "Panel",
         "Bar",
@@ -2238,7 +2238,7 @@
       "author": "mewmewmemw",
       "description": "Hotkey-driven region screencast that produces an animated GIF and copies it to the clipboard. Bar pill turns red while recording. Backed by wf-recorder + gifski.",
       "license": "MIT",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "tags": [
         "Bar",
         "Recording",
@@ -2260,7 +2260,7 @@
       "author": "Cleboost",
       "description": "Quick screenshot button in bar for Hyprland, Sway, and Niri",
       "license": "MIT",
-      "version": "1.2.13",
+      "version": "1.2.14",
       "tags": [
         "Bar",
         "Utility"
@@ -2277,7 +2277,7 @@
       "author": "Archlexx",
       "description": "Save, load, and manage Noctalia configuration profiles.",
       "license": "MIT",
-      "version": "1.0.23",
+      "version": "1.0.24",
       "tags": [
         "Bar",
         "Theming",
@@ -2296,7 +2296,7 @@
       "author": "onez3r0",
       "description": "Floating OSD that displays keyboard input in real-time via evtest.",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Indicator",
         "System"
@@ -2313,7 +2313,7 @@
       "author": "fusuyfusuy",
       "description": "A simple note taking plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -2331,7 +2331,7 @@
       "author": "tui",
       "description": "A bongo cat that sits in your bar and slaps when you type.",
       "license": "MIT",
-      "version": "0.8.12",
+      "version": "0.8.13",
       "tags": [
         "Bar",
         "Audio",
@@ -2349,7 +2349,7 @@
       "author": "yhordi45",
       "description": "A full-screen power menu for Noctalia Shell, inspired by the wlogout design.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -2369,7 +2369,7 @@
       "author": "Qholin",
       "description": "Configurable Hyprland special workspaces indicator for the bar.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "Bar",
         "Productivity",
@@ -2387,7 +2387,7 @@
       "author": "suvi",
       "description": "Control spotify_player from a bar widget.",
       "license": "GPL 3.0",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "tags": [
         "Bar",
         "Panel",
@@ -2406,7 +2406,7 @@
       "author": "blackteaextract",
       "description": "Toggle the Squeekboard on-screen keyboard with live availability detection, hover icons, and configurable settings. Note: This plugin is deprecated and got consolidated in osk-toggle.",
       "license": "MIT",
-      "version": "1.1.10",
+      "version": "1.1.11",
       "tags": [
         "System",
         "Bar",
@@ -2424,7 +2424,7 @@
       "author": "adriamartin91",
       "description": "Manage SSH connections from ~/.ssh/config with active session detection and launcher integration.",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Panel",
@@ -2444,7 +2444,7 @@
       "author": "sapjax",
       "description": "A local quick notes plugin with Markdown support.",
       "license": "MIT",
-      "version": "0.0.18",
+      "version": "0.0.19",
       "tags": [
         "Bar",
         "Panel",
@@ -2462,7 +2462,7 @@
       "author": "Pir0c0pter0",
       "description": "Theme-aware Syncthing status plugin with bar and panel integration",
       "license": "MIT",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "tags": [
         "Bar",
         "Panel",
@@ -2481,7 +2481,7 @@
       "author": "Simon",
       "description": "Shows Distribution, Kernel, Uptime and IP addresses.",
       "license": "MIT",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "tags": [
         "Desktop",
         "System"
@@ -2490,7 +2490,7 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minNoctaliaVersion": "4.6.6",
-      "minAtmospheraVersion": "0.8.0"
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "tailscale",
@@ -2498,7 +2498,7 @@
       "author": "nineluj",
       "description": "Show Tailscale status in the menu bar and send/receive files via Taildrop.",
       "license": "MIT",
-      "version": "1.5.16",
+      "version": "1.5.17",
       "tags": [
         "Bar",
         "Network",

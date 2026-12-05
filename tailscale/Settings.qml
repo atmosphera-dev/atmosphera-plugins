@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,7 +14,7 @@ ColumnLayout {
     Layout.fillWidth: true
     text: root.pluginApi?.tr("settings.shared-effect") || ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
+    color: root.theme.mOnSurfaceVariant
   }
   readonly property var refreshIntervalField: pluginApi?.field("refreshInterval") ?? null
   readonly property var compactModeField: pluginApi?.field("compactMode") ?? null
@@ -50,18 +51,18 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   // Title section
   NText {
     text: pluginApi?.tr("settings.title")
-    font.pointSize: Style.fontSizeXL
+    font.pointSize: root.theme.fontSizeXL
     font.bold: true
   }
 
   NText {
     text: pluginApi?.tr("settings.description")
-    color: AtmoColor.mSecondary
+    color: root.theme.mSecondary
     Layout.fillWidth: true
     wrapMode: Text.Wrap
   }
@@ -69,8 +70,8 @@ ColumnLayout {
   // Refresh interval section
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {
@@ -95,8 +96,8 @@ ColumnLayout {
   // Display options section
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {
@@ -194,8 +195,8 @@ ColumnLayout {
   // Authentication section
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {
@@ -218,8 +219,8 @@ ColumnLayout {
   // Terminal section
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {
@@ -274,8 +275,8 @@ ColumnLayout {
   // Peer action section
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {
@@ -312,8 +313,8 @@ ColumnLayout {
   // Taildrop section
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NLabel {

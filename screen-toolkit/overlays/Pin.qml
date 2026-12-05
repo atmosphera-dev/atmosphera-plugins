@@ -5,17 +5,17 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Widgets
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
     property var pluginApi: null
     property int _nextPinId: 0
     property int _maskVersion: 0
     property bool _dragActive: false
     // Derived from Style so all sizing scales with the user's UI scale/density settings
-    readonly property int _stripBtnSize: Style.baseWidgetSize - Style.marginXS - Style.borderS
-    readonly property int _stripDivH:    Style.marginXL
+    readonly property int _stripBtnSize: root.theme.baseWidgetSize - root.theme.marginXS - root.theme.borderS
+    readonly property int _stripDivH:    root.theme.marginXL
     ListModel { id: pinsModel }
     readonly property bool hasPins: pinsModel.count > 0
     readonly property int  maxPins: 16
@@ -146,6 +146,7 @@ Item {
                         }
                     }
                     component ResizeCorner: MouseArea {
+                        property var theme
                         id: rc
                         property int mode: 0   // 0=BR  1=BL  2=TR  3=TL
                         width: 24; height: 24
@@ -185,7 +186,7 @@ Item {
                         }
                         Rectangle {
                             anchors.centerIn: parent
-                            width: Style.marginXS * 2; height: Style.marginXS * 2; radius: Style.marginXXS
+                            width: rc.theme.marginXS * 2; height: rc.theme.marginXS * 2; radius: rc.theme.marginXXS
                             color: Qt.rgba(1,1,1,0.9)
                             opacity: rc.containsMouse || rc.pressed ? 1.0 : 0.3
                             Behavior on opacity { NumberAnimation { duration: 120 } }
@@ -194,10 +195,10 @@ Item {
                     Rectangle {
                         id: pinCard
                         anchors.fill: parent
-                        radius:       Style.radiusL
+                        radius:       root.theme.radiusL
                         color:        "transparent"
                         border.color: cardHover.hovered ? Qt.rgba(1,1,1,0.28) : Qt.rgba(1,1,1,0.07)
-                        border.width: Style.capsuleBorderWidth
+                        border.width: root.theme.capsuleBorderWidth
                         clip:         true
                         opacity:      pinDelegate.pinOpacity
                         Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -238,10 +239,10 @@ Item {
                             fillMode:     pinDelegate.resolveFillMode(pinDelegate.fillMode)
                         }
                         Column {
-                            anchors.centerIn: parent; spacing: Style.marginS
+                            anchors.centerIn: parent; spacing: root.theme.marginS
                             visible: pinDelegate.pinImgPath === ""
-                            AtmoIcon { anchors.horizontalCenter: parent.horizontalCenter; icon: "photo-off"; color: AtmoColor.mOnSurfaceVariant }
-                            NText { anchors.horizontalCenter: parent.horizontalCenter; text: root.pluginApi?.tr("pin.noFile"); color: AtmoColor.mOnSurfaceVariant; pointSize: Style.fontSizeXS }
+                            AtmoIcon { anchors.horizontalCenter: parent.horizontalCenter; icon: "photo-off"; color: root.theme.mOnSurfaceVariant }
+                            NText { anchors.horizontalCenter: parent.horizontalCenter; text: root.pluginApi?.tr("pin.noFile"); color: root.theme.mOnSurfaceVariant; pointSize: root.theme.fontSizeXS }
                         }
                         HoverHandler { id: cardHover }
                         MouseArea {
@@ -291,15 +292,15 @@ Item {
                             id: controlStrip
                             anchors.bottom:           parent.bottom
                             anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottomMargin:     Style.marginM
-                            width:  stripRow.implicitWidth + Style.marginM * 2
-                            height: 36; radius: Style.radiusL
+                            anchors.bottomMargin:     root.theme.marginM
+                            width:  stripRow.implicitWidth + root.theme.marginM * 2
+                            height: 36; radius: root.theme.radiusL
                             color:  Qt.rgba(0,0,0,0.55); z: 3
                             opacity: (cardHover.hovered || pinDelegate._ctxOpen) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 150 } }
                             Row {
                                 id: stripRow
-                                anchors.centerIn: parent; spacing: Style.marginS
+                                anchors.centerIn: parent; spacing: root.theme.marginS
                                 AtmoIcon { icon: "brightness-half"; color: Qt.rgba(1,1,1,0.7); scale: 0.8; anchors.verticalCenter: parent.verticalCenter }
                                 Item {
                                     width: 88; height: controlStrip.height
@@ -308,7 +309,7 @@ Item {
                                         id: opTrack
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width
-                                        height: Style.marginXS + Style.marginXXXS; radius: Style.radiusXXXS
+                                        height: root.theme.marginXS + root.theme.marginXXXS; radius: root.theme.radiusXXXS
                                         color: Qt.rgba(1,1,1,0.25)
                                         Rectangle {
                                             width:  opTrack.width * pinDelegate.pinOpacity
@@ -318,9 +319,9 @@ Item {
                                     }
                                     Rectangle {
                                         anchors.verticalCenter: opTrack.verticalCenter
-                                        width: Style.marginL; height: Style.marginL
-                                        radius: Math.round(Style.marginL / 2); color: "white"
-                                        border.color: Qt.rgba(0,0,0,0.3); border.width: Style.capsuleBorderWidth
+                                        width: root.theme.marginL; height: root.theme.marginL
+                                        radius: Math.round(root.theme.marginL / 2); color: "white"
+                                        border.color: Qt.rgba(0,0,0,0.3); border.width: root.theme.capsuleBorderWidth
                                         x: opTrack.width * pinDelegate.pinOpacity - width / 2
                                         Behavior on x { NumberAnimation { duration: 50 } }
                                     }
@@ -340,7 +341,7 @@ Item {
                                         onReleased: root.updatePin(pinDelegate._myIndex, { pinOpacity: pinDelegate.pinOpacity })
                                     }
                                 }
-                                Rectangle { width: Style.borderS; height: root._stripDivH; radius: Style.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter }
+                                Rectangle { width: root.theme.borderS; height: root._stripDivH; radius: root.theme.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter }
                                 Rectangle {
                                     width: root._stripBtnSize; height: root._stripBtnSize; radius: root._stripBtnSize / 2
                                     visible: pinDelegate.fileType === "video" || pinDelegate.fileType === "gif"
@@ -373,7 +374,7 @@ Item {
                                         onExited:  root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
-                                Rectangle { width: Style.borderS; height: root._stripDivH; radius: Style.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: pinDelegate.fileType === "video" }
+                                Rectangle { width: root.theme.borderS; height: root._stripDivH; radius: root.theme.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: pinDelegate.fileType === "video" }
                                 Rectangle {
                                     width: root._stripBtnSize; height: root._stripBtnSize; radius: root._stripBtnSize / 2
                                     visible: pinDelegate.fileType !== "video"
@@ -399,7 +400,7 @@ Item {
                                         onExited: root.pluginApi?.hideTooltip?.(parent)
                                     }
                                 }
-                                Rectangle { width: Style.borderS; height: root._stripDivH; radius: Style.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: pinDelegate.fileType !== "video" }
+                                Rectangle { width: root.theme.borderS; height: root._stripDivH; radius: root.theme.borderS; color: Qt.rgba(1,1,1,0.25); anchors.verticalCenter: parent.verticalCenter; visible: pinDelegate.fileType !== "video" }
                                 Rectangle {
                                     width: root._stripBtnSize; height: root._stripBtnSize; radius: root._stripBtnSize / 2
                                     color: closeMA.containsMouse ? Qt.rgba(1,1,1,0.2) : "transparent"
@@ -414,10 +415,18 @@ Item {
                                 }
                             }
                         }
-                        ResizeCorner { mode: 0; anchors.bottom: parent.bottom; anchors.right: parent.right }
-                        ResizeCorner { mode: 1; anchors.bottom: parent.bottom; anchors.left:  parent.left  }
-                        ResizeCorner { mode: 2; anchors.top:    parent.top;    anchors.right: parent.right }
-                        ResizeCorner { mode: 3; anchors.top:    parent.top;    anchors.left:  parent.left  }
+                        ResizeCorner {
+                          theme: root.theme
+                          mode: 0; anchors.bottom: parent.bottom; anchors.right: parent.right }
+                        ResizeCorner {
+                          theme: root.theme
+                          mode: 1; anchors.bottom: parent.bottom; anchors.left:  parent.left  }
+                        ResizeCorner {
+                          theme: root.theme
+                          mode: 2; anchors.top:    parent.top;    anchors.right: parent.right }
+                        ResizeCorner {
+                          theme: root.theme
+                          mode: 3; anchors.top:    parent.top;    anchors.left:  parent.left  }
                     } // pinCard
                     Item {
                         id: ctxMenu
@@ -438,26 +447,28 @@ Item {
                         Rectangle {
                             id: menuRect
                             x: ctxMenu.openX; y: ctxMenu.openY
-                            implicitWidth:  menuCol.implicitWidth  + Style.marginS * 2
-                            implicitHeight: menuCol.implicitHeight + Style.marginS * 2
+                            implicitWidth:  menuCol.implicitWidth  + root.theme.marginS * 2
+                            implicitHeight: menuCol.implicitHeight + root.theme.marginS * 2
                             width: implicitWidth; height: implicitHeight
-                            radius: Style.radiusM; color: AtmoColor.mSurface
-                            border.color: Qt.rgba(1,1,1,0.12); border.width: Style.capsuleBorderWidth
+                            radius: root.theme.radiusM; color: root.theme.mSurface
+                            border.color: Qt.rgba(1,1,1,0.12); border.width: root.theme.capsuleBorderWidth
                             Column {
                                 id: menuCol
-                                anchors { left: parent.left; right: parent.right; top: parent.top; margins: Style.marginS }
-                                spacing: Style.marginXS
+                                anchors { left: parent.left; right: parent.right; top: parent.top; margins: root.theme.marginS }
+                                spacing: root.theme.marginXS
                                 component MenuItem: Rectangle {
+                                    id: themeMenuItem
+                                    property var theme
                                     property string mIcon: ""; property string mLabel: ""; property bool mEnabled: true
                                     signal activated()
-                                    width: parent.width; height: 32; radius: Style.radiusS
-                                    color:   miMA.containsMouse && mEnabled ? AtmoColor.mHover : "transparent"
+                                    width: parent.width; height: 32; radius: themeMenuItem.theme.radiusS
+                                    color:   miMA.containsMouse && mEnabled ? themeMenuItem.theme.mHover : "transparent"
                                     opacity: mEnabled ? 1.0 : 0.38
                                     Row {
-                                        anchors { fill: parent; leftMargin: Style.marginS; rightMargin: Style.marginS }
-                                        spacing: Style.marginS
-                                        AtmoIcon { icon: mIcon;  color: AtmoColor.mOnSurface; scale: 0.85; anchors.verticalCenter: parent.verticalCenter }
-                                        NText { text: mLabel; color: AtmoColor.mOnSurface; pointSize: Style.fontSizeS; anchors.verticalCenter: parent.verticalCenter }
+                                        anchors { fill: parent; leftMargin: themeMenuItem.theme.marginS; rightMargin: themeMenuItem.theme.marginS }
+                                        spacing: themeMenuItem.theme.marginS
+                                        AtmoIcon { icon: mIcon;  color: themeMenuItem.theme.mOnSurface; scale: 0.85; anchors.verticalCenter: parent.verticalCenter }
+                                        NText { text: mLabel; color: themeMenuItem.theme.mOnSurface; pointSize: themeMenuItem.theme.fontSizeS; anchors.verticalCenter: parent.verticalCenter }
                                     }
                                     MouseArea {
                                         id: miMA; anchors.fill: parent
@@ -466,22 +477,26 @@ Item {
                                     }
                                 }
                                 MenuItem {
+                                    theme: root.theme
                                     mIcon: "aspect-ratio";    mLabel: root.pluginApi?.tr("pin.fillFit")
                                     mEnabled: pinDelegate.fillMode !== "fit";     visible: pinDelegate.fileType !== "video"
                                     onActivated: root.updatePin(pinDelegate._myIndex, { fillMode: "fit" })
                                 }
                                 MenuItem {
+                                    theme: root.theme
                                     mIcon: "crop";            mLabel: root.pluginApi?.tr("pin.fillCrop")
                                     mEnabled: pinDelegate.fillMode !== "crop";    visible: pinDelegate.fileType !== "video"
                                     onActivated: root.updatePin(pinDelegate._myIndex, { fillMode: "crop" })
                                 }
                                 MenuItem {
+                                    theme: root.theme
                                     mIcon: "arrows-maximize"; mLabel: root.pluginApi?.tr("pin.fillStretch")
                                     mEnabled: pinDelegate.fillMode !== "stretch"; visible: pinDelegate.fileType !== "video"
                                     onActivated: root.updatePin(pinDelegate._myIndex, { fillMode: "stretch" })
                                 }
                                 Rectangle { width: parent.width; height: 1; color: Qt.rgba(1,1,1,0.08); visible: pinDelegate.fileType !== "video" }
                                 MenuItem {
+                                    theme: root.theme
                                     mIcon: "x"; mLabel: root.pluginApi?.tr("pin.close")
                                     onActivated: root.removePin(pinDelegate._myIndex)
                                 }

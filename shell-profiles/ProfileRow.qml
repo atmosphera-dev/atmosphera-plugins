@@ -6,6 +6,7 @@ import qs.Services.UI
 import qs.Widgets
 
 NBox {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property string profileName: ""
@@ -29,8 +30,8 @@ NBox {
   }
 
   Layout.fillWidth: true
-  Layout.leftMargin: Style.borderS
-  Layout.rightMargin: Style.borderS
+  Layout.leftMargin: root.theme.borderS
+  Layout.rightMargin: root.theme.borderS
   implicitHeight: savedAtFormatted !== "" ? 60 : 48
 
   // Active profile left accent bar
@@ -38,15 +39,15 @@ NBox {
     anchors.left: parent.left
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    anchors.leftMargin: -Style.borderS
+    anchors.leftMargin: -root.theme.borderS
     width: 3
-    radius: Style.radiusXS
-    color: AtmoColor.mPrimary
+    radius: root.theme.radiusXS
+    color: root.theme.mPrimary
     visible: root.isActive
 
     Behavior on opacity {
       NumberAnimation {
-        duration: Style.animationFast
+        duration: root.theme.animationFast
       }
     }
   }
@@ -80,25 +81,25 @@ NBox {
     id: deleteDialog
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: Math.round(320 * Style.uiScaleRatio)
-    padding: Style.marginL
+    width: Math.round(320 * root.theme.uiScaleRatio)
+    padding: root.theme.marginL
     modal: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     background: Rectangle {
-      color: AtmoColor.mSurface
-      radius: Style.radiusM
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      color: root.theme.mSurface
+      radius: root.theme.radiusM
+      border.color: root.theme.mOutline
+      border.width: root.theme.borderS
     }
 
     contentItem: ColumnLayout {
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       AtmoIcon {
         icon: "trash"
-        pointSize: Style.fontSizeXXL * 1.5
-        color: AtmoColor.mError
+        pointSize: root.theme.fontSizeXXL * 1.5
+        color: root.theme.mError
         Layout.alignment: Qt.AlignHCenter
       }
 
@@ -109,17 +110,17 @@ NBox {
 
       NText {
         text: (pluginApi?.tr("panel.delete-confirm-message")).replace("{name}", root.profileName)
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter
         Layout.fillWidth: true
       }
 
       RowLayout {
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         Layout.fillWidth: true
-        Layout.topMargin: Style.marginXS
+        Layout.topMargin: root.theme.marginXS
 
         NButton {
           text: I18n.tr("common.cancel")
@@ -130,8 +131,8 @@ NBox {
 
         NButton {
           text: pluginApi?.tr("panel.action-delete")
-          backgroundColor: AtmoColor.mError
-          textColor: AtmoColor.mOnError
+          backgroundColor: root.theme.mError
+          textColor: root.theme.mOnError
           Layout.fillWidth: true
           onClicked: {
             deleteDialog.close();
@@ -148,20 +149,20 @@ NBox {
     id: renameDialog
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: Math.round(340 * Style.uiScaleRatio)
-    padding: Style.marginL
+    width: Math.round(340 * root.theme.uiScaleRatio)
+    padding: root.theme.marginL
     modal: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     background: Rectangle {
-      color: AtmoColor.mSurface
-      radius: Style.radiusM
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      color: root.theme.mSurface
+      radius: root.theme.radiusM
+      border.color: root.theme.mOutline
+      border.width: root.theme.borderS
     }
 
     contentItem: ColumnLayout {
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NLabel {
         label: pluginApi?.tr("panel.rename-title")
@@ -177,14 +178,14 @@ NBox {
       NText {
         id: renameError
         visible: text !== ""
-        color: AtmoColor.mError
-        pointSize: Style.fontSizeS
+        color: root.theme.mError
+        pointSize: root.theme.fontSizeS
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
       }
 
       RowLayout {
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         Layout.fillWidth: true
 
         NButton {
@@ -226,37 +227,37 @@ NBox {
 
   RowLayout {
     anchors.fill: parent
-    anchors.leftMargin: Style.marginM
-    anchors.rightMargin: Style.marginM
-    spacing: Style.marginS
+    anchors.leftMargin: root.theme.marginM
+    anchors.rightMargin: root.theme.marginM
+    spacing: root.theme.marginS
 
     // Active check icon
     Rectangle {
       id: activeIcon
-      width: root.isActive ? Math.round(Style.baseWidgetSize * 0.45) : 0
-      height: Math.round(Style.baseWidgetSize * 0.45)
+      width: root.isActive ? Math.round(root.theme.baseWidgetSize * 0.45) : 0
+      height: Math.round(root.theme.baseWidgetSize * 0.45)
       radius: height / 2
-      color: AtmoColor.mPrimary
+      color: root.theme.mPrimary
       opacity: root.isActive ? 1 : 0
       visible: root.isActive
       Layout.alignment: Qt.AlignVCenter
 
       Behavior on width {
         NumberAnimation {
-          duration: Style.animationFast
+          duration: root.theme.animationFast
         }
       }
       Behavior on opacity {
         NumberAnimation {
-          duration: Style.animationFast
+          duration: root.theme.animationFast
         }
       }
 
       AtmoIcon {
         anchors.centerIn: parent
         icon: "check"
-        color: AtmoColor.mOnPrimary
-        pointSize: Style.fontSizeS
+        color: root.theme.mOnPrimary
+        pointSize: root.theme.fontSizeS
       }
     }
 
@@ -264,20 +265,20 @@ NBox {
     ColumnLayout {
       Layout.fillWidth: true
       Layout.alignment: Qt.AlignVCenter
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
 
       NText {
         id: nameText
         Layout.fillWidth: true
         text: root.profileName
-        pointSize: Style.fontSizeM
-        font.weight: Style.fontWeightSemiBold
-        color: root.isActive ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeM
+        font.weight: root.theme.fontWeightSemiBold
+        color: root.isActive ? root.theme.mPrimary : root.theme.mOnSurface
         elide: Text.ElideRight
 
         Behavior on color {
           ColorAnimation {
-            duration: Style.animationFast
+            duration: root.theme.animationFast
           }
         }
       }
@@ -286,8 +287,8 @@ NBox {
         Layout.fillWidth: true
         text: root.savedAtFormatted
         visible: root.savedAtFormatted !== ""
-        pointSize: Style.fontSizeXS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
         elide: Text.ElideRight
       }
     }
@@ -310,9 +311,9 @@ NBox {
       tooltipApi: root.pluginApi
       icon: "photo"
       tooltipText: pluginApi?.tr("panel.include-wallpapers")
-      baseSize: Math.round(Style.fontSizeXXL * Style.uiScaleRatio)
+      baseSize: Math.round(root.theme.fontSizeXXL * root.theme.uiScaleRatio)
       colorBg: "transparent"
-      colorFg: root.includeWallpapers ? AtmoColor.mPrimary : AtmoColor.mOnSurfaceVariant
+      colorFg: root.includeWallpapers ? root.theme.mPrimary : root.theme.mOnSurfaceVariant
       Layout.alignment: Qt.AlignVCenter
       onClicked: root.includeWallpapers = !root.includeWallpapers
     }
@@ -322,9 +323,9 @@ NBox {
       tooltipApi: root.pluginApi
       icon: "dots-vertical"
       tooltipText: pluginApi?.tr("panel.more-actions")
-      baseSize: Math.round(Style.fontSizeXXL * Style.uiScaleRatio)
+      baseSize: Math.round(root.theme.fontSizeXXL * root.theme.uiScaleRatio)
       colorBg: "transparent"
-      colorFg: AtmoColor.mOnSurfaceVariant
+      colorFg: root.theme.mOnSurfaceVariant
       Layout.alignment: Qt.AlignVCenter
       onClicked: root.openProfileMenu()
     }

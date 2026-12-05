@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -40,7 +41,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NText {
     Layout.fillWidth: true
@@ -51,16 +52,16 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("header.title")
-    pointSize: Style.fontSizeXL
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeXL
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NText {
     text: pluginApi?.tr("header.desc")
-    pointSize: Style.fontSizeS
-    color: AtmoColor.mOnSurfaceVariant
-    Layout.bottomMargin: Style.marginM
+    pointSize: root.theme.fontSizeS
+    color: root.theme.mOnSurfaceVariant
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NDivider {
@@ -69,9 +70,9 @@ ColumnLayout {
 
   NText {
     text: pluginApi?.tr("section.barButton")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -90,15 +91,15 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NText {
     text: pluginApi?.tr("section.behavior")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -117,15 +118,15 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NText {
     text: pluginApi?.tr("section.buttons")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -256,15 +257,15 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NText {
     text: pluginApi?.tr("section.background")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {
@@ -284,7 +285,7 @@ ColumnLayout {
   ColumnLayout {
     Layout.fillWidth: true
     visible: root.editUseOverlay
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NPluginSettingsField {
       field: root.overlayBlurField
@@ -336,7 +337,7 @@ ColumnLayout {
   ColumnLayout {
     Layout.fillWidth: true
     visible: !root.editUseOverlay
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NPluginSettingsField {
       field: root.panelTintField
@@ -364,15 +365,15 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   NText {
     text: pluginApi?.tr("section.animations")
-    pointSize: Style.fontSizeM
-    font.weight: Style.fontWeightBold
-    color: AtmoColor.mOnSurface
+    pointSize: root.theme.fontSizeM
+    font.weight: root.theme.fontWeightBold
+    color: root.theme.mOnSurface
   }
 
   NPluginSettingsField {

@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // https://stackoverflow.com/questions/4156434/javascript-get-the-first-day-of-the-week-from-current-date
@@ -35,8 +35,8 @@ Item {
     readonly property bool allowAttach: true
 
     // Preferred dimensions
-    property real contentPreferredWidth: 500 * Style.uiScaleRatio
-    property real contentPreferredHeight: 540 * Style.uiScaleRatio
+    property real contentPreferredWidth: 500 * root.theme.uiScaleRatio
+    property real contentPreferredHeight: 540 * root.theme.uiScaleRatio
 
     property date currentMonday: getMonday(new Date())
     property string dateString: getWeekFormat(currentMonday)
@@ -53,24 +53,24 @@ Item {
 
             anchors {
                 fill: parent
-                margins: Style.marginM
+                margins: root.theme.marginM
             }
-            spacing: Style.marginM
+            spacing: root.theme.marginM
             Rectangle {
                 id: headerRect
-                radius: Style.marginM
+                radius: root.theme.marginM
                 Layout.preferredWidth: parent.width
-                Layout.preferredHeight: 40 * Style.uiScaleRatio
+                Layout.preferredHeight: 40 * root.theme.uiScaleRatio
                 color: "transparent"
-                border.color: AtmoColor.mPrimary
+                border.color: root.theme.mPrimary
 
                 NButton {
                     anchors.left: parent.left
-                    anchors.leftMargin: Style.marginM
+                    anchors.leftMargin: root.theme.marginM
                     anchors.verticalCenter: parent.verticalCenter
 
-                    width: 20 * Style.uiScaleRatio
-                    height: 20 * Style.uiScaleRatio
+                    width: 20 * root.theme.uiScaleRatio
+                    height: 20 * root.theme.uiScaleRatio
 
                     AtmoIcon {
                         icon: "caret-left"
@@ -95,11 +95,11 @@ Item {
 
                 NButton {
                     anchors.right: parent.right
-                    anchors.rightMargin: Style.marginM
+                    anchors.rightMargin: root.theme.marginM
                     anchors.verticalCenter: parent.verticalCenter
 
-                    width: 20 * Style.uiScaleRatio
-                    height: 20 * Style.uiScaleRatio
+                    width: 20 * root.theme.uiScaleRatio
+                    height: 20 * root.theme.uiScaleRatio
 
                     AtmoIcon {
                         icon: "caret-right"

@@ -4,6 +4,7 @@ import Quickshell.Io
 import qs.Commons
 
 QtObject {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     required property var pluginApi
@@ -119,33 +120,33 @@ QtObject {
     }
 
     function statusColor(code) {
-        if (!enabled) return AtmoColor.mOutline;
-        if (code === "idle") return AtmoColor.mPrimary;
-        if (code === "syncing") return AtmoColor.mSecondary;
-        if (code === "paused") return AtmoColor.mOutline;
-        if (code === "disconnected") return AtmoColor.mSecondary;
-        if (code === "offline" || code === "unauthorized" || code === "error") return AtmoColor.mError;
-        return AtmoColor.mOutline;
+        if (!enabled) return root.theme.mOutline;
+        if (code === "idle") return root.theme.mPrimary;
+        if (code === "syncing") return root.theme.mSecondary;
+        if (code === "paused") return root.theme.mOutline;
+        if (code === "disconnected") return root.theme.mSecondary;
+        if (code === "offline" || code === "unauthorized" || code === "error") return root.theme.mError;
+        return root.theme.mOutline;
     }
 
     function statusBadgeBackground(code) {
-        if (!enabled || code === "disabled") return AtmoColor.mOutline;
-        if (code === "idle") return AtmoColor.mPrimary;
-        if (code === "syncing") return AtmoColor.mSecondary;
-        if (code === "paused") return AtmoColor.mSurfaceVariant;
-        if (code === "disconnected") return AtmoColor.mSecondary;
-        if (code === "offline" || code === "unauthorized" || code === "error") return AtmoColor.mError;
-        return AtmoColor.mOutline;
+        if (!enabled || code === "disabled") return root.theme.mOutline;
+        if (code === "idle") return root.theme.mPrimary;
+        if (code === "syncing") return root.theme.mSecondary;
+        if (code === "paused") return root.theme.mSurfaceVariant;
+        if (code === "disconnected") return root.theme.mSecondary;
+        if (code === "offline" || code === "unauthorized" || code === "error") return root.theme.mError;
+        return root.theme.mOutline;
     }
 
     function statusBadgeForeground(code) {
-        if (!enabled || code === "disabled") return AtmoColor.mOnSurface;
-        if (code === "idle") return AtmoColor.mOnPrimary;
-        if (code === "syncing") return AtmoColor.mOnSecondary;
-        if (code === "paused") return AtmoColor.mOnSurfaceVariant;
-        if (code === "disconnected") return AtmoColor.mOnSecondary;
-        if (code === "offline" || code === "unauthorized" || code === "error") return AtmoColor.mOnError;
-        return AtmoColor.mOnSurface;
+        if (!enabled || code === "disabled") return root.theme.mOnSurface;
+        if (code === "idle") return root.theme.mOnPrimary;
+        if (code === "syncing") return root.theme.mOnSecondary;
+        if (code === "paused") return root.theme.mOnSurfaceVariant;
+        if (code === "disconnected") return root.theme.mOnSecondary;
+        if (code === "offline" || code === "unauthorized" || code === "error") return root.theme.mOnError;
+        return root.theme.mOnSurface;
     }
 
     function statusBadgeIcon(code) {

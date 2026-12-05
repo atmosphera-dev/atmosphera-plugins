@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 import qs.Services.System
 
 Item {
+    readonly property var theme: pluginApi?.theme ?? null
     id: root
 
     // Plugin API (injected by PluginService)
@@ -21,34 +21,34 @@ Item {
     property int sectionWidgetIndex: -1
     property int sectionWidgetsCount: 0
 
-    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
-    readonly property real contentWidth: row.implicitWidth + Style.marginM * 2
+    readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
+    readonly property real contentWidth: row.implicitWidth + root.theme.marginM * 2
     readonly property real contentHeight: capsuleHeight
 
-    readonly property color iconColor: AtmoColor.resolveColorKey(cfg.iconColor ?? defaults.iconColor ?? "none")
+    readonly property color iconColor: root.theme.resolveColorKey(cfg.iconColor ?? defaults.iconColor ?? "none")
 
-    implicitWidth: row.implicitWidth + Style.marginM * 2
-    implicitHeight: root.layout?.barHeight ?? Style.barHeight
+    implicitWidth: row.implicitWidth + root.theme.marginM * 2
+    implicitHeight: root.layout?.barHeight ?? root.theme.barHeight
 
     Rectangle {
         id: visualCapsule
-        x: Style.pixelAlignCenter(parent.width, width)
-        y: Style.pixelAlignCenter(parent.height, height)
+        x: root.theme.pixelAlignCenter(parent.width, width)
+        y: root.theme.pixelAlignCenter(parent.height, height)
         width: root.contentWidth
         height: root.contentHeight
-        color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-        radius: Style.radiusL
-        border.color: Style.capsuleBorderColor
-        border.width: Style.capsuleBorderWidth
+        color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+        radius: root.theme.radiusL
+        border.color: root.theme.capsuleBorderColor
+        border.width: root.theme.capsuleBorderWidth
 
         RowLayout {
             id: row
             anchors.centerIn: parent
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             AtmoIcon {
                 icon: "burger"
-                color: mouseArea.containsMouse ? AtmoColor.mOnHover : root.iconColor
+                color: mouseArea.containsMouse ? root.theme.mOnHover : root.iconColor
             }
         }
     }

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -5,6 +7,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -24,8 +27,8 @@ ColumnLayout {
   readonly property bool editCapture: root.captureEnabledField?.value ?? true
   readonly property string editDevice: root.evtestDeviceField?.value || "/dev/input/event3"
   readonly property bool editUseCustomColors: root.useCustomColorsField?.value ?? false
-  readonly property string editPillColor: root.pillColorField?.value ? root.pillColorField?.value : (def.pillColor ? def.pillColor : AtmoColor.mPrimary.toString())
-  readonly property string editPillBg: root.pillBgField?.value ? root.pillBgField?.value : (def.pillBg ? def.pillBg : AtmoColor.mSurface.toString())
+  readonly property string editPillColor: root.pillColorField?.value ? root.pillColorField?.value : (def.pillColor ? def.pillColor : root.theme.mPrimary.toString())
+  readonly property string editPillBg: root.pillBgField?.value ? root.pillBgField?.value : (def.pillBg ? def.pillBg : root.theme.mSurface.toString())
   readonly property string editPosition: root.positionField?.value || "bottom"
   readonly property int editMargin: root.marginPxField?.value ?? 60
   readonly property int editDelay: root.hideDelaySecField?.value ?? 2
@@ -34,7 +37,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   // ── Capture Toggle ───────────────────────────────────
   NPluginSettingsField {
@@ -51,41 +54,41 @@ ColumnLayout {
   // ── IPC Information ──────────────────────────────────
   Rectangle {
     Layout.fillWidth: true
-    Layout.preferredHeight: infoCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
-    radius: Style.radiusM
+    Layout.preferredHeight: infoCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
+    radius: root.theme.radiusM
 
     ColumnLayout {
       id: infoCol
       anchors {
         fill: parent
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           icon: "info-circle"
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mPrimary
         }
 
         NText {
           text: pluginApi?.tr("settings.ipc.title")
-          pointSize: Style.fontSizeS
+          pointSize: root.theme.fontSizeS
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.ipc.toggleCommand")
-        pointSize: Style.fontSizeXS
+        pointSize: root.theme.fontSizeXS
         font.family: Settings.data.ui.fontFixed
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WrapAnywhere
       }
     }
@@ -94,42 +97,42 @@ ColumnLayout {
   // ── Security Notice ─────────────────────────────────
   Rectangle {
     Layout.fillWidth: true
-    Layout.preferredHeight: securityCol.implicitHeight + Style.marginM * 2
-    color: Qt.alpha(AtmoColor.mError, 0.12)
-    border.color: Qt.alpha(AtmoColor.mError, 0.32)
+    Layout.preferredHeight: securityCol.implicitHeight + root.theme.marginM * 2
+    color: Qt.alpha(root.theme.mError, 0.12)
+    border.color: Qt.alpha(root.theme.mError, 0.32)
     border.width: 1
-    radius: Style.radiusM
+    radius: root.theme.radiusM
 
     ColumnLayout {
       id: securityCol
       anchors {
         fill: parent
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           icon: "exclamation-circle"
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mError
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mError
         }
 
         NText {
           text: pluginApi?.tr("settings.security.title")
-          pointSize: Style.fontSizeS
+          pointSize: root.theme.fontSizeS
           font.weight: Font.Medium
-          color: AtmoColor.mError
+          color: root.theme.mError
         }
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.security.message")
-        pointSize: Style.fontSizeXS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.Wrap
         lineHeight: 1.2
       }
@@ -137,9 +140,9 @@ ColumnLayout {
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.security.disclaimer")
-        pointSize: Style.fontSizeXS
+        pointSize: root.theme.fontSizeXS
         font.weight: Font.Medium
-        color: AtmoColor.mError
+        color: root.theme.mError
         wrapMode: Text.Wrap
         lineHeight: 1.2
       }
@@ -148,8 +151,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // ── Device Path Input  ──────────────────
@@ -169,41 +172,41 @@ ColumnLayout {
   // ── Setup Guide  ───────────────────────
   Rectangle {
     Layout.fillWidth: true
-    Layout.preferredHeight: guideCol.implicitHeight + Style.marginM * 2
-    color: AtmoColor.mSurfaceVariant
-    radius: Style.radiusM
+    Layout.preferredHeight: guideCol.implicitHeight + root.theme.marginM * 2
+    color: root.theme.mSurfaceVariant
+    radius: root.theme.radiusM
 
     ColumnLayout {
       id: guideCol
       anchors {
         fill: parent
-        margins: Style.marginM
+        margins: root.theme.marginM
       }
-      spacing: Style.marginS
+      spacing: root.theme.marginS
 
       RowLayout {
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         AtmoIcon {
           icon: "terminal"
-          pointSize: Style.fontSizeS
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeS
+          color: root.theme.mPrimary
         }
 
         NText {
           text: pluginApi?.tr("settings.guide.title")
-          pointSize: Style.fontSizeS
+          pointSize: root.theme.fontSizeS
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("settings.guide.steps")
-        pointSize: Style.fontSizeXS
+        pointSize: root.theme.fontSizeXS
         font.family: Settings.data.ui.fontFixed
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WrapAnywhere
         lineHeight: 1.2
       }
@@ -213,7 +216,7 @@ ColumnLayout {
   // ── Monitors ─────────────────────────────────────────
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.monitors.label")
@@ -225,6 +228,7 @@ ColumnLayout {
       Repeater {
         model: Quickshell.screens
         NToggle {
+          required property var modelData
           Layout.fillWidth: true
           label: modelData.name
 
@@ -253,14 +257,14 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // ── Position ─────────────────────────────────────────
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.position.label")
@@ -290,7 +294,7 @@ ColumnLayout {
   // ── Margin ───────────────────────────────────────────
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.margin.label")
@@ -317,7 +321,7 @@ ColumnLayout {
   // ── Auto-hide Delay ──────────────────────────────────
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: pluginApi?.tr("settings.delay.label")
@@ -343,8 +347,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // ── Colors ───────────────────────────────────────────
@@ -361,7 +365,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     visible: root.editUseCustomColors
 
     NLabel {
@@ -372,8 +376,8 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.pillColorField
       NColorPicker {
-        Layout.preferredWidth: Style.sliderWidth
-        Layout.preferredHeight: Style.baseWidgetSize
+        Layout.preferredWidth: root.theme.sliderWidth
+        Layout.preferredHeight: root.theme.baseWidgetSize
         selectedColor: root.editPillColor
         onColorSelected: function (color) {
           root.pillColorField.set(color.toString());
@@ -384,7 +388,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
     visible: root.editUseCustomColors
 
     NLabel {
@@ -395,8 +399,8 @@ ColumnLayout {
     NPluginSettingsField {
       field: root.pillBgField
       NColorPicker {
-        Layout.preferredWidth: Style.sliderWidth
-        Layout.preferredHeight: Style.baseWidgetSize
+        Layout.preferredWidth: root.theme.sliderWidth
+        Layout.preferredHeight: root.theme.baseWidgetSize
         selectedColor: root.editPillBg
         onColorSelected: function (color) {
           root.pillBgField.set(color.toString());
@@ -407,8 +411,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // ── Preview ──────────────────────────────────────────
@@ -424,11 +428,12 @@ ColumnLayout {
       model: ["󰴈 +a", "CTRL+c", "H", "e", "l", "l", "o"]
 
       Rectangle {
+        required property var modelData
         width: previewText.implicitWidth + 20
         height: 36
         radius: 8
-        readonly property color previewBg: root.editUseCustomColors ? root.editPillBg : AtmoColor.mSurface
-        readonly property color previewFg: root.editUseCustomColors ? root.editPillColor : AtmoColor.mPrimary
+        readonly property color previewBg: root.editUseCustomColors ? root.editPillBg : root.theme.mSurface
+        readonly property color previewFg: root.editUseCustomColors ? root.editPillColor : root.theme.mPrimary
 
         color: Qt.alpha(previewBg, 0.8)
         border.color: Qt.alpha(previewFg, 0.27)

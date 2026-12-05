@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Wayland
-import qs.Commons
 import qs.Widgets
 
 Item {
+    property var theme
     id: overlay
     property var host: null
 
@@ -150,13 +150,13 @@ Item {
 
     NBox {
         id: rowBackground
-        color: AtmoColor.mPrimary
-        radius: Style.radiusM
-        width: rowLayout.implicitWidth + Style.marginL * 2
-        height: rowLayout.implicitHeight + Style.marginM * 2
+        color: overlay.theme.mPrimary
+        radius: overlay.theme.radiusM
+        width: rowLayout.implicitWidth + overlay.theme.marginL * 2
+        height: rowLayout.implicitHeight + overlay.theme.marginM * 2
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Style.marginM
+        anchors.bottomMargin: overlay.theme.marginM
         z: 20
         visible: host?.mouseOnThisScreen ?? false
         opacity: (host?.mouseOnThisScreen ?? false) ? 1 : 0
@@ -165,31 +165,31 @@ Item {
             z: 20
             id: rowLayout
             anchors.fill: parent
-            anchors.margins: Style.marginM
-            spacing: Style.marginM
+            anchors.margins: overlay.theme.marginM
+            spacing: overlay.theme.marginM
 
             AtmoIcon {
                 icon: host?.targetMeta?.iconForTarget(host?.target)
-                color: AtmoColor.mOnPrimary
+                color: overlay.theme.mOnPrimary
             }
 
             NText {
                 text: host?.targetMeta?.labelForTarget(host?.pluginApi, host?.target)
-                color: AtmoColor.mOnPrimary
+                color: overlay.theme.mOnPrimary
             }
 
             NButton {
                 z: 20
                 icon: "close"
-                backgroundColor: AtmoColor.mError
-                textColor: AtmoColor.mOnError
+                backgroundColor: overlay.theme.mError
+                textColor: overlay.theme.mOnError
                 onClicked: {
                     host?.closeSelector()
                 }
             }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Style.animationNormal; easing.type: Easing.OutQuad } }
+        Behavior on opacity { NumberAnimation { duration: overlay.theme.animationNormal; easing.type: Easing.OutQuad } }
     }
 
     Item {
