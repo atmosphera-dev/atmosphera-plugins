@@ -5,6 +5,7 @@ import qs.Services.System
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   NText {
@@ -12,8 +13,8 @@ ColumnLayout {
     visible: root.pluginApi?.scopeKind === "instance"
     text: root.pluginApi?.tr("settings.shared-effect") ?? ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
-    pointSize: Style.fontSizeS
+    color: root.theme.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
   }
   readonly property var widgetWidthField: pluginApi?.field("widgetWidth") ?? null
   readonly property var scrollSpeedField: pluginApi?.field("scrollSpeed") ?? null
@@ -44,7 +45,7 @@ ColumnLayout {
     return value === "auto" || value === "cw" || value === "ccw" ? value : "auto";
   }
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   function saveSettings() {
     if (pluginApi) {

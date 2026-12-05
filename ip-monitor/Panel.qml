@@ -10,6 +10,7 @@ import qs.Widgets
 
 // Panel Component
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Plugin API (injected by PluginPanelSlot)
@@ -20,8 +21,8 @@ Item {
   // SmartPanel
   readonly property var geometryPlaceholder: panelContainer
 
-  property real contentPreferredWidth: 435 * Style.uiScaleRatio
-  property real contentPreferredHeight: 530 * Style.uiScaleRatio
+  property real contentPreferredWidth: 435 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 530 * root.theme.uiScaleRatio
 
   readonly property bool allowAttach: true
 
@@ -52,20 +53,20 @@ Item {
     ColumnLayout {
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginL
+      spacing: root.theme.marginL
 
       // Header with refresh button
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         NText {
           text: "IP Information"
-          font.pointSize: Style.fontSizeL * Style.uiScaleRatio
+          font.pointSize: root.theme.fontSizeL * root.theme.uiScaleRatio
           font.weight: Font.Bold
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
           Layout.fillWidth: true
         }
 
@@ -82,14 +83,14 @@ Item {
       // Main IP display
       Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: ipDisplayLayout.implicitHeight + Style.marginL * 2
-        color: AtmoColor.mSurfaceVariant
-        radius: Style.radiusL
+        Layout.preferredHeight: ipDisplayLayout.implicitHeight + root.theme.marginL * 2
+        color: root.theme.mSurfaceVariant
+        radius: root.theme.radiusL
 
         ColumnLayout {
           id: ipDisplayLayout
           anchors.centerIn: parent
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           AtmoIcon {
             icon: {
@@ -100,13 +101,13 @@ Item {
               return "network";
             }
             Layout.alignment: Qt.AlignHCenter
-            pointSize: Style.fontSizeXXL * 2 * Style.uiScaleRatio
+            pointSize: root.theme.fontSizeXXL * 2 * root.theme.uiScaleRatio
             color: {
               if (root.fetchState === "success")
-                return AtmoColor.mPrimary;
+                return root.theme.mPrimary;
               if (root.fetchState === "error")
-                return AtmoColor.mError;
-              return AtmoColor.mOnSurfaceVariant;
+                return root.theme.mError;
+              return root.theme.mOnSurfaceVariant;
             }
           }
 
@@ -121,10 +122,10 @@ Item {
                 return root.ipData.ip;
               return "n/a";
             }
-            font.pointSize: Style.fontSizeXXL * Style.uiScaleRatio
+            font.pointSize: root.theme.fontSizeXXL * root.theme.uiScaleRatio
             font.weight: Font.Bold
             font.family: Settings.data.ui.fontFixed
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
           }
 
           NText {
@@ -138,8 +139,8 @@ Item {
                 parts.push(root.ipData.country);
               return parts.join(", ");
             }
-            font.pointSize: Style.fontSizeM * Style.uiScaleRatio
-            color: AtmoColor.mOnSurfaceVariant
+            font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
+            color: root.theme.mOnSurfaceVariant
           }
         }
       }
@@ -148,28 +149,28 @@ Item {
       ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
         visible: root.fetchState === "success" && root.ipData
 
         NText {
           text: pluginApi?.tr("panel.details.title")
-          font.pointSize: Style.fontSizeM * Style.uiScaleRatio
+          font.pointSize: root.theme.fontSizeM * root.theme.uiScaleRatio
           font.weight: Font.Medium
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
 
         Rectangle {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          color: AtmoColor.mSurfaceVariant
-          radius: Style.radiusM
+          color: root.theme.mSurfaceVariant
+          radius: root.theme.radiusM
 
           ColumnLayout {
             anchors {
               fill: parent
-              margins: Style.marginM
+              margins: root.theme.marginM
             }
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             Repeater {
               model: [
@@ -223,20 +224,20 @@ Item {
                 required property int index
                 required property var modelData
                 Layout.fillWidth: true
-                spacing: Style.marginM
+                spacing: root.theme.marginM
 
                 NText {
                   text: modelData.label + ":"
-                  font.pointSize: Style.fontSizeS * Style.uiScaleRatio
-                  color: AtmoColor.mOnSurfaceVariant
+                  font.pointSize: root.theme.fontSizeS * root.theme.uiScaleRatio
+                  color: root.theme.mOnSurfaceVariant
                   Layout.preferredWidth: 100
                 }
 
                 NText {
                   text: modelData.value
-                  font.pointSize: Style.fontSizeS * Style.uiScaleRatio
+                  font.pointSize: root.theme.fontSizeS * root.theme.uiScaleRatio
                   font.family: Settings.data.ui.fontFixed
-                  color: AtmoColor.mOnSurface
+                  color: root.theme.mOnSurface
                   Layout.fillWidth: index !== 0
                   elide: Text.ElideRight
                 }
@@ -245,8 +246,8 @@ Item {
                   id: copyIcon
                   visible: index === 0 && root.fetchState === "success"
                   icon: "copy"
-                  pointSize: Style.fontSizeS * Style.uiScaleRatio
-                  color: copyHover.containsMouse ? AtmoColor.mOnSurfaceVariant : AtmoColor.mPrimary
+                  pointSize: root.theme.fontSizeS * root.theme.uiScaleRatio
+                  color: copyHover.containsMouse ? root.theme.mOnSurfaceVariant : root.theme.mPrimary
                   Layout.alignment: Qt.AlignVCenter
 
                   MouseArea {

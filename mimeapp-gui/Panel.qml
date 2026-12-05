@@ -1,18 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
   readonly property var mainInstance: pluginApi?.mainInstance ?? null
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 900 * Style.uiScaleRatio
-  property real contentPreferredHeight: 700 * Style.uiScaleRatio
+  property real contentPreferredWidth: 900 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 700 * root.theme.uiScaleRatio
   readonly property bool allowAttach: true
   anchors.fill: parent
 
@@ -443,49 +445,49 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
 
         NText {
           text: pluginApi?.tr("panel.title")
-          pointSize: Style.fontSizeL
+          pointSize: root.theme.fontSizeL
           font.weight: Font.DemiBold
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
       }
 
       NText {
         Layout.fillWidth: true
         text: pluginApi?.tr("panel.subtitle")
-        pointSize: Style.fontSizeS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeS
+        color: root.theme.mOnSurfaceVariant
         wrapMode: Text.WordWrap
       }
 
       RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         Rectangle {
-          Layout.preferredWidth: 220 * Style.uiScaleRatio
+          Layout.preferredWidth: 220 * root.theme.uiScaleRatio
           Layout.fillHeight: true
-          radius: Style.radiusM
-          color: AtmoColor.mSurfaceVariant
+          radius: root.theme.radiusM
+          color: root.theme.mSurfaceVariant
           visible: root.groupTabs.length > 1
 
           ScrollView {
             anchors.fill: parent
-            anchors.margins: Style.marginS
+            anchors.margins: root.theme.marginS
             clip: true
 
             ListView {
               id: groupListView
               model: root.groupTabs
-              spacing: Style.marginS
+              spacing: root.theme.marginS
               boundsBehavior: Flickable.StopAtBounds
 
               delegate: Rectangle {
@@ -493,17 +495,17 @@ Item {
                 required property int index
 
                 width: groupListView.width
-                radius: Style.radiusS
-                color: index === root.selectedGroupIndex ? AtmoColor.mPrimary : AtmoColor.mSurface
-                implicitHeight: groupText.implicitHeight + (Style.marginS * 2)
+                radius: root.theme.radiusS
+                color: index === root.selectedGroupIndex ? root.theme.mPrimary : root.theme.mSurface
+                implicitHeight: groupText.implicitHeight + (root.theme.marginS * 2)
 
                 NText {
                   id: groupText
                   anchors.fill: parent
-                  anchors.margins: Style.marginS
+                  anchors.margins: root.theme.marginS
                   text: modelData.name + " (" + modelData.count + ")"
-                  color: index === root.selectedGroupIndex ? AtmoColor.mOnPrimary : AtmoColor.mOnSurface
-                  pointSize: Style.fontSizeS
+                  color: index === root.selectedGroupIndex ? root.theme.mOnPrimary : root.theme.mOnSurface
+                  pointSize: root.theme.fontSizeS
                   font.weight: index === root.selectedGroupIndex ? Font.Medium : Font.Normal
                   wrapMode: Text.WordWrap
                 }
@@ -525,22 +527,22 @@ Item {
         ColumnLayout {
           Layout.fillWidth: true
           Layout.fillHeight: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NText {
             Layout.fillWidth: true
             visible: root.loading
             text: pluginApi?.tr("panel.loading")
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
           }
 
           NText {
             Layout.fillWidth: true
             visible: root.statusMessage !== ""
             text: root.statusMessage
-            pointSize: Style.fontSizeS
-            color: root.statusMessage.toLowerCase().indexOf("failed") !== -1 ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.statusMessage.toLowerCase().indexOf("failed") !== -1 ? root.theme.mError : root.theme.mOnSurfaceVariant
             wrapMode: Text.WordWrap
           }
 
@@ -556,7 +558,7 @@ Item {
               ListView {
                 id: listView
                 model: root.filteredEntriesModel
-                spacing: Style.marginS
+                spacing: root.theme.marginS
                 boundsBehavior: Flickable.StopAtBounds
 
                 delegate: Rectangle {
@@ -573,44 +575,44 @@ Item {
                   required property string applyError
 
                   width: listView.width
-                  color: AtmoColor.mSurfaceVariant
-                  radius: Style.radiusM
-                  implicitHeight: cardLayout.implicitHeight + (Style.marginM * 2)
+                  color: root.theme.mSurfaceVariant
+                  radius: root.theme.radiusM
+                  implicitHeight: cardLayout.implicitHeight + (root.theme.marginM * 2)
 
                   ColumnLayout {
                     id: cardLayout
                     anchors.fill: parent
-                    anchors.margins: Style.marginM
-                    spacing: Style.marginS
+                    anchors.margins: root.theme.marginM
+                    spacing: root.theme.marginS
 
                     NText {
                       Layout.fillWidth: true
                       text: mimeType
-                      pointSize: Style.fontSizeM
+                      pointSize: root.theme.fontSizeM
                       font.weight: Font.Medium
-                      color: AtmoColor.mOnSurface
+                      color: root.theme.mOnSurface
                       wrapMode: Text.WordWrap
                     }
 
                     NText {
                       Layout.fillWidth: true
                       text: `${pluginApi?.tr("panel.current")}${currentDefaultName || currentDefault || pluginApi?.tr("panel.none")}`
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurfaceVariant
                       wrapMode: Text.WordWrap
                     }
 
                     NText {
                       Layout.fillWidth: true
                       text: `${pluginApi?.tr("panel.source")}${defaultSource || pluginApi?.tr("panel.notConfigured")}`
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mOnSurfaceVariant
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mOnSurfaceVariant
                       wrapMode: Text.WordWrap
                     }
 
                     RowLayout {
                       Layout.fillWidth: true
-                      spacing: Style.marginS
+                      spacing: root.theme.marginS
 
                       NComboBox {
                         Layout.fillWidth: true
@@ -639,8 +641,8 @@ Item {
                       Layout.fillWidth: true
                       visible: applyError !== ""
                       text: applyError
-                      pointSize: Style.fontSizeS
-                      color: AtmoColor.mError
+                      pointSize: root.theme.fontSizeS
+                      color: root.theme.mError
                       wrapMode: Text.WordWrap
                     }
                   }
@@ -650,7 +652,7 @@ Item {
 
             // ── Common grouped form view ───────────────────────────────────
             ColumnLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               ScrollView {
                 Layout.fillWidth: true
@@ -660,22 +662,22 @@ Item {
                 ListView {
                   id: commonListView
                   model: root.filteredEntriesModel
-                  spacing: Style.marginS
+                  spacing: root.theme.marginS
                   boundsBehavior: Flickable.StopAtBounds
 
                   section.property: "friendlyCategory"
                   section.criteria: ViewSection.FullString
                   section.delegate: Item {
                     width: commonListView.width
-                    height: sectionLabel.implicitHeight + (Style.marginL * 2)
+                    height: sectionLabel.implicitHeight + (root.theme.marginL * 2)
 
                     NText {
                       id: sectionLabel
                       anchors.centerIn: parent
                       text: section
-                      pointSize: Style.fontSizeM
+                      pointSize: root.theme.fontSizeM
                       font.weight: Font.DemiBold
-                      color: AtmoColor.mOnSurface
+                      color: root.theme.mOnSurface
                     }
                   }
 
@@ -689,7 +691,7 @@ Item {
                     required property string friendlyLabel
 
                     width: commonListView.width
-                    height: innerRow.implicitHeight + Style.marginS
+                    height: innerRow.implicitHeight + root.theme.marginS
                     color: "transparent"
 
                     RowLayout {
@@ -697,14 +699,14 @@ Item {
                       anchors.left: parent.left
                       anchors.right: parent.right
                       anchors.verticalCenter: parent.verticalCenter
-                      spacing: Style.marginM
+                      spacing: root.theme.marginM
 
                       NText {
-                        Layout.preferredWidth: 180 * Style.uiScaleRatio
+                        Layout.preferredWidth: 180 * root.theme.uiScaleRatio
                         text: friendlyLabel + ":"
                         horizontalAlignment: Text.AlignRight
-                        color: AtmoColor.mOnSurfaceVariant
-                        pointSize: Style.fontSizeS
+                        color: root.theme.mOnSurfaceVariant
+                        pointSize: root.theme.fontSizeS
                       }
 
                       NComboBox {

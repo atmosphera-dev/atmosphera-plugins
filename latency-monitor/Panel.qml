@@ -3,19 +3,19 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
 
   readonly property var geometryPlaceholder: panelContainer
-  property real contentPreferredWidth: 400 * Style.uiScaleRatio
-  readonly property real maxHeight: 540 * Style.uiScaleRatio
-  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + Style.marginL * 2, maxHeight)
+  property real contentPreferredWidth: 400 * root.theme.uiScaleRatio
+  readonly property real maxHeight: 540 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: Math.min(contentColumn.implicitHeight + root.theme.marginL * 2, maxHeight)
   property bool panelReady: false
   readonly property bool allowAttach: true
 
@@ -47,11 +47,11 @@ Item {
   function statusColor(status) {
     switch (status) {
     case "good":
-      return mainInstance?.colorGood ?? AtmoColor.mOnSurface;
+      return mainInstance?.colorGood ?? root.theme.mOnSurface;
     case "warning":
-      return mainInstance?.colorWarning ?? AtmoColor.mOnSurface;
+      return mainInstance?.colorWarning ?? root.theme.mOnSurface;
     case "critical":
-      return mainInstance?.colorCritical ?? AtmoColor.mOnSurface;
+      return mainInstance?.colorCritical ?? root.theme.mOnSurface;
     default:
       return "onSurface";
     }
@@ -76,25 +76,25 @@ Item {
       id: contentColumn
       anchors {
         fill: parent
-        margins: Style.marginL
+        margins: root.theme.marginL
       }
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
           icon: "cloud"
-          pointSize: Style.fontSizeXL
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeXL
+          color: root.theme.mPrimary
           Layout.alignment: Qt.AlignVCenter
         }
         NText {
           text: pluginApi?.tr("panel.title")
-          pointSize: Style.fontSizeL
+          pointSize: root.theme.fontSizeL
           font.weight: Font.Bold
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
           Layout.alignment: Qt.AlignVCenter
         }
         Item {
@@ -134,8 +134,8 @@ Item {
           NButton {
             tooltipApi: root.pluginApi
             text: modelData.name
-            fontSize: Style.fontSizeXS
-            backgroundColor: root._activeHost == index ? AtmoColor.mPrimary : AtmoColor.mSecondary
+            fontSize: root.theme.fontSizeXS
+            backgroundColor: root._activeHost == index ? root.theme.mPrimary : root.theme.mSecondary
             tooltipText: modelData.address
             onClicked: {
               root._activeHost = index;
@@ -148,7 +148,7 @@ Item {
 
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.marginS
+            spacing: root.theme.marginS
 
             Repeater {
               model: [
@@ -176,20 +176,20 @@ Item {
                 readonly property int rtt: Math.round(modelData.avg)
                 readonly property var accentColor: root.statusColor(rootHostLayout.modelData.rttToStatus(rtt))
 
-                implicitWidth: timeoutLabel.implicitWidth + Style.marginM * 2
-                implicitHeight: timeoutLabel.implicitHeight + Style.marginXS * 2
+                implicitWidth: timeoutLabel.implicitWidth + root.theme.marginM * 2
+                implicitHeight: timeoutLabel.implicitHeight + root.theme.marginXS * 2
 
-                radius: Style.radiusS
-                color: Qt.alpha(AtmoColor.mError, 0.12)
+                radius: root.theme.radiusS
+                color: Qt.alpha(root.theme.mError, 0.12)
                 border.color: accentColor
-                border.width: Style.marginXXS
+                border.width: root.theme.marginXXS
                 opacity: rootHostLayout.index === root._activeHost ? 1.0 : 0.5
 
                 NText {
                   id: timeoutLabel
                   anchors.centerIn: parent
                   text: `${rtt}ms`
-                  pointSize: Style.fontSizeXS
+                  pointSize: root.theme.fontSizeXS
                   color: accentColor
                 }
 
@@ -235,7 +235,7 @@ Item {
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         NTabBar {
           id: windowBar
@@ -274,7 +274,7 @@ Item {
 
       Item {
         Layout.fillWidth: true
-        implicitHeight: 140 * Style.uiScaleRatio + timeRow.implicitHeight + Style.marginXS
+        implicitHeight: 140 * root.theme.uiScaleRatio + timeRow.implicitHeight + root.theme.marginXS
 
         Item {
           id: graphArea
@@ -283,7 +283,7 @@ Item {
             right: parent.right
             top: parent.top
           }
-          height: 140 * Style.uiScaleRatio
+          height: 140 * root.theme.uiScaleRatio
 
           NGraph {
             id: graph
@@ -303,11 +303,11 @@ Item {
             model: [
               {
                 thresh: root.thresholdGood,
-                color: mainInstance?.colorGood ?? AtmoColor.mOnSurface
+                color: mainInstance?.colorGood ?? root.theme.mOnSurface
               },
               {
                 thresh: root.thresholdWarning,
-                color: mainInstance?.colorWarning ?? AtmoColor.mOnSurface
+                color: mainInstance?.colorWarning ?? root.theme.mOnSurface
               },
             ]
             delegate: Item {
@@ -327,13 +327,13 @@ Item {
                 anchors {
                   left: parent.left
                   right: labelBox.left
-                  rightMargin: Style.marginXS
+                  rightMargin: root.theme.marginXS
                 }
-                spacing: Style.marginXS
+                spacing: root.theme.marginXS
                 Repeater {
                   model: Math.ceil(parent.width / 7)
                   delegate: Rectangle {
-                    width: Style.marginS
+                    width: root.theme.marginS
                     height: 1
                     color: Qt.alpha(parent.parent.parent._col, 0.40)
                   }
@@ -344,15 +344,15 @@ Item {
                 id: labelBox
                 anchors.right: parent.right
                 y: -height / 2
-                implicitWidth: threshLabel.implicitWidth + Style.marginXS * 2
+                implicitWidth: threshLabel.implicitWidth + root.theme.marginXS * 2
                 implicitHeight: threshLabel.implicitHeight + 2
-                radius: Style.radiusXS
+                radius: root.theme.radiusXS
                 color: Qt.alpha(parent._col, 0.12)
                 NText {
                   id: threshLabel
                   anchors.centerIn: parent
                   text: modelData.thresh + "ms"
-                  pointSize: Style.fontSizeXS * 0.85
+                  pointSize: root.theme.fontSizeXS * 0.85
                   color: parent.parent._col
                 }
               }
@@ -377,7 +377,7 @@ Item {
               x: graphHover._idx >= 0 ? (graphHover._idx / Math.max(root._currentSamples.length - 1, 1)) * parent.width - width / 2 : 0
               width: 1
               height: parent.height
-              color: Qt.alpha(AtmoColor.mOnSurface, 0.25)
+              color: Qt.alpha(root.theme.mOnSurface, 0.25)
 
               Rectangle {
                 readonly property string _label: {
@@ -391,21 +391,21 @@ Item {
 
                 readonly property real _rawX: -(implicitWidth / 2)
                 x: Math.max(-parent.x, Math.min(graphArea.width - parent.x - implicitWidth, _rawX))
-                y: Style.marginXS
+                y: root.theme.marginXS
 
-                implicitWidth: bubbleText.implicitWidth + Style.marginS * 2
-                implicitHeight: bubbleText.implicitHeight + Style.marginXS * 2
-                radius: Style.radiusS
-                color: AtmoColor.mSurfaceVariant
-                border.color: Qt.alpha(AtmoColor.mOnSurface, 0.15)
-                border.width: Style.marginM
+                implicitWidth: bubbleText.implicitWidth + root.theme.marginS * 2
+                implicitHeight: bubbleText.implicitHeight + root.theme.marginXS * 2
+                radius: root.theme.radiusS
+                color: root.theme.mSurfaceVariant
+                border.color: Qt.alpha(root.theme.mOnSurface, 0.15)
+                border.width: root.theme.marginM
 
                 NText {
                   id: bubbleText
                   anchors.centerIn: parent
                   text: parent._label
-                  pointSize: Style.fontSizeXS
-                  color: AtmoColor.mOnSurface
+                  pointSize: root.theme.fontSizeXS
+                  color: root.theme.mOnSurface
                 }
               }
             }
@@ -418,7 +418,7 @@ Item {
             left: parent.left
             right: parent.right
             top: graphArea.bottom
-            topMargin: Style.marginXS
+            topMargin: root.theme.marginXS
           }
           visible: root._currentSamples.length >= 2
 
@@ -448,8 +448,8 @@ Item {
                   const d = new Date(s.ts);
                   return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
                 }
-                pointSize: Style.fontSizeXS * 0.85
-                color: Qt.alpha(AtmoColor.mSecondary, 0.6)
+                pointSize: root.theme.fontSizeXS * 0.85
+                color: Qt.alpha(root.theme.mSecondary, 0.6)
               }
             }
           }

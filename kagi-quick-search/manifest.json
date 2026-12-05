@@ -1,7 +1,7 @@
 {
   "id": "kagi-quick-search",
   "name": "Kagi Quick Search",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Get AI answers from Kagi in your launcher",
   "tags": ["Launcher", "Productivity"],
   "minNoctaliaVersion": "4.4.1",

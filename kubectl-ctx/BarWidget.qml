@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -24,10 +25,10 @@ Item {
 
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screen?.name)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
 
-  implicitWidth: isVertical ? capsuleHeight : contentRow.implicitWidth + Style.marginM * 2
-  implicitHeight: isVertical ? contentRow.implicitHeight + Style.marginM * 2 : capsuleHeight
+  implicitWidth: isVertical ? capsuleHeight : contentRow.implicitWidth + root.theme.marginM * 2
+  implicitHeight: isVertical ? contentRow.implicitHeight + root.theme.marginM * 2 : capsuleHeight
 
   MouseArea {
     anchors.fill: parent
@@ -46,14 +47,14 @@ Item {
   RowLayout {
     id: contentRow
     anchors.centerIn: parent
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     AtmoIcon {
       icon: "topology-star-3"
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       color: {
-        if (root.showErrorBadge && root.main?.hasCriticalPod) return AtmoColor.mError;
-        return AtmoColor.resolveColorKey(root.iconColorKey);
+        if (root.showErrorBadge && root.main?.hasCriticalPod) return root.theme.mError;
+        return root.theme.resolveColorKey(root.iconColorKey);
       }
     }
 
@@ -66,8 +67,8 @@ Item {
         if (ns === "") return ctx;
         return ctx + " / " + ns;
       }
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurface
       elide: Text.ElideRight
       Layout.maximumWidth: capsuleHeight * 3
     }
@@ -75,10 +76,10 @@ Item {
     // Error badge dot
     Rectangle {
       visible: root.showErrorBadge && (root.main?.hasCriticalPod ?? false)
-      width: Math.round(Style.fontSizeS * 0.6)
+      width: Math.round(root.theme.fontSizeS * 0.6)
       height: width
       radius: width / 2
-      color: AtmoColor.mError
+      color: root.theme.mError
       Layout.alignment: Qt.AlignVCenter
     }
   }

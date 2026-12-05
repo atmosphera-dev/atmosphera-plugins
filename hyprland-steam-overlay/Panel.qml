@@ -2,10 +2,10 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   property real contentPreferredWidth: 3440
@@ -29,26 +29,26 @@ Item {
       anchors.left: parent.left
       anchors.right: parent.right
       height: 40
-      color: AtmoColor.mSurfaceVariant
+      color: root.theme.mSurfaceVariant
       opacity: 0.95
 
       RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Style.marginM
-        anchors.rightMargin: Style.marginM
-        spacing: Style.marginM
+        anchors.leftMargin: root.theme.marginM
+        anchors.rightMargin: root.theme.marginM
+        spacing: root.theme.marginM
 
         AtmoIcon {
           icon: "steam"
-          pointSize: Style.fontSizeL
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeL
+          color: root.theme.mPrimary
         }
 
         NText {
           text: "Steam Overlay"
-          font.pointSize: Style.fontSizeM
+          font.pointSize: root.theme.fontSizeM
           font.weight: Font.Bold
-          color: AtmoColor.mOnSurface
+          color: root.theme.mOnSurface
         }
 
         Item {
@@ -57,7 +57,7 @@ Item {
 
         // Steam status indicator
         RowLayout {
-          spacing: Style.marginS
+          spacing: root.theme.marginS
 
           Rectangle {
             width: 10
@@ -68,8 +68,8 @@ Item {
 
           NText {
             text: steamRunning ? "Steam Running" : "Steam Stopped"
-            font.pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurface
+            font.pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurface
           }
         }
 
@@ -99,14 +99,14 @@ Item {
         height: parent.height
         color: "#1976D2"
         opacity: 0.1
-        border.color: AtmoColor.mPrimary
+        border.color: root.theme.mPrimary
         border.width: 2
 
         NText {
           anchors.centerIn: parent
           text: "Friends List\n" + friendsWidth + "px"
-          font.pointSize: Style.fontSizeL
-          color: AtmoColor.mPrimary
+          font.pointSize: root.theme.fontSizeL
+          color: root.theme.mPrimary
           horizontalAlignment: Text.AlignHCenter
           opacity: 0.5
         }
@@ -118,14 +118,14 @@ Item {
         height: parent.height
         color: "#388E3C"
         opacity: 0.1
-        border.color: AtmoColor.mSecondary
+        border.color: root.theme.mSecondary
         border.width: 2
 
         NText {
           anchors.centerIn: parent
           text: "Main Steam\n" + mainWidth + "px"
-          font.pointSize: Style.fontSizeL
-          color: AtmoColor.mSecondary
+          font.pointSize: root.theme.fontSizeL
+          color: root.theme.mSecondary
           horizontalAlignment: Text.AlignHCenter
           opacity: 0.5
         }
@@ -137,14 +137,14 @@ Item {
         height: parent.height
         color: "#D32F2F"
         opacity: 0.1
-        border.color: AtmoColor.mTertiary
+        border.color: root.theme.mTertiary
         border.width: 2
 
         NText {
           anchors.centerIn: parent
           text: "Steam Chat\n" + chatWidth + "px"
-          font.pointSize: Style.fontSizeL
-          color: AtmoColor.mTertiary
+          font.pointSize: root.theme.fontSizeL
+          color: root.theme.mTertiary
           horizontalAlignment: Text.AlignHCenter
           opacity: 0.5
         }

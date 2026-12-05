@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -12,8 +12,8 @@ Item {
   readonly property var settingsConsumer: pluginApi?.settingsContext?.current() ? mainInstance?.settingsConsumerFor(pluginApi.settingsContext) : null
   readonly property var geometryPlaceholder: panelContainer
   readonly property bool allowAttach: true
-  property real contentPreferredWidth: Math.round(Math.max(720, Math.min(1800, Number(cfg.panelWidth ?? defaults.panelWidth ?? 1200))) * Style.uiScaleRatio)
-  property real contentPreferredHeight: Math.round(Math.max(560, Number(cfg.panelHeight ?? defaults.panelHeight ?? 760)) * Style.uiScaleRatio)
+  property real contentPreferredWidth: Math.round(Math.max(720, Math.min(1800, Number(cfg.panelWidth ?? defaults.panelWidth ?? 1200))) * root.theme.uiScaleRatio)
+  property real contentPreferredHeight: Math.round(Math.max(560, Number(cfg.panelHeight ?? defaults.panelHeight ?? 760)) * root.theme.uiScaleRatio)
 
   property var cfg: pluginApi?.pluginSettings || ({})
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
@@ -64,21 +64,21 @@ Item {
   ColumnLayout {
     id: panelContainer
     anchors.fill: parent
-    anchors.margins: Style.marginL
-    spacing: Style.marginM
+    anchors.margins: root.theme.marginL
+    spacing: root.theme.marginM
 
     NBox {
       Layout.fillWidth: true
-      implicitHeight: headerRow.implicitHeight + Style.margin2M
+      implicitHeight: headerRow.implicitHeight + root.theme.margin2M
 
       RowLayout {
         id: headerRow
         anchors.fill: parent
-        anchors.margins: Style.marginM
-        spacing: Style.marginM
+        anchors.margins: root.theme.marginM
+        spacing: root.theme.marginM
 
         Image {
-          property real iconSize: Math.round(Style.baseWidgetSize * 0.8)
+          property real iconSize: Math.round(root.theme.baseWidgetSize * 0.8)
 
           Layout.preferredWidth: iconSize
           Layout.preferredHeight: iconSize
@@ -93,21 +93,21 @@ Item {
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.marginXXS
+          spacing: root.theme.marginXXS
 
           NText {
             Layout.fillWidth: true
             text: pluginApi?.tr("panel.title")
-            pointSize: Style.fontSizeL
-            font.weight: Style.fontWeightBold
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeL
+            font.weight: root.theme.fontWeightBold
+            color: root.theme.mOnSurface
           }
 
           NText {
             Layout.fillWidth: true
             text: root.settingsConsumer?.statusText ?? ""
-            pointSize: Style.fontSizeS
-            color: root.settingsConsumer?.lastError ? AtmoColor.mError : AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.settingsConsumer?.lastError ? root.theme.mError : root.theme.mOnSurfaceVariant
             elide: Text.ElideRight
           }
         }
@@ -115,16 +115,16 @@ Item {
         AtmoIconButton {
           tooltipApi: root.pluginApi
           visible: root.settingsConsumer?.sessionActive ?? false
-          baseSize: Style.baseWidgetSize * 0.8
+          baseSize: root.theme.baseWidgetSize * 0.8
           icon: "power"
           tooltipText: pluginApi?.tr("panel.disconnect")
-          colorFg: AtmoColor.mError
+          colorFg: root.theme.mError
           onClicked: root.settingsConsumer?.disconnect()
         }
 
         AtmoIconButton {
           tooltipApi: root.pluginApi
-          baseSize: Style.baseWidgetSize * 0.8
+          baseSize: root.theme.baseWidgetSize * 0.8
           icon: "settings"
           tooltipText: pluginApi?.tr("panel.settings")
           onClicked: pluginApi?.openSettings(root)
@@ -132,7 +132,7 @@ Item {
 
         AtmoIconButton {
           tooltipApi: root.pluginApi
-          baseSize: Style.baseWidgetSize * 0.8
+          baseSize: root.theme.baseWidgetSize * 0.8
           icon: "close"
           tooltipText: pluginApi?.tr("panel.close")
           onClicked: pluginApi?.closePanel(pluginApi?.panelOpenScreen)
@@ -143,17 +143,17 @@ Item {
     NBox {
       Layout.fillWidth: true
       visible: !root.settingsConsumer?.sessionActive
-      implicitHeight: connectColumn.implicitHeight + Style.margin2M
+      implicitHeight: connectColumn.implicitHeight + root.theme.margin2M
 
       ColumnLayout {
         id: connectColumn
         anchors.fill: parent
-        anchors.margins: Style.marginM
-        spacing: Style.marginM
+        anchors.margins: root.theme.marginM
+        spacing: root.theme.marginM
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NTextInput {
             tooltipApi: root.pluginApi
@@ -168,7 +168,7 @@ Item {
 
           NTextInput {
             tooltipApi: root.pluginApi
-            Layout.preferredWidth: Math.round(100 * Style.uiScaleRatio)
+            Layout.preferredWidth: Math.round(100 * root.theme.uiScaleRatio)
             label: pluginApi?.tr("panel.port.label")
             placeholderText: pluginApi?.tr("panel.port.placeholder")
             text: String(root.valuePort)
@@ -181,7 +181,7 @@ Item {
 
         RowLayout {
           Layout.fillWidth: true
-          spacing: Style.marginM
+          spacing: root.theme.marginM
 
           NTextInput {
             tooltipApi: root.pluginApi
@@ -223,9 +223,10 @@ Item {
       visible: root.settingsConsumer?.sessionActive ?? false
 
       TerminalView {
+        theme: root.theme
         id: terminalView
         anchors.fill: parent
-        anchors.margins: Style.marginM
+        anchors.margins: root.theme.marginM
         cols: root.terminalCols
         rows: root.terminalRows
         fontSize: root.terminalFontSize

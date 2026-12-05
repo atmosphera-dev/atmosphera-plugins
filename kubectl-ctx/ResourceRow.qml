@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -23,7 +23,7 @@ Item {
 
   property bool expanded: false
 
-  implicitHeight: mainRow.implicitHeight + (expanded ? actionsBar.implicitHeight + Style.marginS : 0)
+  implicitHeight: mainRow.implicitHeight + (expanded ? actionsBar.implicitHeight + root.theme.marginS : 0)
 
   Rectangle {
     anchors.fill: parent
@@ -32,12 +32,12 @@ Item {
 
   readonly property color statusColor: {
     var s = root.status.toLowerCase();
-    if (s === "running" || s === "active" || s === "bound") return AtmoColor.mTertiary;
-    if (s === "pending" || s === "containercreating") return AtmoColor.mSecondary;
+    if (s === "running" || s === "active" || s === "bound") return root.theme.mTertiary;
+    if (s === "pending" || s === "containercreating") return root.theme.mSecondary;
     if (s === "error" || s === "crashloopbackoff" || s === "oomkilled" ||
-        s === "failed" || s === "imagepullbackoff" || s === "errimagepull") return AtmoColor.mError;
-    if (s === "completed" || s === "succeeded") return AtmoColor.mOnSurfaceVariant;
-    return AtmoColor.mOnSurfaceVariant;
+        s === "failed" || s === "imagepullbackoff" || s === "errimagepull") return root.theme.mError;
+    if (s === "completed" || s === "succeeded") return root.theme.mOnSurfaceVariant;
+    return root.theme.mOnSurfaceVariant;
   }
 
   readonly property string statusIcon: {
@@ -57,23 +57,23 @@ Item {
       left: parent.left
       right: parent.right
       top: parent.top
-      leftMargin: Style.marginM
-      rightMargin: Style.marginS
+      leftMargin: root.theme.marginM
+      rightMargin: root.theme.marginS
     }
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     AtmoIcon {
       visible: root.status !== ""
       icon: root.statusIcon
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       color: root.statusColor
       Layout.alignment: Qt.AlignVCenter
     }
 
     NText {
       text: root.resourceName
-      pointSize: Style.fontSizeL
-      color: root.expanded ? AtmoColor.mPrimary : AtmoColor.mOnSurface
+      pointSize: root.theme.fontSizeL
+      color: root.expanded ? root.theme.mPrimary : root.theme.mOnSurface
       elide: Text.ElideRight
       Layout.fillWidth: true
       Layout.alignment: Qt.AlignVCenter
@@ -82,15 +82,15 @@ Item {
     NText {
       visible: root.ready !== ""
       text: root.ready
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurfaceVariant
       Layout.alignment: Qt.AlignVCenter
     }
 
     AtmoIcon {
       icon: root.expanded ? "chevron-up" : "chevron-down"
-      pointSize: Style.fontSizeS
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeS
+      color: root.theme.mOnSurfaceVariant
       Layout.alignment: Qt.AlignVCenter
     }
   }
@@ -103,17 +103,17 @@ Item {
       left: parent.left
       right: parent.right
       top: mainRow.bottom
-      topMargin: Style.marginS
-      leftMargin: Style.marginS
-      rightMargin: Style.marginS
+      topMargin: root.theme.marginS
+      leftMargin: root.theme.marginS
+      rightMargin: root.theme.marginS
     }
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NButton {
       icon: "copy"
       text: pluginApi?.tr("actions.copyName")
-      fontSize: Style.fontSizeS
-      iconSize: Style.fontSizeS
+      fontSize: root.theme.fontSizeS
+      iconSize: root.theme.fontSizeS
       Layout.fillWidth: true
       onClicked: {
         root.expanded = false;
@@ -124,8 +124,8 @@ Item {
     NButton {
       icon: "info-circle"
       text: pluginApi?.tr("actions.describe")
-      fontSize: Style.fontSizeS
-      iconSize: Style.fontSizeS
+      fontSize: root.theme.fontSizeS
+      iconSize: root.theme.fontSizeS
       Layout.fillWidth: true
       onClicked: {
         root.expanded = false;
@@ -137,8 +137,8 @@ Item {
       visible: root.canLogs
       icon: "terminal-2"
       text: pluginApi?.tr("actions.logs")
-      fontSize: Style.fontSizeS
-      iconSize: Style.fontSizeS
+      fontSize: root.theme.fontSizeS
+      iconSize: root.theme.fontSizeS
       Layout.fillWidth: true
       onClicked: {
         root.expanded = false;
@@ -150,8 +150,8 @@ Item {
       visible: root.canRestart
       icon: "refresh"
       text: pluginApi?.tr("actions.restart")
-      fontSize: Style.fontSizeS
-      iconSize: Style.fontSizeS
+      fontSize: root.theme.fontSizeS
+      iconSize: root.theme.fontSizeS
       Layout.fillWidth: true
       onClicked: {
         root.expanded = false;
@@ -162,11 +162,11 @@ Item {
     NButton {
       icon: "trash"
       text: pluginApi?.tr("actions.delete")
-      fontSize: Style.fontSizeS
-      iconSize: Style.fontSizeS
+      fontSize: root.theme.fontSizeS
+      iconSize: root.theme.fontSizeS
       Layout.fillWidth: true
-      backgroundColor: Qt.alpha(AtmoColor.mError, 0.15)
-      textColor: AtmoColor.mError
+      backgroundColor: Qt.alpha(root.theme.mError, 0.15)
+      textColor: root.theme.mError
       onClicked: {
         root.expanded = false;
         root.deleteRequested(root.resourceKind, root.resourceName);

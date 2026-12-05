@@ -1,15 +1,15 @@
 import QtQuick
-import qs.Commons
 import qs.Widgets
 
 Item {
+  property var theme
   id: root
 
   property string iconPath: ""
   property string fallbackIcon: "sparkles"
-  property color statusColor: AtmoColor.mOnSurface
-  property real iconSize: Style.fontSizeXL
-  property real dotSize: 8 * Style.uiScaleRatio
+  property color statusColor: root.theme.mOnSurface
+  property real iconSize: root.theme.fontSizeXL
+  property real dotSize: 8 * root.theme.uiScaleRatio
 
   // Through the shared image owner; a failure is labelled.
   NImageIcon {
@@ -37,7 +37,7 @@ Item {
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     color: root.statusColor
-    border.width: Style.borderS
-    border.color: AtmoColor.mSurface
+    border.width: root.theme.borderS
+    border.color: root.theme.mSurface
   }
 }

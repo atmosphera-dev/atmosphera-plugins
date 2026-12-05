@@ -4,12 +4,12 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Services.UI
 import qs.Services.Compositor
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
 
@@ -142,7 +142,7 @@ Item {
   // Empty string = theme-aware fallback (Color.mOnSurface). Any non-empty
   // value is treated as an explicit user override.
   readonly property string descriptionColorOverride: cfg.descriptionTextColor || defaults.descriptionTextColor || ""
-  readonly property color descriptionTextColor: descriptionColorOverride !== "" ? descriptionColorOverride : AtmoColor.mOnSurface
+  readonly property color descriptionTextColor: descriptionColorOverride !== "" ? descriptionColorOverride : root.theme.mOnSurface
 
   // Per-category text color overrides (empty = fall back to keyLabelColor)
   readonly property string keyTextSuperOverride:   cfg.keyTextSuper   ?? defaults.keyTextSuper   ?? ""
@@ -220,7 +220,7 @@ Item {
     id: panelContainer
     anchors.fill: parent
     color: "transparent"
-    radius: Style.radiusL
+    radius: root.theme.radiusL
     clip: true
 
     Rectangle {
@@ -229,14 +229,14 @@ Item {
       anchors.left: parent.left
       anchors.right: parent.right
       height: 45
-      color: AtmoColor.mSurfaceVariant
-      radius: Style.radiusL
+      color: root.theme.mSurfaceVariant
+      radius: root.theme.radiusL
 
       RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Style.marginM
-        anchors.rightMargin: Style.marginM
-        spacing: Style.marginS
+        anchors.leftMargin: root.theme.marginM
+        anchors.rightMargin: root.theme.marginM
+        spacing: root.theme.marginS
 
         // Title section (centered)
         Item { Layout.fillWidth: true }
@@ -244,22 +244,22 @@ Item {
         NText {
           visible: root.parseStatus === "failed" && root.rawCategories.length > 0
           text: root.pluginApi?.tr("panel.refresh-failed")
-          color: AtmoColor.mError
+          color: root.theme.mError
         }
 
         AtmoIcon {
           icon: "keyboard"
-          pointSize: Style.fontSizeM
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.fontSizeM
+          color: root.theme.mPrimary
         }
         NText {
           text: CompositorService.isHyprland ? root.pluginApi?.tr("panel.title-hyprland") :
                 CompositorService.isNiri     ? root.pluginApi?.tr("panel.title-niri") :
                 CompositorService.isMango    ? root.pluginApi?.tr("panel.title-mango") :
                                                root.pluginApi?.tr("panel.title")
-          font.pointSize: Style.fontSizeM
+          font.pointSize: root.theme.fontSizeM
           font.weight: Font.Bold
-          color: AtmoColor.mPrimary
+          color: root.theme.mPrimary
         }
 
         NTextInput {
@@ -299,8 +299,8 @@ Item {
                       : root.loadingTimedOut ? "panel.loading-timeout"
                       : root.isLoading ? "panel.loading" : "panel.no-binds")
       visible: root.rawCategories.length === 0
-      font.pointSize: Style.fontSizeL
-      color: AtmoColor.mOnSurface
+      font.pointSize: root.theme.fontSizeL
+      color: root.theme.mOnSurface
     }
 
     NScrollView {
@@ -318,8 +318,8 @@ Item {
 
       RowLayout {
         id: mainLayout
-        width: scrollView.availableWidth - Style.marginS
-        spacing: Style.marginS
+        width: scrollView.availableWidth - root.theme.marginS
+        spacing: root.theme.marginS
 
         Repeater {
           model: root.columnItems.length
@@ -367,7 +367,7 @@ Item {
       id: categoryHeader
       property var itemData: ({title: ""})
       Layout.preferredWidth: 300
-      Layout.topMargin: Style.marginM
+      Layout.topMargin: root.theme.marginM
       Layout.bottomMargin: 4
       spacing: 0
 
@@ -377,9 +377,9 @@ Item {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         x: parent.width - implicitWidth
         text: categoryHeader.itemData.title
-        font.pointSize: Style.fontSizeM
+        font.pointSize: root.theme.fontSizeM
         font.weight: Font.Bold
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
       }
 
       Item { Layout.fillWidth: true; height: 1 }
@@ -401,7 +401,7 @@ Item {
     RowLayout {
       id: bindRow
       property var itemData: ({keys: "", desc: "", undescribed: false, bindId: ""})
-      spacing: Style.marginS
+      spacing: root.theme.marginS
       height: 22
       Layout.bottomMargin: 1
 
@@ -438,7 +438,7 @@ Item {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignVCenter
         text: bindRow.itemData.desc
-        font.pointSize: Style.fontSizeXS
+        font.pointSize: root.theme.fontSizeXS
         color: root.descriptionTextColor
         elide: Text.ElideRight
       }
@@ -449,9 +449,9 @@ Item {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignVCenter
         text: root.pluginApi?.tr("panel.no-description")
-        font.pointSize: Style.fontSizeXS
+        font.pointSize: root.theme.fontSizeXS
         font.italic: true
-        color: AtmoColor.mOnSurfaceVariant
+        color: root.theme.mOnSurfaceVariant
         elide: Text.ElideRight
 
         MouseArea {
@@ -466,7 +466,7 @@ Item {
         tooltipApi: root.pluginApi
         visible: bindRow.itemData.undescribed && bindRow.editing
         Layout.fillWidth: true
-        Layout.preferredHeight: Style.baseWidgetSize
+        Layout.preferredHeight: root.theme.baseWidgetSize
         placeholderText: root.pluginApi?.tr("panel.add-description-placeholder")
       }
 
@@ -512,9 +512,9 @@ Item {
   }
 
   function getKeyColor(keyName) {
-    if (keyName === "Super") return root.keyColorSuperOverride || AtmoColor.mPrimary;
-    if (keyName === "Ctrl")  return root.keyColorCtrlOverride  || AtmoColor.mSecondary;
-    if (keyName === "Shift") return root.keyColorShiftOverride || AtmoColor.mTertiary;
+    if (keyName === "Super") return root.keyColorSuperOverride || root.theme.mPrimary;
+    if (keyName === "Ctrl")  return root.keyColorCtrlOverride  || root.theme.mSecondary;
+    if (keyName === "Shift") return root.keyColorShiftOverride || root.theme.mTertiary;
     if (keyName === "Alt") return root.keyColorAlt;
     if (keyName.startsWith("XF86")) return root.keyColorXF86;
     if (keyName === "PRINT" || keyName === "Print") return root.keyColorPrint;

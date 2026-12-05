@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -13,7 +13,7 @@ Item {
   signal confirmed(string kind, string name)
   signal cancelled()
 
-  implicitHeight: Math.round(confirmContent.implicitHeight + Style.marginL * 2)
+  implicitHeight: Math.round(confirmContent.implicitHeight + root.theme.marginL * 2)
 
   ColumnLayout {
     id: confirmContent
@@ -21,29 +21,29 @@ Item {
       left: parent.left
       right: parent.right
       verticalCenter: parent.verticalCenter
-      margins: Style.marginL
+      margins: root.theme.marginL
     }
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     AtmoIcon {
       icon: "alert-triangle"
-      pointSize: Style.fontSizeXXL
-      color: AtmoColor.mError
+      pointSize: root.theme.fontSizeXXL
+      color: root.theme.mError
       Layout.alignment: Qt.AlignHCenter
     }
 
     NText {
       text: pluginApi?.tr("delete.title")
-      pointSize: Style.fontSizeL
+      pointSize: root.theme.fontSizeL
       font.weight: Font.DemiBold
-      color: AtmoColor.mOnSurface
+      color: root.theme.mOnSurface
       Layout.alignment: Qt.AlignHCenter
     }
 
     NText {
       text: pluginApi?.tr("delete.confirm", { "resource": root.resourceKind + "/" + root.resourceName })
-      pointSize: Style.fontSizeM
-      color: AtmoColor.mOnSurfaceVariant
+      pointSize: root.theme.fontSizeM
+      color: root.theme.mOnSurfaceVariant
       wrapMode: Text.WordWrap
       Layout.fillWidth: true
       Layout.alignment: Qt.AlignHCenter
@@ -52,7 +52,7 @@ Item {
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.marginM
+      spacing: root.theme.marginM
 
       NButton {
         Layout.fillWidth: true
@@ -63,8 +63,8 @@ Item {
       NButton {
         Layout.fillWidth: true
         text: pluginApi?.tr("delete.yes")
-        backgroundColor: AtmoColor.mError
-        textColor: AtmoColor.mOnError
+        backgroundColor: root.theme.mError
+        textColor: root.theme.mOnError
         onClicked: root.confirmed(root.resourceKind, root.resourceName)
       }
     }

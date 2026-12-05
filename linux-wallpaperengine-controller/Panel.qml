@@ -16,6 +16,7 @@ import "helpers/shared/ColorCacheHelpers.js" as ColorCacheHelpers
 import "helpers/panel/PropertyHelpers.js" as PropertyHelpers
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Core plugin and settings access.
@@ -28,8 +29,8 @@ Item {
 
   readonly property var geometryPlaceholder: panelContainer
 
-  property real contentPreferredWidth: 1480 * Style.uiScaleRatio
-  property real contentPreferredHeight: 860 * Style.uiScaleRatio
+  property real contentPreferredWidth: 1480 * root.theme.uiScaleRatio
+  property real contentPreferredHeight: 860 * root.theme.uiScaleRatio
 
   readonly property bool allowAttach: true
 
@@ -77,10 +78,10 @@ Item {
   property bool errorDetailsExpanded: false
   property real filterDropdownX: 0
   property real filterDropdownY: 0
-  property real filterDropdownWidth: 220 * Style.uiScaleRatio
+  property real filterDropdownWidth: 220 * root.theme.uiScaleRatio
   property real sortDropdownX: 0
   property real sortDropdownY: 0
-  property real sortDropdownWidth: 220 * Style.uiScaleRatio
+  property real sortDropdownWidth: 220 * root.theme.uiScaleRatio
   property bool panelInitialized: false
 
   // Data models and derived UI state.
@@ -311,12 +312,12 @@ Item {
   function propertyCompatibilityBadgeColorForPath(path) {
     const state = propertyCompatibilityStateForPath(path);
     if (state === "limited") {
-      return AtmoColor.mSecondary;
+      return root.theme.mSecondary;
     }
     if (state === "failed") {
-      return AtmoColor.mError;
+      return root.theme.mError;
     }
-    return AtmoColor.mOnSurfaceVariant;
+    return root.theme.mOnSurfaceVariant;
   }
 
   function propertyCompatibilityBadgeBackgroundForPath(path) {
@@ -709,8 +710,8 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginM
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginM
 
       PanelHeader {
         pluginApi: root.pluginApi
@@ -725,8 +726,8 @@ Item {
         typeLabel: root.typeLabel
         resolutionFilterLabel: root.resolutionFilterLabel
         sortLabel: root.sortLabel
-        filterButtonWidth: 180 * Style.uiScaleRatio
-        sortButtonWidth: 172 * Style.uiScaleRatio
+        filterButtonWidth: 180 * root.theme.uiScaleRatio
+        sortButtonWidth: 172 * root.theme.uiScaleRatio
         onCompatibilityQuickCheckRequested: root.startCompatibilityScan()
         onReloadRequested: {
           root.refreshWallpaperList(true);
@@ -773,20 +774,20 @@ Item {
       Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Style.radiusL
-        color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.35)
-        border.width: Style.borderS
-        border.color: Qt.alpha(AtmoColor.mOutline, 0.35)
+        radius: root.theme.radiusL
+        color: Qt.alpha(root.theme.mSurfaceVariant, 0.35)
+        border.width: root.theme.borderS
+        border.color: Qt.alpha(root.theme.mOutline, 0.35)
 
         ColumnLayout {
           anchors.fill: parent
-          anchors.margins: Style.marginM
-          spacing: Style.marginS
+          anchors.margins: root.theme.marginM
+          spacing: root.theme.marginS
 
           RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Style.marginM
+            spacing: root.theme.marginM
 
             GridSection {
               pluginApi: root.pluginApi
@@ -877,21 +878,21 @@ Item {
           NText {
             visible: !(mainInstance?.engineAvailable ?? false)
             text: pluginApi?.tr("panel.installHint")
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
             wrapMode: Text.Wrap
           }
 
           NText {
             visible: !root.folderAccessible
             text: pluginApi?.tr("panel.folderInvalid")
-            color: AtmoColor.mError
+            color: root.theme.mError
             wrapMode: Text.WrapAnywhere
           }
 
           NText {
             visible: root.scanningWallpapers
             text: pluginApi?.tr("panel.scanning")
-            color: AtmoColor.mOnSurfaceVariant
+            color: root.theme.mOnSurfaceVariant
           }
         }
       }
