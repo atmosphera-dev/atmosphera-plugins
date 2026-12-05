@@ -69,8 +69,8 @@ Item {
   property bool txActive: SystemStatService.txSpeed >= root.byteThresholdActive
   property bool rxActive: SystemStatService.rxSpeed >= root.byteThresholdActive
 
-  property string barPosition: root.hostLayout?.barPosition ?? (Settings.data.bar.position || "top")
-  property string barDensity: root.hostLayout?.barDensity ?? (Settings.data.bar.density || "compact")
+  property string barPosition: root.hostLayout?.barPosition ?? "none"
+  property string barDensity: root.hostLayout?.barDensity ?? "default"
   property bool barIsSpacious: barDensity != "mini"
   property bool barIsVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 

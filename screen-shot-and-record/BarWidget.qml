@@ -31,7 +31,7 @@ AtmoIconButton {
   customRadius: root.theme.radiusL
   icon: "screenshot"
   tooltipText: pluginApi?.tr("panel.title")
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   colorBg: recording ? root.theme.mError : root.theme.capsuleColor
   colorFg: recording ? root.theme.mOnError : root.theme.mOnSurface
   colorBgHover: recording ? root.theme.mError : root.theme.mHover

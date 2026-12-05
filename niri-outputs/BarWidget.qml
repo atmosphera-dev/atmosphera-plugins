@@ -22,7 +22,7 @@ AtmoIconButton {
     applyUiScale: false
     icon: "device-desktop"
     tooltipText: pluginApi ? pluginApi.tr("panel.display-configuration") : "Display Configuration"
-    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screenName)
+    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
 
     colorBg: root.theme.capsuleColor
     colorFg: root.theme.mOnSurface

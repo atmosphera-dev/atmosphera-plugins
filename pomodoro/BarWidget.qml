@@ -18,7 +18,7 @@ Item {
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? false
 
   readonly property var mainInstance: pluginApi?.mainInstance?.timerFor(pluginApi)
   readonly property bool isActive: mainInstance && (mainInstance.pomodoroRunning || mainInstance.pomodoroRemainingSeconds > 0 || mainInstance.pomodoroTotalSeconds > 0)
@@ -27,7 +27,7 @@ Item {
   readonly property int modeShortBreak: 1
   readonly property int modeLongBreak: 2
 
-  readonly property string barPosition: (root.layout?.barPosition ?? Settings.data.bar.position) || "top"
+  readonly property string barPosition: (root.layout?.barPosition ?? "none") || "top"
   readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   readonly property real contentWidth: {

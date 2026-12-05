@@ -17,7 +17,7 @@ Item {
   property int sectionWidgetIndex: -1
   property int sectionWidgetsCount: 0
 
-  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+  readonly property bool pillDirection: root.layout?.pillOppositeDirection ?? false
 
   readonly property var mainInstance: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
   readonly property bool isActive: mainInstance && mainInstance.isPlaying
@@ -29,7 +29,7 @@ Item {
   readonly property int widgetWidth: pluginApi?.pluginSettings?.width ||
       pluginApi?.manifest?.metadata?.defaultSettings?.width || 300
 
-  readonly property string barPosition: (root.layout?.barPosition ?? Settings.data.bar.position) || "top"
+  readonly property string barPosition: (root.layout?.barPosition ?? "none") || "top"
   readonly property bool barIsVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   // Calculate display text

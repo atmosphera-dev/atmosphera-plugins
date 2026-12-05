@@ -48,7 +48,7 @@ AtmoIconButton {
     // ===== APPEARANCE =====
     icon: "usb"
     tooltipText: mainInstance?.buildTooltip()
-    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
     baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     applyUiScale: false
     customRadius: root.theme.radiusL

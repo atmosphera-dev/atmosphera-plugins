@@ -1392,7 +1392,7 @@
       "author": "DBeidachazi",
       "description": "Display synchronized lyrics from MPRIS-compatible music players (e.g., go-musicfox) in the bar.",
       "license": "MIT",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "tags": [
         "Bar",
         "Music"
@@ -1428,7 +1428,7 @@
       "author": "OCSPG",
       "description": "Control Mullvad VPN from the bar: connect/disconnect, pick relays, toggle lockdown mode, multihop and more.",
       "license": "MIT",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "tags": [
         "Bar",
         "Network",
@@ -1446,7 +1446,7 @@
       "author": "kevichi7",
       "description": "Search YouTube, play audio in the background with mpv, and save favorites into a persistent library.",
       "license": "MIT",
-      "version": "1.2.21",
+      "version": "1.2.22",
       "tags": [
         "Bar",
         "Panel",
@@ -1466,7 +1466,7 @@
       "author": "Cleboost",
       "description": "Show NetBird VPN status in the menu bar.",
       "license": "MIT",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Network",
@@ -1484,7 +1484,7 @@
       "author": "tonigineer",
       "description": "A `lively` network traffic indicator.",
       "license": "MIT",
-      "version": "2.0.11",
+      "version": "2.0.12",
       "tags": [
         "Bar",
         "Network",
@@ -1502,7 +1502,7 @@
       "author": "nZO",
       "description": "Connect to VPN via NetworkManager",
       "license": "MIT",
-      "version": "1.3.13",
+      "version": "1.3.14",
       "tags": [
         "Bar",
         "Panel",
@@ -1520,7 +1520,7 @@
       "author": "LazarH",
       "description": "Display scrolling news headlines from various sources using NewsAPI.org",
       "license": "MIT",
-      "version": "1.2.19",
+      "version": "1.2.20",
       "tags": [
         "Bar",
         "Panel",
@@ -1539,7 +1539,7 @@
       "author": "Duncan-Rose",
       "description": "Pick a KDL animation preset and write it as an include into your niri config",
       "license": "MIT",
-      "version": "1.1.15",
+      "version": "1.1.16",
       "tags": [
         "Fun",
         "Niri",
@@ -1558,7 +1558,7 @@
       "author": "pir0c0pter0",
       "description": "Automatically redistributes niri column widths evenly when windows open or close",
       "license": "MIT",
-      "version": "1.4.13",
+      "version": "1.4.14",
       "tags": [
         "Bar",
         "Utility",
@@ -1577,7 +1577,7 @@
       "author": "adrlau",
       "description": "Manage niri outputs: scale, mode, and more.",
       "license": "MIT",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "tags": [
         "Utility",
         "Bar",
@@ -1684,7 +1684,7 @@
       "author": "pir0c0pter0",
       "description": "Theme-aware calculator plugin for Noctalia on Niri with bar widget, floating panel and keyboard support",
       "license": "MIT",
-      "version": "1.1.16",
+      "version": "1.1.17",
       "tags": [
         "Bar",
         "Panel",
@@ -1702,7 +1702,7 @@
       "author": "cod3d <cod3ddot@proton.me>",
       "description": "GPU control with supergfxctl for noctalia.",
       "license": "MIT",
-      "version": "0.0.16",
+      "version": "0.0.17",
       "tags": [
         "Bar",
         "Panel",
@@ -1760,7 +1760,7 @@
       "author": "blackteaextract",
       "description": "Displays custom text, fortune quotes, or a random entry from a user-provided text file in the bar.",
       "license": "MIT",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Bar",
         "Fun"
@@ -1777,7 +1777,7 @@
       "author": "apt-get",
       "description": "A simple scratchpad for quick notes.",
       "license": "MIT",
-      "version": "1.1.19",
+      "version": "1.1.20",
       "tags": [
         "Bar",
         "Panel",
@@ -1795,7 +1795,7 @@
       "author": "maxe",
       "description": "Subscribe to ntfy topics and receive push notifications directly in your bar, with full theming support",
       "license": "MIT",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "tags": [
         "Bar",
         "Panel",
@@ -1832,7 +1832,7 @@
       "author": "joniler",
       "description": "Monitor and control an NVIDIA Optimus dGPU on Hyprland — toggle Battery (dGPU sleeps) vs HDMI-Ready, see live power/VRAM, and list what is holding the GPU awake.",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "Panel",
@@ -1924,7 +1924,7 @@
       "author": "minh",
       "description": "Manage OpenVPN3 VPN connections from the bar and control center",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "Bar",
         "Panel",
@@ -1944,7 +1944,7 @@
       "author": "blackteaextract",
       "description": "Toggle an on-screen keyboard (Squeekboard or wvkbd) with live availability detection, hover icons, and configurable settings. Supersedes squeekboard-toggle.",
       "license": "MIT",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "tags": [
         "System",
         "Bar",
@@ -2038,7 +2038,7 @@
       "author": "notprayasmitra",
       "description": "A pomodoro timer plugin to help boost productivity.",
       "license": "MIT",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "tags": [
         "Bar",
         "Productivity"
@@ -2055,7 +2055,7 @@
       "author": "adriamartin91",
       "description": "Monitor listening ports and their processes. Shows TCP/UDP ports with process info and kill functionality.",
       "license": "MIT",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "tags": [
         "Bar",
         "Panel",
@@ -2075,7 +2075,7 @@
       "author": "Noctalia Team",
       "description": "A privacy indicator widget that shows when microphone, camera or screen sharing is active.",
       "license": "MIT",
-      "version": "1.2.26",
+      "version": "1.2.27",
       "tags": [
         "Bar",
         "Privacy",
@@ -2093,7 +2093,7 @@
       "author": "blessonmathewsam",
       "description": "Shows ProtonVPN connection status in the bar with a panel for connect/disconnect, kill switch toggle, and quick connect options. Requires the ProtonVPN CLI (protonvpn-cli) installed and authenticated.",
       "license": "MIT",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "Network",
@@ -2124,7 +2124,7 @@
       "author": "GughNess",
       "description": "Manage and create Quickemu virtual machines from the bar.",
       "license": "MIT",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "tags": [
         "Bar",
         "Virtualization",
@@ -2143,7 +2143,7 @@
       "author": "User",
       "description": "Shows prayer times and a countdown to Iftar during Ramadan.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Panel"
@@ -2160,7 +2160,7 @@
       "author": "Lokize",
       "description": "Monitor and read RSS/Atom feeds directly from your desktop",
       "license": "MIT",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "tags": [],
       "lastUpdated": "2026-12-03",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -2208,7 +2208,7 @@
       "author": "Noctalia Team",
       "description": "Hardware-accelerated screen recording using gpu-screen-recorder with customizable video and audio settings",
       "license": "MIT",
-      "version": "1.3.21",
+      "version": "1.3.22",
       "tags": [
         "Bar",
         "Utility"
@@ -2225,7 +2225,7 @@
       "author": "Pulsar",
       "description": "A screenshot plugin with OCR, Google Lens integration, and screen recording. Supports Sway, Hyprland and MangoWM.",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.18",
+      "version": "1.0.19",
       "tags": [
         "Bar",
         "Panel",
@@ -2245,7 +2245,7 @@
       "author": "ycf-anon",
       "description": "A set of screen tools: color picker, annotate, record, pin, OCR, QR scanner, palette, measure, and webcam mirror (deps: README).",
       "license": "MIT",
-      "version": "1.3.18",
+      "version": "1.3.19",
       "tags": [
         "Panel",
         "Bar",
@@ -2264,7 +2264,7 @@
       "author": "mewmewmemw",
       "description": "Hotkey-driven region screencast that produces an animated GIF and copies it to the clipboard. Bar pill turns red while recording. Backed by wf-recorder + gifski.",
       "license": "MIT",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "tags": [
         "Bar",
         "Recording",
@@ -2286,7 +2286,7 @@
       "author": "Cleboost",
       "description": "Quick screenshot button in bar for Hyprland, Sway, and Niri",
       "license": "MIT",
-      "version": "1.2.14",
+      "version": "1.2.15",
       "tags": [
         "Bar",
         "Utility"
@@ -2303,7 +2303,7 @@
       "author": "Archlexx",
       "description": "Save, load, and manage Noctalia configuration profiles.",
       "license": "MIT",
-      "version": "1.0.26",
+      "version": "1.0.27",
       "tags": [
         "Bar",
         "Theming",
@@ -2339,7 +2339,7 @@
       "author": "fusuyfusuy",
       "description": "A simple note taking plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Panel",
@@ -2357,7 +2357,7 @@
       "author": "tui",
       "description": "A bongo cat that sits in your bar and slaps when you type.",
       "license": "MIT",
-      "version": "0.8.13",
+      "version": "0.8.14",
       "tags": [
         "Bar",
         "Audio",
@@ -2375,7 +2375,7 @@
       "author": "yhordi45",
       "description": "A full-screen power menu for Noctalia Shell, inspired by the wlogout design.",
       "license": "MIT",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "tags": [
         "Bar",
         "Panel",
@@ -2413,7 +2413,7 @@
       "author": "suvi",
       "description": "Control spotify_player from a bar widget.",
       "license": "GPL 3.0",
-      "version": "1.0.18",
+      "version": "1.0.19",
       "tags": [
         "Bar",
         "Panel",
@@ -2432,7 +2432,7 @@
       "author": "blackteaextract",
       "description": "Toggle the Squeekboard on-screen keyboard with live availability detection, hover icons, and configurable settings. Note: This plugin is deprecated and got consolidated in osk-toggle.",
       "license": "MIT",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "tags": [
         "System",
         "Bar",
@@ -2450,7 +2450,7 @@
       "author": "adriamartin91",
       "description": "Manage SSH connections from ~/.ssh/config with active session detection and launcher integration.",
       "license": "MIT",
-      "version": "1.1.15",
+      "version": "1.1.16",
       "tags": [
         "Bar",
         "Panel",
@@ -2470,7 +2470,7 @@
       "author": "sapjax",
       "description": "A local quick notes plugin with Markdown support.",
       "license": "MIT",
-      "version": "0.0.19",
+      "version": "0.0.20",
       "tags": [
         "Bar",
         "Panel",
@@ -2488,7 +2488,7 @@
       "author": "Pir0c0pter0",
       "description": "Theme-aware Syncthing status plugin with bar and panel integration",
       "license": "MIT",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "tags": [
         "Bar",
         "Panel",
@@ -2524,7 +2524,7 @@
       "author": "nineluj",
       "description": "Show Tailscale status in the menu bar and send/receive files via Taildrop.",
       "license": "MIT",
-      "version": "1.5.17",
+      "version": "1.5.18",
       "tags": [
         "Bar",
         "Network",
@@ -2579,7 +2579,7 @@
       "author": "Noctalia Team",
       "description": "A timer and stopwatch plugin for the bar & control center.",
       "license": "MIT",
-      "version": "1.1.15",
+      "version": "1.1.16",
       "tags": [
         "Bar",
         "Utility"
@@ -2596,7 +2596,7 @@
       "author": "lonerOrz <lonerOrz@qq.com>",
       "description": "A simple todo list manager plugin for Noctalia Shell.",
       "license": "MIT",
-      "version": "1.10.17",
+      "version": "1.10.18",
       "tags": [
         "Bar",
         "Desktop",
@@ -2615,7 +2615,7 @@
       "author": "Domovoy",
       "description": "Mark a touchpad jump or phantom click from the bar and preserve evidence through the local touchpad-incident helper.",
       "license": "GPL-3.0",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": [
         "Bar",
         "Input",
@@ -2664,7 +2664,7 @@
       "author": "BukoMoon",
       "description": "Checks for system updates and shows the update count. Click to run update command in a terminal.",
       "license": "GPLv3",
-      "version": "1.0.25",
+      "version": "1.0.26",
       "tags": [
         "Bar",
         "System"
@@ -2681,7 +2681,7 @@
       "author": "hennifant",
       "description": "Manage USB drives: detect, mount, unmount, safely eject, and browse files",
       "license": "MIT",
-      "version": "1.4.12",
+      "version": "1.4.13",
       "tags": [
         "Bar",
         "Panel",
@@ -2699,7 +2699,7 @@
       "author": "Suyash",
       "description": "A plugin integrating your mobile devices into a panel using Valent",
       "license": "GPLv2",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "tags": [
         "Bar",
         "Panel",
@@ -2806,7 +2806,7 @@
       "author": "Sovereign",
       "description": "Shows the current weather condition and temperature.",
       "license": "MIT",
-      "version": "1.1.17",
+      "version": "1.1.18",
       "tags": [
         "Bar"
       ],

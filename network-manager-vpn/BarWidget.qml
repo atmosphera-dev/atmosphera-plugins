@@ -20,7 +20,7 @@ Item {
     readonly property var main: pluginApi?.mainInstance ?? ({})
     
     readonly property string screenName: screen?.name ?? ""
-    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property string barPosition: root.layout?.barPosition ?? "none"
     readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
     readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
     readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
@@ -42,7 +42,7 @@ Item {
         barLayout: root.layout
 
         screen: root.screen
-        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? false
         autoHide: false
         text: root.connectedCount > 0 ? pluginApi?.tr("common.connected") : pluginApi?.tr("common.disconnected")
         icon: root.isLoading ? "reload" : root.connectedCount > 0 ? "shield-lock" : "shield"

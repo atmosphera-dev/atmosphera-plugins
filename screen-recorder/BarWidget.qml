@@ -20,7 +20,7 @@ AtmoIconButton {
 
     // Bar positioning properties
     readonly property string screenName: screen ? screen.name : ""
-    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+    readonly property string barPosition: root.layout?.barPosition ?? "none"
     readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
     readonly property real barHeight: root.layout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
     readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
@@ -60,7 +60,7 @@ AtmoIconButton {
     icon: "camera-video"
     tooltipApi: root.pluginApi
     tooltipText: mainInstance?.buildTooltip()
-    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
+    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
     baseSize: root.capsuleHeight
     applyUiScale: false
     customRadius: root.theme.radiusL

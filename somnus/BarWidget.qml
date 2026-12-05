@@ -21,7 +21,7 @@ AtmoIconButton {
 
   icon: "power"
   tooltipText: pluginApi?.tr("widget.tooltip")
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
   customRadius: root.theme.radiusL

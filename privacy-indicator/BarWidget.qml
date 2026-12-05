@@ -20,7 +20,7 @@ Item {
 
   // Bar positioning properties
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property string barPosition: root.hostLayout?.barPosition ?? "none"
   readonly property bool isVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property real barHeight: root.hostLayout?.barHeight ?? root.theme.getBarHeightForScreen(screenName)
   readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
