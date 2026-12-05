@@ -668,6 +668,8 @@ Item {
                   section.property: "friendlyCategory"
                   section.criteria: ViewSection.FullString
                   section.delegate: Item {
+                    required property string section
+
                     width: commonListView.width
                     height: sectionLabel.implicitHeight + (root.theme.marginL * 2)
 
