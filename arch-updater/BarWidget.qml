@@ -28,7 +28,7 @@ Item {
 
   // Per-screen bar properties (for multi-monitor and vertical bar support)
   readonly property string screenName: screen.name ?? ""
-  readonly property string barPosition: root.hostLayout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property string barPosition: root.hostLayout?.barPosition ?? "none"
   readonly property bool isBarVertical: root.hostLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property real capsuleHeight: root.hostLayout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
   readonly property real barFontSize: root.hostLayout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)

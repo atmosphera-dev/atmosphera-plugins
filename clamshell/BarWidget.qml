@@ -31,7 +31,7 @@ AtmoIconButton {
     visible: root.alwaysShowBarWidget || (!!main && main.inhibitorActive)
     icon: "device-desktop"
     tooltipText: outputsText ? stateText + "\n" + outputsText : stateText
-    tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+    tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
     baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
     applyUiScale: false
     customRadius: root.theme.radiusL

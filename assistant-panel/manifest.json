@@ -1,7 +1,7 @@
 {
   "id": "assistant-panel",
   "name": "Assistant Panel",
-  "version": "2.1.21",
+  "version": "2.1.22",
   "minNoctaliaVersion": "4.1.2",
   "minAtmospheraVersion": "0.14.0",
   "author": "j-1in",

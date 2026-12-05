@@ -23,7 +23,7 @@ Item {
   readonly property bool showErrorBadge: cfg.showErrorBadge ?? defaults.showErrorBadge ?? true
   readonly property var main: pluginApi?.mainInstance?.settingsConsumerFor(pluginApi.settingsContext) ?? null
 
-  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
+  readonly property string barPosition: root.layout?.barPosition ?? "none"
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
 

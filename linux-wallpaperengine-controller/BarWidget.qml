@@ -26,7 +26,7 @@ AtmoIconButton {
   readonly property bool hasCustomIconColor: iconColorKey !== "none"
 
   icon: "wallpaper-selector"
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   applyUiScale: false
   customRadius: root.theme.radiusL

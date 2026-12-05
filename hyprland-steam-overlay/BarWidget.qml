@@ -24,7 +24,7 @@ AtmoIconButton {
   applyUiScale: false
   icon: "brand-steam"
   tooltipText: steamRunning ? "Steam Running - Toggle Overlay" : "Steam Stopped"
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   customRadius: root.theme.radiusL
 
   colorBg: root.theme.capsuleColor

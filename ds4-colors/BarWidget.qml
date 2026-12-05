@@ -18,7 +18,7 @@ Item {
 
   // Bar layout
   readonly property string screenName: screen?.name ?? ""
-  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? "none"
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 

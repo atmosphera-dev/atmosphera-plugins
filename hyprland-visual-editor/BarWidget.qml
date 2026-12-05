@@ -29,7 +29,7 @@ AtmoIconButton {
   
   // AtmoIconButton already manages tooltips automatically with these two properties:
   tooltipText: pluginApi?.tr("widget.tooltip")
-  tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection(screen?.name)
+  tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
   
   baseSize: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
   customRadius: root.theme.radiusM 

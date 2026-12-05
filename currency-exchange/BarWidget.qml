@@ -9,7 +9,7 @@ Item {
   id: root
 
   // Bar orientation
-  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
+  readonly property string barPosition: root.layout?.barPosition ?? "none"
   readonly property int capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screen?.name)
 
   // Configuration

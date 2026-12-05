@@ -52,7 +52,7 @@ Item {
     customIconColor: root.active
       ? (root.scope === "full" ? root.theme.mSecondary : root.theme.mPrimary)
       : root.theme.mOnSurface
-    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
     onEntered: { if (mainInstance) mainInstance.pollGuard(); }
     onClicked: {
       if (root.activateOnLeftClick) {

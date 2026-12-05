@@ -22,8 +22,8 @@ Item {
     property real baseSize: root.layout?.capsuleHeight ?? root.theme.capsuleHeight
     property bool applyUiScale: false
     property string tooltipText: dockerAvailable ? (pluginApi ? pluginApi.tr("tooltip.running_containers").arg(runningCount) : "Containers: " + runningCount) : (pluginApi ? pluginApi.tr("tooltip.docker_not_available") : "Docker not available")
-    property string tooltipDirection: root.layout?.tooltipDirection ?? BarService.getTooltipDirection()
-    property string density: root.layout?.barDensity ?? Settings.data.bar.density
+    property string tooltipDirection: root.layout?.tooltipDirection ?? "bottom"
+    property string density: root.layout?.barDensity ?? "default"
     property bool enabled: true
     property bool allowClickWhenDisabled: false
     property bool hovering: false

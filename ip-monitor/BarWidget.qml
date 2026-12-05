@@ -40,7 +40,7 @@ Item {
 
   // Bar position handling
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? "none"
   readonly property bool isVerticalBar: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   readonly property string currentIcon: {
@@ -74,7 +74,7 @@ Item {
     tooltipApi: root.pluginApi
     barLayout: root.layout
     screen: root.screen
-    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
     icon: root.currentIcon
     text: root.displayIp
     rotateText: isVerticalBar

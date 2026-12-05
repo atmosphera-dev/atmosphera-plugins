@@ -1,7 +1,7 @@
 {
   "id": "agent-session-status",
   "name": "Agent Session Status",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "minNoctaliaVersion": "4.6.6",
   "minAtmospheraVersion": "0.14.0",
   "author": "nzlov",

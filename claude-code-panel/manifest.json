@@ -1,7 +1,7 @@
 {
   "id": "claude-code-panel",
   "name": "Claude Code Panel",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "minNoctaliaVersion": "4.1.2",
   "minAtmospheraVersion": "0.14.0",
   "author": "d7om",

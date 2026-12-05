@@ -30,7 +30,7 @@ Item {
   readonly property var monitor: settingsClient?.observation
 
   readonly property string screenName: screen ? screen.name : ""
-  readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
+  readonly property string barPosition: root.layout?.barPosition ?? "none"
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
   readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
 
@@ -272,7 +272,7 @@ Item {
     barLayout: root.layout
     visible: !root.useGraphicMode
     screen: root.screen
-    oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
     icon: BatteryService.getIcon(root.percent, root.isCharging, root.isPluggedIn, root.isReady)
     text: iconModeText()
     suffix: iconModeSuffix()
