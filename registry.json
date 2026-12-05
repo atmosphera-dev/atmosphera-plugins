@@ -2303,7 +2303,7 @@
       "author": "Archlexx",
       "description": "Save, load, and manage Noctalia configuration profiles.",
       "license": "MIT",
-      "version": "1.0.24",
+      "version": "1.0.26",
       "tags": [
         "Bar",
         "Theming",
