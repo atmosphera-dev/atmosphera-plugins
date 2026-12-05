@@ -34,7 +34,7 @@ Item {
   property bool charging: false
   property bool isPowerSaver: false
 
-  readonly property string barPosition: barLayout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
+  readonly property string barPosition: barLayout?.barPosition ?? "none"
   readonly property bool isVerticalBar: barLayout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
   signal shown

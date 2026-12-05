@@ -189,7 +189,7 @@ Item {
         icon: root.sessionActive ? "coffee" : "coffee-off"
         text: root.statusText
         forceOpen: root.sessionActive
-        oppositeDirection: root.layout?.pillOppositeDirection ?? BarService.getPillDirection(root)
+        oppositeDirection: root.layout?.pillOppositeDirection ?? false
         tooltipText: root.tooltip()
         customIconColor: root.sessionActive ? root.theme.mPrimary :
                                               Qt.alpha(root.theme.mOnSurfaceVariant, 0.38)
