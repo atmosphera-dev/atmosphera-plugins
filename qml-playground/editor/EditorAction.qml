@@ -1,0 +1,67 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import qs.Widgets
+
+Button {
+  id: root
+
+  required property var theme
+  property string iconName: ""
+  property bool emphasized: false
+  property bool leading: false
+  property color ink: theme.mOnSurfaceVariant
+  readonly property real uiScale: theme.uiScaleRatio
+
+  implicitHeight: 36 * uiScale
+  implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
+  horizontalPadding: emphasized ? theme.marginXL : theme.marginL
+  verticalPadding: 0
+  hoverEnabled: true
+  // Tab and explicit return from a popup can focus the action; pointer
+  // activation alone must not leave a keyboard ring.
+  focusPolicy: Qt.TabFocus
+  opacity: enabled ? 1 : 0.4
+
+  contentItem: Item {
+    implicitWidth: label.implicitWidth
+    implicitHeight: label.implicitHeight
+
+    RowLayout {
+      id: label
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: root.leading ? parent.left : undefined
+      anchors.horizontalCenter: root.leading ? undefined : parent.horizontalCenter
+      width: Math.min(implicitWidth, parent.width)
+      spacing: root.theme.marginS
+
+      AtmoIcon {
+        visible: root.iconName !== ""
+        applyUiScale: false
+        icon: root.iconName
+        pointSize: 16 * root.uiScale
+        color: root.ink
+      }
+
+      Text {
+        Layout.fillWidth: true
+        visible: root.text !== ""
+        text: root.text
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        color: root.emphasized ? root.theme.mOnPrimary : root.ink
+        font.pixelSize: 13 * root.uiScale
+        font.weight: root.theme.fontWeightMedium
+      }
+    }
+  }
+
+  background: Rectangle {
+    radius: root.theme.radiusXS
+    border.width: root.activeFocus && root.enabled && root.visible ? root.theme.borderS : 0
+    border.color: root.emphasized ? root.theme.mOnSurface : root.theme.mPrimary
+    color: root.emphasized
+      ? (root.down ? Qt.darker(root.theme.mPrimary, 1.18) : root.hovered ? Qt.lighter(root.theme.mPrimary, 1.12) : root.theme.mPrimary)
+      : Qt.alpha(root.theme.mOnSurface, root.down ? 0.12 : root.hovered ? 0.06 : 0)
+  }
+}

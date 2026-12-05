@@ -17,6 +17,20 @@
       }
       return null;
     }
+    function box(win, item) {
+      if (!item?.visible || item.width <= 0 || item.height <= 0) return null;
+      const point = item.mapToItem(win.contentItem, 0, 0);
+      return [point.x, point.y, item.width, item.height];
+    }
+    function paint(win, item) {
+      return {box: box(win, item), fill: item?.color?.toString() ?? "",
+        border: item?.border?.width ?? 0, radius: item?.radius ?? 0};
+    }
+    function control(win, item) {
+      return {box: box(win, item), focus: !!item?.activeFocus, enabled: !!item?.enabled,
+        hovered: !!item?.hovered, down: !!item?.down, visualFocus: !!item?.visualFocus,
+        outlined: !!item?.outlined, text: item?.text ?? "", paint: paint(win, item?.background)};
+    }
     function filesPopup(win) {
       // Qt Quick Controls reparents an open Popup to the window overlay.
       for (let item = win.contentItem; item; item = item.parent) {
@@ -94,6 +108,17 @@
         return "null";
       const center = button.mapToItem(win.contentItem, button.width / 2, button.height / 2);
       return JSON.stringify({enabled: button.enabled, point: [Math.round(center.x), Math.round(center.y)]});
+    }
+    function applyStyle(): string {
+      const win = editorFixture.window();
+      const find = name => editorFixture.find(win.contentItem, "playground" + name);
+      const label = name => {
+        const item = find(name);
+        return {box: editorFixture.box(win, item), text: item?.text ?? "", color: item?.color?.toString() ?? ""};
+      };
+      return JSON.stringify({footer: editorFixture.box(win, find("DraftFooter")), lead: label("DraftStatus"),
+        detail: label("DraftDetail"), apply: editorFixture.control(win, find("Apply")), scale: win.theme.uiScaleRatio,
+        standout: win.theme.mStandout.toString(), neutral: win.theme.mOnSurfaceVariant.toString()});
     }
     function applyFixtureHistory(key: string): void {
       editorFixture.historyReceipt = null;
@@ -224,8 +249,9 @@
       const pos = button?.visible ? button.mapToItem(win.contentItem, button.width / 2, button.height / 2)
         : pane.mapToItem(win.contentItem, pane.width - tabs.height, tabs.height / 2);
       return JSON.stringify({button: !!button?.visible, popup: !!popup?.visible,
-        focused: !!button?.activeFocus, hovered: !!button?.hovered,
-        point: [Math.round(pos.x), Math.round(pos.y)]});
+         focused: !!button?.activeFocus, hovered: !!button?.hovered,
+         appearance: editorFixture.control(win, button),
+         point: [Math.round(pos.x), Math.round(pos.y)]});
     }
     function filesState(): string {
       const win = editorFixture.window();
@@ -233,15 +259,13 @@
       if (!popup || !win.fileList)
         return "null";
       const find = name => editorFixture.find(popup, "playground" + name);
-      const box = item => {
-        if (!item?.visible || item.width <= 0 || item.height <= 0) return null;
-        const point = item.mapToItem(win.contentItem, 0, 0);
-        return [point.x, point.y, item.width, item.height];
-      };
-      const control = item => ({box: box(item), focus: !!item?.activeFocus, enabled: !!item?.enabled,
-        hovered: !!item?.hovered, text: item?.text ?? ""});
+      const box = item => editorFixture.box(win, item);
+      const control = item => editorFixture.control(win, item);
       return JSON.stringify({title: control(find("FilesTitle")), popup: box(popup),
-        pane: box(editorFixture.find(win.contentItem, "playgroundEditorPane")),
+         // The popup item is the parent of both the background and content.
+         surface: editorFixture.paint(win, editorFixture.find(popup.parent, "playgroundFilesSurface")),
+         mediumRadius: win.theme.radiusM,
+         pane: box(editorFixture.find(win.contentItem, "playgroundEditorPane")),
         band: box(editorFixture.find(win.contentItem, "playgroundEditorTools")),
          tool: box(editorFixture.find(win.contentItem, "playgroundFilesButton")),
          buttonNaturalHeight: editorFixture.find(win.contentItem, "playgroundFilesButton")?.implicitHeight,
@@ -251,10 +275,11 @@
         listViewport: box(find("FilesListViewport")),
         busy: win.fileList.busy, error: win.fileList.error, add: control(find("NewFile")),
         input: control(find("FileName")), submit: control(find("CreateFile")),
-        rows: win.fileList.rows.map(({path}) => {
-          const read = find("ReadFile:" + path);
-          return {read: control(read), description: read?.fileDescription ?? "",
-            remove: control(find("DeleteFile:" + path))};
+         rows: win.fileList.rows.map(({path}) => {
+           const read = find("ReadFile:" + path);
+           return {read: control(read), description: read?.fileDescription ?? "",
+             paint: editorFixture.paint(win, find("FileRowSurface:" + path)),
+             remove: control(find("DeleteFile:" + path))};
         })});
     }
     function draftUnits(): string {

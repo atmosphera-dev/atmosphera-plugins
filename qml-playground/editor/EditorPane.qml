@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import qs.Widgets
 import "Documents.js" as Documents
 
 Item {
@@ -79,6 +78,7 @@ Item {
       Layout.preferredHeight: 44 * root.uiScale
       visible: root.hasWorkspacePlugins
       spacing: 0
+      readonly property real filesEnd: filesButton.x + filesButton.width
 
       ListView {
         id: tabsView
@@ -172,15 +172,15 @@ Item {
         }
       }
 
-      NButton {
+      EditorAction {
         id: filesButton
         objectName: "playgroundFilesButton"
-        Layout.fillHeight: true
+        Layout.alignment: Qt.AlignVCenter
+        Layout.rightMargin: root.theme.marginS
+        theme: root.theme
         text: root.tr("editor.files")
-        icon: "files"
-        keyboardAccessible: true
-        outlined: true
-        backgroundColor: root.fileList ? root.theme.mPrimary : root.theme.mOnSurface
+        iconName: "files"
+        ink: root.fileList ? root.theme.mOnSurface : root.theme.mOnSurfaceVariant
         onClicked: root.filesRequested()
       }
     }
@@ -254,20 +254,40 @@ Item {
       Layout.rightMargin: root.theme.marginXL
       spacing: root.theme.marginM
 
-      Text {
-        objectName: "playgroundDraftStatus"
+      RowLayout {
+        id: status
         Layout.fillWidth: true
-        text: footer.visible ? root.tr(root.draftStatus) : ""
-        elide: Text.ElideRight
-        color: root.theme.mStandout
-        font.pixelSize: root.theme.fontSizeS
+        spacing: root.theme.margin2S
+        readonly property bool showingDraft: root.draftStatus === "editor.draft-live"
+
+        Text {
+          objectName: "playgroundDraftStatus"
+          Layout.fillWidth: !status.showingDraft
+          Layout.minimumWidth: 0
+          text: footer.visible ? root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          elide: Text.ElideRight
+          color: root.theme.mStandout
+          font.pixelSize: 13 * root.uiScale
+          font.weight: root.theme.fontWeightMedium
+        }
+
+        Text {
+          objectName: "playgroundDraftDetail"
+          Layout.fillWidth: true
+          visible: status.showingDraft
+          text: root.tr("editor.draft-live")
+          elide: Text.ElideRight
+          color: root.theme.mOnSurfaceVariant
+          font.pixelSize: 13 * root.uiScale
+        }
       }
 
-      NButton {
+      EditorAction {
         objectName: "playgroundApply"
+        theme: root.theme
+        emphasized: true
         text: root.tr("editor.apply")
         enabled: root.canApply
-        keyboardAccessible: true
         onClicked: root.applyRequested()
       }
     }
@@ -275,9 +295,9 @@ Item {
 
   FilesPopup {
     parent: toolsBand
-    x: toolsBand.width - width
+    x: toolsBand.filesEnd - width
     y: toolsBand.height
-    paneWidthLimit: toolsBand.width
+    paneWidthLimit: toolsBand.filesEnd
     paneHeightLimit: body.height
     theme: root.theme
     tr: root.tr

@@ -4,7 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import qs.Widgets
 
-RowLayout {
+Item {
   id: root
 
   required property var theme
@@ -17,83 +17,104 @@ RowLayout {
   signal readRequested()
   signal deleteRequested()
 
-  spacing: 0
+  implicitHeight: 44 * uiScale
+  implicitWidth: seats.implicitWidth
 
-  Button {
-    id: readButton
-    objectName: "playgroundReadFile:" + root.file
-    readonly property string fileDescription: root.description
-    readonly property bool engaged: hovered || down
-    Layout.fillWidth: true
-    Layout.preferredHeight: 48 * root.uiScale
-    padding: root.theme.marginL
-    verticalPadding: root.theme.marginS
-    text: root.file
-    Accessible.description: root.description
-    hoverEnabled: true
-    onClicked: root.readRequested()
-
-    contentItem: RowLayout {
-      spacing: root.theme.marginM
-
-      Loader {
-        Layout.alignment: Qt.AlignVCenter
-        active: root.showFileIcon
-        visible: active
-
-        sourceComponent: AtmoIcon {
-          icon: "files"
-          applyUiScale: false
-          pointSize: 16 * root.uiScale
-          color: readButton.engaged ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
-        }
-      }
-
-      ColumnLayout {
-        Layout.fillWidth: true
-        spacing: 0
-
-        Text {
-          Layout.fillWidth: true
-          text: root.file
-          textFormat: Text.PlainText
-          elide: Text.ElideRight
-          color: readButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
-          font.family: "monospace"
-          font.pixelSize: 13 * root.uiScale
-        }
-
-        Text {
-          Layout.fillWidth: true
-          visible: !!root.description
-          text: root.description
-          elide: Text.ElideRight
-          color: readButton.engaged ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
-          font.pixelSize: 12 * root.uiScale
-        }
-      }
-    }
-
-    background: Rectangle {
-      color: readButton.engaged ? root.theme.mHover : "transparent"
-      border.width: readButton.visualFocus ? root.theme.borderS : 0
-      border.color: root.theme.mPrimary
-    }
+  Rectangle {
+    readonly property bool engaged: readButton.down || readButton.hovered || readButton.visualFocus
+      || trash.hovered || trash.visualFocus
+    objectName: "playgroundFileRowSurface:" + root.file
+    anchors.fill: parent
+    visible: engaged
+    color: Qt.alpha(root.theme.mOnSurface, readButton.down ? 0.11 : engaged ? 0.05 : 0)
   }
 
-  Item {
-    Layout.preferredWidth: trash.implicitWidth + 2 * root.theme.marginXS
-    Layout.fillHeight: true
+  RowLayout {
+    id: seats
+    anchors.fill: parent
+    spacing: 0
 
-    WindowIconButton {
-      id: trash
-      objectName: "playgroundDeleteFile:" + root.file
-      anchors.centerIn: parent
-      theme: root.theme
-      iconName: "trash"
-      label: root.deleteLabel
-      visible: root.canDelete
-      onClicked: root.deleteRequested()
+    Button {
+      id: readButton
+      objectName: "playgroundReadFile:" + root.file
+      readonly property string fileDescription: root.description
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      horizontalPadding: root.theme.marginL
+      verticalPadding: 0
+      text: root.file
+      Accessible.description: root.description
+      hoverEnabled: true
+      focusPolicy: Qt.StrongFocus
+      onClicked: root.readRequested()
+
+      contentItem: RowLayout {
+        spacing: root.theme.marginM
+
+        Loader {
+          Layout.alignment: Qt.AlignVCenter
+          active: root.showFileIcon
+          visible: active
+
+          sourceComponent: AtmoIcon {
+            icon: "file"
+            applyUiScale: false
+            pointSize: 16 * root.uiScale
+            color: root.theme.mOnSurfaceVariant
+          }
+        }
+
+        ColumnLayout {
+          Layout.fillWidth: true
+          spacing: 0
+
+          Text {
+            Layout.fillWidth: true
+            text: root.file
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: root.theme.mOnSurface
+            font.family: "monospace"
+            font.pixelSize: 13 * root.uiScale
+          }
+
+          Text {
+            Layout.fillWidth: true
+            visible: !!root.description
+            text: root.description
+            elide: Text.ElideRight
+            color: root.theme.mOnSurfaceVariant
+            font.pixelSize: 12 * root.uiScale
+          }
+        }
+      }
+
+      background: Rectangle {
+        radius: root.theme.radiusXS
+        color: "transparent"
+        border.width: readButton.visualFocus ? root.theme.borderS : 0
+        border.color: root.theme.mPrimary
+      }
+    }
+
+    Item {
+      Layout.preferredWidth: root.implicitHeight
+      Layout.fillHeight: true
+
+      EditorAction {
+        id: trash
+        objectName: "playgroundDeleteFile:" + root.file
+        anchors.centerIn: parent
+        width: height
+        height: 32 * root.uiScale
+        horizontalPadding: 0
+        theme: root.theme
+        iconName: "trash"
+        ink: down ? root.theme.mError : root.theme.mOnSurfaceVariant
+        Accessible.name: root.deleteLabel
+        visible: root.canDelete
+        onClicked: root.deleteRequested()
+      }
     }
   }
 }

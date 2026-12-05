@@ -53,11 +53,22 @@ Popup {
 
   onRequestChanged: if (naming) finishNaming()
 
-  background: Rectangle {
-    radius: root.theme.radiusS
-    color: root.theme.mSurfaceVariant
-    border.color: root.theme.mOutline
-    border.width: root.theme.borderS
+  background: Item {
+    Rectangle {
+      id: surface
+      objectName: "playgroundFilesSurface"
+      anchors.fill: parent
+      radius: root.theme.radiusM
+      color: root.theme.mSurfaceVariant
+      border.color: root.theme.mOutline
+      border.width: root.theme.borderS
+    }
+
+    NDropShadow {
+      anchors.fill: surface
+      source: surface
+      autoPaddingEnabled: true
+    }
   }
 
   contentItem: ColumnLayout {
@@ -67,7 +78,10 @@ Popup {
     Text {
       objectName: "playgroundFilesTitle"
       Layout.fillWidth: true
-      Layout.margins: root.theme.marginL
+      Layout.leftMargin: root.theme.marginL
+      Layout.rightMargin: root.theme.marginL
+      Layout.topMargin: root.theme.marginL
+      Layout.bottomMargin: root.theme.marginM
       text: root.list ? root.tr("editor.files-title", {plugin: root.list.request.owner.name}) : ""
       color: root.theme.mOnSurface
       font.weight: root.theme.fontWeightSemiBold
@@ -133,17 +147,18 @@ Popup {
       color: root.theme.mOutline
     }
 
-    NButton {
+    EditorAction {
       Layout.fillWidth: true
+      Layout.topMargin: root.theme.marginXS
+      Layout.bottomMargin: root.theme.marginXS
       objectName: "playgroundNewFile"
       visible: !root.naming
       enabled: !root.list?.busy && !!root.list
-      keyboardAccessible: true
-      outlined: true
-      horizontalAlignment: Qt.AlignLeft
-      backgroundColor: root.theme.mPrimary
+      theme: root.theme
+      leading: true
+      ink: root.theme.mPrimary
       text: root.tr("editor.new-file")
-      icon: "file-plus"
+      iconName: "file-plus"
       onClicked: root.beginNaming()
     }
 

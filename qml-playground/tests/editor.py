@@ -418,7 +418,7 @@ def run(args):
         elif preview:
             win = fullscreen_editor()
             if live:
-                recovery = check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry)
+                recovery, files_mock = check_live_preview(args, call, probe_json, win, capture, log, profile, owner, action, geometry)
             else:
                 check_preview(args, call, probe_json, win, capture)
             require(not capture_failures, "; ".join(capture_failures))
@@ -517,6 +517,9 @@ def run(args):
         return
     if recovery:
         recover_after_join(first_pid, recovery)
+    if args.case in ("files", "apply") and args.expect == "green" and not args.files_raw:
+        require(not files_mock, f"M9_FILES_MOCK: {', '.join(files_mock)}")
+        print(f"PASS {args.case} mock: rendered geometry and interaction states")
     if args.expect == "green" and not preview:
         require_no_picker_warnings(log)
         print("PASS picker teardown: rows released on close and no NButton warnings through joined quit")
@@ -925,6 +928,7 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
     file = "SpecialPanel.qml"
     install = profile / "config" / "plugins" / key / "1.0.0"
     originals = {path: path.read_bytes() for path in install.rglob("*") if path.is_file()}
+    witnesses = {}
 
     def settled(title):
         previous = None
@@ -958,6 +962,10 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
         fixture_input("move", *target["point"])
         until(lambda: (hit := probe_json("filesTarget")) and hit["hovered"] and hit["point"] == target["point"],
               f"pointer did not reach the Files button: {target}")
+        if "tool-hover" not in witnesses:
+            witnesses["tool-idle"] = target["appearance"]
+            witnesses["tool-hover"] = probe_json("filesTarget")["appearance"]
+            capture("files-tool-hover", win)
         fixture_input("button", "down")
         fixture_input("button", "up")
         return settled(title)
@@ -978,6 +986,25 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
         x, y, w, h = control["box"]
         click_fixture_point((round(x + w / 2), round(y + h / 2)))
 
+    def use_row(path, seat):
+        def row_state():
+            return next((row for row in (probe_json("filesState") or {}).get("rows", [])
+                         if row["read"]["text"] == path), None)
+
+        current = row_state()[seat]
+        x, y, w, h = current["box"]
+        fixture_input("move", round(x + w / 2), round(y + h / 2))
+        witnesses[f"{seat}-hover"] = until(lambda: (row := row_state()) and row[seat]["hovered"] and row,
+                                          f"pointer did not reach {path} {seat}")
+        capture(f"files-{seat}-hover", win)
+        fixture_input("button", "down")
+        try:
+            witnesses[f"{seat}-pressed"] = until(lambda: (row := row_state()) and row[seat]["down"] and row,
+                                                 f"press did not reach {path} {seat}")
+            capture(f"files-{seat}-pressed", win)
+        finally:
+            fixture_input("button", "up")
+
     def popup_fit(state, *, showing_source=False):
         x, y, w, h = state["popup"]
         px, py, pw, ph = state["pane"]
@@ -987,7 +1014,7 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
                        else max(44 * state["scale"], state["buttonNaturalHeight"]))
         require(abs(bh - band_height) <= 1 and abs(ty + th / 2 - (by + bh / 2)) <= 1,
                 f"Files tool did not sit centered in its tab band: {state}")
-        require(x >= px and 0 <= px + pw - (x + w) <= 2 and 0 <= y - (by + bh) <= 2
+        require(x >= px - 1 and x + w <= px + pw + 1 and 0 <= y - (by + bh) <= 2
                 and y + h <= py + ph and w > 0 and h > 0, f"Files popup left its pane or tool band: {state}")
         if showing_source:
             require(state["viewport"], "Files did not leave a visible source viewport")
@@ -1036,16 +1063,28 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
     capture("files-island", win)
     title, file_only = "Zebra Clock files", "Settings.qml"
     popup, rows = open_list(title)
+    witnesses["wide"] = popup
     popup_fit(popup, showing_source=True)
     require(rows[file_only]["description"] == "The settings page"
             and rows[file]["description"] == "Draws the panel"
             and not any(row["remove"]["box"] for row in rows.values()), f"incorrect Files descriptions/actions: {rows}")
     capture("files-list", win)
-    click(rows[file_only]["read"])
+    use_row(file_only, "read")
     state = until(lambda: exact_source(file_only, (install / file_only).read_text()), "file-only source did not render")
     require(state["tabs"] == 2 and not probe_json("filesTarget")["popup"], "file-only row did not use the same tab flow")
 
     popup, _ = open_list(title)
+    if not args.files_legacy_band:
+        for _ in range(len(popup["rows"]) + 2):
+            fixture_input("key", "tab")
+            popup = probe_json("filesState")
+            focused = next((row for row in popup["rows"] if row["read"]["visualFocus"]), None)
+            if focused:
+                witnesses["read-keyboard"] = focused
+                break
+        require("read-keyboard" in witnesses, "Tab never reached a visible Files row")
+        require(focused["read"]["paint"]["border"] > 0, "keyboard focus has no visible row outline")
+        capture("files-read-keyboard", win)
     click(popup["add"])
     until(lambda: (state := probe_json("filesState")) and state["input"]["focus"], "New file did not focus the name")
     capture("files-name", win)
@@ -1067,8 +1106,7 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
             "only the added file may be deleted")
     observe_promotion("New file")
     capture("files-sun", win)
-    _, rows = settled(title)
-    click(rows[sun]["remove"])
+    use_row(sun, "remove")
     popup, rows = settled(title)
     require(sun not in rows and file in rows and file_only in rows and not journal.exists()
             and probe_json("sourceTabState")["tabs"] == 2, "acknowledged deletion did not remove the draft and its exact tab")
@@ -1080,11 +1118,47 @@ def check_files(args, call, probe_json, profile, owner, win, capture, action, ge
     until(lambda: call("m9Editor", "fullscreen") == "false", "Files window did not return to normal")
     action("set-window-width", win, "900")
     geometry("Files narrow", lambda boxes: boxes["TitleBand"][2] < full["TitleBand"][2])
-    popup_fit(settled(title)[0], showing_source=True)
+    witnesses["narrow"] = settled(title)[0]
+    popup_fit(witnesses["narrow"], showing_source=True)
     capture("files-narrow", win)
     dismiss()
+    witnesses["focus"] = probe_json("filesTarget")["appearance"]
     capture("files-focus", win)
     print("PASS Files: no-tab owner, file-only source, durable New/Delete, original payload, narrow popup and Escape focus")
+    (profile / "files-style.json").write_text(json.dumps(witnesses, indent=2) + "\n")
+    return files_mock_failures(witnesses)
+
+
+def right(box):
+    return box[0] + box[2]
+
+
+def files_mock_failures(witnesses):
+    idle = witnesses["tool-idle"]
+    hover = witnesses["tool-hover"]
+    wide = witnesses["wide"]
+    read = witnesses["read-hover"]
+    remove = witnesses["remove-hover"]
+    pressed_read = witnesses["read-pressed"]
+    pressed_remove = witnesses["remove-pressed"]
+    checks = {
+        "quiet-tool": (not idle["outlined"] and idle["paint"]["border"] == 0 and hover["paint"]["border"] == 0
+            and witnesses["focus"]["paint"]["border"] > 0),
+        "files-seat": right(wide["pane"]) - right(wide["tool"]) > 2 and all(
+            abs(right(state["popup"]) - right(state["tool"])) <= 1 for state in (wide, witnesses["narrow"])),
+        "row-height": all(abs(row["read"]["box"][3] - 44 * wide["scale"]) <= 1 for row in wide["rows"]),
+        "row-wide-hover": bool(read["paint"]["box"] and remove["paint"]["box"]
+            and read["paint"]["fill"] == remove["paint"]["fill"] != wide["rows"][0]["paint"]["fill"]
+            and (not witnesses.get("read-keyboard") or witnesses["read-keyboard"]["paint"]["fill"] == read["paint"]["fill"])
+            and remove["paint"]["box"][0] == remove["read"]["box"][0]
+            and right(remove["paint"]["box"]) >= right(remove["remove"]["box"])),
+        "separate-press": (pressed_read["paint"]["fill"] != read["paint"]["fill"]
+            and pressed_remove["remove"]["paint"]["fill"] != remove["remove"]["paint"]["fill"]
+            and pressed_remove["paint"]["fill"] == remove["paint"]["fill"]),
+        "popup-radius": bool(wide["surface"]["box"] and wide["surface"]["radius"] == wide["mediumRadius"]),
+        "quiet-new": not wide["add"]["outlined"] and wide["add"]["paint"]["border"] == 0,
+    }
+    return [name for name, ok in checks.items() if not ok]
 
 
 def exact_draft_source(probe_json, key, file, text):
@@ -1149,7 +1223,7 @@ def check_draft_input(args, call, probe_json, profile, owner, win, capture, obse
     return key, file, edited, journal, contents, originals, before
 
 
-def check_apply_readback(call, probe_json, profile, owner, observe_promotion, before):
+def check_apply_readback(call, probe_json, profile, owner, observe_promotion, before, win, capture):
     source_id = owner.split(":", 1)[0]
     plugin_id, file = "playground-example-clock", "Value.qml"
     key = f"{source_id}:{plugin_id}"
@@ -1159,6 +1233,9 @@ def check_apply_readback(call, probe_json, profile, owner, observe_promotion, be
     require('"shipped"' in original, "native reader fixture has no shipped marker")
     call("m9Editor", "applyFixtureOpen", key, file)
     state = until(lambda: exact_draft_source(probe_json, key, file, original), "could not read native sibling in the editor")
+    clean = probe_json("applyStyle")
+    require(clean and not clean["footer"] and not clean["apply"]["box"], "a clean document presented Apply")
+    capture("apply-clean", win)
     x, y, _, _ = state["boxes"][-1]
     click_fixture_point((round(x + 8), round(y + 8)))
     until(lambda: (state := exact_draft_source(probe_json, key, file, original)) and state["sourceFocused"],
@@ -1183,6 +1260,8 @@ def check_apply_readback(call, probe_json, profile, owner, observe_promotion, be
         return until(lambda: probe_json("applyFixtureHistoryReceipt"), "history read did not settle")
 
     control = until(lambda: (row := probe_json("applyFixtureControl")) and row["enabled"] and row, "Apply never enabled")
+    dirty = probe_json("applyStyle")
+    capture("apply-dirty", win)
     click_fixture_point(control["point"])
     until(lambda: not journal.exists(), "Apply did not clear the applied generation")
     require(installed_state(profile) == before and probe_json_for_key(call, "applyFixtureNative", key) is None,
@@ -1192,6 +1271,8 @@ def check_apply_readback(call, probe_json, profile, owner, observe_promotion, be
             and after["value"][1]["commit"] == draft_base and after["value"][1]["kind"] == "original",
             f"Apply did not append one current row above the draft's original base: {after}")
     observe_promotion("native Apply")
+    applied = until(lambda: (style := probe_json("applyStyle")) and not style["footer"] and style,
+                    "successful Apply left the dirty footer visible")
     call("m9Editor", "applyFixtureEnable", key)
     native = until(lambda: (row := probe_json_for_key(call, "applyFixtureNative", key)) and row.get("value") == "shipped!" and row,
                    "first native Main did not read the sibling from Apply")
@@ -1200,6 +1281,17 @@ def check_apply_readback(call, probe_json, profile, owner, observe_promotion, be
             and (native_root / file).read_text() == edited and (install / file).read_text() == original,
             f"native Main loaded the wrong path or overwrote installed bytes: {native}")
     print("PASS native Apply: real button, one history row, still disabled until normal enable, first native Main reads edited sibling")
+    (profile / "apply-style.json").write_text(json.dumps({"clean": clean, "dirty": dirty, "applied": applied}, indent=2) + "\n")
+    button = dirty["apply"]
+    checks = {
+        "status-segments": (dirty["lead"]["text"] == "Changes not applied to disk yet."
+            and dirty["lead"]["color"] == dirty["standout"] and dirty["detail"]["box"]
+            and dirty["detail"]["color"] == dirty["neutral"]
+            and right(dirty["lead"]["box"]) <= dirty["detail"]["box"][0]),
+        "apply-shape": (abs(button["box"][3] - 36 * dirty["scale"]) <= 1
+            and 0 < button["paint"]["radius"] < button["box"][3] / 2),
+    }
+    return [name for name, ok in checks.items() if not ok]
 
 
 def probe_json_for_key(call, method, key):
@@ -1222,7 +1314,7 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
                 and ADMITTED_CONSTRUCTION not in log.read_text(), f"missing admitted view assertion not reached: {state}")
         capture("live-preview", win)
         print("PASS red: both installed rows added and static receipts settled; admitted M8 view is missing")
-        return
+        return None, []
 
     def admitted_visible():
         state = probe_json("livePreview")
@@ -1263,13 +1355,14 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
         require(float(pixels.stdout) > 1000, "admitted panel pixels missing from output")
     if args.case == "code-tabs":
         check_code_tabs(args, call, win, capture, profile, owner, action, geometry)
+    files_mock = []
     if args.case == "files":
-        check_files(args, call, probe_json, profile, owner, win, capture, action, geometry, observe_promotion)
+        files_mock = check_files(args, call, probe_json, profile, owner, win, capture, action, geometry, observe_promotion)
     recovery = None
     if args.case == "drafts":
         recovery = check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before)
     if args.case == "apply":
-        check_apply_readback(call, probe_json, profile, owner, observe_promotion, before)
+        files_mock = check_apply_readback(call, probe_json, profile, owner, observe_promotion, before, win, capture)
     if args.case in ("code-tabs", "files"):
         require(installed_state(profile) == before and call("m9Editor", "targetUnchanged") == "true",
                 "opening source changed installed/native state")
@@ -1283,7 +1376,7 @@ def check_live_preview(args, call, probe_json, win, capture, log, profile, owner
         action("close-window", win)
         until(lambda: call("m9Editor", "editorVisible") == "false", "compositor close did not hide the editor")
     print(f"PASS live-preview: owner-scoped panel rendered; no refused/native view: {state}")
-    return recovery
+    return recovery, files_mock
 
 
 def main():
@@ -1295,6 +1388,7 @@ def main():
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
+    parser.add_argument("--files-raw", action="store_true", help="measure Files/Apply visuals but gate only existing functional behavior")
     args = parser.parse_args()
     if (args.expect == "no-files" and args.case != "files") or (args.case == "files" and args.expect not in ("no-files", "green")):
         parser.error("--case files requires --expect no-files or green; no-files requires --case files")

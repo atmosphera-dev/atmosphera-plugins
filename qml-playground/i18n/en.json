@@ -28,7 +28,7 @@
     "draft-saving": "Keeping your changes...",
     "draft-write-failed": "Changes could not be kept on disk. They are still open here.",
     "draft-not-applied": "Changes not applied to disk yet.",
-    "draft-live": "Changes not applied to disk yet. The pieces on the left already show them.",
+    "draft-live": "The pieces on the left already show them.",
     "draft-applying": "Applying to disk...",
     "draft-apply-failed": "Could not apply. Your changes are still here.",
     "apply": "Apply to disk",
