@@ -41,6 +41,25 @@ ShellRoot {
   }
 
   ListModel { id: oldRows; dynamicRoles: true }
+  QtObject {
+    id: fixtureTheme
+    readonly property real uiScaleRatio: 1
+    readonly property int animationFast: 0
+    readonly property int animationNormal: 0
+    readonly property int borderM: 2
+    readonly property int marginM: 8
+    readonly property int marginL: 12
+    readonly property color mPrimary: "#8ab4f8"
+    readonly property color mSecondary: "#a6cb95"
+    readonly property color mTertiary: "#ccbcdf"
+    readonly property color mOnTertiary: "#2a1c38"
+    readonly property color mSurface: "#22252b"
+    readonly property color mOnSurface: "#eeeef2"
+    readonly property color mOnSurfaceVariant: "#c8cbd2"
+    readonly property color mOutline: "#858992"
+    readonly property color mError: "#ffb4ab"
+  }
+  QtObject { id: fixtureApi; readonly property QtObject theme: fixtureTheme }
   QtObject { id: oldBackend; property var windows: [] }
   QtObject {
     id: oldFacade
@@ -66,6 +85,7 @@ ShellRoot {
   Map.MapCanvas {
     budget: Qt.size(450, 400)
     id: canvas
+    pluginApi: fixtureApi
     mapFacade: adapter
     width: 500; height: 300
     browserInfo: ({[String(root.second)]: {host: "first.example"}})

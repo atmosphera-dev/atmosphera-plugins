@@ -15,6 +15,10 @@ The catalog's `official` flag is a maintainer designation, not an installation
 requirement. Plugins marked `official: false` appear under **Available → All**
 or **Not Downloaded**, but not under the **Official** filter.
 
+Plugin Manager (`plugin-manager`) is retired in Atmosphera 0.14. The shell
+disables installed copies and keeps their files and settings. Install plugins
+from the shell's **Settings -> Plugins -> Available** page instead.
+
 ## Target shell and supported APIs
 
 The compatibility gate uses the shell commit in `.github/atmosphera-ref`.
