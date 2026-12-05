@@ -19,6 +19,9 @@ HERE = Path(__file__).resolve().parent
 NAMES = ("qml-playground", "playground-clean", "playground-conflict", "playground-other")
 RECEIPTS = {"import-retry": 13, "clean-publication": 14, "conflict-publication": 15, "unfork-retry": 16,
             "capture-replay": 17}
+CONFLICT_CASES = {"conflict-inspection": (26, "Conflict side inspection unavailable"),
+                  "conflict-waiting": (27, "Cancel lost the exact waiting update"),
+                  "conflict-resume": (29, "Explicit conflict resume unavailable")}
 MAIN = """import QtQuick
 Item {
   required property var pluginApi
@@ -149,6 +152,9 @@ def setup(work, shell_src, payload):
 
 def test(shell, work, output, socket, case, payload, expect):
     catalog, keys, poison, marker = setup(work, shell, payload)
+    if case in CONFLICT_CASES:
+        installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
+        (installed / "[Literal].qml").write_text(qml("before deletion"))
     shell_version = (shell / "VERSION").read_text().strip()
     if case == "capture-replay":
         # This development shell still advertises the previous release. Live
@@ -214,6 +220,20 @@ def test(shell, work, output, socket, case, payload, expect):
         return text
 
     if case:
+        if case in CONFLICT_CASES:
+            number, missing = CONFLICT_CASES[case]
+            run(case, [number], missing=missing if expect == "red" else "")
+            if case == "conflict-waiting" and expect == "green":
+                entries = json.loads((catalog / "registry.json").read_text())
+                replacement = work / "later"
+                newer = fixture(replacement, NAMES[2], "1.2.0", text="shipped conflict", upstream="later")
+                previous = catalog / NAMES[2]
+                previous.rename(work / "previous")
+                replacement.rename(previous)
+                entries["plugins"] = [newer if item["id"] == NAMES[2] else item for item in entries["plugins"]]
+                put_json(catalog / "registry.json", entries)
+                run("conflict-waiting-reopen", [28])
+            return
         if case == "drafts":
             run(case, [20], missing="Draft editing unavailable" if expect == "red" else "")
             if expect == "green":
@@ -279,14 +299,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=[*RECEIPTS, "version-names", "drafts", "draft-refusal", "draft-catch-up"], help="run just one regression")
+    parser.add_argument("--case", choices=[*RECEIPTS, *CONFLICT_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"], help="run just one regression")
     parser.add_argument("--payload", type=Path, default=HERE.parent, help="exact Playground payload for the fixture")
     parser.add_argument("--expect", choices=("red", "green"), default="green")
     parser.add_argument("--guest-uuid", default=UUID, help="UUID read from the acquired pool domain")
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
     payload = args.payload.resolve()
-    if args.expect == "red" and args.case not in ("version-names", "drafts", "draft-refusal", "draft-catch-up"):
+    if args.expect == "red" and args.case not in (*CONFLICT_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"):
         parser.error("Red mode requires a named failing-first case")
     if (Path.home() != Path("/home/tester") or os.getuid() != 1000 or not HERE.is_relative_to(ROOT)
             or not shell.is_relative_to(ROOT) or not (shell / "shell.qml").is_file()
@@ -301,7 +321,7 @@ def main():
     if len(sockets) != 1 or not Path("/run/user/1000/wayland-1").is_socket():
         parser.error("Expected one guest Niri socket and wayland-1")
     output.mkdir(parents=True)
-    cases = [args.case] if args.case else [None, *RECEIPTS, "version-names", "drafts", "draft-refusal", "draft-catch-up"]
+    cases = [args.case] if args.case else [None, *RECEIPTS, *CONFLICT_CASES, "version-names", "drafts", "draft-refusal", "draft-catch-up"]
     failures = []
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:

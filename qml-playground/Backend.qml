@@ -320,26 +320,29 @@ Item {
   }
 
   function _resumeFork(key, repo) {
-    return Promise.all([repo.mergeHead(), repo.captureTip()]).then(([head, receipt]) => {
-      const cached = root._upstream[key];
-      if (head) {
-        const merging = head === receipt.tip ? Promise.resolve(receipt) : repo.captureAt(head);
-        return Promise.all([merging, repo.unmerged()]).then(([incoming, files]) => {
-          root._meta(key, Object.assign({}, receipt, {merging: incoming.version, pending: head !== receipt.tip}));
-          root._setConflict(key, {files, upstreamVersion: incoming.version});
-        });
-      }
-      return repo.contains(receipt.tip).then(merged => {
-        // A cache for this exact tip can remember an explicit Abort. A cache
-        // for an older tip cannot veto recovery of the durable newer capture.
-        const pending = !merged && (cached?.tip !== receipt.tip || cached.pending);
-        const meta = Object.assign({}, receipt, {merging: null, pending});
-        root._meta(key, meta);
-      });
-    }).then(() => root._resumeUpdate(key, repo)).catch(error => {
+    return root._recoverConflict(key, repo).then(() => repo.captureTip()).then(receipt =>
+      repo.contains(receipt.tip).then(merged => root._meta(key, Object.assign({}, receipt, {pending: !merged}))))
+      .then(() => root._resumeUpdate(key, repo)).catch(error => {
       root._setFlag("_paused", key, true);
       throw error;
     });
+  }
+
+  function _recoverConflict(key, repo) {
+    return Promise.all([repo.mergeHead(), repo.readConflict()]).then(([merging, saved]) =>
+      (saved && !merging ? repo.contains(saved.incomingTip) : Promise.resolve(false)).then(included => {
+        const state = Repository.conflictRecovery(saved, merging, included);
+        if (state === "mismatch")
+          throw new Error(root._tr("errors.not-conflicted"));
+        if (state === "finished")
+          return repo.writeConflict(null);
+        if (state === "waiting")
+          return root._cancelConflict(key, repo, saved, merging);
+        if (state === "active")
+          return Promise.all([repo.captureAt(merging), repo.head(), repo.unmerged()]).then(([incoming, base, files]) => {
+            root._setConflict(key, root._conflictStatus(root._conflictReceipt(incoming, base), files));
+          });
+      }));
   }
 
   function _serves(key, path) {
@@ -449,22 +452,29 @@ Item {
   }
 
   function _resumeUpdate(key, repo, notify) {
+    if (root.conflict(key)?.waiting)
+      return Promise.resolve(root._selection[key]);
     return root._publishHead(key, repo, notify).then(() => root._mergePending(key, repo, notify))
       .then(() => root._selection[key]);
   }
 
   function _mergePending(key, repo, notify = root._backgroundFeedback) {
     const meta = _upstream[key];
-    if (!meta?.pending || meta.merging)
+    if (!meta?.pending || root.conflict(key))
       return Promise.resolve();
-    return repo.merge(meta.tip).then(files => {
-      root._meta(key, Object.assign({}, meta, {pending: false, merging: files.length ? meta.version : null}));
-      if (!files.length)
-        return root._publishHead(key, repo, notify);
-      root._setConflict(key, {files, upstreamVersion: meta.version});
-      notify({kind: "warning", title: root._tr("panel.title"), description: root._tr("panel.conflict-toast", {
-        plugin: Registry.getPluginManifest(key)?.name || key, version: meta.version
-      })});
+    return repo.oldestPending(meta.tip).then(tip => {
+      if (!tip) {
+        root._meta(key, Object.assign({}, meta, {pending: false}));
+        return;
+      }
+      return Promise.all([repo.captureAt(tip), repo.head()]).then(([incoming, base]) => repo.merge(tip).then(files => {
+        if (!files.length)
+          return root._resumeUpdate(key, repo, notify);
+        root._setConflict(key, root._conflictStatus(root._conflictReceipt(incoming, base), files));
+        notify({kind: "warning", title: root._tr("panel.title"), description: root._tr("panel.conflict-toast", {
+          plugin: Registry.getPluginManifest(key)?.name || key, version: incoming.version
+        })});
+      }));
     });
   }
 
@@ -901,46 +911,114 @@ Item {
     }, false, false, notify);
   }
 
-  function resolveFile(key, rel, text) {
+  function _conflictReceipt(incoming, baseTip) {
+    return {incomingTip: incoming.tip, upstreamVersion: incoming.version, baseTip, waiting: false, resolutions: []};
+  }
+
+  function _conflictStatus(receipt, files) {
+    return {incomingTip: receipt.incomingTip, upstreamVersion: receipt.upstreamVersion, baseTip: receipt.baseTip,
+      waiting: receipt.waiting, files};
+  }
+
+  function _activeConflict(key, rel) {
+    root._activeFork(key);
+    const current = root.conflict(key);
+    if (!current || current.waiting || (rel !== undefined && !current.files.includes(rel)))
+      throw new Error(root._tr("errors.not-conflicted"));
+    return current;
+  }
+
+  function conflictFile(key, rel) {
     return _operation(key, repo => {
-      root._activeFork(key);
-      const current = root.conflict(key);
-      if (!current?.files.includes(rel))
+      root._activeConflict(key, rel);
+      return repo.inspectConflict(rel).then(contents => {
+        if (!contents)
+          throw new Error(root._tr("errors.not-conflicted"));
+        return contents;
+      });
+    }, false, true);
+  }
+
+  function _activeConflictReceipt(repo, current) {
+    return repo.readConflict().then(saved => saved || root._conflictReceipt({tip: current.incomingTip,
+      version: current.upstreamVersion}, current.baseTip));
+  }
+
+  function resolveFile(key, rel, text, notify) {
+    return _operation(key, repo => {
+      const current = root._activeConflict(key, rel);
+      if (text !== null && typeof text !== "string")
         throw new Error(root._tr("errors.not-conflicted"));
-      return repo.resolve(rel, text).then(files => {
-        root._setConflict(key, {files, upstreamVersion: current.upstreamVersion});
+      return Promise.all([root._activeConflictReceipt(repo, current), repo.fileStages(rel)]).then(([receipt, stages]) => {
+        if (!stages)
+          throw new Error(root._tr("errors.not-conflicted"));
+        return repo.writeConflict(Repository.rememberResolution(receipt, rel, text, stages));
+      }).then(() => repo.resolve(rel, text)).then(files => {
+        root._setConflict(key, root._conflictStatus(current, files));
         return files;
       });
+    }, false, false, notify);
+  }
+
+  function _finishConflict(key, repo, notify) {
+    return repo.writeConflict(null).then(() => {
+      root._setConflict(key, null);
+      return root._resumeUpdate(key, repo, notify);
+    }).catch(error => {
+      root._setFlag("_paused", key, true);
+      throw error;
     });
   }
 
-  function completeMerge(key) {
+  function completeMerge(key, notify) {
+    return _operation(key, repo => {
+      const current = root._activeConflict(key);
+      if (current.files.length)
+        throw new Error(root._tr("errors.unresolved"));
+      return repo.contains(current.incomingTip).then(included => included ? null : repo.complete())
+        .then(() => root._finishConflict(key, repo, notify));
+    }, false, false, notify);
+  }
+
+  function _cancelConflict(key, repo, receipt, merging) {
+    const waiting = receipt.waiting ? receipt : Object.assign({}, receipt, {waiting: true});
+    // Persist the exact incoming object before Git removes MERGE_HEAD.
+    const persist = receipt.waiting ? Promise.resolve() : repo.writeConflict(waiting);
+    return persist.then(() => {
+      root._setConflict(key, root._conflictStatus(waiting, []));
+      return merging ? repo.abort() : null;
+    }).then(() => root._selection[key]);
+  }
+
+  function abortMerge(key, notify) {
+    return _operation(key, repo => {
+      const current = root._activeConflict(key);
+      return Promise.all([root._activeConflictReceipt(repo, current), repo.mergeHead()]).then(([receipt, merging]) => {
+        if (merging !== current.incomingTip)
+          throw new Error(root._tr("errors.not-conflicted"));
+        return root._cancelConflict(key, repo, receipt, merging);
+      });
+    }, false, false, notify);
+  }
+
+  function resumeMerge(key, notify) {
     return _operation(key, repo => {
       root._activeFork(key);
       const current = root.conflict(key);
-      if (!current || current.files.length)
-        throw new Error(root._tr("errors.unresolved"));
-      return repo.complete().then(() => {
-        root._meta(key, Object.assign({}, root._upstream[key], {merging: null}));
-        root._setConflict(key, null);
-        return root._resumeUpdate(key, repo).catch(error => {
-          root._setFlag("_paused", key, true);
-          throw error;
+      if (!current?.waiting)
+        throw new Error(root._tr("errors.not-conflicted"));
+      return Promise.all([repo.readConflict(), repo.mergeHead(), repo.head()]).then(([receipt, merging, base]) => {
+        if (!receipt?.waiting || receipt.incomingTip !== current.incomingTip || (merging && merging !== receipt.incomingTip))
+          throw new Error(root._tr("errors.not-conflicted"));
+        return (merging ? repo.abort() : Promise.resolve()).then(() => repo.merge(receipt.incomingTip)).then(files => {
+          if (!files.length)
+            return root._finishConflict(key, repo, notify);
+          return repo.replayResolutions(receipt).then(resolutions => repo.unmerged().then(unresolved => {
+            const active = Object.assign({}, receipt, {baseTip: base, waiting: false, resolutions});
+            return repo.writeConflict(active).then(() => root._setConflict(key, root._conflictStatus(active, unresolved)));
+          }));
         });
       });
-    });
-  }
-
-  function abortMerge(key) {
-    return _operation(key, repo => {
-      root._activeFork(key);
-      if (!root.conflict(key))
-        throw new Error(root._tr("errors.not-conflicted"));
-      return repo.abort().then(() => {
-        root._meta(key, Object.assign({}, root._upstream[key], {merging: null}));
-        root._setConflict(key, null);
-        return root._resumeUpdate(key, repo);
-      });
-    });
+    }, false, false, notify);
   }
 }

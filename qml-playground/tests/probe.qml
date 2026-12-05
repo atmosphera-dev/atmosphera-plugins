@@ -87,6 +87,10 @@ ShellRoot {
         return resumeRefusedDraft();
       if (phase === "draft-catch-up")
         return draftCatchUp();
+      if (phase === "conflict-inspection" || phase === "conflict-waiting" || phase === "conflict-resume")
+        return prepareConflict().then(current => checkConflictFlow(phase, current));
+      if (phase === "conflict-waiting-reopen")
+        return restoreWaitingConflict();
       throw new Error("Unknown phase " + phase);
     }).then(() => Qt.exit(0), error => {
       console.error("PLAYGROUND_FAIL: " + error.message);
@@ -355,6 +359,91 @@ ShellRoot {
   function unlock(name) { return fixture(["/usr/bin/rm", repoDir() + "/" + name + ".lock"]); }
   function editedFork(key) {
     return result(backend().fork(key)).then(() => result(backend().saveFile(key, "Value.qml", qml("kid"))));
+  }
+
+  function prepareConflict() {
+    const engine = backend();
+    return editedFork(collide)
+      .then(() => result(engine.saveFile(collide, "[Literal].qml", qml("kid kept it"))))
+      .then(() => result(engine.recordDraft(collide, "Shipped.qml", qml("unapplied"))))
+      .then(() => update(collide))
+      .then(() => waitFor(() => engine.conflict(collide) && !engine.busyPlugins[collide], "editable update conflict"))
+      .then(() => waitForAcks(collide))
+      .then(() => ref(capture(collide))).then(tip => {
+        check(installed(collide, "1.1.0") && value(collide) === "kid" && upstream(collide) === "old",
+          "installed update displaced the serving fork before Finish");
+        check(engine.conflict(collide).files.slice().sort().join(",") === "Value.qml,[Literal].qml", "expected both conflicts");
+        return {tip, path: dir(collide)};
+      });
+  }
+
+  function checkConflictFlow(stage, current) {
+    const engine = backend();
+    if (stage === "conflict-inspection") {
+      check(typeof engine.conflictFile === "function", "Conflict side inspection unavailable");
+      return result(engine.conflictFile(collide, "Value.qml")).then(file => {
+        check(file.mine === qml("kid") && file.incoming === qml("shipped conflict"), "inspection did not read both exact index blobs");
+        return result(engine.conflictFile(collide, "[Literal].qml"));
+      }).then(file => {
+        check(file.mine === qml("kid kept it") && file.incoming === null, "missing side was not distinct from text");
+        return engine.conflictFile(collide, ":(glob)*");
+      }).then(receipt => {
+        check(!receipt.ok, "inspection accepted a nonexistent literal path");
+        pass(26);
+      });
+    }
+    if (stage === "conflict-resume") {
+      check(typeof engine.resumeMerge === "function", "Explicit conflict resume unavailable");
+      return engine.resumeMerge(collide).then(receipt => {
+        check(!receipt.ok && engine.conflict(collide)?.files.length === 2, "resumed an already active merge");
+        pass(29);
+      });
+    }
+    return engine.completeMerge(collide).then(receipt => {
+      check(!receipt.ok, "Finish accepted unresolved files");
+      return result(engine.resolveFile(collide, "Value.qml", qml("mixed")));
+    }).then(() => result(engine.abortMerge(collide))).then(() => {
+      const waiting = engine.conflict(collide);
+      check(waiting?.waiting === true && waiting.incomingTip === current.tip, "Cancel lost the exact waiting update");
+      check(dir(collide) === current.path && value(collide) === "kid", "Cancel changed the native selection");
+      return waitForFile(() => readJson(Registry.getPluginStateFile(owner), true).then(state => state[collide] === current.path), "persisted old selection");
+    }).then(() => pass(27));
+  }
+
+  function restoreWaitingConflict() {
+    const engine = backend();
+    return ref(capture(collide)).then(tip => {
+      const waiting = engine.conflict(collide);
+      check(waiting?.waiting && waiting.incomingTip === tip && value(collide) === "kid",
+        "cold start did not keep the same update waiting");
+      const pathBefore = dir(collide);
+      let later;
+      return update(collide).then(() => waitFor(() => installed(collide, "1.2.0"), "newer update installed"))
+        .then(() => waitForAcks(collide)).then(() => ref(capture(collide))).then(captured => {
+          later = captured;
+          check(later !== tip && engine.conflict(collide)?.incomingTip === tip && dir(collide) === pathBefore,
+            "new capture displaced the waiting update or the old selection");
+          return result(engine.retryUpdate(collide));
+        }).then(() => {
+          check(engine.conflict(collide)?.waiting && dir(collide) === pathBefore, "Retry reopened a cancelled merge");
+        }).then(() => {
+        return result(engine.resumeMerge(collide));
+      }).then(() => {
+        const active = engine.conflict(collide);
+        check(!active.waiting && active.incomingTip === tip && active.files.join(",") === "[Literal].qml",
+          "Resume changed the capture or lost matching resolution text");
+        return result(engine.resolveFile(collide, "[Literal].qml", null));
+      }).then(() => result(engine.completeMerge(collide))).then(path => {
+        check(dir(collide) === path && value(collide) === "mixed" && upstream(collide) === "later" && !engine.conflict(collide),
+          "Finish did not serve the resolution followed by the later update");
+        return Promise.all([ref(branch(collide) + "^2"), ref(branch(collide) + "^1^2"), ref(later + "^"),
+          result(engine.recoverDraft(collide))]);
+      }).then(([latestParent, resumedParent, latestCaptureParent, draft]) => {
+        check(latestParent === later && resumedParent === tip && latestCaptureParent === tip
+          && draft?.changes["Shipped.qml"] === qml("unapplied"), "Finish misordered merge/capture parents or lost the draft");
+        pass(28);
+      });
+    });
   }
   function errorToast(fragment) {
     return toasts.some(toast => toast.type === "error" && toast.description.includes(fragment));

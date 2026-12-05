@@ -13,6 +13,43 @@ function serial(values, action) {
   return values.reduce((pending, value) => pending.then(() => action(value)), Promise.resolve());
 }
 
+function conflictStages(index, rel) {
+  const stages = {base: null, mine: null, incoming: null};
+  const names = ["base", "mine", "incoming"];
+  for (const entry of nul(index)) {
+    const tab = entry.indexOf("\t");
+    if (tab < 0 || entry.slice(tab + 1) !== rel)
+      continue;
+    const [mode, blob, stage] = entry.slice(0, tab).split(" ");
+    if (/^[123]$/.test(stage))
+      stages[names[Number(stage) - 1]] = {mode, blob};
+  }
+  return stages.mine || stages.incoming ? stages : null;
+}
+
+function matchingResolution(stages, saved) {
+  if (!stages)
+    return false;
+  return ["base", "mine", "incoming"].every(side => stages[side]?.blob === saved[side]?.blob
+    && stages[side]?.mode === saved[side]?.mode);
+}
+
+function rememberResolution(receipt, rel, content, stages) {
+  const resolutions = receipt.resolutions.filter(entry => entry.rel !== rel);
+  resolutions.push({rel, content, stages});
+  return Object.assign({}, receipt, {resolutions});
+}
+
+function conflictRecovery(receipt, mergeHead, included) {
+  if (!receipt)
+    return mergeHead ? "active" : "none";
+  if (mergeHead && mergeHead !== receipt.incomingTip)
+    return "mismatch";
+  if (!mergeHead && included)
+    return "finished";
+  return mergeHead && !receipt.waiting ? "active" : "waiting";
+}
+
 function open(run, fs, data) {
   const repository = data + "/repo.git";
   const options = ["-c", "user.name=QML Playground", "-c", "user.email=playground@localhost",
@@ -35,6 +72,7 @@ function open(run, fs, data) {
     const draftRef = "refs/playground/draft/" + name;
     const branchRef = "refs/heads/" + branch;
     const namesPath = data + "/names/" + name + ".json";
+    const conflictPath = data + "/conflicts/" + name + ".json";
     const prefix = "upstream/" + name + "/";
     const captureRef = "refs/playground/capture/" + name;
     const cleanupRef = "refs/playground/cleanup/" + name;
@@ -46,6 +84,7 @@ function open(run, fs, data) {
     const removeWorktree = dir => git(["worktree", "remove", "--force", dir]);
     const unmerged = () => work(["diff", "--name-only", "--diff-filter=U", "-z"]).then(result => nul(result.text));
     const head = () => text(work(["rev-parse", "HEAD"]));
+    const mergeHead = () => text(work(["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], [1]));
     const hasRef = ref => git(["show-ref", "--verify", "--quiet", ref], null, null, [1])
       .then(result => result.code === 0);
     const cleanupPending = () => hasRef(cleanupRef);
@@ -129,6 +168,48 @@ function open(run, fs, data) {
     }
 
     const contains = hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1]).then(result => !result.code);
+    function oldestPending(tip) {
+      return text(work(["rev-list", "--first-parent", "--reverse", tip, "^HEAD"]))
+        .then(commits => commits.split("\n")[0]);
+    }
+
+    function readConflict() {
+      return fs(["read-sidecar", conflictPath]).then(result => JSON.parse(result.text));
+    }
+
+    function writeConflict(receipt) {
+      return receipt ? fs(["write-sidecar", conflictPath], JSON.stringify(receipt)) : fs(["clear-sidecar", conflictPath]);
+    }
+
+    function fileStages(rel) {
+      return work(["--literal-pathspecs", "ls-files", "--unmerged", "-z", "--", rel])
+        .then(result => conflictStages(result.text, rel));
+    }
+
+    function inspectConflict(rel) {
+      const blobText = entry => entry ? git(["cat-file", "blob", entry.blob]).then(result => result.text) : null;
+      return fileStages(rel).then(stages => stages ? Promise.all([blobText(stages.mine), blobText(stages.incoming)]) : null)
+        .then(contents => contents ? {mine: contents[0], incoming: contents[1]} : null);
+    }
+
+    function resolve(rel, content) {
+      return fs(["overlay", edit], JSON.stringify({[rel]: content}))
+        .then(() => work(["--literal-pathspecs", "add", "--force", "--all", "--", rel])).then(unmerged);
+    }
+
+    function replayResolutions(receipt) {
+      // Recheck immutable base and stage entries (including the absent side).
+      return head().then(current => {
+        if (current !== receipt.baseTip)
+          return [];
+        const replayed = [];
+        return serial(receipt.resolutions, entry => fileStages(entry.rel).then(stages => {
+          if (matchingResolution(stages, entry.stages))
+            return resolve(entry.rel, entry.content).then(() => { replayed.push(entry); });
+        })).then(() => replayed);
+      });
+    }
+
     const versionNames = () => fs(["read-sidecar", namesPath]).then(result => JSON.parse(result.text) ?? {});
 
     function nextDraftId() {
@@ -298,11 +379,11 @@ function open(run, fs, data) {
     }
 
     return {
-      edit, revisions, head, unmerged, captureUpdate, captureTip, captureAt, cleanupPending,
+      edit, revisions, head, unmerged, captureUpdate, captureTip, captureAt, cleanupPending, oldestPending,
+      mergeHead, readConflict, writeConflict, fileStages, inspectConflict, resolve, replayResolutions,
       exists: () => hasRef(branchRef),
       contains,
       revisionHash: path => text(git(["rev-parse", "--verify", "HEAD"], path)),
-      mergeHead: () => text(work(["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], [1])),
       markCleanup: () => cleanupPending().then(marked => marked ? null
         : head().then(hash => git(["update-ref", cleanupRef, hash]))),
       create: (directory, version) => recordCapture(directory, version, null, 0).then(receipt =>
@@ -320,6 +401,7 @@ function open(run, fs, data) {
         .then(() => git(["update-ref", "-d", captureRef]))
         .then(() => fs(["rmdir", revisions]))
         .then(() => fs(["clear-sidecar", namesPath]))
+        .then(() => writeConflict(null))
         .then(() => recordDraft(null))
         .then(() => git(["update-ref", "-d", draftRef]))
         .then(() => git(["update-ref", "-d", cleanupRef])),
@@ -346,8 +428,6 @@ function open(run, fs, data) {
           return files;
         }));
       }),
-      resolve: (rel, content) => fs(["write", edit, rel], JSON.stringify(content))
-        .then(() => work(["--literal-pathspecs", "add", "--force", "--", rel])).then(unmerged),
       complete: () => work(["commit", "--no-edit"]).then(head),
       abort: () => work(["merge", "--abort"])
     };
