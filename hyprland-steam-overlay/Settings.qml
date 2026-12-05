@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   readonly property var autoLaunchSteamField: pluginApi?.field("autoLaunchSteam") ?? null
@@ -30,7 +31,7 @@ ColumnLayout {
   readonly property real valueTopMargin: root.topMarginPercentField?.value ?? 2.5
   readonly property real valueWindowHeight: root.windowHeightPercentField?.value ?? 95
 
-  spacing: Style.marginM
+  spacing: root.theme.marginM
 
   NLabel {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -85,8 +86,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // Window Layout Section
@@ -97,7 +98,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Friends List Width: " + root.valueFriendsWidth + "%"
@@ -121,7 +122,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Main Window Width: " + root.valueMainWidth + "%"
@@ -145,7 +146,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Chat Window Width: " + root.valueChatWidth + "%"
@@ -169,8 +170,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // Spacing Section
@@ -181,7 +182,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Gap Size: " + root.valueGapSize + "px"
@@ -205,7 +206,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Top Margin: " + root.valueTopMargin.toFixed(1) + "%"
@@ -229,7 +230,7 @@ ColumnLayout {
 
   ColumnLayout {
     Layout.fillWidth: true
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NLabel {
       label: "Window Height: " + root.valueWindowHeight + "%"
@@ -253,8 +254,8 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginS
-    Layout.bottomMargin: Style.marginS
+    Layout.topMargin: root.theme.marginS
+    Layout.bottomMargin: root.theme.marginS
   }
 
   // Info text

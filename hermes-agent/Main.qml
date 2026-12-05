@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import qs.Commons
@@ -274,10 +276,14 @@ Scope {
     } else closePinnedPanel(api.settingsContext);
     return true;
   }
-  PinnedPanelWindow {
-    pluginApi: root.pinnedPanelApi
-    panelScreen: root.pinnedPanelScreen
-    active: root.pinnedPanelRequested && root.pinnedPanelVisible
+  Loader {
+    active: !!root.pinnedPanelApi?.theme
+
+    sourceComponent: PinnedPanelWindow {
+      pluginApi: root.pinnedPanelApi
+      panelScreen: root.pinnedPanelScreen
+      active: root.pinnedPanelRequested && root.pinnedPanelVisible
+    }
   }
   Component.onCompleted: {
     const policy = capturePolicy(pluginApi?.settingsContext);

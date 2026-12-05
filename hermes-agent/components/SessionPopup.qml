@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Commons
 import qs.Widgets
 
 Popup {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   modal: true
   dim: false
@@ -17,21 +19,21 @@ Popup {
   property var screen: null
   property var sessions: []
   readonly property real maxHeight: (screen ? screen.height : 800) * 0.5
-  readonly property real rowHeight: 44 * Style.uiScaleRatio
+  readonly property real rowHeight: 44 * root.theme.uiScaleRatio
 
   signal sessionSelected(string sessionId)
 
-  implicitWidth: Math.min(680 * Style.uiScaleRatio, (screen ? screen.width * 0.7 : 680))
+  implicitWidth: Math.min(680 * root.theme.uiScaleRatio, (screen ? screen.width * 0.7 : 680))
   implicitHeight: Math.min(Math.max(sessions.length * rowHeight, rowHeight) + headerHeight + padding * 2, maxHeight)
-  padding: Style.marginM
+  padding: root.theme.marginM
 
-  readonly property real headerHeight: 32 * Style.uiScaleRatio
+  readonly property real headerHeight: 32 * root.theme.uiScaleRatio
 
   background: Rectangle {
-    radius: Style.radiusL
-    color: AtmoColor.mSurface
-    border.color: AtmoColor.mPrimary
-    border.width: Style.borderM
+    radius: root.theme.radiusL
+    color: root.theme.mSurface
+    border.color: root.theme.mPrimary
+    border.width: root.theme.borderM
   }
 
   contentItem: ColumnLayout {
@@ -43,24 +45,24 @@ Popup {
 
       NText {
         text: pluginApi?.tr("panel.sessions")
-        pointSize: Style.fontSizeM
-        font.weight: Style.fontWeightBold
-        color: AtmoColor.mOnSurface
+        pointSize: root.theme.fontSizeM
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
         Layout.fillWidth: true
       }
 
       NText {
         text: root.sessions.length > 0 ? root.sessions.length + " sessions" : ""
-        pointSize: Style.fontSizeXXS
-        color: AtmoColor.mOnSurfaceVariant
+        pointSize: root.theme.fontSizeXXS
+        color: root.theme.mOnSurfaceVariant
       }
     }
 
     Rectangle {
       Layout.fillWidth: true
       Layout.preferredHeight: 1
-      color: AtmoColor.mOutline
-      Layout.bottomMargin: Style.marginS
+      color: root.theme.mOutline
+      Layout.bottomMargin: root.theme.marginS
     }
 
     NScrollView {
@@ -70,17 +72,19 @@ Popup {
 
       ColumnLayout {
         width: parent ? parent.availableWidth : root.width
-        spacing: Style.marginXXS
+        spacing: root.theme.marginXXS
 
         Repeater {
           model: root.sessions
 
           ItemDelegate {
+            required property int index
+            required property var modelData
             Layout.fillWidth: true
             Layout.preferredHeight: root.rowHeight
             background: Rectangle {
-              radius: Style.radiusM
-              color: hovered ? Qt.alpha(AtmoColor.mPrimary, 0.08) : "transparent"
+              radius: root.theme.radiusM
+              color: hovered ? Qt.alpha(root.theme.mPrimary, 0.08) : "transparent"
             }
             onClicked: {
               root.sessionSelected(modelData.id);
@@ -88,30 +92,30 @@ Popup {
             }
 
             contentItem: RowLayout {
-              spacing: Style.marginM
+              spacing: root.theme.marginM
 
               NText {
                 text: String(index + 1) + "."
-                pointSize: Style.fontSizeS
-                font.weight: Style.fontWeightSemiBold
-                color: AtmoColor.mPrimary
-                Layout.preferredWidth: 30 * Style.uiScaleRatio
+                pointSize: root.theme.fontSizeS
+                font.weight: root.theme.fontWeightSemiBold
+                color: root.theme.mPrimary
+                Layout.preferredWidth: 30 * root.theme.uiScaleRatio
               }
 
               NText {
                 text: modelData.title || modelData.preview || modelData.id?.substring(0, 8) || "Session"
-                pointSize: Style.fontSizeS
-                font.weight: Style.fontWeightSemiBold
-                color: AtmoColor.mOnSurface
+                pointSize: root.theme.fontSizeS
+                font.weight: root.theme.fontWeightSemiBold
+                color: root.theme.mOnSurface
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
 
               NText {
                 text: _relativeTime(modelData.started_at)
-                pointSize: Style.fontSizeXXS
-                color: AtmoColor.mOnSurfaceVariant
-                Layout.preferredWidth: 48 * Style.uiScaleRatio
+                pointSize: root.theme.fontSizeXXS
+                color: root.theme.mOnSurfaceVariant
+                Layout.preferredWidth: 48 * root.theme.uiScaleRatio
               }
             }
           }
@@ -125,8 +129,8 @@ Popup {
           NText {
             anchors.centerIn: parent
             text: pluginApi?.tr("panel.noSessions")
-            pointSize: Style.fontSizeS
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeS
+            color: root.theme.mOnSurfaceVariant
           }
         }
       }

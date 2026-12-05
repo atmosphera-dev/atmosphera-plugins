@@ -1,17 +1,17 @@
 import QtQuick
 import QtQuick.Layouts
 
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  property var theme
   id: root
 
   default property alias content: contentColumn.data
   property alias footerContent: footerRow.data
 
   property bool panelVisible: true
-  property real panelWidth: 340 * Style.uiScaleRatio
+  property real panelWidth: 340 * root.theme.uiScaleRatio
 
   Layout.preferredWidth: panelWidth
   Layout.maximumWidth: panelWidth
@@ -24,17 +24,17 @@ ColumnLayout {
   Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
-    radius: Style.radiusL
-    color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.35)
-    border.width: Style.borderS
-    border.color: Qt.alpha(AtmoColor.mOutline, 0.35)
+    radius: root.theme.radiusL
+    color: Qt.alpha(root.theme.mSurfaceVariant, 0.35)
+    border.width: root.theme.borderS
+    border.color: Qt.alpha(root.theme.mOutline, 0.35)
     clip: true
 
     NScrollView {
       id: sidebarScrollView
       anchors.fill: parent
-      anchors.margins: Style.marginM
-      anchors.bottomMargin: Style.marginM + 56 * Style.uiScaleRatio
+      anchors.margins: root.theme.marginM
+      anchors.bottomMargin: root.theme.marginM + 56 * root.theme.uiScaleRatio
       contentWidth: availableWidth
       showScrollbarWhenScrollable: true
       gradientColor: "transparent"
@@ -42,7 +42,7 @@ ColumnLayout {
       ColumnLayout {
         id: contentColumn
         width: sidebarScrollView.availableWidth
-        spacing: Style.marginS
+        spacing: root.theme.marginS
       }
     }
 
@@ -50,12 +50,12 @@ ColumnLayout {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
-      height: footerRow.implicitHeight > 0 ? footerRow.implicitHeight + Style.marginM * 2 : 0
+      height: footerRow.implicitHeight > 0 ? footerRow.implicitHeight + root.theme.marginM * 2 : 0
       color: Qt.rgba(0, 0, 0, 0)
       gradient: Gradient {
         orientation: Gradient.Vertical
         GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
-        GradientStop { position: 1.0; color: Qt.alpha(AtmoColor.mSurface, 0.32) }
+        GradientStop { position: 1.0; color: Qt.alpha(root.theme.mSurface, 0.32) }
       }
 
       RowLayout {
@@ -63,8 +63,8 @@ ColumnLayout {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: Style.marginM
-        spacing: Style.marginS
+        anchors.margins: root.theme.marginM
+        spacing: root.theme.marginS
       }
     }
   }

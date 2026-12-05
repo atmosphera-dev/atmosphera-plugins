@@ -6,6 +6,7 @@ import qs.Modules.Bar.Extras
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property ShellScreen screen
@@ -21,31 +22,31 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
   readonly property bool showBarText: settingsConsumer?.setting("showBarText", true) ?? true
-  readonly property color stateColor: settingsConsumer?.connected ? AtmoColor.mPrimary : (settingsConsumer?.connecting ? AtmoColor.mSecondary : AtmoColor.mOnSurfaceVariant)
+  readonly property color stateColor: settingsConsumer?.connected ? root.theme.mPrimary : (settingsConsumer?.connecting ? root.theme.mSecondary : root.theme.mOnSurfaceVariant)
 
-  implicitWidth: isVertical ? capsuleHeight : Math.round(contentRow.implicitWidth + Style.margin2M)
-  implicitHeight: isVertical ? Math.round(contentRow.implicitHeight + Style.margin2M) : capsuleHeight
+  implicitWidth: isVertical ? capsuleHeight : Math.round(contentRow.implicitWidth + root.theme.margin2M)
+  implicitHeight: isVertical ? Math.round(contentRow.implicitHeight + root.theme.margin2M) : capsuleHeight
 
   onSettingsConsumerChanged: settingsConsumer?.activate(pluginApi)
   Component.onCompleted: settingsConsumer?.activate(pluginApi)
 
   Rectangle {
     anchors.fill: parent
-    radius: Style.radiusM
-    color: Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusM
+    color: root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     RowLayout {
       id: contentRow
       anchors.centerIn: parent
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
 
       Image {
-        property real iconSize: Style.toOdd(root.capsuleHeight * 0.42)
+        property real iconSize: root.theme.toOdd(root.capsuleHeight * 0.42)
 
         Layout.preferredWidth: iconSize
         Layout.preferredHeight: iconSize

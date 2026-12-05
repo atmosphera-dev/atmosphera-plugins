@@ -6,6 +6,7 @@ import qs.Widgets
 import "components" as Components
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -32,8 +33,8 @@ Item {
   readonly property string screenName: screen ? screen.name : ""
   readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real barFontSize: root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real barFontSize: root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   readonly property bool hideWhenIdle: settingsConsumer?.hideWhenIdle ?? false
   readonly property string bridgeStatus: bridge.status || "offline"
@@ -60,13 +61,13 @@ Item {
 
   readonly property color statusColor: {
     switch (status) {
-      case "offline": return AtmoColor.mError;
-      case "idle": return AtmoColor.mPrimary;
-      case "busy": return AtmoColor.mPrimary;
+      case "offline": return root.theme.mError;
+      case "idle": return root.theme.mPrimary;
+      case "busy": return root.theme.mPrimary;
       case "attention": return "#f59e0b";
       case "degraded": return "#f97316";
-      case "error": return AtmoColor.mError;
-      default: return AtmoColor.mOnSurface;
+      case "error": return root.theme.mError;
+      default: return root.theme.mOnSurface;
     }
   }
 
@@ -106,11 +107,11 @@ Item {
 
   readonly property real contentWidth: {
     if (shouldHide) return 0;
-    return isBarVertical ? capsuleHeight : content.implicitWidth + Style.marginM * 2;
+    return isBarVertical ? capsuleHeight : content.implicitWidth + root.theme.marginM * 2;
   }
   readonly property real contentHeight: {
     if (shouldHide) return 0;
-    return isBarVertical ? content.implicitHeight + Style.marginM * 2 : capsuleHeight;
+    return isBarVertical ? content.implicitHeight + root.theme.marginM * 2 : capsuleHeight;
   }
 
   implicitWidth: contentWidth
@@ -119,14 +120,14 @@ Item {
 
   Rectangle {
     id: visualCapsule
-    x: Style.pixelAlignCenter(parent.width, width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width, width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width: root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color: mouseArea.containsMouse ? AtmoColor.mHover : Style.capsuleColor
-    border.color: Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color: mouseArea.containsMouse ? root.theme.mHover : root.theme.capsuleColor
+    border.color: root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
     Item {
       id: content
@@ -137,7 +138,7 @@ Item {
       RowLayout {
         id: rowLayout
         visible: !root.isBarVertical
-        spacing: Style.marginS
+        spacing: root.theme.marginS
 
         Item {
           Layout.preferredWidth: root.barFontSize + 6
@@ -145,12 +146,13 @@ Item {
           Layout.alignment: Qt.AlignVCenter
 
           Components.HermesAvatar {
+            theme: root.theme
             anchors.fill: parent
             iconPath: root.hermesIconPath
             fallbackIcon: root.statusIcon
             statusColor: root.statusColor
             iconSize: root.barFontSize
-            dotSize: 7 * Style.uiScaleRatio
+            dotSize: 7 * root.theme.uiScaleRatio
           }
         }
 
@@ -159,8 +161,8 @@ Item {
           text: root.displayText
           pointSize: root.barFontSize
           applyUiScale: false
-          font.weight: Style.fontWeightSemiBold
-          color: mouseArea.containsMouse ? AtmoColor.mOnHover : AtmoColor.mOnSurface
+          font.weight: root.theme.fontWeightSemiBold
+          color: mouseArea.containsMouse ? root.theme.mOnHover : root.theme.mOnSurface
           Layout.alignment: Qt.AlignVCenter
         }
       }
@@ -168,7 +170,7 @@ Item {
       ColumnLayout {
         id: colLayout
         visible: root.isBarVertical
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         Item {
           Layout.preferredWidth: root.barFontSize + 8
@@ -176,12 +178,13 @@ Item {
           Layout.alignment: Qt.AlignHCenter
 
           Components.HermesAvatar {
+            theme: root.theme
             anchors.fill: parent
             iconPath: root.hermesIconPath
             fallbackIcon: root.statusIcon
             statusColor: root.statusColor
             iconSize: root.barFontSize
-            dotSize: 7 * Style.uiScaleRatio
+            dotSize: 7 * root.theme.uiScaleRatio
           }
         }
       }

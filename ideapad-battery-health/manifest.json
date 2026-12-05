@@ -1,7 +1,7 @@
 {
   "id": "ideapad-battery-health",
   "name": "Ideapad Battery Health",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "minNoctaliaVersion": "3.6.0",
   "minAtmospheraVersion": "0.14.0",
   "author": "Christophe Branchereau",

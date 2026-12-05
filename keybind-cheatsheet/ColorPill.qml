@@ -7,6 +7,7 @@ import qs.Widgets
 // Compact color pill: circle + hex code + optional paste icon.
 // Opens NColorPickerDialog on click. Used in pairs (bg + text) per keybind category.
 Rectangle {
+  property var theme
   id: pill
 
   property var screen
@@ -25,12 +26,12 @@ Rectangle {
                                             clipboardHex.toLowerCase() !== hexValue.toLowerCase()
 
   implicitWidth: 150
-  implicitHeight: Math.round(Style.baseWidgetSize * 1.1)
+  implicitHeight: Math.round(pill.theme.baseWidgetSize * 1.1)
 
-  radius: Style.iRadiusM
-  color: AtmoColor.mSurface
-  border.color: mouseArea.containsMouse ? AtmoColor.mPrimary : AtmoColor.mOutline
-  border.width: Style.borderS
+  radius: pill.theme.iRadiusM
+  color: pill.theme.mSurface
+  border.color: mouseArea.containsMouse ? pill.theme.mPrimary : pill.theme.mOutline
+  border.width: pill.theme.borderS
 
   MouseArea {
     id: mouseArea
@@ -58,25 +59,25 @@ Rectangle {
 
   RowLayout {
     anchors.fill: parent
-    anchors.leftMargin: Style.marginS
-    anchors.rightMargin: Style.marginS
-    spacing: Style.marginS
+    anchors.leftMargin: pill.theme.marginS
+    anchors.rightMargin: pill.theme.marginS
+    spacing: pill.theme.marginS
 
     Rectangle {
       Layout.preferredWidth: pill.height * 0.62
       Layout.preferredHeight: pill.height * 0.62
       radius: width / 2
       color: pill.textMode ? pill.textModeBg : pill.displayColor
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      border.color: pill.theme.mOutline
+      border.width: pill.theme.borderS
 
       NText {
         anchors.centerIn: parent
         visible: pill.textMode
         text: pill.letter
         color: pill.displayColor
-        font.weight: Style.fontWeightBold
-        pointSize: Style.fontSizeS
+        font.weight: pill.theme.fontWeightBold
+        pointSize: pill.theme.fontSizeS
       }
     }
 
@@ -87,8 +88,8 @@ Rectangle {
             ? pill.hexValue.toUpperCase()
             : (pill.placeholderText.length > 0 ? pill.placeholderText : "auto")
       family: Settings.data.ui.fontFixed
-      color: pill.hexValue.length > 0 ? AtmoColor.mOnSurface : AtmoColor.mOnSurfaceVariant
-      pointSize: Style.fontSizeXS
+      color: pill.hexValue.length > 0 ? pill.theme.mOnSurface : pill.theme.mOnSurfaceVariant
+      pointSize: pill.theme.fontSizeXS
       elide: Text.ElideRight
     }
 
@@ -97,15 +98,15 @@ Rectangle {
       Layout.preferredHeight: pill.height * 0.62
       visible: pill.hasClipboardColor
       radius: width / 2
-      color: pasteArea.containsMouse ? AtmoColor.mPrimary : AtmoColor.mSurfaceVariant
-      border.color: AtmoColor.mOutline
-      border.width: Style.borderS
+      color: pasteArea.containsMouse ? pill.theme.mPrimary : pill.theme.mSurfaceVariant
+      border.color: pill.theme.mOutline
+      border.width: pill.theme.borderS
 
       AtmoIcon {
         anchors.centerIn: parent
         icon: "clipboard"
-        color: pasteArea.containsMouse ? AtmoColor.mOnPrimary : AtmoColor.mOnSurfaceVariant
-        pointSize: Style.fontSizeS
+        color: pasteArea.containsMouse ? pill.theme.mOnPrimary : pill.theme.mOnSurfaceVariant
+        pointSize: pill.theme.fontSizeS
       }
 
       MouseArea {

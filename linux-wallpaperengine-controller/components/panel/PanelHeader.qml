@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 
-import qs.Commons
 import qs.Widgets
 
 Rectangle {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -19,8 +19,8 @@ Rectangle {
   property var typeLabel: null
   property var resolutionFilterLabel: null
   property var sortLabel: null
-  property real filterButtonWidth: 220 * Style.uiScaleRatio
-  property real sortButtonWidth: 220 * Style.uiScaleRatio
+  property real filterButtonWidth: 220 * root.theme.uiScaleRatio
+  property real sortButtonWidth: 220 * root.theme.uiScaleRatio
 
   signal compatibilityQuickCheckRequested()
   signal reloadRequested()
@@ -36,7 +36,7 @@ Rectangle {
       return { x: 0, y: 0, width: 0 };
     }
 
-    const pos = item.mapToItem(root.positionTarget, 0, item.height + Style.marginXS);
+    const pos = item.mapToItem(root.positionTarget, 0, item.height + root.theme.marginXS);
     return {
       x: pos.x,
       y: pos.y,
@@ -45,28 +45,28 @@ Rectangle {
   }
 
   Layout.fillWidth: true
-  Layout.preferredHeight: headerColumn.implicitHeight + Style.marginS * 2
+  Layout.preferredHeight: headerColumn.implicitHeight + root.theme.marginS * 2
   Layout.minimumHeight: Layout.preferredHeight
-  radius: Style.radiusL
-  color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.35)
-  border.width: Style.borderS
-  border.color: Qt.alpha(AtmoColor.mOutline, 0.35)
+  radius: root.theme.radiusL
+  color: Qt.alpha(root.theme.mSurfaceVariant, 0.35)
+  border.width: root.theme.borderS
+  border.color: Qt.alpha(root.theme.mOutline, 0.35)
 
   ColumnLayout {
     id: headerColumn
     anchors.fill: parent
-    anchors.margins: Style.marginS
-    spacing: Style.marginS
+    anchors.margins: root.theme.marginS
+    spacing: root.theme.marginS
 
     RowLayout {
       Layout.fillWidth: true
-      Layout.preferredHeight: 48 * Style.uiScaleRatio
-      spacing: Style.marginXS
+      Layout.preferredHeight: 48 * root.theme.uiScaleRatio
+      spacing: root.theme.marginXS
 
       NTextInput {
         tooltipApi: root.pluginApi
         Layout.fillWidth: true
-        Layout.minimumWidth: 260 * Style.uiScaleRatio
+        Layout.minimumWidth: 260 * root.theme.uiScaleRatio
         placeholderText: pluginApi?.tr("panel.searchPlaceholder")
         text: root.searchText
         onTextChanged: root.searchTextUpdateRequested(text)
@@ -85,22 +85,22 @@ Rectangle {
         id: filterButton
         Layout.preferredWidth: root.filterButtonWidth
         Layout.maximumWidth: root.filterButtonWidth
-        Layout.preferredHeight: 42 * Style.uiScaleRatio
-        radius: Style.radiusL
-        color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.42)
-        border.width: Style.borderS
-        border.color: Qt.alpha(AtmoColor.mOutline, 0.45)
+        Layout.preferredHeight: 42 * root.theme.uiScaleRatio
+        radius: root.theme.radiusL
+        color: Qt.alpha(root.theme.mSurfaceVariant, 0.42)
+        border.width: root.theme.borderS
+        border.color: Qt.alpha(root.theme.mOutline, 0.45)
 
         RowLayout {
           anchors.fill: parent
-          anchors.leftMargin: Style.marginS
-          anchors.rightMargin: Style.marginS
-          spacing: Style.marginXXS
+          anchors.leftMargin: root.theme.marginS
+          anchors.rightMargin: root.theme.marginS
+          spacing: root.theme.marginXXS
 
           AtmoIcon {
             icon: "adjustments-horizontal"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurface
           }
 
           NText {
@@ -108,14 +108,14 @@ Rectangle {
             text: pluginApi?.tr("panel.filterButtonSummary", {
               type: root.typeLabel ? root.typeLabel(root.selectedType) : ""
             })
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             elide: Text.ElideRight
           }
 
           AtmoIcon {
             icon: "chevron-down"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
@@ -132,22 +132,22 @@ Rectangle {
         id: sortButton
         Layout.preferredWidth: root.sortButtonWidth
         Layout.maximumWidth: root.sortButtonWidth
-        Layout.preferredHeight: 42 * Style.uiScaleRatio
-        radius: Style.radiusL
-        color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.42)
-        border.width: Style.borderS
-        border.color: Qt.alpha(AtmoColor.mOutline, 0.45)
+        Layout.preferredHeight: 42 * root.theme.uiScaleRatio
+        radius: root.theme.radiusL
+        color: Qt.alpha(root.theme.mSurfaceVariant, 0.42)
+        border.width: root.theme.borderS
+        border.color: Qt.alpha(root.theme.mOutline, 0.45)
 
         RowLayout {
           anchors.fill: parent
-          anchors.leftMargin: Style.marginS
-          anchors.rightMargin: Style.marginS
-          spacing: Style.marginXXS
+          anchors.leftMargin: root.theme.marginS
+          anchors.rightMargin: root.theme.marginS
+          spacing: root.theme.marginXXS
 
           AtmoIcon {
             icon: "arrows-sort"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurface
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurface
           }
 
           NText {
@@ -156,14 +156,14 @@ Rectangle {
               direction: root.sortAscending ? "↑" : "↓",
               sort: root.sortLabel ? root.sortLabel(root.sortMode) : ""
             })
-            color: AtmoColor.mOnSurface
+            color: root.theme.mOnSurface
             elide: Text.ElideRight
           }
 
           AtmoIcon {
             icon: "chevron-down"
-            pointSize: Style.fontSizeM
-            color: AtmoColor.mOnSurfaceVariant
+            pointSize: root.theme.fontSizeM
+            color: root.theme.mOnSurfaceVariant
           }
         }
 
@@ -182,24 +182,24 @@ Rectangle {
       }
 
       Rectangle {
-        radius: Style.radiusL
-        color: Qt.alpha(AtmoColor.mSurfaceVariant, 0.34)
-        border.width: Style.borderS
-        border.color: Qt.alpha(AtmoColor.mOutline, 0.35)
-        implicitWidth: actionButtons.implicitWidth + Style.marginS * 2
-        implicitHeight: actionButtons.implicitHeight + Style.marginXS * 2
+        radius: root.theme.radiusL
+        color: Qt.alpha(root.theme.mSurfaceVariant, 0.34)
+        border.width: root.theme.borderS
+        border.color: Qt.alpha(root.theme.mOutline, 0.35)
+        implicitWidth: actionButtons.implicitWidth + root.theme.marginS * 2
+        implicitHeight: actionButtons.implicitHeight + root.theme.marginXS * 2
 
         RowLayout {
           id: actionButtons
           anchors.fill: parent
-          anchors.margins: Style.marginXS
-          spacing: Style.marginXXS
+          anchors.margins: root.theme.marginXS
+          spacing: root.theme.marginXXS
 
           AtmoIconButton {
             tooltipApi: root.pluginApi
             enabled: !(mainInstance?.scanningWallpapers ?? false)
             icon: "refresh"
-            colorFg: AtmoColor.mOnSurface
+            colorFg: root.theme.mOnSurface
             tooltipText: pluginApi?.tr("panel.refreshWallpapers")
             onClicked: root.reloadRequested()
           }
@@ -209,7 +209,7 @@ Rectangle {
             visible: (mainInstance?.engineAvailable ?? false)
             enabled: !root.scanningCompatibility
             icon: "shield-search"
-            colorFg: AtmoColor.mOnSurface
+            colorFg: root.theme.mOnSurface
             tooltipText: pluginApi?.tr("panel.compatibilityQuickCheck")
             onClicked: root.compatibilityQuickCheckRequested()
           }
@@ -218,7 +218,7 @@ Rectangle {
             tooltipApi: root.pluginApi
             enabled: mainInstance?.engineAvailable ?? false
             icon: mainInstance?.engineRunning ? "player-stop" : "player-play"
-            colorFg: AtmoColor.mOnSurface
+            colorFg: root.theme.mOnSurface
             tooltipText: mainInstance?.engineRunning ? pluginApi?.tr("panel.stop") : pluginApi?.tr("panel.start")
             onClicked: root.toggleRunRequested()
           }
@@ -226,7 +226,7 @@ Rectangle {
           AtmoIconButton {
             tooltipApi: root.pluginApi
             icon: "settings"
-            colorFg: AtmoColor.mOnSurface
+            colorFg: root.theme.mOnSurface
             tooltipText: pluginApi?.tr("menu.settings")
             onClicked: root.settingsRequested()
           }

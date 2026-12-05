@@ -4,10 +4,10 @@ import QtQuick.Layouts
 
 import "."
 
-import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Shared context.
@@ -56,13 +56,13 @@ ColumnLayout {
   signal applyWallpaperColorsOnApplyRequested(bool value)
 
   Layout.fillWidth: true
-  spacing: Style.marginS
+  spacing: root.theme.marginS
 
   // Primary apply action and display target chooser.
   RowLayout {
     Layout.fillWidth: true
     visible: root.showApplyButton || (!root.singleScreenMode)
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NButton {
       visible: root.showApplyButton
@@ -77,8 +77,8 @@ ColumnLayout {
 
     AtmoIconButton {
       tooltipApi: root.pluginApi
-      Layout.preferredWidth: 42 * Style.uiScaleRatio
-      Layout.preferredHeight: 42 * Style.uiScaleRatio
+      Layout.preferredWidth: 42 * root.theme.uiScaleRatio
+      Layout.preferredHeight: 42 * root.theme.uiScaleRatio
       visible: root.showApplyButton && !root.singleScreenMode
       enabled: root.mainInstance?.engineAvailable ?? false
       icon: "device-desktop"
@@ -92,7 +92,7 @@ ColumnLayout {
   NBox {
     Layout.fillWidth: true
     visible: !root.singleScreenMode && root.applyTargetExpanded
-    Layout.preferredHeight: targetScreenColumn.implicitHeight + Style.marginL * 2
+    Layout.preferredHeight: targetScreenColumn.implicitHeight + root.theme.marginL * 2
 
     ButtonGroup {
       id: targetScreenGroup
@@ -101,8 +101,8 @@ ColumnLayout {
     ColumnLayout {
       id: targetScreenColumn
       anchors.fill: parent
-      anchors.margins: Style.marginL
-      spacing: Style.marginS
+      anchors.margins: root.theme.marginL
+      spacing: root.theme.marginS
 
       NRadioButton {
         ButtonGroup.group: targetScreenGroup
@@ -138,15 +138,15 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NText {
     text: pluginApi?.tr("panel.sectionAudio")
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
     font.weight: Font.Bold
-    font.pointSize: Style.fontSizeM
+    font.pointSize: root.theme.fontSizeM
   }
 
   NComboBox {
@@ -195,15 +195,15 @@ ColumnLayout {
 
   NDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.marginM
-    Layout.bottomMargin: Style.marginM
+    Layout.topMargin: root.theme.marginM
+    Layout.bottomMargin: root.theme.marginM
   }
 
   NText {
     text: pluginApi?.tr("panel.sectionFeatures")
-    color: AtmoColor.mOnSurface
+    color: root.theme.mOnSurface
     font.weight: Font.Bold
-    font.pointSize: Style.fontSizeM
+    font.pointSize: root.theme.fontSizeM
   }
 
   NToggle {
@@ -241,12 +241,12 @@ ColumnLayout {
   ColumnLayout {
     Layout.fillWidth: true
     visible: root.extraPropertiesEditorEnabled
-    spacing: Style.marginS
+    spacing: root.theme.marginS
 
     NDivider {
       Layout.fillWidth: true
-      Layout.topMargin: Style.marginM
-      Layout.bottomMargin: Style.marginM
+      Layout.topMargin: root.theme.marginM
+      Layout.bottomMargin: root.theme.marginM
     }
 
     PropertiesEditor {

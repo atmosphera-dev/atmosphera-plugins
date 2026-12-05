@@ -1,9 +1,9 @@
 {
   "id": "khal-agenda-widget",
   "name": "Khal Agenda Info",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "minNoctaliaVersion": "4.6.6",
-  "minAtmospheraVersion": "0.8.0",
+  "minAtmospheraVersion": "0.14.0",
   "author": "Simon",
   "license": "MIT",
   "repository": "https://github.com/noctalia-dev/noctalia-plugins",

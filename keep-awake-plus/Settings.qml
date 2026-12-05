@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
   property var pluginApi: null
   NText {
@@ -11,8 +12,8 @@ ColumnLayout {
     visible: root.pluginApi?.scopeKind === "instance"
     text: root.pluginApi?.tr("settings.shared-effect") ?? ""
     wrapMode: Text.WordWrap
-    color: AtmoColor.mOnSurfaceVariant
-    pointSize: Style.fontSizeS
+    color: root.theme.mOnSurfaceVariant
+    pointSize: root.theme.fontSizeS
   }
   readonly property var defaultScopeField: pluginApi?.field("defaultScope") ?? null
   readonly property var showRemainingTextField: pluginApi?.field("showRemainingText") ?? null
@@ -31,7 +32,7 @@ ColumnLayout {
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NPluginSettingsField {
     field: root.defaultScopeField

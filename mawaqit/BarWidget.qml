@@ -6,6 +6,7 @@ import qs.Services.UI
 import qs.Widgets
 
 Item {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   property var pluginApi: null
@@ -20,8 +21,8 @@ Item {
   readonly property string screenName:   screen?.name ?? ""
   readonly property string barPosition:  root.layout?.barPosition ?? Settings.getBarPositionForScreen(screenName)
   readonly property bool   isVertical:   root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
-  readonly property real   capsuleHeight: root.layout?.capsuleHeight ?? Style.getCapsuleHeightForScreen(screenName)
-  readonly property real   barFontSize:  root.layout?.barFontSize ?? Style.getBarFontSizeForScreen(screenName)
+  readonly property real   capsuleHeight: root.layout?.capsuleHeight ?? root.theme.getCapsuleHeightForScreen(screenName)
+  readonly property real   barFontSize:  root.layout?.barFontSize ?? root.theme.getBarFontSizeForScreen(screenName)
 
   property var cfg:      pluginApi?.pluginSettings || ({})
   property var defaults: pluginApi?.manifest?.metadata?.defaultSettings || ({})
@@ -161,12 +162,12 @@ Item {
     return nextPrayerTimeStr
   }
 
-  readonly property real iconSize: Style.toOdd(capsuleHeight * 0.55)
+  readonly property real iconSize: root.theme.toOdd(capsuleHeight * 0.55)
 
   readonly property real contentWidth: {
     if (isVertical) return capsuleHeight
-    let w = iconSize + Style.marginS + labelText.implicitWidth + Style.marginM * 2
-    if (azanPlaying) w += Style.marginS + iconSize + Style.marginS + iconSize
+    let w = iconSize + root.theme.marginS + labelText.implicitWidth + root.theme.marginM * 2
+    if (azanPlaying) w += root.theme.marginS + iconSize + root.theme.marginS + iconSize
     return w
   }
   readonly property real contentHeight: isVertical
@@ -178,38 +179,38 @@ Item {
 
   Rectangle {
     id: capsule
-    x: Style.pixelAlignCenter(parent.width,  width)
-    y: Style.pixelAlignCenter(parent.height, height)
+    x: root.theme.pixelAlignCenter(parent.width,  width)
+    y: root.theme.pixelAlignCenter(parent.height, height)
     width:  root.contentWidth
     height: root.contentHeight
-    radius: Style.radiusL
-    color:        Style.capsuleColor
-    border.color: azanPlaying ? AtmoColor.mPrimary : Style.capsuleBorderColor
-    border.width: Style.capsuleBorderWidth
+    radius: root.theme.radiusL
+    color:        root.theme.capsuleColor
+    border.color: azanPlaying ? root.theme.mPrimary : root.theme.capsuleBorderColor
+    border.width: root.theme.capsuleBorderWidth
 
-    Behavior on color        { ColorAnimation { duration: Style.animationFast } }
-    Behavior on border.color { ColorAnimation { duration: Style.animationFast } }
+    Behavior on color        { ColorAnimation { duration: root.theme.animationFast } }
+    Behavior on border.color { ColorAnimation { duration: root.theme.animationFast } }
 
     // ── Horizontal layout ─────────────────────────────────────────────
     RowLayout {
       id: hLayout
       anchors.fill: parent
-      anchors.leftMargin:  Style.marginM
-      anchors.rightMargin: Style.marginM
-      spacing: Style.marginS
+      anchors.leftMargin:  root.theme.marginM
+      anchors.rightMargin: root.theme.marginM
+      spacing: root.theme.marginS
       visible: !isVertical
 
       AtmoIcon {
         icon: root.displayIcon
         pointSize: root.iconSize
-        color: AtmoColor.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.iconColor)
+        color: root.theme.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.iconColor)
         Layout.alignment: Qt.AlignVCenter
       }
 
       AtmoIcon {
         icon: "volume"
         pointSize: root.iconSize
-        color: AtmoColor.mPrimary
+        color: root.theme.mPrimary
         visible: azanPlaying
         Layout.alignment: Qt.AlignVCenter
         SequentialAnimation on opacity {
@@ -225,7 +226,7 @@ Item {
         text: root.displayText
         pointSize: root.barFontSize
         applyUiScale: false
-        color: AtmoColor.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.textColor)
+        color: root.theme.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.textColor)
         Layout.alignment: Qt.AlignVCenter
         Behavior on color { ColorAnimation { duration: 300 } }
       }
@@ -234,7 +235,7 @@ Item {
         id: stopIconH
         icon: "player-stop-filled"
         pointSize: root.iconSize
-        color: stopAreaH.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurface
+        color: stopAreaH.containsMouse ? root.theme.mError : root.theme.mOnSurface
         visible: azanPlaying
         Layout.alignment: Qt.AlignVCenter
       }
@@ -243,23 +244,23 @@ Item {
     // ── Vertical layout ───────────────────────────────────────────────
     ColumnLayout {
       anchors.centerIn: parent
-      spacing: Style.marginXS
+      spacing: root.theme.marginXS
       visible: isVertical
 
       RowLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Style.marginXS
+        spacing: root.theme.marginXS
 
         AtmoIcon {
           icon: root.displayIcon
-          pointSize: Style.toOdd(root.capsuleHeight * 0.45)
-          color: AtmoColor.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.iconColor)
+          pointSize: root.theme.toOdd(root.capsuleHeight * 0.45)
+          color: root.theme.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.iconColor)
         }
 
         AtmoIcon {
           icon: "volume"
-          pointSize: Style.toOdd(root.capsuleHeight * 0.38)
-          color: AtmoColor.mPrimary
+          pointSize: root.theme.toOdd(root.capsuleHeight * 0.38)
+          color: root.theme.mPrimary
           visible: azanPlaying
           SequentialAnimation on opacity {
             running: azanPlaying
@@ -275,7 +276,7 @@ Item {
         pointSize: root.barFontSize * 0.7
         applyUiScale: false
         font.weight: Font.Medium
-        color: AtmoColor.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.textColor)
+        color: root.theme.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.textColor)
         Layout.alignment: Qt.AlignHCenter
         Behavior on color { ColorAnimation { duration: 300 } }
       }
@@ -285,7 +286,7 @@ Item {
         pointSize: root.barFontSize * 0.7
         applyUiScale: false
         opacity: 0.75
-        color: AtmoColor.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.textColor)
+        color: root.theme.resolveColorKey(prayerNow || isElapsed ? root.activeColor : root.textColor)
         Layout.alignment: Qt.AlignHCenter
         visible: root.verticalLine2 !== ""
         Behavior on color { ColorAnimation { duration: 300 } }
@@ -295,7 +296,7 @@ Item {
         id: stopIconV
         icon: "player-stop-filled"
         pointSize: root.iconSize
-        color: stopAreaV.containsMouse ? AtmoColor.mError : AtmoColor.mOnSurface
+        color: stopAreaV.containsMouse ? root.theme.mError : root.theme.mOnSurface
         visible: azanPlaying
         Layout.alignment: Qt.AlignHCenter
       }
@@ -326,7 +327,7 @@ Item {
       visible: azanPlaying && !isVertical
       x: stopIconH.x + hLayout.x
       y: 0
-      width:  stopIconH.width + Style.marginM
+      width:  stopIconH.width + root.theme.marginM
       height: parent.height
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor

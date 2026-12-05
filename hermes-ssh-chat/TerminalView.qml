@@ -5,12 +5,13 @@ import Quickshell
 import qs.Commons
 
 Item {
+  property var theme
   id: root
 
   property string rawText: ""
   property var session: null
   property bool sessionActive: false
-  property real fontSize: Style.fontSizeS
+  property real fontSize: root.theme.fontSizeS
   property string fontFamily: Settings.data.ui.fontFixed
   property int rows: 32
   property int cols: 180
@@ -120,7 +121,7 @@ Item {
       90: "#4c566a", 91: "#d08770", 92: "#8fbcbb", 93: "#f0d399",
       94: "#8ab6e6", 95: "#c895bf", 96: "#8fdbd7", 97: "#eceff4"
     };
-    return colors[code] || AtmoColor.mOnSurface;
+    return colors[code] || root.theme.mOnSurface;
   }
 
   function color256(index) {
@@ -510,31 +511,31 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    radius: Style.radiusS
-    color: AtmoColor.mSurface
-    border.color: terminalDisplay.activeFocus ? AtmoColor.mSecondary : AtmoColor.mOutline
-    border.width: Style.borderS
+    radius: root.theme.radiusS
+    color: root.theme.mSurface
+    border.color: terminalDisplay.activeFocus ? root.theme.mSecondary : root.theme.mOutline
+    border.width: root.theme.borderS
 
     ScrollView {
       id: scrollView
       anchors.fill: parent
-      anchors.margins: Style.marginM
+      anchors.margins: root.theme.marginM
       clip: true
 
       TextEdit {
         id: terminalDisplay
-        width: Math.max(640, scrollView.width - Style.margin2M)
+        width: Math.max(640, scrollView.width - root.theme.margin2M)
         height: Math.max(implicitHeight, scrollView.availableHeight)
         readOnly: true
         selectByMouse: true
         focus: true
         wrapMode: TextEdit.NoWrap
         textFormat: TextEdit.RichText
-        color: AtmoColor.mOnSurface
-        selectedTextColor: AtmoColor.mOnPrimary
-        selectionColor: AtmoColor.mPrimary
+        color: root.theme.mOnSurface
+        selectedTextColor: root.theme.mOnPrimary
+        selectionColor: root.theme.mPrimary
         font.family: root.fontFamily
-        font.pointSize: Math.max(1, root.fontSize * Style.uiScaleRatio)
+        font.pointSize: Math.max(1, root.fontSize * root.theme.uiScaleRatio)
         textMargin: 0
 
         Keys.onPressed: event => {

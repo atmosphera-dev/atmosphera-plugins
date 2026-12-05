@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
 import qs.Widgets
 import "." as Local
 
@@ -10,6 +9,7 @@ import "." as Local
 // means "use fallback". When showLabel is set, an extra text field lets the user
 // rename the key's display label (used for the generic Mod2/Mod3/Mod5 keys).
 RowLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: row
 
   property var pluginApi
@@ -36,18 +36,19 @@ RowLayout {
   signal resetRequested()
 
   Layout.fillWidth: true
-  spacing: Style.marginM
+  spacing: row.theme.marginM
 
   NText {
     text: row.labelText
-    color: AtmoColor.mOnSurface
-    pointSize: Style.fontSizeM
-    Layout.preferredWidth: 180 * Style.uiScaleRatio
+    color: row.theme.mOnSurface
+    pointSize: row.theme.fontSizeM
+    Layout.preferredWidth: 180 * row.theme.uiScaleRatio
     elide: Text.ElideRight
   }
 
   Local.ColorPill {
-    Layout.preferredWidth: 130 * Style.uiScaleRatio
+    theme: row.theme
+    Layout.preferredWidth: 130 * row.theme.uiScaleRatio
     visible: row.showBg
     screen: row.screen
     hexValue: row.bgValue
@@ -60,7 +61,8 @@ RowLayout {
   }
 
   Local.ColorPill {
-    Layout.preferredWidth: 130 * Style.uiScaleRatio
+    theme: row.theme
+    Layout.preferredWidth: 130 * row.theme.uiScaleRatio
     visible: row.showText
     screen: row.screen
     hexValue: row.textValue
@@ -76,8 +78,8 @@ RowLayout {
 
   NTextInput {
     tooltipApi: row.pluginApi
-    Layout.preferredWidth: 160 * Style.uiScaleRatio
-    Layout.preferredHeight: Style.baseWidgetSize
+    Layout.preferredWidth: 160 * row.theme.uiScaleRatio
+    Layout.preferredHeight: row.theme.baseWidgetSize
     visible: row.showLabel
     text: row.labelValue
     placeholderText: row.labelPlaceholder

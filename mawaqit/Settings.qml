@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Widgets
 
 ColumnLayout {
+  readonly property var theme: pluginApi?.theme ?? null
   id: root
 
   // Explicit field intents only; the selected session owns Apply/Reset.
@@ -149,7 +150,7 @@ ColumnLayout {
 
   property bool previewing: false
 
-  spacing: Style.marginL
+  spacing: root.theme.marginL
 
   NText {
     visible: root.pluginApi?.scopeKind === "instance"
@@ -299,7 +300,7 @@ ColumnLayout {
   NHeader {
     label: pluginApi?.tr("settings.tune.header")
     description: pluginApi?.tr("settings.tune.desc")
-    Layout.bottomMargin: -Style.marginM
+    Layout.bottomMargin: -root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -377,7 +378,7 @@ ColumnLayout {
 
   NHeader {
     label: pluginApi?.tr("settings.calendar.header")
-    Layout.bottomMargin: -Style.marginM
+    Layout.bottomMargin: -root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -413,7 +414,7 @@ ColumnLayout {
 
   NHeader {
     label: pluginApi?.tr("settings.display.header")
-    Layout.bottomMargin: -Style.marginM
+    Layout.bottomMargin: -root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -455,12 +456,12 @@ ColumnLayout {
 
   NHeader {
     label: pluginApi?.tr("settings.styling.header")
-    Layout.bottomMargin: -Style.marginM
+    Layout.bottomMargin: -root.theme.marginM
   }
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: Style.marginM
+    spacing: root.theme.marginM
 
     NPluginSettingsField {
       field: root.widgetIconField
@@ -477,10 +478,10 @@ ColumnLayout {
 
     AtmoIcon {
       icon: root.valueWidgetIcon || "building-mosque"
-      pointSize: Style.fontSizeXL
-      color: AtmoColor.mPrimary
+      pointSize: root.theme.fontSizeXL
+      color: root.theme.mPrimary
       Layout.alignment: Qt.AlignBottom
-      Layout.bottomMargin: Style.marginM
+      Layout.bottomMargin: root.theme.marginM
     }
 
     AtmoIconButton {
@@ -488,7 +489,7 @@ ColumnLayout {
       icon: "search"
       tooltipText: "Browse icons"
       Layout.alignment: Qt.AlignBottom
-      Layout.bottomMargin: Style.marginXS
+      Layout.bottomMargin: root.theme.marginXS
       onClicked: {
         mainIconPicker.open();
       }
@@ -559,7 +560,7 @@ ColumnLayout {
 
   NHeader {
     label: pluginApi?.tr("settings.notifications.header")
-    Layout.bottomMargin: -Style.marginM
+    Layout.bottomMargin: -root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -581,7 +582,7 @@ ColumnLayout {
 
   NHeader {
     label: pluginApi?.tr("settings.azan.header")
-    Layout.bottomMargin: -Style.marginM
+    Layout.bottomMargin: -root.theme.marginM
   }
 
   NPluginSettingsField {
@@ -604,7 +605,7 @@ ColumnLayout {
   RowLayout {
     Layout.fillWidth: true
     visible: root.valuePlayAzan
-    spacing: Style.marginM
+    spacing: root.theme.marginM
     Layout.alignment: Qt.AlignVCenter
 
     NPluginSettingsField {
@@ -641,9 +642,9 @@ ColumnLayout {
     AtmoIconButton {
       tooltipApi: root.pluginApi
       Layout.alignment: Qt.AlignBottom
-      Layout.bottomMargin: Style.marginS
-      Layout.preferredHeight: Math.round(Style.baseWidgetSize * 1.1 * Style.uiScaleRatio)
-      Layout.preferredWidth: Math.round(Style.baseWidgetSize * 1.1 * Style.uiScaleRatio)
+      Layout.bottomMargin: root.theme.marginS
+      Layout.preferredHeight: Math.round(root.theme.baseWidgetSize * 1.1 * root.theme.uiScaleRatio)
+      Layout.preferredWidth: Math.round(root.theme.baseWidgetSize * 1.1 * root.theme.uiScaleRatio)
       icon: root.previewing ? "player-stop-filled" : "player-play-filled"
       tooltipText: root.previewing ? pluginApi?.tr("settings.azan.stop") : pluginApi?.tr("settings.azan.preview")
       onClicked: {
