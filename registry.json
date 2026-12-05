@@ -1990,24 +1990,6 @@
       "minNoctaliaVersion": "3.6.0"
     },
     {
-      "id": "plugin-manager",
-      "name": "Plugin Manager",
-      "author": "blacku",
-      "description": "A full-featured plugin manager with browsing, installation, and README viewer for Noctalia plugins.",
-      "license": "MIT",
-      "version": "1.0.12",
-      "tags": [
-        "Bar",
-        "Panel",
-        "Development"
-      ],
-      "lastUpdated": "2026-12-03",
-      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
-      "official": true,
-      "minNoctaliaVersion": "4.6.6",
-      "minAtmospheraVersion": "0.14.0"
-    },
-    {
       "id": "polkit-agent",
       "name": "Polkit Agent",
       "author": "Noctalia Team <team@noctalia.dev>",
