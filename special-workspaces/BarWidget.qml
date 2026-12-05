@@ -31,7 +31,7 @@ Item {
     readonly property string expandDirection: cfg.expandDirection ?? defaults.expandDirection
     readonly property bool isVertical: expandDirection === "up" || expandDirection === "down"
 
-    readonly property string barPosition: root.layout?.barPosition ?? Settings.getBarPositionForScreen(screen?.name)
+    readonly property string barPosition: root.layout?.barPosition ?? "none"
     readonly property bool isBarVertical: root.layout?.barIsVertical ?? (barPosition === "left" || barPosition === "right")
 
     readonly property bool needsPanel: (isBarVertical && (expandDirection === "left" || expandDirection === "right")) ||

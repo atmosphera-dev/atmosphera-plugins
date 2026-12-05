@@ -36,7 +36,8 @@ ColumnLayout {
   readonly property bool draftHideWhenPaused: root.hideWhenPausedField?.value ?? true
   readonly property string draftVerticalRotationDirection: root.displayedRotation()
 
-  readonly property bool isBarVertical: Settings.data.bar.position === "left" || Settings.data.bar.position === "right"
+  readonly property string barPosition: pluginApi?.globalBarEdge ?? "none"
+  readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
   // Explicit field intents only; the selected session owns Apply/Reset.
   readonly property bool settingsDirty: false
 

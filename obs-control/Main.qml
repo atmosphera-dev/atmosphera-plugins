@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Services.UI
 import "lib/Ui.js" as Ui
 
 Item {
@@ -486,33 +485,6 @@ Item {
     runtimeApi.togglePanel(screen, anchorItem)
   }
 
-  function openSettings(screen, closePanelFirst) {
-    if (!screen || !pluginApi?.manifest) {
-      return
-    }
-
-    if (closePanelFirst) {
-      pluginApi.closePanel(screen)
-    }
-
-    Qt.callLater(function() {
-      BarService.openPluginSettings(screen, pluginApi.manifest)
-    })
-  }
-
-  function openSettingsForCurrentContext() {
-    const panelScreen = pluginApi?.panelOpenScreen
-
-    if (panelScreen) {
-      root.openSettings(panelScreen, true)
-      return
-    }
-
-    pluginApi.withCurrentScreen(function(screen) {
-      root.openSettings(screen, false)
-    })
-  }
-
   function togglePanelFromIpc() {
     pluginApi.withCurrentScreen(function(screen) {
       root.openControls(screen, null)
@@ -914,7 +886,7 @@ Item {
     }
 
     function openSettings() {
-      root.openSettingsForCurrentContext()
+      root.pluginApi?.openSettings({closeSource: true})
     }
 
     function refreshStatus() {
