@@ -23,6 +23,22 @@ Flickable {
   ScrollBar.vertical: ScrollBar {}
   ScrollBar.horizontal: ScrollBar {}
 
+  function jumpToLine(line: int): bool {
+    const offset = Documents.lineOffset(source.text, line);
+    if (!root.visible || offset < 0)
+      return false;
+
+    source.cursorPosition = offset;
+    source.forceActiveFocus(Qt.OtherFocusReason);
+    const lineBox = source.positionToRectangle(offset);
+    const lineTop = row.y + lineBox.y;
+    const lineBottom = lineTop + lineBox.height;
+    const targetY = Math.min(lineTop, Math.max(root.contentY, lineBottom - root.height));
+    root.contentY = Math.max(root.originY, Math.min(targetY, root.originY + root.contentHeight - root.height));
+    root.contentX = root.originX;
+    return true;
+  }
+
   Rectangle {
     readonly property int offset: Documents.lineOffset(source.text, root.diagnostic?.line)
     readonly property rect lineBox: offset < 0 ? Qt.rect(0, 0, 0, 0) : source.positionToRectangle(offset)

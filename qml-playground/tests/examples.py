@@ -225,7 +225,7 @@ def check_apply(profile, installed, call, until, exact_source, click, gesture, r
     print("PASS examples Apply: preview 28°, native 18° before Apply, native 28° after Apply; installed payloads and settings unchanged")
 
 
-def check_preview_warning(profile, installed, call, until, exact_source, capture):
+def check_preview_warning(profile, installed, call, until, exact_source, capture, *, diagnostic_click=None):
     key, _, path = next(row for row in installed if row[1] == "Weather")
     file = "Forecast.js"
     original = (path / file).read_text()
@@ -259,10 +259,16 @@ def check_preview_warning(profile, installed, call, until, exact_source, capture
     require(any("Sample forecast" in row["texts"] for row in candidate["surfaces"]), "forecast title was not displayed")
     put_json(profile / "preview-warning-geometry.json", {"healthy": healthy, "failed": candidate})
     capture("preview-warning-failed")
+    diagnostic_failure = (check_diagnostic(profile, call, until, capture, diagnostic_click, broken)
+                          if diagnostic_click else None)
     require(call("m9Examples", "warningEdit", "-1") == "true", "TextEdit had no Undo action for the brace removal")
     until(lambda: exact_source(key, file, original), "Undo did not return to the valid Forecast.js")
     until(lambda: state("loaded") and not measure()["warnings"], "warning did not retire on the recovered preview")
     capture("preview-warning-recovered")
+    if diagnostic_click:
+        recovered = json.loads(call("m9Examples", "diagnosticGeometry"))
+        require(not recovered["diagnostic"] and not recovered["highlight"] and not recovered["undo"],
+                f"diagnostics touched Undo or did not clear after undo: {recovered}")
 
     def intersects(a, b):
         return all(min(a[i] + a[i + 2], b[i] + b[i + 2]) - max(a[i], b[i]) > .5 for i in (0, 1))
@@ -274,4 +280,32 @@ def check_preview_warning(profile, installed, call, until, exact_source, capture
             failures.append("overlaps serving preview")
         if warning.get("truncated") is not False or any(size > limit + .5 for size, limit in zip(warning["content"], box[2:])):
             failures.append("warning text elided or clipped")
-    return list(dict.fromkeys(failures))
+    return list(dict.fromkeys(failures)), diagnostic_failure
+
+
+def check_diagnostic(profile, call, until, capture, click, source):
+    import re
+
+    def state():
+        return json.loads(call("m9Examples", "diagnosticGeometry"))
+
+    row = until(lambda: (row := state()) and row["diagnostic"] and row, "preview failure reported no source diagnostic")
+    put_json(profile / "diagnostic-before-click.json", row)
+    x, y, w, h = row["diagnostic"]
+    if abs(row["viewport"][1] + row["viewport"][3] - y) > 1 or not 0 <= row["footer"][1] - (y + h) <= 1:
+        return "source diagnostic is not between the code viewport and its footer"
+    location = re.search(r"Forecast\.js:(\d+):", row["text"])
+    require(location is not None and row["clickable"], f"no clickable Forecast.js location: {row}")
+    line = int(location.group(1))
+    line_offset = len("\n".join(source.split("\n")[:line - 1])) + (1 if line > 1 else 0)
+    require(row["cursor"] != line_offset and row["undo"], f"no cursor movement or Undo to observe: {row}")
+    click((round(x + w / 2), round(y + h / 2)))
+    after = until(lambda: (item := state()) and item["focused"] and item["cursor"] == line_offset and item,
+                  "click did not focus the source and move to the bad line")
+    highlight = after["highlight"]
+    left, top, width, height = after["viewport"]
+    require(highlight and highlight[2] > 0 and top <= highlight[1] <= top + height - highlight[3] + 1
+            and abs(highlight[1] - after["caretY"]) <= 1 and after["undo"], f"bad line not visibly highlighted or Undo changed: {after}")
+    put_json(profile / "diagnostic-after-click.json", after)
+    capture("diagnostic-jump")
+    return None

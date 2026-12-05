@@ -130,6 +130,24 @@
         source.remove(offset, offset + 1);
       return true;
     }
+    function diagnosticGeometry(): string {
+      const content = editorFixture.window()?.contentItem;
+      const diagnostic = editorFixture.find(content, "playgroundDiagnostic");
+      const source = editorFixture.find(content, "playgroundCodeText");
+      const highlight = editorFixture.find(content, "playgroundErrorLine");
+      const viewport = editorFixture.find(content, "playgroundCodeViewport");
+      const footer = editorFixture.find(content, "playgroundDraftFooter");
+      if (!source?.visible) return "null";
+      function box(item) {
+        if (!item?.visible) return null;
+        const p = item.mapToItem(content, 0, 0);
+        return [p.x, p.y, item.width, item.height];
+      }
+      return JSON.stringify({diagnostic: box(diagnostic), text: diagnostic?.text ?? "", clickable: diagnostic?.enabled ?? false,
+        source: box(source), highlight: box(highlight), viewport: box(viewport), footer: box(footer),
+        caretY: source.mapToItem(content, 0, source.cursorRectangle.y).y,
+        cursor: source.cursorPosition, focused: source.activeFocus, undo: source.canUndo});
+    }
     function warningGeometry(key: string, message: string): string {
       const content = editorFixture.window()?.contentItem;
       const workspace = editorFixture.find(content, "playgroundWorkspace");

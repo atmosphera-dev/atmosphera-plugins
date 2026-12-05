@@ -29,6 +29,7 @@ Item {
   readonly property string conflictKey: activeConflict?.session.key ?? ""
   readonly property var document: tabs[openedIndex] ?? null
   readonly property real uiScale: theme.uiScaleRatio
+  property var pendingDiagnosticJump: null
   signal tabRequested(string key, string file)
   signal tabClosed(var request)
   signal textEdited(var request, string text)
@@ -40,6 +41,42 @@ Item {
   signal deleteFileRequested(string file)
 
   objectName: "playgroundEditorPane"
+
+  onDocumentChanged: if (pendingDiagnosticJump) Qt.callLater(root.finishDiagnosticJump)
+  onDiagnosticChanged: root.pendingDiagnosticJump = null
+  onActiveConflictChanged: root.pendingDiagnosticJump = null
+
+  function activateDiagnostic() {
+    if (!diagnosticStrip.enabled || !diagnosticStrip.visible)
+      return;
+    const error = root.diagnostic;
+    const key = root.document.key;
+    if (root.document.file === error.relativeFile) {
+      codeEditor.jumpToLine(error.line);
+      return;
+    }
+    root.tabRequested(key, error.relativeFile);
+    const request = Documents.diagnosticTarget(root.document, key, error);
+    if (request && root.diagnostic === error) {
+      root.pendingDiagnosticJump = {key, error, request};
+      Qt.callLater(root.finishDiagnosticJump);
+    }
+  }
+
+  function finishDiagnosticJump() {
+    const jump = root.pendingDiagnosticJump;
+    if (!jump)
+      return;
+    if (root.diagnostic !== jump.error || Documents.diagnosticTarget(root.document, jump.key, jump.error) !== jump.request) {
+      root.pendingDiagnosticJump = null;
+      return;
+    }
+    if (root.document.text === undefined && !root.document.failed)
+      return;
+    root.pendingDiagnosticJump = null;
+    if (codeEditor.visible)
+      codeEditor.jumpToLine(jump.error.line);
+  }
 
   function dismissFiles(keyboard) {
     root.filesDismissed();
@@ -79,6 +116,7 @@ Item {
   }
 
   function showDocument() {
+    root.pendingDiagnosticJump = null;
     root.activeConflict = null;
     root.dismissLibrary(false);
   }
@@ -285,48 +323,30 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
 
-      ColumnLayout {
+      Item {
         anchors.fill: parent
         visible: !root.activeConflict
-        spacing: 0
 
-        Text {
-          objectName: "playgroundDiagnostic"
-          Layout.fillWidth: true
-          Layout.margins: root.theme.marginL
-          visible: !!root.document && !!root.diagnostic
-          text: root.diagnostic ? root.tr(root.diagnostic.line ? "editor.error-location" : "editor.error-file", {
-            file: root.diagnostic.relativeFile, line: root.diagnostic.line, column: root.diagnostic.column ?? "-",
-            message: root.diagnostic.message}) : ""
-          elide: Text.ElideRight
-          color: root.theme.mError
-          font.pixelSize: root.theme.fontSizeS
+        CodeEditor {
+          id: codeEditor
+          anchors.fill: parent
+          theme: root.theme
+          fileName: root.document?.file ?? ""
+          visible: root.document?.text !== undefined
+          sourceText: root.document?.text ?? ""
+          diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
+          onTextEdited: text => root.textEdited(root.document?.request, text)
         }
 
-        Item {
-          Layout.fillWidth: true
-          Layout.fillHeight: true
-
-          CodeEditor {
-            anchors.fill: parent
-            theme: root.theme
-            fileName: root.document?.file ?? ""
-            visible: root.document?.text !== undefined
-            sourceText: root.document?.text ?? ""
-            diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
-            onTextEdited: text => root.textEdited(root.document?.request, text)
-          }
-
-          Text {
-            anchors.centerIn: parent
-            width: Math.max(0, parent.width - 2 * root.theme.marginL)
-            visible: !!root.document && root.document.text === undefined
-            text: root.tr(root.document?.failed ? "editor.source-unavailable" : "editor.source-loading")
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            color: root.theme.mOnSurfaceVariant
-            font.pixelSize: 15 * root.uiScale
-          }
+        Text {
+          anchors.centerIn: parent
+          width: Math.max(0, parent.width - 2 * root.theme.marginL)
+          visible: !!root.document && root.document.text === undefined
+          text: root.tr(root.document?.failed ? "editor.source-unavailable" : "editor.source-loading")
+          horizontalAlignment: Text.AlignHCenter
+          wrapMode: Text.WordWrap
+          color: root.theme.mOnSurfaceVariant
+          font.pixelSize: 15 * root.uiScale
         }
       }
 
@@ -346,6 +366,45 @@ Item {
         detachedFeedback: root.detachedFeedback
         onDismissed: root.dismissLibrary(true)
         onConflictRequested: (key, name) => root.openConflict(key, name)
+      }
+    }
+
+    Button {
+      id: diagnosticStrip
+      objectName: "playgroundDiagnostic"
+      Layout.fillWidth: true
+      Layout.minimumWidth: 0
+      horizontalPadding: root.theme.marginL
+      verticalPadding: root.theme.marginS
+      readonly property bool hasLocation: Number.isInteger(root.diagnostic?.line) && root.diagnostic.line > 0
+      visible: !root.activeConflict && !!root.document && !!root.diagnostic
+      enabled: hasLocation && !!root.diagnostic?.relativeFile
+        && (root.diagnostic.relativeFile !== root.document?.file || codeEditor.visible)
+      hoverEnabled: enabled
+      Accessible.role: enabled ? Accessible.Button : Accessible.StaticText
+      text: root.diagnostic ? root.tr(hasLocation ? "editor.error-location" : "editor.error-file", {
+        file: root.diagnostic.relativeFile, line: root.diagnostic.line, column: root.diagnostic.column ?? "-",
+        message: root.diagnostic.message}) : ""
+      onClicked: root.activateDiagnostic()
+
+      HoverHandler {
+        enabled: diagnosticStrip.enabled
+        cursorShape: Qt.PointingHandCursor
+      }
+
+      contentItem: Text {
+        text: diagnosticStrip.text
+        elide: Text.ElideRight
+        verticalAlignment: Text.AlignVCenter
+        color: root.theme.mError
+        font.pixelSize: root.theme.fontSizeS
+      }
+
+      background: Rectangle {
+        color: diagnosticStrip.hovered || diagnosticStrip.down ? root.theme.mHover
+          : Qt.tint(root.theme.mSurface, Qt.alpha(root.theme.mError, 0.08))
+        border.color: root.theme.mPrimary
+        border.width: diagnosticStrip.visible && diagnosticStrip.visualFocus ? root.theme.borderS : 0
       }
     }
 

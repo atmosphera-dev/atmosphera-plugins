@@ -95,3 +95,7 @@ function lineOffset(text, line) {
   }
   return offset;
 }
+
+function diagnosticTarget(tab, key, error) {
+  return tab?.key === key && tab.file === error?.relativeFile ? tab.request : null;
+}

@@ -451,6 +451,7 @@ def run(args):
     recovery = None
     missing_examples = None
     warning_failures = None
+    diagnostic_failure = None
     workspace_failures = None
     library_failures = None
     with launch(log) as first_pid:
@@ -463,10 +464,11 @@ def run(args):
                 examples.check_previews(profile, installed, call, until, record=args.example_record)
                 if not args.example_record:
                     capture("examples-workspace", win)
-                    if args.example_preview_warning:
-                        warning_failures = examples.check_preview_warning(profile, installed, call, until,
+                    if args.example_preview_warning or args.example_diagnostics:
+                        warning_failures, diagnostic_failure = examples.check_preview_warning(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
-                            lambda name: capture(name, win))
+                            lambda name: capture(name, win),
+                            diagnostic_click=click_fixture_point if args.example_diagnostics else None)
                     elif args.example in ("both", "weather"):
                         examples.check_apply(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
@@ -638,6 +640,9 @@ def run(args):
         if warning_failures is not None:
             require(not warning_failures, "M9_PREVIEW_WARNING_GEOMETRY: " + ", ".join(warning_failures))
             print("PASS preview warning: full notice outside every serving preview; Undo restored the clean state")
+        if args.example_diagnostics:
+            require(not diagnostic_failure, f"M9_DIAGNOSTICS_STRIP: {diagnostic_failure}")
+            print("PASS diagnostics: footer strip, click focused and revealed corresponding line, one Undo restored the source")
         return
     if library_failures is not None:
         require(not capture_failures, "; ".join(capture_failures))
@@ -1621,6 +1626,7 @@ def main():
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Plugin Manager")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
+    parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
     parser.add_argument("--capture", action="store_true", help="capture guest frames under --output")
     parser.add_argument("--files-legacy-band", action="store_true", help="assert the archived pre-drafts Files tool band")
@@ -1628,8 +1634,8 @@ def main():
     parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     args = parser.parse_args()
-    if args.example_preview_warning and (args.case != "examples" or args.example == "clock" or args.example_record):
-        parser.error("--example-preview-warning requires an examples run with Weather and no --example-record")
+    if (args.example_preview_warning or args.example_diagnostics) and (args.case != "examples" or args.example == "clock" or args.example_record):
+        parser.error("warning and diagnostics checks require an examples run with Weather and no --example-record")
     if args.case == "syntax" and (not args.capture or args.expect != "green"):
         parser.error("--case syntax requires --capture and --expect green")
     if args.expect == "no-library" and args.case != "window":
