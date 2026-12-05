@@ -260,7 +260,7 @@ FocusScope {
               ink: root.theme.mOnSurface
               text: root.tr("conflict.take-incoming")
               enabled: root.idle
-              onClicked: root.resolve(root.draft.file.incoming)
+              onClicked: root.resolve(Drafts.wholeIncoming(root.draft.file))
             }
 
             EditorAction {
@@ -332,7 +332,7 @@ FocusScope {
             Layout.fillWidth: true
 
             Repeater {
-              model: region.modelData.text === undefined ? ["mine", "incoming"] : ["text"]
+              model: Drafts.regionSides(region.modelData)
               delegate: ConflictSource {
                 required property string modelData
                 readonly property bool mine: modelData === "mine"

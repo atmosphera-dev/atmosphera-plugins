@@ -27,6 +27,7 @@ LIBRARY_CASES = {
     "library-retry": (35, "Library Retry showed technical command output"),
     "library-restore": (36, "Library Restore left stale text in the open clean tab"),
     "editor-draft-resolve": (38, "Editor did not open the overlapping draft resolver"),
+    "editor-draft-binary": (41, "Editor did not offer Take Incoming for the undecodable file"),
 }
 REVIEW_CASES = {
     "merge-file-read": (26, "Merge read did not return the editable conflict file"),
@@ -37,6 +38,8 @@ REVIEW_CASES = {
     "overlap-selected-apply": (32, "M9_OVERLAP_SELECTED_APPLY"),
     "overlap-selected-edit": (33, "M9_OVERLAP_SELECTED_EDIT"),
     "overlap-local-apply": (34, "M9_OVERLAP_LOCAL_APPLY"),
+    "overlap-original-text": (39, "Retyping the original bytes erased an overlapping edit"),
+    "overlap-binary": (40, "Resolver could not offer whole-file incoming for an undecodable blob"),
 }
 DRAFT_CASES = ("version-names", "drafts", "draft-refusal", "draft-catch-up", *REVIEW_CASES)
 REVIEW_UNITS = "review-units"
@@ -130,7 +133,8 @@ def setup(work, shell_src, payload, case=None):
             entries.append(manifest)
         else:
             installed_version = "1.0.0"
-            panel = (case, name) in {("library-restore", NAMES[1]), ("editor-draft-resolve", NAMES[2])}
+            panel = (case == "library-restore" and name == NAMES[1]) or (
+                case in ("editor-draft-resolve", "editor-draft-binary") and name == NAMES[2])
             fixture(folder / installed_version, name, installed_version, panel=panel)
             entries.append(fixture(catalog / name, name, "1.1.0",
                                    text="shipped conflict" if name == NAMES[2] else "shipped", upstream="new",
@@ -148,7 +152,7 @@ def setup(work, shell_src, payload, case=None):
     settings = config / "settings"
     settings.mkdir()
     put_json(settings / "bar.json", {"widgets": {section: [] for section in ("left", "center", "right")}})
-    if case == "editor-draft-resolve":
+    if case in ("editor-draft-resolve", "editor-draft-binary"):
         put_json(settings / "general.json", {"showChangelogOnStartup": False})
 
     shell = work / "shell"
@@ -183,10 +187,14 @@ def test(shell, work, output, socket, case, payload, expect, capture):
     if case in CONFLICT_CASES:
         installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
         (installed / "[Literal].qml").write_text(qml("before deletion"))
-    if case and case.startswith("overlap-"):
+    if case and (case.startswith("overlap-") or case == "editor-draft-binary"):
         collision = NAMES[2]
         (work / "config" / "plugins" / keys[collision] / "1.0.0" / "Options.qml").write_text(qml("old options"))
-        (catalog / collision / "Options.qml").write_text(qml("incoming options"))
+        incoming = catalog / collision / "Options.qml"
+        if case in ("overlap-binary", "editor-draft-binary"):
+            incoming.write_bytes(b"incoming\x00\xff\n")
+        else:
+            incoming.write_text(qml("incoming options"))
     if case == "carry-ancestor":
         (catalog / NAMES[1] / "Group").write_text("upstream now owns this path as a file\n")
     shell_version = (shell / "VERSION").read_text().strip()

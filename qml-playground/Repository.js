@@ -146,6 +146,30 @@ function validDraftPath(rel) {
     rel.split("/").every(part => part && ![".", "..", ".git"].includes(part.toLowerCase()));
 }
 
+function isDraftResolution(choice) {
+  return choice === null || typeof choice === "string" || choice?.takeIncoming === true;
+}
+
+function draftBlobText(content, supported, allowUnsupported) {
+  if (supported)
+    return content;
+  if (!allowUnsupported)
+    throw new Error("Unsupported draft text");
+  // Undefined is an undisplayable side; null means absent.
+  return undefined;
+}
+
+function draftChoiceMatchesIncoming(choice, comparison, rel, hashText) {
+  if (choice?.takeIncoming === true)
+    return Promise.resolve(true);
+  if (!draftPathWritable(comparison.after, rel))
+    return Promise.resolve(false);
+  const entry = comparison.after.get(rel);
+  if (!entry || choice === null)
+    return Promise.resolve(!entry && choice === null);
+  return hashText(choice).then(hash => hash === entry.split(" ")[2]);
+}
+
 function open(run, fs, data) {
   const repository = data + "/repo.git";
   const options = ["-c", "user.name=QML Playground", "-c", "user.email=playground@localhost",
@@ -294,10 +318,11 @@ function open(run, fs, data) {
       });
     }
 
-    function splitConflictFile({mine, base, incoming}) {
-      const parts = mine === null || incoming === null ? Promise.resolve(null)
-        : splitConflict([mine, base ?? "", incoming]);
-      return parts.then(regions => ({mine, incoming, parts: regions}));
+    function splitConflictFile({mine, base, incoming, wholeIncoming}) {
+      const canSplit = typeof mine === "string" && typeof incoming === "string" && base !== undefined;
+      const parts = canSplit ? splitConflict([mine, base ?? "", incoming]) : Promise.resolve(null);
+      return parts.then(regions => wholeIncoming ? {mine, incoming, parts: regions, wholeIncoming}
+        : {mine, incoming, parts: regions});
     }
 
     function conflictBlob(entry) {
@@ -436,19 +461,17 @@ function open(run, fs, data) {
         });
     }
 
-    function readDraftBlob(entry) {
+    const hashDraftText = content => text(git(["hash-object", "--stdin"], null, null, null, content));
+
+    function readDraftBlob(entry, allowUnsupported = false) {
       if (!entry)
         return Promise.resolve(null);
       const blob = entry.split(" ")[2];
       return git(["cat-file", "blob", blob]).then(result => {
         const content = result.text;
         if (content.includes("\0"))
-          throw new Error("Unsupported draft text");
-        return text(git(["hash-object", "--stdin"], null, null, null, content)).then(hash => {
-          if (hash !== blob)
-            throw new Error("Unsupported draft text");
-          return content;
-        });
+          return draftBlobText(content, false, allowUnsupported);
+        return hashDraftText(content).then(hash => draftBlobText(content, hash === blob, allowUnsupported));
       });
     }
 
@@ -464,14 +487,15 @@ function open(run, fs, data) {
 
     function inspectDraftConflict(draft, comparison, rel) {
       const mine = draft.changes[rel];
-      const incoming = draftPathWritable(comparison.after, rel) ? comparison.after.get(rel) : undefined;
-      return Promise.all([readDraftBlob(comparison.before.get(rel)), readDraftBlob(incoming)])
-        .then(([base, incoming]) => ({mine, base, incoming, parts: null}));
+      const incoming = draftPathWritable(comparison.after, rel)
+        ? readDraftBlob(comparison.after.get(rel), true) : Promise.resolve(undefined);
+      return Promise.all([readDraftBlob(comparison.before.get(rel), true), incoming])
+        .then(([base, incoming]) => ({mine, base, incoming, parts: null, wholeIncoming: {takeIncoming: true}}));
     }
 
-    function resolveDraftPath(draft, base, comparison, rel, choice) {
-      return inspectDraftConflict(draft, comparison, rel).then(({incoming}) => {
-        if (choice === incoming)
+    function resolveDraftPath(base, comparison, rel, choice) {
+      return draftChoiceMatchesIncoming(choice, comparison, rel, hashDraftText).then(drop => {
+        if (drop)
           return {drop: true};
         if (!draftPathWritable(comparison.after, rel))
           throw new Error("The new version cannot store a file at " + rel);

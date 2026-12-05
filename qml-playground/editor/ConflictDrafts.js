@@ -3,6 +3,16 @@ function parts(file) {
   return file.parts ?? [{mine: file.mine, incoming: file.incoming}];
 }
 
+function regionSides(part) {
+  if (part.text !== undefined)
+    return ["text"];
+  return part.incoming === undefined ? ["mine"] : ["mine", "incoming"];
+}
+
+function wholeIncoming(file) {
+  return file.wholeIncoming ?? file.incoming;
+}
+
 function draft(file) {
   return {file, edits: new Map(), choices: new Map()};
 }

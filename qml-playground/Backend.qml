@@ -775,6 +775,20 @@ Item {
     });
   }
 
+  function _canDropDraftEdit(key, repo, base, rel, content, before) {
+    if (content !== before)
+      return Promise.resolve(false);
+    // Deleting an addition cancels it. Text equality alone only means no-op
+    // when the current target still has the same immutable entry.
+    if (content === null)
+      return Promise.resolve(true);
+    if (!root._draftTargetReady(key))
+      return Promise.resolve(false);
+    return Promise.resolve().then(() => root._draftTarget(key, repo)).then(target => target.base === base ||
+      repo.compareDraft({base, changes: {[rel]: content}}, target.base)
+        .then(comparison => !comparison.files.length)).catch(() => false);
+  }
+
   function _draftChange(key, repo, draft, base, rel, content, mode) {
     const changes = Object.assign(Object.create(null), draft?.changes);
     const known = Object.prototype.hasOwnProperty.call(changes, rel);
@@ -790,7 +804,9 @@ Item {
       return provenance.then(shipped => {
         if (shipped)
           throw new Error("File belongs to a shipped version: " + rel);
-        if (content === before)
+        return root._canDropDraftEdit(key, repo, base, rel, content, before);
+      }).then(drop => {
+        if (drop)
           delete changes[rel];
         else
           changes[rel] = content;
@@ -957,9 +973,9 @@ Item {
   }
 
   function _resolveDraftConflict(key, repo, current, rel, text) {
-    if (text !== null && typeof text !== "string")
+    if (!Repository.isDraftResolution(text))
       throw new Error(root._tr("errors.not-conflicted"));
-    return repo.resolveDraftPath(current.draft, current.target.base, current.comparison, rel, text)
+    return repo.resolveDraftPath(current.target.base, current.comparison, rel, text)
       .then(choice => {
         const changes = Object.assign(Object.create(null), current.changes);
         if (choice.drop)

@@ -7,6 +7,16 @@ import "../editor/ConflictSessions.js" as Sessions
 TestCase {
   name: "ConflictReceipt"
 
+  function test_wholeIncomingDoesNotRequireAnEditableSide() {
+    const choice = {takeIncoming: true};
+    compare(Drafts.wholeIncoming({wholeIncoming: choice}), choice);
+    compare(Drafts.wholeIncoming({incoming: "incoming text"}), "incoming text");
+    compare(Drafts.wholeIncoming({incoming: null}), null);
+    compare(Drafts.regionSides({mine: "draft", incoming: undefined}), ["mine"]);
+    compare(Drafts.regionSides({mine: "draft", incoming: null}), ["mine", "incoming"]);
+    compare(Drafts.regionSides({text: "unchanged"}), ["text"]);
+  }
+
   function test_closeReleasesAllSessionsBeforeDisposal() {
     const sessions = new Map();
     const disposed = [];

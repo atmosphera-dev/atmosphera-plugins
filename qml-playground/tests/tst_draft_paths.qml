@@ -53,4 +53,40 @@ TestCase {
     for (const field of ["tip", "version", "activationId"])
       verify(!Repository.sameDraftTarget(target, Object.assign({}, target, {receipt: Object.assign({}, receipt, {[field]: "other"})})));
   }
+
+  function test_draftBlobText() {
+    compare(Repository.draftBlobText("decoded", true, false), "decoded");
+    compare(Repository.draftBlobText("broken", false, true), undefined);
+    let thrown = false;
+    try { Repository.draftBlobText("broken", false, false); } catch (error) { thrown = error.message === "Unsupported draft text"; }
+    verify(thrown);
+  }
+
+  function test_resolutionDoesNotDecodeBlob() {
+    const rel = "A.qml", comparison = {after: new Map([[rel, "100644 blob incoming"]])};
+    const whole = {takeIncoming: true};
+    verify(Repository.isDraftResolution(whole));
+    verify(Repository.isDraftResolution(null));
+    verify(Repository.isDraftResolution("text"));
+    verify(!Repository.isDraftResolution(undefined));
+    verify(!Repository.isDraftResolution({takeIncoming: false}));
+    let answer, hashCalls = 0;
+    const hashText = value => {
+      ++hashCalls;
+      return Promise.resolve(value);
+    };
+    function resolve(choice, file) {
+      answer = undefined;
+      Repository.draftChoiceMatchesIncoming(choice, comparison, file, hashText).then(value => answer = value);
+      tryVerify(() => answer !== undefined);
+      return answer;
+    }
+    verify(resolve(whole, rel));
+    verify(!resolve(null, rel));
+    verify(resolve(null, "Missing.qml"));
+    compare(hashCalls, 0);
+    verify(!resolve("edited", rel));
+    verify(resolve("incoming", rel));
+    compare(hashCalls, 2);
+  }
 }
