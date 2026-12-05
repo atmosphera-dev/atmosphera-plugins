@@ -10,28 +10,123 @@ from pathlib import Path
 
 def edit_path(root, rel):
     parts = rel.split("/")
-    if any(part in ("", ".", "..") or part.lower() == ".git" for part in parts):
+    if "\0" in rel or any(part.lower() in ("", ".", "..", ".git") for part in parts):
         raise ValueError("Expected a relative plugin file path")
     path = root.joinpath(*parts)
-    if root.is_symlink() or any(root.joinpath(*parts[:i]).is_symlink() for i in range(1, len(parts) + 1)):
+    chain = [root.joinpath(*parts[:i]) for i in range(len(parts) + 1)]
+    if any(part.is_symlink() for part in chain):
         raise ValueError("Cannot edit through a symlink")
+    if any(part.exists() and not part.is_dir() for part in chain[:-1]):
+        raise ValueError("Expected a plugin directory")
     return path
 
 
-def replace(path, text):
+def regular_or_missing(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("Expected a regular file")
+    return info
+
+
+def sync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def durable_mkdir(path):
+    if path.is_dir():
+        return
+    durable_mkdir(path.parent)
+    path.mkdir(mode=0o700, exist_ok=True)
+    sync_dir(path.parent)
+
+
+def replace(path, text, durable=False):
     if not isinstance(text, str):
         raise ValueError("Expected text")
-    mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644
-    if path.exists() and not path.is_file():
-        raise ValueError("Expected a regular file")
+    info = regular_or_missing(path)
+    mode = stat.S_IMODE(info.st_mode) if info else 0o600 if durable else 0o644
     fd, temp = tempfile.mkstemp(prefix=".playground-", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as output:
             os.fchmod(output.fileno(), mode)
             output.write(text)
+            if durable:
+                output.flush()
+                os.fsync(output.fileno())
         os.replace(temp, path)
+        if durable:
+            sync_dir(path.parent)
     finally:
         Path(temp).unlink(missing_ok=True)
+
+
+def read_text(root, rel, optional=False):
+    path = edit_path(root, rel)
+    if regular_or_missing(path) is None:
+        if optional:
+            return None
+        raise ValueError("Expected a regular file")
+    return path.read_bytes().decode("utf-8")
+
+
+def list_files(root):
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("Expected a plugin directory")
+    return sorted(
+        path.relative_to(root).as_posix()
+        for folder, dirs, files in os.walk(root)
+        for file in files
+        if file.lower() != ".git" and (path := Path(folder) / file).is_file() and not path.is_symlink()
+    )
+
+
+def overlay(root, changes):
+    # Only called on disposable worktrees. Validate the entire shape before
+    # touching even that tree; it becomes visible only after this call exits.
+    if not isinstance(changes, dict):
+        raise ValueError("Expected a map of changed plugin files")
+    paths = {edit_path(root, rel): content for rel, content in changes.items()}
+    for path, content in paths.items():
+        regular_or_missing(path)
+        if content is not None and not isinstance(content, str):
+            raise ValueError("Expected text or a deletion")
+        if any(parent in paths for parent in path.parents):
+            raise ValueError("Expected separate plugin file paths")
+    for path, content in paths.items():
+        if content is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            replace(path, content)
+
+
+def read_sidecar(path):
+    if regular_or_missing(path) is None:
+        return None
+    value = json.loads(path.read_bytes())
+    if not isinstance(value, dict):
+        raise ValueError("Expected sidecar data")
+    return value
+
+
+def write_sidecar(path, value):
+    if not isinstance(value, dict):
+        raise ValueError("Expected sidecar data")
+    durable_mkdir(path.parent)
+    replace(path, json.dumps(value) + "\n", durable=True)
+
+
+def clear_sidecar(path):
+    if regular_or_missing(path) is not None:
+        path.unlink()
+        sync_dir(path.parent)
 
 
 def main(op, folder, rel=""):
@@ -50,15 +145,22 @@ def main(op, folder, rel=""):
     elif op == "sequence":
         # Never reuse a QML URL, not even after unforking and reforking.
         number = int(root.read_text()) + 1 if root.exists() else 1
-        replace(root, str(number))
+        replace(root, str(number), durable=True)
         print(number)
-    elif op == "read":
-        path = edit_path(root, rel)
-        if not path.is_file():
-            raise ValueError("Expected a regular file")
-        print(json.dumps(path.read_bytes().decode("utf-8")))
+    elif op in ("read", "read-optional"):
+        print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
+    elif op == "list-files":
+        print(json.dumps(list_files(root)))
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
+    elif op == "overlay":
+        overlay(root, json.load(sys.stdin))
+    elif op == "read-sidecar":
+        print(json.dumps(read_sidecar(root)))
+    elif op == "write-sidecar":
+        write_sidecar(root, json.load(sys.stdin))
+    elif op == "clear-sidecar":
+        clear_sidecar(root)
     else:
         raise ValueError("Unknown filesystem operation")
 

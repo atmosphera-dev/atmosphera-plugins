@@ -19,6 +19,20 @@ HERE = Path(__file__).resolve().parent
 NAMES = ("qml-playground", "playground-clean", "playground-conflict", "playground-other")
 RECEIPTS = {"import-retry": 13, "clean-publication": 14, "conflict-publication": 15, "unfork-retry": 16,
             "capture-replay": 17}
+REVIEW_CASES = {
+    "merge-file-read": (26, "Merge read did not return the editable conflict file"),
+    "queued-admission": (27, "A refused queue head stranded the next request"),
+    "accepted-draft-cleanup": (28, "An accepted journal blocked publication after HEAD advanced"),
+    "carry-ancestor": (29, "Carrying a draft advanced HEAD past a non-directory ancestor"),
+    "fork-capture": (30, "Fork served a capture not incorporated in the editable branch"),
+    "overlap-selected-apply": (32, "M9_OVERLAP_SELECTED_APPLY"),
+    "overlap-selected-edit": (33, "M9_OVERLAP_SELECTED_EDIT"),
+    "overlap-local-apply": (34, "M9_OVERLAP_LOCAL_APPLY"),
+    "overlap-original-text": (39, "Retyping the original bytes erased an overlapping edit"),
+    "overlap-binary": (40, "Resolver could not offer whole-file incoming for an undecodable blob"),
+}
+DRAFT_CASES = ("version-names", "drafts", "draft-refusal", "draft-catch-up", *REVIEW_CASES)
+REVIEW_UNITS = "review-units"
 MAIN = """import QtQuick
 Item {
   required property var pluginApi
@@ -85,7 +99,7 @@ def fixture(folder, plugin_id, version, text="shipped", upstream="old"):
     return manifest
 
 
-def setup(work, shell_src):
+def setup(work, shell_src, payload):
     catalog = work / "catalog"
     catalog.mkdir()
     source = catalog.as_uri()
@@ -96,7 +110,7 @@ def setup(work, shell_src):
     for name, key in keys.items():
         folder = config / "plugins" / key
         if name == NAMES[0]:
-            shutil.copytree(HERE.parent, catalog / name, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            shutil.copytree(payload, catalog / name, ignore=shutil.ignore_patterns("tests", "__pycache__"))
             manifest = json.loads((catalog / name / "manifest.json").read_text())
             installed_version = manifest["version"]
             shutil.copytree(catalog / name, folder / installed_version)
@@ -147,8 +161,18 @@ def setup(work, shell_src):
     return catalog, keys, poison, marker
 
 
-def test(shell, work, output, socket, case):
-    catalog, keys, poison, marker = setup(work, shell)
+def test(shell, work, output, socket, case, payload, expect):
+    catalog, keys, poison, marker = setup(work, shell, payload)
+    if case and case.startswith("overlap-"):
+        collision = NAMES[2]
+        (work / "config" / "plugins" / keys[collision] / "1.0.0" / "Options.qml").write_text(qml("old options"))
+        incoming = catalog / collision / "Options.qml"
+        if case == "overlap-binary":
+            incoming.write_bytes(b"incoming\x00\xff\n")
+        else:
+            incoming.write_text(qml("incoming options"))
+    if case == "carry-ancestor":
+        (catalog / NAMES[1] / "Group").write_text("upstream now owns this path as a file\n")
     shell_version = (shell / "VERSION").read_text().strip()
     if case == "capture-replay":
         # This development shell still advertises the previous release. Live
@@ -187,7 +211,7 @@ def test(shell, work, output, socket, case):
         env = dict(witness_env, GIT_CONFIG_GLOBAL="/dev/null")
         return subprocess.check_output(["git", "--git-dir=" + str(repo), *args], env=env, text=True).strip()
 
-    def run(phase, cases, expected_merge=""):
+    def run(phase, cases, expected_merge="", missing=""):
         env = dict(os.environ, HOME=str(work / "home"), XDG_CONFIG_HOME=str(work / "home" / ".config"),
                    XDG_RUNTIME_DIR=str(work / "r"), WAYLAND_DISPLAY="/run/user/1000/wayland-1", NIRI_SOCKET=socket,
                    ATMOSPHERA_CONFIG_DIR=str(config) + "/", ATMOSPHERA_CACHE_DIR=str(work / "cache") + "/",
@@ -205,10 +229,43 @@ def test(shell, work, output, socket, case):
                                      env=env, stdout=log, stderr=subprocess.STDOUT, timeout=70)
         text = log_path.read_text(errors="replace")
         observed = [int(case) for case in re.findall(r"PLAYGROUND_PASS: (\d+)", text)]
+        if missing:
+            require(process.returncode == 2 and not observed and f"PLAYGROUND_FAIL: {missing}\n" in text,
+                    f"{phase}: did not reach the expected missing behavior; see {log_path}")
+            print(f"RED: {missing}")
+            return text
         require(process.returncode == 0 and observed == cases, f"{phase}: exit {process.returncode}, observed {observed}; see {log_path}")
         return text
 
     if case:
+        if case == REVIEW_UNITS:
+            run(case, [31])
+            return
+        if case in REVIEW_CASES:
+            number, failure = REVIEW_CASES[case]
+            run(case, [number], missing=failure if expect == "red" else "")
+            return
+        if case == "drafts":
+            run(case, [20], missing="Draft editing unavailable" if expect == "red" else "")
+            if expect == "green":
+                run(case + "-resume", [21])
+                run(case + "-applied", [22])
+            return
+        if case == "draft-refusal":
+            trace = run(case, [23])
+            witness = re.search(r"PLAYGROUND_BOUNDARY: refused draft ([0-9a-f]{40})", trace)
+            require(witness, "no refused draft commit witness")
+            run(case + "-resume", [24], expected_merge=witness[1],
+                missing="Accepted draft reported as failed after journal clear refusal" if expect == "red" else "")
+            return
+        if case == "draft-catch-up":
+            run(case, [25], missing="Disjoint installed update blocked first Apply" if expect == "red" else "")
+            return
+        if case == "version-names":
+            run(case, [18], missing="Version naming unavailable" if expect == "red" else "")
+            if expect == "green":
+                run(case + "-resume", [19])
+            return
         if case.endswith("-publication"):
             trace = run(case, [])
             witness = re.search(r"PLAYGROUND_BOUNDARY: Git merge ([0-9a-f]{40}) committed", trace)
@@ -253,31 +310,38 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=RECEIPTS, help="run just one receipt regression")
+    parser.add_argument("--case", choices=[*RECEIPTS, *DRAFT_CASES, REVIEW_UNITS], help="run just one test case")
+    parser.add_argument("--payload", type=Path, default=HERE.parent, help="exact Playground payload for the fixture")
+    parser.add_argument("--expect", choices=("red", "green"), default="green")
+    parser.add_argument("--guest-uuid", default=UUID, help="UUID read from the acquired pool domain")
     args = parser.parse_args()
     shell, output, tmp = args.shell.resolve(), args.output.resolve(), Path(os.environ.get("TMPDIR", "/")).resolve()
+    payload = args.payload.resolve()
+    if args.expect == "red" and args.case not in DRAFT_CASES:
+        parser.error("Red mode requires a named failing-first case")
     if (Path.home() != Path("/home/tester") or os.getuid() != 1000 or not HERE.is_relative_to(ROOT)
             or not shell.is_relative_to(ROOT) or not (shell / "shell.qml").is_file()
+            or not payload.is_relative_to(ROOT) or not (payload / "manifest.json").is_file()
             or not output.is_relative_to(ROOT) or output.is_relative_to(shell) or output.exists()
             or not tmp.is_relative_to(ROOT / "tmp") or not tmp.is_dir()):
         parser.error("Use the tester guest workspace, a fresh output path, and its disk-backed TMPDIR")
     identity = subprocess.check_output(["sudo", "-n", "cat", "/sys/class/dmi/id/product_uuid"], text=True).strip().lower()
-    if identity != UUID:
+    if identity != args.guest_uuid:
         parser.error("This is not the identified plugin-overlay guest")
     sockets = list(Path("/run/user/1000").glob("niri.*.sock"))
     if len(sockets) != 1 or not Path("/run/user/1000/wayland-1").is_socket():
         parser.error("Expected one guest Niri socket and wayland-1")
     output.mkdir(parents=True)
-    cases = [args.case] if args.case else [None, *RECEIPTS]
+    cases = [args.case] if args.case else [None, *RECEIPTS, *DRAFT_CASES]
     failures = []
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="playground-", dir=tmp) as sandbox:
             try:
-                test(shell, Path(sandbox), output, str(sockets[0]), case)
+                test(shell, Path(sandbox), output, str(sockets[0]), case, payload, args.expect)
             except AssertionError as error:
                 failures.append(str(error))
             else:
-                if case:
+                if case and args.expect == "green":
                     print(f"PASS: {case}")
     if failures:
         parser.exit(1, "\n".join(failures) + "\n")
