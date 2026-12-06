@@ -105,8 +105,9 @@ Item {
   Connections {
     target: root.mapFacade
     function onMapStateChanged() {
+      // An unready map retires the whole gesture, not just its positioned hit test.
       if (!root.mapFacade.mapState.ready)
-        root._dragAtPress = null;
+        root._cancelDrag();
     }
   }
 
