@@ -33,6 +33,17 @@ and reloads the real owner with stale UI state, delays reacquisition in the
 fixture, and admits a rollback and re-update. It checks that the serving fork,
 immutable tags, Git activation lineage and store acknowledgements agree.
 
+Run the Qt Quick unit tests from the catalog root in the guest:
+
+```sh
+export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+/usr/lib/qt6/bin/qmltestrunner -input qml-playground/tests
+/usr/lib/qt6/bin/qmltestrunner -input tests/qml-playground/tst_example_calendar.qml
+```
+
+The calendar test imports the example clock's `Calendar.js`. It lives outside
+both plugin payloads so the test does not create an installed cross-plugin import.
+
 Also run both identifier checks from `AUTHORING.md`, the compatibility gate
 from `LINTING.md`, QML lint and a cold load on the target shell. Inspect the
 minimal panel and its conflict state in the guest; the harness loads the panel
