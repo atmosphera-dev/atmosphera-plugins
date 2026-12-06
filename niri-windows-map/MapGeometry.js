@@ -19,7 +19,7 @@ function targetAt(point, viewport, phantom, origin, rows, mapWidth, rowDrag) {
       continue;
     const columns = placementColumns(row, rowDrag);
     if (columns)
-      return rowPlacement(local, row, rowDrag, columns);
+      return rowPlacement(local, row, rowDrag, columns, mapWidth);
     if (local.x < mapWidth)
       return row.trailing ? {kind: "trailing"} : {kind: "row", id: row.id};
     break;
@@ -37,19 +37,20 @@ function placementColumns(row, drag) {
   return drag.workspaceId === row.id ? drag.columns : drag.columnsByWorkspace?.get(row.id) ?? null;
 }
 
-function rowPlacement(point, row, drag, columns) {
+function rowPlacement(point, row, drag, columns, mapWidth) {
+  const isOrigin = drag.workspaceId === row.id;
   const sourceColumn = columns.findIndex(column => column.some(tile => tile.id === drag.windowId));
   const source = columns[sourceColumn]?.find(tile => tile.id === drag.windowId);
-  if (point.x < drag.leftEdge || (drag.workspaceId === row.id && !source) || (source && contains(source.rect, point)))
+  if (point.x < drag.leftEdge || (isOrigin && !source) || (source && contains(source.rect, point)))
     return null;
 
   let left = drag.leftEdge;
   for (let i = 0; i <= columns.length; i++) {
     const column = columns[i];
     const right = column ? column[0].rect.x : left + drag.gutter;
-    if (!column && point.x >= right)
-      return null;
-    if (point.x < right) {
+    // Extend the destination's last hit region, not the seam drawn in its gap.
+    const gapEnd = !column && !isOrigin ? Math.max(right, mapWidth) : right;
+    if (point.x < gapEnd) {
       // Either gap beside a singleton would put it back in the same place.
       if (columns[sourceColumn]?.length === 1 && (i === sourceColumn || i === sourceColumn + 1))
         return null;
@@ -57,6 +58,8 @@ function rowPlacement(point, row, drag, columns) {
       return {kind: "gap", workspaceId: row.id, anchorId, seam: Qt.rect(midpoint(left, right), row.y, 0, row.height)};
     }
 
+    if (!column)
+      break;
     const box = column[0].rect;
     left = box.x + box.width;
     if (point.x >= left)

@@ -72,9 +72,9 @@ ShellRoot {
     const rowDrag={windowId:"0",workspaceId:"0",leftEdge:4,gutter:8,columns:[
       [tile("L",12,0,44,32)], [tile("0",60,0,44,32)],
       [tile("T",108,0,52,15),tile("B",108,17,52,15)]]};
-    const wider=Qt.rect(0,40,168,100);
-    function rowTarget(x,y,drag=rowDrag) {
-      const t=Geometry.targetAt(Qt.point(x,y),wider,phantom,origin,rows,160,drag);
+    const wider=Qt.rect(0,40,200,100);
+    function rowTarget(x,y,drag=rowDrag,mapWidth=160) {
+      const t=Geometry.targetAt(Qt.point(x,y),wider,phantom,origin,rows,mapWidth,drag);
       return t?.seam ? [t.kind,t.workspaceId,t.anchorId,t.index??null,t.seam.x,t.seam.y,t.seam.width,t.seam.height] : t;
     }
     check("vertical seam before first column",rowTarget(8,52),["gap","0",null,null,8,0,0,32]);
@@ -96,6 +96,12 @@ ShellRoot {
       [rowTarget(8,80,anyRowDrag),rowTarget(58,80,anyRowDrag),rowTarget(164,80,anyRowDrag)],
       [["gap","9007199254740992",null,null,8,34,0,32],["gap","9007199254740992","J",null,58,34,0,32],
        ["gap","9007199254740992","N",null,164,34,0,32]]);
+    check("destination blank area uses the same placement and seam as the after-last gap",
+      [rowTarget(168,80,anyRowDrag,190),rowTarget(185,80,anyRowDrag,190)],
+      [rowTarget(164,80,anyRowDrag,190),rowTarget(164,80,anyRowDrag,190)]);
+    check("origin blank area still has no placement",rowTarget(185,52,anyRowDrag,190),null);
+    check("destination blank area respects the map and viewport bounds",
+      [rowTarget(190,80,anyRowDrag,190),rowTarget(200,80,anyRowDrag,210)],[null,null]);
     check("destination row stack slots include all its tiles",
       [rowTarget(80,76,anyRowDrag),rowTarget(80,90,anyRowDrag),rowTarget(80,102,anyRowDrag)],
       [["stack","9007199254740992","K",1,60,34,44,0],["stack","9007199254740992","K",2,60,50,44,0],
@@ -128,7 +134,7 @@ def main():
                                  stdout=log, stderr=subprocess.STDOUT, timeout=25)
     lines = [line.split('MAP_GEOMETRY|', 1)[1] for line in (args.output / 'shell.log').read_text().splitlines() if 'MAP_GEOMETRY|' in line]
     cases = json.loads(lines[-1]) if lines else []
-    passed = process.returncode == 0 and len(cases) == 41 and all(row['passed'] for row in cases)
+    passed = process.returncode == 0 and len(cases) == 44 and all(row['passed'] for row in cases)
     (args.output / 'result.json').write_text(json.dumps(dict(passed=passed, exit_code=process.returncode, cases=cases), indent=2) + '\n')
     for row in cases:
         print(row['name'], 'PASS' if row['passed'] else 'FAIL')
