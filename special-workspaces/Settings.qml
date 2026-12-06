@@ -51,7 +51,7 @@ ColumnLayout {
   readonly property string panelBackgroundColor: root.panelBackgroundColorField?.value ?? "none"
   readonly property bool panelBackgroundEnabled: root.panelBackgroundEnabledField?.value ?? true
 
-  readonly property string barPosition: Settings.getBarPositionForScreen()
+  readonly property string barPosition: pluginApi?.globalBarEdge ?? "none"
   readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
   readonly property bool isPerpendicular: (isBarVertical && (root.expandDirection === "left" || root.expandDirection === "right")) || (!isBarVertical && (root.expandDirection === "up" || root.expandDirection === "down"))
 

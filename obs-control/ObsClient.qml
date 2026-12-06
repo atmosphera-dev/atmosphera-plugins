@@ -59,7 +59,6 @@ QtObject {
   function toggleStream() { return current && owner.toggleStream(settingsContext); }
   function saveReplay() { return current && owner.saveReplay(settingsContext); }
   function openVideos() { return current && owner.openVideos(settingsContext); }
-  function openSettingsForCurrentContext() { if (current) owner.openSettingsForCurrentContext(); }
   function runPrimaryAction(screen, anchorItem, runtimeApi) { if (current) owner.runPrimaryAction(screen, anchorItem, settingsContext, runtimeApi); }
   function runSecondaryAction() { if (current) owner.runSecondaryAction(settingsContext); }
   function runMiddleAction() { if (current) owner.runMiddleAction(settingsContext); }

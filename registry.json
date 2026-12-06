@@ -1191,7 +1191,7 @@
       "author": "Pever3ll",
       "description": "Uses MPRIS data to fetch song lyrics from lrclib.net and displays it in the bar.",
       "license": "GPLv3",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "tags": [
         "Bar",
         "Music"
@@ -1720,7 +1720,7 @@
       "author": "Sourajyoti Basak",
       "description": "Lenovo Vantage for Noctalia Shell",
       "license": "GPL-3.0-or-later",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "tags": [
         "Community"
       ],
@@ -1871,7 +1871,7 @@
       "author": "ayagmar",
       "description": "OBS recording, replay, and stream status widget for Noctalia.",
       "license": "MIT",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "tags": [
         "Bar",
         "Panel",
@@ -2111,7 +2111,7 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.32",
+      "version": "1.0.33",
       "tags": ["Panel", "Development"],
       "lastUpdated": "2026-12-05",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -2395,7 +2395,7 @@
       "author": "Qholin",
       "description": "Configurable Hyprland special workspaces indicator for the bar.",
       "license": "MIT",
-      "version": "1.1.12",
+      "version": "1.1.13",
       "tags": [
         "Bar",
         "Productivity",

@@ -11,7 +11,8 @@ SOURCE = {'.qml', '.js', '.mjs', '.c', '.cc', '.cpp', '.h', '.hpp', '.py', '.sh'
 TOKEN = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|`|[\w$]+|\?\.|=>|===|==|[^\s]|\n')
 PYTHON_TOKEN = re.compile(r'''"""[\s\S]*?"""|\x27{3}[\s\S]*?\x27{3}|''' + TOKEN.pattern)
 IDENT = re.compile(r'^[A-Za-z_$][\w$]*$')
-OBSERVER = 'qml-playground/tests/probe.qml'
+OBSERVER = 'tests/qml-playground/probe.qml'
+LEGACY_OBSERVER = 'qml-playground/tests/probe.qml'
 PROBE_OBSERVER = 'tests/feedback-migration/CatalogFeedbackObserver.qml.in'
 GUARDS = 'noctalia-vpn/Panel.qml'
 ALIASED = {
@@ -121,6 +122,7 @@ def aliases(code, members, observations):
 
 def observer_bindings(path, code):
     observed = {OBSERVER: (('ToastService',), 'test-observer'),
+                LEGACY_OBSERVER: (('ToastService',), 'test-observer'),
                 PROBE_OBSERVER: (('ToastService', '.', 'host'), 'probe-observer')}.get(path)
     if not observed:
         return {}
@@ -187,6 +189,8 @@ QtObject {
     observer = 'Connections {\n  target: ToastService\n  function onNotify() { ToastService.showNotice("unexpected"); }\n}\n'
     assert scan(OBSERVER, observer) == [(OBSERVER, 2, 'test-observer', 'ToastService'),
                                         (OBSERVER, 3, 'call', 'ToastService.showNotice')]
+    assert scan(LEGACY_OBSERVER, observer) == [(LEGACY_OBSERVER, 2, 'test-observer', 'ToastService'),
+                                               (LEGACY_OBSERVER, 3, 'call', 'ToastService.showNotice')]
     observer = observer.replace('target: ToastService', 'target: ToastService.host')
     observer += 'IpcHandler { target: "unrelated" }\n'
     assert scan(PROBE_OBSERVER, observer) == [(PROBE_OBSERVER, 2, 'probe-observer', 'ToastService.host'),
@@ -287,9 +291,14 @@ def reconcile(args, base, candidate):
     assert not unknown and not legacy, ('unclassified', unknown, 'missing baseline', sorted(legacy))
     assert {k: v for k, v in counts.items() if k[1] != 'non-call'} == expected, counts
     keep = lambda rows: [(file, n, kind, call) for file, n, kind, call in rows if kind in ('qt-primitive', 'test-observer')]
-    assert keep(base) == keep(candidate), 'Qt primitives or test observer moved'
-    for file, n, _, _ in keep(base):
-        assert line('base', file, n) == line('candidate', file, n), (file, n)
+    baseline = keep(base)
+    updated = keep(candidate)
+    paths = {file for file, _, _, _ in updated}
+    moved = {LEGACY_OBSERVER: OBSERVER} if OBSERVER in paths else {}
+    assert sorted((moved.get(file, file), n, kind, call) for file, n, kind, call in baseline) == sorted(updated), \
+        'Qt primitives or test observer changed'
+    for file, n, _, _ in baseline:
+        assert line('base', file, n) == line('candidate', moved.get(file, file), n), (file, n)
     for file, (_, _, pattern, count) in ROUTES.items():
         assert len(re.findall(pattern, source('candidate', file))) == count, ('candidate toast route drift', file, pattern, count)
     for (file, method), count in routed.items():

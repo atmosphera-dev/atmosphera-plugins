@@ -27,8 +27,7 @@ spacing values (`fontSizeM`, `marginM`, etc.), and read helpers such as
 Theme colors and scale-dependent values can change; constants are stable.
 Do not write settings, change the palette, or trigger a reload through `theme`.
 For actual bar or panel geometry, use `pluginApi.layoutFor(item)` instead.
-Use `qs.Commons` only for unrelated imports; do not use legacy `Style`,
-`AtmoColor`, or QtQuick's unrelated `Color` to read the host theme.
+Use `pluginApi.theme`, not the shell's `Style` or `AtmoColor` singletons.
 
 Atmosphera-specific widget and type names follow the `Atmo*` convention.
 Current examples include `AtmoIcon`, `AtmoIconButton`, `AtmoIconButtonHot`,
@@ -44,8 +43,7 @@ the index version is higher than the installed version; CI requires the
 manifest and index versions to match.
 
 Set `minAtmospheraVersion` to the lowest shell version whose APIs you use,
-in both the manifest and index. Plugins using `AtmoColor` must require at
-least `"0.8.0"`. The shell uses the index for update discovery and checks the
+in both the manifest and index. The shell uses the index for update discovery and checks the
 selected payload for incoming install, update, or local development reload.
 It does not recheck compatibility on startup or rollback. CI checks the
 manifest/index agreement and audits declared Atmosphera minimums against
@@ -105,6 +103,13 @@ to `BarPill`. Outside a bar or panel host the lookup returns `null`, so use
 an appropriate fallback. A real layout can report `barPosition: "none"`
 and zero sizes when there is no bar; those are not null fallbacks.
 
+For detached code that needs the actual bar on a known output, use
+`pluginApi.barPlacementFor(screen.name)`. It returns read-only `edge` and
+`thickness` values, with `none` and `0` if no bar is visible. For a control
+that intentionally follows the configured global edge rather than any
+output, use `pluginApi.globalBarEdge`, also available in native Settings pages.
+Neither route provides access to native bar settings or the bar object.
+
 ## Host-owned context menus and Settings (Atmosphera 0.14.0+)
 
 Pass an `Item` in the live bar, Control Center, panel, or desktop view. The
@@ -134,8 +139,11 @@ widget's composed context menu keeps its wrapper's placed Settings entry.
 Let the host handle dirty-dialog refusal; do not close the source panel
 yourself. If a panel gear should close the panel, use
 `pluginApi.openSettings(root, { closeSource: true })`. The host closes the
-panel only after the editor is presented. Main, settings pages and detached
-windows cannot use a hosted view's menu API by guessing a screen.
+panel only after the editor is presented. From native Main IPC, use
+`pluginApi.openSettings({ closeSource: true })` to open your own plugin's
+Settings on its open panel's output and close that panel after presentation.
+With no own panel, the host selects the current output. Do not guess an item
+or screen to invoke a hosted view's menu API.
 
 ## Host-owned feedback (Atmosphera 0.14.0+)
 
@@ -181,6 +189,12 @@ without toggling it off. If a capture needs shell UI dismissed, use
 start only after `callback(true)`. For destinations, anchors, and close
 callbacks see the shell's [plugin API guide](https://github.com/atmosphera-dev/atmosphera/blob/39db23bc43166548bff7003a6b2bc91c678882f8/docs/plugins/index.md#shell-panels-launcher-and-capture-since-014).
 
+Native Main can request a reload of the current profile's palette with
+`requestProfileThemeReload(callback)`. `true` means admitted, not finished;
+advance only when the current request's callback reports `status: "reloaded"`.
+Handle refusal or failure without writing through `theme` or falling back to
+a native singleton. Preview hosts may decline native requests as well.
+
 ## Declaring actions
 
 An optional manifest `actions` list exposes user-facing Main IPC operations to
@@ -193,19 +207,55 @@ requires Atmosphera 0.10.0.
 
 ## Checks and test environment
 
-Run these checks against your plugin using the target Atmosphera checkout's
-identifier tool:
+### Source policy (Atmosphera 0.14)
+
+Use the host APIs above in place of retired singleton routes for layout,
+hosted menus and settings, notifications, panels and launchers, and theme.
+Native shell code still owns those implementations. The pinned catalog linter
+does not yet enforce these route and import rules. The planned check reports
+`path:line: retired plugin route ...; use ...`; use the suggested host route
+rather than renaming an import or hiding the call in a helper. Lint enforcement
+is not a runtime sandbox. Existing dependencies such as `qs.Widgets`, data
+reads, and Playground's update hooks are not new public core APIs.
+
+`Quickshell`, `Quickshell.Io`, `Quickshell.Widgets`, and `Quickshell.Wayland`
+are available to all catalog plugins. For other Quickshell imports, use only
+the exact URIs granted to the manifest ID in this table. A grant does not cover
+submodules.
+
+| Additional URI | Manifest IDs |
+|---|---|
+| `Quickshell.Hyprland` | `clipper`, `hermes-ssh-chat`, `screen-shot-and-record`, `special-workspaces`, `workspace-overview` |
+| `Quickshell.Services.Pipewire` | `niri-windows-map`, `privacy-indicator` |
+| `Quickshell.Services.UPower` | `battery-actions`, `battery-monitor-plus`, `custom-battery` |
+| `Quickshell.Services.Mpris` | `mpris-lyric`, `niri-windows-map` |
+| `Quickshell.Services.Notifications` | `niri-urgent-on-notification`, `noctalia-supergfxctl` |
+| `Quickshell.Services.Polkit` | `polkit-agent` |
+
+Qt modules and independent modules such as `ImvQml` are not part of this
+allowlist. A `Quickshell import ... is not allowed for ...` diagnostic names
+the denied URI and manifest ID. Quoted local imports must stay within the
+manifest root. Reserve native observers for repository-level test fixtures,
+not a `tests/` directory inside the shipped payload.
+
+Installed plugins can still use `Process`, `execDetached`, IPC and local menu
+primitives. Independently, QML Playground checks drafts for direct shell-core
+writes, subprocesses and plugin-owned windows before allowing live preview.
+A preview refusal leaves editing and Apply to disk available. Neither check
+makes installed plugin code safe to run from untrusted sources.
+
+### Local checks
+
+Run the target Atmosphera checkout's compatibility lint and identifier check:
 
 ```sh
+python3 <atmosphera-checkout>/Scripts/dev/plugin-lint.py --root <catalog-dir>
 python3 <atmosphera-checkout>/Scripts/dev/qml-identifiers.py shadowing \
   --root <atmosphera-checkout> <plugin-dir>
-python3 <atmosphera-checkout>/Scripts/dev/qml-identifiers.py rename \
-  --from Color --to AtmoColor --check <plugin-dir>
 ```
 
 The shadowing check reports Atmosphera names hidden by imported Qt or
-Quickshell modules; expect no `AtmoColor`/`Color` findings. The rename check
-must report **0 pending** code references.
+Quickshell modules.
 
 Test plugins and run these checks only in an isolated test environment, never
 on a live desktop shell. Load each declared entry point on the target shell
