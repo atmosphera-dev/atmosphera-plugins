@@ -9,6 +9,7 @@ Item {
   property var facade: CompositorService
   readonly property bool currentShell: facade.snapshot !== undefined && typeof facade.moveWindowToWorkspace === "function"
   readonly property bool supportsSameRow: currentShell && typeof facade.moveWindowWithinWorkspace === "function"
+  readonly property bool supportsAnyRow: currentShell && typeof facade.moveWindowToPosition === "function"
   property int _legacyRevision: 0
   readonly property var mapState: MapState.normalize(currentShell ? facade.snapshot : legacyState(_legacyRevision))
 
@@ -70,25 +71,46 @@ Item {
     return MapState.drop(mapState, id, target);
   }
 
-  function tiledRow(id) {
-    return supportsSameRow ? MapState.tiledRow(mapState, id) : null;
+  function dragSnapshot(id) {
+    return supportsAnyRow || supportsSameRow ? MapState.dragSnapshot(mapState, id, supportsAnyRow) : null;
   }
 
-  function matchesRow(id, frozenRow): bool {
-    return !!frozenRow && MapState.sameRow(frozenRow, tiledRow(id));
+  function matchesRow(workspaceId, frozenRow): bool {
+    return MapState.sameRow(frozenRow, MapState.tiledRow(mapState, workspaceId));
   }
 
-  function drop(id, target, frozenRow) {
-    if (target?.kind === "gap" || target?.kind === "stack") {
-      if (target.workspaceId === frozenRow?.workspaceId && matchesRow(id, frozenRow)) {
-        const placement = {kind: target.kind, workspaceId: target.workspaceId, anchorId: target.anchorId};
-        if (target.kind === "stack")
-          placement.index = target.index;
-        facade.moveWindowWithinWorkspace(id, placement, (ok, error) => {
-          if (!ok)
-            Logger.w("NiriWindowsMap", "Same-workspace move stopped: " + error);
-        });
-      }
+  function isPositioned(target): bool {
+    return target?.kind === "gap" || target?.kind === "stack";
+  }
+
+  function validateTarget(target, frozen) {
+    if (!isPositioned(target))
+      return target;
+    if (!frozen || (!supportsAnyRow && !(supportsSameRow && target.workspaceId === frozen.workspaceId)))
+      return null;
+    const source = frozen.workspaceId;
+    const destination = target.workspaceId;
+    if (!matchesRow(source, frozen.rows.get(source)) || (destination !== source && !matchesRow(destination, frozen.rows.get(destination))))
+      return null;
+    return target;
+  }
+
+  function positionedMoveCompleted(ok, error) {
+    if (!ok)
+      Logger.w("NiriWindowsMap", "Positioned move stopped: " + error);
+  }
+
+  function drop(id, target, frozen) {
+    if (isPositioned(target)) {
+      if (!validateTarget(target, frozen))
+        return;
+      const placement = {kind: target.kind, workspaceId: target.workspaceId, anchorId: target.anchorId};
+      if (target.kind === "stack")
+        placement.index = target.index;
+      if (supportsAnyRow)
+        facade.moveWindowToPosition(id, placement, positionedMoveCompleted);
+      else
+        facade.moveWindowWithinWorkspace(id, placement, positionedMoveCompleted);
       return;
     }
     const move = resolveDrop(id, target);

@@ -29,15 +29,31 @@ function normalize(state) {
 
 // Freeze the actual column/tile order rather than trusting window-list order.
 // Focus/title changes do not invalidate a placement; tiled membership does.
-function tiledRow(state, id) {
+function dragSnapshot(state, id, allRows) {
   if (!state.ready)
     return null;
   const source = state.windows.find(w => w.id === id && w.layout?.posInScrollingLayout?.length === 2);
-  const workspace = source && state.workspaces.find(w => w.id === source.workspaceId);
+  if (!source)
+    return null;
+  const rows = new Map();
+  for (const workspace of state.workspaces) {
+    if (allRows || workspace.id === source.workspaceId) {
+      const row = tiledRow(state, workspace.id);
+      if (row)
+        rows.set(workspace.id, row);
+    }
+  }
+  return rows.has(source.workspaceId) ? {workspaceId: source.workspaceId, rows, allRows} : null;
+}
+
+function tiledRow(state, workspaceId) {
+  const workspace = state.ready && state.workspaces.find(w => w.id === workspaceId);
   if (!workspace)
     return null;
   const position = w => w.layout.posInScrollingLayout;
   const windows = state.windows.filter(w => w.workspaceId === workspace.id && w.layout?.posInScrollingLayout?.length === 2);
+  if (windows.length === 0)
+    return null;
   windows.sort((a, b) => position(a)[0] - position(b)[0] || position(a)[1] - position(b)[1]);
   const columns = [];
   for (const window of windows) {

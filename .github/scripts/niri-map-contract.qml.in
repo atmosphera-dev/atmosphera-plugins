@@ -5,6 +5,8 @@ import "MapFixture" as Map
 ShellRoot {
   id: root
   readonly property bool legacy: Quickshell.env("MAP_LEGACY") === "1"
+  readonly property bool anyRow: Quickshell.env("MAP_LANE") === "any-row"
+  readonly property bool sameRow: anyRow || Quickshell.env("MAP_LANE") === "same-row"
   readonly property var first: legacy ? 0 : "0"
   readonly property var second: legacy ? 9007199254740990 : "9007199254740992"
   readonly property var third: legacy ? 9007199254740991 : "9007199254740993"
@@ -19,8 +21,50 @@ ShellRoot {
     const layout = {posInScrollingLayout: [1, 1], tileSize: [320, 240]};
     return [{id: first, title: "zero", workspaceId: first, layout},
       {id: second, workspaceId: second, pid: 42, layout},
-      {id: third, workspaceId: second, pid: "43", layout},
+      {id: third, workspaceId: second, pid: "43", layout: Object.assign({}, layout, {posInScrollingLayout: [1, 2]})},
       {id: 9007199254740992, workspaceId: first, layout}];
+  }
+
+  function dragSnapshot(id) {
+    return typeof adapter.dragSnapshot === "function" ? adapter.dragSnapshot(id) : null;
+  }
+
+  function changePosition(id, position) {
+    const snapshot = newFacade.snapshot;
+    const windows = snapshot.windows.map(w => w.id === id ? Object.assign({}, w, {layout: Object.assign({}, w.layout, {posInScrollingLayout: position})}) : w);
+    newFacade.snapshot = Object.assign({}, snapshot, {windows});
+  }
+
+  function positionedDrops() {
+    const start = calls.length;
+    const source = String(third);
+    const destination = {kind:"stack", workspaceId:"0", anchorId:"0", index:2, seam:Qt.rect(1, 2, 3, 4)};
+    const local = {kind:"gap", workspaceId:String(second), anchorId:null};
+    const frozen = dragSnapshot(source);
+    check("captures positioned rows only when supported", frozen?.rows.size ?? 0, anyRow ? 2 : sameRow ? 1 : 0);
+    adapter.drop(source, destination, frozen);
+    adapter.drop(source, local, frozen);
+    check("only the supported operation receives the stable ID and semantic placement", calls.slice(start), anyRow ?
+      [["position", third, {kind:"stack", workspaceId:"0", anchorId:"0", index:2}], ["position", third, local]] :
+      sameRow ? [["within", third, local]] : []);
+
+    changePosition(first, [2, 1]);
+    const afterMoves = calls.length;
+    adapter.drop(source, destination, frozen);
+    check("changed destination cancels positioning without an ordinary move", calls.length, afterMoves);
+    publish(tail, false, false, false);
+    changePosition(third, [2, 1]);
+    adapter.drop(source, destination, frozen);
+    adapter.drop(source, local, frozen);
+    check("changed source cancels both kinds of positioned drop", calls.length, afterMoves);
+
+    changePosition(third, []);
+    check("a floating source has no positioned rows", dragSnapshot(source), null);
+    adapter.drop(source, {kind:"row", id:"0"});
+    adapter.drop(source, {kind:"row", id:String(tail)});
+    adapter.drop(source, {kind:"trailing"});
+    check("ordinary row, empty row and trailing moves keep workspace dispatch", calls.slice(afterMoves),
+      [["move", third, first, null], ["move", third, tail, null], ["move", third, tail, null]]);
   }
 
   function publish(tailId, occupied, missingSource, missingRow) {
@@ -80,6 +124,8 @@ ShellRoot {
     function closeWindow(w) {root.calls.push(["close", w.id]);}
     function switchToWorkspace(w) {root.calls.push(["switch", w.id]);}
     function moveWindowToWorkspace(id, ws, callback, index) {root.calls.push(["move", id, ws, index]);}
+    property var moveWindowWithinWorkspace: root.sameRow ? (id, target, done) => {root.calls.push(["within", id, target]); done(true, "");} : undefined
+    property var moveWindowToPosition: root.anyRow ? (id, target, done) => {root.calls.push(["position", id, target]); done(true, "");} : undefined
   }
   Map.MapFacade { id: adapter; facade: root.legacy ? oldFacade : newFacade }
   Map.MapCanvas {
@@ -120,6 +166,7 @@ ShellRoot {
     adapter.drop(String(third), {kind:"insert"});
     if (!legacy) {
       check("new path uses exact stable IDs and typed insert index", calls[3], ["move", third, tail, 1]);
+      positionedDrops();
       newFacade.snapshot = {ready:true, windows:[], workspaces:[], focusedWindowId:null, focusedWorkspaceId:null};
       check("empty-ready remains ready", [adapter.mapState.ready, canvas.currentWindowId, canvas.windowInfo], [true, null, {}]);
     }
