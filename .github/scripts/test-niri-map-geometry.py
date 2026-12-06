@@ -72,9 +72,9 @@ ShellRoot {
     const rowDrag={windowId:"0",workspaceId:"0",leftEdge:4,gutter:8,columns:[
       [tile("L",12,0,44,32)], [tile("0",60,0,44,32)],
       [tile("T",108,0,52,15),tile("B",108,17,52,15)]]};
-    const wider=Qt.rect(0,40,168,100);
-    function rowTarget(x,y,drag=rowDrag) {
-      const t=Geometry.targetAt(Qt.point(x,y),wider,phantom,origin,rows,160,drag);
+    const wider=Qt.rect(0,40,200,100);
+    function rowTarget(x,y,drag=rowDrag,mapWidth=160) {
+      const t=Geometry.targetAt(Qt.point(x,y),wider,phantom,origin,rows,mapWidth,drag);
       return t?.seam ? [t.kind,t.workspaceId,t.anchorId,t.index??null,t.seam.x,t.seam.y,t.seam.width,t.seam.height] : t;
     }
     check("vertical seam before first column",rowTarget(8,52),["gap","0",null,null,8,0,0,32]);
@@ -89,6 +89,30 @@ ShellRoot {
     check("right gutter cannot extend another workspace drop target",rowTarget(164,80),null);
     check("source-row projection leaves phantom, cross-row and trailing intact",[rowTarget(50,20),rowTarget(50,80),rowTarget(50,115)],
       [{kind:"insert"},{kind:"row",id:"9007199254740992"},{kind:"trailing"}]);
+    const anyRowDrag=Object.assign({},rowDrag,{columnsByWorkspace:new Map([["9007199254740992",[
+      [tile("J",12,34,44,32)], [tile("K",60,34,44,15),tile("M",60,51,44,15)], [tile("N",108,34,52,32)]
+    ]]])});
+    check("destination row gaps use only destination anchors and edges",
+      [rowTarget(8,80,anyRowDrag),rowTarget(58,80,anyRowDrag),rowTarget(164,80,anyRowDrag)],
+      [["gap","9007199254740992",null,null,8,34,0,32],["gap","9007199254740992","J",null,58,34,0,32],
+       ["gap","9007199254740992","N",null,164,34,0,32]]);
+    check("destination blank area uses the same placement and seam as the after-last gap",
+      [rowTarget(168,80,anyRowDrag,190),rowTarget(185,80,anyRowDrag,190)],
+      [rowTarget(164,80,anyRowDrag,190),rowTarget(164,80,anyRowDrag,190)]);
+    check("origin blank area still has no placement",rowTarget(185,52,anyRowDrag,190),null);
+    check("destination blank area respects the map and viewport bounds",
+      [rowTarget(190,80,anyRowDrag,190),rowTarget(200,80,anyRowDrag,210)],[null,null]);
+    check("destination row stack slots include all its tiles",
+      [rowTarget(80,76,anyRowDrag),rowTarget(80,90,anyRowDrag),rowTarget(80,102,anyRowDrag)],
+      [["stack","9007199254740992","K",1,60,34,44,0],["stack","9007199254740992","K",2,60,50,44,0],
+       ["stack","9007199254740992","K",3,60,66,44,0]]);
+    check("entering another row does not change origin no-ops or special strips",
+      [rowTarget(80,52,anyRowDrag),rowTarget(50,20,anyRowDrag),rowTarget(50,115,anyRowDrag)],
+      [null,{kind:"insert"},{kind:"trailing"}]);
+    const withGutter=Geometry.fitLayout(ws("1","2","3"),[win("S","1",0,0,250,800),win("D","2",0,0,1600,800)],
+      800,Qt.size(300,780),1000,{leftInset:12,infoHeight:28,emptyWidth:100},true,"1",true);
+    check("widest destination row reserves its outer gutter inside the fitting budget",
+      near(right(withGutter.tiles.get("D"))+withGutter.dragGutter,withGutter.width),true);
     console.log("MAP_GEOMETRY|"+JSON.stringify(results));Qt.callLater(function () { Qt.quit(); });
   }
 }
@@ -110,7 +134,7 @@ def main():
                                  stdout=log, stderr=subprocess.STDOUT, timeout=25)
     lines = [line.split('MAP_GEOMETRY|', 1)[1] for line in (args.output / 'shell.log').read_text().splitlines() if 'MAP_GEOMETRY|' in line]
     cases = json.loads(lines[-1]) if lines else []
-    passed = process.returncode == 0 and len(cases) == 37 and all(row['passed'] for row in cases)
+    passed = process.returncode == 0 and len(cases) == 44 and all(row['passed'] for row in cases)
     (args.output / 'result.json').write_text(json.dumps(dict(passed=passed, exit_code=process.returncode, cases=cases), indent=2) + '\n')
     for row in cases:
         print(row['name'], 'PASS' if row['passed'] else 'FAIL')

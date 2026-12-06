@@ -100,13 +100,13 @@ Item {
   // row (the insert-above drop target), per the design
   readonly property real _phantomH: _layout.phantomHeight
   property var _activeDragHandler: null
-  property var _rowAtPress: null
+  property var _dragAtPress: null
 
   Connections {
     target: root.mapFacade
     function onMapStateChanged() {
       if (!root.mapFacade.mapState.ready)
-        root._rowAtPress = null;
+        root._dragAtPress = null;
     }
   }
 
@@ -115,7 +115,7 @@ Item {
     _activeDragHandler = null;
     _dragWinId = null;
     _dragging = false;
-    _rowAtPress = null;
+    _dragAtPress = null;
     pressHoldTimer.stop();
   }
 
@@ -134,15 +134,29 @@ Item {
   readonly property rect _insertStrip: Qt.rect(phantomRow.x, phantomRow.y, phantomRow.width, phantomRow.height)
 
   readonly property point _mapOriginInRoot: Qt.point(mapContent.x, mapContent.y)
-  readonly property var _sameRowDrag: {
-    if (!_dragging || !mapFacade.matchesRow(_dragWinId, _rowAtPress))
-      return null;
-    return {windowId: _dragWinId, workspaceId: _rowAtPress.workspaceId, leftEdge: _barWidth, gutter: _layout.dragGutter,
-      columns: _rowAtPress.columns.map(column => column.map(w => ({id: w.id, rect: root.windowGeometry(w)})))};
+  function _capturePress(id, point) {
+    _pressTime = Date.now();
+    _windowsCache = _windowsLive;
+    _dragAtPress = mapFacade.dragSnapshot(id);
+    _pressWinId = id;
+    _pressStart = point;
   }
 
+  function _dragGeometry(frozen) {
+    if (!frozen)
+      return null;
+    const columnsByWorkspace = new Map();
+    for (const [id, row] of frozen.rows) {
+      columnsByWorkspace.set(id, row.columns.map(column => column.map(w => ({id: w.id, rect: root.windowGeometry(w)}))));
+    }
+    return {windowId: _dragWinId, workspaceId: frozen.workspaceId, leftEdge: _barWidth, gutter: _layout.dragGutter,
+      columns: columnsByWorkspace.get(frozen.workspaceId), columnsByWorkspace};
+  }
+  readonly property var _positionedDrag: _dragging ? _dragGeometry(_dragAtPress) : null
+
   function _targetAt(point) {
-    return MapGeometry.targetAt(point, _viewport, _insertStrip, _mapOriginInRoot, _layout.rows, renderedW, _sameRowDrag);
+    const target = MapGeometry.targetAt(point, _viewport, _insertStrip, _mapOriginInRoot, _layout.rows, renderedW, _positionedDrag);
+    return mapFacade.validateTarget(target, _dragAtPress);
   }
 
   readonly property var _dragTarget: _dragging ? _targetAt(_dragPointer) : null
@@ -294,7 +308,7 @@ Item {
   readonly property var _layout: MapGeometry.fitLayout(_workspaceOrder, _windows, screen?.height || 960, budget, _maxRowHeight,
     {leftInset: _barWidth + root.theme.marginM, infoHeight: _infoStripH, infoWidth: hoverInfo ? infoMeasure.implicitWidth * 5 : 0,
       emptyWidth: emptyLabel.implicitWidth + 2 * root.theme.marginL},
-    _dragging, _rowAtPress?.workspaceId)
+    _dragging, _dragAtPress?.workspaceId, _dragAtPress?.allRows)
   readonly property real renderedW: _layout.width
   readonly property real renderedH: _layout.height + _phantomH
 
@@ -667,11 +681,7 @@ Item {
               // BEGIN the drag (position 0) at 300ms
               root._cancelDrag();
               if (mouse.button === Qt.LeftButton) {
-                root._pressTime = Date.now();
-                root._windowsCache = root._windowsLive;
-                root._rowAtPress = root.mapFacade.tiledRow(modelData.id);
-                root._pressWinId = modelData.id;
-                root._pressStart = hoverArea.mapToItem(null, mouse.x, mouse.y);
+                root._capturePress(modelData.id, hoverArea.mapToItem(null, mouse.x, mouse.y));
                 dragH.enabled = true;
                 pressHoldTimer.restart();
               }
@@ -739,7 +749,7 @@ Item {
                 // The release event owns the final position; the centroid
                 // can already have been reset by the time this signal fires.
                 if (point.state === EventPoint.Released)
-                  root.mapFacade.drop(root._dragWinId, root._targetAt(root.mapFromItem(null, point.scenePosition)), root._rowAtPress);
+                  root.mapFacade.drop(root._dragWinId, root._targetAt(root.mapFromItem(null, point.scenePosition)), root._dragAtPress);
                 root._cancelDrag();
               } else if (transition === PointerDevice.CancelGrabExclusive) {
                 root._cancelDrag();

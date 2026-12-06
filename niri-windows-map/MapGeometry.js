@@ -17,8 +17,9 @@ function targetAt(point, viewport, phantom, origin, rows, mapWidth, rowDrag) {
     const row = rows[i];
     if (local.y < row.y || local.y >= row.y + row.height)
       continue;
-    if (!row.trailing && rowDrag?.workspaceId === row.id)
-      return rowPlacement(local, row, rowDrag);
+    const columns = placementColumns(row, rowDrag);
+    if (columns)
+      return rowPlacement(local, row, rowDrag, columns, mapWidth);
     if (local.x < mapWidth)
       return row.trailing ? {kind: "trailing"} : {kind: "row", id: row.id};
     break;
@@ -30,26 +31,35 @@ function midpoint(a, b) {
   return (a + b) / 2;
 }
 
-function rowPlacement(point, row, drag) {
-  const columns = drag.columns;
+function placementColumns(row, drag) {
+  if (row.trailing || !drag)
+    return null;
+  return drag.workspaceId === row.id ? drag.columns : drag.columnsByWorkspace?.get(row.id) ?? null;
+}
+
+function rowPlacement(point, row, drag, columns, mapWidth) {
+  const isOrigin = drag.workspaceId === row.id;
   const sourceColumn = columns.findIndex(column => column.some(tile => tile.id === drag.windowId));
-  if (sourceColumn < 0 || point.x < drag.leftEdge || contains(columns[sourceColumn].find(tile => tile.id === drag.windowId).rect, point))
+  const source = columns[sourceColumn]?.find(tile => tile.id === drag.windowId);
+  if (point.x < drag.leftEdge || (isOrigin && !source) || (source && contains(source.rect, point)))
     return null;
 
   let left = drag.leftEdge;
   for (let i = 0; i <= columns.length; i++) {
     const column = columns[i];
     const right = column ? column[0].rect.x : left + drag.gutter;
-    if (!column && point.x >= right)
-      return null;
-    if (point.x < right) {
+    // Extend the destination's last hit region, not the seam drawn in its gap.
+    const gapEnd = !column && !isOrigin ? Math.max(right, mapWidth) : right;
+    if (point.x < gapEnd) {
       // Either gap beside a singleton would put it back in the same place.
-      if (columns[sourceColumn].length === 1 && (i === sourceColumn || i === sourceColumn + 1))
+      if (columns[sourceColumn]?.length === 1 && (i === sourceColumn || i === sourceColumn + 1))
         return null;
       const anchorId = i > 0 ? columns[i - 1].find(tile => tile.id !== drag.windowId).id : null;
       return {kind: "gap", workspaceId: row.id, anchorId, seam: Qt.rect(midpoint(left, right), row.y, 0, row.height)};
     }
 
+    if (!column)
+      break;
     const box = column[0].rect;
     left = box.x + box.width;
     if (point.x >= left)
@@ -73,7 +83,7 @@ function rowPlacement(point, row, drag) {
 
 // Compute raw extents and paint/drop rectangles together. Scalable spacing
 // never consumes the entire budget on a dense desk; text stays screen-sized.
-function fitLayout(workspaces, windows, rowUnit, budget, maxRowHeight, chrome, dragging, dragWorkspaceId) {
+function fitLayout(workspaces, windows, rowUnit, budget, maxRowHeight, chrome, dragging, dragWorkspaceId, dragAllRows) {
   const byWorkspace = new Map(workspaces.map(ws => [ws.id, new Map()]));
   for (const window of windows) {
     const columns = byWorkspace.get(window.workspaceId);
@@ -97,7 +107,7 @@ function fitLayout(workspaces, windows, rowUnit, budget, maxRowHeight, chrome, d
   const rowCount = workspaces.length - Number(hasTrailingRow);
   const rawW = rawRows.reduce((widest, columns, index) => {
     const tiles = columns.reduce((sum, column) => sum + column.width, 0);
-    const gaps = Math.max(0, columns.length - 1) + (dragging && workspaces[index].id === dragWorkspaceId ? 2 : 0);
+    const gaps = Math.max(0, columns.length - 1) + dragGapCount(columns, workspaces[index].id, dragging, dragWorkspaceId, dragAllRows);
     return Math.max(widest, tiles + gaps * columnGap);
   }, 0);
   const rawH = rowCount * (rowUnit + rowGap) + (dragging ? rowUnit : 0);
@@ -133,4 +143,8 @@ function fitLayout(workspaces, windows, rowUnit, budget, maxRowHeight, chrome, d
     dragGutter: 2 * columnGap * fittedScale,
     width: Math.max(Math.min(budget.width, chrome.infoWidth ?? 0), rawW ? inset + rawW * fittedScale : Math.min(budget.width, chrome.emptyWidth)),
     height: rowCount * pitch + infoHeight};
+}
+
+function dragGapCount(columns, workspaceId, dragging, sourceWorkspaceId, allRows) {
+  return dragging && (workspaceId === sourceWorkspaceId || (allRows && columns.length > 0)) ? 2 : 0;
 }

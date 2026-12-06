@@ -18,9 +18,11 @@ def main():
     plugin = args.plugins.resolve() / "niri-windows-map"
     fixture = Path(__file__).with_name("niri-map-contract.qml.in")
     failed = False
-    for lane, shell, legacy, reject in (("current", args.shell, False, False),
-                                        ("legacy", args.legacy_shell, True, False),
-                                        ("legacy-rejected", args.legacy_shell, True, True)):
+    for lane, shell, legacy, reject in (("any-row", args.shell, False, False),
+                                         ("same-row", args.shell, False, False),
+                                         ("current", args.shell, False, False),
+                                         ("legacy", args.legacy_shell, True, False),
+                                         ("legacy-rejected", args.legacy_shell, True, True)):
         evidence = args.output.resolve() / lane
         evidence.mkdir(parents=True, exist_ok=False)
         bin_path = evidence / "bin"
@@ -30,7 +32,7 @@ def main():
         cli.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$MAP_MOVES"\n'
                        'if [ "$3" = move-window-to-workspace ]; then exit "$MAP_REJECT"; fi\n')
         cli.chmod(0o755)
-        env = dict(os.environ, MAP_LEGACY=str(int(legacy)), MAP_REJECT=str(int(reject)),
+        env = dict(os.environ, MAP_LANE=lane, MAP_LEGACY=str(int(legacy)), MAP_REJECT=str(int(reject)),
                    MAP_MOVES=str(cli_log), PATH=f"{bin_path}:{os.environ['PATH']}", QT_QPA_PLATFORM="wayland")
         env.pop("NIRI_SOCKET", None)
         for profile in ("CONFIG", "CACHE", "STATE", "DATA"):
