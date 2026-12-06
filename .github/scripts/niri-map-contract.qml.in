@@ -35,6 +35,31 @@ ShellRoot {
     newFacade.snapshot = Object.assign({}, snapshot, {windows});
   }
 
+  function dragState() {
+    return [canvas._pressWinId, canvas._dragWinId, canvas._dragging, !!canvas._activeDragHandler, !!canvas._dragAtPress, canvas._windows.length];
+  }
+
+  function retiredDrag() {
+    const source = String(third);
+    const ready = newFacade.snapshot;
+    canvas._capturePress(source, Qt.point(50, 50));
+    check("a ready press captures the source and freezes its windows", dragState(), [source, null, false, false, sameRow, 3]);
+    newFacade.snapshot = {ready: false};
+    check("losing readiness cancels a pending press", dragState(), [null, null, false, false, false, 0]);
+
+    newFacade.snapshot = ready;
+    canvas._capturePress(source, Qt.point(50, 50));
+    canvas._dragWinId = source;
+    canvas._activeDragHandler = fixtureGrab;
+    canvas._dragging = true;
+    canvas._pressWinId = null;
+    check("a ready drag owns its grab and freezes its windows", dragState(), [null, source, true, true, sameRow, 3]);
+    newFacade.snapshot = {ready: false};
+    check("losing readiness cancels a claimed drag and unfreezes its windows", dragState(), [null, null, false, false, false, 0]);
+    newFacade.snapshot = ready;
+    check("reconnection restores live windows without reviving the drag", dragState(), [null, null, false, false, false, 3]);
+  }
+
   function positionedDrops() {
     const start = calls.length;
     const source = String(third);
@@ -104,6 +129,7 @@ ShellRoot {
     readonly property color mError: "#ffb4ab"
   }
   QtObject { id: fixtureApi; readonly property QtObject theme: fixtureTheme }
+  QtObject { id: fixtureGrab; readonly property var centroid: ({scenePosition: Qt.point(50, 50)}) }
   QtObject { id: oldBackend; property var windows: [] }
   QtObject {
     id: oldFacade
@@ -167,6 +193,8 @@ ShellRoot {
     if (!legacy) {
       check("new path uses exact stable IDs and typed insert index", calls[3], ["move", third, tail, 1]);
       positionedDrops();
+      publish(tail, false, false, false);
+      retiredDrag();
       newFacade.snapshot = {ready:true, windows:[], workspaces:[], focusedWindowId:null, focusedWorkspaceId:null};
       check("empty-ready remains ready", [adapter.mapState.ready, canvas.currentWindowId, canvas.windowInfo], [true, null, {}]);
     }
