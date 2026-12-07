@@ -13,7 +13,9 @@ DraggableDesktopWidget {
 
   required property var pluginApi
   readonly property var theme: pluginApi.theme
-  readonly property var clockSettings: pluginApi.pluginSettings
+  // The desktop settings editor owns the placement record, not the plugin's
+  // generic preference store. The native loader injects it as widgetData.
+  readonly property var clockSettings: widgetData
 
   readonly property var now: Time.now
 
