@@ -294,16 +294,17 @@ NBox {
                   if (events.length > 0) {
                     const summaries = events.map(event => {
                       if (root.isAllDayEvent(event)) {
-                        return event.summary;
+                        return [event.summary];
                       } else {
                         const timeFormat = Settings.data.location.use12hourFormat ? "hh:mm AP" : "HH:mm";
                         const start = new Date(event.start * 1000);
                         const startFormatted = I18n.locale.toString(start, timeFormat);
                         const end = new Date(event.end * 1000);
                         const endFormatted = I18n.locale.toString(end, timeFormat);
-                        return `${startFormatted}-${endFormatted} ${event.summary}`;
+                        return [`${startFormatted}-${endFormatted} ${event.summary}`];
                       }
-                    }).join('\n');
+                    });
+                    // The host's grid uses plain-text cells, unlike its rich single-string tooltip.
                     tooltip.show(dateTile, summaries, "auto", root.theme.tooltipDelay, Settings.data.ui.fontFixed);
                   }
                 }

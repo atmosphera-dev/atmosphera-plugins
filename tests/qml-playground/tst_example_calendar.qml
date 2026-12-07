@@ -1,9 +1,15 @@
 import QtQuick
 import QtTest
 import "../../playground-example-clock/Calendar.js" as Calendar
+import "../../playground-example-clock/ClockFormat.js" as ClockFormat
 
 TestCase {
   name: "ExampleCalendar"
+
+  function test_formatInsertionKeepsSeparatorAtCursor() {
+    compare(ClockFormat.insertToken("HH:mm ddd", 6, "AP"), {text: "HH:mm AP ddd", cursor: 9});
+    compare(ClockFormat.insertToken("", 0, "HH"), {text: "HH ", cursor: 3});
+  }
 
   function test_rollover() {
     compare(Calendar.shiftMonth(new Date(2025, 11, 31), 1), new Date(2026, 0, 1));

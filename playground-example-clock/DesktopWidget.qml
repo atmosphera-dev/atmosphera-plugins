@@ -16,6 +16,9 @@ DraggableDesktopWidget {
   // The desktop settings editor owns the placement record, not the plugin's
   // generic preference store. The native loader injects it as widgetData.
   readonly property var clockSettings: widgetData
+  // A preview has no desktop viewport; its host already places the tile.
+  defaultX: desktopViewport ? 100 : 0
+  defaultY: desktopViewport ? 100 : 0
 
   readonly property var now: Time.now
 

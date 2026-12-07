@@ -23,7 +23,7 @@ HOOKS = (
         "            if not missing_examples:\n                win = fullscreen_editor()\n",
         "            if not missing_examples:\n"
         "                if example_suite is not None:\n"
-        "                    example_suite.check(profile, installed, call, fullscreen_editor, capture)\n"
+        "                    example_suite.check(profile, installed, call, fullscreen_editor, fullscreen_settings, capture)\n"
         "                    require(not capture_failures, \"; \".join(capture_failures))\n"
         "                    return\n"
         "                win = fullscreen_editor()\n",

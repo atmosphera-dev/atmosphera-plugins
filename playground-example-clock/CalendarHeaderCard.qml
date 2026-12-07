@@ -31,10 +31,11 @@ Rectangle {
     id: capsuleColumn
     anchors.top: parent.top
     anchors.left: parent.left
+    anchors.right: clockLoader.left
     anchors.bottom: parent.bottom
     anchors.topMargin: root.theme.marginM
     anchors.bottomMargin: root.theme.marginM
-    anchors.rightMargin: clockLoader.width + root.theme.margin2XL
+    anchors.rightMargin: root.theme.marginXL
     anchors.leftMargin: root.theme.marginXL
     spacing: 0
 
@@ -66,6 +67,7 @@ Rectangle {
         spacing: -root.theme.marginXS
 
         RowLayout {
+          Layout.fillWidth: true
           spacing: root.theme.marginS
 
           NText {
@@ -73,6 +75,7 @@ Rectangle {
             pointSize: root.theme.fontSizeXL * 1.1
             font.weight: root.theme.fontWeightBold
             color: root.theme.mOnPrimary
+            Layout.fillWidth: true
             Layout.alignment: Qt.AlignBaseline
             elide: Text.ElideRight
           }

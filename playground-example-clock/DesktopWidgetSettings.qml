@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Services.System
 import qs.Widgets
+import "ClockFormat.js" as ClockFormat
 
 ColumnLayout {
   id: root
@@ -50,15 +51,11 @@ ColumnLayout {
 
     if (focusedInput && focusedInput.inputItem) {
       var input = focusedInput.inputItem;
-      var cursorPos = input.cursorPosition;
-      var currentText = input.text;
-
-      // Insert token at cursor position
-      var newText = currentText.substring(0, cursorPos) + token + currentText.substring(cursorPos);
-      input.text = newText + " ";
+      const edit = ClockFormat.insertToken(input.text, input.cursorPosition, token);
+      input.text = edit.text;
 
       // Move cursor after the inserted token
-      input.cursorPosition = cursorPos + token.length + 1;
+      input.cursorPosition = edit.cursor;
 
       // Ensure the input keeps focus
       input.focus = true;

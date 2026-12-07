@@ -8,7 +8,7 @@ import Quickshell
 import qs.Commons
 import qs.Widgets
 
-Item {
+ExampleButton {
   id: root
 
   property ShellScreen screen
@@ -39,9 +39,27 @@ Item {
   implicitWidth: contentWidth
   implicitHeight: contentHeight
   Accessible.name: pluginApi.tr("calendar")
+  contextMenuEnabled: true
+  onClicked: {
+    root.pluginApi.hideTooltip(root);
+    root.pluginApi.togglePanel(root.screen, root);
+  }
+  onRightClicked: {
+    root.pluginApi.hideTooltip(root);
+    root.openWidgetMenu(root);
+  }
+  onHoveredChanged: {
+    if (!hovered) {
+      tooltipRefreshTimer.stop();
+      root.pluginApi.hideTooltip(root);
+    } else if (!root.calendarOpen) {
+      root.pluginApi.showTooltip(root, buildTooltipText());
+      tooltipRefreshTimer.start();
+    }
+  }
 
   // Visual clock capsule - stays at content size, centered in parent
-  Rectangle {
+  background: Rectangle {
     id: visualClock
     width: root.contentWidth
     height: root.contentHeight
@@ -49,8 +67,8 @@ Item {
 
     radius: root.pluginApi.theme.radiusL
     color: root.pluginApi.theme.capsuleColor
-    border.color: root.pluginApi.theme.capsuleBorderColor
-    border.width: root.layout?.capsuleBorderWidth ?? 0
+    border.color: root.visualFocus ? root.pluginApi.theme.mPrimary : root.pluginApi.theme.capsuleBorderColor
+    border.width: root.visualFocus ? root.pluginApi.theme.borderS : (root.layout?.capsuleBorderWidth ?? 0)
 
     Item {
       id: clockContainer
@@ -153,38 +171,12 @@ Item {
     return pluginApi.tr("calendar");
   }
 
-  MouseArea {
-    id: clockMouseArea
-    anchors.fill: parent
-    cursorShape: Qt.PointingHandCursor
-    hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
-    onEntered: {
-      if (!root.calendarOpen) {
-        root.pluginApi?.showTooltip(root, buildTooltipText());
-        tooltipRefreshTimer.start();
-      }
-    }
-    onExited: {
-      tooltipRefreshTimer.stop();
-      root.pluginApi?.hideTooltip(root);
-    }
-    onClicked: mouse => {
-      root.pluginApi?.hideTooltip(root);
-      if (mouse.button === Qt.RightButton) {
-        root.openWidgetMenu(root);
-      } else {
-        root.pluginApi.togglePanel(root.screen, clockMouseArea);
-      }
-    }
-  }
-
   Timer {
     id: tooltipRefreshTimer
     interval: 1000
     repeat: true
     onTriggered: {
-      if (clockMouseArea.containsMouse && !root.calendarOpen) {
+      if (root.hovered && !root.calendarOpen) {
         root.pluginApi?.updateTooltip(root, buildTooltipText());
       }
     }

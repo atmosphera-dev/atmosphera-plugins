@@ -2,13 +2,87 @@
     id: builtinCalendarFixture
 
     function monthCard(key) {
-      return examplesFixture.find(examplesFixture.panelFor(key), item =>
-        typeof item.calendarMonth === "number" && typeof item.navigate === "function");
+      const builtIn = key === "core";
+      const panel = builtIn ? PanelService.getPanel("clockPanel", Quickshell.screens[0], false) : examplesFixture.panelFor(key);
+      return examplesFixture.find(builtIn ? panel?.panelFeedback.view : panel, item =>
+        typeof item.calendarMonth === "number" && typeof (builtIn ? item.navigateToPreviousMonth : item.navigate) === "function");
+    }
+
+    function center(win, item) {
+      const box = editorFixture.box(win, item);
+      return box ? [Math.round(box[0] + box[2] / 2), Math.round(box[1] + box[3] / 2)] : null;
     }
   }
 
   IpcHandler {
     target: "builtinCalendar"
+
+    function focusBarClock(key: string): bool {
+      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      if (!item?.visible) return false;
+      item.forceActiveFocus(Qt.TabFocusReason);
+      return true;
+    }
+
+    function barKeyboard(key: string): string {
+      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      if (!item) return "null";
+      const outline = item.background?.border;
+      const win = item.Window.window;
+      const center = item.mapToGlobal(item.width / 2, item.height / 2);
+      return JSON.stringify({focus: item.activeFocus, tab: item.activeFocusOnTab,
+        windowActive: !!win?.active, windowSize: [win?.width, win?.height], point: [Math.round(center.x), Math.round(center.y)],
+        border: !!outline && outline.width > 0 && outline.color.toString() === item.pluginApi.theme.mPrimary.toString()});
+    }
+
+    function pressBarClock(key: string): bool {
+      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      if (!item || item.Accessible.role !== Accessible.Button) return false;
+      item.Accessible.pressAction();
+      return true;
+    }
+
+    function settingsFullscreen(): bool {
+      const content = examplesFixture.settingsContent();
+      return content?.width === 1920 && content?.height === 1080;
+    }
+
+    function barControl(widget: string, name: string): string {
+      const win = SettingsPanelService.settingsWindow;
+      const content = win?.visible ? win.contentItem : null;
+      if (content?.width !== 1920 || content?.height !== 1080)
+        return "null";
+      const section = examplesFixture.find(content, item => item.visible && item.sectionId === "right" && item.availableWidgets);
+      const picker = editorFixture.find(section, "fixtureBarPicker");
+      const combo = examplesFixture.find(picker, item => !!item.popup);
+      const popup = combo?.popup;
+      if (name === "search")
+        return JSON.stringify(!!examplesFixture.find(popup?.contentItem, item => item.activeFocus && typeof item.cursorPosition === "number"));
+      const row = picker?.searchText === "calendar" && examplesFixture.find(popup?.contentItem, item => item.rowData?.key === widget);
+      const item = name === "picker" ? combo : name === "row" ? row
+        : name === "add" && picker?.currentKey === widget ? editorFixture.find(section, "fixtureBarAdd") : null;
+      return JSON.stringify(item?.enabled ? builtinCalendarFixture.center(win, item) : null);
+    }
+
+    function editState(key: string): string {
+      const win = editorFixture.window();
+      const edit = editorFixture.find(win?.contentItem, "playgroundCodeText");
+      return JSON.stringify({status: editorFixture.engine().libraryStatus(key), tab: win?.openedFile?.text,
+        control: edit?.text, cursor: edit?.cursorPosition, focus: edit?.activeFocus,
+        requestMatches: edit?.request === win?.openedFile?.request,
+        activeMatches: edit?.request === win?.documents?.active,
+        draft: win?.draftState(key), appliedDirectory: editorFixture.engine().appliedDirectory(key)});
+    }
+
+    function libraryControl(key: string, commit: string, name: string): string {
+      const win = editorFixture.window();
+      const drawer = editorFixture.find(win?.contentItem, "playgroundLibraryDrawer");
+      const card = editorFixture.find(drawer, "libraryCard:" + key);
+      const version = editorFixture.find(card, "libraryVersion:" + commit);
+      const item = name === "button" ? editorFixture.find(win?.contentItem, "playgroundLibraryButton")
+        : name === "version" ? version : name === "restore" ? editorFixture.find(version, "libraryRestore") : null;
+      return JSON.stringify(item?.enabled ? builtinCalendarFixture.center(win, item) : null);
+    }
 
     function barClocks(key: string): string {
       return JSON.stringify(["Clock", "plugin:" + key].map(id => {
@@ -28,25 +102,51 @@
     }
 
     function panel(key: string): string {
-      const panel = examplesFixture.panelFor(key);
+      const core = key === "core" ? PanelService.getPanel("clockPanel", Quickshell.screens[0], false) : null;
+      const panel = key === "core" ? (core?.isPanelOpen ? core.panelFeedback.view : null) : examplesFixture.panelFor(key);
       if (!panel?.visible) return "null";
       const card = builtinCalendarFixture.monthCard(key);
       return JSON.stringify({width: panel.width, height: panel.height,
         preferredWidth: panel.contentPreferredWidth, texts: examplesFixture.values(panel, "text"),
         month: card ? [card.calendarYear, card.calendarMonth] : null,
+        monthDate: card?.monthDate ?? (card ? new Date(card.calendarYear, card.calendarMonth, 1) : null),
         range: card ? CalendarLocation.CalendarService._ranges.get(card) : null});
     }
 
     function rangeCount(): int { return CalendarLocation.CalendarService._ranges.size; }
 
-    function clickMonthButton(key: string, control: string): bool {
+    function corePanel(open: bool): bool {
+      const screen = Quickshell.screens[0];
+      const panel = PanelService.getPanel("clockPanel", screen, false);
+      if (!panel) return false;
+      if (panel.isPanelOpen !== open)
+        panel.toggle(BarService.getWidgetWithMetadata("Clock", screen.name)?.instance);
+      return true;
+    }
+
+    function monthButton(key: string, control: string): string {
       const icons = {previous: CalendarCommons.Icon.chevronLeft, today: CalendarCommons.Icon.calendar, next: CalendarCommons.Icon.chevronRight};
-      if (!["previous", "today", "next"].includes(control)) return false;
+      if (!["previous", "today", "next"].includes(control)) return "null";
       const button = examplesFixture.find(builtinCalendarFixture.monthCard(key), item =>
         item.visible && item.enabled && item.icon === icons[control] && typeof item.clicked === "function");
-      if (!button) return false;
-      button.clicked();
-      return true;
+      if (!button) return "null";
+      const local = button.mapToGlobal(button.width / 2, button.height / 2);
+      return JSON.stringify({icon: button.icon, hovering: button.hovering,
+        point: [Math.round(local.x), Math.round(local.y)]});
+    }
+
+    function desktopPreview(key: string): string {
+      const workspace = editorFixture.find(editorFixture.window()?.contentItem, "playgroundWorkspace");
+      for (const island of workspace?.frames.get(key)?.values() ?? []) {
+        if (island.role !== "desktopWidget") continue;
+        const host = editorFixture.find(island, "playgroundSurfaceHost");
+        const item = host?._serving?.contentItem;
+        if (!item) return "null";
+        const rect = item.mapToItem(host, 0, 0, item.width, item.height);
+        return JSON.stringify({item: [item.x, item.y, item.width, item.height],
+          host: [host.width, host.height], rect: [rect.x, rect.y, rect.width, rect.height], clip: host.clip});
+      }
+      return "null";
     }
 
     function admission(key: string): string {

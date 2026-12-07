@@ -6,8 +6,8 @@
           for (let i = 0; i < widgetRepeater.count; ++i) {
             const item = widgetRepeater.itemAt(i)?.item;
             if (item?.visible && item.clockStyle) {
-              const topLeft = item.mapToItem(null, 0, 0);
-              boxes.push([topLeft.x, topLeft.y, item.width, item.height]);
+              const rect = item.mapToItem(null, 0, 0, item.width, item.height);
+              boxes.push([rect.x, rect.y, rect.width, rect.height]);
             }
           }
           return JSON.stringify(boxes);
