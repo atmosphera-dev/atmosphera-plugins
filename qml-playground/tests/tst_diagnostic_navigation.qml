@@ -11,7 +11,7 @@ Item {
   Component {
     id: editorFixture
     Editor.CodeEditor {
-      property var fixtureDocument: ({request: {}, file: "module.js",
+      property var fixtureDocument: ({request: Documents.issueTabToken(), file: "module.js",
         text: Array.from({length: 80}, (_, index) => `// ${index}`).join("\n")})
       width: 280
       height: 160
@@ -19,6 +19,24 @@ Item {
         mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
       document: fixtureDocument
       diagnostic: ({line: 76})
+    }
+  }
+
+  Component {
+    id: editFixture
+    Editor.CodeEditor {
+      property var documentState: Documents.empty()
+      property bool unwrapToken: false
+      signal relayedEdit(var request, string text)
+      width: 280
+      height: 160
+      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
+        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
+      document: documentState.tabs[Documents.activeIndex(documentState)] ?? null
+      diagnostic: null
+      // Model both QVariant signal transports without depending on the Qt patch version.
+      onTextEdited: (request, text) => relayedEdit(unwrapToken ? JSON.parse(JSON.stringify(request)) : request, text)
+      onRelayedEdit: (request, text) => documentState = Documents.edit(documentState, request, text)
     }
   }
 
@@ -34,9 +52,47 @@ Item {
     name: "DiagnosticNavigation"
     when: windowShown
 
+    function test_editSignalKeepsTabModelInSync_data() {
+      return [{tag: "preserved identity", unwrapToken: false}, {tag: "unwrapped copy", unwrapToken: true}];
+    }
+
+    function test_editSignalKeepsTabModelInSync(data) {
+      const editor = createTemporaryObject(editFixture, tests.parent, {unwrapToken: data.unwrapToken});
+      verify(editor);
+      const opened = Documents.select(editor.documentState, "catalog:clock", "Panel.qml", "Clock", "installed");
+      editor.documentState = opened.state;
+      compare(editor.source, null);
+      editor.documentState = Documents.settle(editor.documentState, opened.read, {ok: true, value: "// shipped"});
+      const source = editor.source;
+      verify(source);
+      source.forceActiveFocus();
+      keyClick(Qt.Key_Home);
+      keyClick(Qt.Key_Space);
+      compare(source.text, " // shipped");
+      compare(editor.documentState.tabs[0].text, source.text, "a visible edit must reach the active tab model");
+      compare(editor.source, source);
+
+      source.undo();
+      compare(editor.documentState.tabs[0].text, "// shipped");
+      compare(editor.source, source);
+
+      const refreshed = Documents.refresh(editor.documentState, () => "restored");
+      editor.documentState = Documents.settle(refreshed.state, refreshed.reads[0].read, {ok: true, value: "// restored"});
+      verify(editor.source !== source);
+      source.insert(0, "retired source");
+      compare(editor.documentState.tabs[0].text, "// restored");
+
+      const oldToken = editor.documentState.active;
+      editor.documentState = Documents.close(editor.documentState, oldToken);
+      const reopened = Documents.select(editor.documentState, "catalog:clock", "Panel.qml", "Clock", "installed");
+      editor.documentState = Documents.settle(reopened.state, reopened.read, {ok: true, value: "// reopened"});
+      editor.textEdited(oldToken, "stale edit");
+      compare(editor.documentState.tabs[0].text, "// reopened");
+    }
+
     function test_repeatedSourceReplacementWhileHighlighting() {
-      const first = {request: {}, file: "One.js", text: "const value = 1;\n".repeat(100)};
-      const second = {request: {}, file: "Two.qml", text: "import QtQuick\nItem {\n" + "  Item {}\n".repeat(96) + "}\n"};
+      const first = {request: Documents.issueTabToken(), file: "One.js", text: "const value = 1;\n".repeat(100)};
+      const second = {request: Documents.issueTabToken(), file: "Two.qml", text: "import QtQuick\nItem {\n" + "  Item {}\n".repeat(96) + "}\n"};
       const editor = createTemporaryObject(editorFixture, tests.parent, {fixtureDocument: first});
       verify(editor);
       let source = findChild(editor, "playgroundCodeText");
@@ -93,7 +149,7 @@ Item {
       const editor = createTemporaryObject(editorFixture, tests.parent);
       verify(editor);
       editor.textEdited.connect((request, text) => {
-        verify(request === editor.fixtureDocument.request);
+        verify(Documents.sameTabToken(editor.fixtureDocument.request, request));
         editor.fixtureDocument = Object.assign({}, editor.fixtureDocument, {text});
       });
       const source = findChild(editor, "playgroundCodeText");
@@ -134,9 +190,9 @@ Item {
     }
 
     function test_diagnosticTarget_usesPluginFileAndTabIdentity() {
-      const tab = {key: "catalog:weather", file: "Forecast.js", request: {}};
+      const tab = {key: "catalog:weather", file: "Forecast.js", request: Documents.issueTabToken()};
       const error = {relativeFile: tab.file, line: 5};
-      verify(Documents.diagnosticTarget(tab, tab.key, error) === tab.request);
+      verify(Documents.sameTabToken(tab.request, Documents.diagnosticTarget(tab, tab.key, error)));
       compare(Documents.diagnosticTarget(tab, "catalog:clock", error), null);
       compare(Documents.diagnosticTarget(tab, tab.key, {relativeFile: "Other.js"}), null);
       compare(Documents.diagnosticTarget(null, tab.key, error), null);
