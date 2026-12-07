@@ -10,6 +10,14 @@ install, enable or fork it. Remove a pill or choose **Reset workspace** to clear
 the workspace without changing the installed or edited versions. The saved panel
 action opens Library in the same Playground editor, even if it is already open.
 
+Live previews can read shell state and use regular QML imports and controls.
+Playground checks the selected surface and its reachable local sources before
+loading it. It declines surfaces that change shell state, use `Process` or
+`Quickshell.execDetached`, open their own windows, or load dynamic sources that
+Playground cannot resolve and inspect (such as an opaque Loader URL).
+You can still open those surfaces in the editor. This is a compatibility check
+for trusted plugins, not a sandbox. A preview does not run the plugin's `Main`.
+
 Open **Library** to inspect edited versions, name them, or go back to one.
 Use **Show more installed plugins**, then **Start version history**, to start
 a history without editing.
