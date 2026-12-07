@@ -1,45 +1,93 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Modules/DesktopWidgets/Widgets/DesktopClock.qml.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
+import qs.Commons
+import qs.Modules.DesktopWidgets
+import qs.Widgets
 
-Rectangle {
+DraggableDesktopWidget {
   id: root
 
   required property var pluginApi
   readonly property var theme: pluginApi.theme
-  implicitWidth: Math.max(230 * theme.uiScaleRatio, face.implicitWidth + theme.margin2XL)
-  implicitHeight: face.implicitHeight + theme.margin2XL
-  radius: theme.radiusL
-  color: Qt.alpha(theme.mSurface, theme.opacityHeavy)
+  readonly property var clockSettings: pluginApi.pluginSettings
+
+  readonly property var now: Time.now
+
+  readonly property color clockTextColor: root.theme.resolveColorKey(clockColor)
+  readonly property real fontSize: Math.round(root.theme.fontSizeXXXL * 2.5 * widgetScale)
+  readonly property real widgetOpacity: clockSettings?.opacity ?? 1.0
+  readonly property string clockStyle: clockSettings?.clockStyle ?? "digital"
+  readonly property string clockColor: clockSettings?.clockColor ?? "none"
+  readonly property bool useCustomFont: clockSettings?.useCustomFont ?? false
+  readonly property string customFont: clockSettings?.customFont ?? ""
+  readonly property string format: clockSettings?.format ?? "HH:mm\\nd MMMM yyyy"
+
   Accessible.name: pluginApi.tr("clock")
 
-  SystemClock {
-    id: clock
-    precision: SystemClock.Minutes
+  readonly property real clockContentPadding: Math.round((clockStyle === "minimal" ? root.theme.marginL : root.theme.marginXL) * widgetScale)
+  implicitWidth: contentLoader.item ? Math.round((contentLoader.item.implicitWidth || contentLoader.item.width || 0) + clockContentPadding * 2) : 0
+  implicitHeight: contentLoader.item ? Math.round((contentLoader.item.implicitHeight || contentLoader.item.height || 0) + clockContentPadding * 2) : 0
+  width: implicitWidth
+  height: implicitHeight
+
+  Component {
+    id: nclockComponent
+    NClock {
+      now: root.now
+      clockStyle: root.clockStyle
+      backgroundColor: "transparent"
+      clockColor: clockTextColor
+      progressColor: root.theme.mPrimary
+      opacity: root.widgetOpacity
+      height: Math.round(fontSize * 1.9)
+      width: height
+      hoursFontSize: fontSize * 0.6
+      minutesFontSize: fontSize * 0.4
+      scaleRatio: root.widgetScale
+    }
   }
 
-  ColumnLayout {
-    id: face
-    anchors.fill: parent
-    anchors.margins: root.theme.marginXL
-    spacing: root.theme.marginXXS
+  Component {
+    id: minimalClockComponent
+    ColumnLayout {
+      spacing: -2
+      opacity: root.widgetOpacity
 
-    Text {
-      Layout.fillWidth: true
-      text: Qt.formatTime(clock.date, "hh:mm")
-      color: root.theme.mOnSurface
-      font.pixelSize: 46 * root.theme.uiScaleRatio
-      font.weight: Font.Light
-      font.features: ({ "tnum": 1 })
-    }
+      Repeater {
+        id: clockLines
 
-    Text {
-      Layout.fillWidth: true
-      text: Qt.locale().toString(clock.date, "dddd, MMMM d")
-      color: root.theme.mOnSurfaceVariant
-      font.pointSize: root.theme.fontSizeS
-      elide: Text.ElideRight
+        model: I18n.locale.toString(root.now, root.format.trim()).split("\\n")
+        delegate: NText {
+          required property string modelData
+          required property int index
+
+          visible: text !== ""
+          text: modelData
+          family: root.useCustomFont && root.customFont ? root.customFont : Settings.data.ui.fontDefault
+          pointSize: {
+            if (clockLines.model.length == 1) {
+              return Math.round(root.theme.fontSizeXXL * root.widgetScale);
+            } else {
+              return Math.round((index == 0) ? root.theme.fontSizeXXL * root.widgetScale : root.theme.fontSizeM * root.widgetScale);
+            }
+          }
+          font.weight: root.theme.fontWeightBold
+          color: root.clockTextColor
+          wrapMode: Text.WordWrap
+          Layout.alignment: Qt.AlignHCenter
+        }
+      }
     }
+  }
+
+  Loader {
+    id: contentLoader
+    anchors.centerIn: parent
+    z: 2
+    sourceComponent: clockStyle === "minimal" ? minimalClockComponent : nclockComponent
   }
 }
