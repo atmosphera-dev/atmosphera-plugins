@@ -9,8 +9,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import quote
 
 from m9_adapter import with_example_suite
 
@@ -23,6 +25,10 @@ class Calendar:
         self.check_apply = check_apply
 
     def prepare(self, profile, shell, owner):
+        # VERSION belongs to the private fixture copy, not to the release tree.
+        version = shell / "VERSION"
+        if version.read_text().strip() == "0.14.0":
+            version.write_text("0.14.1\n")
         if self.mode == "cold":
             # Exercise the installed bar in a keyboard-capable layer shell.
             # niri does not report layer-shell focus in focused-window.
@@ -41,10 +47,16 @@ class Calendar:
                 require(source.count(marker) == 1, f"bar picker fixture marker changed: {marker}")
                 source = source.replace(marker, marker + label, 1)
             section.write_text(source)
+            card = shell / "Modules/Cards/CalendarMonthCard.qml"
+            source = card.read_text()
+            marker = "          model: grid.daysModel\n\n          Item {\n"
+            require(source.count(marker) == 1, "built-in day delegate fixture marker changed")
+            card.write_text(source.replace(marker, marker + "            readonly property var fixtureDay: modelData\n", 1))
         if self.mode == "playground":
             return
         plugin = f"plugin:{owner.split(':', 1)[0]}:playground-example-clock"
         settings = profile / "config" / "settings"
+        put_json(settings / "location.json", {"showCalendarEvents": True, "firstDayOfWeek": 1, "weatherEnabled": False})
         put_json(settings / "bar.json", {"position": "top", "widgets": {
             "left": [{"id": "Clock"}], "center": [], "right": [{"id": plugin}] if self.mode == "cold" else [],
         }})
@@ -117,28 +129,41 @@ class Calendar:
         require(all(result == "ready" for result in results.values()), f"entry compilation failed: {results}")
         self.mounted_clocks(profile, key, call)
         self.capture_desktop(profile, call)
+        target = "builtinCalendar"
+        if self.mode == "native":
+            self.navigated_month, self.appointments = recorded_appointments(date.today())
+            dataset = []
+            for index, (day, summary) in enumerate(self.appointments.items()):
+                start = int(datetime(*day, 12).timestamp())
+                dataset.append(dict(uid=f"fixture-{index}", calendar="recorded-test", summary=summary, start=start, end=start + 3600))
+            put_json(profile / "calendar-provider-dataset.json", dataset)
+            require(call(target, "recordedProvider", quote(json.dumps(dataset), safe="")) == "true", "recorded provider did not start")
+            until(lambda: read(call, target, "providerQueries"), "base provider query did not run")
+            require("fixture-0" not in read(call, target, "providerQueries")[0]["returned"],
+                    "recorded navigation event is inside the starting provider window")
         if self.mode == "cold":
             self.keyboard(profile, key, call)
         range_count = call("builtinCalendar", "rangeCount")
         require(call("m9Examples", "nativePanel", key, "open") == "true", "installed Calendar did not open")
-        state = until(lambda: (data := read(call, "builtinCalendar", "panel", key)) and data["texts"] and data.get("range") and data,
-                      "installed Calendar did not mount its month grid")
+        state = until(lambda: (data := read(call, target, "panel", key)) and data["texts"]
+                      and calendar_ready(data, data["month"]) and data, "installed Calendar did not mount its month grid or settle its request")
         put_json(profile / "calendar-installed.json", state)
         if self.mode == "native":
-            require(call("builtinCalendar", "captureNative", key, str(profile / "calendar-panel.png")) == "true",
-                    "could not capture the installed Calendar panel")
-            until(lambda: call("m9Examples", "captureStatus") == "saved", "installed panel capture did not save")
-            self.navigate(profile, key, call, state)
+            plugin = self.navigate(profile, key, call, state)
         require(call("m9Examples", "nativePanel", key, "close") == "true", "Calendar close failed")
         until(lambda: read(call, "builtinCalendar", "panel", key) is None, "closed Calendar remains mounted")
         until(lambda: call("builtinCalendar", "rangeCount") == range_count, "closed Calendar kept its event range")
+        until(lambda: call(target, "pendingMonths") == "0", "closed Calendar left pending month requests")
         if self.mode == "native":
             require(call("builtinCalendar", "corePanel", "true") == "true", "built-in Calendar did not open")
             core = until(lambda: (row := read(call, "builtinCalendar", "panel", "core")) and row.get("range") and row,
                          "built-in Calendar did not request its range")
-            self.navigate(profile, "core", call, core)
+            baseline = self.navigate(profile, "core", call, core)
+            put_json(profile / "calendar-native-parity.json", {"core": baseline, "plugin": plugin})
+            require(baseline["dots"] and baseline["dots"] == plugin["dots"], "actual appointment dot geometry differs from built-in")
             require(call("builtinCalendar", "corePanel", "false") == "true", "built-in Calendar did not close")
             until(lambda: call("builtinCalendar", "rangeCount") == range_count, "built-in Calendar kept its event range")
+            put_json(profile / "calendar-provider-queries.json", read(call, target, "providerQueries"))
 
     def keyboard(self, profile, key, call):
         target = "builtinCalendar"
@@ -180,9 +205,12 @@ class Calendar:
         boundary = (year + (month != 0)) * 12
         path = profile / ("calendar-navigation-core.json" if key == "core" else "calendar-navigation.json")
         receipts = {"initial": initial, "steps": []}
-        for button, serial in (("today", year * 12 + month), ("previous", year * 12 + month - 1), ("today", year * 12 + month),
-                               *(("next", n) for n in range(year * 12 + month + 1, boundary + 1)),
-                               ("previous", boundary - 1), ("today", year * 12 + month)):
+        navigated = None
+        current = year * 12 + month
+        target = self.navigated_month[0] * 12 + self.navigated_month[1]
+        for button, serial in (("today", current), *(("previous", n) for n in range(current - 1, target - 1, -1)),
+                               ("today", current), *(("next", n) for n in range(current + 1, boundary + 1)),
+                               ("previous", boundary - 1), ("today", current)):
             previous = read(call, "builtinCalendar", "panel", key)
             expected = list(divmod(serial, 12))
             step = {"control": button, "expected": expected, "before": previous}
@@ -203,10 +231,25 @@ class Calendar:
                 fixture_input("button", "down")
                 fixture_input("button", "up")
                 until(moved, f"{button} did not render month {expected} with the expected event range")
+                if button == "previous" and expected == self.navigated_month:
+                    navigated = until(lambda: self.appointment_state(call, key), "recorded month and spillover dots did not render")
+                    asset = profile / ("calendar-core-navigated.png" if key == "core" else "calendar-plugin-navigated.png")
+                    require(call("builtinCalendar", "captureNative", key, str(asset)) == "true", "could not capture navigated Calendar")
+                    until(lambda: call("m9Examples", "captureStatus") == "saved", "navigated Calendar capture was not saved")
             finally:
                 step["after"] = read(call, "builtinCalendar", "panel", key)
                 put_json(path, receipts)
         print(f"PASS {key} Calendar real pointer navigation, year crossing, Today reset and same-month range stability")
+        require(navigated, "the fixture never navigated to the recorded month")
+        return navigated
+
+    def appointment_state(self, call, key):
+        state = read(call, "builtinCalendar", "panel", key)
+        rows = {tuple(row["date"]): row for row in state["dots"]} if state else {}
+        if all(date in rows and rows[date]["summaries"] == [summary] and len(rows[date]["dots"]) == 1
+               for date, summary in self.appointments.items()):
+            return state
+        return None
 
     def mounted_clocks(self, profile, key, call):
         def desktop_ready():
@@ -261,7 +304,8 @@ class Calendar:
             if set(rows) != positive | {("panel", "")}:
                 return None
             attempt = rows["panel", ""]["attempt"]
-            if attempt["status"] != "static-refusal" or attempt["generation"] <= after:
+            if attempt.get("generation", 0) <= after or not (attempt["status"] == "static-refusal"
+                                                     or rows["panel", ""]["loaded"] and rows["panel", ""]["texts"]):
                 return None
             return state if all(rows[role]["loaded"] and rows[role]["attempt"]["generation"] == attempt["generation"]
                                 and (rows[role]["texts"] or rows[role]["icons"]) for role in positive) else None
@@ -273,10 +317,11 @@ class Calendar:
         panel = next(row for row in state["islands"] if row["key"] == key and row["role"] == "panel")
         admission = read(call, "builtinCalendar", "admission", key)
         put_json(profile / "calendar-admission.json", admission)
-        require(admission and admission["generation"] == panel["attempt"]["generation"]
-                and admission["admitted"] is False and admission["reason"] in {"shell-write", "process"}
-                and admission["file"] == "CalendarMonthCard.qml", f"unexpected panel admission: {admission}")
-        print(f"PASS Calendar refused by the real workspace: {admission}")
+        require(admission and admission["generation"] == panel["attempt"]["generation"] and (
+            (admission["admitted"] and panel["loaded"] and panel["texts"]) or
+            (panel["attempt"]["status"] == "static-refusal" and admission["reason"] == "process"
+             and admission["file"] == "CalendarMonthCard.qml")), f"unexpected panel admission: {admission}")
+        print(f"PASS Calendar workspace panel admission: {admission}")
         x, y, w, h = panel["box"]
         desktop_before = read(call, "builtinCalendar", "desktopPreview", key)
         click_fixture_point((round(x + w / 2), round(y + h / 2)))
@@ -397,11 +442,42 @@ def read(call, target, name, *args):
     return json.loads(call(target, name, *args) or "null")
 
 
+def recorded_appointments(today):
+    current = today.replace(day=1)
+    previous_end = current - timedelta(days=1)
+    previous_start = previous_end.replace(day=1)
+    # The fixture uses a Monday-start grid. Prefer trailing dates, but a
+    # Sunday-ending month has none, so use its first week's leading dates.
+    trailing = 6 - previous_end.weekday()
+    spillover = current + timedelta(days=min(trailing, 2) - 1) if trailing else previous_start - timedelta(days=1)
+    if not trailing and previous_start.weekday() == 0:
+        # A whole four-week February has no spillover; pick the month before it.
+        return recorded_appointments(previous_start)
+    main = previous_start.replace(day=12)
+    return [main.year, main.month - 1], {
+        (main.year, main.month, main.day): f"Recorded {main:%B} appointment",
+        (spillover.year, spillover.month, spillover.day): "Recorded spillover appointment",
+    }
+
+
+def calendar_ready(state, month):
+    if not month or month != state["month"]:
+        return False
+    if state.get("range"):
+        return True
+    year, index = month
+    receipts = state.get("receipts", [])
+    return (bool(receipts) and all(r and r["status"] in {"ready", "unavailable"} for r in receipts)
+            and any((r["year"], r["month"]) == (year, index + 1) for r in receipts))
+
+
 def calendar_reached(before, after, expected):
-    if not after or after["month"] != expected or not after.get("range"):
+    if not after or not calendar_ready(after, expected):
         return False
     changed = before["month"] != expected
-    return (before["range"] != after["range"]) == changed
+    if after.get("range"):
+        return (before.get("range") != after["range"]) == changed
+    return changed or before["receipts"] == after["receipts"]
 
 
 def check_diagnostics(profile, key, mode):

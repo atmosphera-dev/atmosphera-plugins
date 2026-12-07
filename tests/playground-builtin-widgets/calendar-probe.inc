@@ -12,6 +12,43 @@
       const box = editorFixture.box(win, item);
       return box ? [Math.round(box[0] + box[2] / 2), Math.round(box[1] + box[3] / 2)] : null;
     }
+
+    function dots(card, builtIn) {
+      const grid = examplesFixture.find(card, item => builtIn ? !!item.daysModel : item.columns === 7 && item.children.some(child => child.events !== undefined));
+      const rows = [];
+      for (const cell of grid?.children ?? []) {
+        const tile = cell.children?.[0];
+        const row = tile?.children.find(item => item.spacing === 2);
+        if (!row?.visible) continue;
+        const d = builtIn ? cell.fixtureDay : cell.modelData;
+        if (!d) continue;
+        const date = builtIn ? new Date(d.year, d.month, d.day) : d;
+        const pos = tile.mapToItem(card, 0, 0);
+        const events = builtIn ? grid.parent.getEventsForDate(d.year, d.month, d.day) : cell.events;
+        rows.push({date: [date.getFullYear(), date.getMonth() + 1, date.getDate()],
+          summaries: events.map(event => event.summary),
+          tile: [pos.x, pos.y, tile.width, tile.height],
+          dots: row.children.filter(dot => dot.visible && dot.width === 4 && dot.height === 4).map(dot => {
+            const offset = dot.mapToItem(tile, 0, 0);
+            return [offset.x, offset.y, dot.width, dot.height, String(dot.color)];
+          })});
+      }
+      return rows;
+    }
+  }
+
+  QtObject {
+    id: recordedCalendarProvider
+    property var dataset: []
+    property var queries: []
+
+    function loadEvents(ahead, behind, callback, now) {
+      const start = now - behind * 86400000;
+      const end = now + ahead * 86400000;
+      const result = dataset.filter(row => row.end * 1000 > start && row.start * 1000 < end);
+      queries = [...queries, {ahead, behind, now, start, end, returned: result.map(row => row.uid)}];
+      Qt.callLater(() => callback(result, ""));
+    }
   }
 
   IpcHandler {
@@ -110,10 +147,24 @@
         preferredWidth: panel.contentPreferredWidth, texts: examplesFixture.values(panel, "text"),
         month: card ? [card.calendarYear, card.calendarMonth] : null,
         monthDate: card?.monthDate ?? (card ? new Date(card.calendarYear, card.calendarMonth, 1) : null),
-        range: card ? CalendarLocation.CalendarService._ranges.get(card) : null});
+        dots: card ? builtinCalendarFixture.dots(card, key === "core") : [],
+        receipts: key === "core" ? [] : (card?.children ?? []).filter(child => child._receipt !== undefined && child.visible).map(child => child._receipt),
+        range: card && key === "core" ? CalendarLocation.CalendarService._ranges.get(card) : null});
     }
 
     function rangeCount(): int { return CalendarLocation.CalendarService._ranges.size; }
+
+    function pendingMonths(): int { return CalendarLocation.CalendarService._monthRequests.size; }
+
+    function recordedProvider(data: string): bool {
+      recordedCalendarProvider.dataset = JSON.parse(decodeURIComponent(data));
+      CalendarLocation.CalendarService.dataProvider = recordedCalendarProvider;
+      CalendarLocation.CalendarService.available = true;
+      CalendarLocation.CalendarService.loadEvents();
+      return true;
+    }
+
+    function providerQueries(): string { return JSON.stringify(recordedCalendarProvider.queries); }
 
     function corePanel(open: bool): bool {
       const screen = Quickshell.screens[0];
@@ -159,7 +210,8 @@
     }
 
     function captureNative(key: string, path: string): bool {
-      const panel = examplesFixture.panelFor(key);
+      const core = key === "core" ? PanelService.getPanel("clockPanel", Quickshell.screens[0], false) : null;
+      const panel = key === "core" ? core?.panelFeedback.view : examplesFixture.panelFor(key);
       if (!panel?.visible) return false;
       examplesFixture.captureStatus = "pending";
       return panel.grabToImage(result => {
