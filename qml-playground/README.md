@@ -1,11 +1,14 @@
 # QML Playground
 
-Use the **QML Playground** window action in the action picker to open the
-workspace. Use **Add a plugin** to find an installed plugin by name. Adding one
-does not install, enable or fork it. Remove a pill or choose **Reset workspace**
-to clear the workspace without changing the installed or edited versions.
-The saved panel action opens Library in the same Playground editor, even if
-the editor is already open. The separate Playground action toggles the window.
+After installing the plugin, add **QML Playground** under **Settings > Bar**.
+Click its terminal icon to open or close the editor. You can also use the
+**QML Playground** action in **Settings > Hot Corners**, or run
+`atmosphera ipc plugin:qml-playground toggle`.
+
+Use **Add a plugin** to find an installed plugin by name. Adding one does not
+install, enable or fork it. Remove a pill or choose **Reset workspace** to clear
+the workspace without changing the installed or edited versions. The saved panel
+action opens Library in the same Playground editor, even if it is already open.
 
 Open **Library** to inspect edited versions, name them, or go back to one.
 Use **Show more installed plugins**, then **Start version history**, to start
