@@ -226,6 +226,7 @@ class Code:
                 self.ends[stack.pop()] = i
         if stack:
             raise Refused("unknown", file)
+        self.starts = {end: start for start, end in self.ends.items()}
 
     def __getitem__(self, index):
         return self.tokens[index][1] if 0 <= index < len(self.tokens) else ""
@@ -260,30 +261,37 @@ class Code:
             if WORD.fullmatch(self[i]) and self[i + 1] == ":":
                 yield self[i], i + 2, self.expression_end(i + 2, self.ends[body])
 
-    def reference(self, start, values):
-        """Resolve simple member paths, including constant index names."""
-        if not WORD.fullmatch(self[start]):
-            return (), start
-        head = values.get(self[start], (self[start],))
-        ref = list(head if isinstance(head, tuple) else ())
-        i = start + 1
+    def alternatives(self, start, values):
+        """Simple values and symbolic member paths, including grouped receivers."""
+        literal = string_literal(self[start])
+        if literal is not None:
+            options, i = {literal}, start + 1
+        elif self[start] == "(":
+            i = self.ends[start] + 1
+            options = self.value(start + 1, i - 1, values)
+        elif WORD.fullmatch(self[start]):
+            options, i = values.get(self[start], {(self[start],)}), start + 1
+        else:
+            return {()}, start
         while True:
             if self[i] == "?." and self[i + 1] == "[":
                 i += 1
             if self[i] in {".", "?."} and WORD.fullmatch(self[i + 1]):
-                ref.append(self[i + 1])
+                names = {self[i + 1]}
                 i += 2
             elif self[i] == "[":
                 close = self.ends[i]
-                name = self.literal(i + 1, values) if close == i + 2 else None
-                ref.append(name)
+                names = {value if isinstance(value, str) else None
+                         for value in self.value(i + 1, close, values)}
                 i = close + 1
             else:
-                return tuple(ref) if head else (), i
+                return options, i
+            options = {ref + (name,) if isinstance(ref, tuple) and ref else ()
+                       for ref in options for name in names}
 
-    def literal(self, index, values):
-        value = values.get(self[index])
-        return value if isinstance(value, str) else string_literal(self[index])
+    def references(self, start, values):
+        options, end = self.alternatives(start, values)
+        return (ref for ref in options if isinstance(ref, tuple) and ref), end
 
     def declaration_name(self, start):
         index = start + 1
@@ -301,22 +309,16 @@ class Code:
 
     def value(self, start, end, values):
         """A simple alias, not the result of a call, copy or computation."""
-        if start + 1 == end:
-            literal = self.literal(start, values)
-            if literal is not None:
-                return literal
-        ref, stop = self.reference(start, values)
-        return ref if stop == end else ()
+        options, stop = self.alternatives(start, values)
+        return options if stop == end else {()}
 
     def source_literals(self, start, end, values):
         while self[start] == "(" and self.ends[start] == end - 1:
             start, end = start + 1, end - 1
-        if start + 1 == end:
-            literal = self.literal(start, values)
-            if literal is not None:
-                return [literal]
-        ref, stop = self.reference(start, values)
-        if ref == ("Qt", "resolvedUrl") and self[stop] == "(" and self.ends[stop] == end - 1:
+        options, stop = self.alternatives(start, values)
+        if stop == end and all(isinstance(value, str) for value in options):
+            return sorted(options)
+        if options == {("Qt", "resolvedUrl")} and self[stop] == "(" and self.ends[stop] == end - 1:
             return self.source_literals(stop + 1, end - 1, values)
         questions = 0
         first = None
@@ -331,6 +333,98 @@ class Code:
                     return (self.source_literals(first + 1, i, values) +
                             self.source_literals(i + 1, end, values))
         raise Refused("unknown", self.file)
+
+    def object_type(self, start):
+        """Read a QML type name independently of JavaScript bindings."""
+        end = start + 1
+        while self[end] == "." and WORD.fullmatch(self[end + 1]):
+            end += 2
+        if TYPE.fullmatch(self[end - 1]) and self[end] == "{":
+            return tuple(self[i] for i in range(start, end, 2)), end
+        return None, end
+
+    def qml_objects(self, resolve):
+        """Index object bodies and IDs before evaluating any member expressions."""
+        objects = {}
+
+        def collect(start, end, ids, component_children=False):
+            # Only direct object declarations and object lists: JS groups are
+            # skipped by level(), so their identifiers cannot become QML IDs.
+            for i in self.level(start, end):
+                if self[i] == "[" and self[i - 1] == ":":
+                    collect(i + 1, self.ends[i], ids, component_children)
+                if not WORD.fullmatch(self[i]) or self[i - 1] == ".":
+                    continue
+                ref, body = self.object_type(i)
+                if ref is None:
+                    continue
+                origin = resolve(ref)
+                scope = ids.new_child() if component_children or self[i - 3] == "component" and self[i - 1] == ":" else ids
+                objects[body] = origin, scope
+                for field, first, stop in self.bindings(body):
+                    if field == "id" and first + 1 == stop:
+                        scope[self[first]] = {("<loader>",)} if applies(*origin[:2], LOADERS) else {()}
+                module, name, members = origin
+                collect(body + 1, self.ends[body], scope,
+                        not members and name == "Component" and module in {"", "QtQuick", "QtQml"})
+
+        collect(0, len(self.tokens), ChainMap({}))
+        return objects
+
+    def ordered_block(self, body):
+        """Plain statement blocks execute in the enclosing statement order."""
+        previous = self[body - 1]
+        return previous in {"{", ";", "}"} or (
+            WORD.fullmatch(previous) and previous not in {"else", "try", "finally", "do"}
+            and self.tokens[body][0] != self.tokens[body - 1][0]
+        )
+
+    def object_defaults(self, body):
+        """Direct property declarations are visible regardless of QML field order."""
+        defaults = {}
+        for i in self.level(body + 1, self.ends[body]):
+            if self[i] == "property":
+                name = self.declaration_name(i)
+                if WORD.fullmatch(self[name]):
+                    end = self.expression_end(name + 2, self.ends[body])
+                    value = string_literal(self[name + 2]) if self[name + 1] == ":" and end == name + 3 else None
+                    defaults[self[name]] = {value} if value is not None else {()}
+        return defaults
+
+
+class Bindings:
+    """Nearest lexical binding, separate from the current QML component's IDs."""
+
+    def __init__(self, parent=None, ids=None, ordered=False, initial=None):
+        self.parent = parent
+        self.ids = ids if ids is not None else parent.ids if parent else {}
+        self.ordered = ordered
+        self.local = {} if initial is None else initial
+
+    def get(self, name, default):
+        scope = self
+        while scope:
+            if name in scope.local:
+                return scope.local[name]
+            scope = scope.parent
+        return self.ids.get(name, default)
+
+    def binding(self, name):
+        scope = self
+        while scope and name not in scope.local:
+            scope = scope.parent
+        return scope
+
+    def assign(self, name, options, ordered):
+        scope = self
+        while scope:
+            if name in scope.local:
+                # If a control-flow edge can skip the write, retain both
+                # options. This is not an interpreter or a sandbox.
+                scope.local[name] = options if ordered else scope.local[name] | options
+                return
+            ordered = ordered and scope.ordered
+            scope = scope.parent
 
 
 class Inspector:
@@ -452,13 +546,17 @@ class Inspector:
             if module in {"", "QtQuick.Controls"} and name in POPUP_TYPES and field == "popupType":
                 for i in range(start, end):
                     if code[i - 1] not in {".", "?."} and WORD.fullmatch(code[i]):
-                        popup_module, popup, mode = resolve(code.reference(i, values)[0])
-                        if (popup_module in {"", "QtQuick.Controls"} and popup in POPUP_TYPES
-                                and mode and mode[0] in {"Window", "Native"}):
-                            raise Refused("window", file)
+                        for ref in code.references(i, values)[0]:
+                            popup_module, popup, mode = resolve(ref)
+                            if (popup_module in {"", "QtQuick.Controls"} and popup in POPUP_TYPES
+                                    and mode and mode[0] in {"Window", "Native"}):
+                                raise Refused("window", file)
             if applies(module, name, WRITE_HOSTS) and field == "target":
-                if shell_singleton(*resolve(code.reference(start, values)[0])[:2]):
-                    raise Refused("shell-write", file)
+                self.inspect_write_target(code, start, values, resolve)
+
+    def inspect_write_target(self, code, start, values, resolve):
+        if any(shell_singleton(*resolve(ref)[:2]) for ref in code.references(start, values)[0]):
+            raise Refused("shell-write", code.file)
 
     def inspect_reference(self, code, start, end, origin, values, resolve, raw_ref):
         module, name, members = origin
@@ -471,7 +569,8 @@ class Inspector:
         if name == "Process" and module in {"", "Quickshell.Io"} and (previous == "new" or called):
             raise Refused("process", file)
         if shell_singleton(module, name) and members:
-            if previous in {"++", "--", "delete"} or following in ASSIGNMENTS:
+            rebinds = end == start + 1 and values.binding(code[start]) is not None
+            if not rebinds and (previous in {"++", "--", "delete"} or following in ASSIGNMENTS):
                 raise Refused("shell-write", file)
             if called and shell_mutator(name, members):
                 raise Refused("shell-write", file)
@@ -480,8 +579,7 @@ class Inspector:
         if name in {"Object", "Reflect"} and not module and members and members[0] in {
             "assign", "defineProperty", "defineProperties", "deleteProperty", "set", "setPrototypeOf", "freeze", "seal", "preventExtensions",
         }:
-            if shell_singleton(*resolve(code.reference(call + 1, values)[0])[:2]):
-                raise Refused("shell-write", file)
+            self.inspect_write_target(code, call + 1, values, resolve)
         if not module and name == "globalThis" and members:
             name, *members = members
         if not module and not members and name in {"eval", "Function", "import"}:
@@ -495,49 +593,55 @@ class Inspector:
     def inspect_code(self, code, scopes, aliases, qml):
         inline = {code[i + 1] for i, (_, token) in enumerate(code.tokens)
                   if token == "component" and code[i + 2] == ":"}
-        values = ChainMap({})
-        object_bodies = {}
+        values = Bindings()
         function_params = {}
         scope_ends = []
 
         def resolve(ref):
             return self.symbol_origin(ref, code.file, scopes, aliases, inline)
 
+        object_bodies = code.qml_objects(resolve) if qml else {}
         for i, (_, token) in enumerate(code.tokens):
             if scope_ends and i == scope_ends[-1]:
                 scope_ends.pop()
-                values = values.parents
+                values = values.parent
             if token == "{":
-                values = values.new_child(function_params.get(i, {}))
                 scope_ends.append(code.ends[i])
                 if i in object_bodies:
-                    origin = object_bodies[i]
-                    for field, start, end in code.bindings(i):
-                        if field == "id" and start + 1 == end:
-                            values.setdefault(code[start], ("<loader>",) if applies(*origin[:2], LOADERS) else ())
+                    origin, ids = object_bodies[i]
+                    values = Bindings(values, ids=ids, initial=code.object_defaults(i))
                     self.inspect_object(code, i, origin, values, resolve)
+                else:
+                    values = Bindings(values, ordered=code.ordered_block(i), initial=function_params.get(i))
             elif token == "function" and WORD.fullmatch(code[i + 1]) and code[i + 2] == "(":
-                values[code[i + 1]] = ()
+                values.local[code[i + 1]] = {()}
                 params = code.ends[i + 2]
-                function_params[params + 1] = {code[j]: () for j in code.level(i + 3, params)
+                function_params[params + 1] = {code[j]: {()} for j in code.level(i + 3, params)
                                                if code[j - 1] in {"(", ","} and WORD.fullmatch(code[j])}
             elif token in {"var", "let", "const", "property"}:
                 j = code.declaration_name(i)
                 if WORD.fullmatch(code[j]):
-                    values[code[j]] = (code.value(j + 2, code.expression_end(j + 2, scope_ends[-1] if scope_ends else len(code.tokens)), values)
-                                       if code[j + 1] in {"=", ":"} else ())
+                    limit = scope_ends[-1] if scope_ends else len(code.tokens)
+                    values.local[code[j]] = (code.value(j + 2, code.expression_end(j + 2, limit), values)
+                                             if code[j + 1] in {"=", ":"} else {()})
             if not WORD.fullmatch(token) or code[i - 1] in {".", "?.", "function"} or code[i + 1] == ":":
                 continue
-            ref, end = code.reference(i, values)
-            # Bare labels, declaration names and strings do not identify a QML object.
-            object_type = qml and code[end] == "{" and TYPE.fullmatch(code[end - 1])
-            if not object_type and ref == (token,) and code[end] not in {"(", "?."}:
-                continue
-            if object_type:
-                object_bodies[end] = resolve(ref)
-            self.inspect_reference(code, i, end, resolve(ref), values, resolve, ref)
-            if ref == ("<loader>", "source") and code[end] == "=":
-                self.inspect_sources(code, end + 1, code.expression_end(end + 1, scope_ends[-1]), values)
+            limit = scope_ends[-1] if scope_ends else len(code.tokens)
+            refs, end = code.references(i, values)
+            for ref in refs:
+                if ref != (token,) or code[end] in {"(", "?."}:
+                    self.inspect_reference(code, i, end, resolve(ref), values, resolve, ref)
+                if ref == ("<loader>", "source") and code[end] == "=":
+                    self.inspect_sources(code, end + 1, code.expression_end(end + 1, limit), values)
+            assignment = code[i + 1]
+            previous = code[i - 1]
+            if assignment in ASSIGNMENTS and previous not in {"let", "const", "var"}:
+                ordered = previous in {"{", "}", ";"} or i == 0 or (
+                    i > 0 and code.tokens[i][0] != code.tokens[i - 1][0]
+                    and previous not in {"else", ")", "&&", "||", "??", "?", ":", "=>"}
+                )
+                options = code.value(i + 2, code.expression_end(i + 2, limit), values) if assignment == "=" else {()}
+                values.assign(token, options, ordered)
 
     def inspect_text(self, text, file, base_dir, qml):
         imports, tokens = split_imports(source_tokens(text, file), file)

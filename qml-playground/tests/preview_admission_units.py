@@ -129,6 +129,67 @@ class PreviewAdmissionTests(unittest.TestCase):
                 self.write("Panel.qml", f"import QtQuick\nimport qs.Commons as Common\nItem {{ {body} }}")
                 self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
 
+    def test_review_receiver_reassignment(self):
+        cases = (
+            ('let target = {}; { target = Common.Settings.data; } target.mark = 1', False),
+            ('let target = Common.Settings.data; { target = {}; } target.mark = 1', True),
+            ('let target = {}; { let target = Common.Settings.data; } target.mark = 1', True),
+            ('let target = Common.Settings.data; if (flag) { target = {}; } target.mark = 1', False),
+            ('let target = Common.Settings.data; const neverCalled = () => { target = {}; }; target.mark = 1', False),
+        )
+        for body, admitted in cases:
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nimport qs.Commons as Common\nItem {{ Component.onCompleted: {{ {body}; }} }}")
+                self.assertEqual(self.inspect(), (True, "", "") if admitted else (False, "shell-write", "Panel.qml"))
+
+    def test_review_grouped_target(self):
+        for body in ('Binding { target: ((Common.Settings.data)); property: "mark"; value: 1 }',
+                     'Component.onCompleted: Object.assign((Common.Settings.data), {mark: 1})',
+                     'Component.onCompleted: Reflect.set(((Common.Settings.data)), "mark", 1)'):
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nimport qs.Commons as Common\nItem {{ {body} }}")
+                self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_review_loader_id_scope(self):
+        self.write("Card.qml", "import QtQuick\nItem {}")
+        cases = (
+            ('Loader { id: card } Component.onCompleted: card.setSource("Gone.qml")', False),
+            ('Item { Component.onCompleted: card.source = "Gone.qml" } Loader { id: card }', False),
+            ('Component { Item { Loader { id: card } } } Item { id: card; function setSource(name) {} } Component.onCompleted: card.setSource("Gone.qml")', True),
+            ('component Shelf: Item { Loader { id: card } } Item { id: card; function setSource(name) {} } Component.onCompleted: card.setSource("Gone.qml")', True),
+            ('Loader { id: card } component Shelf: Item { Item { id: card; function setSource(name) {} } Component.onCompleted: card.setSource("Gone.qml") }', True),
+            ('Loader { id: card } Component { Item { Component.onCompleted: card.setSource("Gone.qml") } }', False),
+            ('Loader { id: card } Component.onCompleted: { const card = {setSource: function(name) {}}; card.setSource("Gone.qml"); }', True),
+            ('Loader { id: card } Component.onCompleted: card.setSource("Card.qml")', True),
+        )
+        for body, admitted in cases:
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nItem {{ {body} }}")
+                self.assertEqual(self.inspect(), (True, "", "") if admitted else (False, "unknown", "Panel.qml"))
+
+    def test_review_url_reassignment(self):
+        self.write("Card.qml", "import QtQuick\nItem {}")
+        for body, admitted in (
+            ('let url = "Gone.qml"; { url = "Card.qml"; }', True),
+            ('let url = "Card.qml"; url = unknownUrl;', False),
+            ('let url = "Card.qml"; url = "Gone.qml";', False),
+            ('let url = "Card.qml"; { let url = "Gone.qml"; }', True),
+            ('let url = "Card.qml"; if (flag) { url = "Gone.qml"; }', False),
+        ):
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nItem {{ Component.onCompleted: {{ {body} Qt.createComponent(url); }} }}")
+                self.assertEqual(self.inspect(), (True, "", "") if admitted else (False, "unknown", "Panel.qml"))
+
+    def test_review_forward_loader_literal_and_string_member(self):
+        self.write("Card.qml", "import QtQuick\nItem {}")
+        self.write("Panel.qml", '''import QtQuick
+            Loader {
+                source: cardFile
+                readonly property string cardFile: "Card.qml"
+                property var head: cardFile[0]
+            }''')
+        self.assertEqual(self.inspect(), (True, "", ""))
+
     def test_implicit_components_and_singletons_are_inspected(self):
         self.write("Panel.qml", "import QtQuick\nCard { objectName: Knobs.name }")
         self.write("Card.qml", "import QtQuick\nItem {}")
