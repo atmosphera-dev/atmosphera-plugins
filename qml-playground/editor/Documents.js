@@ -1,5 +1,17 @@
 .pragma library
 
+let lastTabToken = 0;
+
+function issueTabToken() {
+  // QML can copy JS objects through QVariant; a tab's identity travels by value.
+  // Keep the serial outside the tab state so closing or resetting cannot reuse it.
+  return `tab:${++lastTabToken}`;
+}
+
+function sameTabToken(expected, received) {
+  return typeof expected === "string" && expected !== "" && expected === received;
+}
+
 function empty() {
   return {tabs: [], active: null};
 }
@@ -10,7 +22,7 @@ function select(state, key, file, plugin, revision) {
   if (previous && (!previous.failed || previous.read))
     return {state: {tabs: state.tabs, active: previous.request}, read: null};
 
-  const request = previous?.request ?? {};
+  const request = previous?.request ?? issueTabToken();
   const read = {};
   const tab = {key, file, plugin, request, read, revision, loading: true};
   const tabs = state.tabs.slice();
@@ -43,21 +55,24 @@ function settle(state, read, result) {
 }
 
 function edit(state, request, text) {
-  const index = state.tabs.findIndex(tab => tab.request === request && tab.text !== undefined);
-  if (index < 0 || request !== state.active || state.tabs[index].text === text)
+  if (!sameTabToken(state.active, request))
+    return state;
+  const index = activeIndex(state);
+  const tab = state.tabs[index];
+  if (!tab || tab.text === undefined || tab.text === text)
     return state;
   const tabs = state.tabs.slice();
   // A refresh started before this edit can no longer replace it.
-  tabs[index] = Object.assign({}, tabs[index], {text, read: null});
+  tabs[index] = Object.assign({}, tab, {text, read: null});
   return {tabs, active: request};
 }
 
 function close(state, request) {
-  return removeTabs(state, tab => tab.request === request);
+  return removeTabs(state, tab => sameTabToken(tab.request, request));
 }
 
 function activeIndex(state) {
-  return state.tabs.findIndex(tab => tab.request === state.active);
+  return state.tabs.findIndex(tab => sameTabToken(tab.request, state.active));
 }
 
 function removePlugin(state, key) {
