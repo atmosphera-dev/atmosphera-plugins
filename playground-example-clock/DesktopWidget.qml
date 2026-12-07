@@ -5,10 +5,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Modules.DesktopWidgets
 import qs.Widgets
 
-DraggableDesktopWidget {
+PluginDesktopWidget {
   id: root
 
   required property var pluginApi
@@ -16,10 +15,6 @@ DraggableDesktopWidget {
   // The desktop settings editor owns the placement record, not the plugin's
   // generic preference store. The native loader injects it as widgetData.
   readonly property var clockSettings: widgetData
-  // A preview has no desktop viewport; its host already places the tile.
-  defaultX: desktopViewport ? 100 : 0
-  defaultY: desktopViewport ? 100 : 0
-
   readonly property var now: Time.now
 
   readonly property color clockTextColor: root.theme.resolveColorKey(clockColor)

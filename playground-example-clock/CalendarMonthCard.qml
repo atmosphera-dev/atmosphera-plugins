@@ -6,7 +6,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Services.Location
 import qs.Services.System
 import qs.Widgets
 import "Calendar.js" as Calendar
@@ -15,14 +14,14 @@ import "Calendar.js" as Calendar
 NBox {
   id: root
   required property var theme
-  required property var tooltipApi
+  required property var pluginApi
   color: theme.mSurfaceVariant
   radius: theme.radiusM
   border.color: theme.boxBorderColor
   border.width: theme.borderS
   HostTooltip {
     id: tooltip
-    api: root.tooltipApi
+    api: root.pluginApi
   }
   Layout.fillWidth: true
   implicitHeight: calendarContent.implicitHeight + theme.margin2M
@@ -43,22 +42,33 @@ NBox {
     return duration === 86400 && isAtMidnight;
   }
 
-  function requestVisibleEvents() {
-    if (visible) {
-      const first = new Date(calendarYear, calendarMonth, 1);
-      const end = new Date(calendarYear, calendarMonth + 1, 1);
-      first.setDate(first.getDate() - 30);
-      end.setDate(end.getDate() + 30);
-      CalendarService.setEventRange(root, first, end);
-    } else {
-      CalendarService.clearEventRange(root);
-    }
+  // Distinct origins let the host serve any visible spillover dates without
+  // superseding the main month's request. Each day reads only its own month.
+  CalendarAppointments {
+    id: previousMonth
+    pluginApi: root.pluginApi
+    monthDate: Calendar.shiftMonth(root.days[0], 0)
+    visible: Settings.data.location.showCalendarEvents && monthDate.getMonth() !== root.calendarMonth
   }
 
-  onMonthDateChanged: Qt.callLater(root.requestVisibleEvents)
-  onVisibleChanged: Qt.callLater(root.requestVisibleEvents)
-  Component.onCompleted: requestVisibleEvents()
-  Component.onDestruction: CalendarService.clearEventRange(root)
+  CalendarAppointments {
+    id: currentMonth
+    pluginApi: root.pluginApi
+    monthDate: root.monthDate
+    visible: Settings.data.location.showCalendarEvents
+  }
+
+  CalendarAppointments {
+    id: nextMonth
+    pluginApi: root.pluginApi
+    monthDate: Calendar.shiftMonth(root.days[root.days.length - 1], 0)
+    visible: Settings.data.location.showCalendarEvents && monthDate.getMonth() !== root.calendarMonth
+  }
+
+  function appointmentsOn(date) {
+    const source = date.getMonth() === calendarMonth ? currentMonth : date < monthDate ? previousMonth : nextMonth;
+    return Calendar.eventsOnDate(source.appointments, date);
+  }
 
   function navigate(offset) {
     root.monthDate = Calendar.shiftMonth(root.monthDate, offset);
@@ -110,19 +120,19 @@ NBox {
 
       AtmoIconButton {
         icon: Icon.chevronLeft
-        tooltipApi: root.tooltipApi
+        tooltipApi: root.pluginApi
         onClicked: root.navigate(-1)
       }
 
       AtmoIconButton {
         icon: Icon.calendar
-        tooltipApi: root.tooltipApi
+        tooltipApi: root.pluginApi
         onClicked: root.monthDate = Calendar.shiftMonth(root.now, 0)
       }
 
       AtmoIconButton {
         icon: Icon.chevronRight
-        tooltipApi: root.tooltipApi
+        tooltipApi: root.pluginApi
         onClicked: root.navigate(1)
       }
     }
@@ -236,7 +246,7 @@ NBox {
             required property date modelData
             readonly property bool currentMonth: modelData.getMonth() === root.calendarMonth
             readonly property bool today: currentMonth && root.calendarYear === root.now.getFullYear() && root.calendarMonth === root.now.getMonth() && modelData.getDate() === root.now.getDate()
-            readonly property var events: Settings.data.location.showCalendarEvents && CalendarService.available ? Calendar.eventsOnDate(CalendarService.events, modelData) : []
+            readonly property var events: root.appointmentsOn(modelData)
             Layout.fillWidth: true
             Layout.preferredHeight: root.theme.baseWidgetSize * 0.9
 

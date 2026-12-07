@@ -1,8 +1,8 @@
 {
   "id": "playground-example-clock",
   "name": "Clock and Calendar",
-  "version": "1.0.3",
-  "minAtmospheraVersion": "0.14.0",
+  "version": "1.0.4",
+  "minAtmospheraVersion": "0.14.1",
   "author": "Atmosphera",
   "license": "GPL-3.0",
   "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

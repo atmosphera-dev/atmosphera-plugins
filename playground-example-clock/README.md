@@ -1,15 +1,14 @@
 # Clock and Calendar
 
-Install **Clock and Calendar** from Plugins. In QML Playground, open `+`
+Requires Atmosphera 0.14.1. Install **Clock and Calendar** from Plugins. In QML Playground, open `+`
 and search for `calendar`. The bar clock (`BarWidget.qml`), desktop clock
 (`DesktopWidget.qml`), and Control Center example (`ControlCenterWidget.qml`)
 have their own source files.
 
-`Panel.qml` is editable but does not live-preview. Its
-`CalendarMonthCard.qml` helper acquires and releases the installed shell's
-appointment query and can open GNOME Calendar when you click a date. The
-helper is not a separate placement. Apply your edits to disk, then open
-the installed Calendar from the bar clock to see them.
+`Panel.qml` requests appointments from the host as you navigate months.
+You can edit the panel in QML Playground, but its live preview is refused
+because clicking a date can launch GNOME Calendar. Apply your edits, then
+open Calendar from the bar clock to see them.
 
 Adapted from Atmosphera at
 [`3a58344`](https://github.com/atmosphera-dev/atmosphera/tree/3a58344a1376c44ec13769cf5eef62de56e32330):
@@ -18,3 +17,6 @@ Adapted from Atmosphera at
 `Modules/DesktopWidgets/Widgets/DesktopClock.qml`, and the bar and desktop
 `WidgetSettings/ClockSettings.qml` editors. Copyright Atmosphera and
 Noctalia contributors; [GPL-3.0-only](../LICENSE).
+
+The Weather card and its shaders are copied from Atmosphera
+[`df6527a`](https://github.com/atmosphera-dev/atmosphera/tree/df6527a3c1284104403c796cb08c1ec005e3860f).

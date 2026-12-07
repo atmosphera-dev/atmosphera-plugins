@@ -6,7 +6,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
-import qs.Modules.Cards as NativeCards
 
 Item {
   id: root
@@ -59,14 +58,15 @@ Item {
     id: calendarMonthCard
     CalendarMonthCard {
       theme: root.theme
-      tooltipApi: root.pluginApi
+      pluginApi: root.pluginApi
       Layout.fillWidth: true
     }
   }
 
   Component {
     id: weatherCard
-    NativeCards.WeatherCard {
+    WeatherCard {
+      theme: root.theme
       Layout.fillWidth: true
       forecastDays: 5
       showLocation: false
