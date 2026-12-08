@@ -1,0 +1,55 @@
+{
+  "id": "playground-example-lock-keys",
+  "name": "Lock Keys",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Caps, Num and Scroll Lock indicators.",
+  "tags": [
+    "Bar",
+    "Development"
+  ],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "showCapsLock": {
+          "type": "Boolean"
+        },
+        "showNumLock": {
+          "type": "Boolean"
+        },
+        "showScrollLock": {
+          "type": "Boolean"
+        },
+        "capsLockIcon": {
+          "type": "String"
+        },
+        "numLockIcon": {
+          "type": "String"
+        },
+        "scrollLockIcon": {
+          "type": "String"
+        },
+        "hideWhenOff": {
+          "type": "Boolean"
+        }
+      }
+    },
+    "defaultSettings": {
+      "showCapsLock": true,
+      "showNumLock": true,
+      "showScrollLock": true,
+      "capsLockIcon": "letter-c",
+      "numLockIcon": "letter-n",
+      "scrollLockIcon": "letter-s",
+      "hideWhenOff": false
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml"
+  }
+}

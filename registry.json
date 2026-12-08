@@ -1990,6 +1990,40 @@
       "minNoctaliaVersion": "3.6.0"
     },
     {
+      "id": "playground-example-battery",
+      "name": "Battery",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Battery charge, health and power controls.",
+      "tags": [
+        "Bar",
+        "Panel",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-brightness",
+      "name": "Brightness",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Brightness for connected displays.",
+      "tags": [
+        "Bar",
+        "Panel",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
       "id": "playground-example-clock",
       "name": "Clock and Calendar",
       "author": "Atmosphera",
@@ -2001,6 +2035,106 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.1"
+    },
+    {
+      "id": "playground-example-input-method",
+      "name": "Input Method",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "The active keyboard layout and input method switcher.",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-keyboard-layout",
+      "name": "Keyboard Layout",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "The active keyboard layout with click-to-cycle.",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-lock-keys",
+      "name": "Lock Keys",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Caps, Num and Scroll Lock indicators.",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-performance",
+      "name": "Atmosphera Performance",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Toggle Atmosphera Performance Mode.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-power-profile",
+      "name": "Power Profile",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Switch between available system power profiles.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-system-monitor",
+      "name": "System Monitor",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.1",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Live system stats in the bar, panel and desktop widget.",
+      "tags": [
+        "Bar",
+        "Desktop",
+        "Panel",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
     },
     {
       "id": "playground-example-weather",

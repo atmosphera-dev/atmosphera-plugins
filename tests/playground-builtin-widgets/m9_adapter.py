@@ -6,6 +6,13 @@ from pathlib import Path
 HOOKS = (
     ("def run(args):\n", "def run(args, *, example_suite=None):\n"),
     (
+        "            example_seed = examples.seed(profile, catalog, keys[NAMES[0]], args.catalog, args.example)\n",
+        "            if hasattr(example_suite, 'seed'):\n"
+        "                example_seed = example_suite.seed(examples.seed, profile, catalog, keys[NAMES[0]], args.catalog)\n"
+        "            else:\n"
+        "                example_seed = examples.seed(profile, catalog, keys[NAMES[0]], args.catalog, args.example)\n",
+    ),
+    (
         "            probe += examples.install_settings_probe(shell)\n",
         "            probe += examples.install_settings_probe(shell)\n"
         "        if example_suite is not None:\n"
@@ -58,4 +65,4 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise AssertionError(f"adapter accepted a missing integration point: {marker.strip()}")
-    print("M9 fixture adapter: stock bytes recover exactly; all four drift cases rejected")
+    print(f"M9 fixture adapter: stock bytes recover exactly; all {len(HOOKS)} drift cases rejected")

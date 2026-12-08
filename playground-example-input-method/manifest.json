@@ -1,0 +1,43 @@
+{
+  "id": "playground-example-input-method",
+  "name": "Input Method",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "The active keyboard layout and input method switcher.",
+  "tags": [
+    "Bar",
+    "Development"
+  ],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "displayMode": {
+          "type": "String"
+        },
+        "showIcon": {
+          "type": "Boolean"
+        },
+        "iconColor": {
+          "type": "String"
+        },
+        "textColor": {
+          "type": "String"
+        }
+      }
+    },
+    "defaultSettings": {
+      "displayMode": "flag",
+      "showIcon": true,
+      "iconColor": "none",
+      "textColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml"
+  }
+}

@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Modules/Bar/Widgets/KeyboardLayout.qml.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import qs.Commons
+import qs.Services.Compositor
+import qs.Services.Keyboard
+import qs.Services.UI
+import qs.Widgets
+
+Item {
+  id: root
+
+  property ShellScreen screen
+  required property var pluginApi
+
+  readonly property var layout: pluginApi?.layoutFor(root)
+
+  readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
+  readonly property var widgetSettings: pluginApi.pluginSettings ?? ({})
+
+  readonly property string barPosition: layout?.barPosition ?? "none"
+  readonly property bool isBarVertical: layout?.barIsVertical ?? false
+
+  readonly property string displayMode: (widgetSettings.displayMode !== undefined) ? widgetSettings.displayMode : widgetMetadata.displayMode
+  readonly property bool showIcon: (widgetSettings.showIcon !== undefined) ? widgetSettings.showIcon : widgetMetadata.showIcon
+  readonly property string iconColorKey: widgetSettings.iconColor !== undefined ? widgetSettings.iconColor : widgetMetadata.iconColor
+  readonly property string textColorKey: widgetSettings.textColor !== undefined ? widgetSettings.textColor : widgetMetadata.textColor
+
+  // Use the shared service for keyboard layout
+  property string currentLayout: KeyboardLayoutService.currentLayout
+
+  implicitWidth: pill.width
+  implicitHeight: pill.height
+
+  BarPill {
+    id: pill
+    tooltipApi: root.pluginApi
+    barLayout: root.layout
+    anchors.verticalCenter: parent.verticalCenter
+    screen: root.screen
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
+    customIconColor: root.pluginApi.theme.resolveColorKeyOptional(root.iconColorKey)
+    customTextColor: root.pluginApi.theme.resolveColorKeyOptional(root.textColorKey)
+    icon: root.showIcon ? "keyboard" : ""
+    autoHide: false // Important to be false so we can hover as long as we want
+    text: isBarVertical ? currentLayout.substring(0, 3).toUpperCase() : currentLayout
+    tooltipText: KeyboardLayoutService.fullLayoutName
+    // When icon is disabled, always show the layout text
+    forceOpen: !root.showIcon || root.displayMode === "forceOpen"
+    forceClose: root.showIcon && root.displayMode === "alwaysHide"
+    onClicked: CompositorService.cycleKeyboardLayout()
+    onRightClicked: {
+      root.pluginApi?.showContextMenu(pill, []);
+    }
+  }
+}

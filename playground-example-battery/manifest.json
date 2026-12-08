@@ -1,0 +1,53 @@
+{
+  "id": "playground-example-battery",
+  "name": "Battery",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Battery charge, health and power controls.",
+  "tags": [
+    "Bar",
+    "Panel",
+    "Development"
+  ],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "displayMode": {
+          "type": "String"
+        },
+        "deviceNativePath": {
+          "type": "String"
+        },
+        "showPowerProfiles": {
+          "type": "Boolean"
+        },
+        "showAtmospheraPerformance": {
+          "type": "Boolean"
+        },
+        "hideIfNotDetected": {
+          "type": "Boolean"
+        },
+        "hideIfIdle": {
+          "type": "Boolean"
+        }
+      }
+    },
+    "defaultSettings": {
+      "displayMode": "graphic-clean",
+      "deviceNativePath": "__default__",
+      "showPowerProfiles": false,
+      "showAtmospheraPerformance": false,
+      "hideIfNotDetected": true,
+      "hideIfIdle": false
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "panel": "Panel.qml"
+  }
+}
