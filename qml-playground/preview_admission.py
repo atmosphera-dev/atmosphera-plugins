@@ -3,6 +3,7 @@
 
 from collections import ChainMap
 from dataclasses import dataclass
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -27,8 +28,7 @@ COLLECTION_WRITES = frozenset("""
     push pop shift unshift splice sort reverse fill copyWithin append remove move clear set setProperty
     delete add
 """.split())
-# QML singleton names from the shell's Commons and Services modules. The
-# installed shell isn't part of the editable tree; only imported local QML is.
+# Retain the baseline singleton and call denials, including opaque boundaries.
 SHELL_SINGLETONS = {"qs." + module: frozenset(names.split()) for module, names in {
     "Commons": "AtmoColor AtmoSingletonCheck FuzzySort I18n Icon Icons Keybinds LockerSettings Logger Settings SettingsPaths ShellState Style ThemeIcons Time",
     "Services.Actions": "ActionRegistry LegacyPanelCommands",
@@ -50,8 +50,6 @@ SHELL_SINGLETONS = {"qs." + module: frozenset(names.split()) for module, names i
     "Services.UI": "BarService BarWidgetRegistry ControlCenterWidgetRegistry DesktopWidgetRegistry DialogService DockGeometryService EdgeScrollService HotCornersService IconRegistry ImageCacheService ImageDownloads LauncherActionService LauncherProviderRegistry LockScreenRegistry PanelService ScreenZonesService SettingsPanelService SettingsSearchService SetupService TerminalRegistry ToastService TooltipService WallhavenService WallpaperLibrary WallpaperProviderRegistry WallpaperService",
     "Services": "Version",
 }.items()}
-# State-changing calls (not a whitelist for ordinary reads or arbitrary JS).
-# The verbs come from the above singleton declarations and legacy plugin APIs.
 MUTATING_API = re.compile(
     r"(?:add|apply|assign|clear|close|destroy|disable|dismiss|edit|enable|ensure|hide|install|"
     r"invoke|load|migrate|open|publish|record|refresh|register|reload|remove|request|reset|"
@@ -78,6 +76,7 @@ IMPORT = re.compile(
 )
 STRING_ESCAPE = re.compile(r"\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(\r?\n|[\s\S]))")
 OPEN = {"(": ")", "[": "]", "{": "}"}
+CALL_RESULT = object()
 
 
 class Refused(Exception):
@@ -261,14 +260,14 @@ class Code:
             if WORD.fullmatch(self[i]) and self[i + 1] == ":":
                 yield self[i], i + 2, self.expression_end(i + 2, self.ends[body])
 
-    def alternatives(self, start, values):
+    def alternatives(self, start, values, calls=False, terminal=False, on_call=None):
         """Simple values and symbolic member paths, including grouped receivers."""
         literal = string_literal(self[start])
         if literal is not None:
             options, i = {literal}, start + 1
         elif self[start] == "(":
             i = self.ends[start] + 1
-            options = self.value(start + 1, i - 1, values)
+            options = self.value(start + 1, i - 1, values, calls=calls)
         elif WORD.fullmatch(self[start]):
             options, i = values.get(self[start], {(self[start],)}), start + 1
         else:
@@ -284,14 +283,37 @@ class Code:
                 names = {value if isinstance(value, str) else None
                          for value in self.value(i + 1, close, values)}
                 i = close + 1
+            elif calls and self[i + (self[i] == "?.")] == "(":
+                close = self.ends[i + (self[i] == "?.")]
+                if on_call is not None:
+                    on_call(options)
+                if not terminal and self[close + 1] not in {".", "?.", "["}:
+                    return options, i
+                names, i = {CALL_RESULT}, close + 1
             else:
                 return options, i
             options = {ref + (name,) if isinstance(ref, tuple) and ref else ()
                        for ref in options for name in names}
 
-    def references(self, start, values):
-        options, end = self.alternatives(start, values)
+    def references(self, start, values, calls=False):
+        options, end = self.alternatives(start, values, calls=calls)
         return (ref for ref in options if isinstance(ref, tuple) and ref), end
+
+    def grouped_receiver(self, start):
+        """Recognize an expression group used as a receiver, not call arguments."""
+        if self[start] != "(" or self[self.ends[start] + 1] not in {".", "?.", "[", "("}:
+            return False
+        previous = self[start - 1]
+        return previous in {"return", "throw", "yield", "await", "void", "typeof", "delete"} or (
+            not WORD.fullmatch(previous) and previous not in {")", "]", "?."}
+            and string_literal(previous) is None
+        )
+
+    def call_targets(self, start, values):
+        """Retain each invoked receiver before continuing through its result."""
+        targets = set()
+        self.alternatives(start, values, calls=True, on_call=targets.update)
+        return (ref for ref in targets if isinstance(ref, tuple) and ref)
 
     def declaration_name(self, start):
         index = start + 1
@@ -307,10 +329,17 @@ class Code:
                 index += 1
         return index + 1
 
-    def value(self, start, end, values):
-        """A simple alias, not the result of a call, copy or computation."""
-        options, stop = self.alternatives(start, values)
+    def value(self, start, end, values, calls=False):
+        """A simple alias, optionally including a symbolic call result."""
+        options, stop = self.alternatives(start, values, calls=calls, terminal=calls)
         return options if stop == end else {()}
+
+    def binding_value(self, start, end, values):
+        """Extend existing alias decisions with separately checked call paths."""
+        return self.value(start, end, values) | {
+            ref for ref in self.value(start, end, values, calls=True)
+            if isinstance(ref, tuple) and CALL_RESULT in ref
+        }
 
     def source_literals(self, start, end, values):
         while self[start] == "(" and self.ends[start] == end - 1:
@@ -505,7 +534,7 @@ class Inspector:
                 return "", "", ()
             scope = aliases[ref[0]]
             name, *members = ref[1:]
-            if name and TYPE.fullmatch(name):
+            if isinstance(name, str) and TYPE.fullmatch(name):
                 self.inspect_symbol([scope], name, file)
             return scope.module, name, members
         name, *members = ref
@@ -513,7 +542,7 @@ class Inspector:
             return "<local>", name, members
         if TYPE.fullmatch(name):
             for scope in reversed(scopes):
-                if scope.module and name in SHELL_SINGLETONS.get(scope.module, ()):
+                if scope.module and shell_singleton(scope.module, name):
                     return scope.module, name, members
                 if scope.directory is not None and self.inspect_symbol([scope], name, file):
                     return "<local>", name, members
@@ -555,7 +584,7 @@ class Inspector:
                 self.inspect_write_target(code, start, values, resolve)
 
     def inspect_write_target(self, code, start, values, resolve):
-        if any(shell_singleton(*resolve(ref)[:2]) for ref in code.references(start, values)[0]):
+        if any(shell_singleton(*resolve(ref)[:2]) for ref in code.references(start, values)[0] if CALL_RESULT not in ref):
             raise Refused("shell-write", code.file)
 
     def inspect_reference(self, code, start, end, origin, values, resolve, raw_ref):
@@ -572,7 +601,7 @@ class Inspector:
             rebinds = end == start + 1 and values.binding(code[start]) is not None
             if not rebinds and (previous in {"++", "--", "delete"} or following in ASSIGNMENTS):
                 raise Refused("shell-write", file)
-            if called and shell_mutator(name, members):
+            if called and shell_mutator(module, name, members):
                 raise Refused("shell-write", file)
         if not called:
             return
@@ -596,12 +625,29 @@ class Inspector:
         values = Bindings()
         function_params = {}
         scope_ends = []
+        assignments = {}
 
         def resolve(ref):
             return self.symbol_origin(ref, code.file, scopes, aliases, inline)
 
+        def inspect_calls(start, grouped=False):
+            for ref in code.call_targets(start, values):
+                if CALL_RESULT in ref:
+                    writes = returned_mutator(*resolve(ref))
+                elif grouped:
+                    module, name, members = resolve(ref)
+                    writes = members and shell_singleton(module, name) and shell_mutator(module, name, members)
+                else:
+                    continue  # inspect_reference handles ordinary calls.
+                if writes:
+                    raise Refused("shell-write", code.file)
+
         object_bodies = code.qml_objects(resolve) if qml else {}
         for i, (_, token) in enumerate(code.tokens):
+            # An assignment changes aliases only after its RHS was scanned.
+            # When nested assignments end together, apply the innermost first.
+            for scope, name, options, ordered in reversed(assignments.pop(i, ())):
+                scope.assign(name, options, ordered)
             if scope_ends and i == scope_ends[-1]:
                 scope_ends.pop()
                 values = values.parent
@@ -622,17 +668,22 @@ class Inspector:
                 j = code.declaration_name(i)
                 if WORD.fullmatch(code[j]):
                     limit = scope_ends[-1] if scope_ends else len(code.tokens)
-                    values.local[code[j]] = (code.value(j + 2, code.expression_end(j + 2, limit), values)
+                    values.local[code[j]] = (code.binding_value(j + 2, code.expression_end(j + 2, limit), values)
                                              if code[j + 1] in {"=", ":"} else {()})
+            if code.grouped_receiver(i):
+                inspect_calls(i, grouped=True)
             if not WORD.fullmatch(token) or code[i - 1] in {".", "?.", "function"} or code[i + 1] == ":":
                 continue
             limit = scope_ends[-1] if scope_ends else len(code.tokens)
             refs, end = code.references(i, values)
             for ref in refs:
+                if CALL_RESULT in ref:
+                    continue
                 if ref != (token,) or code[end] in {"(", "?."}:
                     self.inspect_reference(code, i, end, resolve(ref), values, resolve, ref)
                 if ref == ("<loader>", "source") and code[end] == "=":
                     self.inspect_sources(code, end + 1, code.expression_end(end + 1, limit), values)
+            inspect_calls(i)
             assignment = code[i + 1]
             previous = code[i - 1]
             if assignment in ASSIGNMENTS and previous not in {"let", "const", "var"}:
@@ -640,8 +691,12 @@ class Inspector:
                     i > 0 and code.tokens[i][0] != code.tokens[i - 1][0]
                     and previous not in {"else", ")", "&&", "||", "??", "?", ":", "=>"}
                 )
-                options = code.value(i + 2, code.expression_end(i + 2, limit), values) if assignment == "=" else {()}
-                values.assign(token, options, ordered)
+                if assignment in {"++", "--"}:
+                    values.assign(token, {()}, ordered)
+                else:
+                    finish = code.expression_end(i + 2, limit)
+                    options = code.binding_value(i + 2, finish, values) if assignment == "=" else {()}
+                    assignments.setdefault(finish, []).append((values, token, options, ordered))
 
     def inspect_text(self, text, file, base_dir, qml):
         imports, tokens = split_imports(source_tokens(text, file), file)
@@ -676,16 +731,38 @@ def applies(module, name, modules):
     return any(name in names.split() for names in modules.values())
 
 
+@cache
+def service_effects_table():
+    path = Path(__file__).with_name("service_effects.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def shell_singleton(module, name):
     if module:
         return name in SHELL_SINGLETONS.get(module, ())
     return any(name in names for names in SHELL_SINGLETONS.values())
 
 
-def shell_mutator(name, members):
+def shell_mutator(module, name, members):
     method = members[-1]
-    return bool(method and (method in COLLECTION_WRITES or MUTATING_API.fullmatch(method)
-                          or method in MUTATING_EXCEPTIONS.get(name, "").split()))
+    if method and (method in COLLECTION_WRITES or MUTATING_API.fullmatch(method)
+                   or method in MUTATING_EXCEPTIONS.get(name, "").split()):
+        return True
+    if len(members) == 1:
+        services = service_effects_table()["services"]
+        if module:
+            return method in services.get(module, {}).get(name, ())
+        return any(method in singletons.get(name, ()) for singletons in services.values())
+    return False
+
+
+def returned_mutator(module, name, members):
+    if len(members) != 3 or members[1] is not CALL_RESULT:
+        return False
+    factory, _, method = members
+    table = service_effects_table()["returned"]
+    modules = (table.get(module, {}),) if module else table.values()
+    return any(method in singletons.get(name, {}).get(factory, ()) for singletons in modules)
 
 
 def inspect_preview_tree(root, entry, excluded, generation):
@@ -698,7 +775,7 @@ def inspect_preview_tree(root, entry, excluded, generation):
         inspector.inspect_file(inspector.path(inspector.root, entry, entry))
     except Refused as refusal:
         result.update(reason=refusal.reason, file=refusal.file)
-    except (OSError, ValueError, RuntimeError):
+    except (OSError, ValueError, RuntimeError, KeyError):
         result.update(reason="unknown", file=entry)
     else:
         result["admitted"] = True
