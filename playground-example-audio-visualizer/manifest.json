@@ -1,0 +1,80 @@
+{
+  "id": "playground-example-audio-visualizer",
+  "name": "Audio Visualizer",
+  "author": "Atmosphera",
+  "description": "A live spectrum on the bar and desktop.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "tags": [
+    "Bar",
+    "Desktop",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.1",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "width": {
+          "type": "Integer",
+          "editorUsage": "configuration"
+        },
+        "colorName": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "hideWhenIdle": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "desktopWidth": {
+          "type": "Integer",
+          "editorUsage": "configuration"
+        },
+        "height": {
+          "type": "Integer",
+          "editorUsage": "configuration"
+        },
+        "visualizerType": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "desktopColorName": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "desktopHideWhenIdle": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showBackground": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "roundedCorners": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "width": 200,
+      "colorName": "primary",
+      "hideWhenIdle": false,
+      "desktopWidth": 320,
+      "height": 72,
+      "visualizerType": "linear",
+      "desktopColorName": "primary",
+      "desktopHideWhenIdle": false,
+      "showBackground": true,
+      "roundedCorners": true
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "BarSettings.qml",
+    "desktopWidget": "DesktopWidget.qml",
+    "desktopWidgetSettings": "DesktopWidgetSettings.qml"
+  }
+}
