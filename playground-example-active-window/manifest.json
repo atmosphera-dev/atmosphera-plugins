@@ -1,0 +1,37 @@
+{
+  "id": "playground-example-active-window",
+  "name": "Active Window",
+  "version": "1.0.1",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Focused window title and icon you can edit in QML Playground.",
+  "tags": ["Bar", "Development"],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "showIcon": { "type": "Boolean", "editorUsage": "configuration" },
+        "showText": { "type": "Boolean", "editorUsage": "configuration" },
+        "hideMode": { "type": "String", "editorUsage": "configuration" },
+        "scrollingMode": { "type": "String", "editorUsage": "configuration" },
+        "maxWidth": { "type": "Integer", "editorUsage": "configuration" },
+        "useFixedWidth": { "type": "Boolean", "editorUsage": "configuration" },
+        "colorizeIcons": { "type": "Boolean", "editorUsage": "configuration" },
+        "textColor": { "type": "String", "editorUsage": "configuration" }
+      }
+    },
+    "defaultSettings": {
+      "showIcon": true,
+      "showText": true,
+      "hideMode": "hidden",
+      "scrollingMode": "hover",
+      "maxWidth": 145,
+      "useFixedWidth": false,
+      "colorizeIcons": false,
+      "textColor": "none"
+    }
+  },
+  "entryPoints": { "barWidget": "BarWidget.qml", "settings": "Settings.qml" }
+}
