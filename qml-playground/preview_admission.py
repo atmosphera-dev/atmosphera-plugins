@@ -313,7 +313,7 @@ class Code:
         """Retain each invoked receiver before continuing through its result."""
         targets = set()
         self.alternatives(start, values, calls=True, on_call=targets.update)
-        return (ref for ref in targets if isinstance(ref, tuple) and CALL_RESULT in ref)
+        return (ref for ref in targets if isinstance(ref, tuple) and ref)
 
     def declaration_name(self, start):
         index = start + 1
@@ -625,16 +625,29 @@ class Inspector:
         values = Bindings()
         function_params = {}
         scope_ends = []
+        assignments = {}
 
         def resolve(ref):
             return self.symbol_origin(ref, code.file, scopes, aliases, inline)
 
-        def inspect_returned_calls(start):
-            if any(returned_mutator(*resolve(ref)) for ref in code.call_targets(start, values)):
-                raise Refused("shell-write", code.file)
+        def inspect_calls(start, grouped=False):
+            for ref in code.call_targets(start, values):
+                if CALL_RESULT in ref:
+                    writes = returned_mutator(*resolve(ref))
+                elif grouped:
+                    module, name, members = resolve(ref)
+                    writes = members and shell_singleton(module, name) and shell_mutator(module, name, members)
+                else:
+                    continue  # inspect_reference handles ordinary calls.
+                if writes:
+                    raise Refused("shell-write", code.file)
 
         object_bodies = code.qml_objects(resolve) if qml else {}
         for i, (_, token) in enumerate(code.tokens):
+            # An assignment changes aliases only after its RHS was scanned.
+            # When nested assignments end together, apply the innermost first.
+            for scope, name, options, ordered in reversed(assignments.pop(i, ())):
+                scope.assign(name, options, ordered)
             if scope_ends and i == scope_ends[-1]:
                 scope_ends.pop()
                 values = values.parent
@@ -658,7 +671,7 @@ class Inspector:
                     values.local[code[j]] = (code.binding_value(j + 2, code.expression_end(j + 2, limit), values)
                                              if code[j + 1] in {"=", ":"} else {()})
             if code.grouped_receiver(i):
-                inspect_returned_calls(i)
+                inspect_calls(i, grouped=True)
             if not WORD.fullmatch(token) or code[i - 1] in {".", "?.", "function"} or code[i + 1] == ":":
                 continue
             limit = scope_ends[-1] if scope_ends else len(code.tokens)
@@ -670,7 +683,7 @@ class Inspector:
                     self.inspect_reference(code, i, end, resolve(ref), values, resolve, ref)
                 if ref == ("<loader>", "source") and code[end] == "=":
                     self.inspect_sources(code, end + 1, code.expression_end(end + 1, limit), values)
-            inspect_returned_calls(i)
+            inspect_calls(i)
             assignment = code[i + 1]
             previous = code[i - 1]
             if assignment in ASSIGNMENTS and previous not in {"let", "const", "var"}:
@@ -678,8 +691,12 @@ class Inspector:
                     i > 0 and code.tokens[i][0] != code.tokens[i - 1][0]
                     and previous not in {"else", ")", "&&", "||", "??", "?", ":", "=>"}
                 )
-                options = code.binding_value(i + 2, code.expression_end(i + 2, limit), values) if assignment == "=" else {()}
-                values.assign(token, options, ordered)
+                if assignment in {"++", "--"}:
+                    values.assign(token, {()}, ordered)
+                else:
+                    finish = code.expression_end(i + 2, limit)
+                    options = code.binding_value(i + 2, finish, values) if assignment == "=" else {()}
+                    assignments.setdefault(finish, []).append((values, token, options, ordered))
 
     def inspect_text(self, text, file, base_dir, qml):
         imports, tokens = split_imports(source_tokens(text, file), file)
