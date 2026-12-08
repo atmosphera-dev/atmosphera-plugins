@@ -57,7 +57,7 @@ class Document:
         self.singleton = bool(re.search(r"^\s*pragma\s+Singleton\b", text, re.M))
         self.imports, tokens = split_imports(source_tokens(text, path), path)
         self.code = Code(tokens, path)
-        self.bodies = self.code.qml_objects(lambda ref: ("", ref[-1], ()))
+        self.bodies = self.code.qml_objects(lambda ref: ("", ref[-1], ()), lambda _: ())
         self.root = min(self.bodies)
 
     def types(self, ref, documents):

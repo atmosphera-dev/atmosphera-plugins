@@ -1,7 +1,7 @@
 {
   "id": "qml-playground",
   "name": "QML Playground",
-  "version": "1.0.41",
+  "version": "1.0.42",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
