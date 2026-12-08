@@ -1,0 +1,51 @@
+{
+  "id": "playground-example-notifications",
+  "name": "Notification History",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Notification history, unread badge and Do Not Disturb.",
+  "tags": [
+    "Bar",
+    "Control Center",
+    "Panel",
+    "Development"
+  ],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "showUnreadBadge": {
+          "type": "Boolean"
+        },
+        "hideWhenZero": {
+          "type": "Boolean"
+        },
+        "hideWhenZeroUnread": {
+          "type": "Boolean"
+        },
+        "unreadBadgeColor": {
+          "type": "String"
+        },
+        "iconColor": {
+          "type": "String"
+        }
+      }
+    },
+    "defaultSettings": {
+      "showUnreadBadge": true,
+      "hideWhenZero": false,
+      "hideWhenZeroUnread": false,
+      "unreadBadgeColor": "primary",
+      "iconColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "controlCenterWidget": "ControlCenterWidget.qml",
+    "panel": "Panel.qml"
+  }
+}

@@ -1990,6 +1990,40 @@
       "minNoctaliaVersion": "3.6.0"
     },
     {
+      "id": "playground-example-airplane-mode",
+      "name": "Airplane Mode",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Toggle Airplane Mode from Control Center.",
+      "tags": [
+        "Control Center",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-bluetooth",
+      "name": "Bluetooth",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Bluetooth status and paired device controls.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Panel",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
       "id": "playground-example-clock",
       "name": "Clock and Calendar",
       "author": "Atmosphera",
@@ -2001,6 +2035,109 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.1"
+    },
+    {
+      "id": "playground-example-dark-mode",
+      "name": "Dark Mode",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Switch between light and dark appearance.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-keep-awake",
+      "name": "Keep Awake",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Toggle the idle inhibitor and adjust its timeout.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-network",
+      "name": "Network",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Network status and Wi-Fi and Ethernet controls.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Panel",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-night-light",
+      "name": "Night Light",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Cycle Night Light between Off, Automatic and Forced.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-notifications",
+      "name": "Notification History",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "Notification history, unread badge and Do Not Disturb.",
+      "tags": [
+        "Bar",
+        "Control Center",
+        "Panel",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-vpn",
+      "name": "VPN",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.14.0",
+      "author": "Atmosphera",
+      "license": "GPL-3.0",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "description": "VPN status and profile controls.",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "official": true,
+      "lastUpdated": "2026-12-07"
     },
     {
       "id": "playground-example-weather",

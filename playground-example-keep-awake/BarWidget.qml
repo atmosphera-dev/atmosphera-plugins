@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Modules/Bar/Widgets/KeepAwake.qml.
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import qs.Commons
+import qs.Services.Power
+import qs.Services.UI
+import qs.Widgets
+
+Item {
+  id: root
+
+  property ShellScreen screen
+  required property var pluginApi
+
+  readonly property var layout: pluginApi?.layoutFor(root)
+
+  readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
+  readonly property var widgetSettings: pluginApi.pluginSettings ?? ({})
+
+  readonly property string barPosition: layout?.barPosition ?? "none"
+  readonly property bool isBarVertical: layout?.barIsVertical ?? false
+  readonly property string iconColorKey: widgetSettings.iconColor !== undefined ? widgetSettings.iconColor : widgetMetadata.iconColor
+  readonly property string textColorKey: widgetSettings.textColor !== undefined ? widgetSettings.textColor : widgetMetadata.textColor
+
+  implicitWidth: pill.width
+  implicitHeight: pill.height
+
+  BarPill {
+    id: pill
+    tooltipApi: root.pluginApi
+    barLayout: root.layout
+
+    screen: root.screen
+    text: IdleInhibitorService.timeout == null ? "" : Time.formatVagueHumanReadableDuration(IdleInhibitorService.timeout)
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
+    customIconColor: root.pluginApi.theme.resolveColorKeyOptional(root.iconColorKey)
+    customTextColor: root.pluginApi.theme.resolveColorKeyOptional(root.textColorKey)
+    icon: IdleInhibitorService.isInhibited ? "keep-awake-on" : "keep-awake-off"
+    tooltipText: IdleInhibitorService.isInhibited ? I18n.tr("tooltips.keep-awake") : I18n.tr("tooltips.keep-awake")
+    onClicked: IdleInhibitorService.manualToggle()
+    onRightClicked: {
+      root.pluginApi?.showContextMenu(pill, []);
+    }
+    forceOpen: IdleInhibitorService.timeout !== null
+    forceClose: IdleInhibitorService.timeout == null
+    onWheel: function (delta) {
+      var sign = delta > 0 ? 1 : -1;
+      // the offset makes scrolling down feel symmetrical to scrolling up
+      var timeout = IdleInhibitorService.timeout - (delta < 0 ? 60 : 0);
+      if (timeout == null || timeout < 600) {
+        delta = 60; // <= 10m, increment at 1m interval
+      } else if (timeout >= 600 && timeout < 1800) {
+        delta = 300; // >= 10m, increment at 5m interval
+      } else if (timeout >= 1800 && timeout < 3600) {
+        delta = 600; // >= 30m, increment at 10m interval
+      } else if (timeout >= 3600) {
+        delta = 1800; // > 1h, increment at 30m interval
+      }
+
+      IdleInhibitorService.changeTimeout(delta * sign);
+    }
+  }
+}

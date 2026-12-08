@@ -518,7 +518,10 @@ def main():
 
     args.output.mkdir(mode=0o700)
     print(f"FIXTURE {args.cohort} {args.mode}: shell={args.shell} catalog={args.catalog}", flush=True)
-    options = dict(vars(args), case="examples", expect="green", example="clock", example_seed=args.mode == "cold",
+    if args.cohort not in ("clock-calendar", "connections-toggles"):
+        parser.error("unknown cohort")
+    connections = args.cohort == "connections-toggles"
+    options = dict(vars(args), case="examples", expect="green", example="clock", example_seed=connections or args.mode == "cold",
                    example_record=False, example_preview_warning=False, example_diagnostics=False, syntax_mask=None,
                    capture=args.mode != "cold")
     # Keep the opt-in fixture hook in a private test copy. Settings installs
@@ -536,9 +539,16 @@ def main():
         from editor import click_fixture_point, exact_draft_source, fixture_input, run, until
         from integration import put_json, require
 
-        suite = Calendar(args.mode, args.check_apply)
+        if connections:
+            from connections import Connections
+            suite = Connections(args.mode, args.check_apply)
+        else:
+            suite = Calendar(args.mode, args.check_apply)
         run(SimpleNamespace(**options), example_suite=suite)
-    check_diagnostics(args.output, suite.installed_key, args.mode)
+    if connections:
+        suite.check_diagnostics(args.output)
+    else:
+        check_diagnostics(args.output, suite.installed_key, args.mode)
 
 
 if __name__ == "__main__":
