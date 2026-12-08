@@ -2008,7 +2008,7 @@
     {
       "id": "playground-example-bluetooth",
       "name": "Bluetooth",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2039,7 +2039,7 @@
     {
       "id": "playground-example-dark-mode",
       "name": "Dark Mode",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2056,7 +2056,7 @@
     {
       "id": "playground-example-keep-awake",
       "name": "Keep Awake",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2073,7 +2073,7 @@
     {
       "id": "playground-example-network",
       "name": "Network",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2091,7 +2091,7 @@
     {
       "id": "playground-example-night-light",
       "name": "Night Light",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2108,7 +2108,7 @@
     {
       "id": "playground-example-notifications",
       "name": "Notification History",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2126,7 +2126,7 @@
     {
       "id": "playground-example-vpn",
       "name": "VPN",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
