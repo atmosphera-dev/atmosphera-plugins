@@ -1,0 +1,18 @@
+{
+  "id": "playground-example-airplane-mode",
+  "name": "Airplane Mode",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Toggle Airplane Mode from Control Center.",
+  "tags": [
+    "Control Center",
+    "Development"
+  ],
+  "metadata": { "settingsSchema": { "version": 1, "fields": {} } },
+  "entryPoints": {
+    "controlCenterWidget": "ControlCenterWidget.qml"
+  }
+}

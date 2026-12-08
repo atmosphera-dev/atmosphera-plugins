@@ -1,0 +1,34 @@
+{
+  "id": "playground-example-dark-mode",
+  "name": "Dark Mode",
+  "version": "1.0.1",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Switch between light and dark appearance.",
+  "tags": [
+    "Bar",
+    "Control Center",
+    "Development"
+  ],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "iconColor": {
+          "type": "String",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "iconColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "controlCenterWidget": "ControlCenterWidget.qml"
+  }
+}

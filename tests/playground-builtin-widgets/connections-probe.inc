@@ -1,0 +1,143 @@
+  QtObject {
+    id: connectionsFixture
+    function bar(identifier, section) {
+      return BarService.getWidgetWithMetadata(identifier, Quickshell.screens[0]?.name, section)?.instance;
+    }
+
+    function menuOwner(item) {
+      for (let parent = item?.parent; parent; parent = parent.parent) {
+        if (parent._pluginPresentation?.view === item)
+          return parent._pluginPresentation;
+      }
+      return null;
+    }
+
+    function corePanel(name) {
+      return PanelService.getPanel(name, Quickshell.screens[0], false);
+    }
+
+    function placedPanel(identifier) {
+      const item = bar(identifier, "right");
+      const api = item?.pluginApi;
+      const panel = api?.panelHost;
+      return panel?.isPanelOpen && panel.currentPluginApi === api ? panel : null;
+    }
+
+    function surface(role, identifier) {
+      if (role === "bar")
+        return bar(identifier, identifier.startsWith("plugin:") ? "right" : "left");
+      if (role === "panel") {
+        if (identifier.startsWith("plugin:")) {
+          const panel = placedPanel(identifier);
+          return panel?.pluginInstance ?? null;
+        }
+        if (identifier.includes(":")) return examplesFixture.panelFor(identifier);
+        const panel = corePanel(identifier);
+        return panel?.isPanelOpen ? panel.panelFeedback.view : null;
+      }
+      if (role === "shortcut") {
+        const panel = surface("panel", "controlCenterPanel");
+        const wrapper = examplesFixture.find(panel, item => item.widgetId === identifier && item.widgetScreen !== undefined);
+        return examplesFixture.find(wrapper, item => item.entryPoint === "controlCenterWidget")?.item;
+      }
+      return null;
+    }
+  }
+
+  IpcHandler {
+    target: "builtinConnections"
+
+    function compileEntry(key: string, file: string): string {
+      const api = Service.getPluginAPI(key);
+      if (!api?.pluginDir) return "no installed API";
+      const {component} = PluginLoader.compileNativeEntry(key, file, api.pluginDir);
+      const result = component.status === Component.Ready ? "ready" : component.errorString();
+      component.destroy();
+      return result;
+    }
+
+    function geometry(role: string, identifier: string): string {
+      const item = connectionsFixture.surface(role, identifier);
+      if (!item) return "null";
+      const center = item.mapToGlobal(item.width / 2, item.height / 2);
+      const origin = item.mapToGlobal(0, 0);
+      const icon = examplesFixture.find(item, child => child.visible && child._resolved !== undefined && child.hasOwnProperty("maskImage"));
+      return JSON.stringify({width: item.width, height: item.height, visible: item.visible,
+        settingsReady: item.pluginApi?.settingsReady, enabled: item.enabled,
+        origin: [Math.round(origin.x), Math.round(origin.y)],
+        iconReady: !!icon && (icon._resolved?.type === "svg" ? icon.maskImage?.imageState === "ready" : !!icon._resolved?.char),
+        iconName: typeof icon?.icon === "string" ? icon.icon : null,
+        preferredWidth: item.contentPreferredWidth,
+        point: [Math.round(center.x), Math.round(center.y)], texts: examplesFixture.values(item, "text"),
+        icons: examplesFixture.values(item, "icon")});
+    }
+
+    function capture(role: string, identifier: string, path: string): bool {
+      const item = connectionsFixture.surface(role, identifier);
+      if (!item?.visible) return false;
+      examplesFixture.captureStatus = "pending";
+      return item.grabToImage(result => {
+        examplesFixture.captureStatus = result.saveToFile(path) ? "saved" : "failed";
+      });
+    }
+
+    function closeCorePanel(name: string): bool {
+      const panel = connectionsFixture.corePanel(name);
+      if (!panel?.isPanelOpen) return false;
+      panel.close();
+      return true;
+    }
+
+    function closePlacedPanel(identifier: string): bool {
+      const panel = connectionsFixture.placedPanel(identifier);
+      return !!panel && panel.currentPluginApi.closePanel(Quickshell.screens[0]);
+    }
+
+    function toggleState(slug: string): string {
+      switch (slug) {
+      case "dark-mode": return JSON.stringify(Settings.data.colorSchemes.darkMode);
+      case "night-light": return JSON.stringify({available: ConnectionSystem.ProgramCheckerService.wlsunsetAvailable,
+        enabled: Settings.data.nightLight.enabled, forced: Settings.data.nightLight.forced});
+      case "keep-awake": return JSON.stringify(ConnectionPower.IdleInhibitorService.isInhibited);
+      case "notifications": return JSON.stringify(ConnectionSystem.NotificationService.doNotDisturb);
+      case "airplane-mode": return JSON.stringify(ConnectionNetworking.NetworkService.airplaneModeEnabled);
+      }
+      return "null";
+    }
+
+    function sampling(): string {
+      return JSON.stringify({stats: Object.keys(ConnectionStats.SystemStatService._registered).sort(),
+        network: ConnectionNetworking.NetworkService.wifiAvailable, bluetooth: ConnectionNetworking.BluetoothService.bluetoothAvailable});
+    }
+
+    function radios(): string {
+      const network = ConnectionNetworking.NetworkService;
+      const bluetooth = ConnectionNetworking.BluetoothService;
+      return JSON.stringify({wifiAvailable: network.wifiAvailable, wifiEnabled: network.wifiEnabled,
+        bluetoothAvailable: bluetooth.bluetoothAvailable, bluetoothEnabled: bluetooth.enabled,
+        airplaneMode: network.airplaneModeEnabled});
+    }
+
+    function vpnMenu(identifier: string): string {
+      const host = connectionsFixture.menuOwner(connectionsFixture.surface("bar", identifier));
+      const popup = PanelService.getPluginPopupMenuWindow(Quickshell.screens[0]);
+      if (!host || !popup?.ownsPluginMenu(host) || !popup.popupContentItem?.visible) return "null";
+      const vpn = ConnectionNetworking.VPNService;
+      return JSON.stringify({active: vpn.activeConnections.map(row => row.uuid),
+        inactive: vpn.inactiveConnections.map(row => row.uuid),
+        rows: popup.popupContentItem.model});
+    }
+
+    function admissions(key: string): string {
+      const workspace = editorFixture.find(editorFixture.window()?.contentItem, "playgroundWorkspace");
+      const staged = workspace?.tickets.get(key)?.staged;
+      return JSON.stringify(staged ? {generation: staged.generation, entries: staged.admissions} : null);
+    }
+
+    function openSource(key: string, file: string): bool {
+      const win = editorFixture.window();
+      if (!win?.visible) return false;
+      win.openFile(key, file);
+      return true;
+    }
+  }
