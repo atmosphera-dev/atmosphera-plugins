@@ -18,6 +18,16 @@ Playground cannot resolve and inspect (such as an opaque Loader URL).
 You can still open those surfaces in the editor. This is a compatibility check
 for trusted plugins, not a sandbox. A preview does not run the plugin's `Main`.
 
+The preview checker adds known service effects to its existing denials using
+`service_effects.json`, generated from the Atmosphera commit in
+`.github/atmosphera-ref`. When updating the pin, regenerate
+the table in the project test VM with
+`python3 qml-playground/generate_service_effects.py /path/to/atmosphera > qml-playground/service_effects.json`.
+The generator reads the Git object, not the checked-out shell. It follows QML
+state writes and resolvable calls, including methods on literal objects returned
+by service functions. Opaque native writes use type-qualified entries. This is
+not a general JavaScript side-effect analysis.
+
 Open **Library** to inspect edited versions, name them, or go back to one.
 Use **Show more installed plugins**, then **Start version history**, to start
 a history without editing.

@@ -36,6 +36,28 @@ class PreviewAdmissionTests(unittest.TestCase):
             with self.subTest(role=role):
                 self.assertEqual(self.inspect(entry=entries[role], excluded=excluded), (True, "", ""))
 
+    def test_daily_quote_remains_refused_for_placement_settings_write(self):
+        self.root = Path(__file__).resolve().parents[2] / "daily-quote"
+        entries = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))["entryPoints"]
+        entry = entries["desktopWidget"]
+        excluded = [path for path in entries.values() if path != entry]
+        self.assertEqual(self.inspect(entry=entry, excluded=excluded), (False, "shell-write", entry))
+
+    def test_service_editor_calls_require_a_known_writing_member(self):
+        for operation, admitted in (
+            ('UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0).submit({})', False),
+            ('const editor = UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0); editor["submit"]({})', False),
+            ('const editor = UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0); const submit = editor.submit; submit({})', False),
+            ('const editor = UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0); return editor.initialValue', True),
+            ('const editor = {submit: () => 1}; editor.submit()', True),
+        ):
+            with self.subTest(operation=operation):
+                self.write("Panel.qml", f'''import QtQuick
+                    import qs.Services.UI as UI
+                    Item {{ function action() {{ {operation}; }} }}''')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
     def test_shell_reads_include_aliased_bindings_comparisons_and_getters(self):
         self.write("Panel.qml", '''import QtQuick
             import qs.Commons as Common
@@ -47,6 +69,28 @@ class PreviewAdmissionTests(unittest.TestCase):
                 Component.onCompleted: { const snapshot = {...bar}; snapshot.position = "left"; }
             }''')
         self.assertEqual(self.inspect(), (True, "", ""))
+
+    def test_shell_service_method_effects(self):
+        cases = (
+            ("PowerProfileService.cycleProfile()", False),
+            ("const service = Power.PowerProfileService; service['cycleProfile']()", False),
+            ("const key = 'cycleProfile'; const cycle = Power['PowerProfileService'][key]; cycle()", False),
+            ("CompositorService.cycleKeyboardLayout()", False),
+            ("InputMethodService.switchTo('example')", False),
+            ("PowerProfileService.isDefault()", True),
+            ("const key = 'getName'; const service = Power.PowerProfileService; service[key]()", True),
+            ("const local = { cycleProfile: () => 1 }; local.cycleProfile()", True),
+        )
+        for operation, admitted in cases:
+            with self.subTest(operation=operation):
+                self.write("Panel.qml", f'''import QtQuick
+                    import qs.Services.Power
+                    import qs.Services.Power as Power
+                    import qs.Services.Compositor
+                    import qs.Services.Keyboard
+                    Item {{ function action() {{ {operation}; }} }}''')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
 
     def test_shell_writes_include_direct_assignments_and_collection_mutations(self):
         for operation in ('Settings.data.bar.position = "top"', 'Settings.data.bar.count++',
