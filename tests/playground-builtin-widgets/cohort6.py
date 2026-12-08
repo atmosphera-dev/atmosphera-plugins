@@ -2,8 +2,10 @@
 
 import json
 import os
+import shlex
 import subprocess
 from pathlib import Path
+from urllib.parse import quote
 
 SLUGS = ("custom-button", "desktop-app-shortcut", "session-menu", "launcher", "settings", "control-center",
          "wallpaper-selector")
@@ -59,6 +61,9 @@ class Widgets:
                 rows[i].append(row)
         put_json(settings / "bar.json", {"position": "top", "widgets": {
             "left": rows[0], "center": [], "right": rows[1]}})
+        put_json(settings / "controlCenter.json", {"shortcuts": {"left": [{
+            "id": f"plugin:{source}:{PREFIX}custom-button",
+        }], "right": []}})
         put_json(settings / "desktopWidgets.json", {"enabled": True, "gridSnap": False, "monitorWidgets": [{
             "name": "Virtual-1", "widgets": [{"id": widget, "x": x, "y": 200, "appId": "cmake-gui",
                                                 "singleClick": True, "customLabel": "CMake"}
@@ -107,6 +112,8 @@ class Widgets:
         if self.mode == "cold":
             return
 
+        self.custom_button_live_edit(profile, plugins["custom-button"][0], mounts["control-center"]["core"], call)
+
         socket, = Path("/run/user/1000").glob("niri.wayland-*.sock")
         env = dict(os.environ, NIRI_SOCKET=str(socket), WAYLAND_DISPLAY=socket.name.split(".")[1],
                    XDG_RUNTIME_DIR=str(socket.parent))
@@ -147,6 +154,56 @@ class Widgets:
                 receipts[slug][category] = shown
                 put_json(profile / "native-clicks.json", receipts)
             print(f"PASS native main click for built-in and plugin {slug}", flush=True)
+
+    def custom_button_live_edit(self, profile, key, bar, call):
+        from editor import click_fixture_point, fixture_input, until
+        from integration import put_json, require
+
+        def state():
+            return read(call, "cohort6", "customButtonState", key)
+
+        def edit(marker, **settings):
+            fields = {"onClicked": command_receipt(profile, marker), "generalTooltipText": f"{marker} fixture tooltip",
+                      **settings}
+            require(call("cohort6", "editCustomButton", key, quote(json.dumps(fields), safe="")) == "true",
+                    "Custom Button settings edit was not started")
+            saved = until(lambda: call("cohort6", "customButtonSave"), "Custom Button save did not settle")
+            require(saved == "saved", f"Custom Button settings edit was not persisted: {saved}")
+            return fields
+
+        receipt = profile / "control-center-custom-command.log"
+        old_fields = edit("old")
+        click_fixture_point(bar["point"])
+        before = until(lambda: (s := state()) and s["command"] == old_fields["onClicked"] and s,
+                       "Control Center Custom Button did not mount with the inherited command")
+        click_fixture_point(before["point"])
+        until(receipt.is_file, "initial Custom Button click did not execute its command")
+        require(receipt.read_text().splitlines() == ["old"], "unexpected initial Custom Button command")
+
+        fields = edit("new", icon="star", enableOnStateLogic=True,
+                      stateChecksJson=json.dumps([{"command": "false", "icon": "minus"},
+                                                 {"command": "true", "icon": "check"}]))
+        after = until(lambda: (s := state()) and s["command"] == fields["onClicked"] and s,
+                      "placed Custom Button API did not publish the saved command")
+        require(after["samePlacement"], "edit replaced the mounted Custom Button or its settings object")
+        click_fixture_point(after["point"])
+        commands = until(lambda: (lines := receipt.read_text().splitlines()) and len(lines) >= 2 and lines,
+                         "post-edit Custom Button click did not execute a command")
+        put_json(profile / "custom-button-live-edit.json", {"before": before, "after": after, "commands": commands})
+        require(commands == ["old", "new"], f"mounted Custom Button executed stale command after edit: {commands}")
+        require(after["tooltip"].startswith(fields["generalTooltipText"]), f"stale Custom Button tooltip: {after}")
+        hot = until(lambda: (s := state()) and s["hot"] and s["icon"] == "check" and s,
+                    "the edited state checks did not select the first successful check")
+        require(read(call, "cohort6", "parseCustomButtonChecks", key, "null") == [],
+                "state checks must be an array even when the configured JSON parses")
+        edit("new", enableOnStateLogic=False)
+        idle = until(lambda: (s := state()) and not s["hot"] and s["icon"] == "star" and s,
+                     "disabling state checks did not restore the edited default icon")
+        put_json(profile / "custom-button-live-edit.json", {"before": before, "after": after, "commands": commands,
+                                                           "hot": hot, "idle": idle})
+        fixture_input("key", "esc")
+        until(lambda: not read(call, "cohort6", "opened", "control-center", ""), "Control Center stayed open")
+        print("PASS native Custom Button uses the persisted command and tooltip without remounting", flush=True)
 
     def playground(self, profile, plugins, call, fullscreen_editor, capture):
         from editor import click_fixture_point, fixture_input, until
@@ -246,13 +303,27 @@ class Widgets:
         print("PASS real Playground Settings edit and Apply with exact revision and unchanged installed source", flush=True)
 
 
+def command_receipt(profile, marker):
+    return f"echo {shlex.quote(marker)} >> {shlex.quote(str(profile / 'control-center-custom-command.log'))}"
+
+
 PROBE = r'''
   QtObject {
     id: cohort6Fixture
+    property var editedButton: null
+    property var editedValues: null
+    property string saveStatus: ""
+
     function point(item) {
       if (!item?.visible || item.width <= 0 || item.height <= 0) return null;
       const p = item.mapToGlobal(item.width / 2, item.height / 2);
       return [Math.round(p.x), Math.round(p.y)];
+    }
+    function customButton(key) {
+      const panel = PanelService.getPanel("controlCenterPanel", Quickshell.screens[0], false);
+      if (!panel?.keyboardActive) return null;
+      return examplesFixture.find(panel.panelFeedback.view, item => item.pluginApi?.pluginId === key
+        && typeof item._buildTooltipText === "function");
     }
   }
   IpcHandler {
@@ -271,6 +342,31 @@ PROBE = r'''
       if (!point) return "null";
       if (path) item.grabToImage(result => result.saveToFile(path));
       return JSON.stringify({point, size: [item.width, item.height]});
+    }
+    function customButtonState(key: string): string {
+      const item = cohort6Fixture.customButton(key);
+      const button = item?.children.find(child => typeof child.clicked === "function" && child.tooltipText !== undefined);
+      const point = cohort6Fixture.point(button);
+      if (!point) return "null";
+      return JSON.stringify({point, command: item.pluginApi.pluginSettings.onClicked, tooltip: button.tooltipText,
+        hot: button.hot, icon: button.icon,
+        samePlacement: item === cohort6Fixture.editedButton && item.pluginApi.pluginSettings === cohort6Fixture.editedValues});
+    }
+    function editCustomButton(key: string, encodedFields: string): bool {
+      const item = cohort6Fixture.customButton(key);
+      const api = Service.getPluginAPI(key);
+      if (!api?.settingsReady) return false;
+      cohort6Fixture.editedButton = item;
+      cohort6Fixture.editedValues = item?.pluginApi.pluginSettings ?? null;
+      cohort6Fixture.saveStatus = "";
+      const fields = JSON.parse(decodeURIComponent(encodedFields));
+      for (const key in fields) api.pluginSettings[key] = fields[key];
+      return api.saveSettings(result => cohort6Fixture.saveStatus = result.status);
+    }
+    function customButtonSave(): string { return cohort6Fixture.saveStatus; }
+    function parseCustomButtonChecks(key: string, json: string): string {
+      const item = cohort6Fixture.customButton(key);
+      return JSON.stringify(item?._parseStateChecks(json) ?? null);
     }
     function opened(slug: string, key: string): string {
       const screen = Quickshell.screens[0];

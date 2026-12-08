@@ -10,114 +10,91 @@ Item {
   required property var pluginApi
   readonly property var widgetSettings: pluginApi.pluginSettings ?? ({})
 
-  property string onClickedCommand: ""
-  property string onRightClickedCommand: ""
-  property string onMiddleClickedCommand: ""
-  property string stateChecksJson: "[]" // Store state checks as JSON string
+  // A placed settings object stays the same when its fields change.
+  readonly property string onClickedCommand: widgetSettings.onClicked || ""
+  readonly property string onRightClickedCommand: widgetSettings.onRightClicked || ""
+  readonly property string onMiddleClickedCommand: widgetSettings.onMiddleClicked || ""
+  readonly property string generalTooltipText: widgetSettings.generalTooltipText || ""
+  readonly property bool showExecTooltip: widgetSettings.showExecTooltip ?? true
+  readonly property bool _hasCustomTooltip: generalTooltipText.trim() !== ""
+  readonly property string _defaultIcon: widgetSettings.icon || "heart"
+  readonly property bool enableOnStateLogic: widgetSettings.enableOnStateLogic ?? false
+  readonly property var _parsedStateChecks: _parseStateChecks(widgetSettings.stateChecksJson || "[]")
 
-  property string generalTooltipText: ""
-  property bool enableOnStateLogic: false
-  property bool showExecTooltip: true
-  property bool _hasCustomTooltip: false
-
-  property string _currentIcon: "heart" // Default icon
+  property var _stateRun: null
   property bool _isHot: false
-  property var _parsedStateChecks: [] // Local array for parsed state checks
-
-  property int _currentStateCheckIndex: -1
   property string _activeStateIcon: ""
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
-  Connections {
-    target: root
+  Component.onCompleted: updateState()
+  onEnableOnStateLogicChanged: Qt.callLater(root.updateState)
+  on_ParsedStateChecksChanged: Qt.callLater(root.updateState)
 
-    function _updatePropertiesFromSettings() {
-      if (!widgetSettings) {
-        return;
-      }
-
-      onClickedCommand = widgetSettings.onClicked || "";
-      onRightClickedCommand = widgetSettings.onRightClicked || "";
-      onMiddleClickedCommand = widgetSettings.onMiddleClicked || "";
-      stateChecksJson = widgetSettings.stateChecksJson || "[]"; // Populate from widgetSettings
-      try {
-        _parsedStateChecks = JSON.parse(stateChecksJson);
-      } catch (e) {
-        Logger.e("CustomButton", "Failed to parse stateChecksJson:", e.message);
-        _parsedStateChecks = [];
-      }
-      generalTooltipText = widgetSettings.generalTooltipText || "";
-      _hasCustomTooltip = !!(widgetSettings.generalTooltipText && widgetSettings.generalTooltipText.trim() !== "");
-      enableOnStateLogic = widgetSettings.enableOnStateLogic || false;
-      showExecTooltip = widgetSettings.showExecTooltip !== undefined ? widgetSettings.showExecTooltip : true;
-
-      updateState();
-    }
-
-    function onWidgetSettingsChanged() {
-      if (widgetSettings) {
-        _updatePropertiesFromSettings();
-      }
+  function _parseStateChecks(json) {
+    try {
+      const checks = JSON.parse(json);
+      return Array.isArray(checks) ? checks : [];
+    } catch (e) {
+      Logger.e("CustomButton", "Failed to parse stateChecksJson:", e.message);
+      return [];
     }
   }
 
   Process {
     id: stateCheckProcessExecutor
-    running: false
-    command: _currentStateCheckIndex !== -1 && _parsedStateChecks.length > _currentStateCheckIndex ? ["sh", "-lc", _parsedStateChecks[_currentStateCheckIndex].command] : []
+    property var run: null
+    property var check: null
+    command: stateCheckProcessExecutor.check ? ["sh", "-lc", stateCheckProcessExecutor.check.command] : []
     onExited: function (exitCode) {
-      var currentCheckItem = _parsedStateChecks[_currentStateCheckIndex];
-      var currentCommand = currentCheckItem.command;
-      if (exitCode === 0) {
-        // Command succeeded, this is the active state
-        _isHot = true;
-        _activeStateIcon = currentCheckItem.icon || widgetSettings.icon || "heart";
-      } else {
-        // Command failed, try next one
-        _currentStateCheckIndex++;
-        _checkNextState();
+      const finishedRun = run;
+      const finishedCheck = check;
+      run = null;
+      check = null;
+      // Do not publish a result for settings that have since changed.
+      if (exitCode === 0 && finishedRun === root._stateRun && root.enableOnStateLogic && finishedRun?.checks === root._parsedStateChecks) {
+        root._isHot = true;
+        root._activeStateIcon = finishedCheck.icon || "";
+        root._stateRun = null;
       }
+      Qt.callLater(root._checkNextState);
     }
   }
 
   Timer {
     id: stateUpdateTimer
     interval: 200
-    running: false
-    repeat: false
     onTriggered: {
-      if (enableOnStateLogic && _parsedStateChecks.length > 0) {
-        _currentStateCheckIndex = 0;
-        _checkNextState();
-      } else {
-        _isHot = false;
-        _activeStateIcon = widgetSettings.icon || "heart";
-      }
+      root._stateRun = { checks: root._parsedStateChecks, next: 0 };
+      root._checkNextState();
     }
   }
 
   function _checkNextState() {
-    if (_currentStateCheckIndex < _parsedStateChecks.length) {
-      var currentCheckItem = _parsedStateChecks[_currentStateCheckIndex];
-      if (currentCheckItem && currentCheckItem.command) {
-        stateCheckProcessExecutor.running = true;
-      } else {
-        _currentStateCheckIndex++;
-        _checkNextState();
-      }
-    } else {
-      // All checks failed
-      _isHot = false;
-      _activeStateIcon = widgetSettings.icon || "heart";
+    const run = _stateRun;
+    if (stateCheckProcessExecutor.run || !run || !enableOnStateLogic || run.checks !== _parsedStateChecks)
+      return;
+    while (run.next < run.checks.length) {
+      const check = run.checks[run.next++];
+      if (!check?.command)
+        continue;
+      stateCheckProcessExecutor.run = run;
+      stateCheckProcessExecutor.check = check;
+      stateCheckProcessExecutor.running = true;
+      return;
     }
+    _stateRun = null;
+    _isHot = false;
+    _activeStateIcon = "";
   }
 
   function updateState() {
+    _stateRun = null;
     if (!enableOnStateLogic || _parsedStateChecks.length === 0) {
+      stateUpdateTimer.stop();
       _isHot = false;
-      _activeStateIcon = widgetSettings.icon || "heart";
+      _activeStateIcon = "";
       return;
     }
     stateUpdateTimer.restart();
@@ -154,25 +131,25 @@ Item {
   AtmoIconButtonHot {
     id: button
     tooltipApi: root.pluginApi
-    icon: _activeStateIcon
-    hot: _isHot
-    tooltipText: _buildTooltipText()
+    icon: root._activeStateIcon || root._defaultIcon
+    hot: root._isHot
+    tooltipText: root._buildTooltipText()
     onClicked: {
-      if (onClickedCommand) {
-        Quickshell.execDetached(["sh", "-lc", onClickedCommand]);
-        updateState();
+      if (root.onClickedCommand) {
+        Quickshell.execDetached(["sh", "-lc", root.onClickedCommand]);
+        root.updateState();
       }
     }
     onRightClicked: {
-      if (onRightClickedCommand) {
-        Quickshell.execDetached(["sh", "-lc", onRightClickedCommand]);
-        updateState();
+      if (root.onRightClickedCommand) {
+        Quickshell.execDetached(["sh", "-lc", root.onRightClickedCommand]);
+        root.updateState();
       }
     }
     onMiddleClicked: {
-      if (onMiddleClickedCommand) {
-        Quickshell.execDetached(["sh", "-lc", onMiddleClickedCommand]);
-        updateState();
+      if (root.onMiddleClickedCommand) {
+        Quickshell.execDetached(["sh", "-lc", root.onMiddleClickedCommand]);
+        root.updateState();
       }
     }
   }
