@@ -48,6 +48,13 @@ Item {
         }
       }
 
+      Connections {
+        target: ToplevelManager ? ToplevelManager.toplevels : null
+        function onValuesChanged() {
+          updateDockApps();
+        }
+      }
+
       // Refresh icons and names when DesktopEntries becomes available (or updates)
       Connections {
         target: DesktopEntries.applications

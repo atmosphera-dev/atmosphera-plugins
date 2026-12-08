@@ -1,7 +1,7 @@
 {
   "id": "playground-example-dock",
   "name": "Dock",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
