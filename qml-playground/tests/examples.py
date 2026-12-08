@@ -3,9 +3,29 @@
 import json
 import re
 import shutil
+import time
 from pathlib import Path
 
 from integration import put_json, require
+
+
+def stable_download_point(target, until, name, clock=time.monotonic):
+    # Fullscreen and delegate layout can settle in different event turns.
+    previous = None
+    since = 0
+
+    def settled():
+        nonlocal previous, since
+        button = target()
+        point = (round(button["x"]), round(button["y"])) if button else None
+        now = clock()
+        if point != previous:
+            previous, since = point, now
+        elif point is not None and now - since >= 0.3:
+            return point
+        return None
+
+    return until(settled, f"native Download position did not settle for {name}")
 
 def stage(profile, local_catalog, catalog):
     (profile / "shell" / "VERSION").write_text("0.14.0\n")
@@ -105,10 +125,10 @@ def check_catalog(profile, owner, catalog, example, call, until, fullscreen, cap
             row = json.loads(call("pmNative", "download", name) or "null")
             return row if row and (row["width"], row["height"]) == (1920, 1080) and row["key"] == key and row["source"] == source else None
 
-        button = until(target, f"native Download control not found for {name}")
-        point = round(button["x"]), round(button["y"])
+        point = stable_download_point(target, until, name)
         gesture("move", *point)
-        until(lambda: (row := target()) and row["hovering"], f"pointer did not reach native Download for {name}")
+        until(lambda: (row := target()) and row["hovering"] and (round(row["x"]), round(row["y"])) == point,
+              f"pointer did not reach the settled native Download for {name}")
         capture(f"settings-download-{name}", win)
         gesture("click", *point)
         folder = root / "plugins" / key
