@@ -6,9 +6,10 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from preview_admission import inspect_preview_tree
+from preview_admission import CALL_RESULT, inspect_preview_tree
 
 
 class PreviewAdmissionTests(unittest.TestCase):
@@ -56,6 +57,20 @@ class PreviewAdmissionTests(unittest.TestCase):
                     import qs.Services.UI as UI
                     Item {{ function action() {{ {operation}; }} }}''')
                 expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_call_scan_classifies_each_invoked_receiver(self):
+        def fixture_effect(module, name, members):
+            return (module, name, tuple(members)) == ("Example", "Demo", ("value", CALL_RESULT, "change"))
+
+        for expression, expected in (
+            ("(Example.Demo.value()).change()", (False, "shell-write", "Panel.qml")),
+            ("Example.Demo.value().change()?.result", (False, "shell-write", "Panel.qml")),
+            ("(Example.Demo.value()).read()", (True, "", "")),
+            ("replace(Example.Demo.value()).change()", (True, "", "")),
+        ):
+            with self.subTest(expression=expression), patch("preview_admission.returned_mutator", side_effect=fixture_effect):
+                self.write("Panel.qml", f"import QtQuick\nimport Example as Example\nItem {{ function action() {{ return {expression}; }} }}")
                 self.assertEqual(self.inspect(), expected)
 
     def test_shell_reads_include_aliased_bindings_comparisons_and_getters(self):

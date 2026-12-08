@@ -260,7 +260,7 @@ class Code:
             if WORD.fullmatch(self[i]) and self[i + 1] == ":":
                 yield self[i], i + 2, self.expression_end(i + 2, self.ends[body])
 
-    def alternatives(self, start, values, calls=False, terminal=False):
+    def alternatives(self, start, values, calls=False, terminal=False, on_call=None):
         """Simple values and symbolic member paths, including grouped receivers."""
         literal = string_literal(self[start])
         if literal is not None:
@@ -285,6 +285,8 @@ class Code:
                 i = close + 1
             elif calls and self[i + (self[i] == "?.")] == "(":
                 close = self.ends[i + (self[i] == "?.")]
+                if on_call is not None:
+                    on_call(options)
                 if not terminal and self[close + 1] not in {".", "?.", "["}:
                     return options, i
                 names, i = {CALL_RESULT}, close + 1
@@ -296,6 +298,22 @@ class Code:
     def references(self, start, values, calls=False):
         options, end = self.alternatives(start, values, calls=calls)
         return (ref for ref in options if isinstance(ref, tuple) and ref), end
+
+    def grouped_receiver(self, start):
+        """Recognize an expression group used as a receiver, not call arguments."""
+        if self[start] != "(" or self[self.ends[start] + 1] not in {".", "?.", "[", "("}:
+            return False
+        previous = self[start - 1]
+        return previous in {"return", "throw", "yield", "await", "void", "typeof", "delete"} or (
+            not WORD.fullmatch(previous) and previous not in {")", "]", "?."}
+            and string_literal(previous) is None
+        )
+
+    def call_targets(self, start, values):
+        """Retain each invoked receiver before continuing through its result."""
+        targets = set()
+        self.alternatives(start, values, calls=True, on_call=targets.update)
+        return (ref for ref in targets if isinstance(ref, tuple) and CALL_RESULT in ref)
 
     def declaration_name(self, start):
         index = start + 1
@@ -611,6 +629,10 @@ class Inspector:
         def resolve(ref):
             return self.symbol_origin(ref, code.file, scopes, aliases, inline)
 
+        def inspect_returned_calls(start):
+            if any(returned_mutator(*resolve(ref)) for ref in code.call_targets(start, values)):
+                raise Refused("shell-write", code.file)
+
         object_bodies = code.qml_objects(resolve) if qml else {}
         for i, (_, token) in enumerate(code.tokens):
             if scope_ends and i == scope_ends[-1]:
@@ -635,6 +657,8 @@ class Inspector:
                     limit = scope_ends[-1] if scope_ends else len(code.tokens)
                     values.local[code[j]] = (code.binding_value(j + 2, code.expression_end(j + 2, limit), values)
                                              if code[j + 1] in {"=", ":"} else {()})
+            if code.grouped_receiver(i):
+                inspect_returned_calls(i)
             if not WORD.fullmatch(token) or code[i - 1] in {".", "?.", "function"} or code[i + 1] == ":":
                 continue
             limit = scope_ends[-1] if scope_ends else len(code.tokens)
@@ -646,11 +670,7 @@ class Inspector:
                     self.inspect_reference(code, i, end, resolve(ref), values, resolve, ref)
                 if ref == ("<loader>", "source") and code[end] == "=":
                     self.inspect_sources(code, end + 1, code.expression_end(end + 1, limit), values)
-            refs, end = code.references(i, values, calls=True)
-            if code[end + (code[end] == "?.")] == "(":
-                for ref in refs:
-                    if CALL_RESULT in ref and returned_mutator(*resolve(ref)):
-                        raise Refused("shell-write", code.file)
+            inspect_returned_calls(i)
             assignment = code[i + 1]
             previous = code[i - 1]
             if assignment in ASSIGNMENTS and previous not in {"let", "const", "var"}:
