@@ -4,6 +4,37 @@ import "../editor/Documents.js" as Documents
 TestCase {
   name: "EditorDocuments"
 
+  function test_tokenContract() {
+    const token = Documents.issueTabToken();
+    compare(typeof token, "string");
+    verify(Documents.sameTabToken(token, JSON.parse(JSON.stringify(token))));
+    verify(!Documents.sameTabToken(token, Documents.issueTabToken()));
+    verify(!Documents.sameTabToken(token, {token}));
+    verify(!Documents.sameTabToken(null, null));
+    verify(!Documents.sameTabToken("", ""));
+  }
+
+  function test_staleTokensAfterSwitchCloseAndReset() {
+    const clock = state => Documents.select(state, "clock", "Panel.qml", "Clock", "installed");
+    const load = (opened, value) => Documents.settle(opened.state, opened.read, {ok: true, value});
+    const first = load(clock(Documents.empty()), "clock");
+    const second = load(Documents.select(first, "weather", "Panel.qml", "Weather", "installed"), "weather");
+    verify(Documents.edit(second, first.active, "stale") === second);
+    const reselected = clock(second).state;
+    verify(Documents.sameTabToken(first.active, reselected.active));
+
+    const closed = Documents.close(reselected, first.active);
+    compare(closed.tabs.length, 1);
+    verify(Documents.sameTabToken(second.active, closed.active));
+    const reopened = load(clock(closed), "clock");
+    verify(Documents.edit(reopened, first.active, "stale") === reopened);
+    compare(Documents.close(reopened, first.active).tabs.length, 2);
+
+    const reset = load(clock(Documents.empty()), "clock");
+    verify(Documents.edit(reset, reopened.active, "stale") === reset);
+    compare(Documents.close(reset, reopened.active).tabs.length, 1);
+  }
+
   function test_refreshCleanTabsKeepsIdentity() {
     const opened = Documents.select(Documents.empty(), "clock", "Panel.qml", "Clock", "fork-new");
     const loaded = Documents.settle(opened.state, opened.read, {ok: true, value: "new"});

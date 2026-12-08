@@ -10,6 +10,34 @@ install, enable or fork it. Remove a pill or choose **Reset workspace** to clear
 the workspace without changing the installed or edited versions. The saved panel
 action opens Library in the same Playground editor, even if it is already open.
 
+Live previews can read shell state and use regular QML imports and controls.
+Playground checks the selected surface and its reachable local sources before
+loading it. It declines surfaces that can change shell state without user input,
+use `Process` or
+`Quickshell.execDetached`, open their own windows, or load dynamic sources that
+Playground cannot resolve and inspect (such as an opaque Loader URL).
+You can still open those surfaces in the editor. This is a compatibility check
+for trusted plugins, not a sandbox. A preview does not run the plugin's `Main`.
+
+Previews do not deliver input to the surface. Writes confined to known input
+handlers and helpers called only from those handlers do not prevent a preview.
+For local signals, the checker follows the emitting object and linked handlers;
+an input-shaped name does not make a signal an input event. Bindings, lifecycle
+hooks, timers and non-input handlers can run on their own, including through
+helpers and programmatic activation of input handlers.
+The checker follows resolvable source references, not arbitrary JavaScript at
+runtime; when it cannot tie a write to input, it keeps the refusal.
+
+The preview checker adds known service effects to its existing denials using
+`service_effects.json`, generated from the Atmosphera commit in
+`.github/atmosphera-ref`. When updating the pin, regenerate
+the table in the project test VM with
+`python3 qml-playground/generate_service_effects.py /path/to/atmosphera > qml-playground/service_effects.json`.
+The generator reads the Git object, not the checked-out shell. It follows QML
+state writes and resolvable calls, including methods on literal objects returned
+by service functions. Opaque native writes use type-qualified entries. This is
+not a general JavaScript side-effect analysis.
+
 Open **Library** to inspect edited versions, name them, or go back to one.
 Use **Show more installed plugins**, then **Start version history**, to start
 a history without editing.
