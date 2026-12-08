@@ -1,0 +1,18 @@
+{
+  "id": "playground-example-dock",
+  "name": "Dock",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "A native dock for running windows and pinned apps.",
+  "tags": ["Development"],
+  "metadata": {
+    "settingsSchema": { "version": 1, "fields": {} },
+    "defaultSettings": {}
+  },
+  "entryPoints": {
+    "main": "Main.qml"
+  }
+}

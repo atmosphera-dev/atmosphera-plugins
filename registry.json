@@ -2003,6 +2003,32 @@
       "minAtmospheraVersion": "0.14.1"
     },
     {
+      "id": "playground-example-dock",
+      "name": "Dock",
+      "author": "Atmosphera",
+      "description": "A native dock for running windows and pinned apps.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-taskbar",
+      "name": "Taskbar",
+      "author": "Atmosphera",
+      "description": "A taskbar with running windows and pinned apps you can change in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Bar", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "playground-example-weather",
       "name": "Weather",
       "author": "Atmosphera",
@@ -2011,6 +2037,19 @@
       "version": "1.0.0",
       "tags": ["Bar", "Panel", "Development"],
       "lastUpdated": "2026-12-04",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-workspace",
+      "name": "Workspace",
+      "author": "Atmosphera",
+      "description": "A workspace switcher with app groups you can change in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Bar", "Development"],
+      "lastUpdated": "2026-12-07",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"

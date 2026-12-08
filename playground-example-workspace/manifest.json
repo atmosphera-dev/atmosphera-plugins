@@ -1,0 +1,60 @@
+{
+  "id": "playground-example-workspace",
+  "name": "Workspace",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "A workspace switcher with app groups you can change in QML Playground.",
+  "tags": ["Bar", "Development"],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "labelMode": { "type": "String", "editorUsage": "configuration" },
+        "followFocusedScreen": { "type": "Boolean", "editorUsage": "configuration" },
+        "hideUnoccupied": { "type": "Boolean", "editorUsage": "configuration" },
+        "characterCount": { "type": "Integer", "editorUsage": "configuration" },
+        "showApplications": { "type": "Boolean", "editorUsage": "configuration" },
+        "showApplicationsHover": { "type": "Boolean", "editorUsage": "configuration" },
+        "showLabelsOnlyWhenOccupied": { "type": "Boolean", "editorUsage": "configuration" },
+        "colorizeIcons": { "type": "Boolean", "editorUsage": "configuration" },
+        "unfocusedIconsOpacity": { "type": "Real", "editorUsage": "configuration" },
+        "groupedBorderOpacity": { "type": "Real", "editorUsage": "configuration" },
+        "enableScrollWheel": { "type": "Boolean", "editorUsage": "configuration" },
+        "iconScale": { "type": "Real", "editorUsage": "configuration" },
+        "focusedColor": { "type": "String", "editorUsage": "configuration" },
+        "occupiedColor": { "type": "String", "editorUsage": "configuration" },
+        "emptyColor": { "type": "String", "editorUsage": "configuration" },
+        "showBadge": { "type": "Boolean", "editorUsage": "configuration" },
+        "pillSize": { "type": "Real", "editorUsage": "configuration" },
+        "fontWeight": { "type": "String", "editorUsage": "configuration" }
+      }
+    },
+    "defaultSettings": {
+      "labelMode": "index",
+      "followFocusedScreen": false,
+      "hideUnoccupied": false,
+      "characterCount": 2,
+      "showApplications": false,
+      "showApplicationsHover": false,
+      "showLabelsOnlyWhenOccupied": true,
+      "colorizeIcons": false,
+      "unfocusedIconsOpacity": 1.0,
+      "groupedBorderOpacity": 1.0,
+      "enableScrollWheel": true,
+      "iconScale": 0.8,
+      "focusedColor": "primary",
+      "occupiedColor": "secondary",
+      "emptyColor": "secondary",
+      "showBadge": true,
+      "pillSize": 0.6,
+      "fontWeight": "bold"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml"
+  }
+}
