@@ -1,7 +1,7 @@
 {
   "id": "playground-example-lock-keys",
   "name": "Lock Keys",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -16,25 +16,32 @@
       "version": 1,
       "fields": {
         "showCapsLock": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showNumLock": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showScrollLock": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "capsLockIcon": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "numLockIcon": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "scrollLockIcon": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "hideWhenOff": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         }
       }
     },

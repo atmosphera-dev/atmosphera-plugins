@@ -1,7 +1,7 @@
 {
   "id": "playground-example-battery",
   "name": "Battery",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -17,22 +17,28 @@
       "version": 1,
       "fields": {
         "displayMode": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "deviceNativePath": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "showPowerProfiles": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showAtmospheraPerformance": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "hideIfNotDetected": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "hideIfIdle": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         }
       }
     },

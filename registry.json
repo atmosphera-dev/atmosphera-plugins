@@ -1992,7 +1992,7 @@
     {
       "id": "playground-example-battery",
       "name": "Battery",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2009,7 +2009,7 @@
     {
       "id": "playground-example-brightness",
       "name": "Brightness",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2039,7 +2039,7 @@
     {
       "id": "playground-example-input-method",
       "name": "Input Method",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2055,7 +2055,7 @@
     {
       "id": "playground-example-keyboard-layout",
       "name": "Keyboard Layout",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2071,7 +2071,7 @@
     {
       "id": "playground-example-lock-keys",
       "name": "Lock Keys",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2087,7 +2087,7 @@
     {
       "id": "playground-example-performance",
       "name": "Atmosphera Performance",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2104,7 +2104,7 @@
     {
       "id": "playground-example-power-profile",
       "name": "Power Profile",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2121,7 +2121,7 @@
     {
       "id": "playground-example-system-monitor",
       "name": "System Monitor",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.1",
       "author": "Atmosphera",
       "license": "GPL-3.0",

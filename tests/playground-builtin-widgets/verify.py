@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from urllib.parse import quote
 
 from m9_adapter import with_example_suite
+from settings_metadata import check_editor_metadata
 
 
 class Calendar:
@@ -516,6 +517,7 @@ def main():
     if actual != args.guest_uuid or not args.output.is_relative_to(root / "runs"):
         parser.error("wrong guest identity or evidence root")
 
+    check_editor_metadata(args.shell, args.catalog)
     args.output.mkdir(mode=0o700)
     print(f"FIXTURE {args.cohort} {args.mode}: shell={args.shell} catalog={args.catalog}", flush=True)
     if args.cohort not in ("clock-calendar", "hardware-input-stats"):

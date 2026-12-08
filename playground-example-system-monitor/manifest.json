@@ -1,7 +1,7 @@
 {
   "id": "playground-example-system-monitor",
   "name": "System Monitor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAtmospheraVersion": "0.14.1",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -18,73 +18,96 @@
       "version": 1,
       "fields": {
         "compactMode": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "iconColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "textColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "useMonospaceFont": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "usePadding": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showCpuUsage": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showCpuCores": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showCpuFreq": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showCpuTemp": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showGpuTemp": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showLoadAverage": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showMemoryUsage": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showMemoryAsPercent": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showSwapUsage": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showNetworkStats": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showDiskUsage": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showDiskUsageAsPercent": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showDiskAvailable": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "diskPath": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "showBackground": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "roundedCorners": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "statType": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "layout": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         }
       }
     },

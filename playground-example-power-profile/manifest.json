@@ -1,7 +1,7 @@
 {
   "id": "playground-example-power-profile",
   "name": "Power Profile",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -17,7 +17,8 @@
       "version": 1,
       "fields": {
         "iconColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         }
       }
     },
