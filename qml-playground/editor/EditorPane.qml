@@ -33,8 +33,8 @@ Item {
   readonly property real uiScale: theme.uiScaleRatio
   property var pendingDiagnosticJump: null
   signal tabRequested(string key, string file)
-  signal tabClosed(var request)
-  signal textEdited(var request, string text)
+  signal tabClosed(string request)
+  signal textEdited(string request, string text)
   signal applyRequested()
   signal filesRequested()
   signal filesDismissed()
@@ -70,7 +70,7 @@ Item {
     const jump = root.pendingDiagnosticJump;
     if (!jump)
       return;
-    if (root.diagnostics !== jump.diagnostics || Documents.diagnosticTarget(root.document, jump.key, jump.error) !== jump.request) {
+    if (root.diagnostics !== jump.diagnostics || !Documents.sameTabToken(jump.request, Documents.diagnosticTarget(root.document, jump.key, jump.error))) {
       root.pendingDiagnosticJump = null;
       return;
     }

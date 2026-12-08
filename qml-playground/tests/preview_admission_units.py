@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """VM-only unit tests for the static preview admission decisions."""
 
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from preview_admission import inspect_preview_tree
+from preview_admission import CALL_RESULT, Inspector, QmlObject, Refused, handler_source, inspect_preview_tree
 
 
 class PreviewAdmissionTests(unittest.TestCase):
@@ -26,6 +28,265 @@ class PreviewAdmissionTests(unittest.TestCase):
         self.assertEqual(result["generation"], generation)
         return result["admitted"], result["reason"], result["file"]
 
+    def test_calculator_bar_and_panel_preview_with_published_sources(self):
+        self.root = Path(__file__).resolve().parents[2] / "noctalia-calculator"
+        entries = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))["entryPoints"]
+        roles = {"barWidget", "panel", "desktopWidget", "controlCenterWidget"}
+        excluded = [entry for role, entry in entries.items() if role not in roles]
+        for role in ("barWidget", "panel"):
+            with self.subTest(role=role):
+                self.assertEqual(self.inspect(entry=entries[role], excluded=excluded), (True, "", ""))
+
+    def test_daily_quote_remains_refused_for_placement_settings_write(self):
+        self.root = Path(__file__).resolve().parents[2] / "daily-quote"
+        entries = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))["entryPoints"]
+        entry = entries["desktopWidget"]
+        excluded = [path for path in entries.values() if path != entry]
+        self.assertEqual(self.inspect(entry=entry, excluded=excluded), (False, "shell-write", entry))
+
+    def test_service_editor_calls_require_a_known_writing_member(self):
+        for operation, admitted in (
+            ('UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0).submit({})', False),
+            ('const editor = UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0); editor["submit"]({})', False),
+            ('const editor = UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0); const submit = editor.submit; submit({})', False),
+            ('const editor = UI.DesktopWidgetRegistry.createWidgetSettingsEditor("screen", 0); return editor.initialValue', True),
+            ('const editor = {submit: () => 1}; editor.submit()', True),
+        ):
+            with self.subTest(operation=operation):
+                self.write("Panel.qml", f'''import QtQuick
+                    import qs.Services.UI as UI
+                    Item {{ function action() {{ {operation}; }} }}''')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_call_scan_classifies_each_invoked_receiver(self):
+        def fixture_effect(module, name, members):
+            return (module, name, tuple(members)) == ("Example", "Demo", ("value", CALL_RESULT, "change"))
+
+        for expression, expected in (
+            ("(Example.Demo.value()).change()", (False, "shell-write", "Panel.qml")),
+            ("Example.Demo.value().change()?.result", (False, "shell-write", "Panel.qml")),
+            ("(Example.Demo.value()).read()", (True, "", "")),
+            ("replace(Example.Demo.value()).change()", (True, "", "")),
+        ):
+            with self.subTest(expression=expression), patch("preview_admission.returned_mutator", side_effect=fixture_effect):
+                self.write("Panel.qml", f"import QtQuick\nimport Example as Example\nItem {{ function action() {{ return {expression}; }} }}")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_invocation_classification_uses_the_receivers_at_evaluation_time(self):
+        def fixture_mutator(module, name, members):
+            return (module, name, tuple(members)) == ("Example", "Demo", ("change",))
+
+        for body, admitted in (
+            ("(Example.Demo).change();", False),
+            ("(Example.Demo).read();", True),
+            ("let receiver = Example.Demo; receiver = receiver.change();", False),
+            ("let receiver = Example.Demo; receiver = {}; receiver.change();", True),
+        ):
+            for route, allow_input in (
+                (f"function action() {{ {body} }}", False),
+                (f"MouseArea {{ onClicked: {{ {body} }} }}", True),
+            ):
+                with self.subTest(route=route), patch("preview_admission.shell_mutator", side_effect=fixture_mutator), \
+                        patch("preview_admission.shell_singleton", side_effect=lambda m, n: (m, n) == ("Example", "Demo")):
+                    self.write("Panel.qml", f"import QtQuick\nimport Example as Example\nItem {{ {route} }}")
+                    expected = (True, "", "") if admitted or allow_input else (False, "shell-write", "Panel.qml")
+                    self.assertEqual(self.inspect(), expected)
+
+    def test_shell_reads_include_aliased_bindings_comparisons_and_getters(self):
+        self.write("Panel.qml", '''import QtQuick
+            import qs.Commons as Common
+            import qs.Services.UI
+            Item {
+                property var bar: Common.Settings.data.bar
+                property bool onTop: bar.position === "top"
+                property var serviceValue: PanelService.isPanelOpen("clock")
+                Component.onCompleted: { const snapshot = {...bar}; snapshot.position = "left"; }
+            }''')
+        self.assertEqual(self.inspect(), (True, "", ""))
+
+    def test_shell_service_method_effects(self):
+        cases = (
+            ("PowerProfileService.cycleProfile()", False),
+            ("const service = Power.PowerProfileService; service['cycleProfile']()", False),
+            ("const key = 'cycleProfile'; const cycle = Power['PowerProfileService'][key]; cycle()", False),
+            ("CompositorService.cycleKeyboardLayout()", False),
+            ("InputMethodService.switchTo('example')", False),
+            ("PowerProfileService.isDefault()", True),
+            ("const key = 'getName'; const service = Power.PowerProfileService; service[key]()", True),
+            ("const local = { cycleProfile: () => 1 }; local.cycleProfile()", True),
+        )
+        for operation, admitted in cases:
+            with self.subTest(operation=operation):
+                self.write("Panel.qml", f'''import QtQuick
+                    import qs.Services.Power
+                    import qs.Services.Power as Power
+                    import qs.Services.Compositor
+                    import qs.Services.Keyboard
+                    Item {{ function action() {{ {operation}; }} }}''')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_shell_writes_include_direct_assignments_and_collection_mutations(self):
+        for operation in ('Settings.data.bar.position = "top"', 'Settings.data.bar.count++',
+                          'const bars = Settings.data.bar; bars.widgets.push({})',
+                          'PanelService["closePanel"]("clock")'):
+            with self.subTest(operation=operation):
+                self.write("Panel.qml", f"import QtQuick\nItem {{ Component.onCompleted: {{ {operation}; }} }}")
+                self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_only_shell_writes_reachable_without_input_refuse(self):
+        operation = 'Settings.data.bar.count++'
+        for member, admitted in (
+            (f'MouseArea {{ onClicked: {{ {operation} }} }}', True),
+            (f'TapHandler {{ onTapped: () => {{ {operation} }} }}', True),
+            (f'Controls.Button {{ onPressed: {{ {operation} }} }}', True),
+            (f'TextInput {{ onAccepted: {{ {operation} }} }}', True),
+            (f'Keys.onSpacePressed: {{ {operation} }}', True),
+            (f'Component.onCompleted: {{ {operation} }}', False),
+            (f'Loader {{ onLoaded: {{ {operation} }} }}', False),
+            (f'property int count: {operation}', False),
+            (f'width: {{ {operation}; return 42 }}', False),
+            (f'Timer {{ onTriggered: {{ {operation} }} }}', False),
+            (f'onWidthChanged: {{ {operation} }}', False),
+            (f'Connections {{ target: Settings; function onClicked() {{ {operation} }} }}', False),
+            (f'Connections {{ target: Settings; onClicked: {{ {operation} }} }}', False),
+            (f'signal clicked(); onClicked: {{ {operation} }}', False),
+        ):
+            with self.subTest(member=member):
+                self.write("Panel.qml", f'import QtQuick\nimport QtQuick.Controls as Controls\n'
+                           f'import qs.Commons\nItem {{ {member} }}')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_shell_write_reachability_follows_helpers_and_programmatic_signal_emission(self):
+        for extra, admitted in (
+            ('', True),
+            ('Component.onCompleted: run()', False),
+            ('Loader { onLoaded: root.run() }', False),
+            ('Timer { onTriggered: root["run"]() }', False),
+            ('property int load: root.run()', False),
+            ('Component.onCompleted: Qt.callLater(root.run)', False),
+            ('Component.onCompleted: root[dynamicMethod]()', False),
+            ('Component.onCompleted: button.click()', False),
+            ('Component.onCompleted: button.clicked()', False),
+        ):
+            with self.subTest(extra=extra):
+                self.write("Panel.qml", f'''import QtQuick
+                    import QtQuick.Controls
+                    import qs.Commons
+                    Item {{
+                        id: root
+                        function run() {{ commitChange() }}
+                        function commitChange() {{ Settings.save() }}
+                        Button {{ id: button; onClicked: root.run() }}
+                        {extra}
+                    }}''')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_native_activation_links_all_signals_on_the_receiver(self):
+        for module, control, handler, activator in (
+            ('QtQuick.Controls', 'Button', 'onPressed', 'click'),
+            ('QtQuick.Controls', 'Button', 'onReleased', 'animateClick'),
+            ('QtQuick.Controls', 'CheckBox', 'onToggled', 'click'),
+            ('QtQuick.Controls', 'MenuItem', 'onTriggered', 'animateClick'),
+            ('QtQuick.Controls', 'Action', 'onTriggered', 'trigger'),
+        ):
+            with self.subTest(control=control, handler=handler, activator=activator):
+                source = QmlObject((module, control, ()), frozenset(), ())
+                kind, keys = handler_source((handler,), source, None)
+                self.assertEqual(kind, 'input')
+                self.assertIn((source, activator), keys)
+                self.assertEqual(source.trigger_keys(activator), ((source, activator),))
+                other = QmlObject((module, control, ()), frozenset(), ())
+                self.assertTrue(set(other.trigger_keys(activator)).isdisjoint(keys))
+        mouse = QmlObject(('QtQuick', 'MouseArea', ()), frozenset(), ())
+        self.assertEqual(mouse.trigger_keys('click'), ())
+
+    def test_shell_write_reachability_crosses_local_qml_and_js_files(self):
+        self.write("Card.qml", '''import QtQuick
+            import "Write.js" as Write
+            Item { function run() { Write.save() } }''')
+        self.write("Write.js", 'function save() { Settings.save() }')
+        for trigger, expected in (
+            ('MouseArea { onClicked: card.run() }', (True, "", "")),
+            ('Component.onCompleted: card.run()', (False, "shell-write", "Write.js")),
+        ):
+            with self.subTest(trigger=trigger):
+                self.write("Panel.qml", f'import QtQuick\nItem {{ Card {{ id: card }} {trigger} }}')
+                self.assertEqual(self.inspect(), expected)
+
+    def test_local_signal_forwarding_keeps_the_original_trigger(self):
+        self.write("controls/BarPill.qml", '''import QtQuick
+            Item {
+                id: pill
+                signal clicked
+                signal forward
+                onForward: pill.clicked()
+                MouseArea { onClicked: pill.forward() }
+            }''')
+        for extra, root in (
+            ('Item { id: unrelated; signal forward; Component.onCompleted: unrelated.forward() }', None),
+            ('Component.onCompleted: relay.forward()', 'Component.onCompleted'),
+            ('Timer { onTriggered: { const key = "forward"; const emitSignal = relay[key]; emitSignal() } }', 'onTriggered'),
+            ('Component.onCompleted: relay[dynamicSignal]()', 'Component.onCompleted'),
+        ):
+            with self.subTest(extra=extra):
+                self.write("Panel.qml", f'''import QtQuick
+                    import "controls" as Local
+                    Item {{
+                        Local.BarPill {{ id: relay; onClicked: Settings.save() }}
+                        property int cursorDecision: relay.clicked ? 1 : 0
+                        {extra}
+                    }}''')
+                if root is None:
+                    self.assertEqual(self.inspect(), (True, "", ""))
+                else:
+                    inspector = Inspector(self.root, ())
+                    inspector.inspect_file(self.root / "Panel.qml")
+                    with self.assertRaises(Refused) as failure:
+                        inspector.reachability.check()
+                    self.assertEqual(failure.exception.reason, "shell-write")
+                    self.assertEqual(failure.exception.root.name, root)
+
+    def test_local_name_collision_does_not_supply_an_input_root(self):
+        self.write("BarPill.qml", '''import QtQuick
+            Item {
+                id: pill
+                signal clicked
+                signal forward
+                onForward: pill.clicked()
+                Timer { onTriggered: pill.forward() }
+            }''')
+        self.write("Panel.qml", '''import QtQuick
+            import qs.Modules.Bar.Extras
+            Item { BarPill { onClicked: Settings.save() } }''')
+        inspector = Inspector(self.root, ())
+        inspector.inspect_file(self.root / "Panel.qml")
+        with self.assertRaises(Refused) as failure:
+            inspector.reachability.check()
+        self.assertEqual(failure.exception.root.name, "onTriggered")
+        self.assertEqual(failure.exception.root.file, "BarPill.qml")
+
+    def test_opaque_input_does_not_prove_a_forwarded_signal(self):
+        self.write("Panel.qml", '''import QtQuick
+            Item {
+                Item { signal clicked; onClicked: Settings.save() }
+                MouseArea { onClicked: receiver[method]() }
+            }''')
+        self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_process_and_window_refusals_do_not_depend_on_input(self):
+        for script, reason in (
+            ('Quickshell.execDetached(["example"])', 'process'),
+            ('Qt.createQmlObject("import QtQuick; Window {}", parent)', 'window'),
+        ):
+            with self.subTest(script=script):
+                self.write("Panel.qml", f'import QtQuick\nimport Quickshell\n'
+                           f'MouseArea {{ onClicked: {{ {script} }} }}')
+                self.assertEqual(self.inspect(), (False, reason, "Panel.qml"))
+
     def test_comments_and_ordinary_text_are_not_code(self):
         self.write("Panel.qml", '''import QtQuick
             // import Unexpected
@@ -34,12 +295,39 @@ class PreviewAdmissionTests(unittest.TestCase):
         self.assertEqual(self.inspect(), (True, "", ""))
 
     def test_process_is_refused_even_if_dormant(self):
-        self.write("Panel.qml", "import QtQuick\nimport Quickshell.Io as IO\nItem { IO.Process { running: false } }")
+        self.write("Panel.qml", "import QtQuick\nimport Quickshell.Io as IO\nItem {\nproperty var pluginApi\nIO.Process { running: false }\n}")
         self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
 
     def test_detached_process_reference_is_refused(self):
         self.write("Panel.qml", "import QtQuick\nimport Quickshell as QS\nItem { property var start: QS.Quickshell.execDetached }")
         self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_literal_index_on_quickshell_is_a_process_reference(self):
+        self.write("Panel.qml", '''import QtQuick
+            import Quickshell as QS
+            Item { property var run: QS.Quickshell["execDetached"] }''')
+        self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_process_member_inside_template_uses_alias_and_constant_index(self):
+        self.write("Panel.qml", '''import QtQuick
+            import Quickshell as QS
+            Item { function run() {
+                const key = "execDetached";
+                const runner = QS.Quickshell;
+                return `plain Settings ${runner?.[key]}`;
+            } }''')
+        self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_window_and_process_names_in_unrelated_aliases_are_not_effects(self):
+        self.write("Panel.qml", '''import QtQuick
+            import Other.Module as E
+            Item { E.Window {} E.Process {} property var helper: E.Quickshell.execDetached }''')
+        self.assertEqual(self.inspect(), (True, "", ""))
+
+    def test_local_exec_detached_name_does_not_run_a_process(self):
+        self.write("Panel.qml", '''import QtQuick
+            Item { function execDetached() { return 4; } property int xValue: execDetached() }''')
+        self.assertEqual(self.inspect(), (True, "", ""))
 
     def test_window_is_refused_through_aliased_base(self):
         self.write("Panel.qml", 'import "pieces" as P\nP.Card {}')
@@ -47,11 +335,91 @@ class PreviewAdmissionTests(unittest.TestCase):
         self.write("pieces/Base.qml", "import QtQuick.Window as W\nW.Window {}")
         self.assertEqual(self.inspect(), (False, "window", "pieces/Base.qml"))
 
+    def test_item_popup_is_not_a_window_but_window_popup_is(self):
+        for mode, verdict in (("Item", (True, "", "")), ("Window", (False, "window", "Panel.qml"))):
+            with self.subTest(mode=mode):
+                self.write("Panel.qml", f'''import QtQuick
+                    import QtQuick.Controls as C
+                    Item {{ C.Popup {{ popupType: C.Popup.{mode} }} }}''')
+                self.assertEqual(self.inspect(), verdict)
+
     def test_core_write_is_refused_through_transitive_js(self):
         self.write("Panel.qml", 'import QtQuick\nimport "helpers.js" as Helpers\nItem {}')
         self.write("helpers.js", '.pragma library\n.import "util/Write.js" as Write\n')
         self.write("util/Write.js", "function save() { const settings = Settings.data; settings.panel = {}; }")
         self.assertEqual(self.inspect(), (False, "shell-write", "util/Write.js"))
+
+    def test_shell_write_hosts_and_operations(self):
+        for body in ('Binding { target: Common.Settings.data; property: "bar"; value: ({}) }',
+                     'PropertyChanges { target: Common.Settings.data; bar: ({}) }',
+                     'Component.onCompleted: delete Common.Settings.data.bar',
+                     'Component.onCompleted: ++Common.Settings.data.count',
+                     'Component.onCompleted: Common.Settings.data.count += 1',
+                     'Component.onCompleted: Object.assign(Common.Settings.data, {})'):
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nimport qs.Commons as Common\nItem {{ {body} }}")
+                self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_review_receiver_reassignment(self):
+        cases = (
+            ('let target = {}; { target = Common.Settings.data; } target.mark = 1', False),
+            ('let target = Common.Settings.data; { target = {}; } target.mark = 1', True),
+            ('let target = {}; { let target = Common.Settings.data; } target.mark = 1', True),
+            ('let target = Common.Settings.data; if (flag) { target = {}; } target.mark = 1', False),
+            ('let target = Common.Settings.data; const neverCalled = () => { target = {}; }; target.mark = 1', False),
+        )
+        for body, admitted in cases:
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nimport qs.Commons as Common\nItem {{ Component.onCompleted: {{ {body}; }} }}")
+                self.assertEqual(self.inspect(), (True, "", "") if admitted else (False, "shell-write", "Panel.qml"))
+
+    def test_review_grouped_target(self):
+        for body in ('Binding { target: ((Common.Settings.data)); property: "mark"; value: 1 }',
+                     'Component.onCompleted: Object.assign((Common.Settings.data), {mark: 1})',
+                     'Component.onCompleted: Reflect.set(((Common.Settings.data)), "mark", 1)'):
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nimport qs.Commons as Common\nItem {{ {body} }}")
+                self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_review_loader_id_scope(self):
+        self.write("Card.qml", "import QtQuick\nItem {}")
+        cases = (
+            ('Loader { id: card } Component.onCompleted: card.setSource("Gone.qml")', False),
+            ('Item { Component.onCompleted: card.source = "Gone.qml" } Loader { id: card }', False),
+            ('Component { Item { Loader { id: card } } } Item { id: card; function setSource(name) {} } Component.onCompleted: card.setSource("Gone.qml")', True),
+            ('component Shelf: Item { Loader { id: card } } Item { id: card; function setSource(name) {} } Component.onCompleted: card.setSource("Gone.qml")', True),
+            ('Loader { id: card } component Shelf: Item { Item { id: card; function setSource(name) {} } Component.onCompleted: card.setSource("Gone.qml") }', True),
+            ('Loader { id: card } Component { Item { Component.onCompleted: card.setSource("Gone.qml") } }', False),
+            ('Loader { id: card } Component.onCompleted: { const card = {setSource: function(name) {}}; card.setSource("Gone.qml"); }', True),
+            ('Loader { id: card } Component.onCompleted: card.setSource("Card.qml")', True),
+        )
+        for body, admitted in cases:
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nItem {{ {body} }}")
+                self.assertEqual(self.inspect(), (True, "", "") if admitted else (False, "unknown", "Panel.qml"))
+
+    def test_review_url_reassignment(self):
+        self.write("Card.qml", "import QtQuick\nItem {}")
+        for body, admitted in (
+            ('let url = "Gone.qml"; { url = "Card.qml"; }', True),
+            ('let url = "Card.qml"; url = unknownUrl;', False),
+            ('let url = "Card.qml"; url = "Gone.qml";', False),
+            ('let url = "Card.qml"; { let url = "Gone.qml"; }', True),
+            ('let url = "Card.qml"; if (flag) { url = "Gone.qml"; }', False),
+        ):
+            with self.subTest(body=body):
+                self.write("Panel.qml", f"import QtQuick\nItem {{ Component.onCompleted: {{ {body} Qt.createComponent(url); }} }}")
+                self.assertEqual(self.inspect(), (True, "", "") if admitted else (False, "unknown", "Panel.qml"))
+
+    def test_review_forward_loader_literal_and_string_member(self):
+        self.write("Card.qml", "import QtQuick\nItem {}")
+        self.write("Panel.qml", '''import QtQuick
+            Loader {
+                source: cardFile
+                readonly property string cardFile: "Card.qml"
+                property var head: cardFile[0]
+            }''')
+        self.assertEqual(self.inspect(), (True, "", ""))
 
     def test_implicit_components_and_singletons_are_inspected(self):
         self.write("Panel.qml", "import QtQuick\nCard { objectName: Knobs.name }")
@@ -72,13 +440,45 @@ class PreviewAdmissionTests(unittest.TestCase):
         self.write("Main.qml", "import QtQuick\nQtObject {}")
         self.assertEqual(self.inspect(), (False, "entry-role", "Main.qml"))
 
-    def test_refuses_unknown_import_type_and_dynamic_sources(self):
+    def test_shell_settings_import_is_not_an_implicit_settings_entry(self):
+        self.write("Panel.qml", "import QtQuick\nimport qs.Commons\nItem { property var bar: Settings.data.bar }")
+        self.write("Settings.qml", "import QtQuick\nItem {}")
+        self.assertEqual(self.inspect(excluded=("Settings.qml?v=2",)), (True, "", ""))
+        self.write("Panel.qml", "import QtQuick\nSettings {}")
+        self.assertEqual(self.inspect(excluded=("Settings.qml?v=2",)), (False, "entry-role", "Settings.qml"))
+
+    def test_ordinary_imports_and_types_are_not_refusal_reasons(self):
         for text in ("import Unknown as A\nA.Item {}", "import QtQuick\nUnmappedType {}",
-                     "import QtQuick\nLoader { source: fileName }",
+                     "import QtQuick\nimport QtQuick.Controls\nButton {}"):
+            with self.subTest(text=text):
+                self.write("Panel.qml", text)
+                self.assertEqual(self.inspect(), (True, "", ""))
+
+    def test_refuses_uninspectable_dynamic_code(self):
+        for text in ("import QtQuick\nLoader { source: fileName }",
                      "import QtQuick\nItem { Component.onCompleted: Qt.createComponent(name) }"):
             with self.subTest(text=text):
                 self.write("Panel.qml", text)
                 self.assertEqual(self.inspect(), (False, "unknown", "Panel.qml"))
+
+    def test_scans_static_loader_url_alternatives(self):
+        self.write("Panel.qml", '''import QtQuick
+            Loader { source: active ? Qt.resolvedUrl("pieces/Probe.qml") : "" }''')
+        self.write("pieces/Probe.qml", "import QtQuick\nItem {}")
+        self.assertEqual(self.inspect(), (True, "", ""))
+        self.write("pieces/Probe.qml", "import Quickshell.Io\nProcess {}")
+        self.assertEqual(self.inspect(), (False, "process", "pieces/Probe.qml"))
+
+    def test_scans_literal_generated_qml_but_not_unrelated_data_apis(self):
+        for obj, verdict in (("Timer {}", (True, "", "")), ("Window {}", (False, "window", "Panel.qml"))):
+            with self.subTest(obj=obj):
+                qml = json.dumps(f"import QtQuick\n{obj}")
+                self.write("Panel.qml", f'''import QtQuick
+                    Item {{ Component.onCompleted: {{
+                        const req = new XMLHttpRequest(); req.open("GET", "https://example.org");
+                        Qt.createQmlObject({qml}, parent);
+                    }} }}''')
+                self.assertEqual(self.inspect(), verdict)
 
     def test_refuses_native_plugin_qmldir_and_escaping_imports(self):
         for text in ('import "pieces"\nCard {}', 'import "../elsewhere.js" as Code\nItem {}'):
