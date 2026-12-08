@@ -1,0 +1,57 @@
+{
+  "id": "playground-example-control-center",
+  "name": "Control Center",
+  "author": "Atmosphera",
+  "description": "Open a Control Center you can edit in QML Playground.",
+  "license": "GPL-3.0",
+  "version": "1.0.0",
+  "tags": [
+    "Bar",
+    "Panel",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "useDistroLogo": {
+          "type": "Boolean"
+        },
+        "icon": {
+          "type": "String"
+        },
+        "customIconPath": {
+          "type": "String"
+        },
+        "colorizeDistroLogo": {
+          "type": "Boolean"
+        },
+        "colorizeSystemIcon": {
+          "type": "String"
+        },
+        "colorizeSystemText": {
+          "type": "String"
+        },
+        "enableColorization": {
+          "type": "Boolean"
+        }
+      }
+    },
+    "defaultSettings": {
+      "useDistroLogo": false,
+      "icon": "home",
+      "customIconPath": "",
+      "colorizeDistroLogo": false,
+      "colorizeSystemIcon": "none",
+      "colorizeSystemText": "none",
+      "enableColorization": false
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "panel": "Panel.qml"
+  }
+}

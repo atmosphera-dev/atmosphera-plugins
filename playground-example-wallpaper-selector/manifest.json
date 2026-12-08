@@ -1,0 +1,35 @@
+{
+  "id": "playground-example-wallpaper-selector",
+  "name": "Wallpaper Selector",
+  "author": "Atmosphera",
+  "description": "Browse and change wallpapers from the bar or Control Center.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "tags": [
+    "Bar",
+    "ControlCenter",
+    "Panel",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "iconColor": {
+          "type": "String"
+        }
+      }
+    },
+    "defaultSettings": {
+      "iconColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "controlCenterWidget": "ControlCenterWidget.qml",
+    "panel": "Panel.qml"
+  }
+}

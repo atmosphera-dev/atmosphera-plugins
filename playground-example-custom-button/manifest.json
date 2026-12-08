@@ -1,0 +1,169 @@
+{
+  "id": "playground-example-custom-button",
+  "name": "Custom Button",
+  "author": "Atmosphera",
+  "description": "Run custom commands from a bar pill or a Control Center shortcut.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "tags": [
+    "Bar",
+    "ControlCenter",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "icon": {
+          "type": "String"
+        },
+        "showIcon": {
+          "type": "Boolean"
+        },
+        "iconPosition": {
+          "type": "String"
+        },
+        "showExecTooltip": {
+          "type": "Boolean"
+        },
+        "showTextTooltip": {
+          "type": "Boolean"
+        },
+        "generalTooltipText": {
+          "type": "String"
+        },
+        "hideMode": {
+          "type": "String"
+        },
+        "leftClickExec": {
+          "type": "String"
+        },
+        "leftClickUpdateText": {
+          "type": "Boolean"
+        },
+        "rightClickExec": {
+          "type": "String"
+        },
+        "rightClickUpdateText": {
+          "type": "Boolean"
+        },
+        "middleClickExec": {
+          "type": "String"
+        },
+        "middleClickUpdateText": {
+          "type": "Boolean"
+        },
+        "textCommand": {
+          "type": "String"
+        },
+        "textStream": {
+          "type": "Boolean"
+        },
+        "textIntervalMs": {
+          "type": "Integer"
+        },
+        "textCollapse": {
+          "type": "String"
+        },
+        "parseJson": {
+          "type": "Boolean"
+        },
+        "wheelExec": {
+          "type": "String"
+        },
+        "wheelUpExec": {
+          "type": "String"
+        },
+        "wheelDownExec": {
+          "type": "String"
+        },
+        "wheelMode": {
+          "type": "String"
+        },
+        "wheelUpdateText": {
+          "type": "Boolean"
+        },
+        "wheelUpUpdateText": {
+          "type": "Boolean"
+        },
+        "wheelDownUpdateText": {
+          "type": "Boolean"
+        },
+        "colorizeSystemIcon": {
+          "type": "String"
+        },
+        "colorizeSystemText": {
+          "type": "String"
+        },
+        "ipcIdentifier": {
+          "type": "String"
+        },
+        "onClicked": {
+          "type": "String"
+        },
+        "onRightClicked": {
+          "type": "String"
+        },
+        "onMiddleClicked": {
+          "type": "String"
+        },
+        "stateChecksJson": {
+          "type": "String"
+        },
+        "enableOnStateLogic": {
+          "type": "Boolean"
+        },
+        "maxTextLengthHorizontal": {
+          "type": "Integer"
+        },
+        "maxTextLengthVertical": {
+          "type": "Integer"
+        }
+      }
+    },
+    "defaultSettings": {
+      "icon": "heart",
+      "showIcon": true,
+      "iconPosition": "left",
+      "showExecTooltip": true,
+      "showTextTooltip": true,
+      "generalTooltipText": "",
+      "hideMode": "alwaysExpanded",
+      "leftClickExec": "",
+      "leftClickUpdateText": false,
+      "rightClickExec": "",
+      "rightClickUpdateText": false,
+      "middleClickExec": "",
+      "middleClickUpdateText": false,
+      "textCommand": "",
+      "textStream": false,
+      "textIntervalMs": 3000,
+      "textCollapse": "",
+      "parseJson": false,
+      "wheelExec": "",
+      "wheelUpExec": "",
+      "wheelDownExec": "",
+      "wheelMode": "unified",
+      "wheelUpdateText": false,
+      "wheelUpUpdateText": false,
+      "wheelDownUpdateText": false,
+      "colorizeSystemIcon": "none",
+      "colorizeSystemText": "none",
+      "ipcIdentifier": "",
+      "onClicked": "",
+      "onRightClicked": "",
+      "onMiddleClicked": "",
+      "stateChecksJson": "[]",
+      "enableOnStateLogic": false,
+      "maxTextLengthHorizontal": 10,
+      "maxTextLengthVertical": 10
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "controlCenterWidget": "ControlCenterWidget.qml"
+  }
+}

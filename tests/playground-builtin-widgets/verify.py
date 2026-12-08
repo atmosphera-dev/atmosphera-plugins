@@ -482,7 +482,7 @@ def calendar_reached(before, after, expected):
 
 def check_diagnostics(profile, key, mode):
     lines = [re.sub(r"\x1b\[[0-9;]*m", "", line) for line in (profile / "launch.log").read_text().splitlines()]
-    errors = [(i, line) for i, line in enumerate(lines) if "playground-example-clock" in line
+    errors = [(i, line) for i, line in enumerate(lines) if key.split(":", 1)[1] in line
               and re.search(r"\b(?:WARN|ERROR|CRITICAL)\b", line)]
     if mode != "cold":
         handler = [i for i, line in enumerate(lines) if f"PM_NATIVE_HANDLER {key} " in line]
@@ -518,7 +518,11 @@ def main():
 
     args.output.mkdir(mode=0o700)
     print(f"FIXTURE {args.cohort} {args.mode}: shell={args.shell} catalog={args.catalog}", flush=True)
-    options = dict(vars(args), case="examples", expect="green", example="clock", example_seed=args.mode == "cold",
+    cohort6 = args.cohort == "cohort-6"
+    if cohort6:
+        from cohort6 import SLUGS, extend_example_list
+    options = dict(vars(args), case="examples", expect="green", example="cohort-6" if cohort6 else "clock",
+                   example_seed=args.mode == "cold" or cohort6 and args.mode == "native",
                    example_record=False, example_preview_warning=False, example_diagnostics=False, syntax_mask=None,
                    capture=args.mode != "cold")
     # Keep the opt-in fixture hook in a private test copy. Settings installs
@@ -531,14 +535,22 @@ def main():
         shutil.copyfile(args.catalog / common_probe, Path(work) / common_probe)
         driver = helpers / "editor.py"
         driver.write_text(with_example_suite(driver.read_text()))
+        if cohort6:
+            examples = helpers / "examples.py"
+            examples.write_text(extend_example_list(examples.read_text()))
         sys.path.insert(0, str(helpers))
         global require, put_json, until, fixture_input, exact_draft_source, click_fixture_point
         from editor import click_fixture_point, exact_draft_source, fixture_input, run, until
         from integration import put_json, require
 
-        suite = Calendar(args.mode, args.check_apply)
+        if cohort6:
+            from cohort6 import Widgets
+            suite = Widgets(args.mode, args.check_apply, SLUGS)
+        else:
+            suite = Calendar(args.mode, args.check_apply)
         run(SimpleNamespace(**options), example_suite=suite)
-    check_diagnostics(args.output, suite.installed_key, args.mode)
+    for key in suite.installed_keys if cohort6 else [suite.installed_key]:
+        check_diagnostics(args.output, key, args.mode)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+{
+  "id": "playground-example-settings",
+  "name": "Settings",
+  "author": "Atmosphera",
+  "description": "Open shell Settings from a customizable bar button.",
+  "license": "GPL-3.0",
+  "version": "1.0.0",
+  "tags": [
+    "Bar",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "iconColor": {
+          "type": "String"
+        }
+      }
+    },
+    "defaultSettings": {
+      "iconColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml"
+  }
+}

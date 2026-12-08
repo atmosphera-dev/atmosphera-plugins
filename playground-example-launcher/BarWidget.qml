@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-only
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs.Commons
+import qs.Services.System
+import qs.Services.UI
+import qs.Widgets
+
+AtmoIconButton {
+  id: root
+
+  property ShellScreen screen
+  required property var pluginApi
+  tooltipApi: root.pluginApi
+
+  readonly property var layout: pluginApi?.layoutFor(root)
+
+  readonly property var widgetMetadata: pluginApi?.manifest?.metadata?.defaultSettings ?? ({})
+  readonly property var widgetSettings: pluginApi?.pluginSettings ?? ({})
+  readonly property string screenName: screen?.name ?? ""
+
+  readonly property string customIcon: widgetSettings.icon || (widgetMetadata ? widgetMetadata.icon : "rocket")
+  readonly property bool useDistroLogo: widgetSettings.useDistroLogo !== undefined ? widgetSettings.useDistroLogo : widgetMetadata.useDistroLogo
+  readonly property string customIconPath: widgetSettings.customIconPath !== undefined ? widgetSettings.customIconPath : widgetMetadata.customIconPath
+  readonly property bool enableColorization: widgetSettings.enableColorization !== undefined ? widgetSettings.enableColorization : widgetMetadata.enableColorization
+  readonly property string colorizeSystemIcon: widgetSettings.colorizeSystemIcon !== undefined ? widgetSettings.colorizeSystemIcon : widgetMetadata.colorizeSystemIcon
+
+  readonly property color iconColor: {
+    if (!enableColorization)
+      return root.pluginApi.theme.mOnSurface;
+    return root.pluginApi.theme.resolveColorKey(colorizeSystemIcon);
+  }
+
+  // If we have a custom path or are using distro logo, don't show the theme icon.
+  icon: (customIconPath === "" && !useDistroLogo) ? customIcon : ""
+  tooltipText: I18n.tr("actions.open-launcher")
+  tooltipDirection: layout?.tooltipDirection ?? "bottom"
+  baseSize: layout?.capsuleHeight ?? 0
+  applyUiScale: false
+  customRadius: root.pluginApi.theme.radiusL
+  colorBg: root.pluginApi.theme.capsuleColor
+  colorFg: iconColor
+  colorBgHover: root.pluginApi.theme.mHover
+  colorFgHover: root.pluginApi.theme.mOnHover
+  colorBorder: root.pluginApi.theme.capsuleBorderColor
+  colorBorderHover: root.pluginApi.theme.capsuleBorderColor
+
+  onClicked: root.pluginApi.requestLauncher(root, { action: "toggle" })
+  onMiddleClicked: root.pluginApi.requestLauncher(root, { action: "toggle" })
+  onRightClicked: {
+    root.pluginApi.showContextMenu(root, []);
+  }
+
+  NImageIcon {
+    id: customOrDistroLogo
+    anchors.centerIn: parent
+    width: root.buttonSize * 0.8
+    height: width
+    source: {
+      if (useDistroLogo)
+        return HostService.osLogo;
+      if (customIconPath !== "")
+        return customIconPath.startsWith("file://") ? customIconPath : "file://" + customIconPath;
+      return "";
+    }
+    visible: source !== ""
+    smooth: true
+    layer.enabled: (enableColorization) && (useDistroLogo || customIconPath !== "")
+    layer.effect: ShaderEffect {
+      property color targetColor: !root.hovering ? root.iconColor : root.pluginApi.theme.mOnHover
+      property real colorizeMode: 2.0
+
+      fragmentShader: Qt.resolvedUrl("appicon_colorize.frag.qsb")
+    }
+  }
+}
