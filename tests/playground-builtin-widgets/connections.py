@@ -6,9 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from editor import exact_draft_source, fixture_input, until
-from integration import put_json, require
-from verify import read
+from fixture_ipc import read
 
 
 SLUGS = {
@@ -49,9 +47,10 @@ def airplane_available(radios):
 
 
 class Connections:
-    def __init__(self, mode, check_apply):
+    def __init__(self, mode, check_apply, *, driver):
         self.mode = mode
         self.check_apply = check_apply
+        self.driver = driver
 
     def seed(self, seed, profile, catalog, owner, source):
         # Stock seed copies exact payload and records enabled/version state. This
@@ -61,10 +60,11 @@ class Connections:
             absent, rows = seed(profile, catalog, owner, source, slug)
             missing.extend(absent)
             installed.extend(rows)
-        require(not missing, f"cohort examples absent: {missing}")
+        self.driver.require(not missing, f"cohort examples absent: {missing}")
         return missing, installed
 
     def prepare(self, profile, shell, owner):
+        put_json = self.driver.put_json
         version = shell / "VERSION"
         if version.read_text().strip() == "0.14.0":
             version.write_text("0.14.1\n")
@@ -94,6 +94,7 @@ class Connections:
         return imports, Path(__file__).with_name("connections-probe.inc").read_text()
 
     def check(self, profile, installed, call, fullscreen_editor, fullscreen_settings, capture):
+        put_json, require = self.driver.put_json, self.driver.require
         self.entries = {}
         for key, title, folder in installed:
             slug = key.split(":", 1)[1].removeprefix(PREFIX)
@@ -118,6 +119,8 @@ class Connections:
         return json.loads((folder / "manifest.json").read_text())
 
     def native(self, profile, call):
+        fixture_input, until = self.driver.fixture_input, self.driver.until
+        put_json, require = self.driver.put_json, self.driver.require
         pairs = {slug: [SLUGS[slug], f"plugin:{self.entries[slug][0]}"] for slug in SLUGS}
         bars = {slug: pairs[slug] for slug in BARS}
         rows = until(lambda: self.mounted_bars(call, bars), "native bars did not mount with settled placement APIs")
@@ -184,6 +187,8 @@ class Connections:
         put_json(profile / "sampling.json", read(call, IPC, "sampling"))
 
     def vpn_menu(self, profile, call, identifiers):
+        fixture_input, until = self.driver.fixture_input, self.driver.until
+        put_json, require = self.driver.put_json, self.driver.require
         receipts = []
         for identifier in identifiers:
             row = read(call, IPC, "geometry", "bar", identifier)
@@ -198,6 +203,8 @@ class Connections:
         print("PASS VPN right-click showed an owned menu with rows matching real profile availability", flush=True)
 
     def shortcut_controls(self, profile, call, pairs, rows):
+        fixture_input, until = self.driver.fixture_input, self.driver.until
+        put_json, require = self.driver.put_json, self.driver.require
         state = read(call, IPC, "radios")
         airplane = rows["airplane-mode"]
         available = airplane_available(state)
@@ -234,6 +241,7 @@ class Connections:
                 self.capture_item(profile, call, role, identifier, f"{slug}-{role}-{side}")
 
     def capture_item(self, profile, call, role, identifier, label):
+        require, until = self.driver.require, self.driver.until
         require(call(IPC, "capture", role, identifier, str(profile / (label + ".png"))) == "true", f"cannot grab {label}")
         until(lambda: call("m9Examples", "captureStatus") == "saved", f"capture not saved: {label}")
 
@@ -244,6 +252,9 @@ class Connections:
                        env=dict(os.environ, XDG_RUNTIME_DIR=str(socket.parent), WAYLAND_DISPLAY=display), timeout=10)
 
     def playground(self, profile, call, fullscreen_editor, capture):
+        fixture_input, until = self.driver.fixture_input, self.driver.until
+        put_json, require = self.driver.put_json, self.driver.require
+        exact_draft_source = self.driver.exact_draft_source
         win = fullscreen_editor()
         for slug, (key, title, folder) in self.entries.items():
             require(call("m9Editor", "openPicker") == "true", "Playground + picker did not open")
@@ -271,6 +282,9 @@ class Connections:
             self.apply_network(profile, call, win)
 
     def apply_network(self, profile, call, win):
+        fixture_input, until = self.driver.fixture_input, self.driver.until
+        put_json, require = self.driver.put_json, self.driver.require
+        exact_draft_source = self.driver.exact_draft_source
         key, _, payload = self.entries["network"]
         file = "Panel.qml"
         source_id, plugin_id = key.split(":", 1)
@@ -367,13 +381,13 @@ class Connections:
             if attempt.get("generation", 0) != staged["generation"] or attempt["status"] in ("waiting", "loading"):
                 return None
             admission = staged["entries"].get(row["role"])
-            require(admission and row["file"] == entries[row["role"]] and
-                    attempt["status"] == ("loaded" if admission["admitted"] else "static-refusal"),
+            if not (admission and row["file"] == entries[row["role"]] and
+                    attempt["status"] == ("loaded" if admission["admitted"] else "static-refusal")):
+                raise AssertionError(
                     f"{key} {row['role']} had an inconsistent or unsuccessful final attempt: {admission}, {attempt}")
         return islands
 
-    @staticmethod
-    def check_diagnostics(profile):
+    def check_diagnostics(self, profile):
         errors = [line for line in (profile / "launch.log").read_text().splitlines()
                   if any(PREFIX + slug in line for slug in SLUGS) and re.search(r"\b(?:WARN|ERROR|CRITICAL)\b", line)]
-        require(not errors, f"cohort runtime diagnostics: {errors}")
+        self.driver.require(not errors, f"cohort runtime diagnostics: {errors}")

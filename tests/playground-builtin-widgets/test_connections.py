@@ -2,12 +2,19 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from connections import IPC, Connections, airplane_available, placement, vpn_rows_match
+from fixture_ipc import read
 
 
 class ConnectionReceipts(unittest.TestCase):
+    def test_ipc_reads_json_and_normalizes_empty_response(self):
+        call = Mock(side_effect=['{"ready": true}', ""])
+        self.assertEqual(read(call, IPC, "geometry", "bar"), {"ready": True})
+        call.assert_called_once_with(IPC, "geometry", "bar")
+        self.assertIsNone(read(call, IPC, "geometry", "panel"))
+
     def test_placement_uses_instance_settings_only_for_plugins(self):
         fields = {"showCounter": True}
         self.assertEqual(placement("NotificationHistory", plugin=False, fields=fields),
@@ -20,7 +27,12 @@ class ConnectionReceipts(unittest.TestCase):
             root = Path(directory)
             (root / "config/settings").mkdir(parents=True)
             (root / "VERSION").write_text("0.14.0\n")
-            Connections("cold", False).prepare(root, root, "fixture:owner")
+            def put_json(path, value):
+                path.write_text(json.dumps(value))
+
+            driver = Mock(spec=["put_json"])
+            driver.put_json.side_effect = put_json
+            Connections("cold", False, driver=driver).prepare(root, root, "fixture:owner")
             bar = json.loads((root / "config/settings/bar.json").read_text())
             center = json.loads((root / "config/settings/controlCenter.json").read_text())
             bar_ids = {row["id"] for row in bar["widgets"]["left"]}

@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import quote
 
+from fixture_ipc import read
 from m9_adapter import with_example_suite
 from settings_metadata import check_editor_metadata
 
@@ -439,10 +440,6 @@ class Calendar:
         print("PASS Library Restore recovered the original native Calendar width and editor source; installed bytes intact")
 
 
-def read(call, target, name, *args):
-    return json.loads(call(target, name, *args) or "null")
-
-
 def recorded_appointments(today):
     current = today.replace(day=1)
     previous_end = current - timedelta(days=1)
@@ -537,16 +534,17 @@ def main():
         driver = helpers / "editor.py"
         driver.write_text(with_example_suite(driver.read_text()))
         sys.path.insert(0, str(helpers))
+        import editor
         global require, put_json, until, fixture_input, exact_draft_source, click_fixture_point
-        from editor import click_fixture_point, exact_draft_source, fixture_input, run, until
+        from editor import click_fixture_point, exact_draft_source, fixture_input, until
         from integration import put_json, require
 
         if connections:
             from connections import Connections
-            suite = Connections(args.mode, args.check_apply)
+            suite = Connections(args.mode, args.check_apply, driver=editor)
         else:
             suite = Calendar(args.mode, args.check_apply)
-        run(SimpleNamespace(**options), example_suite=suite)
+        editor.run(SimpleNamespace(**options), example_suite=suite)
     if connections:
         suite.check_diagnostics(args.output)
     else:
