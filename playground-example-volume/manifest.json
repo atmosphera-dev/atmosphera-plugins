@@ -1,0 +1,46 @@
+{
+  "id": "playground-example-volume",
+  "name": "Volume",
+  "author": "Atmosphera",
+  "description": "Output volume, mute and the Audio mixer.",
+  "license": "GPL-3.0",
+  "version": "1.0.0",
+  "tags": [
+    "Bar",
+    "Panel",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "displayMode": {
+          "type": "String"
+        },
+        "middleClickCommand": {
+          "type": "String"
+        },
+        "iconColor": {
+          "type": "String"
+        },
+        "textColor": {
+          "type": "String"
+        }
+      }
+    },
+    "defaultSettings": {
+      "displayMode": "onhover",
+      "middleClickCommand": "pwvucontrol || pavucontrol",
+      "iconColor": "none",
+      "textColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "BarSettings.qml",
+    "panel": "Panel.qml",
+    "controlCenterWidget": "AudioCard.qml"
+  }
+}

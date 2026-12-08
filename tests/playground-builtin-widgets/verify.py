@@ -14,7 +14,52 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import quote
 
-from m9_adapter import with_example_suite
+import audio_media
+from m9_adapter import with_example_slugs, with_example_suite, with_exit_receipt
+
+
+def prepare_bar_picker(shell):
+    section = shell / "Widgets" / "NSectionEditor.qml"
+    source = section.read_text()
+    labels = (("        id: comboBox\n", '        objectName: "fixtureBarPicker"\n'),
+              ("        icon: Icon.add\n", '        objectName: "fixtureBarAdd"\n'))
+    for marker, label in labels:
+        require(source.count(marker) == 1, f"bar picker fixture marker changed: {marker}")
+        source = source.replace(marker, marker + label, 1)
+    section.write_text(source)
+
+
+def place_bar(profile, key, query, call, fullscreen_settings, capture, previous=()):
+    # Catalog #61: Bar -> Widgets -> section picker -> search -> row -> plus.
+    call("settings", "openTab", "bar/1")
+    win = fullscreen_settings()
+    widget = f"plugin:{key}"
+
+    def control(name):
+        return read(call, "cohortBar", "barControl", widget, query, name)
+
+    # The live spectrum behind a windowed Settings surface changes every
+    # frame. Assert fullscreen before comparing whole-output pixels.
+    until(lambda: call("cohortBar", "settingsFullscreen") == "true" and control("picker"),
+          "fullscreen Settings and the right bar picker did not settle")
+    capture("settings-bar-widgets", win, "Atmosphera")
+    fixture_input("click", *until(lambda: control("picker"), "right bar picker did not appear"))
+    until(lambda: control("search"), "bar picker search did not take focus")
+    for char in query:
+        fixture_input("key", char)
+    fixture_input("click", *until(lambda: control("row"), f"{query} search did not find the installed bar widget"))
+    fixture_input("click", *until(lambda: control("add"), f"choosing {query} did not enable the plus button"))
+
+    def persisted():
+        rows = json.loads((profile / "config/settings/bar.json").read_text())["widgets"]["right"]
+        return rows if tuple(row["id"] for row in rows) == (*previous, widget) else None
+
+    receipt = f"bar-placement-{query}" if previous else "bar-placement"
+    put_json(profile / f"{receipt}.json", until(persisted, "right bar placement was not persisted"))
+    capture("settings-bar-placement", win, "Atmosphera")
+    call("settings", "toggleTab", "bar/1")
+    until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
+    print(f"PASS {key} added and persisted through Settings > Bar > Widgets", flush=True)
 
 
 class Calendar:
@@ -39,14 +84,7 @@ class Calendar:
             require(source.count(marker) == 1, "BarContentWindow keyboard fixture marker changed")
             bar_window.write_text(source.replace(marker, marker + "  WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive\n", 1))
         if self.mode == "native":
-            section = shell / "Widgets" / "NSectionEditor.qml"
-            source = section.read_text()
-            labels = (("        id: comboBox\n", '        objectName: "fixtureBarPicker"\n'),
-                      ("        icon: Icon.add\n", '        objectName: "fixtureBarAdd"\n'))
-            for marker, label in labels:
-                require(source.count(marker) == 1, f"bar picker fixture marker changed: {marker}")
-                source = source.replace(marker, marker + label, 1)
-            section.write_text(source)
+            prepare_bar_picker(shell)
             card = shell / "Modules/Cards/CalendarMonthCard.qml"
             source = card.read_text()
             marker = "          model: grid.daysModel\n\n          Item {\n"
@@ -87,40 +125,8 @@ class Calendar:
             self.playground(profile, key, payload, call, fullscreen_editor, capture)
         else:
             if self.mode == "native":
-                self.place_bar(profile, key, call, fullscreen_settings, capture)
+                place_bar(profile, key, "calendar", call, fullscreen_settings, capture)
             self.installed(profile, key, payload, call)
-
-    def place_bar(self, profile, key, call, fullscreen_settings, capture):
-        # Catalog #61: Bar -> Widgets -> section picker -> search -> row -> plus.
-        call("settings", "openTab", "bar/1")
-        win = fullscreen_settings()
-        capture("settings-bar-widgets", win, "Atmosphera")
-        # The previous Settings visit can leave a restored fullscreen state.
-        # Niri's fullscreen action toggles; assert the actual content dimensions.
-        if call("builtinCalendar", "settingsFullscreen") == "false":
-            require(fullscreen_settings() == win, "bar Settings changed windows while entering fullscreen")
-            until(lambda: call("builtinCalendar", "settingsFullscreen") == "true", "bar Settings did not go fullscreen")
-        widget = f"plugin:{key}"
-
-        def control(name):
-            return read(call, "builtinCalendar", "barControl", widget, name)
-
-        fixture_input("click", *until(lambda: control("picker"), "right bar picker did not appear"))
-        until(lambda: control("search"), "bar picker search did not take focus")
-        for char in "calendar":
-            fixture_input("key", char)
-        fixture_input("click", *until(lambda: control("row"), "calendar search did not find the installed bar widget"))
-        fixture_input("click", *until(lambda: control("add"), "choosing Calendar did not enable the plus button"))
-
-        def persisted():
-            rows = json.loads((profile / "config/settings/bar.json").read_text())["widgets"]["right"]
-            return rows if [row["id"] for row in rows] == [widget] else None
-
-        put_json(profile / "bar-placement.json", until(persisted, "right bar placement was not persisted"))
-        capture("settings-bar-placement", win, "Atmosphera")
-        call("settings", "toggleTab", "bar/1")
-        until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
-        print("PASS native Clock added and persisted through Settings > Bar > Widgets")
 
     def installed(self, profile, key, payload, call):
         entries = json.loads((payload / "manifest.json").read_text())["entryPoints"]
@@ -438,8 +444,45 @@ class Calendar:
         print("PASS Library Restore recovered the original native Calendar width and editor source; installed bytes intact")
 
 
+BAR_EDGES = {"top", "right", "bottom", "left"}
+
+
+def settled_islands(workspace, expected, generations):
+    rows = {(row["key"], row["role"], row["edge"]): row for row in (workspace or {}).get("islands", [])}
+    if rows.keys() != expected.keys():
+        return None
+    for index, status in expected.items():
+        attempt = rows[index]["attempt"]
+        if attempt["status"] != status or attempt["generation"] != generations[index[0]]:
+            return None
+        if bool(attempt.get("serving")) != (status == "loaded"):
+            return None
+    return rows
+
+
+def rendered_bar_previews(rows, title=None):
+    if rows.keys() != BAR_EDGES:
+        return False
+    for edge, row in rows.items():
+        vertical = edge in ("left", "right")
+        if not row or not row["visible"] or row["opacity"] <= 0 or row["vertical"] != vertical or min(row["size"]) <= 0:
+            return False
+        if title is None:
+            if row["size"][int(vertical)] != 20:
+                return False
+        else:
+            content, value = (row["names"], row["icon"]) if vertical else (row["texts"], title)
+            if row["title"] != title or not value or value not in content:
+                return False
+    return True
+
+
 def read(call, target, name, *args):
-    return json.loads(call(target, name, *args) or "null")
+    result = call(target, name, *args)
+    try:
+        return json.loads(result or "null")
+    except json.JSONDecodeError as error:
+        raise AssertionError(f"{target}.{name} failed: {result[:240]!r}") from error
 
 
 def recorded_appointments(today):
@@ -481,8 +524,9 @@ def calendar_reached(before, after, expected):
 
 
 def check_diagnostics(profile, key, mode):
+    plugin_id = key.split(":", 1)[1]
     lines = [re.sub(r"\x1b\[[0-9;]*m", "", line) for line in (profile / "launch.log").read_text().splitlines()]
-    errors = [(i, line) for i, line in enumerate(lines) if "playground-example-clock" in line
+    errors = [(i, line) for i, line in enumerate(lines) if plugin_id in line
               and re.search(r"\b(?:WARN|ERROR|CRITICAL)\b", line)]
     if mode != "cold":
         handler = [i for i, line in enumerate(lines) if f"PM_NATIVE_HANDLER {key} " in line]
@@ -492,7 +536,7 @@ def check_diagnostics(profile, key, mode):
             r"\s*WARN qml: .*\bPluginService\s+Plugin not loaded: " + re.escape(key), line)]
         if len(expected) == len(handler) == 1 and enabled and loaded and handler[0] < expected[0][0] < enabled[0] < loaded[0]:
             errors.remove(expected[0])
-            put_json(profile / "known-shell-install-warning.json", {"line": expected[0][1], "handler": handler[0] + 1,
+            put_json(profile / f"known-shell-install-warning-{plugin_id}.json", {"line": expected[0][1], "handler": handler[0] + 1,
                      "warning": expected[0][0] + 1, "enable": enabled[0] + 1, "load": loaded[0] + 1})
     require(not errors, f"candidate runtime diagnostics: {errors}")
 
@@ -502,7 +546,7 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--cohort", required=True)
+    parser.add_argument("--cohort", choices=("clock-calendar", "audio-media"), required=True)
     parser.add_argument("--mode", choices=("cold", "native", "playground"), required=True)
     parser.add_argument("--check-apply", action="store_true", help="also verify the Playground editor with the fixed document token")
     args = parser.parse_args()
@@ -530,16 +574,29 @@ def main():
         (Path(work) / common_probe).parent.mkdir(parents=True)
         shutil.copyfile(args.catalog / common_probe, Path(work) / common_probe)
         driver = helpers / "editor.py"
-        driver.write_text(with_example_suite(driver.read_text()))
+        source = with_exit_receipt(with_example_suite(driver.read_text()))
+        driver.write_text(source)
+        if args.cohort == "audio-media":
+            driver = helpers / "examples.py"
+            driver.write_text(with_example_slugs(driver.read_text()))
+            options["example"] = audio_media.AudioMedia.SLUGS
         sys.path.insert(0, str(helpers))
         global require, put_json, until, fixture_input, exact_draft_source, click_fixture_point
         from editor import click_fixture_point, exact_draft_source, fixture_input, run, until
         from integration import put_json, require
 
-        suite = Calendar(args.mode, args.check_apply)
+        audio_media.bind_helpers(require, put_json, until, fixture_input, click_fixture_point)
+        if args.cohort == "clock-calendar":
+            suite = Calendar(args.mode, args.check_apply)
+        else:
+            suite = audio_media.AudioMedia(args.mode, args.check_apply)
+        suite.bar_probe = Path(__file__).with_name("bar-probe.inc").read_text()
         run(SimpleNamespace(**options), example_suite=suite)
-    check_diagnostics(args.output, suite.installed_key, args.mode)
+    for key in (suite.installed_key,) if args.cohort == "clock-calendar" else suite.installed_keys:
+        check_diagnostics(args.output, key, args.mode)
 
 
 if __name__ == "__main__":
+    # Cohort modules share the helpers bound by main, not a second import.
+    sys.modules["verify"] = sys.modules[__name__]
     main()

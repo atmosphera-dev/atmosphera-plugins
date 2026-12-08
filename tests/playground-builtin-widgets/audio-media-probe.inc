@@ -1,0 +1,103 @@
+  IpcHandler {
+    target: "cohortAudioMedia"
+
+    function barInstance(id) {
+      return BarService.getWidgetWithMetadata(id, Quickshell.screens[0]?.name)?.instance;
+    }
+
+    function barWidget(id: string): string {
+      const item = barInstance(id);
+      if (!item?.visible || item.width <= 0 || item.height <= 0) return "null";
+      const p = item.mapToGlobal(0, 0);
+      const hover = examplesFixture.find(item, child => child.visible && child.containsMouse === true);
+      const pressed = hover?.pressedButtons ?? 0;
+      const spectrum = examplesFixture.find(item, child => child.visible && child.width > 0 && child.height > 0
+        && typeof child.values?.length === "number");
+      return JSON.stringify({box: [p.x, p.y, item.width, item.height], texts: examplesFixture.values(item, "text"),
+        icons: examplesFixture.values(item, "icon"), hovered: !!hover, rightPressed: !!(pressed & Qt.RightButton), bands: spectrum ? Array.from(spectrum.values) : [],
+        lease: item.spectrumComponentId ?? null});
+    }
+
+    function captureBar(id: string, path: string): bool {
+      const item = barInstance(id);
+      if (!item?.visible || item.width <= 0 || item.height <= 0) return false;
+      examplesFixture.captureStatus = "pending";
+      return item.grabToImage(result => {
+        examplesFixture.captureStatus = result.saveToFile(path) ? "saved" : "failed";
+      });
+    }
+
+    function audioState(): string {
+      return JSON.stringify({output: CohortMedia.AudioService.volume, input: CohortMedia.AudioService.inputVolume,
+        muted: CohortMedia.AudioService.muted, inputMuted: CohortMedia.AudioService.inputMuted,
+        title: CohortMedia.MediaService.trackTitle, playing: CohortMedia.MediaService.isPlaying,
+        streams: CohortMedia.AudioService.appStreams.map(node => ({id: node.id, volume: node.audio?.volume})),
+        values: CohortMedia.SpectrumService.values});
+    }
+
+    function panel(key: string): string {
+      const item = examplesFixture.panelFor(key);
+      return JSON.stringify(item?.visible && item.width > 0 && item.height > 0
+        ? {width: item.contentPreferredWidth, size: [item.width, item.height], texts: examplesFixture.values(item, "text")} : null);
+    }
+
+    function captureIsland(key: string, role: string, path: string): bool {
+      const workspace = editorFixture.find(editorFixture.window()?.contentItem, "playgroundWorkspace");
+      for (const island of workspace?.frames.get(key)?.values() ?? []) {
+        if (island.role !== role || (island.edge && island.edge !== "top")) continue;
+        examplesFixture.captureStatus = "pending";
+        return island.grabToImage(result => {
+          examplesFixture.captureStatus = result.saveToFile(path) ? "saved" : "failed";
+        });
+      }
+      return false;
+    }
+
+    function documentToken(key: string): string {
+      const win = editorFixture.window();
+      const edit = editorFixture.find(win?.contentItem, "playgroundCodeText");
+      return JSON.stringify({control: edit?.text, tab: win?.openedFile?.text, cursor: edit?.cursorPosition,
+        editable: !!edit?.visible && !edit.readOnly,
+        requestMatches: !!edit?.request && edit.request === win?.openedFile?.request,
+        activeMatches: !!edit?.request && edit.request === win?.documents?.active,
+        appliedDirectory: editorFixture.engine().appliedDirectory(key)});
+    }
+
+    function menuPoint(id: string): string {
+      const screen = Quickshell.screens[0];
+      const win = PanelService.getPluginPopupMenuWindow(screen);
+      // The menu is a separate PopupWindow (not a child Item in the overlay).
+      const menu = win?.popupContentItem;
+      const bar = barInstance(id);
+      const origin = bar?.mapToGlobal(0, 0);
+      const state = {hostVisible: !!win?.visible, menuVisible: !!menu?.visible,
+        presentation: win?.presentationGeneration ?? null, content: win?._contentGeneration ?? null,
+        bar: origin ? [origin.x, origin.y, bar.width, bar.height] : null, displayMode: bar?.displayMode ?? null};
+      if (!state.hostVisible || !state.menuVisible) return JSON.stringify(state);
+      state.texts = examplesFixture.values(menu.contentItem, "text");
+      const item = examplesFixture.find(menu.contentItem, child => child.visible && child.modelData?.pluginId === "toggle-mute");
+      if (!item || item.width <= 0 || item.height <= 0) return JSON.stringify(state);
+      const p = item.mapToGlobal(item.width / 2, item.height / 2);
+      state.point = [Math.round(p.x), Math.round(p.y)];
+      return JSON.stringify(state);
+    }
+    function compileEntry(key: string, file: string): string {
+      const api = Service.getPluginAPI(key);
+      if (!api?.pluginDir) return "no installed API";
+      const {component} = PluginLoader.compileNativeEntry(key, file, api.pluginDir);
+      const result = component.status === Component.Ready ? "ready" : component.errorString();
+      component.destroy();
+      return result;
+    }
+
+    function admission(key: string): string {
+      const workspace = editorFixture.find(editorFixture.window()?.contentItem, "playgroundWorkspace");
+      const staged = workspace?.tickets.get(key)?.staged;
+      if (!staged) return "null";
+      const receipts = {};
+      for (const [role, row] of Object.entries(staged.admissions))
+        receipts[role] = {admitted: row.admitted, reason: row.reason, file: row.file};
+      return JSON.stringify({generation: staged.generation, receipts});
+    }
+
+  }
