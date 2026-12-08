@@ -85,3 +85,15 @@ class AudioFixtureContract(unittest.TestCase):
         receipts['sample']['receipts']['panel']['reason'] = 'unknown'
         with self.assertRaisesRegex(AssertionError, 'must refuse its own shell writes'):
             audio_media.admission_expectations(receipts, entries)
+
+    def test_volume_shortcut_checks_the_card_and_both_slider_bounds(self):
+        lane = [0, 0, 200, 52]
+        card = [10, 5, 180, 42]
+        sliders = [[20, 24, 74, 16], [105, 24, 75, 16]]
+        audio_media.check_volume_shortcut(dict(lane=lane, card=card, sliders=sliders))
+        with self.assertRaisesRegex(AssertionError, 'card does not fit its lane'):
+            audio_media.check_volume_shortcut(dict(lane=lane, card=[10, 5, 0, 0], sliders=sliders))
+        with self.assertRaisesRegex(AssertionError, 'sliders do not fit their card'):
+            audio_media.check_volume_shortcut(dict(lane=lane, card=card, sliders=sliders[:1]))
+        with self.assertRaisesRegex(AssertionError, 'equal and aligned side by side'):
+            audio_media.check_volume_shortcut(dict(lane=lane, card=card, sliders=[sliders[0], [80, 24, 75, 16]]))

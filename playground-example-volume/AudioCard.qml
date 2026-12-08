@@ -14,6 +14,12 @@ NBox {
   required property var pluginApi
   readonly property var tooltipApi: pluginApi
 
+  // A plugin shortcut is sized by its content, unlike the built-in Audio card.
+  readonly property real controlPadding: theme.marginS
+  readonly property real controlColumnWidth: 2 * theme.baseWidgetSize
+  implicitWidth: controls.implicitWidth + 2 * controlPadding
+  implicitHeight: controls.implicitHeight + 2 * controlPadding
+
   property real localOutputVolume: 0
   property bool localOutputVolumeChanging: false
   property int lastSinkId: -1
@@ -138,15 +144,16 @@ NBox {
   }
 
   RowLayout {
+    id: controls
     anchors.fill: parent
-    anchors.margins: root.theme.marginM
+    anchors.margins: root.controlPadding
     spacing: root.theme.marginM
 
     // Output Volume Section
     ColumnLayout {
       spacing: root.theme.marginXXS
       Layout.fillWidth: true
-      Layout.preferredWidth: 0
+      Layout.preferredWidth: root.controlColumnWidth
       opacity: AudioService.sink ? 1.0 : 0.5
       enabled: AudioService.sink
 
@@ -215,7 +222,7 @@ NBox {
     ColumnLayout {
       spacing: root.theme.marginXXS
       Layout.fillWidth: true
-      Layout.preferredWidth: 0
+      Layout.preferredWidth: root.controlColumnWidth
       opacity: AudioService.source ? 1.0 : 0.5
       enabled: AudioService.source
 

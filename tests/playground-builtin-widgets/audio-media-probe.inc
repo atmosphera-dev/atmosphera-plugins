@@ -27,6 +27,47 @@
       });
     }
 
+    function volumeShortcutSlot(key) {
+      const panel = PanelService.getPanel("controlCenterPanel", Quickshell.screens[0], false);
+      if (!panel?.keyboardActive) return null;
+      return examplesFixture.find(panel.panelFeedback.view, child => child.widgetId === "plugin:" + key
+        && child.listSection === "left");
+    }
+
+    function volumeShortcutCard(slot, key) {
+      return examplesFixture.find(slot, child => child.pluginApi?.pluginId === key
+        && child.localOutputVolume !== undefined && child.localInputVolume !== undefined);
+    }
+
+    function volumeShortcut(key: string): string {
+      const slot = volumeShortcutSlot(key);
+      const card = volumeShortcutCard(slot, key);
+      if (!card?.visible) return "null";
+      function box(item) {
+        const p = item.mapToGlobal(0, 0);
+        // Round to logical pixels to avoid subpixel rounding differences in the layout.
+        return [p.x, p.y, item.width, item.height].map(Math.round);
+      }
+      const sliders = [];
+      function collect(item) {
+        if (item.stepSize === 0.01 && item.heightRatio === 0.5 && item.visible)
+          sliders.push(box(item));
+        for (const child of item.children ?? []) collect(child);
+      }
+      collect(card);
+      sliders.sort((a, b) => a[0] - b[0]);
+      return JSON.stringify({lane: box(slot.parent), card: box(card), sliders});
+    }
+
+    function captureVolumeShortcut(key: string, path: string): bool {
+      const slot = volumeShortcutSlot(key);
+      if (!slot) return false;
+      examplesFixture.captureStatus = "pending";
+      return slot.parent.parent.parent.grabToImage(result => {
+        examplesFixture.captureStatus = result.saveToFile(path) ? "saved" : "failed";
+      });
+    }
+
     function audioState(): string {
       return JSON.stringify({output: CohortMedia.AudioService.volume, input: CohortMedia.AudioService.inputVolume,
         muted: CohortMedia.AudioService.muted, inputMuted: CohortMedia.AudioService.inputMuted,

@@ -30,7 +30,21 @@ def device_state(rows, device):
 
 def changed_mute_icons(before, after):
     return len(after) == len(before) and all(row and row['icons'] and row['icons'] != prior['icons']
-                                             for prior, row in zip(before, after))
+                                              for prior, row in zip(before, after))
+
+
+def check_volume_shortcut(card):
+    def contains(outer, inner):
+        ox, oy, ow, oh = outer
+        x, y, w, h = inner
+        return w > 0 and h > 0 and ox <= x and oy <= y and x + w <= ox + ow and y + h <= oy + oh
+
+    require(contains(card['lane'], card['card']), f'Volume Control Center card does not fit its lane: {card}')
+    require(len(card['sliders']) == 2 and all(contains(card['card'], box) for box in card['sliders']),
+            f'Volume Control Center sliders do not fit their card: {card}')
+    output, microphone = card['sliders']
+    require(output[0] + output[2] <= microphone[0] and all(abs(a - b) <= 1 for a, b in zip(output[1:], microphone[1:])),
+            f'Volume Control Center sliders must be equal and aligned side by side: {card}')
 
 
 def admission_expectations(admissions, entries):
@@ -64,6 +78,9 @@ class AudioMedia:
         settings = profile / 'config' / 'settings'
         put_json(settings / 'audio.json', {'visualizerType': 'linear', 'volumeStep': self.WHEEL_STEP})
         if self.mode != 'playground':
+            put_json(settings / 'controlCenter.json', {'shortcuts': {
+                'left': [{'id': plugins[0]}], 'right': [{'id': 'NightLight'}],
+            }})
             put_json(settings / 'bar.json', {'position': 'top', 'widgets': {
                 'left': [{'id': name, 'hideMode': 'visible'} for name in self.CORE],
                 'center': [],
@@ -84,6 +101,8 @@ class AudioMedia:
                 Path(__file__).with_name('audio-media-probe.inc').read_text())
 
     def check(self, profile, installed, call, fullscreen_editor, fullscreen_settings, capture):
+        from verify import read
+
         require(tuple(title for _, title, _ in installed) == self.TITLES, f'unexpected installs: {installed}')
         self.installed_keys = tuple(key for key, _, _ in installed)
         compiled = {name: {role: call(self.TARGET, 'compileEntry', key, file)
@@ -95,6 +114,20 @@ class AudioMedia:
         if self.mode == 'playground':
             self.playground(profile, installed, call, fullscreen_editor)
         else:
+            try:
+                call('controlCenter', 'toggle')
+                key = self.installed_keys[0]
+                card = until(lambda: read(call, self.TARGET, 'volumeShortcut', key),
+                             'Control Center did not mount the placed Volume shortcut')
+                put_json(profile / 'volume-shortcut.json', card)
+                path = profile / 'volume-shortcut.png'
+                require(call(self.TARGET, 'captureVolumeShortcut', key, str(path)) == 'true',
+                        'could not capture the placed Volume shortcut')
+                until(lambda: call('m9Examples', 'captureStatus') == 'saved', 'Volume shortcut capture did not save')
+                check_volume_shortcut(card)
+                print('PASS: Volume Control Center shortcut lays out both sliders in its assigned lane', flush=True)
+            finally:
+                call('controlCenter', 'toggle')
             if self.mode == 'native':
                 from verify import place_bar
                 previous = ()
