@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from preview_admission import CALL_RESULT, Inspector, Refused, inspect_preview_tree
+from preview_admission import CALL_RESULT, Inspector, QmlObject, Refused, handler_source, inspect_preview_tree
 
 
 class PreviewAdmissionTests(unittest.TestCase):
@@ -164,6 +164,25 @@ class PreviewAdmissionTests(unittest.TestCase):
                     }}''')
                 expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
                 self.assertEqual(self.inspect(), expected)
+
+    def test_native_activation_links_all_signals_on_the_receiver(self):
+        for module, control, handler, activator in (
+            ('QtQuick.Controls', 'Button', 'onPressed', 'click'),
+            ('QtQuick.Controls', 'Button', 'onReleased', 'animateClick'),
+            ('QtQuick.Controls', 'CheckBox', 'onToggled', 'click'),
+            ('QtQuick.Controls', 'MenuItem', 'onTriggered', 'animateClick'),
+            ('QtQuick.Controls', 'Action', 'onTriggered', 'trigger'),
+        ):
+            with self.subTest(control=control, handler=handler, activator=activator):
+                source = QmlObject((module, control, ()), frozenset(), ())
+                kind, keys = handler_source((handler,), source, None)
+                self.assertEqual(kind, 'input')
+                self.assertIn((source, activator), keys)
+                self.assertEqual(source.trigger_keys(activator), ((source, activator),))
+                other = QmlObject((module, control, ()), frozenset(), ())
+                self.assertTrue(set(other.trigger_keys(activator)).isdisjoint(keys))
+        mouse = QmlObject(('QtQuick', 'MouseArea', ()), frozenset(), ())
+        self.assertEqual(mouse.trigger_keys('click'), ())
 
     def test_shell_write_reachability_crosses_local_qml_and_js_files(self):
         self.write("Card.qml", '''import QtQuick

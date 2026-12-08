@@ -25,6 +25,10 @@ LOADERS = {"QtQuick": "Loader", "Quickshell": "LazyLoader BoundComponent"}
 WRITE_HOSTS = {"QtQuick": "Binding PropertyChanges", "QtQml": "Binding"}
 # Do not infer input from a signal's name alone. In particular, Connections,
 # property changes and arbitrary plugin-defined signals can run at startup.
+QT_BUTTONS = (
+    "AbstractButton Button CheckBox CheckDelegate DelayButton ItemDelegate "
+    "RadioButton RadioDelegate RoundButton Switch SwitchDelegate ToolButton"
+)
 INPUT_SIGNALS = {
     "QtQuick": {
         "MouseArea": "clicked doubleClicked pressAndHold pressed released wheel",
@@ -33,8 +37,7 @@ INPUT_SIGNALS = {
         "TextInput TextEdit": "accepted textEdited",
     },
     "QtQuick.Controls": {
-        "AbstractButton Button CheckBox CheckDelegate DelayButton ItemDelegate RadioButton RadioDelegate RoundButton Switch SwitchDelegate ToolButton":
-            "clicked doubleClicked pressAndHold pressed released toggled",
+        QT_BUTTONS: "clicked doubleClicked pressAndHold pressed released toggled",
         "Action MenuItem": "triggered clicked",
         "TextField TextArea": "accepted textEdited",
         "Slider RangeSlider Dial": "moved",
@@ -49,7 +52,15 @@ INPUT_SIGNALS = {
         "BarPill": "clicked rightClicked middleClicked wheel",
     },
 }
-INPUT_TRIGGERS = {"clicked": ("click", "animateClick"), "triggered": ("trigger",)}
+# QQuickAbstractButton simulates press and release, including check-state
+# changes; QQuickMenuItem also forwards its clicked signal to triggered.
+INPUT_TRIGGERS = {
+    "QtQuick.Controls": {
+        QT_BUTTONS: {"click animateClick": "clicked pressed released toggled"},
+        "MenuItem": {"click animateClick": "clicked triggered", "clicked": "triggered"},
+        "Action": {"trigger": "triggered"},
+    },
+}
 ASSIGNMENTS = frozenset("= += -= *= /= %= **= &= |= ^= <<= >>= >>>= &&= ||= ??= ++ --".split())
 COLLECTION_WRITES = frozenset("""
     push pop shift unshift splice sort reverse fill copyWithin append remove move clear set setProperty
@@ -559,6 +570,16 @@ def native_signals(origin):
                  for names, signals in types.items() if name in names.split() for signal in signals.split())
 
 
+def native_activators(origin, signal):
+    module, name, members = origin
+    if members:
+        return ()
+    return tuple(method for owner, types in INPUT_TRIGGERS.items() if module in {"", owner}
+                 for names, triggers in types.items() if name in names.split()
+                 for methods, signals in triggers.items() if signal in signals.split()
+                 for method in methods.split())
+
+
 @dataclass(eq=False)
 class QmlObject:
     origin: tuple
@@ -577,13 +598,14 @@ class QmlObject:
         signals = self.signal_keys(name)
         if signals:
             return signals
-        if any(name == signal or name in INPUT_TRIGGERS.get(signal, ()) for signal in native_signals(self.origin)):
+        if any(name == signal or name in native_activators(self.origin, signal)
+               for signal in native_signals(self.origin)):
             return ((self, name),)
         return ()
 
     def signal_bindings(self):
         native = native_signals(self.origin)
-        activators = {name for signal in native for name in INPUT_TRIGGERS.get(signal, ())}
+        activators = {name for signal in native for name in native_activators(self.origin, signal)}
         return {name: {(self, name)} for name in self.declared_signals() | set(native) | activators}
 
 
@@ -601,7 +623,7 @@ def handler_source(path, source, resolve):
     if keys:
         return "forwarded", keys
     if signal in native_signals(source.origin):
-        return "input", tuple((source, name) for name in (signal, *INPUT_TRIGGERS.get(signal, ())))
+        return "input", tuple((source, name) for name in (signal, *native_activators(source.origin, signal)))
     return "automatic", ()
 
 
