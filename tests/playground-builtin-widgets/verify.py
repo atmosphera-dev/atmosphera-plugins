@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from urllib.parse import quote
 
 from m9_adapter import with_example_slugs, with_example_suite, with_exit_receipt
+from settings_metadata import check_editor_metadata
 
 
 def prepare_bar_picker(shell):
@@ -478,6 +479,7 @@ def rendered_bar_previews(rows, title=None):
 class WeatherChangelog:
     SLUGS = ("weather", "weather-forecast", "changelog", "active-window", "spacer")
     TITLES = ("Weather", "Weather Forecast", "Changelog", "Active Window", "Spacer")
+    COLD_BAR_SLUGS = ("weather", "active-window", "spacer")
     TARGET = "cohortWeatherChangelog"
 
     def __init__(self, mode, check_apply):
@@ -508,7 +510,7 @@ class WeatherChangelog:
             prepare_bar_picker(shell)
         if self.mode != "playground":
             forecast = plugin + "-forecast"
-            right = [plugin, *(f"plugin:{source_id}:playground-example-{slug}" for slug in self.SLUGS[-2:])]
+            right = [f"plugin:{source_id}:playground-example-{slug}" for slug in self.COLD_BAR_SLUGS]
             put_json(settings / "bar.json", {"position": "top", "widgets": {
                 "left": [{"id": widget} for widget in ("ActiveWindow", "Spacer", "Clock")], "center": [],
                 "right": [{"id": widget} for widget in right] if self.mode == "cold" else [],
@@ -929,6 +931,7 @@ def main():
     if actual != args.guest_uuid or not args.output.is_relative_to(root / "runs"):
         parser.error("wrong guest identity or evidence root")
 
+    check_editor_metadata(args.shell, args.catalog)
     args.output.mkdir(mode=0o700)
     print(f"FIXTURE {args.cohort} {args.mode}: shell={args.shell} catalog={args.catalog}", flush=True)
     options = dict(vars(args), case="examples", expect="green", example="clock", example_seed=args.mode == "cold",

@@ -1,7 +1,7 @@
 {
   "id": "playground-example-active-window",
   "name": "Active Window",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -12,14 +12,14 @@
     "settingsSchema": {
       "version": 1,
       "fields": {
-        "showIcon": { "type": "Boolean" },
-        "showText": { "type": "Boolean" },
-        "hideMode": { "type": "String" },
-        "scrollingMode": { "type": "String" },
-        "maxWidth": { "type": "Integer" },
-        "useFixedWidth": { "type": "Boolean" },
-        "colorizeIcons": { "type": "Boolean" },
-        "textColor": { "type": "String" }
+        "showIcon": { "type": "Boolean", "editorUsage": "configuration" },
+        "showText": { "type": "Boolean", "editorUsage": "configuration" },
+        "hideMode": { "type": "String", "editorUsage": "configuration" },
+        "scrollingMode": { "type": "String", "editorUsage": "configuration" },
+        "maxWidth": { "type": "Integer", "editorUsage": "configuration" },
+        "useFixedWidth": { "type": "Boolean", "editorUsage": "configuration" },
+        "colorizeIcons": { "type": "Boolean", "editorUsage": "configuration" },
+        "textColor": { "type": "String", "editorUsage": "configuration" }
       }
     },
     "defaultSettings": {
