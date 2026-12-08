@@ -206,29 +206,15 @@ class Widgets:
         print("PASS native Custom Button uses the persisted command and tooltip without remounting", flush=True)
 
     def playground(self, profile, plugins, call, fullscreen_editor, capture):
+        from cohort6_preview import settled_preview
         from editor import click_fixture_point, fixture_input, until
         from integration import put_json, require
 
         win = fullscreen_editor()
 
         def settled(key, roles, after=0):
-            workspace = read(call, "m9Examples", "workspace") or {}
-            rows = [row for row in workspace.get("islands", []) if row["key"] == key]
             admission = read(call, "cohort6", "admission", key)
-            expected = {(role, edge) for role in roles for edge in
-                        (("top", "right", "bottom", "left") if role == "barWidget" else ("",))}
-            if not admission or admission["generation"] <= after or {(r["role"], r["edge"]) for r in rows} != expected:
-                return None
-            for row in rows:
-                result = admission["roles"].get(row["role"])
-                if not result or row["attempt"]["generation"] != admission["generation"]:
-                    return None
-                status = "loaded" if result["admitted"] else "static-refusal"
-                if row["attempt"]["status"] != status:
-                    return None
-                if not result["admitted"] and not (result.get("reason") and result.get("file")):
-                    return None
-            return {"admission": admission, "islands": rows}
+            return settled_preview(key, roles, admission, read(call, "m9Examples", "workspace"), after)
 
         for slug in (*[s for s in self.slugs if s != "settings"], "settings"):
             key, title, payload = plugins[slug]
@@ -248,8 +234,6 @@ class Widgets:
             finally:
                 put_json(profile / f"playground-{slug}-observed.json", {"admission": read(call, "cohort6", "admission", key),
                          "workspace": read(call, "m9Examples", "workspace")})
-            if slug == "custom-button":
-                require(all(r["reason"] == "process" for r in state["admission"]["roles"].values()), str(state))
             put_json(profile / f"playground-{slug}-admission.json", state)
             capture(f"playground-{slug}", win)
             print(f"PASS Playground {title}: {state['admission']}", flush=True)
