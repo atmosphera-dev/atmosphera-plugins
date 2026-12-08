@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Browse and change wallpapers from the bar or Control Center.",
   "license": "GPL-3.0",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "tags": [
     "Bar",
     "ControlCenter",
@@ -18,7 +18,8 @@
       "version": 1,
       "fields": {
         "iconColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         }
       }
     },

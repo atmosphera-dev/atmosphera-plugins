@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Run custom commands from a bar pill or a Control Center shortcut.",
   "license": "GPL-3.0",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "tags": [
     "Bar",
     "ControlCenter",
@@ -17,109 +17,144 @@
       "version": 1,
       "fields": {
         "icon": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "showIcon": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "iconPosition": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "showExecTooltip": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showTextTooltip": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "generalTooltipText": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "hideMode": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "leftClickExec": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "leftClickUpdateText": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "rightClickExec": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "rightClickUpdateText": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "middleClickExec": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "middleClickUpdateText": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "textCommand": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "textStream": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "textIntervalMs": {
-          "type": "Integer"
+          "type": "Integer",
+          "editorUsage": "configuration"
         },
         "textCollapse": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "parseJson": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "wheelExec": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "wheelUpExec": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "wheelDownExec": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "wheelMode": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "wheelUpdateText": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "wheelUpUpdateText": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "wheelDownUpdateText": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "colorizeSystemIcon": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "colorizeSystemText": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "ipcIdentifier": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "onClicked": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "onRightClicked": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "onMiddleClicked": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "stateChecksJson": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "enableOnStateLogic": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "maxTextLengthHorizontal": {
-          "type": "Integer"
+          "type": "Integer",
+          "editorUsage": "configuration"
         },
         "maxTextLengthVertical": {
-          "type": "Integer"
+          "type": "Integer",
+          "editorUsage": "configuration"
         }
       }
     },

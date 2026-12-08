@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Open the application launcher from a customizable bar button.",
   "license": "GPL-3.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "tags": [
     "Bar",
     "Development"
@@ -16,25 +16,32 @@
       "version": 1,
       "fields": {
         "useDistroLogo": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "icon": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "customIconPath": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "colorizeSystemIcon": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "colorizeSystemText": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "enableColorization": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "iconColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         }
       }
     },

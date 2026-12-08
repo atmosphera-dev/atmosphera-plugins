@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Open an editable session actions panel from the bar.",
   "license": "GPL-3.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "tags": [
     "Bar",
     "Panel",
@@ -17,7 +17,8 @@
       "version": 1,
       "fields": {
         "iconColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         }
       }
     },
