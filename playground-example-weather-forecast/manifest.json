@@ -1,0 +1,36 @@
+{
+  "id": "playground-example-weather-forecast",
+  "name": "Weather Forecast",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.1",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Live desktop weather and forecast you can edit in QML Playground.",
+  "tags": ["Desktop", "Panel", "Development"],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "showBackground": { "type": "Boolean" },
+        "roundedCorners": { "type": "Boolean" }
+      }
+    },
+    "defaultSettings": {
+      "showBackground": true,
+      "roundedCorners": true
+    }
+  },
+  "entryPoints": {
+    "panel": "Panel.qml",
+    "desktopWidget": "DesktopWidget.qml",
+    "desktopWidgetSettings": "DesktopWidgetSettings.qml"
+  },
+  "actions": [{
+    "id": "open",
+    "label": "Weather forecast",
+    "description": "Open the live Weather forecast panel.",
+    "icon": "weather-sun",
+    "panel": "open"
+  }]
+}

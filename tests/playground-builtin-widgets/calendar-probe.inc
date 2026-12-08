@@ -79,28 +79,6 @@
       return true;
     }
 
-    function settingsFullscreen(): bool {
-      const content = examplesFixture.settingsContent();
-      return content?.width === 1920 && content?.height === 1080;
-    }
-
-    function barControl(widget: string, name: string): string {
-      const win = SettingsPanelService.settingsWindow;
-      const content = win?.visible ? win.contentItem : null;
-      if (content?.width !== 1920 || content?.height !== 1080)
-        return "null";
-      const section = examplesFixture.find(content, item => item.visible && item.sectionId === "right" && item.availableWidgets);
-      const picker = editorFixture.find(section, "fixtureBarPicker");
-      const combo = examplesFixture.find(picker, item => !!item.popup);
-      const popup = combo?.popup;
-      if (name === "search")
-        return JSON.stringify(!!examplesFixture.find(popup?.contentItem, item => item.activeFocus && typeof item.cursorPosition === "number"));
-      const row = picker?.searchText === "calendar" && examplesFixture.find(popup?.contentItem, item => item.rowData?.key === widget);
-      const item = name === "picker" ? combo : name === "row" ? row
-        : name === "add" && picker?.currentKey === widget ? editorFixture.find(section, "fixtureBarAdd") : null;
-      return JSON.stringify(item?.enabled ? builtinCalendarFixture.center(win, item) : null);
-    }
-
     function editState(key: string): string {
       const win = editorFixture.window();
       const edit = editorFixture.find(win?.contentItem, "playgroundCodeText");

@@ -1,0 +1,22 @@
+{
+  "id": "playground-example-changelog",
+  "name": "Changelog",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Atmosphera release notes you can edit in QML Playground.",
+  "tags": ["Panel", "Development"],
+  "metadata": { "settingsSchema": { "version": 1, "fields": {} } },
+  "entryPoints": {
+    "panel": "Panel.qml"
+  },
+  "actions": [{
+    "id": "open",
+    "label": "Changelog panel",
+    "description": "Open the Changelog plugin panel.",
+    "icon": "changelog",
+    "panel": "open"
+  }]
+}

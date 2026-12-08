@@ -1990,6 +1990,32 @@
       "minNoctaliaVersion": "3.6.0"
     },
     {
+      "id": "playground-example-active-window",
+      "name": "Active Window",
+      "author": "Atmosphera",
+      "description": "Focused window title and icon you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Bar", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-changelog",
+      "name": "Changelog",
+      "author": "Atmosphera",
+      "description": "Atmosphera release notes you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Panel", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "playground-example-clock",
       "name": "Clock and Calendar",
       "author": "Atmosphera",
@@ -2003,6 +2029,19 @@
       "minAtmospheraVersion": "0.14.1"
     },
     {
+      "id": "playground-example-spacer",
+      "name": "Spacer",
+      "author": "Atmosphera",
+      "description": "Adjustable empty bar space you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Bar", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "playground-example-weather",
       "name": "Weather",
       "author": "Atmosphera",
@@ -2014,6 +2053,19 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-weather-forecast",
+      "name": "Weather Forecast",
+      "author": "Atmosphera",
+      "description": "Live desktop weather and forecast you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Desktop", "Panel", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.1"
     },
     {
       "id": "polkit-agent",
