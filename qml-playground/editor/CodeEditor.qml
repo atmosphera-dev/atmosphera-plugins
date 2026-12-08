@@ -15,7 +15,7 @@ Flickable {
   property Item diagnosticFocusTarget: null
   property SourceEdit source: null
   property bool ready: false
-  signal textEdited(var request, string text)
+  signal textEdited(string request, string text)
   readonly property real uiScale: theme.uiScaleRatio
 
   clip: true
@@ -34,7 +34,7 @@ Flickable {
   function syncSource() {
     const document = root.document;
     const previous = root.source;
-    if (document?.text !== undefined && previous && previous.request === document.request
+    if (document?.text !== undefined && previous && Documents.sameTabToken(previous.request, document.request)
       && previous.fileName === document.file && (previous.modelText === document.text || previous.text === document.text)) {
       previous.modelText = document.text;
       return; // An edit echoed by the tab model must not reset native Undo.
@@ -52,10 +52,8 @@ Flickable {
       return;
     // Supply text before the highlighter attaches; never bind TextEdit.text
     // to the changing source model.
-    const next = sourceEdit.createObject(row, {fileName: document.file, modelText: document.text, text: document.text}) as SourceEdit;
-    // Initial properties pass through QVariantMap, which copies a JS request token.
-    next.request = document.request;
-    root.source = next;
+    root.source = sourceEdit.createObject(row, {request: document.request, fileName: document.file,
+      modelText: document.text, text: document.text}) as SourceEdit;
     if (refocus)
       root.source.forceActiveFocus(Qt.OtherFocusReason);
   }
@@ -122,7 +120,7 @@ Flickable {
   }
 
   component SourceEdit: TextEdit {
-    property var request
+    required property string request
     required property string fileName
     required property string modelText
   }
