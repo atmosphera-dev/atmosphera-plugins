@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 from editor import exact_draft_source, fixture_input, until
+from hardware_desktop import DESKTOP_STATS, desktop_statistics_ready
 from integration import put_json, require
 from verify import read
 
@@ -80,7 +81,7 @@ class Hardware:
                  {"id": placed("system-monitor", True) if plugin else "SystemStat",
                   "statType": stat, "x": x, "y": y}
                  for plugin, x in ((False, 300), (True, 850))
-                 for stat, y in (("CPU", 220), ("RAM", 480))],
+                 for stat, y in DESKTOP_STATS],
         }]})
         desktop = shell / "Modules/DesktopWidgets/DesktopWidgets.qml"
         source = desktop.read_text()
@@ -138,12 +139,7 @@ class Hardware:
         for slug, pair in rows.items():
             self.capture_pair(profile, call, slug, "bar", pairs[slug], pair)
         self.grab_screen(profile, "native-bar-and-desktop")
-        desktop = until(lambda: self.mounted_desktop(call), "paired CPU and RAM desktop tiles did not mount")
-        put_json(profile / "mounted-desktop.json", desktop)
-        expected_stats = {"CPU", "RAM"}
-        require({row["stat"] for row in desktop if row["id"] == "SystemStat"} == expected_stats
-                and {row["stat"] for row in desktop if row["id"] == pairs["system-monitor"][1]} == expected_stats,
-                f"unexpected desktop variants: {desktop}")
+        self.check_desktop(profile, call, pairs["system-monitor"][1])
         panel_rows = {}
         for slug, name in PANELS.items():
             base = read(call, IPC, "sampling")
@@ -192,9 +188,13 @@ class Hardware:
         put_json(profile / "sampling.json", read(call, IPC, "sampling"))
 
     @staticmethod
-    def mounted_desktop(call):
-        rows = read(call, "builtinHardwareDesktop", "placements") or []
-        return rows if len(rows) == 4 and all(row["width"] > 0 and row["height"] > 0 for row in rows) else None
+    def check_desktop(profile, call, plugin_id):
+        def settled():
+            rows = read(call, "builtinHardwareDesktop", "placements") or []
+            put_json(profile / "mounted-desktop.json", rows)
+            return rows if desktop_statistics_ready(rows, plugin_id) else None
+
+        return until(settled, "paired CPU and memory tiles did not render a live legend and history")
 
     @staticmethod
     def mounted_bars(call, pairs):
