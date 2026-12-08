@@ -20,13 +20,23 @@ class CalendarNavigation(unittest.TestCase):
     def test_recorded_navigation_days_include_spillover(self):
         for now, month, dates in (
             (date(2026, 12, 7), [2026, 10], [(2026, 11, 12), (2026, 12, 2)]),
-            (date(2027, 1, 1), [2026, 11], [(2026, 12, 12), (2027, 1, 2)]),
-            (date(2027, 2, 1), [2027, 0], [(2027, 1, 12), (2026, 12, 31)]),
-            (date(2027, 3, 1), [2027, 0], [(2027, 1, 12), (2026, 12, 31)]),
+            (date(2027, 1, 1), [2026, 11], [(2026, 12, 12), (2026, 11, 30)]),
+            (date(2027, 2, 1), [2026, 11], [(2026, 12, 12), (2026, 11, 30)]),
+            (date(2027, 3, 1), [2026, 11], [(2026, 12, 12), (2026, 11, 30)]),
         ):
             with self.subTest(now=now):
                 actual_month, appointments = recorded_appointments(now)
                 self.assertEqual((actual_month, list(appointments)), (month, dates))
+
+    def test_recorded_dots_do_not_depend_on_cross_year_native_lookup(self):
+        for now in (date(2027, 1, 1), date(2027, 2, 1), date(2027, 3, 1), date(2028, 1, 1)):
+            with self.subTest(now=now):
+                (year, index), appointments = recorded_appointments(now)
+                main, spillover = map(lambda day: date(*day), appointments)
+                self.assertEqual((main.year, main.month), (year, index + 1))
+                self.assertLess(main, now.replace(day=1))
+                self.assertEqual(spillover.year, year)
+                self.assertNotEqual(spillover.month, main.month)
 
     def test_december_today_keeps_range(self):
         december = {"month": [2026, 11], "range": {"start": 1, "end": 2}}

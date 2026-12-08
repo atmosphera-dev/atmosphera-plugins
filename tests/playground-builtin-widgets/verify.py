@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from calendar import Calendar as MonthGrid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -444,20 +445,22 @@ def read(call, target, name, *args):
 
 def recorded_appointments(today):
     current = today.replace(day=1)
-    previous_end = current - timedelta(days=1)
-    previous_start = previous_end.replace(day=1)
-    # The fixture uses a Monday-start grid. Prefer trailing dates, but a
-    # Sunday-ending month has none, so use its first week's leading dates.
-    trailing = 6 - previous_end.weekday()
-    spillover = current + timedelta(days=min(trailing, 2) - 1) if trailing else previous_start - timedelta(days=1)
-    if not trailing and previous_start.weekday() == 0:
-        # A whole four-week February has no spillover; pick the month before it.
-        return recorded_appointments(previous_start)
-    main = previous_start.replace(day=12)
-    return [main.year, main.month - 1], {
-        (main.year, main.month, main.day): f"Recorded {main:%B} appointment",
-        (spillover.year, spillover.month, spillover.day): "Recorded spillover appointment",
-    }
+    grid = MonthGrid()  # Monday start, matching the fixture's shell setting.
+    while True:
+        previous = current - timedelta(days=1)
+        main = previous.replace(day=12)
+        # Cross-year navigation is checked separately. Compare dot geometry
+        # only where native spillover lookup does not normalize the year twice.
+        spillovers = [day for day in grid.itermonthdates(main.year, main.month)
+                      if day.year == main.year and day.month != main.month]
+        if spillovers:
+            trailing = [day for day in spillovers if day > main]
+            spillover = trailing[min(1, len(trailing) - 1)] if trailing else spillovers[-1]
+            return [main.year, main.month - 1], {
+                (main.year, main.month, main.day): f"Recorded {main:%B} appointment",
+                (spillover.year, spillover.month, spillover.day): "Recorded spillover appointment",
+            }
+        current = previous.replace(day=1)
 
 
 def calendar_ready(state, month):
