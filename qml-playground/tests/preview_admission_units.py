@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from preview_admission import CALL_RESULT, inspect_preview_tree
+from preview_admission import CALL_RESULT, Inspector, QmlObject, Refused, handler_source, inspect_preview_tree
 
 
 class PreviewAdmissionTests(unittest.TestCase):
@@ -83,10 +83,15 @@ class PreviewAdmissionTests(unittest.TestCase):
             ("let receiver = Example.Demo; receiver = receiver.change();", False),
             ("let receiver = Example.Demo; receiver = {}; receiver.change();", True),
         ):
-            with self.subTest(body=body), patch("preview_admission.shell_mutator", side_effect=fixture_mutator), \
-                    patch("preview_admission.shell_singleton", side_effect=lambda m, n: (m, n) == ("Example", "Demo")):
-                self.write("Panel.qml", f"import QtQuick\nimport Example as Example\nItem {{ function action() {{ {body} }} }}")
-                self.assertEqual(self.inspect(), (True, "", "") if admitted else (False, "shell-write", "Panel.qml"))
+            for route, allow_input in (
+                (f"function action() {{ {body} }}", False),
+                (f"MouseArea {{ onClicked: {{ {body} }} }}", True),
+            ):
+                with self.subTest(route=route), patch("preview_admission.shell_mutator", side_effect=fixture_mutator), \
+                        patch("preview_admission.shell_singleton", side_effect=lambda m, n: (m, n) == ("Example", "Demo")):
+                    self.write("Panel.qml", f"import QtQuick\nimport Example as Example\nItem {{ {route} }}")
+                    expected = (True, "", "") if admitted or allow_input else (False, "shell-write", "Panel.qml")
+                    self.assertEqual(self.inspect(), expected)
 
     def test_shell_reads_include_aliased_bindings_comparisons_and_getters(self):
         self.write("Panel.qml", '''import QtQuick
@@ -129,6 +134,158 @@ class PreviewAdmissionTests(unittest.TestCase):
             with self.subTest(operation=operation):
                 self.write("Panel.qml", f"import QtQuick\nItem {{ Component.onCompleted: {{ {operation}; }} }}")
                 self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_only_shell_writes_reachable_without_input_refuse(self):
+        operation = 'Settings.data.bar.count++'
+        for member, admitted in (
+            (f'MouseArea {{ onClicked: {{ {operation} }} }}', True),
+            (f'TapHandler {{ onTapped: () => {{ {operation} }} }}', True),
+            (f'Controls.Button {{ onPressed: {{ {operation} }} }}', True),
+            (f'TextInput {{ onAccepted: {{ {operation} }} }}', True),
+            (f'Keys.onSpacePressed: {{ {operation} }}', True),
+            (f'Component.onCompleted: {{ {operation} }}', False),
+            (f'Loader {{ onLoaded: {{ {operation} }} }}', False),
+            (f'property int count: {operation}', False),
+            (f'width: {{ {operation}; return 42 }}', False),
+            (f'Timer {{ onTriggered: {{ {operation} }} }}', False),
+            (f'onWidthChanged: {{ {operation} }}', False),
+            (f'Connections {{ target: Settings; function onClicked() {{ {operation} }} }}', False),
+            (f'Connections {{ target: Settings; onClicked: {{ {operation} }} }}', False),
+            (f'signal clicked(); onClicked: {{ {operation} }}', False),
+        ):
+            with self.subTest(member=member):
+                self.write("Panel.qml", f'import QtQuick\nimport QtQuick.Controls as Controls\n'
+                           f'import qs.Commons\nItem {{ {member} }}')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_shell_write_reachability_follows_helpers_and_programmatic_signal_emission(self):
+        for extra, admitted in (
+            ('', True),
+            ('Component.onCompleted: run()', False),
+            ('Loader { onLoaded: root.run() }', False),
+            ('Timer { onTriggered: root["run"]() }', False),
+            ('property int load: root.run()', False),
+            ('Component.onCompleted: Qt.callLater(root.run)', False),
+            ('Component.onCompleted: root[dynamicMethod]()', False),
+            ('Component.onCompleted: button.click()', False),
+            ('Component.onCompleted: button.clicked()', False),
+        ):
+            with self.subTest(extra=extra):
+                self.write("Panel.qml", f'''import QtQuick
+                    import QtQuick.Controls
+                    import qs.Commons
+                    Item {{
+                        id: root
+                        function run() {{ commitChange() }}
+                        function commitChange() {{ Settings.save() }}
+                        Button {{ id: button; onClicked: root.run() }}
+                        {extra}
+                    }}''')
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_native_activation_links_all_signals_on_the_receiver(self):
+        for module, control, handler, activator in (
+            ('QtQuick.Controls', 'Button', 'onPressed', 'click'),
+            ('QtQuick.Controls', 'Button', 'onReleased', 'animateClick'),
+            ('QtQuick.Controls', 'CheckBox', 'onToggled', 'click'),
+            ('QtQuick.Controls', 'MenuItem', 'onTriggered', 'animateClick'),
+            ('QtQuick.Controls', 'Action', 'onTriggered', 'trigger'),
+        ):
+            with self.subTest(control=control, handler=handler, activator=activator):
+                source = QmlObject((module, control, ()), frozenset(), ())
+                kind, keys = handler_source((handler,), source, None)
+                self.assertEqual(kind, 'input')
+                self.assertIn((source, activator), keys)
+                self.assertEqual(source.trigger_keys(activator), ((source, activator),))
+                other = QmlObject((module, control, ()), frozenset(), ())
+                self.assertTrue(set(other.trigger_keys(activator)).isdisjoint(keys))
+        mouse = QmlObject(('QtQuick', 'MouseArea', ()), frozenset(), ())
+        self.assertEqual(mouse.trigger_keys('click'), ())
+
+    def test_shell_write_reachability_crosses_local_qml_and_js_files(self):
+        self.write("Card.qml", '''import QtQuick
+            import "Write.js" as Write
+            Item { function run() { Write.save() } }''')
+        self.write("Write.js", 'function save() { Settings.save() }')
+        for trigger, expected in (
+            ('MouseArea { onClicked: card.run() }', (True, "", "")),
+            ('Component.onCompleted: card.run()', (False, "shell-write", "Write.js")),
+        ):
+            with self.subTest(trigger=trigger):
+                self.write("Panel.qml", f'import QtQuick\nItem {{ Card {{ id: card }} {trigger} }}')
+                self.assertEqual(self.inspect(), expected)
+
+    def test_local_signal_forwarding_keeps_the_original_trigger(self):
+        self.write("controls/BarPill.qml", '''import QtQuick
+            Item {
+                id: pill
+                signal clicked
+                signal forward
+                onForward: pill.clicked()
+                MouseArea { onClicked: pill.forward() }
+            }''')
+        for extra, root in (
+            ('Item { id: unrelated; signal forward; Component.onCompleted: unrelated.forward() }', None),
+            ('Component.onCompleted: relay.forward()', 'Component.onCompleted'),
+            ('Timer { onTriggered: { const key = "forward"; const emitSignal = relay[key]; emitSignal() } }', 'onTriggered'),
+            ('Component.onCompleted: relay[dynamicSignal]()', 'Component.onCompleted'),
+        ):
+            with self.subTest(extra=extra):
+                self.write("Panel.qml", f'''import QtQuick
+                    import "controls" as Local
+                    Item {{
+                        Local.BarPill {{ id: relay; onClicked: Settings.save() }}
+                        property int cursorDecision: relay.clicked ? 1 : 0
+                        {extra}
+                    }}''')
+                if root is None:
+                    self.assertEqual(self.inspect(), (True, "", ""))
+                else:
+                    inspector = Inspector(self.root, ())
+                    inspector.inspect_file(self.root / "Panel.qml")
+                    with self.assertRaises(Refused) as failure:
+                        inspector.reachability.check()
+                    self.assertEqual(failure.exception.reason, "shell-write")
+                    self.assertEqual(failure.exception.root.name, root)
+
+    def test_local_name_collision_does_not_supply_an_input_root(self):
+        self.write("BarPill.qml", '''import QtQuick
+            Item {
+                id: pill
+                signal clicked
+                signal forward
+                onForward: pill.clicked()
+                Timer { onTriggered: pill.forward() }
+            }''')
+        self.write("Panel.qml", '''import QtQuick
+            import qs.Modules.Bar.Extras
+            Item { BarPill { onClicked: Settings.save() } }''')
+        inspector = Inspector(self.root, ())
+        inspector.inspect_file(self.root / "Panel.qml")
+        with self.assertRaises(Refused) as failure:
+            inspector.reachability.check()
+        self.assertEqual(failure.exception.root.name, "onTriggered")
+        self.assertEqual(failure.exception.root.file, "BarPill.qml")
+
+    def test_opaque_input_does_not_prove_a_forwarded_signal(self):
+        self.write("Panel.qml", '''import QtQuick
+            Item {
+                Item { signal clicked; onClicked: Settings.save() }
+                MouseArea { onClicked: receiver[method]() }
+            }''')
+        self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_process_and_window_refusals_do_not_depend_on_input(self):
+        for script, reason in (
+            ('Quickshell.execDetached(["example"])', 'process'),
+            ('Qt.createQmlObject("import QtQuick; Window {}", parent)', 'window'),
+        ):
+            with self.subTest(script=script):
+                self.write("Panel.qml", f'import QtQuick\nimport Quickshell\n'
+                           f'MouseArea {{ onClicked: {{ {script} }} }}')
+                self.assertEqual(self.inspect(), (False, reason, "Panel.qml"))
 
     def test_comments_and_ordinary_text_are_not_code(self):
         self.write("Panel.qml", '''import QtQuick

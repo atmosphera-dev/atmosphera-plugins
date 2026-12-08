@@ -12,11 +12,21 @@ action opens Library in the same Playground editor, even if it is already open.
 
 Live previews can read shell state and use regular QML imports and controls.
 Playground checks the selected surface and its reachable local sources before
-loading it. It declines surfaces that change shell state, use `Process` or
+loading it. It declines surfaces that can change shell state without user input,
+use `Process` or
 `Quickshell.execDetached`, open their own windows, or load dynamic sources that
 Playground cannot resolve and inspect (such as an opaque Loader URL).
 You can still open those surfaces in the editor. This is a compatibility check
 for trusted plugins, not a sandbox. A preview does not run the plugin's `Main`.
+
+Previews do not deliver input to the surface. Writes confined to known input
+handlers and helpers called only from those handlers do not prevent a preview.
+For local signals, the checker follows the emitting object and linked handlers;
+an input-shaped name does not make a signal an input event. Bindings, lifecycle
+hooks, timers and non-input handlers can run on their own, including through
+helpers and programmatic activation of input handlers.
+The checker follows resolvable source references, not arbitrary JavaScript at
+runtime; when it cannot tie a write to input, it keeps the refusal.
 
 The preview checker adds known service effects to its existing denials using
 `service_effects.json`, generated from the Atmosphera commit in
