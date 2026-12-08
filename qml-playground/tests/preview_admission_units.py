@@ -73,6 +73,26 @@ class PreviewAdmissionTests(unittest.TestCase):
                 self.write("Panel.qml", f"import QtQuick\nimport Example as Example\nItem {{ function action() {{ return {expression}; }} }}")
                 self.assertEqual(self.inspect(), expected)
 
+    def test_invocation_classification_uses_the_receivers_at_evaluation_time(self):
+        def fixture_mutator(module, name, members):
+            return (module, name, tuple(members)) == ("Example", "Demo", ("change",))
+
+        for body, admitted in (
+            ("(Example.Demo).change();", False),
+            ("(Example.Demo).read();", True),
+            ("let receiver = Example.Demo; receiver = receiver.change();", False),
+            ("let receiver = Example.Demo; receiver = {}; receiver.change();", True),
+        ):
+            for route, allow_input in (
+                (f"function action() {{ {body} }}", False),
+                (f"MouseArea {{ onClicked: {{ {body} }} }}", True),
+            ):
+                with self.subTest(route=route), patch("preview_admission.shell_mutator", side_effect=fixture_mutator), \
+                        patch("preview_admission.shell_singleton", side_effect=lambda m, n: (m, n) == ("Example", "Demo")):
+                    self.write("Panel.qml", f"import QtQuick\nimport Example as Example\nItem {{ {route} }}")
+                    expected = (True, "", "") if admitted or allow_input else (False, "shell-write", "Panel.qml")
+                    self.assertEqual(self.inspect(), expected)
+
     def test_shell_reads_include_aliased_bindings_comparisons_and_getters(self):
         self.write("Panel.qml", '''import QtQuick
             import qs.Commons as Common
