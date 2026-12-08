@@ -25,13 +25,9 @@ ColumnLayout {
   property bool valueShowBackground: widgetData.showBackground !== undefined ? widgetData.showBackground : widgetMetadata.showBackground
   property bool valueRoundedCorners: widgetData.roundedCorners !== undefined ? widgetData.roundedCorners : widgetMetadata.roundedCorners
 
-  function saveSettings(fields) {
-    if (fields)
-      settingsChanged(fields);
-    else {
-      widthInput.commitEdit();
-      heightInput.commitEdit();
-    }
+  function saveSettings() {
+    widthInput.commitEdit();
+    heightInput.commitEdit();
   }
 
   NTextInput {
@@ -46,7 +42,7 @@ ColumnLayout {
       const parsed = parseInt(text);
       if (!isNaN(parsed) && parsed > 0) {
         valueWidth = parsed;
-        saveSettings({desktopWidth: valueWidth});
+        settingsChanged({desktopWidth: valueWidth});
       } else {
         text = String(valueWidth);
       }
@@ -66,7 +62,7 @@ ColumnLayout {
       const parsed = parseInt(text);
       if (!isNaN(parsed) && parsed > 0) {
         valueHeight = parsed;
-        saveSettings({height: valueHeight});
+        settingsChanged({height: valueHeight});
       } else {
         text = String(valueHeight);
       }
@@ -95,7 +91,7 @@ ColumnLayout {
     currentKey: valueVisualizerType
     onSelected: key => {
       valueVisualizerType = key;
-      saveSettings({visualizerType: valueVisualizerType});
+      settingsChanged({visualizerType: valueVisualizerType});
     }
     defaultValue: widgetMetadata.visualizerType
   }
@@ -107,7 +103,7 @@ ColumnLayout {
     currentKey: valueColorName
     onSelected: key => {
       valueColorName = key;
-      saveSettings({desktopColorName: valueColorName});
+      settingsChanged({desktopColorName: valueColorName});
     }
     defaultValue: widgetMetadata.desktopColorName
   }
@@ -119,7 +115,7 @@ ColumnLayout {
     checked: valueHideWhenIdle
     onToggled: checked => {
       valueHideWhenIdle = checked;
-      saveSettings({desktopHideWhenIdle: valueHideWhenIdle});
+      settingsChanged({desktopHideWhenIdle: valueHideWhenIdle});
     }
     defaultValue: widgetMetadata.desktopHideWhenIdle
   }
@@ -135,7 +131,7 @@ ColumnLayout {
     checked: valueShowBackground
     onToggled: checked => {
       valueShowBackground = checked;
-      saveSettings({showBackground: valueShowBackground});
+      settingsChanged({showBackground: valueShowBackground});
     }
     defaultValue: widgetMetadata.showBackground
   }
@@ -148,7 +144,7 @@ ColumnLayout {
     checked: valueRoundedCorners
     onToggled: checked => {
       valueRoundedCorners = checked;
-      saveSettings({roundedCorners: valueRoundedCorners});
+      settingsChanged({roundedCorners: valueRoundedCorners});
     }
     defaultValue: widgetMetadata.roundedCorners
   }

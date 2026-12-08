@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Microphone level and mute in the bar.",
   "license": "GPL-3.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "tags": [
     "Bar",
     "Development"
@@ -16,16 +16,20 @@
       "version": 1,
       "fields": {
         "displayMode": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "middleClickCommand": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "iconColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "textColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         }
       }
     },

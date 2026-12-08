@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "A live spectrum on the bar and desktop.",
   "license": "GPL-3.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "tags": [
     "Bar",
     "Desktop",
@@ -17,34 +17,44 @@
       "version": 1,
       "fields": {
         "width": {
-          "type": "Integer"
+          "type": "Integer",
+          "editorUsage": "configuration"
         },
         "colorName": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "hideWhenIdle": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "desktopWidth": {
-          "type": "Integer"
+          "type": "Integer",
+          "editorUsage": "configuration"
         },
         "height": {
-          "type": "Integer"
+          "type": "Integer",
+          "editorUsage": "configuration"
         },
         "visualizerType": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "desktopColorName": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "desktopHideWhenIdle": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showBackground": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "roundedCorners": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         }
       }
     },

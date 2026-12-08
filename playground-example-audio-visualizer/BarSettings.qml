@@ -17,7 +17,7 @@ ColumnLayout {
   property bool valueHideWhenIdle: (pluginApi.pluginSettings ?? widgetMetadata).hideWhenIdle
   property string valueColorName: (pluginApi.pluginSettings ?? widgetMetadata).colorName
 
-  function saveSettings(fields) {
+  function stageFields(fields) {
     for (const key of Object.keys(fields))
       pluginApi.field(key)?.set(fields[key]);
   }
@@ -27,9 +27,9 @@ ColumnLayout {
     Layout.fillWidth: true
     label: I18n.tr("common.width")
     description: I18n.tr("bar.audio-visualizer.width-description")
-    text: String(valueWidth)
+    text: String(pluginApi.pluginSettings?.width ?? widgetMetadata.width)
     placeholderText: I18n.tr("placeholders.enter-width-pixels")
-    onTextEdited: saveSettings({width: parseInt(text) || widgetMetadata.width})
+    onTextEdited: stageFields({width: parseInt(text) || widgetMetadata.width})
     defaultValue: String(widgetMetadata.width)
   }
 
@@ -40,7 +40,7 @@ ColumnLayout {
     currentKey: root.valueColorName
     onSelected: key => {
       root.valueColorName = key;
-      saveSettings({colorName: root.valueColorName});
+      stageFields({colorName: root.valueColorName});
     }
     defaultValue: widgetMetadata.colorName
   }
@@ -51,7 +51,7 @@ ColumnLayout {
     checked: valueHideWhenIdle
     onToggled: checked => {
       valueHideWhenIdle = checked;
-      saveSettings({hideWhenIdle: valueHideWhenIdle});
+      stageFields({hideWhenIdle: valueHideWhenIdle});
     }
     defaultValue: widgetMetadata.hideWhenIdle
   }

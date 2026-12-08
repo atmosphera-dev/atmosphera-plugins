@@ -25,11 +25,6 @@ ColumnLayout {
   property bool valueShowVisualizer: widgetData.desktopShowVisualizer !== undefined ? widgetData.desktopShowVisualizer : widgetMetadata.desktopShowVisualizer
   property bool valueRoundedCorners: widgetData.roundedCorners !== undefined ? widgetData.roundedCorners : widgetMetadata.roundedCorners
 
-  function saveSettings(fields) {
-    if (fields)
-      settingsChanged(fields);
-  }
-
   NToggle {
     Layout.fillWidth: true
     label: I18n.tr("panels.desktop-widgets.clock-show-background-label")
@@ -37,7 +32,7 @@ ColumnLayout {
     checked: valueShowBackground
     onToggled: checked => {
       valueShowBackground = checked;
-      saveSettings({showBackground: valueShowBackground});
+      settingsChanged({showBackground: valueShowBackground});
     }
     defaultValue: widgetMetadata.showBackground
   }
@@ -49,7 +44,7 @@ ColumnLayout {
     checked: valueRoundedCorners
     onToggled: checked => {
       valueRoundedCorners = checked;
-      saveSettings({roundedCorners: valueRoundedCorners});
+      settingsChanged({roundedCorners: valueRoundedCorners});
     }
     defaultValue: widgetMetadata.roundedCorners
   }
@@ -61,7 +56,7 @@ ColumnLayout {
     checked: valueShowAlbumArt
     onToggled: checked => {
       valueShowAlbumArt = checked;
-      saveSettings({desktopShowAlbumArt: valueShowAlbumArt});
+      settingsChanged({desktopShowAlbumArt: valueShowAlbumArt});
     }
     defaultValue: widgetMetadata.desktopShowAlbumArt
   }
@@ -73,7 +68,7 @@ ColumnLayout {
     checked: valueShowVisualizer
     onToggled: checked => {
       valueShowVisualizer = checked;
-      saveSettings({desktopShowVisualizer: valueShowVisualizer});
+      settingsChanged({desktopShowVisualizer: valueShowVisualizer});
     }
     defaultValue: widgetMetadata.desktopShowVisualizer
   }
@@ -85,7 +80,7 @@ ColumnLayout {
     checked: valueShowButtons
     onToggled: checked => {
       valueShowButtons = checked;
-      saveSettings({showButtons: valueShowButtons});
+      settingsChanged({showButtons: valueShowButtons});
     }
     defaultValue: widgetMetadata.showButtons
   }
@@ -112,7 +107,7 @@ ColumnLayout {
     currentKey: valueVisualizerType
     onSelected: key => {
       valueVisualizerType = key;
-      saveSettings({desktopVisualizerType: valueVisualizerType});
+      settingsChanged({desktopVisualizerType: valueVisualizerType});
     }
     defaultValue: widgetMetadata.desktopVisualizerType
   }
@@ -138,7 +133,7 @@ ColumnLayout {
     currentKey: valueHideMode
     onSelected: key => {
       valueHideMode = key;
-      saveSettings({desktopHideMode: valueHideMode});
+      settingsChanged({desktopHideMode: valueHideMode});
     }
     defaultValue: widgetMetadata.desktopHideMode
   }

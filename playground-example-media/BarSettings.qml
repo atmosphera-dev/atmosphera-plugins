@@ -30,7 +30,7 @@ ColumnLayout {
   property bool valueCompactMode: (pluginApi.pluginSettings ?? widgetMetadata).compactMode
   property string valueTextColor: (pluginApi.pluginSettings ?? widgetMetadata).textColor
 
-  function saveSettings(fields) {
+  function stageFields(fields) {
     for (const key of Object.keys(fields))
       pluginApi.field(key)?.set(fields[key]);
   }
@@ -60,7 +60,7 @@ ColumnLayout {
     currentKey: root.valueHideMode
     onSelected: key => {
       root.valueHideMode = key;
-      saveSettings({hideMode: root.valueHideMode});
+      stageFields({hideMode: root.valueHideMode});
     }
     defaultValue: widgetMetadata.hideMode
   }
@@ -71,7 +71,7 @@ ColumnLayout {
     checked: valueShowAlbumArt
     onToggled: checked => {
       valueShowAlbumArt = checked;
-      saveSettings({showAlbumArt: valueShowAlbumArt});
+      stageFields({showAlbumArt: valueShowAlbumArt});
     }
     defaultValue: widgetMetadata.showAlbumArt
   }
@@ -82,7 +82,7 @@ ColumnLayout {
     checked: valueShowArtistFirst
     onToggled: checked => {
       valueShowArtistFirst = checked;
-      saveSettings({showArtistFirst: valueShowArtistFirst});
+      stageFields({showArtistFirst: valueShowArtistFirst});
     }
     defaultValue: widgetMetadata.showArtistFirst
   }
@@ -93,7 +93,7 @@ ColumnLayout {
     checked: valueShowVisualizer
     onToggled: checked => {
       valueShowVisualizer = checked;
-      saveSettings({showVisualizer: valueShowVisualizer});
+      stageFields({showVisualizer: valueShowVisualizer});
     }
     defaultValue: widgetMetadata.showVisualizer
   }
@@ -119,7 +119,7 @@ ColumnLayout {
     currentKey: valueVisualizerType
     onSelected: key => {
       valueVisualizerType = key;
-      saveSettings({visualizerType: valueVisualizerType});
+      stageFields({visualizerType: valueVisualizerType});
     }
     minimumWidth: 200
     defaultValue: widgetMetadata.visualizerType
@@ -132,7 +132,7 @@ ColumnLayout {
     description: I18n.tr("bar.media-mini.max-width-description")
     placeholderText: widgetMetadata.maxWidth
     text: valueMaxWidth
-    onTextEdited: saveSettings({maxWidth: parseInt(text) || widgetMetadata.maxWidth})
+    onTextEdited: stageFields({maxWidth: parseInt(text) || widgetMetadata.maxWidth})
     defaultValue: String(widgetMetadata.maxWidth)
   }
 
@@ -142,7 +142,7 @@ ColumnLayout {
     checked: valueUseFixedWidth
     onToggled: checked => {
       valueUseFixedWidth = checked;
-      saveSettings({useFixedWidth: valueUseFixedWidth});
+      stageFields({useFixedWidth: valueUseFixedWidth});
     }
     defaultValue: widgetMetadata.useFixedWidth
   }
@@ -153,7 +153,7 @@ ColumnLayout {
     checked: valueShowProgressRing
     onToggled: checked => {
       valueShowProgressRing = checked;
-      saveSettings({showProgressRing: valueShowProgressRing});
+      stageFields({showProgressRing: valueShowProgressRing});
     }
     defaultValue: widgetMetadata.showProgressRing
   }
@@ -162,7 +162,7 @@ ColumnLayout {
     currentKey: valueTextColor
     onSelected: key => {
       valueTextColor = key;
-      saveSettings({textColor: valueTextColor});
+      stageFields({textColor: valueTextColor});
     }
     defaultValue: widgetMetadata.textColor
   }
@@ -187,7 +187,7 @@ ColumnLayout {
     currentKey: valueScrollingMode
     onSelected: key => {
       valueScrollingMode = key;
-      saveSettings({scrollingMode: valueScrollingMode});
+      stageFields({scrollingMode: valueScrollingMode});
     }
     minimumWidth: 200
     defaultValue: widgetMetadata.scrollingMode
@@ -210,7 +210,7 @@ ColumnLayout {
     checked: valuePanelShowAlbumArt
     onToggled: checked => {
       valuePanelShowAlbumArt = checked;
-      saveSettings({panelShowAlbumArt: valuePanelShowAlbumArt});
+      stageFields({panelShowAlbumArt: valuePanelShowAlbumArt});
     }
     defaultValue: widgetMetadata.panelShowAlbumArt
   }
@@ -221,7 +221,7 @@ ColumnLayout {
     checked: valueCompactMode
     onToggled: checked => {
       valueCompactMode = checked;
-      saveSettings({compactMode: valueCompactMode});
+      stageFields({compactMode: valueCompactMode});
     }
     defaultValue: widgetMetadata.compactMode
   }

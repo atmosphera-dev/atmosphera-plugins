@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Now playing, album art and playback controls.",
   "license": "GPL-3.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "tags": [
     "Bar",
     "Desktop",
@@ -18,64 +18,84 @@
       "version": 1,
       "fields": {
         "hideMode": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "scrollingMode": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "maxWidth": {
-          "type": "Integer"
+          "type": "Integer",
+          "editorUsage": "configuration"
         },
         "useFixedWidth": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "hideWhenIdle": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showAlbumArt": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showArtistFirst": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showVisualizer": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showProgressRing": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "visualizerType": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "textColor": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "compactMode": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "panelShowAlbumArt": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "desktopHideMode": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "desktopShowAlbumArt": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "desktopShowVisualizer": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "desktopVisualizerType": {
-          "type": "String"
+          "type": "String",
+          "editorUsage": "configuration"
         },
         "showButtons": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "showBackground": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         },
         "roundedCorners": {
-          "type": "Boolean"
+          "type": "Boolean",
+          "editorUsage": "configuration"
         }
       }
     },

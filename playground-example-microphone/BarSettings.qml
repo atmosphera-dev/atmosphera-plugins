@@ -19,7 +19,7 @@ ColumnLayout {
   property string valueIconColor: (pluginApi.pluginSettings ?? widgetMetadata).iconColor
   property string valueTextColor: (pluginApi.pluginSettings ?? widgetMetadata).textColor
 
-  function saveSettings(fields) {
+  function stageFields(fields) {
     for (const key of Object.keys(fields))
       pluginApi.field(key)?.set(fields[key]);
   }
@@ -45,7 +45,7 @@ ColumnLayout {
     currentKey: valueDisplayMode
     onSelected: key => {
       valueDisplayMode = key;
-      saveSettings({displayMode: valueDisplayMode});
+      stageFields({displayMode: valueDisplayMode});
     }
     defaultValue: widgetMetadata.displayMode
   }
@@ -55,7 +55,7 @@ ColumnLayout {
     currentKey: valueIconColor
     onSelected: key => {
       valueIconColor = key;
-      saveSettings({iconColor: valueIconColor});
+      stageFields({iconColor: valueIconColor});
     }
     defaultValue: widgetMetadata.iconColor
   }
@@ -64,7 +64,7 @@ ColumnLayout {
     currentKey: valueTextColor
     onSelected: key => {
       valueTextColor = key;
-      saveSettings({textColor: valueTextColor});
+      stageFields({textColor: valueTextColor});
     }
     defaultValue: widgetMetadata.textColor
   }
@@ -77,7 +77,7 @@ ColumnLayout {
     text: valueMiddleClickCommand
     onTextEdited: {
       valueMiddleClickCommand = text;
-      saveSettings({middleClickCommand: valueMiddleClickCommand});
+      stageFields({middleClickCommand: valueMiddleClickCommand});
     }
     defaultValue: widgetMetadata.middleClickCommand
   }
