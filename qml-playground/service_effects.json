@@ -1,0 +1,138 @@
+{
+  "shell_ref": "6ce58cd6f1491c83d0d589909686ed8cb323fb6c",
+  "services": {
+    "qs.Services": {
+      "Version": ["checkAndSaveData", "checkChangelogPrompt", "debouncedSaveChangelogState", "dismissChangelog", "executeSave", "fetchFromGitHub", "init", "loadChangelog", "loadChangelogState", "loadFromCache", "markChangelogSeen", "openWhenReady", "resetCache", "resumeChangelogRequests", "saveChangelogState", "saveData", "showLatestChangelog", "viewChangelog"]
+    },
+    "qs.Services.Actions": {
+      "ActionRegistry": ["rebuild"],
+      "LegacyPanelCommands": []
+    },
+    "qs.Services.Compositor": {
+      "CompositorInit": ["init"],
+      "CompositorService": ["_probeWorkspaceRouting", "closeWindow", "cycleKeyboardLayout", "detectCompositor", "executeSessionAction", "focusWindow", "hibernate", "loadDisplayScalesFromState", "lock", "lockAndSuspend", "logout", "notifyWindowChanges", "onDisplayScalesUpdated", "publishNiriState", "reboot", "rebootToUefi", "reconcileWindows", "saveDisplayScalesToCache", "scrollWorkspaceContent", "setupBackendConnections", "shutdown", "spawn", "suspend", "switchToWorkspace", "syncWorkspaces", "turnOffMonitors", "turnOnMonitors", "updateDisplayScales", "userspaceReboot"],
+      "NiriIpcStatus": ["reportUnavailable"],
+      "NiriSessionInit": ["_generate", "init", "regenerate", "retireI18n"]
+    },
+    "qs.Services.Control": {
+      "CustomButtonIPCService": ["registerButton", "unregisterButton"],
+      "HooksService": ["_completeHandler", "executeColorGenerationHook", "executeDarkModeHook", "executeDesktopLeftClickHook", "executeDesktopMiddleClickHook", "executeDesktopRightClickHook", "executePerformanceModeDisabledHook", "executePerformanceModeEnabledHook", "executeSessionHook", "executeStartupHook", "executeWallpaperHook", "init", "runHandler", "runPowerHook"],
+      "IPCService": ["_invokePluginPanel", "_settingsOpen", "_settingsToggle", "init", "invokePanelCommand"]
+    },
+    "qs.Services.Files": {
+      "FileChooserMemory": ["refresh", "remember"],
+      "FileLabels": [],
+      "FilePlaces": ["_edit", "addFavorite", "moveFavorite", "refresh", "removeFavorite"],
+      "FileTypes": [],
+      "FileVolumes": ["_begin", "_call", "_error", "_publish", "eject", "mount", "refresh", "scheduleRefresh", "unmount"]
+    },
+    "qs.Services.Hardware": {
+      "BatteryService": ["checkDevice", "notify"],
+      "BrightnessService": ["getBacklightDeviceName", "scanBacklightDevices", "setMappedBacklightDevice"],
+      "HardwareHealthService": ["_evaluate", "_mute", "_syncLogger", "_warn"],
+      "TurboService": ["setTurboEnabled"]
+    },
+    "qs.Services.Keyboard": {
+      "BindingsService": ["_changed", "_deploy", "_pump", "_record", "_save", "_settle", "_stage", "applyCurrentEnvironment", "init", "observeStartup", "requestEnvironment", "retryHead"],
+      "ClipboardService": ["_startNextB64", "captureCurrentClipboard", "checkCliphistAvailability", "copyText", "copyToClipboard", "decode", "decodeToDataUrl", "deleteById", "list", "pasteFromClipboard", "pasteText", "startWatchers", "stopWatchers", "wipeAll"],
+      "EmojiService": ["_doSaveUsageData", "_ensureUsageFileExists", "_finalizeEmojis", "_getPopularEmojis", "_loadEmojis", "_onLoadComplete", "_saveUsageData", "copy", "getEmojisByCategory", "recordUsage"],
+      "InputMethodBinds": ["_convertLegacy", "_retire", "_writeAll", "checkLegacy", "importLegacyI18n", "init", "regenerate", "schedule"],
+      "InputMethodService": ["_applyState", "_call", "_callAll", "_changeOwner", "_fetchAvailableIMs", "_fetchGroups", "_finishListWaiters", "_holdNow", "_publishIfChanged", "_pumpOps", "_reconcileSecure", "_releaseNow", "_request", "_resetCurrent", "_resetState", "_resolveOwner", "_serial", "_setGroupNow", "_switchNow", "_withLists", "_withSwitchState", "activate", "deactivate", "enterSecureMode", "exitSecureMode", "init", "next", "noteGroupHint", "queryState", "refresh", "reload", "setGroup", "switchTo", "toggle", "toggleTo", "whenListsReady"],
+      "KeyboardLayoutService": ["_showChangeToast", "inputMethodChanged", "setCurrentLayout"],
+      "KeydService": [],
+      "LockKeysService": ["registerComponent", "unregisterComponent"],
+      "XremapService": []
+    },
+    "qs.Services.Location": {
+      "CalendarService": ["_finishEventQuery", "_startEventQuery", "checkAvailability", "clearEventRange", "loadEvents", "loadFromCache", "saveCache", "setCalendars", "setEventRange", "setEvents"],
+      "DarkModeService": ["applyCurrentMode", "init", "scheduleNextMode", "update"],
+      "LocationService": ["errorCallback", "fetchWeatherData", "geocodeLocation", "geolocateAndApply", "resetWeather", "update", "updateLocation", "updateWeatherData"],
+      "NightLightService": ["apply", "applyManualSchedule", "disableRunner", "retryCurrentCommand", "runnerFailed", "runnerStarted", "setRunnerCommand"]
+    },
+    "qs.Services.Location.Calendar": {
+      "EvolutionDataServer": ["init", "loadCalendars", "loadEvents"],
+      "Khal": ["init", "loadCalendars", "loadEvents"]
+    },
+    "qs.Services.Locker": {
+      "LockOwnerService": ["applyAction", "applyDecision", "call", "effect", "init", "observeSleepWindow", "persistContract", "publish", "publishDecision", "pump", "queueSleepTransition", "reconcile", "requestLock", "restoreRequest", "restoreSleepTransitions", "takeRequest"],
+      "LockerService": ["_changeOwner", "_convergeLockedHint", "_observe", "_ownerCall", "_resolveOwner", "_setLocked", "observeSession", "queryContract", "requestContract"]
+    },
+    "qs.Services.Media": {
+      "AudioService": ["_applyAppOverrides", "_migrateBasePanelLocksToPerStreamIfNeeded", "_seedNewStreamOverride", "_writePanelStickyMute", "_writePanelStickyVolume", "applyWpctlInputState", "applyWpctlOutputState", "decreaseInputVolume", "decreaseVolume", "increaseInputVolume", "increaseVolume", "playVolumeFeedback", "refreshWpctlInputState", "refreshWpctlOutputState", "setAppStreamMuted", "setAppStreamVolume", "setInputMuted", "setInputVolume", "setOutputMuted", "setPanelAppStreamMuted", "setPanelAppStreamVolume", "setVolume", "suppressInputOSD", "suppressOutputOSD"],
+      "MediaService": ["findActivePlayer", "seek", "seekByRatio", "seekRelative", "switchToPlayer", "updateCurrentPlayer"],
+      "SpectrumService": ["_setBandsCount", "registerComponent", "unregisterComponent"]
+    },
+    "qs.Services.Networking": {
+      "BluetoothService": ["attemptAutoConnect", "btExec", "cancelPairing", "checkAirplaneMode", "connectDeviceWithTrust", "disconnectDevice", "forgetDevice", "pairDevice", "pairWithBluetoothctl", "pairingExited", "reconcilePairing", "setBluetoothEnabled", "setDeviceAutoConnect", "setDiscoverable", "setScanDemand", "submitPin", "unpairDevice"],
+      "NetworkService": ["_applyConnectivity", "_onConnectFinished", "_projectProfiles", "_projectWifi", "_recomputeState", "connect", "disconnect", "forget", "scan", "setAirplaneMode", "setWifiEnabled", "updateNetworkStatus"],
+      "NmState": ["_accepted", "_begin", "_changeOwner", "_ensure", "_error", "_listProfiles", "_profileMembership", "_publish", "_resolveOwner", "_retire", "_settle", "_syncManager", "_updateOperations", "activate", "activateWifi", "addAndActivate", "deactivate", "deactivatePaths", "deleteProfile", "reconcileProfiles", "requestScan", "setWirelessEnabled"],
+      "VPNService": ["_notify", "_project", "connect", "disconnect", "refresh", "scheduleRefresh", "setConnection", "toggle"]
+    },
+    "qs.Services.Plugins": {
+      "PluginInstances": ["_drain", "_invalidateInvocations", "_invalidatePlacements", "_remember", "_retire", "apiFor", "createInvocationApi", "createSettingsEditor", "noteSpawnedView", "settlePlugin"],
+      "PluginLoader": ["applyLateContext", "createObject", "declaredNames", "initialProperties", "nextSurfaceId", "recordCreationError", "recordLoadFailure", "releasePreviewDeclarations", "retainPreviewDeclarations"],
+      "Registry": ["_applyV5Migration", "_applyV6", "_completeReload", "_finishRetirement", "_finishV6", "_materializeBundled", "_planV5Migration", "_pumpRegistry", "_readBundledManifests", "_readRetirementSettings", "_retirePlugins", "_rewriteSettingsV5", "_saveV6Corners", "addPluginSource", "bootstrap", "editPluginSource", "migrateIconSetsV3", "migratePluginData", "migrateV5", "migrateV6", "publishInstall", "reloadFromDisk", "removePluginSource", "removePluginState", "save", "scanPluginFolder", "selectPluginWorkingCopy", "setPluginEnabled", "setSourceEnabled", "validatePluginWorkingCopy", "writeSeedJson"],
+      "Service": ["_cancelPluginLoad", "_changePluginCapture", "_completePluginLoadPart", "_completePluginPublication", "_completePluginSourceCheck", "_continuePluginLoad", "_disablePlugin", "_drivePluginCaptures", "_fetchPluginCatalog", "_finishCatalogBatch", "_finishPluginLoad", "_finishPluginReplacement", "_forgetPluginCaptures", "_loadPluginRuntime", "_loadSelectedVersion", "_observePluginSaveCoverage", "_onPluginLoadComplete", "_openSettingsOwner", "_pluginLoadCurrent", "_preflightPluginSource", "_preparePluginVersionChange", "_presentPluginPanel", "_publishPluginReplacement", "_publishPluginSelection", "_readPluginTranslation", "_readPluginTranslationBundle", "_refreshPluginTranslations", "_registerWallpaperPacks", "_releaseOwnedWorkingCopies", "_replacementFailed", "_reportPluginOperationFailure", "_requestPluginReplacement", "_requestPluginWorkingCopy", "_reservePluginCapture", "_restoreWorkingCopy", "_retirePluginPresentations", "_retirePluginRuntime", "_savePluginSelection", "_settlePluginUnload", "_startPluginLoad", "_workingCopyRequest", "addWidgetToBar", "admitMainShellRequest", "cancelPluginRetirement", "checkForUpdates", "clearPluginError", "clearPluginWorkingCopy", "createBarWidgetInsertion", "createBarWidgetRemoval", "createPluginAPI", "createPluginSettingsEditor", "disablePlugin", "dispatchMainShellRequest", "enablePlugin", "init", "installPlugin", "invokePluginPanel", "loadPlugin", "loadPluginData", "loadPluginSettings", "openAvailablePlugins", "openPluginSettingsOnCurrentScreen", "openWallpaperSettings", "performUpdateCheck", "recordPluginError", "refreshAvailablePlugins", "registerPluginPresentation", "registerUpdateInterceptor", "reloadPlugin", "reloadPluginTranslations", "removePluginFileWatcher", "removeWidgetFromBar", "retainPluginConsumer", "retainPluginEditor", "retainPluginEntry", "rollbackPlugin", "savePluginSettings", "savePluginState", "setPluginWorkingCopy", "setupPluginFileWatcher", "showRetirementNotice", "togglePluginHotReload", "uninstallPlugin", "unloadPlugin", "unregisterUpdateInterceptor", "updateAllPlugins", "updatePlugin", "updateTranslationWatchers", "waitForPluginSaves"]
+    },
+    "qs.Services.Power": {
+      "IdleInhibitorService": ["addInhibitor", "addManualInhibitor", "changeTimeout", "manualToggle", "removeInhibitor", "removeManualInhibitor", "startInhibition", "stopInhibition", "updateInhibition"],
+      "IdleService": ["_applyCustomMonitors", "_applyTimeouts", "_ensureHeartbeat", "_executeAction", "_executeCustomCommand", "_onIdle", "_onInputActivity", "_queueStage", "_restoreMonitors", "_resyncStageMonitors", "_runNextQueuedStage", "_setMonitor", "cancelFade", "init"],
+      "LogindService": ["init"],
+      "PowerProfileService": ["cycleProfile", "cycleProfileReverse", "setAtmospheraPerformance", "setProfile", "toggleAtmospheraPerformance"]
+    },
+    "qs.Services.Session": {
+      "InitService": ["init"],
+      "SessionHelpers": ["init", "publishNotice", "reconcile"],
+      "ShellRegistration": ["markIpcReady", "startPortals"]
+    },
+    "qs.Services.System": {
+      "FontService": ["checkBothProcessesDone", "init", "loadFontsViaFcList", "populateModels"],
+      "HostService": ["resolveLogo"],
+      "NotificationRulesService": ["save"],
+      "NotificationService": ["addPopup", "addToHistory", "checkMediaToast", "cleanupNotification", "clearHistory", "createData", "dismissAllPopups", "dismissOldestPopup", "dismissPopup", "focusSenderWindow", "handleNotification", "invokeAction", "invokeActionAndSuppressClose", "loadHistory", "loadState", "manualInvoke", "openHistory", "pauseTimeout", "performSaveHistory", "playNotificationSound", "publishEntry", "queueImage", "removeFromHistory", "removeOldestHistory", "removePopup", "restartDebounce", "resumeTimeout", "saveHistory", "saveState", "scheduleHistorySave", "syncOriginalHolders", "updateAllProgress", "updateLastSeenTs", "updateNotificationFromObject", "updateNotificationServer", "updatePopup"],
+      "ProgramCheckerService": ["checkAllPrograms", "checkNextProgram", "checkProgram", "detectCodeClient", "detectDiscordClient", "detectEmacsClient", "testDiscordDetection"],
+      "SoundService": ["playSound", "stopSound"],
+      "SystemStatService": ["_parseHwmonInventory", "_parseHwmonPoll", "_recomputeTempCrit", "_startHwShell", "calculateCpuUsage", "calculateNetworkSpeed", "checkNextGpuVram", "checkNextIntelTemp", "parseLoadAverage", "parseMemoryInfo", "parseZfsArcStats", "pushCpuHistory", "pushCpuTempHistory", "pushDiskHistory", "pushGpuHistory", "pushMemHistory", "pushNetworkHistory", "readNextCpuThermalZone", "readNextGpuThermalZone", "registerComponent", "restartGpuDetection", "selectBestGpu", "unregisterComponent", "updateCpuTemperature", "updateGpuTemperature"]
+    },
+    "qs.Services.Theming": {
+      "AppThemeService": ["applySelectedScheme", "generate", "generateFromPredefinedScheme", "generateFromWallpaper"],
+      "ColorSchemeService": ["_normalizeNext", "_saveNextCustomScheme", "_writeColorsToDisk", "applyScheme", "init", "loadColorSchemes", "normalizeScheme", "pushSystemColorScheme", "saveCustomScheme", "setPredefinedScheme", "writeColorsToDisk"],
+      "TemplateProcessor": ["admitSample", "executePendingRequest", "executePredefinedScheme", "executeWallpaperColors", "processPredefinedScheme", "processWallpaperColors", "retireSample"],
+      "TemplateRegistry": ["doWriteUserTemplatesToml", "writeUserTemplatesToml"]
+    },
+    "qs.Services.UI": {
+      "BarService": ["destroyPluginWidgetInstances", "getOrCreateAutoHideState", "hide", "peek", "registerBar", "registerBarContentWindow", "registerWidget", "setScreenHidden", "setScreenHovered", "show", "toggleVisibility", "unregisterBarContentWindow", "unregisterWidget", "updateWidgetSettings"],
+      "BarWidgetRegistry": ["registerPluginSelection", "registerPluginWidget", "unregisterPluginWidget"],
+      "ControlCenterWidgetRegistry": ["registerPluginSelection", "registerPluginWidget", "unregisterPluginWidget"],
+      "DesktopWidgetRegistry": ["_rememberMain", "addWidget", "capturePlacementGesture", "migrateMountedPlacement", "openWidgetSettings", "registerPluginSelection", "registerPluginWidget", "unregisterPluginWidget", "updateWidgetData"],
+      "DialogService": ["alert", "confirm", "prompt", "survey"],
+      "DockGeometryService": ["publishReveal", "removeReveal"],
+      "EdgeScrollService": ["buttonsChanged", "cancel", "enter", "leave", "leaveScreen"],
+      "HotCornersService": ["buttonsChanged", "cancel", "enter", "leave", "leaveScreen"],
+      "IconRegistry": ["_rebuildOrder", "rebuildResolved", "register", "setSetOrder", "unregister"],
+      "ImageCacheService": ["clearRepresentations", "exportVideoFrame", "getNotificationIcon", "init", "openNotificationHistory", "retainImage", "updateNotificationHolders"],
+      "ImageDownloads": ["_failed", "_receive", "acquire"],
+      "LauncherActionService": ["beginSession", "drain", "enqueue", "enqueuePaste", "executeApplication", "executeSession", "finishSession", "focusWindow", "launchApplication", "openSettings", "pasteClipboard", "pasteText", "releaseRetention", "runCommand", "scheduleDeadline", "sessionAction", "settle"],
+      "LauncherProviderRegistry": ["launcherRequestCapability", "registerPluginProvider", "unregisterPluginProvider"],
+      "LockScreenRegistry": ["_healSelection", "register", "unregister"],
+      "PanelService": ["applyLauncherRequestSeed", "assignToSlot", "closeLauncher", "closeOverlayLauncher", "closeOverlayLauncherImmediately", "closePanel", "closedPanel", "openLauncher", "openLauncherWithSearch", "openRequestedLauncher", "prepareCapture", "registerOverlayCore", "registerPanel", "registerPopupMenuWindow", "requestLauncher", "showOverlayLauncher", "toggleLauncher", "unregisterOverlayCore", "unregisterPopupMenuWindow", "watchLauncherRequest", "willOpenPanel"],
+      "ScreenZonesService": ["buttonsChanged", "enter", "leave", "leaveScreen"],
+      "SettingsPanelService": ["close", "closeWindow", "openToEntry", "openToTab", "openWindow", "registerEditorPresentation", "toggle", "toggleWindow"],
+      "SettingsSearchService": [],
+      "SetupService": ["prepareCapturedSetup"],
+      "TerminalRegistry": ["init", "loadTerminals"],
+      "ToastService": ["dismissToast", "showError", "showNotice", "showWarning"],
+      "TooltipService": ["hide", "hideImmediately", "retire", "show"],
+      "WallhavenService": ["downloadWallpaper", "nextPage", "previousPage", "reset", "search"],
+      "WallpaperLibrary": ["_publishWallpaperList", "_retireWallpaperListScan", "_scanDirectoryInternal", "_scanForDirectories", "_startWallpaperListScan", "navigateToRoot", "navigateUp", "refresh", "refreshAfterDirectoryChange", "refreshScreen", "resetBrowsePaths", "scanDirectoryWithDirs", "setBrowsePath"],
+      "WallpaperProviderRegistry": ["_rebuildList", "registerPool", "unregisterPluginPools", "unregisterPool"],
+      "WallpaperService": ["_advanceAlphabeticalWallpaper", "_applyFavoriteThemeFromEntry", "_changeRotatingWallpaper", "_commitFavorite", "_completeWallpaperChange", "_dedupeWallpaperFavoritesByPath", "_ensureObjectWallpaperEntries", "_handleDirectoryChange", "_inheritWallpaperFromExistingScreen", "_notifyAllWallpapersChanged", "_notifyColorWallpapersChanged", "_notifyWorkspaceRouteChanges", "_pickUnusedRandom", "_publishFavorites", "_refreshWorkspaceRoutes", "_releaseWallpaperChange", "_removeFavorite", "_saveOutgoingFavorites", "_scheduleThemeSyncFromCachedWallpaper", "_setWallpaper", "_syncWallpaperSlotsWhenLinking", "_updateCurrentWallpaperFavorites", "_writeWallpaperCache", "applyFavoriteTheme", "cancelWallpaperChange", "changeWallpaper", "getWallpaper", "getWallpapersEffectiveMap", "init", "reapplyFavoriteThemeForActiveWallpaper", "refreshWallpapersList", "restartRandomWallpaperTimer", "scanDirectoryWithDirs", "scheduleFavoriteSchemeSnapshot", "setAlphabeticalWallpaper", "setMonitorDirectory", "setNextWallpaper", "setRandomWallpaper", "setSolidColor", "toggleFavorite", "toggleRandomWallpaper", "translateModels", "updateFavoriteColorScheme"]
+    }
+  },
+  "returned": {
+    "qs.Services.UI": {
+      "BarService": {"createWidgetSettingsEditor": ["submit"]},
+      "DesktopWidgetRegistry": {"capturePlacementGesture": ["cancel", "submit"], "createWidgetSettingsEditor": ["resetPlacement", "submit"]}
+    }
+  }
+}

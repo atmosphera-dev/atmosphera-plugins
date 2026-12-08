@@ -154,10 +154,10 @@ FloatingWindow {
   }
 
   function editDocument(request, text) {
-    const document = openedFile;
     const next = Documents.edit(documents, request, text);
     if (next === documents)
       return;
+    const document = next.tabs[Documents.activeIndex(next)];
     documents = next;
     const key = document.key;
     const edit = Drafts.startWrite(draftState(key), document.file, text);
@@ -207,7 +207,7 @@ FloatingWindow {
   }
 
   function openDraftConflict(owner, request, tip) {
-    if (!tip || !visible || !owner || workspacePlugin(owner.pluginId) !== owner || openedFile?.request !== request)
+    if (!tip || !visible || !owner || workspacePlugin(owner.pluginId) !== owner || !Documents.sameTabToken(openedFile?.request, request))
       return;
     const conflict = libraryStatus(owner.pluginId).conflict;
     if (conflict?.kind === "draft" && conflict.incomingTip === tip)
