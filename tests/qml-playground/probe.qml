@@ -11,6 +11,7 @@ ShellRoot {
   id: root
 
   readonly property string phase: Quickshell.env("PLAYGROUND_PHASE")
+  readonly property string binaryAsset: Quickshell.env("PLAYGROUND_BINARY_ASSET")
   readonly property string source: Quickshell.env("PLAYGROUND_CATALOG")
   readonly property string owner: Registry.generateCompositeKey("qml-playground", source)
   readonly property string clean: Registry.generateCompositeKey("playground-clean", source)
@@ -539,8 +540,8 @@ ShellRoot {
   }
 
   function overlapWholeFile(binary) {
-    const engine = backend(), key = collide, rel = binary ? "Options.qml" : "Value.qml";
-    const original = qml("shipped"), mine = qml("saved draft");
+    const engine = backend(), key = collide, rel = binary ? binaryAsset : "Value.qml";
+    const original = qml("shipped"), mine = binary ? "saved draft\n" : qml("saved draft");
     let running, head, token;
     return result(engine.fork(key)).then(() => result(engine.recordDraft(key, rel, mine)))
       .then(draft => update(key).then(() => waitFor(() => value(key) === "shipped conflict"
@@ -1054,9 +1055,12 @@ ShellRoot {
   }
 
   function editorDraftResolve(binary) {
-    const engine = backend(), key = collide, file = binary ? "Options.qml" : "Value.qml";
-    const initial = binary ? "old options" : "shipped";
-    const typed = qml(initial + " draft"), latest = qml(initial + " draft revised");
+    const engine = backend(), key = collide, file = binary ? binaryAsset : "Value.qml";
+    const initial = binary ? "old artwork" : "shipped";
+    function contents(label) {
+      return binary ? label + "\n" : qml(label);
+    }
+    const typed = contents(initial + " draft"), latest = contents(initial + " draft revised");
     const incoming = binary ? undefined : qml("shipped conflict");
     const journal = oldApi().dataDir + "/drafts/" + slot(key) + "/draft.json";
     let win, running, request, revision, firstTip;
@@ -1077,7 +1081,7 @@ ShellRoot {
       check(plugin, "The overlap fixture lacks an editor preview role");
       check(win.addPlugin(plugin), "Could not add the overlap fixture to the editor");
       win.openFile(key, file);
-      return waitFor(() => source()?.text === qml(initial), "fork text in the open tab");
+      return waitFor(() => source()?.text === contents(initial), "fork text in the open tab");
     }).then(() => {
       const editor = source();
       editor.insert(editor.text.indexOf(initial) + initial.length, " draft");

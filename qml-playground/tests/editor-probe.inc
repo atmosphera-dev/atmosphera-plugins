@@ -97,6 +97,12 @@
     target: "m9Editor"
     function readiness(): string { return editorFixture.readiness(); }
     function editorVisible(): bool { return !!editorFixture.window()?.visible; }
+    function editorLoaded(): bool { return !!editorFixture.window(); }
+    function emitFixtureClosed(): void { editorFixture.window().closed(); }
+    function editorCloseControl(): string {
+      const win = editorFixture.window();
+      return JSON.stringify(editorFixture.control(win, editorFixture.find(win?.contentItem, "playgroundClose")));
+    }
     function installedVersionLabel(): string {
       const win = editorFixture.window();
       const title = editorFixture.find(win?.contentItem, "playgroundTitle");
@@ -538,7 +544,7 @@
       const rows = editorFixture.engine().editorPlugins();
       if (rows.length !== 2 || rows[0].name !== "Zebra Clock" || rows[0].enabled
           || rows[1].name !== "Amber Renderer" || !rows[1].enabled
-          || !rows.every(row => row.pluginId.includes(":") && row.preview.toString().endsWith("/1.0.0/preview.png")))
+          || !rows.every(row => row.pluginId.includes(":") && row.previewDirectory.endsWith("/" + row.pluginId + "/1.0.0")))
         return JSON.stringify(rows);
       return "PASS";
     }
@@ -550,6 +556,20 @@
     }
     function addFocused(): bool {
       return editorFixture.find(editorFixture.window()?.contentItem, "playgroundAdd")?.activeFocus ?? false;
+    }
+    function pickerPreviews(): string {
+      const view = editorFixture.results();
+      if (!view?.visible) return "null";
+      const rows = [];
+      for (let i = 0; i < view.count; ++i) {
+        const item = view.itemAtIndex(i);
+        const name = editorFixture.find(item, "playgroundResultName");
+        const image = editorFixture.find(item, "playgroundInstalledPreview");
+        const placeholder = image?.parent.children[0];
+        rows.push({name: name?.text, source: String(image?.source ?? ""), status: image?.status,
+          placeholder: !!placeholder?.visible});
+      }
+      return JSON.stringify(rows);
     }
     function pickerReleased(): bool {
       const picker = editorFixture.window()?.pickerWindow;
