@@ -23,6 +23,7 @@ Item {
     id: editor
     component: PlaygroundWindow {
       theme: root.pluginApi.theme
+      manifest: root.pluginApi.manifest
       tr: (key, args) => {
         const revision = root.pluginApi.translationVersion;
         return root.pluginApi.tr(key, args || {});

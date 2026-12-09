@@ -197,6 +197,22 @@ def check_edges(boxes):
     require(all(abs(a - b) <= 1 for a, b in joins), f"frame edges do not meet or oppose evenly: {boxes}")
 
 
+def check_installed_version_label(profile, probe_json, version, catalog_version):
+    def measured_version():
+        row = probe_json("installedVersionLabel")
+        return row if row and row["title"] and row["label"] else None
+
+    label = until(measured_version, "no visible installed version label")
+    title, box = label["title"], label["label"]
+    require(label["text"] == f"v{version}" and label["accessibleName"] == f"QML Playground version {version}",
+            f"title bar did not use installed manifest version {version}: {label}")
+    require(label["lineCount"] == 1 and abs(box[0] - title[0] - title[2] - label["gap"]) <= 1
+            and abs(box[1] + box[3] / 2 - title[1] - title[3] / 2) <= 1,
+            f"version label is not a single line centered beside the title: {label}")
+    put_json(profile / "installed-version-label.json", label)
+    print(f"PASS title bar: installed {version}, catalog {catalog_version}, title and version share a centerline")
+
+
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
@@ -213,6 +229,16 @@ def run(args):
         seed(profile, catalog, keys, preview=preview, live_preview=live, workspace=args.case in ("workspace", "focus"))
     seed_editor_preferences(profile)
     owner = keys[NAMES[0]]
+    if args.installed_version_label:
+        installed = profile / "config" / "plugins" / owner
+        active = json.loads((installed / ".versions.json").read_text())["active"]
+        version = json.loads((installed / active / "manifest.json").read_text())["version"]
+        registry = catalog / "registry.json"
+        inventory = json.loads(registry.read_text())
+        catalog_entry = next(row for row in inventory["plugins"] if row["id"] == NAMES[0])
+        catalog_entry["version"] = "0.0.1"
+        require(catalog_entry["version"] != version, "fixture needs a different registry version")
+        put_json(registry, inventory)
     shell = profile / "shell"
     icon_key = install_fixture_icons(profile, shell)
     entry = shell / "shell.qml"
@@ -481,6 +507,8 @@ def run(args):
             if not missing_examples:
                 win = fullscreen_editor()
                 examples.check_previews(profile, installed, call, until, record=args.example_record)
+                if args.installed_version_label:
+                    check_installed_version_label(profile, probe_json, version, catalog_entry["version"])
                 if args.clock_geometry:
                     examples.check_clock_geometry(profile, installed, call, until,
                         lambda key, file, text: exact_draft_source(probe_json, key, file, text))
@@ -1668,6 +1696,7 @@ def main():
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
+    parser.add_argument("--installed-version-label", action="store_true", help="verify the title shows the installed version, not the catalog version")
     parser.add_argument("--clock-geometry", action="store_true", help="record Clock island geometry across draft swaps")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
     parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
@@ -1682,6 +1711,8 @@ def main():
     args = parser.parse_args()
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
+    if args.installed_version_label and (args.case != "examples" or not args.example_seed):
+        parser.error("--installed-version-label requires an examples run with --example-seed")
     if (args.example_preview_warning or args.example_diagnostics) and (args.case != "examples" or args.example == "clock" or args.example_record):
         parser.error("warning and diagnostics checks require an examples run with Weather and no --example-record")
     if args.case == "syntax" and (not args.capture or args.expect != "green"):

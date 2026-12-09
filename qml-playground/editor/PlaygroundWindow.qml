@@ -5,12 +5,14 @@ import QtQuick.Layouts
 import Quickshell
 import "Documents.js" as Documents
 import "Drafts.js" as Drafts
+import "WindowTitle.js" as WindowTitle
 import "../EditorFiles.js" as EditorFiles
 
 FloatingWindow {
   id: root
 
   required property var theme
+  required property var manifest
   required property var tr
   required property var installedPlugins
   required property var previewEntries
@@ -332,11 +334,26 @@ FloatingWindow {
       Layout.rightMargin: root.theme.marginL
       spacing: root.theme.marginL
 
-      Text {
-        text: root.title
-        color: root.theme.mOnSurface
-        font.pixelSize: 16 * root.scale
-        font.weight: root.theme.fontWeightSemiBold
+      RowLayout {
+        spacing: root.theme.marginS
+
+        Text {
+          objectName: "playgroundTitle"
+          text: root.title
+          color: root.theme.mOnSurface
+          font.pixelSize: 16 * root.scale
+          font.weight: root.theme.fontWeightSemiBold
+        }
+
+        Text {
+          objectName: "playgroundVersion"
+          text: WindowTitle.versionLabel(root.manifest)
+          visible: text.length > 0
+          color: root.theme.mOnSurfaceVariant
+          font.pixelSize: root.theme.fontSizeS
+          Accessible.role: Accessible.StaticText
+          Accessible.name: root.tr("editor.version", {version: root.manifest?.version ?? ""})
+        }
       }
 
       Flickable {

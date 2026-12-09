@@ -91,6 +91,15 @@
     target: "m9Editor"
     function readiness(): string { return editorFixture.readiness(); }
     function editorVisible(): bool { return !!editorFixture.window()?.visible; }
+    function installedVersionLabel(): string {
+      const win = editorFixture.window();
+      const title = editorFixture.find(win?.contentItem, "playgroundTitle");
+      const version = editorFixture.find(win?.contentItem, "playgroundVersion");
+      if (!version) return "null";
+      return JSON.stringify({text: version.text, accessibleName: version.Accessible.name,
+        title: editorFixture.box(win, title), label: editorFixture.box(win, version),
+        lineCount: version.lineCount, gap: win.theme.marginS});
+    }
     function heroSubtitle(): string {
       const pane = editorFixture.find(editorFixture.window()?.contentItem, "playgroundEditorPane");
       // The archived red payload predates the subtitle's object name.

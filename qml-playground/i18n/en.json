@@ -1,6 +1,7 @@
 {
   "editor": {
     "title": "Playground",
+    "version": "QML Playground version {version}",
     "picker": "Add a plugin",
     "search": "Search installed plugins",
     "no-match": "No installed plugins match your search.",
