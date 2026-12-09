@@ -76,6 +76,52 @@
 
     function recordGeometry(label: string): void { examplesFixture.recording = label; }
     function clockIslands(): string { return JSON.stringify(examplesFixture.sampleGeometry().islands); }
+    function revealSource(offset: int): bool {
+      const content = editorFixture.window()?.contentItem;
+      const source = editorFixture.find(content, "playgroundCodeText");
+      const viewport = editorFixture.find(content, "playgroundCodeViewport");
+      if (!source?.visible || offset < 0 || offset >= source.length) return false;
+      const rect = source.positionToRectangle(offset);
+      const point = source.mapToItem(viewport.contentItem, rect.x, rect.y);
+      viewport.contentY = Math.max(viewport.originY, Math.min(viewport.originY + viewport.contentHeight - viewport.height,
+        point.y - viewport.height / 2));
+      return true;
+    }
+    function sourcePoint(offset: int): string {
+      const content = editorFixture.window()?.contentItem;
+      const source = editorFixture.find(content, "playgroundCodeText");
+      if (!source?.visible || offset < 0 || offset >= source.length) return "null";
+      const rect = source.positionToRectangle(offset);
+      const point = source.mapToItem(content, rect.x + 2, rect.y + rect.height / 2);
+      const viewport = editorFixture.find(content, "playgroundCodeViewport");
+      const local = viewport.mapFromItem(content, point);
+      if (!viewport.contains(local)) return "null";
+      return JSON.stringify([Math.round(point.x), Math.round(point.y)]);
+    }
+    function highlightState(key: string): string {
+      const win = editorFixture.window();
+      const content = win.contentItem;
+      const workspace = editorFixture.find(content, "playgroundWorkspace");
+      const panel = Array.from(workspace.frames.get(key)?.values() ?? []).find(island => island.role === "panel");
+      if (!panel) return "null";
+      const host = editorFixture.find(panel, "playgroundSurfaceHost");
+      const served = host?._serving?.contentItem;
+      function box(item) {
+        const rect = item.mapToItem(content, 0, 0, item.width, item.height);
+        return [rect.x, rect.y, rect.width, rect.height];
+      }
+      const targets = examplesFixture.visibleItems(served, item => item.toString().startsWith("QQuickColumnLayout"));
+      const weekdays = examplesFixture.visibleItems(served, item => typeof item["text"] === "string"
+        && Number.isInteger(item["index"]) && item["index"] >= 0 && item["index"] < 7);
+      const outlines = examplesFixture.visibleItems(workspace, item => item.objectName === "playgroundSourceOutline");
+      const viewport = editorFixture.find(content, "playgroundCodeViewport");
+      return JSON.stringify({layout: targets.map(box), delegates: weekdays.map(box),
+        location: panel.highlightLocation, line: viewport.highlightLine, scroll: viewport.contentY,
+        delegateLocations: weekdays.map(item => item["__pgLoc"]),
+        outlines: outlines.map(item => ({box: box(item), enabled: item.enabled, border: item.border.width,
+          color: item.border.color.toString()})), primary: panel.theme.mPrimary.toString(),
+        attempt: panel.attempt, applied: editorFixture.engine().appliedDirectory(key)});
+    }
     function insertSource(offset: int, text: string): bool {
       const source = editorFixture.find(editorFixture.window()?.contentItem, "playgroundCodeText");
       if (!source?.visible || source.readOnly || offset > source.text.length) return false;

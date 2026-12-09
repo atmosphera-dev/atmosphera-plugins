@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import "Documents.js" as Documents
+import "SourceMarkers.js" as SourceMarkers
 import "SyntaxHighlighting.js" as SyntaxHighlighting
 
 Flickable {
@@ -17,6 +18,12 @@ Flickable {
   readonly property var sources: new Map()
   readonly property bool canUndo: source?.canUndo ?? false
   readonly property bool canRedo: source?.canRedo ?? false
+  readonly property var sourceDeclarations: source?.fileName.endsWith(".qml") ? SourceMarkers.objectDeclarations(source.text) : []
+  readonly property int highlightLine: lineAt(codeHover.hovered, codeHover.point.position, contentY)
+  readonly property string highlightLocation: {
+    const declaration = SourceMarkers.declarationAt(source?.text ?? "", highlightLine, sourceDeclarations);
+    return declaration ? `${source.fileName}:${declaration.line}` : "";
+  }
   property bool ready: false
   signal textEdited(string request, string text)
   clip: true
@@ -96,6 +103,29 @@ Flickable {
     root.contentY = Math.max(root.originY, Math.min(targetY, root.originY + root.contentHeight - root.height));
     lane.resetHorizontalPosition();
     return true;
+  }
+
+  function lineAt(hovering: bool, position: point, scrollY: real): int {
+    if (!root.source || !root.visible)
+      return 0;
+    let offset = root.source.cursorPosition;
+    if (hovering) {
+      const y = root.source.mapFromItem(root.contentItem, 0, position.y + scrollY).y;
+      if (y < 0 || y >= root.source.height)
+        return 0;
+      offset = root.source.positionAt(0, y);
+    } else if (!root.source.activeFocus) {
+      return 0;
+    }
+    return root.source.text.slice(0, offset).split(/\r\n|\r|\n/).length;
+  }
+
+  // Flickable's implicit children are in its scrolling contentItem. Track
+  // hover in the fixed viewport so lineAt applies the scroll offset once.
+  Item {
+    parent: root
+    anchors.fill: parent
+    HoverHandler { id: codeHover }
   }
 
   SourceLane {

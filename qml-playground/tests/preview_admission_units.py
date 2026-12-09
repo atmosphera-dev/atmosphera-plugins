@@ -28,6 +28,18 @@ class PreviewAdmissionTests(unittest.TestCase):
         self.assertEqual(result["generation"], generation)
         return result["admitted"], result["reason"], result["file"]
 
+    def test_preview_receipt_lists_only_inspected_qml_sources(self):
+        self.write("Panel.qml", 'import QtQuick\nimport "Helper.js" as Helper\nItem { Tile {} }')
+        self.write("Tile.qml", "import QtQuick\nRectangle {}")
+        self.write("Unused.qml", "import QtQuick\nRectangle {}")
+        self.write("Helper.js", "function value() { return 42; }")
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "clean")
+        self.assertTrue(result["admitted"], result)
+        self.assertEqual(result["sources"], ["Panel.qml", "Tile.qml"])
+        result = inspect_preview_tree(self.root, "Panel.qml", ["Tile.qml"], "refused")
+        self.assertFalse(result["admitted"], result)
+        self.assertNotIn("sources", result)
+
     def test_calculator_bar_and_panel_preview_with_published_sources(self):
         self.root = Path(__file__).resolve().parents[2] / "noctalia-calculator"
         entries = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))["entryPoints"]

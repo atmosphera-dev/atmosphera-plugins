@@ -520,6 +520,10 @@ def run(args):
                         lambda key, file, text: exact_draft_source(probe_json, key, file, text))
                 if args.undo_redo:
                     check_undo_redo(installed, call, probe_json, lambda name: capture(name, win))
+                if args.clock_highlight:
+                    examples.check_clock_highlight(profile, installed, call, until,
+                        lambda key, file, text: exact_draft_source(probe_json, key, file, text),
+                        lambda name: capture(name, win), fixture_input, click_fixture_point)
                 if not args.example_record:
                     capture("examples-workspace", win)
                     if args.example_preview_warning or args.example_diagnostics:
@@ -1862,6 +1866,7 @@ def main():
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
     parser.add_argument("--installed-version-label", action="store_true", help="verify the title shows the installed version, not the catalog version")
     parser.add_argument("--clock-geometry", action="store_true", help="record Clock island geometry across draft swaps")
+    parser.add_argument("--clock-highlight", action="store_true", help="verify real Clock source hover, diagnostics and unmarked Apply")
     parser.add_argument("--undo-redo", action="store_true", help="verify Clock Undo and Redo with real toolbar input")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
     parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
@@ -1876,6 +1881,8 @@ def main():
     args = parser.parse_args()
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
+    if args.clock_highlight and (args.case != "examples" or args.example != "clock" or args.example_record):
+        parser.error("--clock-highlight requires an examples run with Clock and no --example-record")
     if args.undo_redo and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--undo-redo requires an examples run with Clock and no --example-record")
     if args.installed_version_label and (args.case != "examples" or not args.example_seed):

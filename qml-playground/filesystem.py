@@ -174,6 +174,8 @@ def main(op, folder, rel=""):
         print(number)
     elif op in ("read", "read-optional"):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
+    elif op == "read-sources":
+        print(json.dumps({path: read_text(root, path) for path in json.load(sys.stdin)}))
     elif op == "list-files":
         print(json.dumps(list_files(root)))
     elif op == "copy-preview":

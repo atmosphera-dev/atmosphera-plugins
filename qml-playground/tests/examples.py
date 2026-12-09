@@ -3,6 +3,7 @@
 import json
 import re
 import shutil
+import subprocess
 import time
 from pathlib import Path
 
@@ -271,6 +272,108 @@ def check_clock_geometry(profile, installed, call, until, exact_source):
         require(all(row["ringColor"] == row["primary"] for row in traces[tag][-1]["islands"]),
                 f"Clock {tag} retained a stale ring after loading")
     print("PASS Clock: steady unchanged-size swaps, panel-only resize, stale rings retire")
+
+
+def check_clock_highlight(profile, installed, call, until, exact_source, capture, gesture, click):
+    (key, _, directory), = installed
+    file = "Panel.qml"
+    original = (directory / file).read_bytes()
+    text = original.decode()
+
+    def observe(method, *parts):
+        return json.loads(call(*method.split(), *parts) or "null")
+
+    def state():
+        return observe("m9Examples highlightState", key)
+
+    def source_point(offset):
+        return until(lambda: observe("m9Examples sourcePoint", str(offset)), f"source offset {offset} is not visible")
+
+    def matching(target, count):
+        row = state()
+        if not row or len(row["outlines"]) != count or len(row[target]) != count:
+            return None
+        require(all(not item["enabled"] and item["border"] == 2 and item["color"] == row["primary"]
+                    for item in row["outlines"]), f"wrong outline affordance: {row}")
+        actual = sorted(item["box"] for item in row["outlines"])
+        expected = sorted(row[target])
+        return row if all(abs(a - b) < 0.01 for one, two in zip(actual, expected) for a, b in zip(one, two)) else None
+
+    call("m9Editor", "applyFixtureOpen", key, file)
+    until(lambda: exact_source(key, file, text), "Clock Panel.qml did not open")
+    layout_offset = text.index("ColumnLayout {")
+    delegate_offset = text.index("Text {", text.index("model: 7"))
+    gesture("move", 600, 260)
+    until(lambda: not state()["outlines"], "outline visible before hovering source")
+    capture("clock-highlight-rest")
+    gesture("move", *source_point(layout_offset))
+    layout = until(lambda: matching("layout", 1), "ColumnLayout hover did not outline the actual layout")
+    put_json(profile / "clock-highlight-layout.json", layout)
+    capture("clock-highlight-hover")
+    gesture("move", 600, 260)
+    until(lambda: not state()["outlines"], "outline persisted after leaving the unfocused editor")
+
+    # Reveal the lower declaration without taking focus or setting the highlight.
+    require(call("m9Examples", "revealSource", str(delegate_offset)) == "true", "could not scroll to delegate")
+    point = source_point(delegate_offset)
+    gesture("move", *point)
+    try:
+        until(lambda: matching("delegates", 7), "delegate hover did not outline all seven weekday items")
+    finally:
+        put_json(profile / "clock-highlight-delegates.json", state())
+    capture("clock-highlight-delegates")
+    click(point)
+    gesture("move", 600, 260)
+    until(lambda: matching("delegates", 7), "focused cursor did not retain the delegate highlight")
+    bar = "BarWidget.qml"
+    call("m9Editor", "applyFixtureOpen", key, bar)
+    until(lambda: exact_source(key, bar, (directory / bar).read_text()), "Clock BarWidget.qml did not open")
+    until(lambda: not state()["outlines"], "Panel highlight survived the file switch")
+    call("m9Editor", "applyFixtureOpen", key, file)
+    until(lambda: exact_source(key, file, text), "Clock Panel.qml did not reopen")
+    print("PASS Clock highlight: real pointer outlines ColumnLayout and seven delegates; leave, caret and file switch")
+
+    offset = layout_offset + len("ColumnLayout {")
+    line = text.count("\n", 0, offset) + 1
+    column = offset - text.rfind("\n", 0, offset) + 1
+    invalid = " unknownFixtureProperty: 1;"
+    require(call("m9Examples", "insertSource", str(offset), invalid) == "true", "marked-line edit was not accepted")
+    until(lambda: exact_source(key, file, text[:offset] + invalid + text[offset:]), "marked-line edit did not reach the buffer")
+    def diagnostic():
+        attempt = state()["attempt"]
+        if attempt["status"] != "failed":
+            return None
+        raw = next((err for err in attempt["errors"] if err.get("relativeFile") == file and err.get("line") == line), None)
+        shown = observe("m9Examples diagnosticGeometry")
+        return (raw, shown) if raw and "unknownFixtureProperty" in shown["text"] else None
+
+    raw, shown = until(diagnostic, "marked-line Qt diagnostic did not reach the editor")
+    require(raw["column"] > column and f"{file}:{line}:{column}:" in shown["text"],
+            f"diagnostic did not recover authored column {column}: {raw}, {shown}")
+    put_json(profile / "clock-highlight-diagnostic.json", {"raw": raw, "shown": shown})
+    require(call("m9Examples", "warningEdit", "-1") == "true", "invalid edit could not be undone")
+    until(lambda: exact_source(key, file, text) and state()["attempt"]["status"] == "loaded", "Clock did not recover")
+
+    start = text.index("    spacing: root.theme.marginS", offset)
+    edit_offset = start + len("    spacing: root.theme.marginS")
+    require(call("m9Examples", "insertSource", str(edit_offset), " + 1") == "true", "valid Clock edit was not accepted")
+    authored = (text[:edit_offset] + " + 1" + text[edit_offset:]).encode()
+    until(lambda: exact_source(key, file, authored.decode()), "valid edit did not reach the buffer")
+    control = until(lambda: (row := observe("m9Editor applyFixtureControl")) and row["enabled"] and row,
+                    "Apply did not become enabled")
+    click(control["point"])
+    applied = until(lambda: (path := Path(state()["applied"])) != directory and (path / file).is_file() and path,
+                    "Apply did not publish a new Clock root")
+    require((applied / file).read_bytes() == authored and (directory / file).read_bytes() == original,
+            "Apply changed authored or installed bytes")
+    call("m9Editor", "applyFixtureHistory", key)
+    history = until(lambda: observe("m9Editor applyFixtureHistoryReceipt"), "Library did not return the Clock history")
+    require(history["ok"] and len(history["value"]) == 2 and history["value"][0]["current"], f"unexpected Clock history: {history}")
+    revision = history["value"][0]["commit"]
+    blob = subprocess.run(["git", "-C", applied, "show", f"{revision}:{file}"], check=True, capture_output=True).stdout
+    require(blob == authored and b"__pgLoc" not in blob, "Library revision did not store byte-exact unmarked Clock source")
+    put_json(profile / "clock-highlight-apply.json", {"applied": str(applied), "history": history})
+    print(f"PASS Clock highlight: Qt column {raw['column']} displayed as {column}; Apply and Library byte-exact")
 
 
 def check_apply(profile, installed, call, until, exact_source, click, gesture, refocus):

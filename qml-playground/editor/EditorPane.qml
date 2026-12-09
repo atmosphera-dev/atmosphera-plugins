@@ -31,6 +31,7 @@ Item {
   readonly property var conflictEditors: new Map()
   readonly property string conflictKey: activeConflict?.session.key ?? ""
   readonly property var document: tabs[openedIndex] ?? null
+  readonly property string highlightLocation: activeConflict || libraryOpen || fileList ? "" : codeEditor.highlightLocation
   readonly property real uiScale: theme.uiScaleRatio
   property var pendingDiagnosticJump: null
   signal tabRequested(string key, string file)

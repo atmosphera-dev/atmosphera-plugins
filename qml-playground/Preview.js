@@ -1,4 +1,5 @@
 .pragma library
+.import "editor/SourceMarkers.js" as SourceMarkers
 
 const roles = ["barWidget", "panel", "desktopWidget", "controlCenterWidget"];
 const edges = ["top", "left", "right", "bottom"];
@@ -36,6 +37,28 @@ function draftChanges(changes, excluded) {
   return result;
 }
 
+function admittedSources(admissions) {
+  const paths = new Set();
+  for (const receipt of Object.values(admissions))
+    if (receipt.admitted)
+      for (const path of receipt.sources)
+        paths.add(path);
+  return Array.from(paths);
+}
+
+function markSources(sources) {
+  const changes = Object.create(null);
+  const columns = Object.create(null);
+  for (const [file, text] of Object.entries(sources)) {
+    const marked = SourceMarkers.markSource(text, file);
+    if (marked.text !== text) {
+      changes[file] = marked.text;
+      columns[file] = marked.lines;
+    }
+  }
+  return {changes, columns};
+}
+
 function requestFor(staged, hostId) {
   return {root: staged.root, revisionId: staged.root.split("/").pop(), requestId: staged.generation + ":" + hostId};
 }
@@ -70,7 +93,10 @@ function parseDiagnosticChains(errors, root) {
 function feedback(staged, states) {
   if (!states.every(state => state.generation === staged.generation))
     return null;
-  const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(state.errors, staged.root)), []);
+  const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(
+    state.errors.map(error => Object.assign({}, error, {
+      column: SourceMarkers.unmarkColumn(staged.columns?.[error.relativeFile]?.[error.line], error.column)
+    })), staged.root)), []);
   const ready = appliedGate(states);
   return {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
 }

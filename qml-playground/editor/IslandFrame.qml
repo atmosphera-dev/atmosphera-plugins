@@ -23,6 +23,7 @@ FocusScope {
   readonly property int localIndex: placement?.frames.indexOf(root) ?? -1
   readonly property int localCount: placement?.frames.length ?? 0
   property bool selected: false
+  property string highlightLocation: ""
   readonly property bool bar: role === "barWidget"
   readonly property bool vertical: edge === "left" || edge === "right"
   readonly property string hostId: pluginKey + "/" + role + (edge ? "/" + edge : "")
@@ -99,6 +100,32 @@ FocusScope {
 
   function release() {
     surface.release();
+  }
+
+  function itemsFor(loc: string): var {
+    const matches = [];
+    function visit(item) {
+      // A not-yet-promoted host candidate is hidden. Follow the public
+      // visual tree so list/repeater instances are included, not templates.
+      if (!item.visible)
+        return;
+      if (item["__pgLoc"] === loc && item.width > 0 && item.height > 0)
+        matches.push(item);
+      for (const child of item.children)
+        visit(child);
+    }
+    if (loc && attempt.serving)
+      for (const child of surface.children)
+        visit(child);
+    return matches;
+  }
+
+  function syncOutlines() {
+    const boxes = itemsFor(highlightLocation).map(item => item.mapToItem(outlines, 0, 0, item.width, item.height));
+    const previous = outlines.boxes;
+    if (boxes.length !== previous.length || boxes.some((box, i) => box.x !== previous[i].x
+        || box.y !== previous[i].y || box.width !== previous[i].width || box.height !== previous[i].height))
+      outlines.boxes = boxes;
   }
 
   PluginSurfaceHost {
@@ -203,5 +230,40 @@ FocusScope {
     radius: root.bar ? root.theme.radiusXS : root.theme.radiusL
     border.width: 2 * root.theme.borderS
     border.color: root.previewNotice ? root.theme.mStandout : root.theme.mPrimary
+  }
+
+  Item {
+    id: outlines
+    anchors.fill: parent
+    z: 1
+    clip: true
+    enabled: false
+    visible: !!root.highlightLocation && !!root.attempt.serving
+    property var boxes: []
+
+    // Geometry can change anywhere in an item's ancestry, even without a
+    // resize of the host. Sample only while a source location is active.
+    FrameAnimation {
+      running: outlines.visible
+      onTriggered: root.syncOutlines()
+    }
+
+    Repeater {
+      model: outlines.boxes.length
+
+      Rectangle {
+        required property int index
+        readonly property rect box: outlines.boxes[index] ?? Qt.rect(0, 0, 0, 0)
+        objectName: "playgroundSourceOutline"
+        x: box.x
+        y: box.y
+        width: box.width
+        height: box.height
+        color: "transparent"
+        radius: root.theme.radiusXS
+        border.width: 2 * root.theme.borderS
+        border.color: root.theme.mPrimary
+      }
+    }
   }
 }

@@ -16,6 +16,7 @@ Rectangle {
   required property var stagePreview
   required property var previewCurrent
   required property var openedFile
+  property string highlightLocation: ""
   required property var selection
   required property var savedPositions
   property var frames: new Map()
@@ -176,6 +177,7 @@ Rectangle {
       width: Math.min(implicitWidth, centerLane.width)
       height: Math.min(implicitHeight, centerLane.height)
       selected: root.openedFile?.key === pluginKey && root.openedFile?.file === file
+      highlightLocation: root.openedFile?.key === pluginKey ? root.highlightLocation : ""
       onActivated: (plugin, path) => root.fileRequested(plugin, path)
       onPositionCommitted: position => root.positionCommitted(hostId, position, workArea)
       onAttemptChanged: root.refreshFeedback(pluginKey)

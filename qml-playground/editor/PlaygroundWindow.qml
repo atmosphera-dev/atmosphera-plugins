@@ -484,6 +484,7 @@ FloatingWindow {
         stagePreview: root.stagePreview
         previewCurrent: root.previewCurrent
         openedFile: root.openedFile
+        highlightLocation: editorPane.highlightLocation
         selection: root.workspaceKeys
         savedPositions: root.workspacePositions
         onPositionCommitted: (id, position, area) => root.rememberPosition(id, position, area)

@@ -41,6 +41,9 @@ not a general JavaScript side-effect analysis.
 Use **Undo** and **Redo** in the editor toolbar. Each open file keeps its own
 edit history when you switch tabs.
 
+Hover over an object in QML source to outline its visible instances in the
+preview. When you use the keyboard, the text cursor chooses the object instead.
+
 The Playground remembers which plugins are in the workspace and where you
 dragged their previews, even after restarting the shell. Remove a plugin or
 use **Reset workspace** to forget its placement.

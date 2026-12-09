@@ -1061,6 +1061,8 @@ def inspect_preview_tree(root, entry, excluded, generation):
         result.update(reason="unknown", file=entry)
     else:
         result["admitted"] = True
+        result["sources"] = sorted(path.relative_to(inspector.root).as_posix()
+                                   for path in inspector.seen if path.suffix == ".qml")
     return result
 
 

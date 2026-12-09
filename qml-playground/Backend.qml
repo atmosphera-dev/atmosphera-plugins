@@ -634,7 +634,8 @@ Item {
     return _run(["python3", pluginApi.pluginDir + "/preview_admission.py", directory], null, request).then(result => {
       const receipt = JSON.parse(result.text);
       if (receipt.generation !== generation || typeof receipt.admitted !== "boolean"
-          || typeof receipt.reason !== "string" || typeof receipt.file !== "string")
+          || typeof receipt.reason !== "string" || typeof receipt.file !== "string"
+          || (receipt.admitted && !Array.isArray(receipt.sources)))
         throw new Error("Invalid preview admission receipt");
       return receipt;
     });
@@ -666,6 +667,18 @@ Item {
     }));
   }
 
+  function _markIslandSources(revision, admissions) {
+    const paths = Preview.admittedSources(admissions);
+    if (!paths.length)
+      return Promise.resolve({});
+    return root._fs(["read-sources", revision], JSON.stringify(paths)).then(result => {
+      const marked = Preview.markSources(JSON.parse(result.text));
+      return Object.keys(marked.changes).length
+        ? root._fs(["overlay", revision], JSON.stringify(marked.changes)).then(() => marked.columns)
+        : marked.columns;
+    });
+  }
+
   // Capture and inspect a private generation in the same per-plugin queue as
   // writes. Only this frozen root can be handed to the island hosts.
   function stageIslandPreview(key) {
@@ -688,9 +701,12 @@ Item {
             const admissions = {};
             for (const [role, receipt] of results)
               admissions[role] = receipt;
-            return {root: revision, release, directory, generation, declaration, admissions,
-              draft: draft ? {id: draft.id, generation: draft.generation} : null};
-          });
+            // Admission sees the original source. Only this disposable root,
+            // never the draft journal or the Apply/Library path, gets markers.
+            return root._markIslandSources(revision, admissions).then(columns => ({root: revision, release,
+              directory, generation, declaration, admissions, columns,
+              draft: draft ? {id: draft.id, generation: draft.generation} : null}));
+          }).catch(error => release().then(() => { throw error; }));
         });
       });
     }, false, true, undefined, true);
