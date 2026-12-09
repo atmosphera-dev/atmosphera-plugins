@@ -81,19 +81,20 @@ function diagnostic(errors, file) {
     ?? own[0] ?? errors[0] ?? null;
 }
 
-function noticeRows(frames) {
-  const result = [];
-  for (const pluginFrames of frames.values()) {
-    const seen = new Set();
-    for (const frame of pluginFrames.values()) {
-      const notice = frame.previewNotice;
-      if (notice && !seen.has(notice)) {
-        seen.add(notice);
-        result.push(frame.pluginName + ": " + notice);
-      }
-    }
-  }
-  return result;
+function updateNotices(attempts, hostId, notice) {
+  const next = new Map(attempts);
+  // Move updated notices to the end without losing still-stale islands.
+  next.delete(hostId);
+  if (notice)
+    next.set(hostId, notice);
+  return next;
+}
+
+function noticeFor(attempts) {
+  let latest = "";
+  for (const notice of attempts.values())
+    latest = `${notice.pluginName} (${notice.file}): ${notice.text}`;
+  return latest;
 }
 
 // One staging hold plus one hold per actual M8 request. A host ack is not a

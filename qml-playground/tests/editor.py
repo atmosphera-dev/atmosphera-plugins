@@ -481,12 +481,15 @@ def run(args):
             if not missing_examples:
                 win = fullscreen_editor()
                 examples.check_previews(profile, installed, call, until, record=args.example_record)
+                if args.clock_geometry:
+                    examples.check_clock_geometry(profile, installed, call, until,
+                        lambda key, file, text: exact_draft_source(probe_json, key, file, text))
                 if not args.example_record:
                     capture("examples-workspace", win)
                     if args.example_preview_warning or args.example_diagnostics:
                         warning_failures, diagnostic_failure = examples.check_preview_warning(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
-                            lambda name: capture(name, win),
+                            lambda name: capture(name, win), fixture_input,
                             diagnostic_click=click_fixture_point if args.example_diagnostics else None)
                         if args.example_diagnostics and not diagnostic_failure:
                             examples.check_cross_file(profile, installed, call, until,
@@ -1665,6 +1668,7 @@ def main():
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
+    parser.add_argument("--clock-geometry", action="store_true", help="record Clock island geometry across draft swaps")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
     parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
@@ -1676,6 +1680,8 @@ def main():
     parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     args = parser.parse_args()
+    if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
+        parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
     if (args.example_preview_warning or args.example_diagnostics) and (args.case != "examples" or args.example == "clock" or args.example_record):
         parser.error("warning and diagnostics checks require an examples run with Weather and no --example-record")
     if args.case == "syntax" and (not args.capture or args.expect != "green"):

@@ -198,10 +198,10 @@ FocusScope {
     objectName: "playgroundIslandRing"
     anchors.fill: parent
     anchors.margins: root.bar ? 0 : -(root.theme.marginXXS + root.theme.borderS)
-    visible: root.selected || root.activeFocus || input.containsMouse
+    visible: !!root.previewNotice || root.selected || root.activeFocus || input.containsMouse
     color: "transparent"
     radius: root.bar ? root.theme.radiusXS : root.theme.radiusL
     border.width: 2 * root.theme.borderS
-    border.color: root.theme.mPrimary
+    border.color: root.previewNotice ? root.theme.mStandout : root.theme.mPrimary
   }
 }

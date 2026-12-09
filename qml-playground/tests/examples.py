@@ -203,6 +203,76 @@ def check_previews(profile, installed, call, until, *, record):
     return state
 
 
+def check_clock_geometry(profile, installed, call, until, exact_source):
+    (key, _, directory), = installed
+    log = profile / "launch.log"
+    traces = {}
+    movement = {}
+    for file, tag in (("Panel.qml", "panel"), ("BarWidget.qml", "bar"), ("Panel.qml", "resize")):
+        original = (directory / file).read_text()
+        note = "\n// Clock geometry probe\n"
+        baseline_text = original + note if tag == "resize" else original
+        if tag == "resize":
+            lead = "Math.min(340 * theme.uiScaleRatio,"
+            offset = baseline_text.index(lead) + len("Math.min(340")
+            insertion = " + 24"
+        else:
+            offset, insertion = len(original), note
+        call("m9Editor", "applyFixtureOpen", key, file)
+        until(lambda: exact_source(key, file, baseline_text), f"could not open Clock {file}")
+        call("m9Examples", "recordGeometry", tag)
+
+        def frames():
+            result = [json.loads(line.split("CLOCK_FRAME ", 1)[1]) for line in log.read_text().splitlines()
+                      if "CLOCK_FRAME " in line]
+            return [frame for frame in result if frame["label"] == tag]
+
+        try:
+            baseline = until(lambda: (rows := frames()) and rows[-1]["islands"], f"no {file} frame")
+            before = {row["id"]: row for row in baseline}
+            require(call("m9Examples", "insertSource", str(offset), insertion) == "true", f"could not edit Clock {file}")
+            edited = baseline_text[:offset] + insertion + baseline_text[offset:]
+            until(lambda: exact_source(key, file, edited), f"Clock {file} edit did not reach the editor")
+
+            def settled():
+                current = frames()
+                if len(current) < 2:
+                    return None
+                for row in current[-1]["islands"]:
+                    if (row["attempt"] != "loaded" or not row["revision"]
+                            or row["revision"] == before[row["id"]]["revision"]):
+                        return None
+                return current[-1] if current[-1]["islands"] == current[-2]["islands"] else None
+
+            final = until(settled, f"Clock {file} draft did not serve a new laid-out revision")
+        finally:
+            call("m9Examples", "recordGeometry", "")
+            traces[tag] = frames()
+            put_json(profile / "clock-frames.json", traces)
+        if tag == "resize":
+            for row in final["islands"]:
+                first = before[row["id"]]
+                height = first["geometry"][3]
+                pw, ph = first["preferred"]
+                delta = 24 if row["role"] == "panel" else 0
+                require([row["geometry"][2], row["geometry"][3]] == [first["geometry"][2] + delta, height]
+                        and row["preferred"] == [pw + delta, ph], f"unexpected Clock resize: {first} -> {row}")
+        else:
+            require(all(row["preferred"] == before[row["id"]]["preferred"] for row in final["islands"]),
+                    f"Clock {file} fixture changed the real size")
+            movement[tag] = sorted({row["id"] for frame in traces[tag] for row in frame["islands"]
+                                    if row["geometry"] != before[row["id"]]["geometry"]})
+    print(f"CLOCK_GEOMETRY movement: {json.dumps(movement)}")
+    require(not any(movement.values()), "Clock islands moved during an unchanged-size revision swap")
+    for tag in traces:
+        pending = [row for frame in traces[tag] for row in frame["islands"] if row["stale"]]
+        require(pending and all(row["ring"] and row["ringColor"] == row["standout"] != row["primary"] for row in pending),
+                f"Clock {tag} did not mark stale islands with the standout ring")
+        require(all(row["ringColor"] == row["primary"] for row in traces[tag][-1]["islands"]),
+                f"Clock {tag} retained a stale ring after loading")
+    print("PASS Clock: steady unchanged-size swaps, panel-only resize, stale rings retire")
+
+
 def check_apply(profile, installed, call, until, exact_source, click, gesture, refocus):
     """Edit the shared fixture forecast and read it through a separate native host."""
     key, _, path = next(row for row in installed if row[1] == "Weather")
@@ -272,12 +342,21 @@ def check_apply(profile, installed, call, until, exact_source, click, gesture, r
     print("PASS examples Apply: preview 28°, native 18° before Apply, native 28° after Apply; installed payloads and settings unchanged")
 
 
-def check_preview_warning(profile, installed, call, until, exact_source, capture, *, diagnostic_click=None):
+def warning_source(original):
+    # Keep the delimiters balanced so admission reaches Qt's JS parser.
+    marker = 'const now = { high: 18, condition: "Sunny" };\n'
+    require(original.count(marker) == 1, "Weather forecast declaration changed")
+    offset = original.index(marker) + len(marker)
+    insertion = "const fixture = ;\n"
+    return offset, insertion, original[:offset] + insertion + original[offset:]
+
+
+def check_preview_warning(profile, installed, call, until, exact_source, capture, gesture, *, diagnostic_click=None):
     key, _, path = next(row for row in installed if row[1] == "Weather")
     file = "Forecast.js"
     original = (path / file).read_text()
     offset = original.index('"Sunny" };') + len('"Sunny" ')
-    broken = original[:offset] + original[offset + 1:]
+    refused = original[:offset] + original[offset + 1:]
     message = "Showing the previous preview. This edit could not load."
 
     def measure():
@@ -296,19 +375,40 @@ def check_preview_warning(profile, installed, call, until, exact_source, capture
     until(lambda: exact_source(key, file, original), "Weather source was not visible")
     capture("preview-warning-healthy")
     require(call("m9Examples", "warningEdit", str(offset)) == "true", "TextEdit did not remove the Forecast.js brace")
-    until(lambda: exact_source(key, file, broken), "broken Forecast.js edit did not reach TextEdit")
+    until(lambda: exact_source(key, file, refused), "malformed Forecast.js edit did not reach TextEdit")
+    until(lambda: state("static-refusal"), "malformed Forecast.js was not refused before loading")
+    require(call("m9Examples", "warningEdit", "-1") == "true", "malformed edit had no Undo")
+    until(lambda: exact_source(key, file, original) and state("loaded"), "malformed edit did not recover")
+    before = state("loaded")
+    offset, insertion, broken = warning_source(original)
+    require(call("m9Examples", "insertSource", str(offset), insertion) == "true", "TextEdit did not insert the invalid declaration")
+    until(lambda: exact_source(key, file, broken), "invalid declaration did not reach TextEdit")
     failed = until(lambda: state("failed"), "failed edit did not retain all five Weather previews")
     require([row["attempt"]["serving"] for row in failed] == [row["attempt"]["serving"] for row in before],
             "failed previews did not keep the same serving revisions")
+    put_json(profile / "preview-warning-attempts.json", [row["attempt"] for row in failed])
     control = json.loads(call("m9Editor", "applyFixtureControl") or "null")
     require(control is not None and not control["enabled"], "Apply still enabled for a failed attempted preview")
     candidate = until(lambda: (row := measure()) and row["warnings"] and row, "failed preview did not show its warning")
+    require(candidate["strip"] and candidate["strip"] == healthy["strip"], "notice changed the strip geometry")
+    require(len(candidate["warnings"]) == 1 and candidate["warnings"][0]["text"].startswith("Weather (")
+            and ".qml): " in candidate["warnings"][0]["text"], "notice did not name its preview part")
     require(any("Sample forecast" in row["texts"] for row in candidate["surfaces"]), "forecast title was not displayed")
     put_json(profile / "preview-warning-geometry.json", {"healthy": healthy, "failed": candidate})
     capture("preview-warning-failed")
+    x, y, w, h = candidate["strip"]
+    gesture("move", round(x + w / 2), round(y + h / 2))
+    hovered = until(lambda: (row := measure()) and row["tooltip"] and row, "notice hover did not show the full tooltip")
+    put_json(profile / "preview-warning-hover.json", hovered)
+    capture("preview-warning-hover")
+    tooltip = hovered["tooltip"]
+    require(tooltip["text"] == candidate["warnings"][0]["text"] and not tooltip["truncated"]
+            and all(size <= limit + .5 for size, limit in zip(tooltip["content"], tooltip["contentBox"][2:])),
+            "notice tooltip lost or clipped text")
+    gesture("move", 900, 850)
     diagnostic_failure = (check_diagnostic(profile, call, until, capture, diagnostic_click, broken)
                           if diagnostic_click else None)
-    require(call("m9Examples", "warningEdit", "-1") == "true", "TextEdit had no Undo action for the brace removal")
+    require(call("m9Examples", "warningEdit", "-1") == "true", "TextEdit had no Undo action for the invalid declaration")
     until(lambda: exact_source(key, file, original), "Undo did not return to the valid Forecast.js")
     until(lambda: state("loaded") and not measure()["warnings"], "warning did not retire on the recovered preview")
     capture("preview-warning-recovered")
@@ -321,6 +421,10 @@ def check_preview_warning(profile, installed, call, until, exact_source, capture
         return all(min(a[i] + a[i + 2], b[i] + b[i + 2]) - max(a[i], b[i]) > .5 for i in (0, 1))
 
     failures = []
+    tip = tooltip["box"]
+    if tip[1] < 0 or tip[1] + tip[3] > candidate["strip"][1] or any(
+            intersects(tip, item[rect]) for item in hovered["surfaces"] for rect in ("box", "host")):
+        failures.append("tooltip is not fully visible above the strip and serving previews")
     for warning in candidate["warnings"]:
         box = warning["box"]
         if any(intersects(box, item[rect]) for item in candidate["surfaces"] for rect in ("box", "host")):
@@ -360,9 +464,8 @@ def check_cross_file(profile, installed, call, until, exact_source, capture, ges
     key, _, path = next(row for row in installed if row[1] == "Weather")
     sibling, origin = "Forecast.js", "Panel.qml"
     original = (path / sibling).read_text()
-    offset = original.index('"Sunny" };') + len('"Sunny" ')
-    broken = original[:offset] + original[offset + 1:]
-    require(call("m9Examples", "warningEdit", str(offset)) == "true", "could not break the restored forecast")
+    offset, insertion, broken = warning_source(original)
+    require(call("m9Examples", "insertSource", str(offset), insertion) == "true", "could not break the restored forecast")
     until(lambda: exact_source(key, sibling, broken), "broken forecast did not reach TextEdit")
     call("m9Editor", "applyFixtureOpen", key, origin)
     panel = (path / origin).read_text()
@@ -394,9 +497,9 @@ def check_cross_file(profile, installed, call, until, exact_source, capture, ges
     chain = until(receipt_chain, "Weather Panel did not report the failed Forecast.js attempt")
     put_json(profile / "diagnostic-receipt-chain.json", chain)
     require(len(chain) == 2 and (chain[0]["relativeFile"], chain[0]["line"], chain[0]["column"]) == (origin, 6, 1)
-            and (chain[1]["relativeFile"], chain[1]["line"], chain[1]["column"]) == (sibling, 5, 44),
+             and (chain[1]["relativeFile"], chain[1]["line"], chain[1]["column"]) == (sibling, 6, 17),
             f"Weather Panel did not report importer and syntax error locations: {chain}")
-    before = until(lambda: (row := state()) and row["clickable"] and row["text"].startswith(f"{sibling}:5:44:")
+    before = until(lambda: (row := state()) and row["clickable"] and row["text"].startswith(f"{sibling}:6:17:")
                    and f"(imported from {origin}:6:1)" in row["text"] and row,
                    "M9_DIAGNOSTIC_ROOT: the Panel strip did not show the Forecast.js location with importer context")
     tabs = exact_source(key, origin, panel)["tabs"]

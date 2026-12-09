@@ -36,10 +36,51 @@
       return result;
     }
     property string captureStatus: ""
+    property string recording: ""
+
+    function sampleGeometry() {
+      const content = editorFixture.window()?.contentItem;
+      const workspace = editorFixture.find(content, "playgroundWorkspace");
+      const rows = [];
+      for (const frames of workspace.frames.values())
+        for (const island of frames.values()) {
+          const surface = editorFixture.find(island, "playgroundSurfaceHost");
+          const ring = editorFixture.find(island, "playgroundIslandRing");
+          const point = island.mapToItem(content, 0, 0);
+          rows.push({id: island.hostId, role: island.role, file: island.file,
+            geometry: [point.x, point.y, island.width, island.height],
+            preferred: [surface.preferredWidth, surface.preferredHeight],
+            status: surface.status, attempt: island.attempt.status, revision: surface.receipt?.servingRevisionId ?? "",
+            stale: !!island.previewNotice, ring: ring.visible, ringColor: ring.border.color.toString(),
+            standout: island.theme.mStandout.toString(), primary: island.theme.mPrimary.toString()});
+        }
+      const canvas = editorFixture.find(workspace, "playgroundCanvas");
+      const bottom = editorFixture.find(workspace, "playgroundBottomBar");
+      return {islands: rows, canvasHeight: canvas.height, bottomY: bottom.mapToItem(content, 0, 0).y,
+        notices: workspace.previewNotice ?? workspace["previewNotices"]};
+    }
+  }
+
+  FrameAnimation {
+    running: examplesFixture.recording !== ""
+    onTriggered: {
+      const sample = examplesFixture.sampleGeometry();
+      sample.label = examplesFixture.recording;
+      sample.frame = currentFrame;
+      console.info("CLOCK_FRAME", JSON.stringify(sample));
+    }
   }
 
   IpcHandler {
     target: "m9Examples"
+
+    function recordGeometry(label: string): void { examplesFixture.recording = label; }
+    function insertSource(offset: int, text: string): bool {
+      const source = editorFixture.find(editorFixture.window()?.contentItem, "playgroundCodeText");
+      if (!source?.visible || source.readOnly || offset > source.text.length) return false;
+      source.insert(offset, text);
+      return true;
+    }
 
     function settingsVisible(): bool { return !!examplesFixture.settingsContent(); }
     function nativePanel(key: string, verb: string): bool {
@@ -149,6 +190,8 @@
       }
       const warnings = examplesFixture.visibleItems(workspace, item =>
         typeof item["text"] === "string" && item["text"].endsWith(message));
+      const strip = editorFixture.find(workspace, "playgroundNoticeStrip");
+      const tooltip = strip?.data.find(item => item.objectName === "playgroundNoticeTooltip");
       const surfaces = [];
       for (const frames of workspace.frames.values()) {
         for (const island of frames.values()) {
@@ -159,7 +202,11 @@
               host: box(host), texts: island.pluginKey === key ? examplesFixture.values(serving, "text") : []});
         }
       }
-      return JSON.stringify({workspace: box(workspace), surfaces, warnings: warnings.map(item => ({
+      return JSON.stringify({workspace: box(workspace), strip: strip ? box(strip) : null, surfaces,
+         tooltip: tooltip?.visible ? {text: tooltip.text, truncated: tooltip.contentItem.truncated,
+           box: box(tooltip.background), contentBox: box(tooltip.contentItem),
+           content: [tooltip.contentItem.contentWidth, tooltip.contentItem.contentHeight]} : null,
+        warnings: warnings.map(item => ({
         text: item.text, box: box(item), truncated: item.truncated,
         content: [item.contentWidth, item.contentHeight]}))});
     }
