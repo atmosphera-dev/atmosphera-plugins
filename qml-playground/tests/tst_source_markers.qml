@@ -45,6 +45,20 @@ TestCase {
     compare(Markers.markSource(ownProperty, "Panel.qml").text, ownProperty);
     compare(Markers.markSource('Item { /* broken', "Panel.qml").text, 'Item { /* broken');
     compare(Markers.declarationAt('Item {\n  Rectangle {\n', 3).line, 2);
+    const partial = 'Item {\n  .Rectangle {}\n}';
+    compare(Markers.markSource(partial, "Panel.qml").text, partial);
+  }
+
+  function test_inlineEnumIsNotAnObject() {
+    const raw = 'import QtQuick\nItem {\n  enum Status { Idle, Busy }\n  Rectangle {}\n}';
+    compare(Markers.objectDeclarations(raw).map(row => row.type), ["Item", "Rectangle"]);
+    const marked = Markers.markSource(raw, "Panel.qml").text;
+    verify(marked.includes('enum Status { Idle, Busy }'));
+    verify(marked.includes('Item { property string __pgLoc: "Panel.qml:2";'));
+    verify(marked.includes('Rectangle { property string __pgLoc: "Panel.qml:4";'));
+    const item = Qt.createQmlObject(marked, this);
+    verify(item);
+    item.destroy();
   }
 
   function test_unmarkColumn() {
@@ -70,5 +84,7 @@ TestCase {
     state.generation = 2;
     compare(Preview.feedback(staged, [state]).errors[0].column, text.indexOf("broken") + 1);
     verify(error.column > text.indexOf("broken") + 1);
+    const unchanged = {relativeFile: "Other.qml", line: 1, column: 1};
+    verify(Preview.remapDiagnostic(marked.columns, unchanged) === unchanged);
   }
 }

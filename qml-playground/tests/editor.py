@@ -259,6 +259,10 @@ def run(args):
         if not preview_js.is_file():
             preview_js = Path(__file__).parents[1] / "Preview.js"
         shutil.copyfile(preview_js, shell / "M9Preview.js")
+        markers = preview_js.parent / "editor" / "SourceMarkers.js"
+        if markers.is_file():
+            (shell / "editor").mkdir(exist_ok=True)
+            shutil.copyfile(markers, shell / "editor" / markers.name)
     else:
         probe = probe[:probe.index("    function previewUnits():")] + probe[probe.index("    function livePreview():"):]
     require(src.count("ShellRoot {") == 1, "test needs one ShellRoot")
@@ -486,7 +490,7 @@ def run(args):
             current = until(lambda: probe_json("watchPreview"), "recovered draft did not mount a preview")
             restored = open_draft_source(call, probe_json, key, file, expected)
             require(not restored["readOnly"] and journal.read_bytes() == contents, "restart changed the durable draft")
-            require(Path(unquote(urlsplit(current["source"]).path)).read_text() == expected,
+            require(serving_panel_source(current) == expected,
                     "recovered preview came from stale text")
             require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
                     and not probe_json("livePreview")["native"], "restart published the draft or changed installed bytes")
@@ -1480,6 +1484,18 @@ def open_draft_source(call, probe_json, key, file, text):
     return until(lambda: exact_draft_source(probe_json, key, file, text), "draft did not render the exact island source")
 
 
+def serving_panel_source(current):
+    staged = Path(unquote(urlsplit(current["source"]).path)).read_text()
+    # The fixed synthetic panel has exactly these three declarations. Strip
+    # only their expected instrumentation, not arbitrary differences.
+    for declaration, line in (("Rectangle", 3), ("Text", 10), ("FileView", 12)):
+        prefix = f'{declaration} {{'
+        marker = f' property string __pgLoc: "SpecialPanel.qml:{line}";'
+        require(staged.count(prefix + marker) == 1, f"missing staged marker: {declaration} at {line}")
+        staged = staged.replace(prefix + marker, prefix, 1)
+    return staged
+
+
 def check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before):
     if args.expect == "green":
         for units in ("draftUnits", "documentUnits"):
@@ -1520,7 +1536,7 @@ def check_draft_input(args, call, probe_json, profile, owner, win, capture, obse
 
     contents = until(saved, "no durable journal with the exact edited text")
     current = observe_promotion("draft edit")
-    require(Path(unquote(urlsplit(current["source"]).path)).read_text() == edited,
+    require(serving_panel_source(current) == edited,
             "serving preview came from stale text")
     require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
             and not probe_json("livePreview")["native"], "typing changed native selection or installed files")
@@ -1879,6 +1895,8 @@ def main():
     parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     args = parser.parse_args()
+    if sum((args.clock_geometry, args.clock_highlight, args.undo_redo)) > 1:
+        parser.error("Clock geometry, highlight and Undo/Redo checks require separate profiles")
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
     if args.clock_highlight and (args.case != "examples" or args.example != "clock" or args.example_record):

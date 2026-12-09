@@ -94,11 +94,14 @@ function feedback(staged, states) {
   if (!states.every(state => state.generation === staged.generation))
     return null;
   const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(
-    state.errors.map(error => Object.assign({}, error, {
-      column: SourceMarkers.unmarkColumn(staged.columns?.[error.relativeFile]?.[error.line], error.column)
-    })), staged.root)), []);
+    state.errors.map(error => remapDiagnostic(staged.columns, error)), staged.root)), []);
   const ready = appliedGate(states);
   return {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
+}
+
+function remapDiagnostic(columns, error) {
+  const column = SourceMarkers.unmarkColumn(columns?.[error.relativeFile]?.[error.line], error.column);
+  return column === error.column ? error : Object.assign({}, error, {column});
 }
 
 function diagnostic(errors, file) {

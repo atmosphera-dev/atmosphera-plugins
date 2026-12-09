@@ -71,6 +71,9 @@
       const boxes = {};
       for (const region of ["Workspace", "EditorPane", "TitleBand", "TopBar", "LeftBar", "Canvas", "NoticeStrip", "RightBar", "BottomBar"]) {
         const item = find(win?.contentItem, "playground" + region);
+        // Archived window legs predate the notice strip; workspace tests
+        // assert it separately when checking the current lane partition.
+        if (!item && region === "NoticeStrip") continue;
         if (!item) return "{}";
         const point = item.mapToItem(win.contentItem, 0, 0);
         boxes[region] = [point.x, point.y, item.width, item.height];

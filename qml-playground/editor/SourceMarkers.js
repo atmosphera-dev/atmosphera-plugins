@@ -94,6 +94,16 @@ function objectDeclarations(text) {
   const typeName = /^[A-Z][\w]*$/;
   const closers = {"{": "}", "[": "]", "(": ")"};
   const endLine = text.split(/\r\n|\r|\n/).length;
+
+  function qualifiedStart(index) {
+    while (tokens[index - 1]?.value === ".") {
+      if (!word.test(tokens[index - 2]?.value ?? ""))
+        return -1;
+      index -= 2;
+    }
+    return index;
+  }
+
   for (let i = 0; i < tokens.length; ++i) {
     const token = tokens[i];
     const top = stack[stack.length - 1];
@@ -103,18 +113,19 @@ function objectDeclarations(text) {
     if (token.value === "{") {
       let name = i - 1;
       // The QML property-value-source form is `Type on property { ... }`.
-      if (word.test(previous ?? "")) {
-        let start = name;
-        while (tokens[start - 1]?.value === ".")
-          start -= 2;
+      if (qml && word.test(previous ?? "")) {
+        const start = qualifiedStart(name);
+        if (start < 0)
+          return [];
         if (tokens[start - 1]?.value === "on")
           name = start - 2;
       }
       const type = tokens[name]?.value ?? "";
-      if (qml && typeName.test(type)) {
-        let start = name;
-        while (tokens[start - 1]?.value === ".")
-          start -= 2;
+      const enumBody = tokens[name - 1]?.value === "enum";
+      if (qml && !enumBody && typeName.test(type)) {
+        let start = qualifiedStart(name);
+        if (start < 0)
+          return [];
         if (tokens[start - 3]?.value === "component")
           start -= 3;
         declaration = {type, line: tokens[start].line, endLine,
@@ -124,7 +135,7 @@ function objectDeclarations(text) {
       }
       // A lower-case group (anchors/font/etc.) can contain QML values. Other
       // braces begin a JS block/expression, whose contents are not QML.
-      qml = qml && (!!declaration || word.test(previous ?? ""));
+      qml = qml && !enumBody && (!!declaration || word.test(previous ?? ""));
     } else if (token.value === "(") {
       qml = false;
     }
