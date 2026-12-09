@@ -12,8 +12,9 @@ Item {
   required property var theme
   required property var tr
   required property bool hasWorkspacePlugins
-  required property var tabs
-  required property int openedIndex
+  required property var documentState
+  readonly property var tabs: documentState.tabs
+  readonly property int openedIndex: Documents.activeIndex(documentState)
   required property var fileList
   required property var isDirty
   required property string draftStatus
@@ -140,6 +141,12 @@ Item {
     ConflictSessions.releaseAll(root.conflictEditors, editor => editor.dispose());
   }
 
+  component HistoryAction: EditorAction {
+    theme: root.theme
+    visible: !root.activeConflict
+    Layout.alignment: Qt.AlignVCenter
+  }
+
   ColumnLayout {
     visible: !root.document && !root.activeConflict
     anchors.centerIn: parent
@@ -187,6 +194,23 @@ Item {
       Layout.preferredHeight: 44 * root.uiScale
       spacing: 0
       readonly property real filesEnd: filesButton.x + filesButton.width
+
+      HistoryAction {
+        objectName: "playgroundUndo"
+        Layout.leftMargin: root.theme.marginS
+        iconName: "arrow-back-up"
+        iconLabel: root.tr("editor.undo")
+        enabled: codeEditor.canUndo
+        onClicked: codeEditor.undo()
+      }
+
+      HistoryAction {
+        objectName: "playgroundRedo"
+        iconName: "arrow-forward-up"
+        iconLabel: root.tr("editor.redo")
+        enabled: codeEditor.canRedo
+        onClicked: codeEditor.redo()
+      }
 
       Item {
         id: sourceTabs
@@ -334,7 +358,7 @@ Item {
           id: codeEditor
           anchors.fill: parent
           theme: root.theme
-          document: root.document
+          documentState: root.documentState
           visible: root.document?.text !== undefined
           diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
           diagnosticFocusTarget: diagnosticStrip.visible && diagnosticStrip.enabled ? diagnosticStrip : null

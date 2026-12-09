@@ -10,10 +10,13 @@ Flickable {
   objectName: "playgroundCodeViewport"
 
   required property var theme
-  required property var document
+  required property var documentState
   required property var diagnostic
   property Item diagnosticFocusTarget: null
   property SourceEdit source: null
+  readonly property var sources: new Map()
+  readonly property bool canUndo: source?.canUndo ?? false
+  readonly property bool canRedo: source?.canRedo ?? false
   property bool ready: false
   signal textEdited(string request, string text)
   clip: true
@@ -23,37 +26,52 @@ Flickable {
   contentHeight: lane.height
   ScrollBar.vertical: ScrollBar {}
 
-  onDocumentChanged: if (ready) root.syncSource()
+  onDocumentStateChanged: if (ready) root.syncSources()
   Component.onCompleted: {
     root.ready = true;
-    root.syncSource();
+    root.syncSources();
   }
 
-  function syncSource() {
-    const document = root.document;
+  function syncSources() {
     const previous = root.source;
-    if (document?.text !== undefined && previous && Documents.sameTabToken(previous.request, document.request)
-      && previous.fileName === document.file && (previous.modelText === document.text || previous.text === document.text)) {
-      previous.modelText = document.text;
-      return; // An edit echoed by the tab model must not reset native Undo.
-    }
-
     const refocus = previous?.activeFocus ?? false;
-    if (previous) {
-      // KDE can still have rehighlightBlock(QTextBlock) queued. Retire the
-      // editor and its highlighter together without replacing its contents.
-      root.source = null;
-      previous.parent = null;
-      previous.destroy();
+    const tabs = new Map(root.documentState.tabs.map(tab => [tab.request, tab]));
+    for (const [request, edit] of root.sources) {
+      const tab = tabs.get(request);
+      if (tab?.text !== undefined && (edit.modelText === tab.text || edit.text === tab.text)) {
+        edit.modelText = tab.text;
+        continue; // A model echo must not reset native Undo.
+      }
+      // Closing a tab or replacing its source bytes retires its highlighter
+      // with its native document. KDE can still have queued block rehighlights.
+      root.sources.delete(request);
+      edit.parent = null;
+      edit.destroy();
     }
-    if (document?.text === undefined)
+    for (const tab of tabs.values()) {
+      if (tab.text === undefined || root.sources.has(tab.request))
+        continue;
+      // Supply the initial text before attaching the highlighter.
+      root.sources.set(tab.request, sourceEdit.createObject(sourceHost, {request: tab.request, fileName: tab.file,
+        modelText: tab.text, text: tab.text}) as SourceEdit);
+    }
+    root.source = root.sources.get(root.documentState.active) ?? null;
+    if (refocus && root.source !== previous)
+      root.source?.forceActiveFocus(Qt.OtherFocusReason);
+  }
+
+  function undo() {
+    if (!root.canUndo)
       return;
-    // Supply text before the highlighter attaches; never bind TextEdit.text
-    // to the changing source model.
-    root.source = sourceEdit.createObject(sourceHost, {request: document.request, fileName: document.file,
-      modelText: document.text, text: document.text}) as SourceEdit;
-    if (refocus)
-      root.source.forceActiveFocus(Qt.OtherFocusReason);
+    root.source.undo();
+    root.source?.forceActiveFocus(Qt.OtherFocusReason);
+  }
+
+  function redo() {
+    if (!root.canRedo)
+      return;
+    root.source.redo();
+    root.source?.forceActiveFocus(Qt.OtherFocusReason);
   }
 
   function publishEdit(edit: SourceEdit) {
@@ -119,7 +137,8 @@ Flickable {
 
     SourceEdit {
       id: edit
-      objectName: "playgroundCodeText"
+      objectName: root.source === edit ? "playgroundCodeText" : ""
+      visible: root.source === edit
       selectByMouse: true
       activeFocusOnTab: true
       // TextEdit handles Tab itself unless the visible diagnostic owns this step.

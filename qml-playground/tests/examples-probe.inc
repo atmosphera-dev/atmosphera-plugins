@@ -75,6 +75,7 @@
     target: "m9Examples"
 
     function recordGeometry(label: string): void { examplesFixture.recording = label; }
+    function clockIslands(): string { return JSON.stringify(examplesFixture.sampleGeometry().islands); }
     function insertSource(offset: int, text: string): bool {
       const source = editorFixture.find(editorFixture.window()?.contentItem, "playgroundCodeText");
       if (!source?.visible || source.readOnly || offset > source.text.length) return false;

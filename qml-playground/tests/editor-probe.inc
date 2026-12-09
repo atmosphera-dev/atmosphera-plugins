@@ -330,6 +330,26 @@
          readOnly: editor?.readOnly, sourceFocused: !!editor?.activeFocus, gutter: gutter?.text,
          boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, band, gutter, editor].map(box) : null});
     }
+    function historyButtons(): string {
+      const win = editorFixture.window();
+      return JSON.stringify(["Undo", "Redo", "FilesButton"].map(name => {
+        const button = editorFixture.find(win?.contentItem, "playground" + name);
+        if (!button)
+          return null;
+        const point = button.mapToItem(win.contentItem, button.width / 2, button.height / 2);
+        return {visible: button.visible, enabled: button.enabled, focus: button.visualFocus,
+          ring: button.background.border.width, x: Math.round(point.x), y: Math.round(point.y), height: button.height};
+      }));
+    }
+    function focusFirstSourceTab(): bool {
+      const win = editorFixture.window();
+      const tabs = editorFixture.find(win?.contentItem, "playgroundSourceTabs");
+      const first = editorFixture.find(tabs?.itemAtIndex(0), "playgroundSourceTab");
+      if (!first?.visible || !first.enabled)
+        return false;
+      first.forceActiveFocus(Qt.TabFocusReason);
+      return first.activeFocus;
+    }
     function sourceTabPoint(index: int): string {
       const win = editorFixture.window();
       const tabs = editorFixture.find(win.contentItem, "playgroundSourceTabs");

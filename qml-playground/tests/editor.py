@@ -512,6 +512,8 @@ def run(args):
                 if args.clock_geometry:
                     examples.check_clock_geometry(profile, installed, call, until,
                         lambda key, file, text: exact_draft_source(probe_json, key, file, text))
+                if args.undo_redo:
+                    check_undo_redo(installed, call, probe_json, lambda name: capture(name, win))
                 if not args.example_record:
                     capture("examples-workspace", win)
                     if args.example_preview_warning or args.example_diagnostics:
@@ -1628,6 +1630,81 @@ def strongest_glyph_color(colors):
     return tuple(ink)
 
 
+def check_undo_redo(installed, call, probe_json, capture):
+    (key, _, directory), = installed
+    panel, bar = "Panel.qml", "BarWidget.qml"
+    originals = {file: (directory / file).read_text() for file in (panel, bar)}
+    width_anchor = "Math.min(340 * theme.uiScaleRatio,"
+    offset = originals[panel].index(width_anchor) + len("Math.min(340")
+    insertion = " + 24"
+    edited = originals[panel][:offset] + insertion + originals[panel][offset:]
+    def buttons(undo, redo):
+        a, b, files = probe_json("historyButtons")
+        return [a, b] if (a["visible"] and b["visible"] and a["enabled"] == undo and b["enabled"] == redo
+                          and a["x"] < b["x"] < files["x"] and a["y"] == b["y"] == files["y"]
+                          and a["height"] == b["height"] == files["height"]) else None
+
+    def served(width, new_revision=None):
+        rows = json.loads(call("m9Examples", "clockIslands"))
+        return next((row for row in rows if row["role"] == "panel" and row["attempt"] == "loaded"
+                     and row["preferred"][0] == width and row["revision"] != new_revision), None)
+
+    def exact(file, text):
+        return exact_draft_source(probe_json, key, file, text)
+
+    def open_clock_source(file):
+        call("m9Editor", "applyFixtureOpen", key, file)
+        return until(lambda: exact(file, originals[file]), f"did not display Clock's {file}")
+
+    def history(undo, redo):
+        return until(lambda: buttons(undo, redo), f"wrong toolbar state for undo={undo}, redo={redo}")
+
+    open_clock_source(panel)
+    baseline = until(lambda: served(340), "Clock panel did not load at its initial width")
+    history(False, False)
+    capture("history-empty")
+    require(call("m9Examples", "insertSource", str(offset), insertion) == "true", "could not edit panel")
+    changed = until(lambda: served(364, baseline["revision"]), "preview did not display the wider panel")
+    history(True, False)
+    capture("history-undo")
+    state = open_clock_source(bar)
+    history(False, False)
+    x, y, _, _ = state["boxes"][-1]
+    click_fixture_point((round(x + 8), round(y + 8)))
+    until(lambda: probe_json("sourceTabState")["sourceFocused"], "native click did not focus the bar source")
+    fixture_input("key", "ctrl-home")
+    fixture_input("key", "spc")
+    until(lambda: exact(bar, " " + originals[bar]), "native key did not edit the bar")
+    check_repeated_tab_switches(call, exact, (panel, edited), (bar, " " + originals[bar]))
+    # A click on the code focuses the active TextEdit regardless of tab order.
+    x, y, _, _ = exact(bar, " " + originals[bar])["boxes"][-1]
+    click_fixture_point((round(x + 8), round(y + 8)))
+    until(lambda: probe_json("sourceTabState")["sourceFocused"], "native click did not refocus the bar source")
+    fixture_input("key", "ctrl-z")
+    until(lambda: exact(bar, originals[bar]), "Ctrl+Z did not restore the bar")
+    history(False, True)
+
+    click_fixture_point(json.loads(call("m9Editor", "sourceTabPoint", "0")))
+    until(lambda: exact(panel, edited), "returning to the panel lost its edit")
+    undo, _ = history(True, False)
+    # Set a known starting point: pointer selection need not move tab focus.
+    require(call("m9Editor", "focusFirstSourceTab") == "true", "could not focus the first source tab")
+    fixture_input("key", "shift-tab")
+    until(lambda: (button := probe_json("historyButtons")[0])["focus"] and button["ring"] > 0,
+          "keyboard navigation did not show an Undo focus ring")
+    capture("history-focus")
+    click_fixture_point((undo["x"], undo["y"]))
+    until(lambda: (state := exact(panel, originals[panel])) and state["sourceFocused"], "Undo did not restore and focus the panel code")
+    narrow = until(lambda: served(340, changed["revision"]), "Undo did not restore the preview width")
+    _, redo = history(False, True)
+    capture("history-redo")
+    click_fixture_point((redo["x"], redo["y"]))
+    until(lambda: (state := exact(panel, edited)) and state["sourceFocused"], "Redo did not restore and focus the edited code")
+    until(lambda: served(364, narrow["revision"]), "Redo did not reapply the preview width")
+    history(True, False)
+    print("PASS Undo/Redo: separate tabs, native Ctrl+Z, focus ring, pointer clicks and preview width 340 -> 364 -> 340 -> 364")
+
+
 def check_syntax(call, probe_json, win, capture, profile, owner):
     plugin = "playground-example-clock"
     key = f"{owner.split(':', 1)[0]}:{plugin}"
@@ -1698,6 +1775,7 @@ def main():
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
     parser.add_argument("--installed-version-label", action="store_true", help="verify the title shows the installed version, not the catalog version")
     parser.add_argument("--clock-geometry", action="store_true", help="record Clock island geometry across draft swaps")
+    parser.add_argument("--undo-redo", action="store_true", help="verify Clock Undo and Redo with real toolbar input")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
     parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
@@ -1711,6 +1789,8 @@ def main():
     args = parser.parse_args()
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
+    if args.undo_redo and (args.case != "examples" or args.example != "clock" or args.example_record):
+        parser.error("--undo-redo requires an examples run with Clock and no --example-record")
     if args.installed_version_label and (args.case != "examples" or not args.example_seed):
         parser.error("--installed-version-label requires an examples run with --example-seed")
     if (args.example_preview_warning or args.example_diagnostics) and (args.case != "examples" or args.example == "clock" or args.example_record):

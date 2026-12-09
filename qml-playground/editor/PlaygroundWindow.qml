@@ -483,8 +483,7 @@ FloatingWindow {
         libraryActions: root.libraryActions
         conflictActions: root.conflictActions
         detachedFeedback: root.detachedFeedback
-        tabs: root.documents.tabs
-        openedIndex: root.openedIndex
+        documentState: root.documents
         fileList: root.fileList
         isDirty: tab => Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: Drafts.status(root.openedDraft)
