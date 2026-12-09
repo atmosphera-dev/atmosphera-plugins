@@ -16,14 +16,12 @@ Flickable {
   property SourceEdit source: null
   property bool ready: false
   signal textEdited(string request, string text)
-  readonly property real uiScale: theme.uiScaleRatio
-
   clip: true
   boundsBehavior: Flickable.StopAtBounds
-  contentWidth: Math.max(width, row.implicitWidth + 2 * theme.marginL)
-  contentHeight: Math.max(height, row.implicitHeight + 2 * theme.marginL)
+  flickableDirection: Flickable.VerticalFlick
+  contentWidth: width
+  contentHeight: lane.height
   ScrollBar.vertical: ScrollBar {}
-  ScrollBar.horizontal: ScrollBar {}
 
   onDocumentChanged: if (ready) root.syncSource()
   Component.onCompleted: {
@@ -52,7 +50,7 @@ Flickable {
       return;
     // Supply text before the highlighter attaches; never bind TextEdit.text
     // to the changing source model.
-    root.source = sourceEdit.createObject(row, {request: document.request, fileName: document.file,
+    root.source = sourceEdit.createObject(sourceHost, {request: document.request, fileName: document.file,
       modelText: document.text, text: document.text}) as SourceEdit;
     if (refocus)
       root.source.forceActiveFocus(Qt.OtherFocusReason);
@@ -71,51 +69,42 @@ Flickable {
     if (offset < 0)
       return false;
 
-    // The newly mounted source may not have had its first positioner polish.
-    row.forceLayout();
     source.cursorPosition = offset;
     source.forceActiveFocus(Qt.OtherFocusReason);
     const lineBox = source.positionToRectangle(offset);
-    const lineTop = row.y + lineBox.y;
+    const lineTop = source.mapToItem(root.contentItem, 0, lineBox.y).y;
     const lineBottom = lineTop + lineBox.height;
     const targetY = Math.min(lineTop, Math.max(root.contentY, lineBottom - root.height));
     root.contentY = Math.max(root.originY, Math.min(targetY, root.originY + root.contentHeight - root.height));
-    root.contentX = root.originX;
+    lane.resetHorizontalPosition();
     return true;
   }
 
-  Rectangle {
-    readonly property int offset: root.source ? Documents.lineOffset(root.source.text, root.diagnostic?.line) : -1
-    readonly property rect lineBox: offset < 0 ? Qt.rect(0, 0, 0, 0) : root.source.positionToRectangle(offset)
-    objectName: "playgroundErrorLine"
-    visible: offset >= 0
-    x: row.x + (root.source?.x ?? 0)
-    y: row.y + lineBox.y
-    width: Math.max(root.source?.width ?? 0, root.width - x)
-    height: lineBox.height
-    color: Qt.alpha(root.theme.mError, 0.12)
-  }
+  SourceLane {
+    id: lane
+    width: root.width
+    height: Math.max(implicitHeight, root.height)
+    theme: root.theme
+    sourceItem: root.source
+    lineCount: root.source?.lineCount ?? 0
+    verticalPadding: root.theme.marginL
+    scrollBarHost: root
 
-  Row {
-    id: row
+    Rectangle {
+      readonly property int offset: root.source ? Documents.lineOffset(root.source.text, root.diagnostic?.line) : -1
+      readonly property rect lineBox: offset < 0 ? Qt.rect(0, 0, 0, 0) : root.source.positionToRectangle(offset)
+      objectName: "playgroundErrorLine"
+      visible: offset >= 0
+      y: lineBox.y
+      width: Math.max(root.source?.width ?? 0, lane.viewportWidth)
+      height: lineBox.height
+      color: Qt.alpha(root.theme.mError, 0.12)
+    }
 
-    anchors.left: parent.left
-    anchors.top: parent.top
-    anchors.margins: root.theme.marginL
-    spacing: root.theme.marginL
-
-    TextEdit {
-      objectName: "playgroundCodeGutter"
-      width: Math.max(42 * root.uiScale, implicitWidth)
-      horizontalAlignment: TextEdit.AlignRight
-      readOnly: true
-      focusPolicy: Qt.NoFocus
-      Accessible.ignored: true
-      textFormat: TextEdit.PlainText
-      font.family: "monospace"
-      font.pixelSize: 14 * root.uiScale
-      text: Documents.lineNumbers(root.source?.lineCount ?? 0)
-      color: root.theme.mOnSurfaceVariant
+    Item {
+      id: sourceHost
+      width: root.source?.width ?? 0
+      height: root.source?.height ?? 0
     }
   }
 
@@ -138,8 +127,7 @@ Flickable {
       KeyNavigation.tab: root.diagnosticFocusTarget
       textFormat: TextEdit.PlainText
       wrapMode: TextEdit.NoWrap
-      font.family: "monospace"
-      font.pixelSize: 14 * root.uiScale
+      font: lane.codeFont
       color: root.theme.mOnSurface
       selectionColor: root.theme.mPrimary
       selectedTextColor: root.theme.mOnPrimary
