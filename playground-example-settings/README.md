@@ -10,6 +10,8 @@ Uses `qs.Services.UI.SettingsPanelService.toggle` and reads `isWindowOpen`.
 
 ## Not yet in this copy
 
+Only the bar button is copied. It opens the shell's own Settings window. The window is not copied because there is no plugin contract for mounting shell Settings.
+
 The copy cannot position attached Settings relative to its button, or suppress the tooltip while the attached panel is open. The Settings service has no opener argument or attached-panel open-state projection.
 
 ## Source

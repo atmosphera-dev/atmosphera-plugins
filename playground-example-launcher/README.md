@@ -10,6 +10,8 @@ Uses `qs.Services.System.HostService.osLogo`; presentation uses `pluginApi.reque
 
 ## Not yet in this copy
 
+Only the bar button is copied. It opens the shell's own launcher. The launcher window, including search, grid and list views, and providers, is not copied because plugins have no routes for launcher providers or sessions.
+
 The right-click Launcher Settings action cannot toggle Settings on the Launcher tab: the service requires a native tab enum that plugins cannot use.
 
 ## Source
