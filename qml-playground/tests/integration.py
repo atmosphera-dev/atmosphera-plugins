@@ -2,6 +2,7 @@
 """Run the playground cases in the identified plugin-overlay guest only."""
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -17,6 +18,10 @@ ROOT = Path("/home/tester/Projects/plugin-overlay")
 UUID = "411724f8-016e-4f2a-a16e-da408530afea"
 HERE = Path(__file__).resolve().parent
 NAMES = ("qml-playground", "playground-clean", "playground-conflict", "playground-other")
+BINARY_CASES = ("editor-draft-binary", "overlap-binary")
+BINARY_ASSET = "artwork.png"
+# A self-contained 1x1 PNG, not a QML source file with invalid encoding.
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
 RECEIPTS = {"import-retry": 13, "clean-publication": 14, "conflict-publication": 15, "unfork-retry": 16,
             "capture-replay": 17}
 CONFLICT_CASES = {"conflict-inspection": (26, "Conflict side inspection unavailable"),
@@ -187,14 +192,15 @@ def test(shell, work, output, socket, case, payload, expect, capture):
     if case in CONFLICT_CASES:
         installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
         (installed / "[Literal].qml").write_text(qml("before deletion"))
-    if case and (case.startswith("overlap-") or case == "editor-draft-binary"):
-        collision = NAMES[2]
-        (work / "config" / "plugins" / keys[collision] / "1.0.0" / "Options.qml").write_text(qml("old options"))
-        incoming = catalog / collision / "Options.qml"
-        if case in ("overlap-binary", "editor-draft-binary"):
-            incoming.write_bytes(b"incoming\x00\xff\n")
-        else:
-            incoming.write_text(qml("incoming options"))
+    if case in BINARY_CASES:
+        installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
+        # The installed placeholder must be readable so the editor can draft it.
+        (installed / BINARY_ASSET).write_text("old artwork\n", encoding="utf-8")
+        (catalog / NAMES[2] / BINARY_ASSET).write_bytes(PNG)
+    elif case and case.startswith("overlap-"):
+        installed = work / "config" / "plugins" / keys[NAMES[2]] / "1.0.0"
+        (installed / "Options.qml").write_text(qml("old options"))
+        (catalog / NAMES[2] / "Options.qml").write_text(qml("incoming options"))
     if case == "carry-ancestor":
         (catalog / NAMES[1] / "Group").write_text("upstream now owns this path as a file\n")
     shell_version = (shell / "VERSION").read_text().strip()
@@ -241,7 +247,8 @@ def test(shell, work, output, socket, case, payload, expect, capture):
                    ATMOSPHERA_CONFIG_DIR=str(config) + "/", ATMOSPHERA_CACHE_DIR=str(work / "cache") + "/",
                    ATMOSPHERA_STATE_DIR=str(work / "state") + "/", ATMOSPHERA_SETTINGS_FILE=str(config / "settings.json"),
                    ATMOSPHERA_UPGRADELOG_URL="http://127.0.0.1:9", ATMOSPHERA_DEBUG="0", QT_FORCE_STDERR_LOGGING="1",
-                   PLAYGROUND_PHASE=phase, PLAYGROUND_CATALOG=catalog.as_uri(), PLAYGROUND_EXPECTED_MERGE=expected_merge,
+                    PLAYGROUND_PHASE=phase, PLAYGROUND_CATALOG=catalog.as_uri(), PLAYGROUND_EXPECTED_MERGE=expected_merge,
+                    PLAYGROUND_BINARY_ASSET=BINARY_ASSET,
                     PLAYGROUND_WORK=str(work), PLAYGROUND_CLEAN=keys[NAMES[1]],
                     PLAYGROUND_CAPTURE=str(output) if capture else "",
                    PLAYGROUND_SHELL_VERSION=shell_version,
