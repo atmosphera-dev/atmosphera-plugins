@@ -1,0 +1,204 @@
+{
+  "id": "playground-example-custom-button",
+  "name": "Custom Button",
+  "author": "Atmosphera",
+  "description": "Run custom commands from a bar pill or a Control Center shortcut.",
+  "license": "GPL-3.0",
+  "version": "1.0.3",
+  "tags": [
+    "Bar",
+    "ControlCenter",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "icon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "showIcon": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "iconPosition": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "showExecTooltip": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showTextTooltip": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "generalTooltipText": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "hideMode": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "leftClickExec": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "leftClickUpdateText": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "rightClickExec": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "rightClickUpdateText": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "middleClickExec": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "middleClickUpdateText": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "textCommand": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "textStream": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "textIntervalMs": {
+          "type": "Integer",
+          "editorUsage": "configuration"
+        },
+        "textCollapse": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "parseJson": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "wheelExec": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "wheelUpExec": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "wheelDownExec": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "wheelMode": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "wheelUpdateText": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "wheelUpUpdateText": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "wheelDownUpdateText": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "colorizeSystemIcon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "colorizeSystemText": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "ipcIdentifier": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "onClicked": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "onRightClicked": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "onMiddleClicked": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "stateChecksJson": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "enableOnStateLogic": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "maxTextLengthHorizontal": {
+          "type": "Integer",
+          "editorUsage": "configuration"
+        },
+        "maxTextLengthVertical": {
+          "type": "Integer",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "icon": "heart",
+      "showIcon": true,
+      "iconPosition": "left",
+      "showExecTooltip": true,
+      "showTextTooltip": true,
+      "generalTooltipText": "",
+      "hideMode": "alwaysExpanded",
+      "leftClickExec": "",
+      "leftClickUpdateText": false,
+      "rightClickExec": "",
+      "rightClickUpdateText": false,
+      "middleClickExec": "",
+      "middleClickUpdateText": false,
+      "textCommand": "",
+      "textStream": false,
+      "textIntervalMs": 3000,
+      "textCollapse": "",
+      "parseJson": false,
+      "wheelExec": "",
+      "wheelUpExec": "",
+      "wheelDownExec": "",
+      "wheelMode": "unified",
+      "wheelUpdateText": false,
+      "wheelUpUpdateText": false,
+      "wheelDownUpdateText": false,
+      "colorizeSystemIcon": "none",
+      "colorizeSystemText": "none",
+      "ipcIdentifier": "",
+      "onClicked": "",
+      "onRightClicked": "",
+      "onMiddleClicked": "",
+      "stateChecksJson": "[]",
+      "enableOnStateLogic": false,
+      "maxTextLengthHorizontal": 10,
+      "maxTextLengthVertical": 10
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "controlCenterWidget": "ControlCenterWidget.qml"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "playground-example-control-center",
+  "name": "Control Center",
+  "author": "Atmosphera",
+  "description": "Open a Control Center you can edit in QML Playground.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "tags": [
+    "Bar",
+    "Panel",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "useDistroLogo": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "icon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "customIconPath": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "colorizeDistroLogo": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "colorizeSystemIcon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "colorizeSystemText": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "enableColorization": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "useDistroLogo": false,
+      "icon": "home",
+      "customIconPath": "",
+      "colorizeDistroLogo": false,
+      "colorizeSystemIcon": "none",
+      "colorizeSystemText": "none",
+      "enableColorization": false
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "panel": "Panel.qml"
+  }
+}

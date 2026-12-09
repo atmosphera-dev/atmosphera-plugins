@@ -1,0 +1,34 @@
+{
+  "id": "playground-example-session-menu",
+  "name": "Session Menu",
+  "author": "Atmosphera",
+  "description": "Open an editable session actions panel from the bar.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "tags": [
+    "Bar",
+    "Panel",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "iconColor": {
+          "type": "String",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "iconColor": "error"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml",
+    "panel": "Panel.qml"
+  }
+}

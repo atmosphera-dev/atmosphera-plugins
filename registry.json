@@ -1991,13 +1991,130 @@
     },
     {
       "id": "playground-example-clock",
-      "name": "Clock",
+      "name": "Clock and Calendar",
       "author": "Atmosphera",
       "description": "A clock and calendar you can change in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.0",
+      "version": "1.0.4",
       "tags": ["Bar", "Desktop", "Panel", "Development"],
-      "lastUpdated": "2026-12-04",
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.1"
+    },
+    {
+      "id": "playground-example-control-center",
+      "name": "Control Center",
+      "author": "Atmosphera",
+      "description": "Open a Control Center you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.1",
+      "tags": [
+        "Bar",
+        "Panel",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-custom-button",
+      "name": "Custom Button",
+      "author": "Atmosphera",
+      "description": "Run custom commands from a bar pill or a Control Center shortcut.",
+      "license": "GPL-3.0",
+      "version": "1.0.3",
+      "tags": [
+        "Bar",
+        "ControlCenter",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-desktop-app-shortcut",
+      "name": "Desktop App Shortcut",
+      "author": "Atmosphera",
+      "description": "Put an editable application shortcut on your desktop.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": [
+        "Desktop",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.1"
+    },
+    {
+      "id": "playground-example-launcher",
+      "name": "Launcher",
+      "author": "Atmosphera",
+      "description": "Open the application launcher from a customizable bar button.",
+      "license": "GPL-3.0",
+      "version": "1.0.2",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-session-menu",
+      "name": "Session Menu",
+      "author": "Atmosphera",
+      "description": "Open an editable session actions panel from the bar.",
+      "license": "GPL-3.0",
+      "version": "1.0.1",
+      "tags": [
+        "Bar",
+        "Panel",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-settings",
+      "name": "Settings",
+      "author": "Atmosphera",
+      "description": "Open shell Settings from a customizable bar button.",
+      "license": "GPL-3.0",
+      "version": "1.0.2",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-wallpaper-selector",
+      "name": "Wallpaper Selector",
+      "author": "Atmosphera",
+      "description": "Browse and change wallpapers from the bar or Control Center.",
+      "license": "GPL-3.0",
+      "version": "1.0.2",
+      "tags": [
+        "Bar",
+        "ControlCenter",
+        "Panel",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"

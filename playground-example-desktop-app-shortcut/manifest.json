@@ -1,0 +1,31 @@
+{
+  "id": "playground-example-desktop-app-shortcut",
+  "name": "Desktop App Shortcut",
+  "author": "Atmosphera",
+  "description": "Put an editable application shortcut on your desktop.",
+  "license": "GPL-3.0",
+  "version": "1.0.0",
+  "tags": [
+    "Desktop",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.1",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "showBackground": {
+          "type": "Boolean"
+        }
+      }
+    },
+    "defaultSettings": {
+      "showBackground": false
+    }
+  },
+  "entryPoints": {
+    "desktopWidget": "DesktopWidget.qml",
+    "desktopWidgetSettings": "DesktopWidgetSettings.qml"
+  }
+}
