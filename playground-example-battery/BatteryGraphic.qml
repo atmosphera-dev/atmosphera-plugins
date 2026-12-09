@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Widgets/NBattery.qml.
+import QtQuick
+import QtQuick.Layouts
+import qs.Commons
+import qs.Widgets
+
+// Battery widget with Android 16 style rendering (horizontal or vertical)
+Item {
+  id: root
+  required property var theme
+
+  // Data (must be provided by parent)
+  required property real percentage
+  required property bool charging
+  required property bool pluggedIn
+  required property bool charged
+  required property bool ready
+  required property bool low
+  required property bool critical
+
+  // Sizing - baseSize controls overall scaleFactor for bar/panel usage
+  property real baseSize: root.theme.fontSizeM
+
+  // Styling - no hardcoded colors, only theme colors
+  property color baseColor: root.theme.mOnSurface
+  property color lowColor: root.theme.mError
+  property color chargingColor: root.theme.mPrimary
+  property color textColor: root.theme.mSurface
+
+  // Display options
+  property bool showPercentageText: true
+  property bool vertical: false
+
+  // Alternating state icon display (toggles between percentage and icon when charging/underpowered)
+  property bool showStateIcon: false
+
+  // Override percentage visibility when critical — user always needs to see the number
+  readonly property bool effectiveShowPercent: root.critical || root.showPercentageText
+
+  // Charge is actively moving — cable in, battery not settled: show bolt or plug ↔ percentage
+  readonly property bool isMoving: pluggedIn && !charged
+
+  onChargingChanged: if (!root.isMoving)
+                       root.showStateIcon = false
+  onPluggedInChanged: if (!root.isMoving)
+                        root.showStateIcon = false
+  onChargedChanged: if (!root.isMoving)
+                      root.showStateIcon = false
+
+  // Internal sizing calculations based on baseSize
+  readonly property real scaleFactor: baseSize / root.theme.fontSizeM
+  readonly property real bodyWidth: {
+    const min = root.theme.toOdd(22 * scaleFactor);
+    if (!effectiveShowPercent) {
+      return min;
+    }
+
+    // increase length when showing 100%
+    if (percentage > 99) {
+      const max = root.theme.toOdd(30 * scaleFactor);
+      return max;
+    }
+    return min;
+  }
+
+  readonly property real bodyHeight: root.theme.toOdd(14 * scaleFactor)
+  readonly property real terminalWidth: Math.round(2.5 * scaleFactor)
+  readonly property real terminalHeight: Math.round(7 * scaleFactor)
+  readonly property real cornerRadius: Math.round(3 * scaleFactor)
+
+  // Total size is just body + terminal (no external icon)
+  readonly property real totalWidth: vertical ? bodyHeight : bodyWidth + terminalWidth
+  readonly property real totalHeight: vertical ? bodyWidth + terminalWidth : bodyHeight
+
+  // Determine active color based on state
+  readonly property color activeColor: {
+    if (!ready) {
+      return Qt.alpha(baseColor, root.theme.opacityMedium);
+    }
+    if (charging) {
+      return chargingColor;
+    }
+    if (low || critical) {
+      return lowColor;
+    }
+    return baseColor;
+  }
+
+  // Background color for empty portion (semi-transparent, red-tinted when critical)
+  readonly property color emptyColor: root.critical ? Qt.alpha(root.lowColor, 0.66) : Qt.alpha(baseColor, 0.66)
+
+  // State icon logic — bolt when charging, plug when cable connected, nothing otherwise
+  readonly property string stateIcon: {
+    if (!ready)
+      return "close";
+    if (charging)
+      return "bolt-filled";
+    if (pluggedIn)
+      return "plug-filled";
+    return "";
+  }
+
+  // Animated percentage for smooth transitions
+  property real animatedPercentage: percentage
+
+  Behavior on animatedPercentage {
+    enabled: !Settings.data.general.animationDisabled
+    NumberAnimation {
+      duration: root.theme.animationNormal
+      easing.type: Easing.OutCubic
+    }
+  }
+
+  // Timer to alternate between percentage text and state icon when charge is moving
+  Timer {
+    id: alternateTimer
+    interval: 4000
+    repeat: true
+    running: root.isMoving && root.effectiveShowPercent
+    onTriggered: root.showStateIcon = !root.showStateIcon
+  }
+
+  implicitWidth: Math.round(totalWidth)
+  implicitHeight: Math.round(totalHeight)
+  Layout.maximumWidth: implicitWidth
+  Layout.maximumHeight: implicitHeight
+
+  // Battery body container
+  Item {
+    id: batteryBody
+    width: root.vertical ? root.bodyHeight : root.bodyWidth + root.terminalWidth
+    height: root.vertical ? root.bodyWidth + root.terminalWidth : root.bodyHeight
+    anchors.left: root.vertical ? undefined : parent.left
+    anchors.bottom: root.vertical ? parent.bottom : undefined
+    anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+    anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
+
+    // Battery body background
+    Rectangle {
+      id: bodyBackground
+      y: root.vertical ? root.terminalWidth : 0
+      width: root.vertical ? root.bodyHeight : root.bodyWidth
+      height: root.vertical ? root.bodyWidth : root.bodyHeight
+      radius: root.cornerRadius
+      color: root.emptyColor
+    }
+
+    // Terminal cap
+    Rectangle {
+      x: root.vertical ? (root.bodyHeight - root.terminalHeight) / 2 : root.bodyWidth
+      y: root.vertical ? 0 : (root.bodyHeight - root.terminalHeight) / 2
+      width: root.vertical ? root.terminalHeight : root.terminalWidth
+      height: root.vertical ? root.terminalWidth : root.terminalHeight
+      radius: root.cornerRadius / 2
+      color: root.critical ? root.lowColor : root.emptyColor
+    }
+
+    // Fill level — always honest percentage, no critical-force-to-full
+    Rectangle {
+      id: fillRect
+      visible: root.ready && root.animatedPercentage > 0
+      x: 0
+      y: root.vertical ? root.terminalWidth + root.bodyWidth * (1 - root.animatedPercentage / 100) : 0
+      width: root.vertical ? root.bodyHeight : root.bodyWidth * root.animatedPercentage / 100
+      height: root.vertical ? root.bodyWidth * root.animatedPercentage / 100 : root.bodyHeight
+      radius: root.cornerRadius
+      color: root.activeColor
+    }
+  }
+
+  // Percentage text overlaid on battery center
+  NText {
+    id: percentageText
+    visible: opacity > 0
+    opacity: root.effectiveShowPercent && root.ready && (root.isMoving ? !root.showStateIcon : !root.pluggedIn) ? 1 : 0
+    x: batteryBody.x + root.theme.pixelAlignCenter(bodyBackground.width, width)
+    y: batteryBody.y + bodyBackground.y + root.theme.pixelAlignCenter(bodyBackground.height, height)
+    font.family: Settings.data.ui.fontFixed
+    font.weight: root.theme.fontWeightBold
+    text: root.vertical ? String(Math.round(root.animatedPercentage)).split('').join('\n') : Math.round(root.animatedPercentage)
+    pointSize: root.baseSize * (root.vertical ? 0.82 : 0.82)
+    color: Qt.alpha(root.textColor, 0.75)
+    horizontalAlignment: Text.AlignHCenter
+    verticalAlignment: Text.AlignVCenter
+    lineHeight: root.vertical ? 0.7 : 1.0
+    lineHeightMode: Text.ProportionalHeight
+
+    Behavior on opacity {
+      enabled: !Settings.data.general.animationDisabled
+      NumberAnimation {
+        duration: root.theme.animationFast
+        easing.type: Easing.InOutQuad
+      }
+    }
+  }
+
+  // State icon centered inside battery body (shown when alternating)
+  AtmoIcon {
+    id: stateIconOverlay
+    visible: opacity > 0
+    opacity: !root.ready || (root.isMoving ? (root.showStateIcon || !root.effectiveShowPercent) : root.pluggedIn) ? 1 : 0
+    x: batteryBody.x + root.theme.pixelAlignCenter(bodyBackground.width, width)
+    y: batteryBody.y + bodyBackground.y + root.theme.pixelAlignCenter(bodyBackground.height, height)
+    icon: root.stateIcon
+    pointSize: root.theme.toOdd(root.baseSize)
+    color: Qt.alpha(root.textColor, 0.75)
+
+    Behavior on opacity {
+      enabled: !Settings.data.general.animationDisabled
+      NumberAnimation {
+        duration: root.theme.animationFast
+        easing.type: Easing.InOutQuad
+      }
+    }
+  }
+}

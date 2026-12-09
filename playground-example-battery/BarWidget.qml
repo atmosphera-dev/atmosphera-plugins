@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Modules/Bar/Widgets/Battery.qml.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import qs.Commons
+import qs.Services.Hardware
+import qs.Services.Networking
+import qs.Services.UI
+import qs.Widgets
+
+Item {
+  id: root
+
+  property ShellScreen screen
+  required property var pluginApi
+
+  readonly property bool panelOpen: pluginApi.panelOpenScreen !== null && pluginApi.panelOpenScreen === screen
+  readonly property var layout: pluginApi?.layoutFor(root)
+
+  readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
+  readonly property var widgetSettings: pluginApi.pluginSettings ?? ({})
+
+  readonly property string barPosition: layout?.barPosition ?? "none"
+  readonly property bool isBarVertical: layout?.barIsVertical ?? false
+  readonly property real capsuleHeight: layout?.capsuleHeight ?? 0
+
+  readonly property string displayMode: widgetSettings.displayMode !== undefined ? widgetSettings.displayMode : widgetMetadata.displayMode
+  readonly property bool useGraphicMode: displayMode === "graphic" || displayMode === "graphic-clean"
+
+  readonly property bool hideIfNotDetected: widgetSettings.hideIfNotDetected !== undefined ? widgetSettings.hideIfNotDetected : widgetMetadata.hideIfNotDetected
+  readonly property bool hideIfIdle: widgetSettings.hideIfIdle !== undefined ? widgetSettings.hideIfIdle : widgetMetadata.hideIfIdle
+
+  // Check if selected device is actually present/connected
+  readonly property bool isReady: BatteryService.isDeviceReady(selectedDevice)
+  readonly property bool isPresent: BatteryService.isDevicePresent(selectedDevice)
+  readonly property real percent: isReady ? BatteryService.getPercentage(selectedDevice) : -1
+  readonly property bool isCharging: isReady ? BatteryService.isCharging(selectedDevice) : false
+  readonly property bool isCharged: isReady ? BatteryService.isCharged(selectedDevice) : false
+  readonly property bool isPluggedIn: isReady ? BatteryService.isPluggedIn(selectedDevice) : false
+  readonly property bool isUnderpowered: isReady ? BatteryService.isUnderpowered(selectedDevice) : false
+  readonly property bool isLowBattery: isReady ? BatteryService.isLowBattery(selectedDevice) : false
+  readonly property bool isCriticalBattery: isReady ? BatteryService.isCriticalBattery(selectedDevice) : false
+
+  // Visibility: show if hideIfNotDetected is false, or if battery is ready
+  readonly property bool shouldShow: !hideIfNotDetected || (isReady && (hideIfIdle ? !isCharged : true))
+  readonly property string deviceNativePath: widgetSettings.deviceNativePath !== undefined ? widgetSettings.deviceNativePath : widgetMetadata.deviceNativePath
+  readonly property var selectedDevice: BatteryService.isDevicePresent(BatteryService.findDevice(deviceNativePath)) ? BatteryService.findDevice(deviceNativePath) : null
+
+  readonly property var tooltipContent: {
+    if (!isReady || !isPresent) {
+      return I18n.tr("battery.no-battery-detected");
+    }
+
+    let rows = [];
+    const isInternal = selectedDevice.isLaptopBattery;
+    if (isInternal) {
+      // Show charge percentage
+      rows.push([I18n.tr("battery.battery-level"), `${percent}%`]);
+
+      if (isUnderpowered) {
+        rows.push([I18n.tr("battery.status"), I18n.tr("battery.not-charging")]);
+      } else if (isCharging) {
+        rows.push([I18n.tr("battery.status"), I18n.tr("battery.charging")]);
+      } else if (isCharged) {
+        rows.push([I18n.tr("battery.status"), I18n.tr("battery.fully-charged")]);
+      } else {
+        rows.push([I18n.tr("battery.status"), I18n.tr("battery.on-battery")]);
+      }
+
+      let timeText = BatteryService.getTimeRemainingText(selectedDevice);
+      if (timeText) {
+        const colonIdx = timeText.indexOf(":");
+        if (colonIdx >= 0) {
+          rows.push([timeText.substring(0, colonIdx).trim(), timeText.substring(colonIdx + 1).trim()]);
+        }
+      }
+
+      let rateText = BatteryService.getRateText(selectedDevice);
+      if (!isCharged && rateText) {
+        const colonIdx = rateText.indexOf(":");
+        if (colonIdx >= 0) {
+          rows.push([rateText.substring(0, colonIdx).trim(), rateText.substring(colonIdx + 1).trim()]);
+        }
+      }
+
+      // Show battery health if supported (check actual battery, not DisplayDevice)
+      let healthDevice = selectedDevice.healthSupported ? selectedDevice : (BatteryService.laptopBatteries.length > 0 ? BatteryService.laptopBatteries[0] : null);
+      if (healthDevice && healthDevice.healthSupported) {
+        rows.push([I18n.tr("battery.battery-health"), `${Math.round(healthDevice.healthPercentage)}%`]);
+      }
+    } else if (selectedDevice) {
+      // External / Peripheral Device (Phone, Keyboard, Mouse, Gamepad, Headphone etc.)
+      let name = BatteryService.getDeviceName(selectedDevice);
+      rows.push([name, `${percent}%`]);
+    }
+
+    // If we are showing the main laptop battery, append external devices
+    if (isInternal) {
+      var external = BatteryService.bluetoothBatteries;
+      if (external.length > 0) {
+        if (rows.length > 0) {
+          rows.push(["---", "---"]); // Separator
+        }
+        for (var j = 0; j < external.length; j++) {
+          var dev = external[j];
+          var dName = BatteryService.getDeviceName(dev);
+          var dPct = BatteryService.getPercentage(dev);
+          rows.push([dName, `${dPct}%`]);
+        }
+      }
+    }
+
+    return rows;
+  }
+
+  visible: shouldShow
+  opacity: shouldShow ? 1.0 : 0.0
+
+  implicitWidth: useGraphicMode ? capsule.width : pill.width
+  implicitHeight: useGraphicMode ? capsule.height : pill.height
+
+  // ==================== GRAPHIC MODE ====================
+
+  // Capsule background (graphic mode only)
+  Rectangle {
+    id: capsule
+    visible: root.useGraphicMode
+    anchors.centerIn: nBattery
+    width: root.isBarVertical ? root.capsuleHeight : nBattery.width + root.pluginApi.theme.margin2S
+    height: root.isBarVertical ? nBattery.height + root.pluginApi.theme.margin2S : root.capsuleHeight
+    radius: Math.min(root.pluginApi.theme.radiusL, width / 2)
+    color: graphicMouseArea.containsMouse ? root.pluginApi.theme.mHover : root.pluginApi.theme.capsuleColor
+    border.color: root.pluginApi.theme.capsuleBorderColor
+    border.width: root.layout?.capsuleBorderWidth ?? 0
+
+    Behavior on color {
+      enabled: !root.pluginApi.theme.isTransitioning
+      ColorAnimation {
+        duration: root.pluginApi.theme.animationFast
+        easing.type: Easing.InOutQuad
+      }
+    }
+  }
+
+  BatteryGraphic {
+    id: nBattery
+    theme: root.pluginApi.theme
+    visible: root.useGraphicMode
+    anchors.centerIn: parent
+    baseSize: root.capsuleHeight > 0 ? (root.layout.barHeight / root.capsuleHeight) * root.pluginApi.theme.fontSizeXXS : root.pluginApi.theme.fontSizeXXS
+    showPercentageText: root.displayMode !== "graphic-clean"
+    vertical: root.isBarVertical
+    percentage: root.percent
+    ready: root.isReady
+    charging: root.isCharging
+    pluggedIn: root.isPluggedIn
+    charged: root.isCharged
+    low: root.isLowBattery
+    critical: root.isCriticalBattery
+    baseColor: graphicMouseArea.containsMouse ? root.pluginApi.theme.mOnHover : root.pluginApi.theme.mOnSurface
+    textColor: graphicMouseArea.containsMouse ? root.pluginApi.theme.mHover : root.pluginApi.theme.mSurface
+  }
+
+  MouseArea {
+    id: graphicMouseArea
+    visible: root.useGraphicMode
+    anchors.fill: parent
+    hoverEnabled: true
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    cursorShape: Qt.PointingHandCursor
+    onEntered: {
+      if (!root.panelOpen && root.tooltipContent) {
+        root.pluginApi?.showTooltip(root, root.tooltipContent);
+        tooltipRefreshTimer.start();
+      }
+    }
+    onExited: {
+      tooltipRefreshTimer.stop();
+      root.pluginApi?.hideTooltip(root);
+    }
+    onClicked: mouse => {
+      root.pluginApi?.hideTooltip(root);
+      if (mouse.button === Qt.RightButton) {
+        root.pluginApi?.showContextMenu(nBattery, []);
+      } else {
+        toggleBatteryPanel();
+      }
+    }
+  }
+
+  Timer {
+    id: tooltipRefreshTimer
+    interval: 1000
+    repeat: true
+    onTriggered: {
+      if (graphicMouseArea.containsMouse) {
+        root.pluginApi?.updateTooltip(root, root.tooltipContent);
+      }
+    }
+  }
+
+  // ==================== ICON MODE ====================
+
+  BarPill {
+    id: pill
+    tooltipApi: root.pluginApi
+    barLayout: root.layout
+    visible: !root.useGraphicMode
+    screen: root.screen
+    oppositeDirection: root.layout?.pillOppositeDirection ?? false
+    icon: BatteryService.getIcon(root.percent, root.isCharging, root.isPluggedIn, root.isReady)
+    text: root.isReady ? root.percent : "-"
+    suffix: "%"
+    autoHide: false
+    forceOpen: root.isReady && root.displayMode === "icon-always"
+    forceClose: root.displayMode === "icon-only" || !root.isReady
+    customBackgroundColor: root.isCharging ? root.pluginApi.theme.mPrimary : ((root.isLowBattery || root.isCriticalBattery) ? root.pluginApi.theme.mError : "transparent")
+    customTextIconColor: root.isCharging ? root.pluginApi.theme.mOnPrimary : ((root.isLowBattery || root.isCriticalBattery) ? root.pluginApi.theme.mOnError : "transparent")
+    tooltipText: !root.panelOpen ? root.tooltipContent : ""
+    onClicked: toggleBatteryPanel()
+    onRightClicked: root.pluginApi?.showContextMenu(pill, [])
+  }
+
+  // ==================== SHARED ====================
+
+  function toggleBatteryPanel() {
+    root.pluginApi.togglePanel(root.screen, root);
+  }
+}

@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Modules/Panels/Settings/Bar/WidgetSettings/BatterySettings.qml.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import qs.Commons
+import qs.Services.Hardware
+import qs.Widgets
+
+ColumnLayout {
+  id: root
+  spacing: root.pluginApi.theme.marginM
+
+
+  required property var pluginApi
+  readonly property var widgetData: pluginApi.pluginSettings ?? ({})
+  readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
+
+  // Local state
+  property string valueDisplayMode: widgetData.displayMode !== undefined ? widgetData.displayMode : widgetMetadata.displayMode
+  property string valueDeviceNativePath: widgetData.deviceNativePath !== undefined ? widgetData.deviceNativePath : widgetMetadata.deviceNativePath
+  property bool valueShowPowerProfiles: widgetData.showPowerProfiles !== undefined ? widgetData.showPowerProfiles : widgetMetadata.showPowerProfiles
+  property bool valueShowAtmospheraPerformance: widgetData.showAtmospheraPerformance !== undefined ? widgetData.showAtmospheraPerformance : widgetMetadata.showAtmospheraPerformance
+  property bool valueHideIfNotDetected: widgetData.hideIfNotDetected !== undefined ? widgetData.hideIfNotDetected : widgetMetadata.hideIfNotDetected
+  property bool valueHideIfIdle: widgetData.hideIfIdle !== undefined ? widgetData.hideIfIdle : widgetMetadata.hideIfIdle
+
+  function saveSettings(fields) {
+    for (const key of Object.keys(fields ?? {}))
+      pluginApi.field(key)?.set(fields[key]);
+  }
+
+  NComboBox {
+    id: deviceComboBox
+    Layout.fillWidth: true
+    label: I18n.tr("bar.battery.device-label")
+    description: I18n.tr("bar.battery.device-description")
+    minimumWidth: 240
+    model: BatteryService.deviceModel
+    currentKey: root.valueDeviceNativePath
+    onSelected: key => {
+      root.valueDeviceNativePath = key;
+      saveSettings({deviceNativePath: root.valueDeviceNativePath});
+    }
+    defaultValue: widgetMetadata.deviceNativePath
+  }
+
+  NComboBox {
+    Layout.fillWidth: true
+    label: I18n.tr("common.display-mode")
+    description: I18n.tr("bar.battery.display-mode-description")
+    minimumWidth: 240
+    model: [
+      {
+        "key": "graphic",
+        "name": I18n.tr("bar.battery.display-mode-graphic")
+      },
+      {
+        "key": "graphic-clean",
+        "name": I18n.tr("bar.battery.display-mode-graphic-clean")
+      },
+      {
+        "key": "icon-hover",
+        "name": I18n.tr("bar.battery.display-mode-icon-hover")
+      },
+      {
+        "key": "icon-always",
+        "name": I18n.tr("bar.battery.display-mode-icon-always")
+      },
+      {
+        "key": "icon-only",
+        "name": I18n.tr("bar.battery.display-mode-icon-only")
+      }
+    ]
+    currentKey: root.valueDisplayMode
+    onSelected: key => {
+      root.valueDisplayMode = key;
+      saveSettings({displayMode: root.valueDisplayMode});
+    }
+    defaultValue: widgetMetadata.displayMode
+  }
+
+  NToggle {
+    label: I18n.tr("bar.battery.hide-if-not-detected-label")
+    description: I18n.tr("bar.battery.hide-if-not-detected-description")
+    checked: valueHideIfNotDetected
+    onToggled: checked => {
+      valueHideIfNotDetected = checked;
+      saveSettings({hideIfNotDetected: valueHideIfNotDetected});
+    }
+    defaultValue: widgetMetadata.hideIfNotDetected
+  }
+
+  NToggle {
+    label: I18n.tr("bar.battery.hide-if-idle-label")
+    description: I18n.tr("bar.battery.hide-if-idle-description")
+    checked: valueHideIfIdle
+    onToggled: checked => {
+      valueHideIfIdle = checked;
+      saveSettings({hideIfIdle: valueHideIfIdle});
+    }
+    defaultValue: widgetMetadata.hideIfIdle
+  }
+
+  NDivider {
+    Layout.fillWidth: true
+  }
+
+  NToggle {
+    label: I18n.tr("bar.battery.show-power-profile-label")
+    description: I18n.tr("bar.battery.show-power-profile-description")
+    checked: valueShowPowerProfiles
+    onToggled: checked => {
+      valueShowPowerProfiles = checked;
+      saveSettings({showPowerProfiles: valueShowPowerProfiles});
+    }
+    defaultValue: widgetMetadata.showPowerProfiles
+  }
+
+  NToggle {
+    label: I18n.tr("bar.battery.show-atmosphera-performance-label")
+    description: I18n.tr("bar.battery.show-atmosphera-performance-description")
+    checked: valueShowAtmospheraPerformance
+    onToggled: checked => {
+      valueShowAtmospheraPerformance = checked;
+      saveSettings({showAtmospheraPerformance: valueShowAtmospheraPerformance});
+    }
+    defaultValue: widgetMetadata.showAtmospheraPerformance
+  }
+}
