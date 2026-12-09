@@ -69,12 +69,15 @@
     function geometry() {
       const win = window();
       const boxes = {};
-      for (const region of ["Workspace", "EditorPane", "TitleBand", "TopBar", "LeftBar", "Canvas", "RightBar", "BottomBar"]) {
+      for (const region of ["Workspace", "EditorPane", "TitleBand", "TopBar", "LeftBar", "Canvas", "NoticeStrip", "RightBar", "BottomBar"]) {
         const item = find(win?.contentItem, "playground" + region);
         if (!item) return "{}";
         const point = item.mapToItem(win.contentItem, 0, 0);
         boxes[region] = [point.x, point.y, item.width, item.height];
       }
+      const center = find(win.contentItem, "playgroundCanvas").parent;
+      const point = center.mapToItem(win.contentItem, 0, 0);
+      boxes.CenterColumn = [point.x, point.y, center.width, center.height];
       return JSON.stringify(boxes);
     }
     function readiness() {
@@ -589,6 +592,7 @@
       const canvas = editorFixture.find(workspace, "playgroundCanvas");
       const pill = editorFixture.find(content, "playgroundPill");
       const reset = editorFixture.find(content, "playgroundReset");
+      const close = editorFixture.find(content, "playgroundClose");
       function box(item) {
         const p = item.mapToItem(content, 0, 0);
         return [p.x, p.y, item.width, item.height];
@@ -601,12 +605,15 @@
           islands.push({id: island.hostId, edge: island.edge, index: island.localIndex, box: box(island),
             loaded: island.attempt.status === "loaded", selected: island.selected, ring: ring.visible,
             manual: island["manualPosition"] ? [island.manualPosition.x, island.manualPosition.y] : null,
+            saved: island["savedPosition"] ?? null,
             source: String(piece?.sourceFile ?? "")});
         }
       return JSON.stringify({canvas: box(canvas), pill: pill ? box(pill) : null, reset: box(reset), islands,
+        close: box(close), closeHovered: !!close["hovered"],
+        plugins: win.workspacePlugins.map(row => row.pluginId),
         resetHovered: !!reset["hovered"],
         resetColor: String(reset["foreground"] ?? reset["backgroundColor"]), textColor: String(workspace.theme.mOnSurface),
-        radial: !!editorFixture.find(canvas, "playgroundCanvasLight"), opened: win.openedFile?.file ?? ""});
+        radial: !!editorFixture.find(canvas.parent, "playgroundCanvasLight"), opened: win.openedFile?.file ?? ""});
     }
     function workspaceBoundsUnits(): string {
       const canvas = editorFixture.find(editorFixture.window()?.contentItem, "playgroundWorkspace");

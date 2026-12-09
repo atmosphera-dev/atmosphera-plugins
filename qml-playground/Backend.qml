@@ -5,6 +5,7 @@ import "Repository.js" as Repository
 import "Preview.js" as Preview
 import "EditorFiles.js" as EditorFiles
 import "editor/LibraryFeedback.js" as LibraryFeedback
+import "editor/WorkspaceState.js" as WorkspaceState
 
 Item {
   id: root
@@ -24,6 +25,9 @@ Item {
   property var _repository: null
   property var _selection: ({})
   property var _upstream: ({})
+  property var _workspace: ({keys: [], positions: {}})
+  readonly property var workspaceKeys: _workspace.keys
+  readonly property var workspacePositions: _workspace.positions
   property var _alerts: ({})
   property var _draftAlerts: ({})
   property int _draftConflictSequence: 0
@@ -134,6 +138,7 @@ Item {
       return;
     }
     const state = pluginApi.state || {};
+    _workspace = WorkspaceState.reconcile(state._workspace, _editorKeys());
     _upstream = Object.assign({}, state._upstream);
     const selection = {};
     for (const key of Object.keys(state)) {
@@ -144,6 +149,9 @@ Item {
     _repository = Repository.open(_run, _fs, pluginApi.dataDir);
     _repository.init().then(() => Promise.all(Object.keys(selection).filter(_eligible).map(key =>
       root._operation(key, repo => root._restore(key, repo), true)))).then(() => {
+      root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys());
+      if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
+        root._persist();
       root.ready = true;
       root._drainAll();
     }, error => {
@@ -159,8 +167,33 @@ Item {
   }
 
   function _persist() {
-    pluginApi.state = Object.assign({}, _selection, {_upstream});
+    pluginApi.state = Object.assign({}, _selection, {_upstream, _workspace});
     pluginApi.saveState();
+  }
+
+  function _editorKeys() {
+    return editorPlugins().map(row => row.pluginId);
+  }
+
+  function setWorkspaceKeys(keys) {
+    if (!ready)
+      return false;
+    const next = WorkspaceState.reconcile({keys, positions: workspacePositions}, _editorKeys());
+    if (next.keys.length === workspaceKeys.length && next.keys.every((key, index) => key === workspaceKeys[index]))
+      return false;
+    _workspace = next;
+    _persist();
+    return true;
+  }
+
+  function rememberWorkspacePosition(id, point, workArea) {
+    if (!ready)
+      return;
+    const next = WorkspaceState.prunePositions(WorkspaceState.positionsToState({[id]: point}, workArea), workspaceKeys);
+    if (!next[id])
+      return;
+    _workspace = {keys: workspaceKeys, positions: Object.assign({}, workspacePositions, next)};
+    _persist();
   }
 
   function _setSelection(key, path, meta) {

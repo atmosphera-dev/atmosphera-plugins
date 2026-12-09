@@ -4,6 +4,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import "../Preview.js" as Preview
+import "WorkspaceState.js" as WorkspaceState
 
 Rectangle {
   id: root
@@ -15,13 +16,17 @@ Rectangle {
   required property var stagePreview
   required property var previewCurrent
   required property var openedFile
+  required property var selection
+  required property var savedPositions
   property var frames: new Map()
+  readonly property var orderedFrames: WorkspaceState.seatOrder(selection, frames)
   property var noticeAttempts: new Map()
   readonly property string previewNotice: Preview.noticeFor(noticeAttempts)
   readonly property var tickets: new Map()
   readonly property var pending: new Map()
   signal fileRequested(string key, string file)
   signal feedbackReady(string key, var feedback)
+  signal positionCommitted(string hostId, point position, rect workArea)
   readonly property real uiScale: theme.uiScaleRatio
   readonly property real horizontalBarSize: 31 * uiScale
   readonly property real verticalBarSize: 33 * uiScale
@@ -30,7 +35,7 @@ Rectangle {
   color: theme.mSurfaceVariant
 
   function lanes() {
-    return {top: topLane, bottom: bottomLane, left: leftLane, right: rightLane, "": centerLane};
+    return {top: topLane, bottom: bottomLane, left: leftLane, right: rightLane, "": centerPlacement};
   }
 
   function reviseFrames(plugin) {
@@ -48,7 +53,8 @@ Rectangle {
       }
       if (existing)
         retireFrame(existing);
-      const item = island.createObject(byEdge[part.edge], {pluginKey: key, pluginName: plugin.name,
+      const lane = byEdge[part.edge];
+      const item = island.createObject(lane.parent, {placement: lane, pluginKey: key, pluginName: plugin.name,
         role: part.role, edge: part.edge, file: part.file});
       if (item)
         next.set(id, item);
@@ -56,21 +62,7 @@ Rectangle {
     for (const item of remaining.values())
       retireFrame(item);
     frames = new Map(frames).set(key, next);
-    reindex();
     return next;
-  }
-
-  function reindex() {
-    const counts = {};
-    for (const neighbors of frames.values()) {
-      for (const item of neighbors.values()) {
-        item.localIndex = counts[item.edge] ?? 0;
-        counts[item.edge] = item.localIndex + 1;
-      }
-    }
-    for (const neighbors of frames.values())
-      for (const item of neighbors.values())
-        item.localCount = counts[item.edge];
   }
 
   function retireFrame(item) {
@@ -153,7 +145,6 @@ Rectangle {
     if (old)
       for (const item of old.values())
         retireFrame(item);
-    reindex();
   }
 
   function clear() {
@@ -181,11 +172,12 @@ Rectangle {
       thickness: vertical ? root.verticalBarSize : root.horizontalBarSize
       workArea: Qt.rect(0, 0, centerLane.width, centerLane.height)
       movementPlane: bar ? null : centerLane
-      placement: bar ? null : centerPlacement
+      savedPosition: root.savedPositions?.[hostId] ?? null
       width: Math.min(implicitWidth, centerLane.width)
       height: Math.min(implicitHeight, centerLane.height)
       selected: root.openedFile?.key === pluginKey && root.openedFile?.file === file
       onActivated: (plugin, path) => root.fileRequested(plugin, path)
+      onPositionCommitted: position => root.positionCommitted(hostId, position, workArea)
       onAttemptChanged: root.refreshFeedback(pluginKey)
       onPreviewNoticeChanged: {
         if (visible)
@@ -217,9 +209,10 @@ Rectangle {
         Layout.preferredHeight: root.horizontalBarSize
         clip: true
 
-        Row {
+        IslandPlacement {
           id: topLane
-          anchors.centerIn: parent
+          edge: "top"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
@@ -230,9 +223,10 @@ Rectangle {
         Layout.preferredWidth: root.verticalBarSize
         clip: true
 
-        Column {
+        IslandPlacement {
           id: leftLane
-          anchors.centerIn: parent
+          edge: "left"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
@@ -337,6 +331,8 @@ Rectangle {
 
           IslandPlacement {
             id: centerPlacement
+            edge: ""
+            orderedFrames: root.orderedFrames
             spacing: root.theme.marginS
           }
         }
@@ -348,9 +344,10 @@ Rectangle {
         Layout.preferredWidth: root.verticalBarSize
         clip: true
 
-        Column {
+        IslandPlacement {
           id: rightLane
-          anchors.centerIn: parent
+          edge: "right"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
@@ -362,9 +359,10 @@ Rectangle {
         Layout.preferredHeight: root.horizontalBarSize
         clip: true
 
-        Row {
+        IslandPlacement {
           id: bottomLane
-          anchors.centerIn: parent
+          edge: "bottom"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
