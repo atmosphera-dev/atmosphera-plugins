@@ -231,6 +231,9 @@ def run(args):
             examples.stage(profile, catalog, args.catalog)
     else:
         seed(profile, catalog, keys, preview=preview, live_preview=live, workspace=args.case in ("workspace", "focus"))
+        if args.picker_previews:
+            missing = picker_preview_path(profile, keys[NAMES[0]], "playground-test-renderer")
+            missing.unlink()
     seed_editor_preferences(profile)
     owner = keys[NAMES[0]]
     if args.installed_version_label:
@@ -510,7 +513,10 @@ def run(args):
     library_failures = None
     with launch(log) as first_pid:
         cold_ready(log)
-        if args.case == "examples":
+        if args.picker_previews:
+            fullscreen_editor()
+            check_picker_previews(call, probe_json, log, profile, owner)
+        elif args.case == "examples":
             missing_examples, installed = (example_seed if args.example_seed else
                                           examples.check_catalog(profile, owner, args.catalog, args.example, call, until,
                                               fullscreen_settings, lambda name, win: capture(name, win, "Atmosphera"), fixture_input))
@@ -802,6 +808,28 @@ def focus_pill_from_pointer(probe_json):
     return until(lambda: (data := probe_json("focusTrace")) and data["pillFocus"] and data["pillVisual"]
                  and data["pillIcon"] and not data["pillHover"] and data,
                  "Shift+Tab did not expose the first pill's remove action")
+
+
+def picker_preview_path(profile, owner, plugin):
+    prefix = owner.split(":", 1)[0]
+    return profile / "config" / "plugins" / f"{prefix}:{plugin}" / "1.0.0" / "preview.png"
+
+
+def check_picker_previews(call, probe_json, log, profile, owner):
+    require(call("m9Editor", "openPicker") == "true", "could not open + picker")
+    rows = until(lambda: (rows := probe_json("pickerPreviews")) and len(rows) == 2
+                 and rows[0].get("status") == 1 and rows, "real picker preview never reached Image.Ready")
+    print(f"PICKER PREVIEWS {json.dumps(rows)}")
+    clock, missing = rows
+    expected = picker_preview_path(profile, owner, "playground-example-clock")
+    require(clock["name"] == "Zebra Clock" and "%3A" in clock["source"]
+            and Path(unquote(urlsplit(clock["source"]).path)) == expected and not clock["placeholder"],
+            f"present preview did not reach Image.Ready from a source-qualified path: {clock}")
+    require(missing == {"name": "Amber Renderer", "source": "", "status": 0, "placeholder": True},
+            f"missing preview bound an image source or didn't show the placeholder: {missing}")
+    require(not any("AddPluginWindow.qml" in line and "Cannot open" in line for line in log.read_text().splitlines()),
+            "picker attempted to open a missing preview")
+    print("PASS picker previews: real PNG on a colon path; visible placeholder and no image request for missing preview")
 
 
 def check_focus_pair(call, probe_json, windows, win):
@@ -1889,6 +1917,7 @@ def main():
     parser.add_argument("--clock-highlight", action="store_true", help="verify real Clock source hover, diagnostics and unmarked Apply")
     parser.add_argument("--undo-redo", action="store_true", help="verify Clock Undo and Redo with real toolbar input")
     parser.add_argument("--compositor-reopen", action="store_true", help="close and reopen the Clock workspace through niri")
+    parser.add_argument("--picker-previews", action="store_true", help="verify a real preview and a missing preview in the picker")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
     parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
@@ -1910,6 +1939,8 @@ def main():
         parser.error("--undo-redo requires an examples run with Clock and no --example-record")
     if args.compositor_reopen and (args.case != "examples" or args.example != "clock" or args.example_record or args.capture):
         parser.error("--compositor-reopen requires an examples run with Clock, no --example-record and no --capture")
+    if args.picker_previews and (args.case != "window" or args.expect != "green" or args.capture):
+        parser.error("--picker-previews requires a green window run without --capture")
     if args.installed_version_label and (args.case != "examples" or not args.example_seed):
         parser.error("--installed-version-label requires an examples run with --example-seed")
     if (args.example_preview_warning or args.example_diagnostics) and (args.case != "examples" or args.example == "clock" or args.example_record):

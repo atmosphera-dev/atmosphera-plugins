@@ -606,7 +606,7 @@ Item {
       return Object.assign(row, {
         enabled: Registry.isPluginEnabled(key),
         example: id === "playground-example-clock" || id === "playground-example-weather",
-        preview: "file://" + installed.split("/").map(part => encodeURIComponent(part)).join("/") + "/preview.png"
+        previewDirectory: installed || ""
       });
     }).sort((a, b) => Number(b.example) - Number(a.example) || a.name.localeCompare(b.name));
   }
