@@ -20,7 +20,8 @@ Item {
     Editor.CodeEditor {
       anchors.fill: parent
       theme: fixture.theme
-      document: ({request: Documents.issueTabToken(), file: "module.js", text: fixture.text})
+      readonly property var tab: ({request: Documents.issueTabToken(), file: "module.js", text: fixture.text})
+      documentState: ({tabs: [tab], active: tab.request})
       diagnostic: ({line: 22})
     }
   }

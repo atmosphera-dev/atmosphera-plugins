@@ -5,14 +5,21 @@ import QtQuick.Layouts
 import Quickshell
 import "Documents.js" as Documents
 import "Drafts.js" as Drafts
+import "WindowTitle.js" as WindowTitle
 import "../EditorFiles.js" as EditorFiles
 
 FloatingWindow {
   id: root
 
   required property var theme
+  required property var manifest
   required property var tr
   required property var installedPlugins
+  required property bool workspaceReady
+  required property var workspaceKeys
+  required property var workspacePositions
+  required property var setWorkspaceKeys
+  required property var rememberPosition
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
@@ -49,6 +56,9 @@ FloatingWindow {
   implicitHeight: 900 * scale
   minimumSize: Qt.size(720 * scale, 480 * scale)
   color: theme.mSurface
+  Component.onCompleted: syncWorkspacePlugins()
+  onWorkspaceReadyChanged: if (workspaceReady) syncWorkspacePlugins()
+  onWorkspaceKeysChanged: if (workspaceReady) syncWorkspacePlugins()
   onVisibleChanged: {
     if (!visible) {
       picker.closePicker();
@@ -77,22 +87,35 @@ FloatingWindow {
   }
 
   function addPlugin(plugin) {
-    if (workspacePlugins.some(row => row.pluginId === plugin.pluginId))
-      return false;
-    const owner = Object.assign({}, plugin);
-    workspacePlugins = workspacePlugins.concat([owner]);
-    if (visible)
-      refreshDraft(owner.pluginId);
-    return true;
+    return setWorkspaceKeys(workspaceKeys.concat([plugin.pluginId]));
   }
 
-  function removePlugin(pluginId) {
+  function discardWorkspaceViews(pluginId) {
     if (fileList?.request.owner.pluginId === pluginId)
       closeFiles();
     workspace.remove(pluginId);
     draftReads.delete(pluginId);
     documents = Documents.removePlugin(documents, pluginId);
-    workspacePlugins = workspacePlugins.filter(row => row.pluginId !== pluginId);
+  }
+
+  function syncWorkspacePlugins() {
+    if (!workspaceReady)
+      return;
+    const previous = new Map(workspacePlugins.map(row => [row.pluginId, row]));
+    const installed = new Map(installedPlugins().map(row => [row.pluginId, row]));
+    const next = workspaceKeys.map(key => previous.get(key) || installed.get(key)).filter(Boolean);
+    const keys = new Set(next.map(row => row.pluginId));
+    for (const key of previous.keys())
+      if (!keys.has(key))
+        discardWorkspaceViews(key);
+    workspacePlugins = next;
+    for (const row of next)
+      if (!previous.has(row.pluginId))
+        refreshDraft(row.pluginId);
+  }
+
+  function removePlugin(pluginId) {
+    setWorkspaceKeys(workspaceKeys.filter(key => key !== pluginId));
   }
 
   function resetWorkspace() {
@@ -100,7 +123,7 @@ FloatingWindow {
     draftReads.clear();
     workspace.clear();
     documents = Documents.empty();
-    workspacePlugins = [];
+    setWorkspaceKeys([]);
   }
 
   function workspacePlugin(key) {
@@ -332,11 +355,26 @@ FloatingWindow {
       Layout.rightMargin: root.theme.marginL
       spacing: root.theme.marginL
 
-      Text {
-        text: root.title
-        color: root.theme.mOnSurface
-        font.pixelSize: 16 * root.scale
-        font.weight: root.theme.fontWeightSemiBold
+      RowLayout {
+        spacing: root.theme.marginS
+
+        Text {
+          objectName: "playgroundTitle"
+          text: root.title
+          color: root.theme.mOnSurface
+          font.pixelSize: 16 * root.scale
+          font.weight: root.theme.fontWeightSemiBold
+        }
+
+        Text {
+          objectName: "playgroundVersion"
+          text: WindowTitle.versionLabel(root.manifest)
+          visible: text.length > 0
+          color: root.theme.mOnSurfaceVariant
+          font.pixelSize: root.theme.fontSizeS
+          Accessible.role: Accessible.StaticText
+          Accessible.name: root.tr("editor.version", {version: root.manifest?.version ?? ""})
+        }
       }
 
       Flickable {
@@ -373,6 +411,7 @@ FloatingWindow {
             iconName: "plus"
             label: root.tr("editor.picker")
             rounded: true
+            enabled: root.workspaceReady
             onClicked: picker.open(root.installedPlugins(), root.workspacePlugins)
           }
         }
@@ -417,6 +456,7 @@ FloatingWindow {
       }
 
       WindowIconButton {
+        objectName: "playgroundClose"
         theme: root.theme
         iconName: "x"
         label: root.tr("editor.close")
@@ -444,6 +484,10 @@ FloatingWindow {
         stagePreview: root.stagePreview
         previewCurrent: root.previewCurrent
         openedFile: root.openedFile
+        highlightLocation: editorPane.highlightLocation
+        selection: root.workspaceKeys
+        savedPositions: root.workspacePositions
+        onPositionCommitted: (id, position, area) => root.rememberPosition(id, position, area)
         onFileRequested: (key, file) => root.openFile(key, file)
         onFeedbackReady: (key, feedback) => root.previewFeedback(key, feedback)
         Layout.fillWidth: true
@@ -466,8 +510,7 @@ FloatingWindow {
         libraryActions: root.libraryActions
         conflictActions: root.conflictActions
         detachedFeedback: root.detachedFeedback
-        tabs: root.documents.tabs
-        openedIndex: root.openedIndex
+        documentState: root.documents
         fileList: root.fileList
         isDirty: tab => Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: Drafts.status(root.openedDraft)

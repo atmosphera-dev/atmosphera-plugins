@@ -1,8 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import "../Preview.js" as Preview
+import "WorkspaceState.js" as WorkspaceState
 
 Rectangle {
   id: root
@@ -14,12 +16,18 @@ Rectangle {
   required property var stagePreview
   required property var previewCurrent
   required property var openedFile
+  property string highlightLocation: ""
+  required property var selection
+  required property var savedPositions
   property var frames: new Map()
-  readonly property var previewNotices: Preview.noticeRows(frames)
+  readonly property var orderedFrames: WorkspaceState.seatOrder(selection, frames)
+  property var noticeAttempts: new Map()
+  readonly property string previewNotice: Preview.noticeFor(noticeAttempts)
   readonly property var tickets: new Map()
   readonly property var pending: new Map()
   signal fileRequested(string key, string file)
   signal feedbackReady(string key, var feedback)
+  signal positionCommitted(string hostId, point position, rect workArea)
   readonly property real uiScale: theme.uiScaleRatio
   readonly property real horizontalBarSize: 31 * uiScale
   readonly property real verticalBarSize: 33 * uiScale
@@ -28,7 +36,7 @@ Rectangle {
   color: theme.mSurfaceVariant
 
   function lanes() {
-    return {top: topLane, bottom: bottomLane, left: leftLane, right: rightLane, "": centerLane};
+    return {top: topLane, bottom: bottomLane, left: leftLane, right: rightLane, "": centerPlacement};
   }
 
   function reviseFrames(plugin) {
@@ -46,7 +54,8 @@ Rectangle {
       }
       if (existing)
         retireFrame(existing);
-      const item = island.createObject(byEdge[part.edge], {pluginKey: key, pluginName: plugin.name,
+      const lane = byEdge[part.edge];
+      const item = island.createObject(lane.parent, {placement: lane, pluginKey: key, pluginName: plugin.name,
         role: part.role, edge: part.edge, file: part.file});
       if (item)
         next.set(id, item);
@@ -54,26 +63,13 @@ Rectangle {
     for (const item of remaining.values())
       retireFrame(item);
     frames = new Map(frames).set(key, next);
-    reindex();
     return next;
   }
 
-  function reindex() {
-    const counts = {};
-    for (const neighbors of frames.values()) {
-      for (const item of neighbors.values()) {
-        item.localIndex = counts[item.edge] ?? 0;
-        counts[item.edge] = item.localIndex + 1;
-      }
-    }
-    for (const neighbors of frames.values())
-      for (const item of neighbors.values())
-        item.localCount = counts[item.edge];
-  }
-
   function retireFrame(item) {
-    item.release();
     item.visible = false;
+    noticeAttempts = Preview.updateNotices(noticeAttempts, item.hostId, null);
+    item.release();
     item.destroy();
   }
 
@@ -150,7 +146,6 @@ Rectangle {
     if (old)
       for (const item of old.values())
         retireFrame(item);
-    reindex();
   }
 
   function clear() {
@@ -176,18 +171,26 @@ Rectangle {
       tr: root.tr
       surfaceOwner: root
       thickness: vertical ? root.verticalBarSize : root.horizontalBarSize
-      workArea: Qt.rect(0, 0, canvas.width, canvas.height)
+      workArea: Qt.rect(0, 0, centerLane.width, centerLane.height)
       movementPlane: bar ? null : centerLane
-      placement: bar ? null : centerPlacement
-      width: Math.min(implicitWidth, canvas.width)
-      height: Math.min(implicitHeight, canvas.height)
+      savedPosition: root.savedPositions?.[hostId] ?? null
+      width: Math.min(implicitWidth, centerLane.width)
+      height: Math.min(implicitHeight, centerLane.height)
       selected: root.openedFile?.key === pluginKey && root.openedFile?.file === file
+      highlightLocation: root.openedFile?.key === pluginKey ? root.highlightLocation : ""
       onActivated: (plugin, path) => root.fileRequested(plugin, path)
+      onPositionCommitted: position => root.positionCommitted(hostId, position, workArea)
       onAttemptChanged: root.refreshFeedback(pluginKey)
+      onPreviewNoticeChanged: {
+        if (visible)
+          root.noticeAttempts = Preview.updateNotices(root.noticeAttempts, hostId,
+            previewNotice ? {pluginName, file, text: previewNotice} : null);
+      }
     }
   }
 
   Rectangle {
+    id: previewFrame
     anchors.fill: parent
     anchors.margins: root.inset
     radius: root.theme.radiusL
@@ -208,9 +211,10 @@ Rectangle {
         Layout.preferredHeight: root.horizontalBarSize
         clip: true
 
-        Row {
+        IslandPlacement {
           id: topLane
-          anchors.centerIn: parent
+          edge: "top"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
@@ -221,16 +225,16 @@ Rectangle {
         Layout.preferredWidth: root.verticalBarSize
         clip: true
 
-        Column {
+        IslandPlacement {
           id: leftLane
-          anchors.centerIn: parent
+          edge: "left"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
 
       Item {
         id: canvas
-        objectName: "playgroundCanvas"
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
@@ -261,12 +265,76 @@ Rectangle {
           }
         }
 
+        // Reserve the line even when empty. Neither the message length nor
+        // its presence participates in the preview lanes' geometry.
+        Item {
+          id: noticeStrip
+          objectName: "playgroundNoticeStrip"
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: noticeFont.height + 2 * root.theme.marginXS
+
+          FontMetrics {
+            id: noticeFont
+            font: noticeLabel.font
+          }
+
+          Text {
+            id: noticeLabel
+            objectName: "playgroundNoticeLabel"
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: root.theme.marginS
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.previewNotice
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: root.theme.mOnSurfaceVariant
+            font.pixelSize: root.theme.fontSizeS
+          }
+
+          HoverHandler { id: noticeHover }
+
+          Controls.ToolTip {
+            id: noticeTooltip
+            objectName: "playgroundNoticeTooltip"
+            // Open above the entire frame, including its top bar lane.
+            parent: previewFrame
+            topMargin: -1
+            text: noticeLabel.text
+            visible: noticeHover.hovered && !!text
+            width: Math.min(implicitWidth, previewFrame.width)
+            padding: root.theme.marginS
+            contentItem: Text {
+              text: noticeTooltip.text
+              textFormat: Text.PlainText
+              wrapMode: Text.Wrap
+              color: root.theme.mOnSurface
+              font: noticeLabel.font
+            }
+            background: Rectangle {
+              color: root.theme.mSurface
+              radius: root.theme.radiusS
+              border.color: root.theme.mOutline
+              border.width: root.theme.borderS
+            }
+          }
+        }
+
         Item {
           id: centerLane
-          anchors.fill: parent
+          objectName: "playgroundCanvas"
+          anchors.top: noticeStrip.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          clip: true
 
           IslandPlacement {
             id: centerPlacement
+            edge: ""
+            orderedFrames: root.orderedFrames
             spacing: root.theme.marginS
           }
         }
@@ -278,9 +346,10 @@ Rectangle {
         Layout.preferredWidth: root.verticalBarSize
         clip: true
 
-        Column {
+        IslandPlacement {
           id: rightLane
-          anchors.centerIn: parent
+          edge: "right"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
@@ -292,39 +361,14 @@ Rectangle {
         Layout.preferredHeight: root.horizontalBarSize
         clip: true
 
-        Row {
+        IslandPlacement {
           id: bottomLane
-          anchors.centerIn: parent
+          edge: "bottom"
+          orderedFrames: root.orderedFrames
           spacing: root.theme.marginS
         }
       }
 
-      // Notices share a dedicated row, not a view's content box or bar lane.
-      ColumnLayout {
-        visible: root.previewNotices.length > 0
-        Layout.columnSpan: 3
-        Layout.fillWidth: true
-        Layout.minimumWidth: 0
-        Layout.leftMargin: root.theme.marginM
-        Layout.rightMargin: root.theme.marginM
-        Layout.topMargin: root.theme.marginXS
-        Layout.bottomMargin: root.theme.marginS
-        spacing: root.theme.marginXS
-
-        Repeater {
-          model: root.previewNotices
-          delegate: Text {
-            required property string modelData
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            text: modelData
-            textFormat: Text.PlainText
-            wrapMode: Text.Wrap
-            color: root.theme.mOnSurfaceVariant
-            font.pixelSize: root.theme.fontSizeS
-          }
-        }
-      }
     }
   }
 }

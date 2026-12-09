@@ -38,6 +38,16 @@ state writes and resolvable calls, including methods on literal objects returned
 by service functions. Opaque native writes use type-qualified entries. This is
 not a general JavaScript side-effect analysis.
 
+Use **Undo** and **Redo** in the editor toolbar. Each open file keeps its own
+edit history when you switch tabs.
+
+Hover over an object in QML source to outline its visible instances in the
+preview. When you use the keyboard, the text cursor chooses the object instead.
+
+The Playground remembers which plugins are in the workspace and where you
+dragged their previews, even after restarting the shell. Remove a plugin or
+use **Reset workspace** to forget its placement.
+
 Open **Library** to inspect edited versions, name them, or go back to one.
 Use **Show more installed plugins**, then **Start version history**, to start
 a history without editing.

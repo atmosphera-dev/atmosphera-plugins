@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import qs.Services.Plugins
 import "../Preview.js" as Preview
+import "WorkspaceState.js" as WorkspaceState
 
 FocusScope {
   id: root
@@ -18,22 +18,25 @@ FocusScope {
   required property rect workArea
   required property Item movementPlane
   required property IslandPlacement placement
+  property var savedPosition: null
   property real thickness: 0
-  property int localIndex: 0
-  property int localCount: 1
+  readonly property int localIndex: placement?.frames.indexOf(root) ?? -1
+  readonly property int localCount: placement?.frames.length ?? 0
   property bool selected: false
+  property string highlightLocation: ""
   readonly property bool bar: role === "barWidget"
   readonly property bool vertical: edge === "left" || edge === "right"
   readonly property string hostId: pluginKey + "/" + role + (edge ? "/" + edge : "")
   readonly property string stateLabel: statusText()
   readonly property string previewNotice: attempt.serving ? stateLabel : ""
   property var attempt: ({status: "waiting", serving: null, errors: []})
-  property var manualPosition: null
+  property var dragPoint: null
+  readonly property var manualPosition: dragPoint ?? WorkspaceState.positionFromState(savedPosition, workArea)
   readonly property real maxX: Math.max(0, workArea.width - width)
   readonly property real maxY: Math.max(0, workArea.height - height)
-  readonly property rect initialRect: placement ? placement.rectFor(seat) : Qt.rect(0, 0, width, height)
 
   signal activated(string pluginKey, string file)
+  signal positionCommitted(point position)
   objectName: "playgroundIsland"
   implicitWidth: vertical ? thickness : Math.max(surface.preferredWidth, fallbackWidth())
   implicitHeight: bar && !vertical ? thickness : Math.max(surface.preferredHeight, fallbackHeight())
@@ -56,20 +59,10 @@ FocusScope {
 
   // The layout owns default seats. Only a manually placed point is clamped;
   // clamping the seats independently would stack entire rows on overflow.
-  Binding on x { when: !root.bar; value: root.displayPosition.x }
-  Binding on y { when: !root.bar; value: root.displayPosition.y }
-  readonly property point displayPosition: bar ? Qt.point(0, 0)
-    : manualPosition ? boundedPosition(manualPosition) : Qt.point(initialRect.x, initialRect.y)
-
-  // The noninteractive seat lives as long as its frame and reserves the same
-  // space even after a drag, so moving one island never repositions another.
-  Item {
-    id: seat
-    parent: root.placement?.seatParent ?? root
-    width: root.width
-    height: root.height
-    visible: !!root.placement && root.visible
-  }
+  x: displayPosition.x
+  y: displayPosition.y
+  readonly property rect defaultSeat: placement?.rectFor(localIndex) ?? Qt.rect(0, 0, 0, 0)
+  readonly property point displayPosition: manualPosition ? boundedPosition(manualPosition) : Qt.point(defaultSeat.x, defaultSeat.y)
 
   function fallbackWidth() {
     return surface.preferredWidth > 0 ? 0 : (bar ? 2 * thickness : 180 * theme.uiScaleRatio);
@@ -107,6 +100,32 @@ FocusScope {
 
   function release() {
     surface.release();
+  }
+
+  function itemsFor(loc: string): var {
+    const matches = [];
+    function visit(item) {
+      // A not-yet-promoted host candidate is hidden. Follow the public
+      // visual tree so list/repeater instances are included, not templates.
+      if (!item.visible)
+        return;
+      if (item["__pgLoc"] === loc && item.width > 0 && item.height > 0)
+        matches.push(item);
+      for (const child of item.children)
+        visit(child);
+    }
+    if (loc && attempt.serving)
+      for (const child of surface.children)
+        visit(child);
+    return matches;
+  }
+
+  function syncOutlines() {
+    const boxes = itemsFor(highlightLocation).map(item => item.mapToItem(outlines, 0, 0, item.width, item.height));
+    const previous = outlines.boxes;
+    if (boxes.length !== previous.length || boxes.some((box, i) => box.x !== previous[i].x
+        || box.y !== previous[i].y || box.width !== previous[i].width || box.height !== previous[i].height))
+      outlines.boxes = boxes;
   }
 
   PluginSurfaceHost {
@@ -175,10 +194,18 @@ FocusScope {
     }
     onPositionChanged: {
       if (drag.active)
-        root.manualPosition = Qt.point(dragPosition.x, dragPosition.y);
+        root.dragPoint = Qt.point(dragPosition.x, dragPosition.y);
     }
+    onReleased: root.finishDrag()
+    onCanceled: root.dragPoint = null
     onClicked: event => { if (event.button === Qt.LeftButton) root.openFile(); }
     onWheel: event => { event.accepted = true; }
+  }
+
+  function finishDrag() {
+    if (dragPoint !== null)
+      positionCommitted(boundedPosition(dragPoint));
+    dragPoint = null;
   }
 
   // Let MouseArea own drag threshold/grab/click arbitration without writing to
@@ -198,10 +225,45 @@ FocusScope {
     objectName: "playgroundIslandRing"
     anchors.fill: parent
     anchors.margins: root.bar ? 0 : -(root.theme.marginXXS + root.theme.borderS)
-    visible: root.selected || root.activeFocus || input.containsMouse
+    visible: !!root.previewNotice || root.selected || root.activeFocus || input.containsMouse
     color: "transparent"
     radius: root.bar ? root.theme.radiusXS : root.theme.radiusL
     border.width: 2 * root.theme.borderS
-    border.color: root.theme.mPrimary
+    border.color: root.previewNotice ? root.theme.mStandout : root.theme.mPrimary
+  }
+
+  Item {
+    id: outlines
+    anchors.fill: parent
+    z: 1
+    clip: true
+    enabled: false
+    visible: !!root.highlightLocation && !!root.attempt.serving
+    property var boxes: []
+
+    // Geometry can change anywhere in an item's ancestry, even without a
+    // resize of the host. Sample only while a source location is active.
+    FrameAnimation {
+      running: outlines.visible
+      onTriggered: root.syncOutlines()
+    }
+
+    Repeater {
+      model: outlines.boxes.length
+
+      Rectangle {
+        required property int index
+        readonly property rect box: outlines.boxes[index] ?? Qt.rect(0, 0, 0, 0)
+        objectName: "playgroundSourceOutline"
+        x: box.x
+        y: box.y
+        width: box.width
+        height: box.height
+        color: "transparent"
+        radius: root.theme.radiusXS
+        border.width: 2 * root.theme.borderS
+        border.color: root.theme.mPrimary
+      }
+    }
   }
 }

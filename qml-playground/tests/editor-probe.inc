@@ -69,12 +69,18 @@
     function geometry() {
       const win = window();
       const boxes = {};
-      for (const region of ["Workspace", "EditorPane", "TitleBand", "TopBar", "LeftBar", "Canvas", "RightBar", "BottomBar"]) {
+      for (const region of ["Workspace", "EditorPane", "TitleBand", "TopBar", "LeftBar", "Canvas", "NoticeStrip", "RightBar", "BottomBar"]) {
         const item = find(win?.contentItem, "playground" + region);
+        // Archived window legs predate the notice strip; workspace tests
+        // assert it separately when checking the current lane partition.
+        if (!item && region === "NoticeStrip") continue;
         if (!item) return "{}";
         const point = item.mapToItem(win.contentItem, 0, 0);
         boxes[region] = [point.x, point.y, item.width, item.height];
       }
+      const center = find(win.contentItem, "playgroundCanvas").parent;
+      const point = center.mapToItem(win.contentItem, 0, 0);
+      boxes.CenterColumn = [point.x, point.y, center.width, center.height];
       return JSON.stringify(boxes);
     }
     function readiness() {
@@ -91,6 +97,15 @@
     target: "m9Editor"
     function readiness(): string { return editorFixture.readiness(); }
     function editorVisible(): bool { return !!editorFixture.window()?.visible; }
+    function installedVersionLabel(): string {
+      const win = editorFixture.window();
+      const title = editorFixture.find(win?.contentItem, "playgroundTitle");
+      const version = editorFixture.find(win?.contentItem, "playgroundVersion");
+      if (!version) return "null";
+      return JSON.stringify({text: version.text, accessibleName: version.Accessible.name,
+        title: editorFixture.box(win, title), label: editorFixture.box(win, version),
+        lineCount: version.lineCount, gap: win.theme.marginS});
+    }
     function heroSubtitle(): string {
       const pane = editorFixture.find(editorFixture.window()?.contentItem, "playgroundEditorPane");
       // The archived red payload predates the subtitle's object name.
@@ -320,6 +335,26 @@
          selected,
          readOnly: editor?.readOnly, sourceFocused: !!editor?.activeFocus, gutter: gutter?.text,
          boxes: editor?.visible && gutter?.visible && tabs?.visible ? [pane, band, gutter, editor].map(box) : null});
+    }
+    function historyButtons(): string {
+      const win = editorFixture.window();
+      return JSON.stringify(["Undo", "Redo", "FilesButton"].map(name => {
+        const button = editorFixture.find(win?.contentItem, "playground" + name);
+        if (!button)
+          return null;
+        const point = button.mapToItem(win.contentItem, button.width / 2, button.height / 2);
+        return {visible: button.visible, enabled: button.enabled, focus: button.visualFocus,
+          ring: button.background.border.width, x: Math.round(point.x), y: Math.round(point.y), height: button.height};
+      }));
+    }
+    function focusFirstSourceTab(): bool {
+      const win = editorFixture.window();
+      const tabs = editorFixture.find(win?.contentItem, "playgroundSourceTabs");
+      const first = editorFixture.find(tabs?.itemAtIndex(0), "playgroundSourceTab");
+      if (!first?.visible || !first.enabled)
+        return false;
+      first.forceActiveFocus(Qt.TabFocusReason);
+      return first.activeFocus;
     }
     function sourceTabPoint(index: int): string {
       const win = editorFixture.window();
@@ -560,6 +595,7 @@
       const canvas = editorFixture.find(workspace, "playgroundCanvas");
       const pill = editorFixture.find(content, "playgroundPill");
       const reset = editorFixture.find(content, "playgroundReset");
+      const close = editorFixture.find(content, "playgroundClose");
       function box(item) {
         const p = item.mapToItem(content, 0, 0);
         return [p.x, p.y, item.width, item.height];
@@ -572,12 +608,15 @@
           islands.push({id: island.hostId, edge: island.edge, index: island.localIndex, box: box(island),
             loaded: island.attempt.status === "loaded", selected: island.selected, ring: ring.visible,
             manual: island["manualPosition"] ? [island.manualPosition.x, island.manualPosition.y] : null,
+            saved: island["savedPosition"] ?? null,
             source: String(piece?.sourceFile ?? "")});
         }
       return JSON.stringify({canvas: box(canvas), pill: pill ? box(pill) : null, reset: box(reset), islands,
+        close: box(close), closeHovered: !!close["hovered"],
+        plugins: win.workspacePlugins.map(row => row.pluginId),
         resetHovered: !!reset["hovered"],
         resetColor: String(reset["foreground"] ?? reset["backgroundColor"]), textColor: String(workspace.theme.mOnSurface),
-        radial: !!editorFixture.find(canvas, "playgroundCanvasLight"), opened: win.openedFile?.file ?? ""});
+        radial: !!editorFixture.find(canvas.parent, "playgroundCanvasLight"), opened: win.openedFile?.file ?? ""});
     }
     function workspaceBoundsUnits(): string {
       const canvas = editorFixture.find(editorFixture.window()?.contentItem, "playgroundWorkspace");

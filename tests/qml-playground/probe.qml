@@ -1098,6 +1098,10 @@ ShellRoot {
         .catch(() => { throw new Error(binary ? "Editor did not offer Take Incoming for the undecodable file"
           : "Editor did not open the overlapping draft resolver"); })).then(() => {
         unchanged();
+        for (const name of ["playgroundUndo", "playgroundRedo"]) {
+          const button = item(name);
+          check(button && !button.visible && !button.visualFocus, `${name} was not hidden during conflict resolution`);
+        }
         firstTip = resolver().session.tip;
         check(resolver().current.kind === "draft" && resolver().draft.file.mine === typed
           && resolver().draft.file.incoming === incoming, "Existing resolver displayed the wrong sides");

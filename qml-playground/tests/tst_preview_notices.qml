@@ -5,21 +5,20 @@ import "../Preview.js" as Preview
 TestCase {
   name: "PlaygroundPreviewNotices"
 
-  function test_deduplicateMirroredViewsWithoutLosingOtherStates() {
-    const failed = {pluginName: "Weather", previewNotice: "Previous preview"};
-    const blocked = {pluginName: "Weather", previewNotice: "Cannot preview this edit"};
-    const healthy = {pluginName: "Clock", previewNotice: ""};
-    const frames = new Map([
-      ["catalog:weather", new Map([["top", failed], ["left", failed], ["panel", blocked]])],
-      ["other:weather", new Map([["bottom", failed]])],
-      ["catalog:clock", new Map([["panel", healthy]])]
-    ]);
-    compare(Preview.noticeRows(frames), ["Weather: Previous preview", "Weather: Cannot preview this edit", "Weather: Previous preview"]);
+  function test_latestNoticeNamesThePart() {
+    const failed = {pluginName: "Weather", file: "Panel.qml", text: "Previous preview"};
+    const blocked = {pluginName: "Clock", file: "BarWidget.qml", text: "Cannot preview this edit"};
+    const attempts = new Map([["weather/panel", failed], ["clock/barWidget/top", blocked]]);
+    compare(Preview.noticeFor(attempts), "Clock (BarWidget.qml): Cannot preview this edit");
+    const updated = Preview.updateNotices(attempts, "weather/panel", failed);
+    compare(Preview.noticeFor(updated), "Weather (Panel.qml): Previous preview");
+    compare(Preview.noticeFor(attempts), "Clock (BarWidget.qml): Cannot preview this edit");
+    const retired = Preview.updateNotices(updated, "weather/panel", null);
+    compare(Preview.noticeFor(retired), "Clock (BarWidget.qml): Cannot preview this edit");
+    compare(Preview.noticeFor(Preview.updateNotices(retired, "clock/barWidget/top", null)), "");
   }
 
   function test_noNoticeWithoutLastGoodStatus() {
-    const frames = new Map([["catalog:clock", new Map([["panel", {pluginName: "Clock", previewNotice: ""}]])]]);
-    compare(Preview.noticeRows(frames), []);
-    compare(Preview.noticeRows(new Map()), []);
+    compare(Preview.noticeFor(new Map()), "");
   }
 }

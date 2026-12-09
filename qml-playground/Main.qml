@@ -23,11 +23,17 @@ Item {
     id: editor
     component: PlaygroundWindow {
       theme: root.pluginApi.theme
+      manifest: root.pluginApi.manifest
       tr: (key, args) => {
         const revision = root.pluginApi.translationVersion;
         return root.pluginApi.tr(key, args || {});
       }
       installedPlugins: () => engine.editorPlugins()
+      workspaceReady: engine.ready
+      workspaceKeys: engine.workspaceKeys
+      workspacePositions: engine.workspacePositions
+      setWorkspaceKeys: keys => engine.setWorkspaceKeys(keys)
+      rememberPosition: (id, point, area) => engine.rememberWorkspacePosition(id, point, area)
       previewEntries: key => engine.previewEntries(key)
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
@@ -79,6 +85,7 @@ Item {
     target: Registry
     function onPluginsChanged() {
       ++root.catalogRevision;
+      engine.setWorkspaceKeys(engine.workspaceKeys);
       root.editorWindow?.refreshDocuments();
     }
   }
