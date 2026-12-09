@@ -97,6 +97,12 @@
     target: "m9Editor"
     function readiness(): string { return editorFixture.readiness(); }
     function editorVisible(): bool { return !!editorFixture.window()?.visible; }
+    function editorLoaded(): bool { return !!editorFixture.window(); }
+    function emitFixtureClosed(): void { editorFixture.window().closed(); }
+    function editorCloseControl(): string {
+      const win = editorFixture.window();
+      return JSON.stringify(editorFixture.control(win, editorFixture.find(win?.contentItem, "playgroundClose")));
+    }
     function installedVersionLabel(): string {
       const win = editorFixture.window();
       const title = editorFixture.find(win?.contentItem, "playgroundTitle");

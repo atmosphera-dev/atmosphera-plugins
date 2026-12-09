@@ -22,6 +22,8 @@ Item {
   LazyLoader {
     id: editor
     component: PlaygroundWindow {
+      // Let the window's visibility handler clean up before unloading it.
+      onClosed: Qt.callLater(root.discardClosedWindow)
       theme: root.pluginApi.theme
       manifest: root.pluginApi.manifest
       tr: (key, args) => {
@@ -88,6 +90,10 @@ Item {
       engine.setWorkspaceKeys(engine.workspaceKeys);
       root.editorWindow?.refreshDocuments();
     }
+  }
+
+  function discardClosedWindow() {
+    editor.active = false;
   }
 
   function toggleEditor() {

@@ -524,6 +524,10 @@ def run(args):
                         lambda key, file, text: exact_draft_source(probe_json, key, file, text))
                 if args.undo_redo:
                     check_undo_redo(installed, call, probe_json, lambda name: capture(name, win))
+                if args.compositor_reopen:
+                    examples.check_compositor_reopen(installed, call, probe_json, windows, action,
+                                                     fullscreen_editor, wait_fullscreen_focus, fixture_input,
+                                                     click_fixture_point, win)
                 if args.clock_highlight:
                     examples.check_clock_highlight(profile, installed, call, until,
                         lambda key, file, text: exact_draft_source(probe_json, key, file, text),
@@ -1884,6 +1888,7 @@ def main():
     parser.add_argument("--clock-geometry", action="store_true", help="record Clock island geometry across draft swaps")
     parser.add_argument("--clock-highlight", action="store_true", help="verify real Clock source hover, diagnostics and unmarked Apply")
     parser.add_argument("--undo-redo", action="store_true", help="verify Clock Undo and Redo with real toolbar input")
+    parser.add_argument("--compositor-reopen", action="store_true", help="close and reopen the Clock workspace through niri")
     parser.add_argument("--example-preview-warning", action="store_true", help="measure last-good preview notice geometry after a broken Weather edit")
     parser.add_argument("--example-diagnostics", action="store_true", help="click a source diagnostic and observe TextEdit navigation and Undo")
     parser.add_argument("--expect", choices=("red", "green", "old-caption", "no-code-tab", "no-files", "no-edit", "no-library", "legacy-panel"), required=True)
@@ -1903,6 +1908,8 @@ def main():
         parser.error("--clock-highlight requires an examples run with Clock and no --example-record")
     if args.undo_redo and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--undo-redo requires an examples run with Clock and no --example-record")
+    if args.compositor_reopen and (args.case != "examples" or args.example != "clock" or args.example_record or args.capture):
+        parser.error("--compositor-reopen requires an examples run with Clock, no --example-record and no --capture")
     if args.installed_version_label and (args.case != "examples" or not args.example_seed):
         parser.error("--installed-version-label requires an examples run with --example-seed")
     if (args.example_preview_warning or args.example_diagnostics) and (args.case != "examples" or args.example == "clock" or args.example_record):

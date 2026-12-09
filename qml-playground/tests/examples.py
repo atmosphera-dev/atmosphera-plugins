@@ -204,6 +204,85 @@ def check_previews(profile, installed, call, until, *, record):
     return state
 
 
+def check_compositor_reopen(installed, call, probe_json, windows, action, reopen, wait_fullscreen, gesture, click, win):
+    from editor import exact_draft_source, until
+
+    (key, _, directory), = installed
+    file = "Panel.qml"
+    original = (directory / file).read_text()
+    edited = "//z\n" + original
+
+    def workspace():
+        rows = (json.loads(call("m9Examples", "workspace") or "null") or {}).get("islands", [])
+        return rows if len(rows) == 7 and all(row["loaded"] and row["box"] for row in rows) else None
+
+    def snapshot(rows):
+        return {(row["key"], row["role"], row["edge"], row["file"]): row["box"] for row in rows}
+
+    def center(box):
+        x, y, w, h = box
+        return round(x + w / 2), round(y + h / 2)
+
+    def source(text):
+        return exact_draft_source(probe_json, key, file, text)
+
+    wait_fullscreen(win)
+    before = until(workspace, "Clock workspace was not ready")
+    panel = next(row for row in before if row["role"] == "panel")
+    x, y = center(panel["box"])
+    gesture("move", x, y)
+    gesture("button", "down")
+    try:
+        gesture("move", x + 45, y + 25)
+        gesture("move", x + 90, y + 50)
+    finally:
+        gesture("button", "up")
+    until(lambda: (rows := workspace()) and next(row["box"] for row in rows if row["role"] == "panel") != panel["box"],
+          "Clock panel did not move on pointer release")
+    call("m9Editor", "applyFixtureOpen", key, file)
+    state = until(lambda: source(original), "Clock source did not open")
+    sx, sy, _, _ = state["boxes"][-1]
+    click((round(sx + 8), round(sy + 8)))
+    until(lambda: (row := source(original)) and row["sourceFocused"], "Clock source never received pointer focus")
+    for code in ("ctrl-home", "slash", "slash", "z", "ret"):
+        gesture("key", code)
+    until(lambda: source(edited), "Clock draft did not match native keystrokes")
+    saved = snapshot(until(workspace, "Clock workspace did not settle after the edit"))
+    require(saved != snapshot(before), "draft edit lost the dragged position before close")
+
+    for attempt in range(1, 4):
+        action("close-window", win)
+        until(lambda: not windows() and call("m9Editor", "editorVisible") == "false",
+              "niri did not close the Clock workspace")
+        new_win = reopen()
+        require(new_win != win, "the compositor-closed toplevel was reused")
+        win = new_win
+        wait_fullscreen(win)
+        until(lambda: (rows := workspace()) and snapshot(rows) == saved, "Clock selection or drag geometry changed")
+        call("m9Editor", "applyFixtureOpen", key, file)
+        until(lambda: source(edited), "Clock draft did not recover after compositor close")
+        print(f"PASS niri reopen {attempt}: new window {win}, same Clock islands, position and draft")
+
+    gesture("move", *center(probe_json("editorCloseControl")["box"]))
+    until(lambda: probe_json("editorCloseControl")["hovered"], "pointer did not hover Playground Close")
+    gesture("button", "down")
+    gesture("button", "up")
+    until(lambda: not windows() and call("m9Editor", "editorVisible") == "false", "Playground Close did not hide")
+    require(call("m9Editor", "editorLoaded") == "true", "Playground Close discarded rather than hid the window")
+    reopen()
+    require(call("m9Editor", "editorVisible") == "true", "Playground Close did not allow reopening")
+    print("PASS Playground Close: still hides the loaded window and allows reopening")
+
+    call("plugin:qml-playground", "toggle")
+    require(call("m9Editor", "editorLoaded") == "true", "hidden fixture window was not loaded")
+    call("m9Editor", "emitFixtureClosed")
+    until(lambda: call("m9Editor", "editorLoaded") == "false", "fake closed signal did not deactivate the loader")
+    reopen()
+    require(call("m9Editor", "editorLoaded") == call("m9Editor", "editorVisible") == "true",
+            "toggle did not reactivate the loader with a visible window")
+    print("PASS synthetic closed signal: loader deactivates and toggle remounts a visible editor")
+
+
 def check_clock_geometry(profile, installed, call, until, exact_source):
     (key, _, directory), = installed
     log = profile / "launch.log"
