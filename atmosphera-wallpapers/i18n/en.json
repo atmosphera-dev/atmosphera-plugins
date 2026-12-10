@@ -1,0 +1,18 @@
+{
+  "filter": "Filter by title or author",
+  "loading": "Loading wallpapers...",
+  "empty": "There are no wallpapers in the collection yet.",
+  "noMatches": "No wallpapers match your search.",
+  "network": "Could not reach the wallpaper collection. Check your connection and try again.",
+  "http": "The wallpaper collection could not load (HTTP {status}).",
+  "invalid": "The wallpaper collection returned an invalid index.",
+  "retry": "Try again",
+  "previewUnavailable": "Preview unavailable",
+  "downloading": "Downloading {title}...",
+  "downloadFailed": "Could not download the wallpaper: {detail}",
+  "mismatch": "The checksum for {title} did not match. The wallpaper was not applied.",
+  "applyFailed": "The wallpaper could not be applied.",
+  "favoriteFailed": "The favorite could not be updated.",
+  "addFavorite": "Apply and add to favorites",
+  "removeFavorite": "Remove from favorites"
+}
