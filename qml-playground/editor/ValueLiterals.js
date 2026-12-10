@@ -36,6 +36,60 @@ const COORDINATES = Object.freeze({
 const FONT_FIELDS = Object.freeze(["weight", "italic", "underline", "capitalization", "letterSpacing"]);
 const MAX_COPY_DEPTH = 3;
 
+const DATE_READERS = Object.freeze(["getFullYear", "getMonth", "getDate", "getDay", "getHours", "getMinutes", "getSeconds", "getMilliseconds", "getTime", "getTimezoneOffset", "toISOString", "toString", "toDateString", "toTimeString", "toUTCString", "valueOf"]);
+const JS_METHODS = Object.freeze({
+    Date: effectTable(DATE_READERS, [], [
+        ["setDate", "day"], ["setFullYear", "year", "month", "day"], ["setHours", "hours", "minutes", "seconds", "ms"],
+        ["setMilliseconds", "ms"], ["setMinutes", "minutes", "seconds", "ms"], ["setMonth", "month", "day"], ["setSeconds", "seconds", "ms"],
+        ["setTime", "ms"], ["setUTCDate", "day"], ["setUTCFullYear", "year", "month", "day"], ["setUTCHours", "hours", "minutes", "seconds", "ms"],
+        ["setUTCMilliseconds", "ms"], ["setUTCMinutes", "minutes", "seconds", "ms"], ["setUTCMonth", "month", "day"], ["setUTCSeconds", "seconds", "ms"], ["setYear", "year"]
+    ]),
+    Array: effectTable(["join", "toString"], [
+        ["indexOf", "item"], ["includes", "item"], ["slice", "start", "end"], ["at", "index"],
+        ["map", "callback"], ["filter", "callback"], ["find", "callback"], ["some", "callback"], ["every", "callback"],
+        ["reduce", "callback", "initialValue"], ["concat", "items"]
+    ], [["push", "item"], "pop", "shift", ["unshift", "item"], ["splice", "start", "deleteCount", "items"], ["sort", "compare"], "reverse", ["fill", "value", "start", "end"], ["copyWithin", "target", "start", "end"]]),
+    String: effectTable(["toString", "valueOf", "toLowerCase", "toUpperCase", "trim"], [
+        ["at", "index"], ["charAt", "index"], ["charCodeAt", "index"], ["indexOf", "text"], ["includes", "text"],
+        ["endsWith", "text"], ["startsWith", "text"], ["slice", "start", "end"], ["substring", "start", "end"], ["split", "separator"]
+    ], []),
+    Number: effectTable(["toString", "valueOf"], [["toFixed", "digits"], ["toExponential", "digits"], ["toPrecision", "precision"]], []),
+    Object: effectTable(["toString", "valueOf"], [["hasOwnProperty", "name"], ["isPrototypeOf", "value"], ["propertyIsEnumerable", "name"]], [])
+});
+
+const NATIVE_METHODS = Object.freeze({
+    Item: effectTable([], [
+        ["contains", "point"], ["mapToItem", "item", "x", "y"], ["childAt", "x", "y"],
+        ["mapFromGlobal", "x", "y"], ["mapFromItem", "item", "x", "y"], ["mapToGlobal", "x", "y"], ["nextItemInFocusChain", "forward"]
+    ], ["forceActiveFocus", "dumpItemTree", "ensurePolished", ["grabToImage", "callback", "targetSize"]]),
+    Locale: effectTable([], [
+        ["toString", "date", "format"], ["dateFormat", "type"], ["timeFormat", "type"], ["dateTimeFormat", "type"],
+        ["currencySymbol", "format"], ["monthName", "month", "type"], ["standaloneMonthName", "month", "type"],
+        ["dayName", "day", "type"], ["standaloneDayName", "day", "type"], ["toUpper", "text"], ["toLower", "text"]
+    ], [])
+});
+
+const FAVOURITES = Object.freeze({
+    Item: ["x", "y", "width", "height", "visible", "opacity"],
+    Rectangle: ["x", "y", "width", "height", "visible", "opacity", "color", "radius", "border"],
+    Text: ["x", "y", "width", "height", "visible", "opacity", "text", "color", "font"],
+    SystemClock: ["date", "enabled", "precision", "hours", "minutes", "seconds"],
+    PluginInstanceApi: ["pluginId", "theme", "manifest", "state", "stateLoaded", "settingsReady", "currentLanguage", "translationVersion"],
+    font: ["family", "pointSize", "pixelSize", "weight", "italic", "underline"]
+});
+const ITEM_CARD_METHODS = Object.freeze(["contains", "forceActiveFocus", "mapToItem"]);
+
+function effectTable(noArgs, readers, changes) {
+    const table = Object.create(null);
+    for (const [effect, entries] of [["reads", noArgs.concat(readers)], ["changes", changes]]) {
+        for (const entry of entries) {
+            const [name, ...params] = typeof entry === "string" ? [entry] : entry;
+            table[name] = Object.freeze({effect, params: Object.freeze(params)});
+        }
+    }
+    return Object.freeze(table);
+}
+
 // `part` is inspector-owned source metadata, not a JS object from the draft.
 function enumNameFor(part) {
     if (Object.prototype.hasOwnProperty.call(ENUMS, part.enumName))
@@ -166,11 +220,7 @@ function literalFor(value, part = {}) {
 }
 
 function checkedDateMethod(value, name) {
-    const ref = Date.prototype[name];
-    const own = Object.getOwnPropertyDescriptor(value, name);
-    // Avoid a lookup through an instance accessor. Inherited built-ins must
-    // come from the actual Date prototype rather than a custom prototype.
-    return (own ? own.value === ref : Object.getPrototypeOf(value) === Date.prototype && value[name] === ref) ? ref : null;
+    return checkedBuiltinMethod(value, Date.prototype, name);
 }
 
 function dateWords(value, localeName, part = {}) {
@@ -262,7 +312,10 @@ function collectionLiteral(value, part, depth, ancestors) {
     const list = tag === "[object Array]";
     if (!list && tag !== "[object Object]")
         return null;
-    if (!list && Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
+    const prototype = Object.getPrototypeOf(value);
+    if (list ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null)
+        return null;
+    if (Object.getOwnPropertySymbols(value).length)
         return null;
     const next = ancestors.concat([value]);
     const entries = [];
@@ -306,4 +359,225 @@ function wholeLiteralFor(value, part = {}) {
 function typeHint(hints, origin, name) {
     const key = origin + ":" + (origin === "js" && name === "object" ? "Object" : name);
     return hints && Object.prototype.hasOwnProperty.call(hints, key) ? hints[key] : null;
+}
+
+function checkedBuiltinMethod(value, prototype, name) {
+    const ref = ownDataProperty(prototype, name)?.value;
+    if (typeof ref !== "function")
+        return null;
+    const own = Object.getOwnPropertyDescriptor(value, name);
+    // Do not read through an accessor when checking the method's identity.
+    return (own ? own.value === ref : Object.getPrototypeOf(value) === prototype) ? ref : null;
+}
+
+function methodState(classification, paramCount) {
+    if (classification === "changes")
+        return "sideEffects";
+    return classification === "reads" ? (paramCount === 0 ? "run" : "needsArgs") : "unchecked";
+}
+
+function methodSignature(name, params) {
+    return name + "(" + params.join(", ") + ")";
+}
+
+function callLiteral(path, name, params) {
+    if (!path)
+        return methodSignature(name, params);
+    return path + (/^[A-Za-z_$][\w$]*$/.test(name) ? "." + name : "[" + quoteText(name) + "]") + "(" + params.join(", ") + ")";
+}
+
+function methodRow(name, declaration) {
+    const params = declaration?.params ?? [];
+    return {name, params, kind: "method", signature: methodSignature(name, params), state: methodState(declaration?.effect, params.length)};
+}
+
+function orderMembers(rows, favourites, declared = []) {
+    const priority = new Map();
+    for (const name of favourites.concat(declared)) {
+        if (!priority.has(name))
+            priority.set(name, priority.size);
+    }
+    return rows.map((row, index) => ({row, rank: priority.get(row.name) ?? priority.size + Number(row.name.startsWith("_")), index}))
+        .sort((a, b) => a.rank - b.rank || a.index - b.index).map(entry => entry.row);
+}
+
+function builtinPrototype(typeName, tag) {
+    if (typeName === "Date" && tag === "[object Date]")
+        return Date.prototype;
+    if (typeName === "Array" && tag === "[object Array]")
+        return Array.prototype;
+    if (typeName === "String" && tag === "[object String]")
+        return String.prototype;
+    if (typeName === "Number" && tag === "[object Number]")
+        return Number.prototype;
+    if (typeName === "object" && tag === "[object Object]")
+        return Object.prototype;
+    return null;
+}
+
+function prototypeMethodRows(typeName, prototype) {
+    const table = JS_METHODS[typeName];
+    const rows = Object.getOwnPropertyNames(prototype)
+        .filter(name => name !== "constructor" && typeof ownDataProperty(prototype, name)?.value === "function")
+        .map(name => methodRow(name, table[name]));
+    return orderMembers(rows, Object.keys(table).filter(name => methodState(table[name].effect, table[name].params.length) === "run"));
+}
+
+function runReader(value, name, typeName, sourceInfo = {}) {
+    const tag = valueTag(value, sourceInfo);
+    const prototype = builtinPrototype(typeName, tag);
+    try {
+        if (!sourceInfo.importedFile && prototype) {
+            const table = JS_METHODS[typeName === "object" ? "Object" : typeName];
+            const declaration = table[name];
+            if (methodState(declaration?.effect, declaration?.params.length) !== "run")
+                return {state: "unchecked"};
+            const reader = checkedBuiltinMethod(value, prototype, name);
+            if (!reader)
+                return {state: "unchecked"};
+            if (typeName === "Array" && (!wholeLiteralFor(value, sourceInfo).length || !checkedBuiltinMethod(value, Array.prototype, "join")))
+                return {state: "unchecked"};
+            return {state: "result", value: reader.call(value)};
+        }
+        const declaration = sourceInfo.methods?.find(row => row.name === name);
+        if ((sourceInfo.importedFile || tag === "[object V4QObjectWrapper]") && methodState(declaration?.effect, declaration?.params.length) === "run")
+            return typeof value?.[name] === "function" ? {state: "result", value: value[name]()} : {state: "unchecked"};
+        return {state: "unchecked"};
+    } catch (_) {
+        return {state: "error"};
+    }
+}
+
+// The view owner supplies its visible method names for this refresh, not the
+// whole method table. No results survive the call or become part of a cache.
+function safeResults(value, typeName, methods, visible, sourceInfo) {
+    const results = Object.create(null);
+    for (const row of methods) {
+        if (row.state === "run" && visible.includes(row.name))
+            results[row.name] = runReader(value, row.name, typeName, sourceInfo);
+    }
+    return results;
+}
+
+function jsMemberRows(value, typeName) {
+    const properties = [];
+    const methods = [];
+    const list = typeName === "Array";
+    const length = list ? ownDataProperty(value, "length")?.value : undefined;
+    if (list)
+        properties.push({name: "length", kind: "property", value: length});
+    for (const key of Object.getOwnPropertyNames(value)) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (!descriptor.enumerable || (list && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length)))
+            continue;
+        const data = ownDataProperty(value, key);
+        const name = list ? "[" + key + "]" : key;
+        if (!list && data && typeof data.value === "function")
+            methods.push(methodRow(name));
+        else
+            properties.push({name, key, kind: "property", value: data?.value, state: data ? "value" : "unchecked"});
+    }
+    return {properties, methods};
+}
+
+function nativeMemberRows(value, typeName, isObject, sourceInfo) {
+    const properties = [];
+    const functionNames = [];
+    const fontSizes = typeName === "font" ? fontSizeFields(value, sourceInfo) : null;
+    for (const name in value) {
+        if (["__pgLoc", "__pgId"].includes(name) || (name === "objectName" && !sourceInfo.panel))
+            continue;
+        const member = value[name];
+        if (typeof member === "function")
+            functionNames.push(name);
+        else if (typeName === "font" && (name === "pointSize" || name === "pixelSize"))
+            properties.push({name, kind: "property", value: fontSizes?.[name], state: fontSizes ? "value" : "unchecked", aside: fontSizes?.[name] === -1 ? "not set" : ""});
+        else
+            properties.push({name, kind: "property", value: member});
+    }
+    const methods = [];
+    const custom = sourceInfo.methods ?? [];
+    const item = isObject && value instanceof Quick.Item;
+    const native = NATIVE_METHODS[item ? "Item" : typeName];
+    for (const row of custom) {
+        if (functionNames.includes(row.name))
+            methods.push(methodRow(row.name, row));
+    }
+    for (const name of Object.keys(native ?? {})) {
+        if (!methods.some(row => row.name === name))
+            methods.push(methodRow(name, native[name]));
+    }
+    for (const name of sourceInfo.properties ?? []) {
+        if (functionNames.includes(name) && !methods.some(row => row.name === name) && !sourceInfo.signals?.includes(name))
+            methods.push(methodRow(name));
+    }
+    const readers = methods.filter(row => row.state === "run").map(row => row.name);
+    const fav = FAVOURITES[typeName] ?? (item ? FAVOURITES.Item : []);
+    const declared = custom.map(row => row.name);
+    return {properties: orderMembers(properties, fav, sourceInfo.properties ?? []), methods: orderMembers(methods, readers, declared.concat(item ? ITEM_CARD_METHODS : []))};
+}
+
+function membersOf(value, typeName, sourceInfo = {}) {
+    if (sourceInfo.importedFile)
+        return {properties: [], methods: (sourceInfo.methods ?? []).map(row => methodRow(row.name, row))};
+    const tag = valueTag(value, sourceInfo);
+    if (typeName === "Date" && tag === "[object Date]")
+        return {stored: checkedDateMethod(value, "getTime")?.call(value), properties: [], methods: prototypeMethodRows(typeName, Date.prototype)};
+    if (tag === "[object V4QObjectWrapper]" || (tag === "[object QMLValueTypeWrapper]" && VALUE_TYPES.includes(typeName)))
+        return nativeMemberRows(value, typeName, tag === "[object V4QObjectWrapper]", sourceInfo);
+    if (sourceInfo.reflectionSafe === true && ((typeName === "Array" && tag === "[object Array]") ||
+        (typeName === "object" && tag === "[object Object]" && [Object.prototype, null].includes(Object.getPrototypeOf(value))))) {
+        const rows = jsMemberRows(value, typeName);
+        if (typeName === "Array")
+            rows.methods = rows.methods.concat(prototypeMethodRows(typeName, Array.prototype));
+        return rows;
+    }
+    return {state: "unchecked", properties: [], methods: []};
+}
+
+function filterMembers(rows, text) {
+    const needle = text.toLowerCase();
+    if (!needle)
+        return {rows, total: rows.length};
+    const filtered = [];
+    for (const row of rows) {
+        const start = row.name.toLowerCase().indexOf(needle);
+        const children = row.children ? filterMembers(row.children, text).rows : [];
+        if (start >= 0 || children.length)
+            filtered.push(Object.assign({}, row, {children, match: start < 0 ? null : {start, length: text.length}}));
+    }
+    return {rows: filtered, total: rows.length};
+}
+
+function readChain(value, chain, partFor, part = {}) {
+    for (const name of chain) {
+        if (value === null || value === undefined)
+            return {state: "value", value: undefined, part: {}};
+        const tag = valueTag(value, part);
+        let next;
+        if (tag === "[object V4QObjectWrapper]" || tag === "[object QMLValueTypeWrapper]") {
+            if (!(name in value))
+                return {state: "missing"};
+            next = value[name];
+        } else if ((tag && part.reflectionSafe === true) || typeof value === "string") {
+            const descriptor = Object.getOwnPropertyDescriptor(value, name);
+            if (!descriptor)
+                return {state: "missing"};
+            if (!Object.prototype.hasOwnProperty.call(descriptor, "value"))
+                return {state: "unchecked"};
+            next = descriptor.value;
+        } else {
+            return {state: "unchecked"};
+        }
+        part = partFor(value, part, name, next);
+        value = next;
+    }
+    return {state: "value", value, part};
+}
+
+function repeatedValue(values) {
+    if (!values.length)
+        return null;
+    const value = values[0];
+    return {value, varies: values.some(other => value !== other && !(Number.isNaN(value) && Number.isNaN(other)))};
 }
