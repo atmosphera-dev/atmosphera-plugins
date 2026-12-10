@@ -19,11 +19,8 @@ Flickable {
   readonly property bool canUndo: source?.canUndo ?? false
   readonly property bool canRedo: source?.canRedo ?? false
   readonly property var sourceDeclarations: source?.fileName.endsWith(".qml") ? SourceMarkers.objectDeclarations(source.text) : []
-  readonly property int highlightLine: lineAt(codeHover.hovered, codeHover.point.position, contentY)
-  readonly property string highlightLocation: {
-    const declaration = SourceMarkers.declarationAt(source?.text ?? "", highlightLine, sourceDeclarations);
-    return declaration ? `${source.fileName}:${declaration.line}` : "";
-  }
+  readonly property string highlightLocation: hoverLocation(codeHover.hovered && codeHover.hoveredSource === source,
+    codeHover.point.position)
   property bool ready: false
   signal textEdited(string request, string text)
   clip: true
@@ -34,6 +31,7 @@ Flickable {
   ScrollBar.vertical: ScrollBar {}
 
   onDocumentStateChanged: if (ready) root.syncSources()
+  onSourceChanged: codeHover.hoveredSource = null
   Component.onCompleted: {
     root.ready = true;
     root.syncSources();
@@ -105,27 +103,45 @@ Flickable {
     return true;
   }
 
-  function lineAt(hovering: bool, position: point, scrollY: real): int {
-    if (!root.source || !root.visible)
-      return 0;
-    let offset = root.source.cursorPosition;
-    if (hovering) {
-      const y = root.source.mapFromItem(root.contentItem, 0, position.y + scrollY).y;
-      if (y < 0 || y >= root.source.height)
-        return 0;
-      offset = root.source.positionAt(0, y);
-    } else if (!root.source.activeFocus) {
-      return 0;
-    }
-    return root.source.text.slice(0, offset).split(/\r\n|\r|\n/).length;
+  function hoverLocation(hovering: bool, position: point): string {
+    const source = root.source;
+    if (!hovering || !root.visible || !source || !root.contains(position) || position.x < root.width - lane.viewportWidth)
+      return "";
+
+    const y = source.mapFromItem(root.contentItem, 0, position.y + root.contentY).y;
+    if (y < 0 || y >= source.height)
+      return "";
+
+    const offset = source.positionAt(0, y);
+    const line = source.text.slice(0, offset).split(/\r\n|\r|\n/).length;
+    const declaration = SourceMarkers.declarationAt(source.text, line, root.sourceDeclarations);
+    return declaration ? `${source.fileName}:${declaration.line}` : "";
   }
 
   // Flickable's implicit children are in its scrolling contentItem. Track
-  // hover in the fixed viewport so lineAt applies the scroll offset once.
+  // hover in the fixed viewport so hoverLocation applies the scroll offset once.
   Item {
     parent: root
     anchors.fill: parent
-    HoverHandler { id: codeHover }
+    HoverHandler {
+      id: codeHover
+
+      property SourceEdit hoveredSource: null
+      property point lastPosition
+      enabled: root.Window.active
+
+      function trackPointer(entered: bool) {
+        const position = codeHover.point.position;
+        // A stationary pointer must not pick up the new tab's source even
+        // when Qt refreshes hover as a result of the layout change.
+        if (entered || position.x !== lastPosition.x || position.y !== lastPosition.y)
+          hoveredSource = hovered ? root.source : null;
+        lastPosition = position;
+      }
+
+      onHoveredChanged: codeHover.trackPointer(true)
+      onPointChanged: codeHover.trackPointer(false)
+    }
   }
 
   SourceLane {
