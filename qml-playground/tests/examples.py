@@ -381,7 +381,8 @@ def check_clock_highlight(profile, installed, call, until, exact_source, capture
     call("m9Editor", "applyFixtureOpen", key, file)
     until(lambda: exact_source(key, file, text), "Clock Panel.qml did not open")
     layout_offset = text.index("ColumnLayout {")
-    delegate_offset = text.index("Text {", text.index("model: 7"))
+    weekday_offset = text.index("Text {", text.index("model: 7"))
+    delegate_offset = text.index("Item {", text.index("model: Calendar.visibleDays"))
     gesture("move", 600, 260)
     until(lambda: not state()["outlines"], "outline visible before hovering source")
     capture("clock-highlight-rest")
@@ -392,25 +393,42 @@ def check_clock_highlight(profile, installed, call, until, exact_source, capture
     gesture("move", 600, 260)
     until(lambda: not state()["outlines"], "outline persisted after leaving the unfocused editor")
 
-    # Reveal the lower declaration without taking focus or setting the highlight.
+    # Reveal the lower declarations without taking focus or setting the highlight.
+    require(call("m9Examples", "revealSource", str(weekday_offset)) == "true", "could not scroll to weekday delegate")
+    gesture("move", *source_point(weekday_offset))
+    until(lambda: matching("weekdays", 7), "weekday delegate hover did not outline all seven weekday items")
     require(call("m9Examples", "revealSource", str(delegate_offset)) == "true", "could not scroll to delegate")
     point = source_point(delegate_offset)
     gesture("move", *point)
     try:
-        until(lambda: matching("delegates", 7), "delegate hover did not outline all seven weekday items")
+        until(lambda: matching("dayCells", 42), "day-cell delegate hover did not outline all 42 cells")
     finally:
         put_json(profile / "clock-highlight-delegates.json", state())
     capture("clock-highlight-delegates")
     click(point)
+    delegate_line = text.count("\n", 0, delegate_offset)
+
+    def caret_in_delegate():
+        row = state()
+        return row["sourceFocused"] and text.count("\n", 0, row["caret"]) == delegate_line
+
+    until(caret_in_delegate, "click did not put the caret on the delegate line")
     gesture("move", 600, 260)
-    until(lambda: matching("delegates", 7), "focused cursor did not retain the delegate highlight")
+    until(lambda: caret_in_delegate() and not state()["outlines"], "delegate outline survived pointer exit with the caret on its line")
+    put_json(profile / "clock-highlight-caret-exit.json", state())
+    capture("clock-highlight-caret-exit")
+    gesture("move", *source_point(delegate_offset))
+    until(lambda: matching("dayCells", 42), "day-cell delegate did not highlight after re-entry")
     bar = "BarWidget.qml"
     call("m9Editor", "applyFixtureOpen", key, bar)
     until(lambda: exact_source(key, bar, (directory / bar).read_text()), "Clock BarWidget.qml did not open")
-    until(lambda: not state()["outlines"], "Panel highlight survived the file switch")
-    call("m9Editor", "applyFixtureOpen", key, file)
+    until(lambda: not state()["outlines"], "highlight survived the file switch with a stationary pointer")
+    tab = observe("m9Editor sourceTabPoint", "0")
+    require(tab, "Clock Panel.qml tab was not available")
+    click(tab)
     until(lambda: exact_source(key, file, text), "Clock Panel.qml did not reopen")
-    print("PASS Clock highlight: real pointer outlines ColumnLayout and seven delegates; leave, caret and file switch")
+    until(lambda: not state()["outlines"], "highlight survived the tab switch")
+    print("PASS Clock highlight: real pointer outlines ColumnLayout, seven weekday labels and 42 day cells; clears on leave, tab and file switch")
 
     offset = layout_offset + len("ColumnLayout {")
     line = text.count("\n", 0, offset) + 1

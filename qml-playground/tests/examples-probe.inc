@@ -113,11 +113,12 @@
       const targets = examplesFixture.visibleItems(served, item => item.toString().startsWith("QQuickColumnLayout"));
       const weekdays = examplesFixture.visibleItems(served, item => typeof item["text"] === "string"
         && Number.isInteger(item["index"]) && item["index"] >= 0 && item["index"] < 7);
+      const dayCells = examplesFixture.visibleItems(served, item => typeof item["today"] === "boolean"
+        && item["modelData"] instanceof Date);
       const outlines = examplesFixture.visibleItems(workspace, item => item.objectName === "playgroundSourceOutline");
-      const viewport = editorFixture.find(content, "playgroundCodeViewport");
-      return JSON.stringify({layout: targets.map(box), delegates: weekdays.map(box),
-        location: panel.highlightLocation, line: viewport.highlightLine, scroll: viewport.contentY,
-        delegateLocations: weekdays.map(item => item["__pgLoc"]),
+      const source = editorFixture.find(content, "playgroundCodeText");
+      return JSON.stringify({layout: targets.map(box), weekdays: weekdays.map(box), dayCells: dayCells.map(box),
+        location: panel.highlightLocation, sourceFocused: !!source?.activeFocus, caret: source?.cursorPosition,
         outlines: outlines.map(item => ({box: box(item), enabled: item.enabled, border: item.border.width,
           color: item.border.color.toString()})), primary: panel.theme.mPrimary.toString(),
         attempt: panel.attempt, applied: editorFixture.engine().appliedDirectory(key)});
