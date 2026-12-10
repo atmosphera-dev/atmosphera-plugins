@@ -41,6 +41,19 @@ resolvable calls in the pin, including methods on literal objects returned by
 service functions. Opaque native writes use type-qualified entries. This is not
 a general JavaScript side-effect analysis.
 
+Regenerate the type hints in the project test VM when the Qt, Quickshell or
+shell pin moves. Use clones holding the exact refs in `.github/qt-ref`,
+`.github/quickshell-ref` and `.github/atmosphera-ref`:
+
+```sh
+python3 qml-playground/generate_type_hints.py --qtdeclarative /path/to/qtdeclarative \
+  --quickshell /path/to/quickshell --shell /path/to/atmosphera
+```
+
+Use the same command with `--check` to verify the generated files.
+Type hints for Qt's basic types quote the Qt documentation, (C) The Qt Company
+Ltd., GFDL 1.3 (see GFDL-1.3.txt).
+
 Use **Undo** and **Redo** in the editor toolbar. Each open file keeps its own
 edit history when you switch tabs.
 
