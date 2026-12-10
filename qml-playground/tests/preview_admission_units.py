@@ -100,6 +100,7 @@ Item {
         result = inspect_preview_tree(self.root, "Panel.qml", [], "clean")
         self.assertTrue(result["admitted"], result)
         self.assertEqual(result["sources"], ["Panel.qml"])
+        self.assertEqual(result["inspectionScripts"], ["InspectedData.js"])
         self.assertFalse(result["reflectionSafe"])
 
     def test_effect_scope_does_not_hide_a_write_to_outer_state(self):
@@ -179,7 +180,7 @@ Item {
         with patch("preview_admission.function_sites", side_effect=ValueError("unsupported proof")):
             result = inspect_preview_tree(self.root, "Panel.qml", [], "unsupported")
         self.assertEqual(result, {"generation": "unsupported", "admitted": True, "reason": "", "file": "",
-                                  "sources": ["Panel.qml"], "functionEffects": {}, "reflectionSafe": True})
+                                  "sources": ["Panel.qml"], "inspectionScripts": [], "functionEffects": {}, "reflectionSafe": True})
 
     def test_calculator_bar_and_panel_preview_with_published_sources(self):
         self.root = Path(__file__).resolve().parents[2] / "noctalia-calculator"

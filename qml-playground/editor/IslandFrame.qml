@@ -102,14 +102,14 @@ FocusScope {
     surface.release();
   }
 
-  function itemsFor(loc: string): var {
+  function itemsFor(loc: string, includeEmpty: bool): var {
     const matches = [];
     function visit(item) {
       // A not-yet-promoted host candidate is hidden. Follow the public
       // visual tree so list/repeater instances are included, not templates.
       if (!item.visible)
         return;
-      if (item["__pgLoc"] === loc && item.width > 0 && item.height > 0)
+      if (item["__pgLoc"] === loc && (includeEmpty || (item.width > 0 && item.height > 0)))
         matches.push(item);
       for (const child of item.children)
         visit(child);
@@ -121,7 +121,7 @@ FocusScope {
   }
 
   function syncOutlines() {
-    const boxes = itemsFor(highlightLocation).map(item => item.mapToItem(outlines, 0, 0, item.width, item.height));
+    const boxes = itemsFor(highlightLocation, false).map(item => item.mapToItem(outlines, 0, 0, item.width, item.height));
     const previous = outlines.boxes;
     if (boxes.length !== previous.length || boxes.some((box, i) => box.x !== previous[i].x
         || box.y !== previous[i].y || box.width !== previous[i].width || box.height !== previous[i].height))

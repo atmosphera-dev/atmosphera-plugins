@@ -65,8 +65,9 @@ TestCase {
 
   function test_qmlMembers() {
     const source = {
-      native: true, declaredType: "Item", properties: ["day", "a", "b", "count", "undecided"],
-      methods: [{name: "total", effect: "reads", params: []}, {name: "bump", effect: "changes", params: []},
+      native: true, nativeType: "Item", declaredType: "Item", properties: ["day", "a", "b", "count", "undecided"],
+      propertyFacts: {day: {passive: true}, a: {passive: true}, b: {passive: true}, count: {passive: true}, undecided: {passive: true}},
+      methods: [{name: "total", effect: "reads", params: [], receiverProven: true}, {name: "bump", effect: "changes", params: []},
         {name: "scaled", effect: "reads", params: ["f"]}, {name: "stamp", params: []}, {name: "toString", params: []}],
       signals: ["dismissed"]
     };
@@ -145,7 +146,7 @@ TestCase {
     compare(Values.readChain(first, ["other", "title"], step, fixture.safe), {state: "missing"});
     compare(Values.readChain({next: null}, ["next", "title"], step, fixture.safe).value, undefined);
     compare(Values.readChain(first, ["next", "title"], step, {}).state, "unchecked");
-    compare(Values.readChain(lesson, ["a"], step, {native: true}).value, 2);
+    compare(Values.readChain(lesson, ["a"], step, {native: true, propertyFacts: {a: {passive: true}}}).value, 2);
     fixture.calls = 0;
     compare(Values.readChain({get next() { return ++fixture.calls; }}, ["next"], step, fixture.safe).state, "unchecked");
     compare(fixture.calls, 0);

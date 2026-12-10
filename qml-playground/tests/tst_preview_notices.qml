@@ -3,6 +3,16 @@ import QtTest
 import "../Preview.js" as Preview
 
 TestCase {
+  function test_inspectionSources() {
+    const admissions = {
+      panel: {admitted: true, sources: ["Panel.qml"], inspectionScripts: ["Calendar.js"]},
+      barWidget: {admitted: true, sources: ["Bar.qml"], inspectionScripts: ["Calendar.js"]},
+      desktopWidget: {admitted: false, sources: ["Ignored.qml"], inspectionScripts: ["Ignored.js"]}
+    };
+    compare(Preview.admittedSources(admissions), ["Panel.qml", "Bar.qml"]);
+    compare(Preview.inspectionSources(admissions), ["Panel.qml", "Bar.qml", "Calendar.js"]);
+  }
+
   name: "PlaygroundPreviewNotices"
 
   function test_latestNoticeNamesThePart() {

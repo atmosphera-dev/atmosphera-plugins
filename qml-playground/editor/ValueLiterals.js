@@ -1,5 +1,6 @@
 .pragma library
 .import QtQuick as Quick
+.import QtQml as Qml
 
 // Source-proven names only. No inference from a numeric value, a member's
 // spelling alone, or a value wrapper's shape.
@@ -79,6 +80,89 @@ const FAVOURITES = Object.freeze({
 });
 const ITEM_CARD_METHODS = Object.freeze(["contains", "forceActiveFocus", "mapToItem"]);
 
+// Qt v6.12.0, src/quick/items/{qquickitem,qquickrectangle,qquicktext}.cpp;
+// Quickshell v0.3.2, src/core/clock.{hpp,cpp}. Keys are exact proven native
+// types, not a best-effort instanceof match or the label in the type pill.
+// Only children explicitly listed here inherit a proof. Keep overrides ahead
+// of base reads, including private/virtual dispatch through a base getter.
+const PASSIVE_NATIVE = Object.freeze({
+    Item: {reads: {
+        x: "QQuickItem::x",
+        y: "QQuickItem::y",
+        z: "QQuickItem::z",
+        width: "QQuickItem::width",
+        height: "QQuickItem::height",
+        opacity: "QQuickItem::opacity",
+        visible: "QQuickItem::isVisible",
+        enabled: "QQuickItem::isEnabled",
+        rotation: "QQuickItem::rotation",
+        scale: "QQuickItem::scale",
+        clip: "QQuickItem::clip -> flags",
+        focus: "QQuickItem::hasFocus",
+        activeFocus: "QQuickItem::hasActiveFocus",
+        state: "QQuickItem::state -> QQuickStateGroup::state (quick/util/qquickstategroup.cpp)",
+        smooth: "QQuickItem::smooth",
+        antialiasing: "QQuickItem::antialiasing",
+        transformOrigin: "QQuickItem::transformOrigin",
+        parent: "QQuickItem::parentItem",
+        implicitWidth: "QQuickItem::implicitWidth -> QQuickItemPrivate::getImplicitWidth",
+        implicitHeight: "QQuickItem::implicitHeight -> QQuickItemPrivate::getImplicitHeight",
+        objectName: "QObject::objectName (qtbase src/corelib/kernel/qobject.cpp)"
+    }},
+    Rectangle: {base: "Item", reads: {
+        color: "QQuickRectangle::color",
+        radius: "QQuickRectangle::radius"
+        // QQuickRectangle::border can allocate its QQuickPen on first read.
+    }},
+    Text: {base: "Item", overrides: ["implicitWidth", "implicitHeight"], reads: {
+        text: "QQuickText::text",
+        color: "QQuickText::color",
+        font: "QQuickText::font",
+        horizontalAlignment: "QQuickText::hAlign",
+        verticalAlignment: "QQuickText::vAlign",
+        elide: "QQuickText::elideMode",
+        wrapMode: "QQuickText::wrapMode"
+    }},
+    SystemClock: {reads: {
+        date: "SystemClock::date",
+        enabled: "SystemClock::enabled",
+        precision: "SystemClock::precision",
+        hours: "SystemClock::hours",
+        minutes: "SystemClock::minutes",
+        seconds: "SystemClock::seconds"
+    }}
+});
+
+function nativeReadAllowed(type, name) {
+    for (let entry = ownDataProperty(PASSIVE_NATIVE, type)?.value; entry; entry = ownDataProperty(PASSIVE_NATIVE, entry.base)?.value) {
+        if (ownDataProperty(entry.reads, name))
+            return true;
+        if (entry.overrides?.includes(name))
+            return false;
+    }
+    return false;
+}
+
+// facts are created by the inspector from the serving source and exact
+// receiver provenance. In particular, no binding on a native property is
+// proof of a custom declaration, and a type label alone authorizes nothing.
+function passiveRead(owner, name, facts) {
+    if (facts?.native !== true || valueTag(owner, facts) !== "[object V4QObjectWrapper]")
+        return {state: "unchecked"};
+    const source = ownDataProperty(facts.propertyFacts ?? {}, name)?.value;
+    const method = facts.methods?.find(row => row.name === name);
+    const allowed = source ? source.passive === true
+        : method ? method.receiverProven && methodState(method.effect, method.params.length) === "run"
+        : nativeReadAllowed(facts.nativeType, name) && !facts.lazy?.includes(name);
+    if (!allowed)
+        return {state: "unchecked"};
+    try {
+        return {state: "value", value: owner[name]};
+    } catch (_) {
+        return {state: "unchecked"};
+    }
+}
+
 function effectTable(noArgs, readers, changes) {
     const table = Object.create(null);
     for (const [effect, entries] of [["reads", noArgs.concat(readers)], ["changes", changes]]) {
@@ -116,10 +200,38 @@ function enumValuesFor(value, part = {}) {
     return ENUMS[name].map(entry => ({text: entry[0], current: value === entry[1], value: entry[1]}));
 }
 
-// Reflection on opaque JS objects is forbidden. A typed QML read can carry
-// native provenance separately from the revision's JS reflection receipt.
+// QQmlTypeWrapper::virtualInstanceOf in Qt 6.12 checks the left operand's
+// internal wrapper and native meta-object, not its JS prototype or properties.
+// QtObject is a native type; do not use this as a proof for a specific getter.
+function nativeBrand(value) {
+    return value !== null && typeof value === "object" && value instanceof Qml.QtObject;
+}
+
+// The slot belongs to the inspector: an unbound, unobserved property of the
+// exact inline QML type. Qt's QObject assignment checks the metatype before
+// storing the pointer. Never assign a JS value that could require coercion.
+function matchesInlineType(value, slot) {
+    if (!nativeBrand(value))
+        return false;
+    try {
+        slot.candidate = value;
+        return slot.candidate === value;
+    } catch (_) {
+        return false;
+    } finally {
+        slot.candidate = null;
+    }
+}
+
+// Reflection on opaque JS objects is forbidden. Only a read of a statically
+// typed native value can carry type proof independently of a JS receipt.
 function valueTag(value, part = {}) {
-    if (value === null || typeof value !== "object" || !(part.native === true || part.reflectionSafe === true))
+    if (value === null || typeof value !== "object")
+        return "";
+    if (nativeBrand(value))
+        return "[object V4QObjectWrapper]";
+    if (part.reflectionSafe !== true && !(part.native === true &&
+        (VALUE_TYPES.includes(part.declaredType) || ["date", "url"].includes(part.declaredType))))
         return "";
     // The receipt excludes custom prototype paths. Also check the descriptor
     // as a second guard against a toStringTag accessor on a plain JS object.
@@ -223,6 +335,15 @@ function checkedDateMethod(value, name) {
     return checkedBuiltinMethod(value, Date.prototype, name);
 }
 
+function abbreviatedDatePattern(pattern) {
+    let quoted = false;
+    return pattern.replace(/''|'|t+/g, token => {
+        if (token === "'")
+            quoted = !quoted;
+        return !quoted && token[0] === "t" ? "t" : token;
+    });
+}
+
 function dateWords(value, localeName, part = {}) {
     if (valueTag(value, part) !== "[object Date]")
         return null;
@@ -230,7 +351,10 @@ function dateWords(value, localeName, part = {}) {
     if (!format)
         return null;
     const locale = typeof localeName === "string" && localeName ? Qt.locale(localeName) : Qt.locale();
-    return {long: format.call(value, locale, Quick.Locale.LongFormat), short: format.call(value, locale, "ddd, MMM d, yyyy"), zone: format.call(value, locale, "t")};
+    // The enum overload can delegate to the OS time locale, unlike the
+    // explicit pattern overload. Use one locale and one zone token for both.
+    const pattern = abbreviatedDatePattern(locale.dateTimeFormat(Quick.Locale.LongFormat));
+    return {long: format.call(value, locale, pattern), short: format.call(value, locale, "ddd, MMM d, yyyy"), zone: format.call(value, locale, "t")};
 }
 
 function dateCopyRows(value) {
@@ -302,6 +426,18 @@ function objectKey(key) {
     return /^[A-Za-z_$][\w$]*$/.test(key) ? key : quoteText(key);
 }
 
+function isDataRecord(value, tag, part) {
+    if (part.reflectionSafe !== true)
+        return false;
+    // Qt 6.12's QQmlVMEMetaObject::writeVarProperty detaches native map/hash
+    // wrappers; writeKnownVarProperty converts without a containing object.
+    // Detached VariantAssociationObject own keys/descriptors are normal JS
+    // data, not a read back through the native property that supplied them.
+    if (tag === "[object V4ReferenceObject]")
+        return part.detachedVariant === true;
+    return tag === "[object Object]" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+}
+
 function collectionLiteral(value, part, depth, ancestors) {
     const type = typeNameOf(value, part).name;
     if (value === null || typeof value !== "object" || type === "color")
@@ -310,10 +446,7 @@ function collectionLiteral(value, part, depth, ancestors) {
         return null;
     const tag = valueTag(value, part);
     const list = tag === "[object Array]";
-    if (!list && tag !== "[object Object]")
-        return null;
-    const prototype = Object.getPrototypeOf(value);
-    if (list ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null)
+    if (list ? Object.getPrototypeOf(value) !== Array.prototype : !isDataRecord(value, tag, part))
         return null;
     if (Object.getOwnPropertySymbols(value).length)
         return null;
@@ -357,7 +490,8 @@ function wholeLiteralFor(value, part = {}) {
 }
 
 function typeHint(hints, origin, name) {
-    const key = origin + ":" + (origin === "js" && name === "object" ? "Object" : name);
+    const separator = origin.startsWith("qt:") ? "/" : ":";
+    const key = origin + separator + (origin === "js" && name === "object" ? "Object" : name);
     return hints && Object.prototype.hasOwnProperty.call(hints, key) ? hints[key] : null;
 }
 
@@ -440,8 +574,13 @@ function runReader(value, name, typeName, sourceInfo = {}) {
             return {state: "result", value: reader.call(value)};
         }
         const declaration = sourceInfo.methods?.find(row => row.name === name);
-        if ((sourceInfo.importedFile || tag === "[object V4QObjectWrapper]") && methodState(declaration?.effect, declaration?.params.length) === "run")
-            return typeof value?.[name] === "function" ? {state: "result", value: value[name]()} : {state: "unchecked"};
+        if (methodState(declaration?.effect, declaration?.params.length) === "run") {
+            const reader = sourceInfo.importedFile && sourceInfo.importReceiverProven
+                ? ownDataProperty(value, name)?.value
+                : tag === "[object V4QObjectWrapper]" ? passiveRead(value, name, sourceInfo).value : undefined;
+            if (typeof reader === "function")
+                return {state: "result", value: reader.call(value)};
+        }
         return {state: "unchecked"};
     } catch (_) {
         return {state: "error"};
@@ -483,22 +622,34 @@ function jsMemberRows(value, typeName) {
 function nativeMemberRows(value, typeName, isObject, sourceInfo) {
     const properties = [];
     const functionNames = [];
-    const fontSizes = typeName === "font" ? fontSizeFields(value, sourceInfo) : null;
-    for (const name in value) {
-        if (["__pgLoc", "__pgDeclaration", "__pgId"].includes(name) || (name === "objectName" && !sourceInfo.panel))
-            continue;
-        const member = value[name];
-        if (typeof member === "function")
-            functionNames.push(name);
-        else if (typeName === "font" && (name === "pointSize" || name === "pixelSize"))
-            properties.push({name, kind: "property", value: fontSizes?.[name], state: fontSizes ? "value" : "unchecked", aside: fontSizes?.[name] === -1 ? "not set" : ""});
-        else
-            properties.push({name, kind: "property", value: member});
-    }
-    const methods = [];
+    const names = Object.getOwnPropertyNames(value);
     const custom = sourceInfo.methods ?? [];
     const item = isObject && value instanceof Quick.Item;
     const native = NATIVE_METHODS[item ? "Item" : typeName];
+    const fontSizes = typeName === "font" ? fontSizeFields(value, sourceInfo) : null;
+    for (const name of names) {
+        if (["__pgLoc", "__pgDeclaration", "__pgId", "__pgCall", "__pgCalls", "__pgOptional"].includes(name) || (name === "objectName" && !sourceInfo.panel))
+            continue;
+        if (isObject && (sourceInfo.signals?.includes(name) || (name.endsWith("Changed") && names.includes(name.slice(0, -7)))))
+            continue;
+        if (isObject && (custom.some(row => row.name === name) || ownDataProperty(native ?? {}, name))) {
+            functionNames.push(name);
+            continue;
+        }
+        if (isObject && sourceInfo.nativeProperties && !sourceInfo.nativeProperties.includes(name) &&
+            !sourceInfo.properties?.includes(name) && name !== "objectName")
+            continue;
+        if (typeName === "font" && (name === "pointSize" || name === "pixelSize")) {
+            properties.push({name, kind: "property", value: fontSizes?.[name], state: fontSizes ? "value" : "unchecked", aside: fontSizes?.[name] === -1 ? "not set" : ""});
+            continue;
+        }
+        const read = isObject ? passiveRead(value, name, sourceInfo) : {state: "value", value: value[name]};
+        if (typeof read.value === "function")
+            functionNames.push(name);
+        else
+            properties.push({name, kind: "property", value: read.value, state: read.state});
+    }
+    const methods = [];
     for (const row of custom) {
         if (functionNames.includes(row.name))
             methods.push(methodRow(row.name, row));
@@ -526,7 +677,7 @@ function membersOf(value, typeName, sourceInfo = {}) {
     if (tag === "[object V4QObjectWrapper]" || (tag === "[object QMLValueTypeWrapper]" && VALUE_TYPES.includes(typeName)))
         return nativeMemberRows(value, typeName, tag === "[object V4QObjectWrapper]", sourceInfo);
     if (sourceInfo.reflectionSafe === true && ((typeName === "Array" && tag === "[object Array]") ||
-        (typeName === "object" && tag === "[object Object]" && [Object.prototype, null].includes(Object.getPrototypeOf(value))))) {
+        (typeName === "object" && isDataRecord(value, tag, sourceInfo)))) {
         const rows = jsMemberRows(value, typeName);
         if (typeName === "Array")
             rows.methods = rows.methods.concat(prototypeMethodRows(typeName, Array.prototype));
@@ -541,7 +692,7 @@ function filterMembers(rows, text) {
         return {rows, total: rows.length};
     const filtered = [];
     for (const row of rows) {
-        const start = row.name.toLowerCase().indexOf(needle);
+        const start = (row.name ?? "").toLowerCase().indexOf(needle);
         const children = row.children ? filterMembers(row.children, text).rows : [];
         if (start >= 0 || children.length)
             filtered.push(Object.assign({}, row, {children, match: start < 0 ? null : {start, length: text.length}}));
@@ -555,8 +706,15 @@ function readChain(value, chain, partFor, part = {}) {
             return {state: "value", value: undefined, part: {}};
         const tag = valueTag(value, part);
         let next;
-        if (tag === "[object V4QObjectWrapper]" || tag === "[object QMLValueTypeWrapper]") {
-            if (!(name in value))
+        if (tag === "[object V4QObjectWrapper]") {
+            if (!Object.getOwnPropertyNames(value).includes(name))
+                return {state: "missing"};
+            const read = passiveRead(value, name, part);
+            if (read.state !== "value")
+                return read;
+            next = read.value;
+        } else if (tag === "[object QMLValueTypeWrapper]" && VALUE_TYPES.includes(part.declaredType)) {
+            if (!Object.getOwnPropertyNames(value).includes(name))
                 return {state: "missing"};
             next = value[name];
         } else if ((tag && part.reflectionSafe === true) || typeof value === "string") {

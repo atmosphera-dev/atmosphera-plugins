@@ -10,11 +10,50 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from generate_type_hints import (
     QT_CODE_LICENCE, QT_DOCS_LICENCE, first_sentence, plain_qdoc, qt_briefs,
+    cpp_block, cpp_getter_calls, cpp_mask, cpp_native_classes, native_read_table,
     qt_hint_tables, quickshell_briefs, render, shell_header_hint, write_outputs,
 )
 
 
 class TypeHintTests(unittest.TestCase):
+    def test_native_read_table(self):
+        header = '''
+class Base : public QObject {
+    QML_NAMED_ELEMENT(Control)
+    Q_PROPERTY(int background READ background)
+    Q_PROPERTY(int sizing READ sizing)
+    Q_CLASSINFO("DeferredPropertyNames", "background, contentItem")
+};
+class Box : public Base {
+    QML_NAMED_ELEMENT(ComboBox)
+    Q_PROPERTY(int popup READ popup)
+    Q_PROPERTY(int indicator READ indicator)
+    Q_PROPERTY(int count READ count)
+    Q_CLASSINFO("DeferredPropertyNames", "indicator")
+    int popup() const { return helper(); }
+};
+struct Export {
+    QML_NAMED_ELEMENT(ControlAlias)
+    QML_FOREIGN(Base)
+};'''
+        source = '''
+int Box::count() const { return 1; /* executeDeferred(); } */ }
+int Box::helper() const { return d->makePopup(); }
+int BoxPrivate::makePopup() { return quickBeginDeferred(); }
+int Other::sizing() { return qmlExecuteDeferred(); }'''
+        definitions = dict(cpp_native_classes(header))
+        self.assertEqual(definitions["Box"]["bases"], ["Base"])
+        self.assertEqual(definitions["Export"]["foreign"], "Base")
+        self.assertEqual(list(cpp_getter_calls(source))[0], ("Box", "count", set()))
+        self.assertEqual(cpp_mask('/* { */ "}"', literals=True), '           ')
+        self.assertEqual(cpp_block("{ { x } y }", 0), (1, 10))
+        policy = native_read_table([("fixture.h", header), ("fixture.cpp", source)])
+        self.assertEqual(policy["ComboBox"], {
+            "properties": ["background", "count", "indicator", "popup", "sizing"],
+            "lazy": ["background", "contentItem", "indicator", "popup"],
+        })
+        self.assertEqual(policy["ControlAlias"], policy["Control"])
+
     def test_first_sentence_keeps_punctuation(self):
         self.assertEqual(first_sentence("Value!\nMore text."), "Value!")
         self.assertEqual(first_sentence("Has no period"), "Has no period")

@@ -1414,6 +1414,8 @@ def inspect_preview_tree(root, entry, excluded, generation):
         result["admitted"] = True
         result["sources"] = sorted(path.relative_to(inspector.root).as_posix()
                                    for path in inspector.seen if path.suffix == ".qml")
+        result["inspectionScripts"] = sorted(path.relative_to(inspector.root).as_posix()
+                                             for path in inspector.seen if path.suffix in {".js", ".mjs"})
         result["functionEffects"] = {}
         if inspector.method_analysis_valid:
             try:

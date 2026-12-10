@@ -25,6 +25,7 @@ FloatingWindow {
   required property var previewCurrent
   required property var documentRevision
   required property var readFile
+  required property var inspectionData
   required property var recoverDraft
   required property var recordDraft
   required property var applyDraft
@@ -483,6 +484,7 @@ FloatingWindow {
         previewEntries: root.previewEntries
         stagePreview: root.stagePreview
         previewCurrent: root.previewCurrent
+        inspectionData: root.inspectionData
         openedFile: root.openedFile
         highlightLocation: editorPane.highlightLocation
         selection: root.workspaceKeys
@@ -516,6 +518,8 @@ FloatingWindow {
         draftStatus: Drafts.status(root.openedDraft)
         canApply: Drafts.canApply(root.openedDraft)
         diagnostics: root.openedDraft.feedback?.errors ?? []
+        partValues: (key, location, target) => workspace.partValues(key, location, target)
+        inspectionRevision: workspace.inspectionRevision
         onTabRequested: (key, file) => root.openFile(key, file)
         onTabClosed: request => root.documents = Documents.close(root.documents, request)
         onTextEdited: (request, text) => root.editDocument(request, text)

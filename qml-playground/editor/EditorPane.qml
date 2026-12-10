@@ -20,6 +20,8 @@ Item {
   required property string draftStatus
   required property bool canApply
   required property var diagnostics
+  property var partValues
+  property int inspectionRevision: 0
   readonly property var diagnostic: Preview.diagnostic(diagnostics, document?.file)
   required property var libraryCatalog
   required property var libraryStatus

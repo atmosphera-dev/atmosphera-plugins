@@ -37,6 +37,7 @@ Item {
   property var _draftBuffers: new Map()
   property var _operationQueue: new Map()
   property int _previewSequence: 0
+  property var _inspectionData: null
   readonly property var _previewRoles: Preview.roles
   property int _requestSequence: 0
   property bool _started: false
@@ -641,6 +642,9 @@ Item {
             || !Object.values(receipt.functionEffects).every(value => value === "reads" || value === "changes")))
           || (receipt.reflectionSafe !== undefined && typeof receipt.reflectionSafe !== "boolean"))
         throw new Error("Invalid preview admission receipt");
+      if (receipt.inspectionScripts !== undefined && (!Array.isArray(receipt.inspectionScripts)
+          || !receipt.inspectionScripts.every(path => typeof path === "string" && /\.m?js$/.test(path))))
+        throw new Error("Invalid inspection source paths");
       receipt.functionEffects = receipt.functionEffects ?? {};
       receipt.reflectionSafe = receipt.reflectionSafe ?? false;
       return receipt;
@@ -674,15 +678,36 @@ Item {
   }
 
   function _markIslandSources(revision, admissions) {
-    const paths = Preview.admittedSources(admissions);
+    const paths = Preview.inspectionSources(admissions);
     if (!paths.length)
-      return Promise.resolve({});
+      return Promise.resolve({columns: {}, sources: {}});
     return root._fs(["read-sources", revision], JSON.stringify(paths)).then(result => {
-      const marked = Preview.markSources(JSON.parse(result.text));
+      const sources = JSON.parse(result.text);
+      const qml = Object.create(null);
+      for (const file of Preview.admittedSources(admissions))
+        qml[file] = sources[file];
+      const marked = Preview.markSources(qml);
+      const inspection = {columns: marked.columns, sources};
       return Object.keys(marked.changes).length
-        ? root._fs(["overlay", revision], JSON.stringify(marked.changes)).then(() => marked.columns)
-        : marked.columns;
+        ? root._fs(["overlay", revision], JSON.stringify(marked.changes)).then(() => inspection)
+        : inspection;
     });
+  }
+
+  function inspectionData() {
+    if (!_inspectionData) {
+      const load = (directory, file) => root._fs(["read-optional", directory, file])
+        .then(result => JSON.parse(JSON.parse(result.text) || "{}"))
+        .catch(() => ({}));
+      const plugin = root.pluginApi.pluginDir;
+      const shell = Quickshell.shellDir;
+      _inspectionData = Promise.all([load(plugin, "type_hints.json"), load(plugin, "type_hints.qt-docs.json"),
+        load(plugin, "lazy_properties.json"), load(plugin, "service_effects.json"),
+        root._fs(["inspection-shell", shell]).then(result => JSON.parse(result.text), () => ({}))])
+        .then(([hints, docs, lazy, effects, shellSources]) => ({hints: Object.assign({}, hints.hints, docs.hints),
+          lazy: lazy.types ?? {}, effects, sources: shellSources.sources ?? {}, shellPaths: shellSources.paths ?? []}));
+    }
+    return _inspectionData;
   }
 
   // Capture and inspect a private generation in the same per-plugin queue as
@@ -709,8 +734,8 @@ Item {
               admissions[role] = receipt;
             // Admission sees the original source. Only this disposable root,
             // never the draft journal or the Apply/Library path, gets markers.
-            return root._markIslandSources(revision, admissions).then(columns => ({root: revision, release,
-              directory, generation, declaration, admissions, columns,
+            return root._markIslandSources(revision, admissions).then(inspection => ({root: revision, release,
+              directory, generation, declaration, admissions, columns: inspection.columns, sources: inspection.sources,
               draft: draft ? {id: draft.id, generation: draft.generation} : null}));
           }).catch(error => release().then(() => { throw error; }));
         });
