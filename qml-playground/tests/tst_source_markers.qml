@@ -6,6 +6,118 @@ import "../Preview.js" as Preview
 TestCase {
   name: "SourceMarkers"
 
+  function test_partAt_data() {
+    return [
+      {tag: "property", code: "  |color: cell.today ? root.theme.mPrimary : 'transparent'", kind: "binding", span: "color", chain: ["color"], binding: "color"},
+      {tag: "declared", code: "  readonly property int |count: 12", kind: "binding", span: "count", chain: ["count"], binding: "count", type: "int"},
+      {tag: "type", code: "  readonly property |int count: 12"},
+      {tag: "group-head", code: "  |font.pointSize: 12", kind: "binding", span: "font", chain: ["font"], binding: "font.pointSize"},
+      {tag: "group-tail", code: "  font.|pointSize: 12", kind: "binding", span: "font.pointSize", chain: ["font", "pointSize"], binding: "font.pointSize"},
+      {tag: "chain", code: "  color: root.the|me.mPrimary", kind: "chain", span: "root.theme", chain: ["root", "theme"]},
+      {tag: "optional", code: "  width: layout?.workArea?.|width", kind: "chain", span: "layout?.workArea?.width", chain: ["layout", "workArea", "width"]},
+      {tag: "enum", code: "  alignment: Text.|AlignLeft", kind: "chain", span: "Text.AlignLeft", chain: ["Text", "AlignLeft"]},
+      {tag: "qualifier", code: "  date: |Calendar.shiftMonth(now, 0)", kind: "chain", span: "Calendar", chain: ["Calendar"]},
+      {tag: "ternary-literal", code: "  color: cell.today ? root.theme.mPrimary : '|transparent'", kind: "literal", span: "'transparent'", chain: [], binding: "color"},
+      {tag: "non-result", code: "  color: choose('|transparent')", kind: "literal", span: "'transparent'", chain: []},
+      {tag: "fallback", code: "  color: cell.color || (fallback ?? '^transparent')", kind: "literal", span: "'transparent'", chain: [], binding: "color"},
+      {tag: "number", code: "  width: -12.|5e-2", kind: "literal", span: "-12.5e-2", chain: [], binding: "width"},
+      {tag: "call", code: "  text: root.locale.|toString(root.month, 'MMMM yyyy')", kind: "call", span: "root.locale.toString(root.month, 'MMMM yyyy')", chain: ["root", "locale", "toString"], binding: "text"},
+      {tag: "inner-call", code: "  value: other(root.|compute())"},
+      {tag: "call-result-member", code: "  width: root.compute().|length"},
+      {tag: "id", code: "  id: |clock", kind: "id", span: "clock", chain: ["clock"], binding: "id"},
+      {tag: "handler-chain", code: "  onClicked: root.|month = Calendar.shiftMonth(root.month, 1)", kind: "chain", span: "root.month", chain: ["root", "month"]},
+      {tag: "handler-call", code: "  onClicked: root.|start()"},
+      {tag: "function-chain", code: "  function f() { return root.|month }", kind: "chain", span: "root.month", chain: ["root", "month"]},
+      {tag: "function-call", code: "  function f() { return root.|compute() }"},
+      {tag: "comment", code: "  color: red // root.|theme"},
+      {tag: "operator", code: "  value: root|.theme"},
+      {tag: "object-type", code: "  QQ.|Text {}"},
+      {tag: "blank", code: "  |  "}
+    ];
+  }
+
+  function test_partAt(row) {
+    const marker = row.code.includes("^") ? row.code.indexOf("^") : row.code.indexOf("|");
+    const column = marker + 1;
+    const code = row.code.slice(0, marker) + row.code.slice(marker + 1);
+    const source = "import QtQuick\r\nItem {\r\n" + code + "\r\n  other: 7\r\n}\r\n";
+    const part = Markers.partAt(source, 3, column);
+    if (!row.kind) {
+      compare(part, null);
+      return;
+    }
+    compare(part.kind, row.kind);
+    compare(source.slice(part.start, part.end), row.span);
+    compare(part.chain, row.chain);
+    if (row.binding)
+      compare(part.binding.name, row.binding);
+    if (row.type)
+      compare(part.binding.type, row.type);
+  }
+
+  function test_markSourceIdVisibility() {
+    const source = ["import QtQuick", "Item {", "  id: root", "  Item { id: sibling }", "  Repeater {",
+      "    model: 1", "    delegate: Item { id: cell }", "  }", "}"].join("\n");
+    const marked = Markers.markSource(source, "Panel.qml");
+    compare(marked.text.split("\n").length, 9);
+    const item = Qt.createQmlObject(marked.text, this) as Item;
+    const resolveId = "__pgId";
+    compare(item[resolveId]("root"), item);
+    const sibling = item[resolveId]("sibling");
+    compare(sibling.__pgLoc, "Panel.qml:4");
+    compare(sibling.__pgId("root"), item);
+    compare(item[resolveId]("unknown"), undefined);
+    const cell = item.children.find(child => child.__pgLoc === "Panel.qml:7");
+    verify(cell);
+    compare(cell.__pgId("cell"), cell);
+    compare(cell.__pgId("sibling"), sibling);
+    let missing = false;
+    try {
+      item[resolveId]("cell");
+    } catch (error) {
+      missing = error instanceof ReferenceError;
+    }
+    verify(missing);
+    item.destroy();
+  }
+
+  function test_sourceIds() {
+    const source = "Item { id: name; property var data: ({id: unrelated}); Item { id: child } }";
+    const tokens = Markers.sourceTokens(source);
+    compare(Markers.sourceIds(tokens, Markers.objectDeclarations(source, tokens)), ["name", "child"]);
+    verify(Markers.markSource(source, "Panel.qml").text.includes('switch (name_) { case "name": return name;'));
+  }
+
+  function test_tokenStructure() {
+    const tokens = Markers.sourceTokens("a({b: [c]})");
+    const structure = Markers.tokenStructure(tokens);
+    compare(structure.close.get(1), 9);
+    compare(structure.close.get(2), 8);
+    compare(structure.parent[6], 5);
+  }
+
+  function test_memberStart() {
+    const tokens = Markers.sourceTokens("layout?.workArea.width");
+    compare(Markers.memberStart(tokens, 4), 0);
+    compare(Markers.memberStart(Markers.sourceTokens("root.read().width"), 6), -1);
+  }
+
+  function test_qmlBindingAt() {
+    const tokens = Markers.sourceTokens("Item { property color color: 'red'; width: 3 }");
+    const binding = Markers.qmlBindingAt(tokens, Markers.tokenStructure(tokens), 1, 6);
+    compare(binding.name, "color");
+    compare(binding.type, "color");
+    compare(tokens[binding.rhsEnd].value, ";");
+  }
+
+  function test_literalIsResult() {
+    const tokens = Markers.sourceTokens("ok ? 'red' : (fallback ?? 'blue')");
+    const {close} = Markers.tokenStructure(tokens);
+    verify(Markers.literalIsResult(tokens, close, 0, tokens.length, 2, 3));
+    verify(Markers.literalIsResult(tokens, close, 0, tokens.length, 7, 8));
+    verify(!Markers.literalIsResult(tokens, close, 0, tokens.length, 0, 1));
+  }
+
   function test_declarationsAndLookup() {
     const text = ["import QtQuick as Q", "Q.Item", "{", "  anchors { fill: parent }",
       '  property string quote: "Rectangle { } \\""', "  // Item { }", "  /* Text {",
@@ -35,7 +147,9 @@ TestCase {
       .replace("Text {", 'Text { property string __pgLoc: "sub/Ti\\"le.qml:4";')
       .replace("ListModel {", 'ListModel { property string __pgLoc: "sub/Ti\\"le.qml:6";');
     const marked = Markers.markSource(text, file);
-    compare(marked.text, expected);
+    const emptyResolver = " function __pgId(name) { switch (name) {  } } ";
+    compare(marked.text.split(emptyResolver).length, 4);
+    compare(marked.text.split(emptyResolver).join(""), expected);
     compare(Object.keys(marked.lines), ["2", "4", "6"]);
     compare(marked.lines[4][0].column, 11);
   }
@@ -43,6 +157,8 @@ TestCase {
   function test_unsafeOrPartialSource() {
     const ownProperty = 'Item { property string __pgLoc: "original" }';
     compare(Markers.markSource(ownProperty, "Panel.qml").text, ownProperty);
+    const ownMethod = "Item { function __pgId() {} }";
+    compare(Markers.markSource(ownMethod, "Panel.qml").text, ownMethod);
     compare(Markers.markSource('Item { /* broken', "Panel.qml").text, 'Item { /* broken');
     compare(Markers.declarationAt('Item {\n  Rectangle {\n', 3).line, 2);
     const partial = 'Item {\n  .Rectangle {}\n}';
