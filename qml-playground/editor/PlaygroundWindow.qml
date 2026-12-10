@@ -65,7 +65,7 @@ FloatingWindow {
       picker.closePicker();
       closeFiles();
       editorPane.closeConflictViews();
-      editorPane.dismissLibrary(false);
+      editorPane.resetDrawer();
       draftReads.clear();
       workspace.clear();
       documents = Documents.empty();
@@ -95,6 +95,8 @@ FloatingWindow {
     if (fileList?.request.owner.pluginId === pluginId)
       closeFiles();
     workspace.remove(pluginId);
+    if (editorPane.details?.target.key === pluginId)
+      editorPane.resetDrawer();
     draftReads.delete(pluginId);
     documents = Documents.removePlugin(documents, pluginId);
   }
@@ -121,6 +123,7 @@ FloatingWindow {
 
   function resetWorkspace() {
     closeFiles();
+    editorPane.resetDrawer();
     draftReads.clear();
     workspace.clear();
     documents = Documents.empty();
@@ -209,6 +212,8 @@ FloatingWindow {
   }
 
   function applyOpenDraft() {
+    if (openedFile?.readOnly)
+      return;
     const key = openedFile?.key;
     const state = draftState(key);
     const next = Drafts.startApply(state);
@@ -243,15 +248,23 @@ FloatingWindow {
     refreshDocuments(tab => tab.key === key && files.includes(tab.file) && !writes.has(tab.file));
   }
 
-  function openFile(key, file) {
+  function openFile(key, file, kind = "source") {
     const plugin = workspacePlugin(key);
     if (!plugin)
       return;
-    const next = Documents.select(documents, key, file, plugin.name, documentRevision(key));
+    const next = Documents.select(documents, key, file, plugin.name, documentRevision(key), kind);
     documents = next.state;
     editorPane.showDocument();
-    if (next.read)
-      loadDocument(plugin, file, next.read);
+    if (next.read) {
+      if (kind === "shell") {
+        const text = workspace.shellSource(file);
+        documents = Documents.settle(documents, next.read, {ok: typeof text === "string", value: text});
+      } else if (kind === "reference") {
+        readFile(key, file).then(result => { root.documents = Documents.settle(root.documents, next.read, result); });
+      } else {
+        loadDocument(plugin, file, next.read);
+      }
+    }
   }
 
   function refreshDocuments(affected) {
@@ -514,13 +527,13 @@ FloatingWindow {
         detachedFeedback: root.detachedFeedback
         documentState: root.documents
         fileList: root.fileList
-        isDirty: tab => Drafts.dirty(root.draftState(tab.key), tab.file)
-        draftStatus: Drafts.status(root.openedDraft)
-        canApply: Drafts.canApply(root.openedDraft)
-        diagnostics: root.openedDraft.feedback?.errors ?? []
+        isDirty: tab => !tab.readOnly && Drafts.dirty(root.draftState(tab.key), tab.file)
+        draftStatus: root.openedFile?.readOnly ? "" : Drafts.status(root.openedDraft)
+        canApply: !root.openedFile?.readOnly && Drafts.canApply(root.openedDraft)
+        diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)
         inspectionRevision: workspace.inspectionRevision
-        onTabRequested: (key, file) => root.openFile(key, file)
+        onTabRequested: (key, file, kind) => root.openFile(key, file, kind)
         onTabClosed: request => root.documents = Documents.close(root.documents, request)
         onTextEdited: (request, text) => root.editDocument(request, text)
         onApplyRequested: root.applyOpenDraft()

@@ -13,6 +13,9 @@ Column {
   property real viewTop: 0
   property real viewHeight: 0
   property bool keyboard: false
+  property bool nativeTabOrder: false
+  property Component filterControl
+  readonly property int filterIndex: filterControl ? rows.findIndex(row => row.kind === "filter") : -1
   property string copiedKey: ""
   signal activated(var row)
   signal foldRequested(string key, bool open)
@@ -28,16 +31,24 @@ Column {
 
   function reportVisibility() {
     const keys = [];
-    for (let i = 0; i < list.count; ++i) {
-      const item = list.itemAt(i) as RowLoader;
+    for (let i = 0; i < rows.length; ++i) {
+      const item = rowAt(i);
       if (item?.row.runnable && item.inViewport)
         keys.push(item.row.key);
     }
     root.methodsInView(keys);
   }
 
+  function rowAt(index): RowLoader {
+    if (filterIndex < 0 || index < filterIndex)
+      return beforeFilter.itemAt(index) as RowLoader;
+    if (index === filterIndex)
+      return null;
+    return afterFilter.itemAt(index - filterIndex - 1) as RowLoader;
+  }
+
   function focusRow(index) {
-    const item = list.itemAt(index) as RowLoader;
+    const item = rowAt(index);
     if (!item)
       return;
     root.revealRequested(item.y, item.height);
@@ -47,6 +58,8 @@ Column {
   function handleKey(event, index) {
     const row = root.rows[index];
     const key = event.key;
+    if (nativeTabOrder && (key === Qt.Key_Tab || key === Qt.Key_Backtab))
+      return;
     if (State.isModifierKey(key))
       return;
     switch (key) {
@@ -78,6 +91,8 @@ Column {
       root.activated(row);
       break;
     default:
+      if (nativeTabOrder && key !== Qt.Key_Escape)
+        return;
       root.escapeRequested();
     }
     event.accepted = true;
@@ -85,21 +100,39 @@ Column {
 
   FontMetrics { id: uiFont }
 
-  component RowLoader: Loader {
-    required property var row
-    required property bool inViewport
-    readonly property bool isControl: ["where", "value", "stored", "member", "method", "more"].includes(row.kind)
-    readonly property ValueEntry control: isControl ? (item as ValueEntry) : null
+  Repeater {
+    id: beforeFilter
+    model: root.filterIndex < 0 ? root.rows.length : root.filterIndex
+    delegate: RowLoader {
+      required property int index
+      rowIndex: index
+    }
+  }
+
+  // Editing this control changes the result count, not the control's lifetime.
+  Loader {
+    width: root.width
+    active: root.filterIndex >= 0
+    visible: active
+    sourceComponent: root.filterControl
   }
 
   Repeater {
-    id: list
-    model: root.rows.length
+    id: afterFilter
+    model: root.filterIndex < 0 ? 0 : root.rows.length - root.filterIndex - 1
     delegate: RowLoader {
-      id: entry
       required property int index
-      row: root.rows[index] ?? {}
-      inViewport: !!visible && y < root.viewTop + root.viewHeight && y + height > root.viewTop
+      rowIndex: root.filterIndex + 1 + index
+    }
+  }
+
+  component RowLoader: Loader {
+      id: entry
+      required property int rowIndex
+      readonly property var row: root.rows[rowIndex] ?? {}
+      readonly property bool inViewport: !!visible && y < root.viewTop + root.viewHeight && y + height > root.viewTop
+      readonly property bool isControl: ["where", "value", "stored", "member", "method", "more"].includes(row.kind)
+      readonly property ValueEntry control: isControl ? (item as ValueEntry) : null
       width: root.width
       sourceComponent: isControl ? controlComponent : row.kind === "heading" ? headingComponent : textComponent
       onInViewportChanged: Qt.callLater(root.reportVisibility)
@@ -117,7 +150,7 @@ Column {
           onClicked: if (actionable) root.activated(row)
           onFoldRequested: open => root.foldRequested(row.key, open)
           Keys.priority: Keys.BeforeItem
-          Keys.onPressed: event => { if (root.keyboard) root.handleKey(event, entry.index); }
+          Keys.onPressed: event => { if (root.keyboard) root.handleKey(event, entry.rowIndex); }
         }
       }
 
@@ -141,7 +174,7 @@ Column {
               font.weight: Font.DemiBold
               Accessible.role: Accessible.Heading
               Accessible.name: entry.row.count ? text + ", " + entry.row.count : text
-              Accessible.description: root.rows[entry.index + 1]?.kind === "empty" ? root.rows[entry.index + 1].text : ""
+              Accessible.description: root.rows[entry.rowIndex + 1]?.kind === "empty" ? root.rows[entry.rowIndex + 1].text : ""
             }
             Text {
               visible: text !== ""
@@ -201,6 +234,5 @@ Column {
           }
         }
       }
-    }
   }
 }

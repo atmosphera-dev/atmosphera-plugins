@@ -18,7 +18,10 @@ Flickable {
   property var readPart
   property int inspectionRevision: 0
   property bool inspectionBlocked: false
+  // A covering drawer leaves the source viewport intact, but also owns its input.
+  property real inspectionCover: 0
   property Component inspectionGlyph
+  property var pinnedTarget: null
   property var cardTarget: null
   property var pendingCard: null
   property var cardModel: null
@@ -33,6 +36,7 @@ Flickable {
   readonly property var sources: new Map()
   readonly property bool canUndo: source?.canUndo ?? false
   readonly property bool canRedo: source?.canRedo ?? false
+  readonly property font codeFont: lane.codeFont
   readonly property var sourceDeclarations: source?.fileName.endsWith(".qml") ? SourceMarkers.objectDeclarations(source.text) : []
   readonly property string highlightLocation: valueCard.hovered && !keyboardCard ? cardTarget?.location ?? "" :
     hoverLocation(codeHover.hovered && codeHover.hoveredSource === source, codeHover.point.position)
@@ -90,7 +94,7 @@ Flickable {
         continue;
       // Supply the initial text before attaching the highlighter.
       root.sources.set(tab.request, sourceEdit.createObject(sourceHost, {request: tab.request, fileName: tab.file,
-        modelText: tab.text, text: tab.text}) as SourceEdit);
+        modelText: tab.text, text: tab.text, readOnly: !!tab.readOnly}) as SourceEdit);
     }
     root.source = root.sources.get(root.documentState.active) ?? null;
     if (refocus && root.source !== previous)
@@ -112,7 +116,7 @@ Flickable {
   }
 
   function publishEdit(edit: SourceEdit) {
-    if (edit === root.source && edit.text !== edit.modelText) {
+    if (edit === root.source && !edit.readOnly && edit.text !== edit.modelText) {
       root.closeCard(true);
       root.textEdited(edit.request, edit.text);
     }
@@ -148,7 +152,7 @@ Flickable {
   }
 
   function openCard(target, keyboard) {
-    if (!target || inspectionBlocked || !readPart)
+    if (!target || inspectionBlocked || overlay.width <= 2 * theme.marginS || !readPart)
       return;
     closeCard(false);
     cardTarget = target;
@@ -227,6 +231,21 @@ Flickable {
     return Qt.rect(at.x, at.y, Math.max(first.width, (last.y === first.y ? last.x : source.width) - first.x), first.height);
   }
 
+  function pinsSource(target): bool {
+    const tab = documentState.tabs.find(tab => tab.request === documentState.active);
+    return !!target && !target.removed && !!source && !source.readOnly && tab?.key === target.key &&
+      tab.file === target.file && source.text === target.text;
+  }
+
+  function revealPart(target) {
+    if (!pinsSource(target))
+      return;
+    const box = partBox(target, overlay);
+    lane.revealHorizontal(box.x - (width - lane.viewportWidth), box.x + box.width - (width - lane.viewportWidth));
+  }
+
+  function focusSource() { source?.forceActiveFocus(Qt.OtherFocusReason); }
+
   function activateEntry(row) {
     if (row.kind === "more") {
       detailsRequested(cardTarget, folds, keyboardCard);
@@ -234,8 +253,7 @@ Flickable {
     }
     if (row.link) {
       inspectFileRequested(row.link);
-      if (!row.link.readOnly)
-        closeCard(true);
+      closeCard(true);
       return;
     }
     if (row.fold && row.kind !== "method") {
@@ -303,6 +321,7 @@ Flickable {
     id: overlay
     parent: root
     anchors.fill: parent
+    anchors.rightMargin: root.inspectionCover
     z: 2
     readonly property rect box: root.partBox(root.cardTarget, overlay)
     readonly property var placement: Card.placement(box, width, height, valueCard.implicitWidth,
@@ -371,6 +390,20 @@ Flickable {
     verticalPadding: root.theme.marginL
     scrollBarHost: root
     onHorizontalPositionChanged: root.closeCard(true)
+
+    Rectangle {
+      readonly property rect box: visible ? root.partBox(root.pinnedTarget, parent) : Qt.rect(0, 0, 0, 0)
+      objectName: "playgroundPinnedValue"
+      visible: root.pinsSource(root.pinnedTarget)
+      x: box.x
+      y: box.y
+      width: box.width
+      height: box.height
+      radius: root.theme.radiusXXS
+      color: Qt.alpha(root.theme.mPrimary, 0.14)
+      border.color: root.theme.mPrimary
+      border.width: root.theme.borderS
+    }
 
     Rectangle {
       id: cardMark

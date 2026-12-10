@@ -48,6 +48,26 @@ Item {
     name: "ValueCard"
     when: windowShown
 
+    function test_cardDoesNotOpenUnderCoverDrawer() {
+      const editor = createTemporaryObject(editorFixture, fixture);
+      verify(editor && waitForRendering(editor));
+      if (editor["inspectionCover"] !== undefined)
+        editor["inspectionCover"] = 360;
+      const part = editor.partBox(editor.targetAt(fixture.sourceText.indexOf("answer")), editor);
+      const edge = editor.width - 360;
+      verify(part.x + 2 < edge);
+      const card = findChild(editor, "playgroundValueCard");
+      mouseMove(editor, part.x + 2, part.y + part.height / 2);
+      tryCompare(card, "visible", true);
+      verify(card.x + card.width + EditorTestTheme.marginS <= edge, "The drawer covers the code, not the card");
+      compare(editor.width, 580);
+      const row = findChild(card, "playgroundValueCopy");
+      copies.target = editor;
+      copies.clear();
+      mouseClick(row, row.width / 2, row.height / 2);
+      compare(copies.count, 1);
+    }
+
     function test_mountGlyph() {
       const slot = createTemporaryObject(glyphFixture, fixture);
       verify(slot);

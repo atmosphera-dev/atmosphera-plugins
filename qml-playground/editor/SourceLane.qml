@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import "Documents.js" as Documents
+import "DrawerState.js" as Drawer
 
 Item {
   id: root
@@ -21,6 +22,11 @@ Item {
 
   function resetHorizontalPosition() {
     horizontalScroll.contentX = horizontalScroll.originX;
+  }
+
+  function revealHorizontal(left: real, right: real) {
+    horizontalScroll.contentX = Drawer.revealOffset(left, right, viewportWidth, horizontalScroll.contentX,
+      horizontalScroll.contentWidth - viewportWidth);
   }
 
   // Gutter and code share the parent's vertical flow, not horizontal content.

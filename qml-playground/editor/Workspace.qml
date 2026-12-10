@@ -30,7 +30,7 @@ Rectangle {
   readonly property string previewNotice: Preview.noticeFor(noticeAttempts)
   readonly property var tickets: new Map()
   readonly property var pending: new Map()
-  property var inspector: ({hints: {}, shellTypes: new Map(), nativeTypes: {}})
+  property var inspector: ({hints: {}, shellTypes: new Map(), shellTexts: {}, nativeTypes: {}})
   property int inspectionRevision: 0
   signal fileRequested(string key, string file)
   signal feedbackReady(string key, var feedback)
@@ -178,6 +178,10 @@ Rectangle {
     return result && Object.assign({hints: inspector.hints, location}, result);
   }
 
+  function shellSource(file: string): var {
+    return Inspection.indexedShellText(inspector.shellTypes, inspector.shellTexts, file);
+  }
+
   function remove(key) {
     pending.delete(key);
     tickets.delete(key);
@@ -200,7 +204,7 @@ Rectangle {
 
   Component.onCompleted: inspectionData().then(data => {
     root.inspector = {hints: data.hints, effects: data.effects, shellTypes: Inspection.shellTypes(data.sources),
-      shellPaths: data.shellPaths, nativeTypes: Inspection.nativeTypes(data.lazy)};
+      shellPaths: data.shellPaths, shellTexts: data.sources, nativeTypes: Inspection.nativeTypes(data.lazy)};
     ++root.inspectionRevision;
   })
   Component.onDestruction: tickets.clear()

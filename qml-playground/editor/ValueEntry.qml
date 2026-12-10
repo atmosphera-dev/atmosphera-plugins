@@ -110,15 +110,28 @@ Button {
         spacing: root.theme.marginXXS
 
         Text {
+          id: rowName
           visible: root.where || root.stored || root.method || root.member
           Layout.preferredWidth: root.where && !root.stackedLinks ? 84 * root.unit : root.stored ? 92 * root.unit : implicitWidth
           Layout.maximumWidth: root.method || root.member ? 185 * root.unit : Infinity
-          text: root.fullCall ? root.row.copy : (root.row.name ?? "") + (root.member ? ":" : "")
+          readonly property int matchStart: (root.fullCall ? text.lastIndexOf("(") - (root.row.name ?? "").length : 0) + (root.row.match?.start ?? 0)
+          text: root.fullCall ? root.row.copy : (root.row.name ?? "") + (root.member ? ":" : root.where && root.stackedLinks && root.row.link?.readOnly ? "  read-only" : "")
           textFormat: Text.PlainText
           elide: Text.ElideMiddle
           font.family: root.where || root.stored ? root.font.family : root.codeFont.family
           font.pointSize: root.where && root.stackedLinks ? root.theme.fontSizeXS : root.theme.fontSizeS
           color: root.where || root.stored ? root.alt : root.fg
+
+          FontMetrics { id: nameMetrics; font: rowName.font }
+          Rectangle {
+            z: -1
+            visible: !!root.row.match && rowName.matchStart >= 0 && !rowName.truncated
+            x: nameMetrics.advanceWidth(rowName.text.slice(0, rowName.matchStart))
+            width: nameMetrics.advanceWidth(rowName.text.slice(rowName.matchStart, rowName.matchStart + (root.row.match?.length ?? 0)))
+            height: rowName.height
+            radius: root.theme.radiusXXS
+            color: Qt.alpha(root.theme.mPrimary, 0.30)
+          }
         }
 
         Text {
@@ -167,7 +180,7 @@ Button {
         }
 
         Text {
-          visible: !!root.row.link?.readOnly
+          visible: !root.stackedLinks && !!root.row.link?.readOnly
           text: "read-only"
           font.pointSize: root.theme.fontSizeXS
           color: root.alt
