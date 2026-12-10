@@ -12,14 +12,11 @@ Item {
   readonly property string text: Array.from({length: 30}, function makeLine(_value, index) {
     return `const line${index + 1} = "${"0123456789".repeat(12)}";`;
   }).join("\n")
-  readonly property var theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-    mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
-
   Component {
     id: editorFixture
     Editor.CodeEditor {
       anchors.fill: parent
-      theme: fixture.theme
+      theme: EditorTestTheme
       readonly property var tab: ({request: Documents.issueTabToken(), file: "module.js", text: fixture.text})
       documentState: ({tabs: [tab], active: tab.request})
       diagnostic: ({line: 22})

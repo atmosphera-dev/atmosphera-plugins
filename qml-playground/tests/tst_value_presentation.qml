@@ -1,0 +1,140 @@
+import QtQuick
+import QtTest
+import "../editor/CardState.js" as Card
+import "../editor/ValuePresentation.js" as View
+
+TestCase {
+  name: "ValuePresentation"
+
+  Item { id: nativeItem }
+
+  function test_targetAt() {
+    const text = 'Item {\n  color: root.theme.mPrimary\n  text: root.locale.toString(date)\n}';
+    const offset = text.indexOf("mPrimary") + 2;
+    const target = Card.targetAt("Panel.qml", text, offset);
+    compare(target.path, "root.theme.mPrimary");
+    compare(target.location, "Panel.qml:1");
+    verify(Card.samePart(target, Card.targetAt("Panel.qml", text, offset + 1)));
+    verify(!Card.samePart(target, Card.targetAt("Panel.qml", text, text.indexOf("theme"))));
+    compare(Card.targetAt("Panel.qml", text, text.indexOf("toString")).path, "root.locale.toString(...)");
+    const optional = "Item { onClicked: root?.start(42) }";
+    compare(Card.targetAt("Panel.qml", optional, optional.indexOf("start")).path, "root?.start(...)");
+    compare(Card.targetAt("Value.js", text, offset), null);
+    compare(Card.targetAt("Panel.qml", text, text.length), null);
+    verify(!Card.moved(Qt.point(0, 0), Qt.point(2, 1)));
+    verify(Card.moved(Qt.point(0, 0), Qt.point(3, 0)));
+  }
+
+  function test_recordedCallStates() {
+    const target = {path: "Calendar.shiftMonth(...)"};
+    const waiting = View.present({state: "notRun"}, target);
+    compare(waiting.type, "");
+    compare(waiting.rows[0].text, "Hasn't run yet.");
+    compare(waiting.rows.length, 1);
+    const ran = View.present({state: "value", value: undefined}, target);
+    compare(ran.type, "undefined");
+    compare(ran.rows[0].copy, "undefined");
+    const repeated = View.present({state: "value", value: 2, recordedCall: true, varies: true}, target);
+    compare(repeated.rows[1].text, View.repeatedCallNote);
+    const string = View.present({state: "value", value: "December 2026"}, target);
+    compare(string.path, target.path);
+    compare(string.rows[0].copy, '"December 2026"');
+  }
+
+  function test_placement() {
+    const below = Card.placement(Qt.rect(100, 30, 4, 18), 400, 300, 260, 120, 6, 4, 18, null);
+    compare(below.x, 82);
+    compare(below.y, 52);
+    verify(!below.above);
+    const above = Card.placement(Qt.rect(350, 270, 4, 18), 400, 300, 260, 310, 6, 4, 18, null);
+    compare(above.x, 134);
+    compare(above.y, 6);
+    compare(above.room, 260);
+    verify(above.above);
+    const grown = Card.placement(Qt.rect(12, 140, 4, 18), 180, 300, 260, 310, 6, 4, 18, true);
+    compare(grown.x, 6);
+    compare(grown.width, 168);
+    verify(grown.above);
+  }
+
+  function test_plainRowsAndNotes() {
+    const bool = View.present({state: "value", value: false, varies: true}, {path: "cell.today"});
+    compare(bool.type, "boolean");
+    compare(bool.rows.map(row => row.copy ?? row.icon), ["false", "true", "layout-grid"]);
+    compare(bool.rows[0].aside, "current");
+    const red = View.present({state: "value", value: Qt.rgba(1, 0, 0, 1), part: {declaredType: "color", native: true}}, {path: "color"});
+    compare(red.rows[0].copy, '"#ff0000"');
+    compare(red.rows[0].swatch, "#ff0000");
+    const error = View.present({state: "error", value: false, part: {declaredType: "bool"}}, {path: "cell.today"});
+    compare(error.rows.length, 1);
+    compare(error.rows[0].icon, "alert-triangle");
+    compare(error.rows[0].copy, undefined);
+  }
+
+  function test_qtHintsUseTheGeneratedModuleKey() {
+    const hints = {
+      "qt:QtQuick/Item": {text: "A basic visual QML type."},
+      "qt:QtQuick/font": {text: "a font value with the properties of QFont."},
+      "shell:Item": {text: "Not the Qt Item."}
+    };
+    const item = View.present({state: "value", value: nativeItem, hints,
+      part: {native: true, declaredType: "Item", origin: "qt:QtQuick"}}, {path: "cell"});
+    compare(item.rows[0], {kind: "hint", text: hints["qt:QtQuick/Item"].text});
+    const font = View.present({state: "value", value: Qt.font({family: "Sans Serif"}), hints,
+      part: {native: true, declaredType: "font"}}, {path: "label.font"});
+    compare(font.rows[0], {kind: "hint", text: hints["qt:QtQuick/font"].text});
+    const unknown = View.present({state: "value", value: nativeItem, hints,
+      part: {native: true, declaredType: "Item"}}, {path: "cell"});
+    verify(!unknown.rows.some(row => row.kind === "hint"));
+  }
+
+  function test_dateAndVisibleMethods() {
+    const read = {state: "value", value: new Date(2026, 11, 1), part: {reflectionSafe: true},
+      hints: {"js:Date": {text: "A single moment in time.", stored: "milliseconds since January 1, 1970 (UTC)", methodsNote: "zone ({zone})"}}};
+    const target = {path: "root.month"};
+    const before = View.present(read, target);
+    compare(before.rows[0].text, "A single moment in time.");
+    compare(before.rows.find(row => row.kind === "stored").note, read.hints["js:Date"].stored);
+    compare(before.rows.find(row => row.kind === "empty").text, "none");
+    compare(before.rows.filter(row => row.kind === "method").length, 8);
+    const month = before.rows.find(row => row.name === "getMonth");
+    compare(month.text, "");
+    const after = View.present(read, target, {visibleMethods: [month.key]});
+    compare(after.rows.find(row => row.key === month.key).text, "11");
+    compare(after.rows.find(row => row.key === month.key).copy, "root.month.getMonth()");
+    compare(after.rows.find(row => row.name === "getDate").text, "");
+  }
+
+  function test_opaqueAndCycles() {
+    let reads = 0;
+    const value = new Proxy({}, {get() { ++reads; }, ownKeys() { ++reads; return []; }, getPrototypeOf() { ++reads; return null; }});
+    for (let i = 0; i < 3; ++i) {
+      const card = View.present({state: "value", value}, {path: "obj"});
+      compare(card.rows[0].text, "not checked");
+    }
+    compare(reads, 0);
+    const cycle = {};
+    cycle.child = {cycle};
+    const read = {state: "value", value: cycle, part: {reflectionSafe: true}};
+    const child = View.present(read, {path: "obj"}).rows.find(row => row.name === "child");
+    let folds = Card.toggleFold([], child.key, true);
+    compare(Card.toggleFold(folds, child.key, true), folds);
+    const rows = View.present(read, {path: "obj"}, {folds}).rows;
+    const recursive = rows.findIndex(row => row.name === "cycle");
+    compare(rows[recursive].text, "(same as above)");
+    compare(Card.parentRow(rows, recursive), recursive - 1);
+    compare(Card.stepRow(rows, recursive - 1, 1), recursive - 1);
+    compare(Card.toggleFold(folds, child.key, false), []);
+  }
+
+  function test_sourceLocations() {
+    const locations = [];
+    View.locations(locations, {declaration: {file: "Panel.qml", line: 14}, typeFile: "Services/PluginSurfaceApi.qml", origin: "shell"});
+    compare(locations[0].name, "Declared in");
+    compare(locations[0].link.line, 14);
+    compare(locations[1].name, "Type from");
+    verify(locations[1].link.readOnly);
+    compare(View.appendPath("cell", "[0]", true), "cell[0]");
+    compare(View.appendPath("obj", "odd name"), 'obj["odd name"]');
+  }
+}

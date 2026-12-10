@@ -105,13 +105,20 @@ TestCase {
     compare(fixture.calls, 0);
   }
 
+  function test_abbreviatedDatePattern() {
+    compare(Values.abbreviatedDatePattern("ddd tt HH:mm 'at' tttt 'isn''t' ''ttt''"), "ddd t HH:mm 'at' t 'isn''t' ''t''");
+  }
+
   function test_dateWords() {
     fixture.calls = 0;
     const d = new Date(2026, 11, 1);
     const words = Values.dateWords(d, "en_US", fixture.safe);
-    compare(words.long, Qt.locale("en_US").toString(d, Locale.LongFormat));
+    compare(words.long, Qt.locale("en_US").toString(d, "dddd, MMMM d, yyyy h:mm:ss\u202fAp t"));
     compare(words.short, "Tue, Dec 1, 2026");
     compare(words.zone, Qt.locale("en_US").toString(d, "t"));
+    const system = Values.dateWords(d, "", fixture.safe);
+    verify(system.zone !== "");
+    verify(system.long.includes(system.zone) && !system.long.includes(system.zone + "+00:00:01"), system.long);
     Object.defineProperty(d, "toLocaleString", {value: function () { ++fixture.calls; return "not the date"; }});
     compare(Values.dateWords(d, "en_US", fixture.safe), null);
     compare(fixture.calls, 0);
@@ -208,7 +215,8 @@ TestCase {
 
   function test_typeHint() {
     const hints = {"qt:QtQuick/Item": {text: "A basic visual QML type."}, "shell:Item": {text: "A shell type."}, "js:Object": {text: "Names, each with a value."}};
-    compare(Values.typeHint(hints, "qt", "QtQuick/Item").text, "A basic visual QML type.");
+    compare(Values.typeHint(hints, "qt:QtQuick", "Item").text, "A basic visual QML type.");
+    compare(Values.typeHint(hints, "qt:QtQuick.Controls", "Item"), null);
     compare(Values.typeHint(hints, "shell", "Item").text, "A shell type.");
     compare(Values.typeHint(hints, "js", "object").text, "Names, each with a value.");
     compare(Values.typeHint(hints, "qt", "Item"), null);

@@ -15,8 +15,7 @@ Item {
         text: Array.from({length: 80}, (_, index) => `// ${index}`).join("\n")})
       width: 280
       height: 160
-      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
+      theme: EditorTestTheme
       documentState: ({tabs: [fixtureDocument], active: fixtureDocument.request})
       diagnostic: ({line: 76})
     }
@@ -31,8 +30,7 @@ Item {
       signal relayedEdit(var request, string text)
       width: 280
       height: 160
-      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
+      theme: EditorTestTheme
       diagnostic: null
       // Model both QVariant signal transports without depending on the Qt patch version.
       onTextEdited: (request, text) => relayedEdit(unwrapToken ? JSON.parse(JSON.stringify(request)) : request, text)

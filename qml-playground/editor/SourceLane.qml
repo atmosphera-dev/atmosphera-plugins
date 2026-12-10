@@ -15,6 +15,7 @@ Item {
   readonly property real gutterWidth: gutter.width
   readonly property font codeFont: gutter.font
   readonly property real viewportWidth: horizontalScroll.width
+  signal horizontalPositionChanged()
 
   implicitHeight: Math.max(gutter.visible ? gutter.implicitHeight : 0, sourceItem?.implicitHeight ?? 0) + 2 * verticalPadding
 
@@ -57,6 +58,7 @@ Item {
       anchors.right: parent.right
       contentWidth: Math.max(width, (root.sourceItem?.implicitWidth ?? 0) + root.theme.marginL)
       contentHeight: height
+      onContentXChanged: root.horizontalPositionChanged()
       flickableDirection: Flickable.HorizontalFlick
       boundsBehavior: Flickable.StopAtBounds
       clip: true

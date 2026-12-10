@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import Quickshell
+import qs.Widgets
 import "Documents.js" as Documents
 import "ConflictSessions.js" as ConflictSessions
 import "../Preview.js" as Preview
@@ -36,6 +38,7 @@ Item {
   readonly property string highlightLocation: activeConflict || libraryOpen || fileList ? "" : codeEditor.highlightLocation
   readonly property real uiScale: theme.uiScaleRatio
   property var pendingDiagnosticJump: null
+  property var pendingInspectionJump: null
   signal tabRequested(string key, string file)
   signal tabClosed(string request)
   signal textEdited(string request, string text)
@@ -48,9 +51,31 @@ Item {
 
   objectName: "playgroundEditorPane"
 
-  onDocumentChanged: if (pendingDiagnosticJump) Qt.callLater(root.finishDiagnosticJump)
+  onDocumentChanged: {
+    if (pendingDiagnosticJump) Qt.callLater(root.finishDiagnosticJump);
+    if (pendingInspectionJump) Qt.callLater(root.finishInspectionJump);
+  }
+  onLibraryOpenChanged: codeEditor.closeCard(false)
   onDiagnosticsChanged: root.pendingDiagnosticJump = null
   onActiveConflictChanged: root.pendingDiagnosticJump = null
+
+  function openInspectionFile(link) {
+    const key = root.document?.key;
+    if (!key || link.readOnly)
+      return;
+    root.pendingInspectionJump = {key, file: link.file, line: link.line};
+    root.tabRequested(key, link.file);
+    Qt.callLater(root.finishInspectionJump);
+  }
+
+  function finishInspectionJump() {
+    const jump = root.pendingInspectionJump;
+    if (!jump || root.document?.key !== jump.key || root.document?.file !== jump.file || root.document?.text === undefined)
+      return;
+    root.pendingInspectionJump = null;
+    if (jump.line)
+      codeEditor.jumpToLine(jump.line);
+  }
 
   function activateDiagnostic() {
     if (!diagnosticStrip.enabled || !diagnosticStrip.visible)
@@ -362,10 +387,29 @@ Item {
           anchors.fill: parent
           theme: root.theme
           documentState: root.documentState
+          readPart: root.partValues
+          inspectionRevision: root.inspectionRevision
+          inspectionBlocked: !!root.activeConflict || !!root.fileList
+          inspectionGlyph: Component {
+            ValueGlyphContent {
+              id: glyphContent
+              implicitWidth: pointSize
+              implicitHeight: pointSize
+              AtmoIcon {
+                anchors.centerIn: parent
+                applyUiScale: false
+                icon: glyphContent.icon
+                pointSize: glyphContent.pointSize
+                color: glyphContent.color
+              }
+            }
+          }
           visible: root.document?.text !== undefined
           diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
           diagnosticFocusTarget: diagnosticStrip.visible && diagnosticStrip.enabled ? diagnosticStrip : null
           onTextEdited: (request, text) => root.textEdited(request, text)
+          onInspectFileRequested: link => root.openInspectionFile(link)
+          onValueCopied: text => { Quickshell.clipboardText = text; }
         }
 
         Text {

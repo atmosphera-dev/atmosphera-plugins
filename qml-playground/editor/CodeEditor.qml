@@ -4,6 +4,8 @@ import QtQuick.Controls.Basic
 import "Documents.js" as Documents
 import "SourceMarkers.js" as SourceMarkers
 import "SyntaxHighlighting.js" as SyntaxHighlighting
+import "CardState.js" as Card
+import "ValuePresentation.js" as Values
 
 Flickable {
   id: root
@@ -13,29 +15,59 @@ Flickable {
   required property var theme
   required property var documentState
   required property var diagnostic
+  property var readPart
+  property int inspectionRevision: 0
+  property bool inspectionBlocked: false
+  property Component inspectionGlyph
+  property var cardTarget: null
+  property var pendingCard: null
+  property var cardModel: null
+  property var folds: []
+  property var visibleMethods: []
+  property string copiedKey: ""
+  property bool keyboardCard: false
+  property var cardAbove: null
+  property double lastClosed: -Infinity
   property Item diagnosticFocusTarget: null
   property SourceEdit source: null
   readonly property var sources: new Map()
   readonly property bool canUndo: source?.canUndo ?? false
   readonly property bool canRedo: source?.canRedo ?? false
   readonly property var sourceDeclarations: source?.fileName.endsWith(".qml") ? SourceMarkers.objectDeclarations(source.text) : []
-  readonly property string highlightLocation: hoverLocation(codeHover.hovered && codeHover.hoveredSource === source,
-    codeHover.point.position)
+  readonly property string highlightLocation: valueCard.hovered && !keyboardCard ? cardTarget?.location ?? "" :
+    hoverLocation(codeHover.hovered && codeHover.hoveredSource === source, codeHover.point.position)
   property bool ready: false
   signal textEdited(string request, string text)
+  signal inspectFileRequested(var link)
+  signal valueCopied(string text)
+  signal detailsRequested(var target, var folds, bool keyboard)
+  signal escapeRequested()
   clip: true
   boundsBehavior: Flickable.StopAtBounds
   flickableDirection: Flickable.VerticalFlick
+  // The card has its own scroll body. A press in it must not start or settle
+  // a drag on the source viewport (even settling a fractional offset scrolls).
+  acceptedButtons: valueCard.hovered ? Qt.NoButton : Qt.LeftButton
   contentWidth: width
   contentHeight: lane.height
   ScrollBar.vertical: ScrollBar {}
 
   onDocumentStateChanged: if (ready) root.syncSources()
-  onSourceChanged: codeHover.hoveredSource = null
+  onSourceChanged: {
+    codeHover.hoveredSource = null;
+    closeCard(false);
+  }
+  onContentYChanged: closeCard(true)
+  onInspectionBlockedChanged: if (inspectionBlocked) closeCard(false)
+  onInspectionRevisionChanged: if (cardTarget) Qt.callLater(root.refreshCard)
+  onVisibleChanged: if (!visible) closeCard(false)
   Component.onCompleted: {
     root.ready = true;
     root.syncSources();
   }
+  // Shell shutdown can destroy the editor without first hiding the window.
+  // Retire the live row delegates while their binding contexts still exist.
+  Component.onDestruction: root.closeCard(false)
 
   function syncSources() {
     const previous = root.source;
@@ -80,8 +112,155 @@ Flickable {
   }
 
   function publishEdit(edit: SourceEdit) {
-    if (edit === root.source && edit.text !== edit.modelText)
+    if (edit === root.source && edit.text !== edit.modelText) {
+      root.closeCard(true);
       root.textEdited(edit.request, edit.text);
+    }
+  }
+
+  function closeCard(restoreFocus) {
+    dwellTimer.stop();
+    leaveTimer.stop();
+    copiedTimer.stop();
+    pendingCard = null;
+    if (!cardTarget)
+      return;
+    if (keyboardCard && restoreFocus)
+      source?.forceActiveFocus(Qt.OtherFocusReason);
+    lastClosed = Date.now();
+    cardTarget = null;
+    cardModel = null;
+    keyboardCard = false;
+    folds = [];
+    visibleMethods = [];
+    copiedKey = "";
+    cardAbove = null;
+  }
+
+  function refreshCard() {
+    const target = cardTarget;
+    if (!target || !readPart)
+      return;
+    const read = readPart(target.key, target.location, target);
+    cardModel = Values.present(read, target, {folds: root.folds, visibleMethods: root.visibleMethods});
+    if (!cardModel && keyboardCard)
+      closeCard(true);
+  }
+
+  function openCard(target, keyboard) {
+    if (!target || inspectionBlocked || !readPart)
+      return;
+    closeCard(false);
+    cardTarget = target;
+    keyboardCard = keyboard;
+    valueCard.resetScroll();
+    refreshCard();
+    if (cardModel)
+      Qt.callLater(root.settleCard);
+  }
+
+  function settleCard() {
+    if (!cardModel)
+      return;
+    cardAbove = overlay.placement.above;
+    if (keyboardCard)
+      valueCard.focusFirst();
+  }
+
+  function targetAt(offset: int): var {
+    const tab = documentState.tabs.find(tab => tab.request === documentState.active);
+    const target = tab && source ? Card.targetAt(source.fileName, source.text, offset) : null;
+    return target ? Object.assign({key: tab.key, request: tab.request}, target) : null;
+  }
+
+  function pointerTarget(position: point): var {
+    if (!source || position.x < width - lane.viewportWidth)
+      return null;
+    const local = source.mapFromItem(overlay, position);
+    if (local.y < 0 || local.y >= source.height)
+      return null;
+    let offset = source.positionAt(local.x, local.y);
+    let cell = source.positionToRectangle(offset);
+    if (offset > 0 && cell.x > local.x) {
+      const previous = source.positionToRectangle(offset - 1);
+      if (previous.y === cell.y) {
+        --offset;
+        cell = previous;
+      }
+    }
+    const next = source.positionToRectangle(offset + 1);
+    return cell.y === next.y && local.x >= cell.x && local.x < next.x ? targetAt(offset) : null;
+  }
+
+  function followPointer(position: point) {
+    if (inspectionBlocked || keyboardCard || valueCard.hovered)
+      return;
+    const target = codeHover.hovered ? pointerTarget(position) : null;
+    if (Card.samePart(cardTarget, target)) {
+      leaveTimer.stop();
+      return;
+    }
+    if (!target) {
+      dwellTimer.stop();
+      pendingCard = null;
+      if (cardTarget && !leaveTimer.running)
+        leaveTimer.start();
+      return;
+    }
+    if (cardModel || Date.now() - lastClosed < Card.leave) {
+      openCard(target, false);
+      return;
+    }
+    if (!Card.samePart(pendingCard, target) || Card.moved(codeHover.restPosition, position)) {
+      pendingCard = target;
+      codeHover.restPosition = position;
+      dwellTimer.restart();
+    }
+  }
+
+  function partBox(target, layer: Item): rect {
+    if (!target || !source)
+      return Qt.rect(0, 0, 0, 0);
+    const first = source.positionToRectangle(target.part.start);
+    const last = source.positionToRectangle(target.part.end);
+    const at = source.mapToItem(layer, first.x, first.y);
+    return Qt.rect(at.x, at.y, Math.max(first.width, (last.y === first.y ? last.x : source.width) - first.x), first.height);
+  }
+
+  function activateEntry(row) {
+    if (row.kind === "more") {
+      detailsRequested(cardTarget, folds, keyboardCard);
+      return;
+    }
+    if (row.link) {
+      inspectFileRequested(row.link);
+      if (!row.link.readOnly)
+        closeCard(true);
+      return;
+    }
+    if (row.fold && row.kind !== "method") {
+      setFold(row.key, !row.open);
+      return;
+    }
+    if (row.copy != null) {
+      valueCopied(row.copy);
+      copiedKey = row.key;
+      valueCard.Accessible.announce("Copied");
+      copiedTimer.restart();
+    }
+  }
+
+  function setFold(key, open) {
+    folds = Card.toggleFold(folds, key, open);
+    refreshCard();
+  }
+
+  function refreshVisibleMethods(keys) {
+    if (keys.length === visibleMethods.length && keys.every((key, i) => key === visibleMethods[i]))
+      return;
+    visibleMethods = keys;
+    if (cardTarget)
+      Qt.callLater(root.refreshCard);
   }
 
   function jumpToLine(line: int): bool {
@@ -121,28 +300,66 @@ Flickable {
   // Flickable's implicit children are in its scrolling contentItem. Track
   // hover in the fixed viewport so hoverLocation applies the scroll offset once.
   Item {
+    id: overlay
     parent: root
     anchors.fill: parent
+    z: 2
+    readonly property rect box: root.partBox(root.cardTarget, overlay)
+    readonly property var placement: Card.placement(box, width, height, valueCard.implicitWidth,
+      valueCard.naturalHeight, root.theme.marginS, root.theme.marginXS, 2 * root.theme.marginM, root.cardAbove)
     HoverHandler {
       id: codeHover
 
       property SourceEdit hoveredSource: null
       property point lastPosition
+      property point restPosition
       enabled: root.Window.active
 
       function trackPointer(entered: bool) {
         const position = codeHover.point.position;
         // A stationary pointer must not pick up the new tab's source even
         // when Qt refreshes hover as a result of the layout change.
-        if (entered || position.x !== lastPosition.x || position.y !== lastPosition.y)
+        if (entered || position.x !== lastPosition.x || position.y !== lastPosition.y) {
           hoveredSource = hovered ? root.source : null;
+          root.followPointer(position);
+        }
         lastPosition = position;
       }
 
       onHoveredChanged: codeHover.trackPointer(true)
       onPointChanged: codeHover.trackPointer(false)
+      onEnabledChanged: if (!enabled) root.closeCard(false)
+    }
+
+    ValueCard {
+      id: valueCard
+      x: overlay.placement.x
+      y: overlay.placement.y
+      width: overlay.placement.width
+      room: overlay.placement.room
+      theme: root.theme
+      codeFont: lane.codeFont
+      model: root.cardModel
+      keyboard: root.keyboardCard
+      glyph: root.inspectionGlyph
+      copiedKey: root.copiedKey
+      onActivated: row => root.activateEntry(row)
+      onFoldRequested: (key, open) => root.setFold(key, open)
+      onEscapeRequested: root.closeCard(true)
+      onMethodsInView: keys => root.refreshVisibleMethods(keys)
+      onHoveredChanged: {
+        if (hovered)
+          leaveTimer.stop();
+        else if (!root.keyboardCard)
+          root.followPointer(codeHover.point.position);
+      }
     }
   }
+
+  Timer { id: dwellTimer; interval: Card.dwell; onTriggered: root.openCard(root.pendingCard, false) }
+  Timer { id: leaveTimer; interval: Card.leave; onTriggered: if (!valueCard.hovered) root.closeCard(true) }
+  Timer { id: copiedTimer; interval: Card.copied; onTriggered: root.copiedKey = "" }
+  Timer { interval: Card.refresh; repeat: true; running: !!root.cardTarget; onTriggered: root.refreshCard() }
 
   SourceLane {
     id: lane
@@ -153,6 +370,19 @@ Flickable {
     lineCount: root.source?.lineCount ?? 0
     verticalPadding: root.theme.marginL
     scrollBarHost: root
+    onHorizontalPositionChanged: root.closeCard(true)
+
+    Rectangle {
+      id: cardMark
+      readonly property rect box: root.partBox(root.cardTarget, parent)
+      visible: !!root.cardModel
+      x: box.x
+      y: box.y
+      width: box.width
+      height: box.height
+      radius: root.theme.radiusXXS
+      color: Qt.alpha(root.theme.mPrimary, 0.22)
+    }
 
     Rectangle {
       readonly property int offset: root.source ? Documents.lineOffset(root.source.text, root.diagnostic?.line) : -1
@@ -186,6 +416,7 @@ Flickable {
       objectName: root.source === edit ? "playgroundCodeText" : ""
       visible: root.source === edit
       selectByMouse: true
+      persistentSelection: root.keyboardCard
       activeFocusOnTab: true
       // TextEdit handles Tab itself unless the visible diagnostic owns this step.
       KeyNavigation.priority: KeyNavigation.BeforeItem
@@ -196,6 +427,22 @@ Flickable {
       color: root.theme.mOnSurface
       selectionColor: root.theme.mPrimary
       selectedTextColor: root.theme.mOnPrimary
+      TapHandler {
+        onPressedChanged: if (pressed) root.closeCard(true)
+      }
+      Keys.priority: Keys.BeforeItem
+      Keys.onPressed: event => {
+        if (event.key === Qt.Key_I && event.modifiers === Qt.ControlModifier) {
+          root.openCard(root.targetAt(edit.cursorPosition), true);
+          event.accepted = true;
+        } else if (event.key === Qt.Key_Escape) {
+          if (root.cardTarget) root.closeCard(true);
+          else root.escapeRequested();
+          event.accepted = true;
+        } else {
+          root.closeCard(true);
+        }
+      }
       onTextChanged: root.publishEdit(edit)
       Component.onCompleted: SyntaxHighlighting.attachHighlighter(edit, edit.fileName,
         Qt.binding(() => root.theme.mSurface))
