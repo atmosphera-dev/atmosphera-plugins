@@ -66,28 +66,7 @@ COLLECTION_WRITES = frozenset("""
     push pop shift unshift splice sort reverse fill copyWithin append remove move clear set setProperty
     delete add
 """.split())
-# Retain the baseline singleton and call denials, including opaque boundaries.
-SHELL_SINGLETONS = {"qs." + module: frozenset(names.split()) for module, names in {
-    "Commons": "AtmoColor AtmoSingletonCheck FuzzySort I18n Icon Icons Keybinds LockerSettings Logger Settings SettingsPaths ShellState Style ThemeIcons Time",
-    "Services.Actions": "ActionRegistry LegacyPanelCommands",
-    "Services.Compositor": "CompositorInit CompositorService NiriIpcStatus NiriSessionInit",
-    "Services.Control": "CustomButtonIPCService HooksService IPCService",
-    "Services.Files": "FileChooserMemory FileLabels FilePlaces FileTypes FileVolumes",
-    "Services.Hardware": "BatteryService BrightnessService HardwareHealthService TurboService",
-    "Services.Keyboard": "BindingsService ClipboardService EmojiService InputMethodBinds InputMethodService KeyboardLayoutService KeydService LockKeysService XremapService",
-    "Services.Location": "CalendarService DarkModeService LocationService NightLightService",
-    "Services.Location.Calendar": "EvolutionDataServer Khal",
-    "Services.Locker": "LockOwnerService LockerService",
-    "Services.Media": "AudioService MediaService SpectrumService",
-    "Services.Networking": "BluetoothService NetworkService NmState VPNService",
-    "Services.Plugins": "PluginInstances PluginLoader Registry Service",
-    "Services.Power": "IdleInhibitorService IdleService LogindService PowerProfileService",
-    "Services.Session": "InitService SessionHelpers ShellRegistration",
-    "Services.System": "FontService HostService NotificationRulesService NotificationService ProgramCheckerService SoundService SystemStatService",
-    "Services.Theming": "AppThemeService ColorSchemeService TemplateProcessor TemplateRegistry",
-    "Services.UI": "BarService BarWidgetRegistry ControlCenterWidgetRegistry DesktopWidgetRegistry DialogService DockGeometryService EdgeScrollService HotCornersService IconRegistry ImageCacheService ImageDownloads LauncherActionService LauncherProviderRegistry LockScreenRegistry PanelService ScreenZonesService SettingsPanelService SettingsSearchService SetupService TerminalRegistry ToastService TooltipService WallhavenService WallpaperLibrary WallpaperProviderRegistry WallpaperService",
-    "Services": "Version",
-}.items()}
+# Retain the baseline call denials, including opaque boundaries.
 MUTATING_API = re.compile(
     r"(?:add|apply|assign|clear|close|destroy|disable|dismiss|edit|enable|ensure|hide|install|"
     r"invoke|load|migrate|open|publish|record|refresh|register|reload|remove|request|reset|"
@@ -1019,9 +998,10 @@ def service_effects_table():
 
 
 def shell_singleton(module, name):
+    services = service_effects_table()["services"]
     if module:
-        return name in SHELL_SINGLETONS.get(module, ())
-    return any(name in names for names in SHELL_SINGLETONS.values())
+        return name in services.get(module, ())
+    return any(name in singletons for singletons in services.values())
 
 
 def shell_mutator(module, name, members):
