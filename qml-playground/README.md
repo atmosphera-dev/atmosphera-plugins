@@ -28,15 +28,18 @@ helpers and programmatic activation of input handlers.
 The checker follows resolvable source references, not arbitrary JavaScript at
 runtime; when it cannot tie a write to input, it keeps the refusal.
 
-The preview checker adds known service effects to its existing denials using
-`service_effects.json`, generated from the Atmosphera commit in
+The preview checker recognizes shell singletons and their known write methods
+using `service_effects.json`, generated from the Atmosphera commit in
 `.github/atmosphera-ref`. When updating the pin, regenerate
 the table in the project test VM with
 `python3 qml-playground/generate_service_effects.py /path/to/atmosphera > qml-playground/service_effects.json`.
-The generator reads the Git object, not the checked-out shell. It follows QML
-state writes and resolvable calls, including methods on literal objects returned
-by service functions. Opaque native writes use type-qualified entries. This is
-not a general JavaScript side-effect analysis.
+The shell repository needs full history and release tags. The generator reads
+Git objects, not checked-out files. It includes Commons and Services singletons
+from the pin and all release tags in its history starting at the plugin's
+`minAtmospheraVersion`. For service effects it follows QML state writes and
+resolvable calls in the pin, including methods on literal objects returned by
+service functions. Opaque native writes use type-qualified entries. This is not
+a general JavaScript side-effect analysis.
 
 Use **Undo** and **Redo** in the editor toolbar. Each open file keeps its own
 edit history when you switch tabs.

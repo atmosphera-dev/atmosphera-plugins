@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from preview_admission import CALL_RESULT, Inspector, QmlObject, Refused, handler_source, inspect_preview_tree
+from preview_admission import CALL_RESULT, Inspector, QmlObject, Refused, handler_source, inspect_preview_tree, shell_singleton
 
 
 class PreviewAdmissionTests(unittest.TestCase):
@@ -145,6 +145,36 @@ class PreviewAdmissionTests(unittest.TestCase):
                           'PanelService["closePanel"]("clock")'):
             with self.subTest(operation=operation):
                 self.write("Panel.qml", f"import QtQuick\nItem {{ Component.onCompleted: {{ {operation}; }} }}")
+                self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
+
+    def test_wallpaper_sources_writes_require_input(self):
+        for member, admitted in (
+            ('Component.onCompleted: UI.WallpaperSources.selectSource("fixture")', False),
+            ('Component.onCompleted: (UI.WallpaperSources).setFavorite("fixture", false)', False),
+            ('MouseArea { onClicked: UI.WallpaperSources.selectSource("fixture") }', True),
+            ('property var source: UI.WallpaperSources.sourceForKey("fixture")', True),
+        ):
+            with self.subTest(member=member):
+                self.write("Panel.qml", f"import QtQuick\nimport qs.Services.UI as UI\nItem {{ {member} }}")
+                expected = (True, "", "") if admitted else (False, "shell-write", "Panel.qml")
+                self.assertEqual(self.inspect(), expected)
+
+    def test_generated_singleton_inventory_includes_empty_rows_and_respects_module(self):
+        table = {"services": {"qs.Services.Example": {"ExampleSingleton": []}}}
+        with patch("preview_admission.service_effects_table", return_value=table):
+            self.assertTrue(shell_singleton("qs.Services.Example", "ExampleSingleton"))
+            self.assertTrue(shell_singleton("", "ExampleSingleton"))
+            self.assertFalse(shell_singleton("qs.Services.UI", "ExampleSingleton"))
+            self.assertFalse(shell_singleton("qs.Commons", "Settings"))
+
+    def test_released_wallpaper_singleton_writes_remain_refused(self):
+        for operation in (
+            'UI.WallpaperProviderRegistry.registerPool("fixture", {})',
+            'UI.WallhavenService.lastError = "fixture"',
+        ):
+            with self.subTest(operation=operation):
+                self.write("Panel.qml", "import QtQuick\nimport qs.Services.UI as UI\n"
+                           f"Item {{ Component.onCompleted: {{ {operation}; }} }}")
                 self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
 
     def test_only_shell_writes_reachable_without_input_refuse(self):

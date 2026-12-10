@@ -1,6 +1,23 @@
 {
-  "shell_ref": "6ce58cd6f1491c83d0d589909686ed8cb323fb6c",
+  "shell_ref": "883c828f8bf0dc0232fe1f6c8008c3a12bd7d5fa",
   "services": {
+    "qs.Commons": {
+      "AtmoColor": [],
+      "AtmoSingletonCheck": [],
+      "FuzzySort": [],
+      "I18n": [],
+      "Icon": [],
+      "Icons": [],
+      "Keybinds": [],
+      "LockerSettings": [],
+      "Logger": [],
+      "Settings": [],
+      "SettingsPaths": [],
+      "ShellState": [],
+      "Style": [],
+      "ThemeIcons": [],
+      "Time": []
+    },
     "qs.Services": {
       "Version": ["checkAndSaveData", "checkChangelogPrompt", "debouncedSaveChangelogState", "dismissChangelog", "executeSave", "fetchFromGitHub", "init", "loadChangelog", "loadChangelogState", "loadFromCache", "markChangelogSeen", "openWhenReady", "resetCache", "resumeChangelogRequests", "saveChangelogState", "saveData", "showLatestChangelog", "viewChangelog"]
     },
@@ -44,7 +61,7 @@
       "XremapService": []
     },
     "qs.Services.Location": {
-      "CalendarService": ["_finishEventQuery", "_startEventQuery", "checkAvailability", "clearEventRange", "loadEvents", "loadFromCache", "saveCache", "setCalendars", "setEventRange", "setEvents"],
+      "CalendarService": ["_dropStaleMonthRequests", "_finishEventQuery", "_settleMonthRequests", "_startEventQuery", "checkAvailability", "clearEventRange", "loadEvents", "loadFromCache", "requestMonth", "saveCache", "setCalendars", "setEventRange", "setEvents"],
       "DarkModeService": ["applyCurrentMode", "init", "scheduleNextMode", "update"],
       "LocationService": ["errorCallback", "fetchWeatherData", "geocodeLocation", "geolocateAndApply", "resetWeather", "update", "updateLocation", "updateWeatherData"],
       "NightLightService": ["apply", "applyManualSchedule", "disableRunner", "retryCurrentCommand", "runnerFailed", "runnerStarted", "setRunnerCommand"]
@@ -71,8 +88,8 @@
     "qs.Services.Plugins": {
       "PluginInstances": ["_drain", "_invalidateInvocations", "_invalidatePlacements", "_remember", "_retire", "apiFor", "createInvocationApi", "createSettingsEditor", "noteSpawnedView", "settlePlugin"],
       "PluginLoader": ["applyLateContext", "createObject", "declaredNames", "initialProperties", "nextSurfaceId", "recordCreationError", "recordLoadFailure", "releasePreviewDeclarations", "retainPreviewDeclarations"],
-      "Registry": ["_applyV5Migration", "_applyV6", "_completeReload", "_finishRetirement", "_finishV6", "_materializeBundled", "_planV5Migration", "_pumpRegistry", "_readBundledManifests", "_readRetirementSettings", "_retirePlugins", "_rewriteSettingsV5", "_saveV6Corners", "addPluginSource", "bootstrap", "editPluginSource", "migrateIconSetsV3", "migratePluginData", "migrateV5", "migrateV6", "publishInstall", "reloadFromDisk", "removePluginSource", "removePluginState", "save", "scanPluginFolder", "selectPluginWorkingCopy", "setPluginEnabled", "setSourceEnabled", "validatePluginWorkingCopy", "writeSeedJson"],
-      "Service": ["_cancelPluginLoad", "_changePluginCapture", "_completePluginLoadPart", "_completePluginPublication", "_completePluginSourceCheck", "_continuePluginLoad", "_disablePlugin", "_drivePluginCaptures", "_fetchPluginCatalog", "_finishCatalogBatch", "_finishPluginLoad", "_finishPluginReplacement", "_forgetPluginCaptures", "_loadPluginRuntime", "_loadSelectedVersion", "_observePluginSaveCoverage", "_onPluginLoadComplete", "_openSettingsOwner", "_pluginLoadCurrent", "_preflightPluginSource", "_preparePluginVersionChange", "_presentPluginPanel", "_publishPluginReplacement", "_publishPluginSelection", "_readPluginTranslation", "_readPluginTranslationBundle", "_refreshPluginTranslations", "_registerWallpaperPacks", "_releaseOwnedWorkingCopies", "_replacementFailed", "_reportPluginOperationFailure", "_requestPluginReplacement", "_requestPluginWorkingCopy", "_reservePluginCapture", "_restoreWorkingCopy", "_retirePluginPresentations", "_retirePluginRuntime", "_savePluginSelection", "_settlePluginUnload", "_startPluginLoad", "_workingCopyRequest", "addWidgetToBar", "admitMainShellRequest", "cancelPluginRetirement", "checkForUpdates", "clearPluginError", "clearPluginWorkingCopy", "createBarWidgetInsertion", "createBarWidgetRemoval", "createPluginAPI", "createPluginSettingsEditor", "disablePlugin", "dispatchMainShellRequest", "enablePlugin", "init", "installPlugin", "invokePluginPanel", "loadPlugin", "loadPluginData", "loadPluginSettings", "openAvailablePlugins", "openPluginSettingsOnCurrentScreen", "openWallpaperSettings", "performUpdateCheck", "recordPluginError", "refreshAvailablePlugins", "registerPluginPresentation", "registerUpdateInterceptor", "reloadPlugin", "reloadPluginTranslations", "removePluginFileWatcher", "removeWidgetFromBar", "retainPluginConsumer", "retainPluginEditor", "retainPluginEntry", "rollbackPlugin", "savePluginSettings", "savePluginState", "setPluginWorkingCopy", "setupPluginFileWatcher", "showRetirementNotice", "togglePluginHotReload", "uninstallPlugin", "unloadPlugin", "unregisterUpdateInterceptor", "updateAllPlugins", "updatePlugin", "updateTranslationWatchers", "waitForPluginSaves"]
+      "Registry": ["_applyPluginMigrations", "_applyV5Migration", "_applyV6", "_completeReload", "_finishRetirement", "_finishV6", "_finishWallpaperRetarget", "_materializeBundled", "_planV5Migration", "_pumpRegistry", "_readBundledManifests", "_readRetirementSettings", "_retargetWallpaperProfile", "_retirePlugins", "_rewriteSettingsV5", "_saveV6Corners", "addPluginSource", "bootstrap", "editPluginSource", "migrateIconSetsV3", "migratePluginData", "migrateV5", "migrateV6", "migrateV7", "publishInstall", "reloadFromDisk", "removePluginSource", "removePluginState", "save", "scanPluginFolder", "selectPluginWorkingCopy", "setPluginEnabled", "setSourceEnabled", "validatePluginWorkingCopy", "writeSeedJson"],
+      "Service": ["_cancelPluginLoad", "_changePluginCapture", "_completePluginLoadPart", "_completePluginPublication", "_completePluginSourceCheck", "_continuePluginLoad", "_disablePlugin", "_drivePluginCaptures", "_fetchPluginCatalog", "_finishCatalogBatch", "_finishPluginLoad", "_finishPluginReplacement", "_forgetPluginCaptures", "_loadPluginRuntime", "_loadSelectedVersion", "_observePluginSaveCoverage", "_onPluginLoadComplete", "_openSettingsOwner", "_pluginLoadCurrent", "_preflightPluginSource", "_preparePluginVersionChange", "_presentPluginPanel", "_publishPluginReplacement", "_publishPluginSelection", "_readPluginTranslation", "_readPluginTranslationBundle", "_refreshPluginTranslations", "_releaseOwnedWorkingCopies", "_replacementFailed", "_reportPluginOperationFailure", "_requestPluginReplacement", "_requestPluginWorkingCopy", "_reservePluginCapture", "_restoreWorkingCopy", "_retirePluginPresentations", "_retirePluginRuntime", "_savePluginSelection", "_settlePluginUnload", "_startPluginLoad", "_unloadRegisteredRuntime", "_workingCopyRequest", "addWidgetToBar", "admitMainShellRequest", "cancelPluginRetirement", "checkForUpdates", "clearPluginError", "clearPluginWorkingCopy", "createBarWidgetInsertion", "createBarWidgetRemoval", "createPluginAPI", "createPluginSettingsEditor", "disablePlugin", "dispatchMainShellRequest", "enablePlugin", "init", "installPlugin", "invokePluginPanel", "loadPlugin", "loadPluginData", "loadPluginSettings", "openAvailablePlugins", "openPluginSettingsOnCurrentScreen", "openWallpaperSettings", "performUpdateCheck", "recordPluginError", "refreshAvailablePlugins", "registerPluginPresentation", "registerUpdateInterceptor", "reloadPlugin", "reloadPluginTranslations", "removePluginFileWatcher", "removeWidgetFromBar", "retainPluginConsumer", "retainPluginEditor", "retainPluginEntry", "rollbackPlugin", "savePluginSettings", "savePluginState", "setPluginWorkingCopy", "setupPluginFileWatcher", "showRetirementNotice", "togglePluginHotReload", "uninstallPlugin", "unloadPlugin", "unregisterUpdateInterceptor", "updateAllPlugins", "updatePlugin", "updateTranslationWatchers", "waitForPluginSaves"]
     },
     "qs.Services.Power": {
       "IdleInhibitorService": ["addInhibitor", "addManualInhibitor", "changeTimeout", "manualToggle", "removeInhibitor", "removeManualInhibitor", "startInhibition", "stopInhibition", "updateInhibition"],
@@ -123,10 +140,11 @@
       "TerminalRegistry": ["init", "loadTerminals"],
       "ToastService": ["dismissToast", "showError", "showNotice", "showWarning"],
       "TooltipService": ["hide", "hideImmediately", "retire", "show"],
-      "WallhavenService": ["downloadWallpaper", "nextPage", "previousPage", "reset", "search"],
-      "WallpaperLibrary": ["_publishWallpaperList", "_retireWallpaperListScan", "_scanDirectoryInternal", "_scanForDirectories", "_startWallpaperListScan", "navigateToRoot", "navigateUp", "refresh", "refreshAfterDirectoryChange", "refreshScreen", "resetBrowsePaths", "scanDirectoryWithDirs", "setBrowsePath"],
-      "WallpaperProviderRegistry": ["_rebuildList", "registerPool", "unregisterPluginPools", "unregisterPool"],
-      "WallpaperService": ["_advanceAlphabeticalWallpaper", "_applyFavoriteThemeFromEntry", "_changeRotatingWallpaper", "_commitFavorite", "_completeWallpaperChange", "_dedupeWallpaperFavoritesByPath", "_ensureObjectWallpaperEntries", "_handleDirectoryChange", "_inheritWallpaperFromExistingScreen", "_notifyAllWallpapersChanged", "_notifyColorWallpapersChanged", "_notifyWorkspaceRouteChanges", "_pickUnusedRandom", "_publishFavorites", "_refreshWorkspaceRoutes", "_releaseWallpaperChange", "_removeFavorite", "_saveOutgoingFavorites", "_scheduleThemeSyncFromCachedWallpaper", "_setWallpaper", "_syncWallpaperSlotsWhenLinking", "_updateCurrentWallpaperFavorites", "_writeWallpaperCache", "applyFavoriteTheme", "cancelWallpaperChange", "changeWallpaper", "getWallpaper", "getWallpapersEffectiveMap", "init", "reapplyFavoriteThemeForActiveWallpaper", "refreshWallpapersList", "restartRandomWallpaperTimer", "scanDirectoryWithDirs", "scheduleFavoriteSchemeSnapshot", "setAlphabeticalWallpaper", "setMonitorDirectory", "setNextWallpaper", "setRandomWallpaper", "setSolidColor", "toggleFavorite", "toggleRandomWallpaper", "translateModels", "updateFavoriteColorScheme"]
+      "WallhavenService": [],
+      "WallpaperLibrary": ["_publishWallpaperList", "_retireWallpaperListScan", "_scanDirectoryInternal", "_scanForDirectories", "_startWallpaperListScan", "navigateToRoot", "refresh", "refreshAfterDirectoryChange", "refreshScreen", "resetBrowsePaths", "scanDirectoryWithDirs", "setBrowsePath"],
+      "WallpaperProviderRegistry": [],
+      "WallpaperService": ["_advanceAlphabeticalWallpaper", "_applyFavoriteThemeFromEntry", "_changeRotatingWallpaper", "_commitFavorite", "_completeWallpaperChange", "_dedupeWallpaperFavoritesByPath", "_ensureObjectWallpaperEntries", "_handleDirectoryChange", "_inheritWallpaperFromExistingScreen", "_notifyAllWallpapersChanged", "_notifyColorWallpapersChanged", "_notifyWorkspaceRouteChanges", "_pickUnusedRandom", "_publishFavorites", "_refreshWorkspaceRoutes", "_releaseWallpaperChange", "_removeFavorite", "_saveOutgoingFavorites", "_scheduleThemeSyncFromCachedWallpaper", "_setWallpaper", "_syncWallpaperSlotsWhenLinking", "_takeFavoriteIntent", "_updateCurrentWallpaperFavorites", "_writeWallpaperCache", "applyFavoriteTheme", "cancelWallpaperChange", "changeWallpaper", "downloadWallpaper", "getWallpaper", "getWallpapersEffectiveMap", "init", "reapplyFavoriteThemeForActiveWallpaper", "refreshWallpapersList", "restartRandomWallpaperTimer", "scanDirectoryWithDirs", "scheduleFavoriteSchemeSnapshot", "setAlphabeticalWallpaper", "setFavorite", "setMonitorDirectory", "setNextWallpaper", "setRandomWallpaper", "setSolidColor", "toggleRandomWallpaper", "translateModels", "updateFavoriteColorScheme"],
+      "WallpaperSources": ["selectSource", "setFavorite"]
     }
   },
   "returned": {

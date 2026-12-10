@@ -31,6 +31,8 @@ NATIVE_EFFECTS = {
     "Quickshell.Hyprland.Hyprland": {"dispatch"},
     "ConfigQml.ConfigStore": {"saveSelected", "save", "editRecordList"},
 }
+SINGLETON_PRAGMA = re.compile(r"^[ \t]*pragma[ \t]+Singleton\b", re.M)
+RELEASE = re.compile(r"v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\Z")
 
 
 @dataclass
@@ -54,7 +56,7 @@ def method_body(code, start, limit):
 class Document:
     def __init__(self, path, text):
         self.path = path
-        self.singleton = bool(re.search(r"^\s*pragma\s+Singleton\b", text, re.M))
+        self.singleton = bool(SINGLETON_PRAGMA.search(text))
         self.imports, tokens = split_imports(source_tokens(text, path), path)
         self.code = Code(tokens, path)
         self.bodies = self.code.qml_objects(lambda ref: ("", ref[-1], ()), lambda _: ())
@@ -381,6 +383,42 @@ def service_effects(sources):
     return effect_tables(sources)[0]
 
 
+def include_singleton_inventory(services, source_trees):
+    """Union declarations without changing the pin's inferred service effects."""
+    for sources in source_trees:
+        for path, text in sources.items():
+            if path.startswith(("Commons/", "Services/")) and SINGLETON_PRAGMA.search(text):
+                name = PurePosixPath(path)
+                module = "qs." + ".".join(name.parent.parts)
+                services.setdefault(module, {}).setdefault(name.stem, [])
+
+
+def version_tuple(version):
+    return tuple(map(int, version.split(".")))
+
+
+def supported_release_refs(git, pin, minimum):
+    """Use Atmosphera's version-matched release tags reachable from the pin."""
+    floor_tag = "v" + minimum
+    if not RELEASE.fullmatch(floor_tag):
+        raise ValueError(f"invalid Playground minimum shell version: {minimum}")
+    if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise ValueError("fetch complete Atmosphera history and release tags")
+    releases = {}
+    floor = version_tuple(minimum)
+    for tag in git("tag", "--merged", pin, "--list", "v*").decode().splitlines():
+        match = RELEASE.fullmatch(tag)
+        if not match or version_tuple(match[1]) < floor:
+            continue
+        ref = f"refs/tags/{tag}"
+        marker = git("show", f"{ref}:VERSION", optional=True)
+        if marker is not None and marker.strip() == match[1].encode():
+            releases[version_tuple(match[1])] = ref
+    if floor not in releases:
+        raise ValueError(f"required Atmosphera release {floor_tag} was not found in the pin's history; fetch release tags")
+    return [releases[key] for key in sorted(releases)]
+
+
 def pinned_sources(archive):
     with tarfile.open(fileobj=BytesIO(archive), mode="r:") as tar:
         return {entry.name: tar.extractfile(entry).read().decode("utf-8-sig")
@@ -398,16 +436,31 @@ def render(pin, services, returned):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("shell_source", type=Path, help="Atmosphera Git repository or tar archive made with git archive")
+    parser.add_argument("shell_source", type=Path, help="Atmosphera Git repository with release tags and full history")
     args = parser.parse_args()
-    pin = (Path(__file__).resolve().parents[1] / ".github/atmosphera-ref").read_text().strip()
-    if args.shell_source.is_dir():
-        archive = subprocess.check_output(["git", "-C", str(args.shell_source), "archive", pin, "Commons", "Services"])
-    else:
-        archive = args.shell_source.read_bytes()
-        if subprocess.check_output(["git", "get-tar-commit-id"], input=archive, text=False).decode().strip() != pin:
-            parser.error("archive commit does not match .github/atmosphera-ref")
-    print(render(pin, *effect_tables(pinned_sources(archive))), end="")
+    plugin = Path(__file__).resolve().parent
+    pin = (plugin.parent / ".github/atmosphera-ref").read_text().strip()
+    minimum = json.loads((plugin / "manifest.json").read_text())["minAtmospheraVersion"]
+    shell_source = args.shell_source
+
+    def git(*args, optional=False):
+        result = subprocess.run(["git", "-C", str(shell_source), *args], capture_output=True)
+        if result.returncode:
+            if optional:
+                return None
+            raise ValueError(result.stderr.decode().strip())
+        return result.stdout
+
+    try:
+        releases = supported_release_refs(git, pin, minimum)
+        sources = pinned_sources(git("archive", pin, "Commons", "Services"))
+        services, returned = effect_tables(sources)
+        include_singleton_inventory(services, (sources,))
+        release_sources = (pinned_sources(git("archive", ref, "Commons", "Services")) for ref in releases)
+        include_singleton_inventory(services, release_sources)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(render(pin, services, returned), end="")
 
 
 if __name__ == "__main__":
