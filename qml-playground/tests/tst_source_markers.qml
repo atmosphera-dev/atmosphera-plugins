@@ -22,13 +22,15 @@ TestCase {
       {tag: "fallback", code: "  color: cell.color || (fallback ?? '^transparent')", kind: "literal", span: "'transparent'", chain: [], binding: "color"},
       {tag: "number", code: "  width: -12.|5e-2", kind: "literal", span: "-12.5e-2", chain: [], binding: "width"},
       {tag: "call", code: "  text: root.locale.|toString(root.month, 'MMMM yyyy')", kind: "call", span: "root.locale.toString(root.month, 'MMMM yyyy')", chain: ["root", "locale", "toString"], binding: "text"},
-      {tag: "inner-call", code: "  value: other(root.|compute())"},
+      {tag: "inner-call", code: "  value: other(root.|compute())", kind: "call", span: "root.compute()", chain: ["root", "compute"]},
       {tag: "call-result-member", code: "  width: root.compute().|length"},
       {tag: "id", code: "  id: |clock", kind: "id", span: "clock", chain: ["clock"], binding: "id"},
       {tag: "handler-chain", code: "  onClicked: root.|month = Calendar.shiftMonth(root.month, 1)", kind: "chain", span: "root.month", chain: ["root", "month"]},
-      {tag: "handler-call", code: "  onClicked: root.|start()"},
+      {tag: "handler-call", code: "  onClicked: root.|start()", kind: "call", span: "root.start()", chain: ["root", "start"]},
       {tag: "function-chain", code: "  function f() { return root.|month }", kind: "chain", span: "root.month", chain: ["root", "month"]},
-      {tag: "function-call", code: "  function f() { return root.|compute() }"},
+      {tag: "function-call", code: "  function f() { return root.|compute() }", kind: "call", span: "root.compute()", chain: ["root", "compute"]},
+      {tag: "call-binding", code: "  |model: (Calendar.visibleDays(root.month))", kind: "binding", span: "model", chain: ["model"], binding: "model", resultCall: "Calendar.visibleDays"},
+      {tag: "template-interpolation", code: "  text: `f() ${|g()}`", kind: "call", span: "g()", chain: ["g"]},
       {tag: "comment", code: "  color: red // root.|theme"},
       {tag: "operator", code: "  value: root|.theme"},
       {tag: "object-type", code: "  QQ.|Text {}"},
@@ -53,6 +55,8 @@ TestCase {
       compare(part.binding.name, row.binding);
     if (row.type)
       compare(part.binding.type, row.type);
+    if (row.resultCall)
+      compare(source.slice(part.resultCall.start, part.resultCall.argsStart), row.resultCall);
   }
 
   function test_markSourceIdVisibility() {
@@ -86,6 +90,46 @@ TestCase {
     const tokens = Markers.sourceTokens(source);
     compare(Markers.sourceIds(tokens, Markers.objectDeclarations(source, tokens)), ["name", "child"]);
     verify(Markers.markSource(source, "Panel.qml").text.includes('switch (name_) { case "name": return name;'));
+  }
+
+  function test_declarationKeyOnOneLine() {
+    const source = 'import QtQuick\nItem { Item { function total() { return 5 } } Item { property int count: 0; function total() { count += 1 } } }';
+    const declarations = Markers.objectDeclarations(source);
+    const keys = declarations.map(row => Markers.declarationKey("Panel.qml", row.typeLine, row.typeColumn));
+    compare(keys, ["Panel.qml:2:1", "Panel.qml:2:8", "Panel.qml:2:47"]);
+    const fixture = Qt.createQmlObject(Markers.markSource(source, "Panel.qml").text, this, "SameLine.qml") as Item;
+    try {
+      compare(fixture.children[0]["__pgLoc"], "Panel.qml:2");
+      compare(fixture.children[1]["__pgLoc"], "Panel.qml:2");
+      compare(fixture.children[0]["__pgDeclaration"], keys[1]);
+      compare(fixture.children[1]["__pgDeclaration"], keys[2]);
+      compare(fixture.children[1]["count"], 0);
+    } finally {
+      fixture.destroy();
+    }
+  }
+
+  function test_declarationKeyQualifiedInlineAndRepeated() {
+    const source = '\uFEFFimport QtQuick as Q\r\nQ.Item { /*🌱*/ component Nested: Q.Item { function value() { return 2 } } Q.Repeater { model: 2; delegate: Nested {} } }';
+    const declarations = Markers.objectDeclarations(source);
+    compare(declarations[1].typeColumn, 35);
+    compare(declarations[1].typeLine, 2);
+    const fixture = Qt.createQmlObject(Markers.markSource(source, "Panel.qml").text, this, "Inline.qml") as Item;
+    try {
+      const repeater = fixture.children[2] as Repeater;
+      const key = Markers.declarationKey("Panel.qml", 2, declarations[3].typeColumn);
+      const location = "__pgLoc";
+      const declaration = "__pgDeclaration";
+      compare(repeater.itemAt(0)[declaration], key);
+      compare(repeater.itemAt(1)[declaration], key);
+      compare(repeater.itemAt(0)[location], "Panel.qml:2");
+    } finally {
+      fixture.destroy();
+    }
+    const firstLine = Markers.objectDeclarations("\uFEFFItem {\r Item {} }");
+    compare(firstLine[0].typeColumn, 1);
+    compare(firstLine[1].typeLine, 2);
+    compare(firstLine[1].typeColumn, 2);
   }
 
   function test_tokenStructure() {
@@ -143,11 +187,13 @@ TestCase {
   function test_markSourcePreservesLinesAndSkipsWrappers() {
     const file = 'sub/Ti"le.qml';
     const text = "\ufeffimport QtQuick\r\nItem {\r\n  Component {\r\n    Text {}\r\n  }\r\n  ListModel {\r\n    ListElement {}\r\n  }\r\n}\r\n";
-    const expected = text.replace("Item {", 'Item { property string __pgLoc: "sub/Ti\\"le.qml:2";')
-      .replace("Text {", 'Text { property string __pgLoc: "sub/Ti\\"le.qml:4";')
-      .replace("ListModel {", 'ListModel { property string __pgLoc: "sub/Ti\\"le.qml:6";');
+    const expected = text.replace("Item {", 'Item { property string __pgLoc: "sub/Ti\\"le.qml:2"; readonly property string __pgDeclaration: "sub/Ti\\"le.qml:2:1";')
+      .replace("Text {", 'Text { property string __pgLoc: "sub/Ti\\"le.qml:4"; readonly property string __pgDeclaration: "sub/Ti\\"le.qml:4:5";')
+      .replace("ListModel {", 'ListModel { property string __pgLoc: "sub/Ti\\"le.qml:6"; readonly property string __pgDeclaration: "sub/Ti\\"le.qml:6:3";');
     const marked = Markers.markSource(text, file);
-    const emptyResolver = " function __pgId(name) { switch (name) {  } } ";
+    const emptyResolver = ' function __pgId(name) { switch (name) {  } } '
+      + 'readonly property var __pgCalls: ({}); function __pgCall(key, value) { __pgCalls[key] = value; __pgCalls["!" + key] = true; return value } '
+      + 'function __pgOptional(value, branch) { return value === null || value === void 0 ? void 0 : branch(value) } ';
     compare(marked.text.split(emptyResolver).length, 4);
     compare(marked.text.split(emptyResolver).join(""), expected);
     compare(Object.keys(marked.lines), ["2", "4", "6"]);

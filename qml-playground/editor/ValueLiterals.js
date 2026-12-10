@@ -485,7 +485,7 @@ function nativeMemberRows(value, typeName, isObject, sourceInfo) {
     const functionNames = [];
     const fontSizes = typeName === "font" ? fontSizeFields(value, sourceInfo) : null;
     for (const name in value) {
-        if (["__pgLoc", "__pgId"].includes(name) || (name === "objectName" && !sourceInfo.panel))
+        if (["__pgLoc", "__pgDeclaration", "__pgId"].includes(name) || (name === "objectName" && !sourceInfo.panel))
             continue;
         const member = value[name];
         if (typeof member === "function")

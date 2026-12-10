@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from functools import cache
 import json
 from pathlib import Path
+import posixpath
 import re
 import sys
 
@@ -66,6 +67,24 @@ COLLECTION_WRITES = frozenset("""
     push pop shift unshift splice sort reverse fill copyWithin append remove move clear set setProperty
     delete add
 """.split())
+# Native operations whose writes aren't visible in source. The service
+# generator uses the same inventory for the existing admission graph.
+NATIVE_EFFECTS = {
+    "Quickshell.Quickshell": {"execDetached", "reload"},
+    "Quickshell.Io.Process": {"startDetached"},
+    "Quickshell.Io.Socket": {"write", "flush"},
+    "Quickshell.Io.FileView": {"setText", "setData"},
+    "QtQuick.Timer": {"start", "stop", "restart"},
+    "QtQml.Timer": {"start", "stop", "restart"},
+    "DBus.DBus": {"call"},  # The remote method body is opaque.
+    "Niri.NiriActions": {"sendAction"},
+    "Quickshell.Hyprland.Hyprland": {"dispatch"},
+    "ConfigQml.ConfigStore": {"saveSelected", "save", "editRecordList"},
+}
+METHOD_NATIVE_WRITES = {
+    **NATIVE_EFFECTS,
+    "QtQuick.Item": {"dumpItemTree", "ensurePolished", "forceActiveFocus", "grabToImage"},
+}
 # Retain the baseline call denials, including opaque boundaries.
 MUTATING_API = re.compile(
     r"(?:add|apply|assign|clear|close|destroy|disable|dismiss|edit|enable|ensure|hide|install|"
@@ -103,17 +122,31 @@ class Refused(Exception):
         self.root = root
 
 
+class SourceToken(tuple):
+    """A (line, spelling) token with a UTF-16 column for editor identities."""
+
+    def __new__(cls, line, spelling, column):
+        token = super().__new__(cls, (line, spelling))
+        token.column = column
+        return token
+
+
 def source_tokens(text, file):
     """Skip text, but retain the code in template interpolations."""
     tokens = []
     line = pos = 0
+    column = 1
 
     def emit(value):
-        tokens.append((line, value))
+        tokens.append(SourceToken(line, value, column))
 
     def advance(end):
-        nonlocal pos, line
+        nonlocal pos, line, column
         line += text.count("\n", pos, end)
+        last_break = text.rfind("\n", pos, end)
+        if last_break != -1:
+            column = 1
+        column += len(text[max(pos, last_break + 1):end].encode("utf-16-le")) // 2
         pos = end
 
     def template():
@@ -200,7 +233,7 @@ def split_imports(tokens, file):
             imports.append((match["target"], match["alias"]))
             i = end + (end < len(tokens) and tokens[end][1] == ";")
         else:
-            code.append((line, value))
+            code.append(tokens[i])
             i += 1
     return imports, code
 
@@ -226,12 +259,56 @@ def string_literal(token):
     return STRING_ESCAPE.sub(unescape, token[1:-1])
 
 
+def declaration_key(file, line, column):
+    """Cross-language receipt key: SourceMarkers.declarationKey."""
+    return f"{file}:{line}:{column}"
+
+
+def reflection_hazards(tokens):
+    """Recognize constructs whose values cannot be reflected without JS hooks."""
+    spellings = [token for _, token in tokens]
+    hooks = {"Proxy", "defineProperty", "defineProperties", "__defineGetter__", "__defineSetter__",
+             "toStringTag", "setPrototypeOf", "__proto__"}
+    # Track all groups to distinguish an accessor's computed name and the
+    # argument separator of a call to Object.create from nested commas.
+    groups = []
+    ends = {}
+    for i, token in enumerate(spellings):
+        if token in hooks:
+            return True
+        if token.startswith(("\"", "'", "`")):
+            try:
+                if string_literal(token) in hooks:
+                    return True
+            except ValueError:
+                return True  # Cannot prove the spelling is unrelated to a hook.
+        if token in OPEN:
+            groups.append(i)
+        elif groups and token == OPEN[spellings[groups[-1]]]:
+            ends[groups.pop()] = i
+
+    for i, token in enumerate(spellings):
+        if token in {"get", "set"} and spellings[i - 1:i] not in (["."], ["?."]):
+            name = spellings[i + 1:i + 2]
+            end = ends.get(i + 1, i + 1) + 1
+            if name and (name == ["["] or WORD.fullmatch(name[0]) or name[0].startswith(("'", '"'))) and spellings[end:end + 1] == ["("]:
+                return True
+        if spellings[i:i + 4] == ["Object", ".", "create", "("]:
+            arg = i + 4
+            while arg < ends.get(i + 3, arg):
+                if spellings[arg] == "," and arg + 1 < ends[i + 3]:
+                    return True
+                arg = ends.get(arg, arg) + 1
+    return False
+
+
 class Code:
     """Token structure used by the classifiers, without executing any QML."""
 
     def __init__(self, tokens, file):
         self.tokens = tokens
         self.file = file
+        self.object_starts = {}
         self.ends = {}
         stack = []
         for i, (_, token) in enumerate(tokens):
@@ -471,6 +548,7 @@ class Code:
                                     if self[j] == "signal" and WORD.fullmatch(self[j + 1]))
                 source = QmlObject(origin, signals, prototypes(ref))
                 objects[body] = source, scope
+                self.object_starts[body] = i
                 for field, first, stop in self.bindings(body):
                     if field == "id" and first + 1 == stop:
                         scope[self[first]] = {(source,)}
@@ -500,6 +578,283 @@ class Code:
                     value = string_literal(self[name + 2]) if self[name + 1] == ":" and end == name + 3 else None
                     defaults[self[name]] = {value} if value is not None else {()}
         return defaults
+
+
+@dataclass
+class FunctionSite:
+    code: Code
+    start: int
+    limit: int
+    fields: dict
+    calls: dict
+    parameters: frozenset
+    native_calls: dict
+
+
+def native_method_writes(code, imports, objects):
+    """Only exact native declarations, not typed properties or inherited guesses."""
+    writes = {}
+    for body, (obj, _) in objects.items():
+        module, name, members = obj.origin
+        if members or module == "<local>":
+            continue
+        ref, _ = code.object_type(code.object_starts[body])
+        if len(ref) == 2:
+            # For aliased imports the receiver's native module is explicit.
+            modules = {target for target, alias in imports if alias == ref[0]}
+        else:
+            modules = {target for target, alias in imports if not alias}
+        matches = [METHOD_NATIVE_WRITES[f"{candidate}.{name}"] for candidate in modules
+                   if f"{candidate}.{name}" in METHOD_NATIVE_WRITES]
+        if matches and all(match == matches[0] for match in matches):
+            writes[body] = matches[0]
+    return writes
+
+
+def script_imports(file, imports):
+    return {alias: posixpath.normpath(posixpath.join(posixpath.dirname(file), target[1:-1]))
+            for target, alias in imports if alias and target.startswith(('"', "'")) and target[1:-1].endswith((".js", ".mjs"))}
+
+
+def exposed_scripts(code, imports):
+    """Only certify imported namespaces used as direct calls, never as data."""
+    scripts = script_imports(code.file, imports)
+    return {scripts[token] for i, (_, token) in enumerate(code.tokens) if token in scripts and not (
+        code[i + 1] == "." and WORD.fullmatch(code[i + 2]) and code[i + 3] == "("
+    )}
+
+
+def function_sites(code, imports, objects, qml):
+    """Collect only visible named declarations, not functions in properties."""
+    if qml and any(token in {"__pgLoc", "__pgId", "__pgDeclaration"} for _, token in code.tokens):
+        return {}  # The editor cannot establish its own marker on this source.
+    declarations = {}
+    owners = {}
+    for body in objects:
+        token = code.tokens[code.object_starts[body]]
+        owners[body] = declaration_key(code.file, token[0] + 1, token.column)
+    contexts = [(body + 1, code.ends[body], owners[body], body) for body in objects] if qml else [
+        (0, len(code.tokens), code.file, None)]
+    scripts = script_imports(code.file, imports)
+    qml_names = {obj: body for body, (obj, _) in objects.items()}
+    native_objects = native_method_writes(code, imports, objects)
+    for first, limit, key, owner in contexts:
+        methods = {}
+        fields = {}
+        native_calls = {}
+        for i in code.level(first, limit):
+            if code[i] == "property":
+                fields[code[code.declaration_name(i)]] = code[i + 1]
+            declaration = code.named_function(i)
+            if (declaration and (i == first or code[i - 1] in {";", "}"}
+                                or code.tokens[i - 1][0] != code.tokens[i][0])
+                    and not (owner is not None and objects[owner][0].origin[1] == "Connections" and is_handler(declaration[0]))):
+                methods[declaration[0]] = i, declaration[1]
+        calls = {(name,): f"{key}.{name}" for name in methods if name not in fields}
+        for alias, file in scripts.items():
+            if alias not in fields and alias not in methods:
+                calls[alias, None] = file
+        if owner is not None:
+            for name in native_objects.get(owner, ()):
+                if name not in methods and name not in fields:
+                    native_calls[name,] = "changes"
+            for name, targets in objects[owner][1].items():
+                if len(targets) == 1 and name not in fields and name not in methods and name not in scripts:
+                    (ref,) = targets
+                    if len(ref) == 1 and ref[0] in qml_names:
+                        target = qml_names[ref[0]]
+                        calls[name, None] = owners[target]
+                        for method in native_objects.get(target, ()):
+                            native_calls[name, method] = "changes"
+        for name, (i, end) in methods.items():
+            if not qml and any(code[j] == name and (code[j + 1] in ASSIGNMENTS or code[j - 1] in {"delete", "++", "--"})
+                               for j in range(len(code.tokens))):
+                continue  # No runtime identity for a reassigned JavaScript export.
+            params = frozenset(code[j] for j in code.level(i + 3, code.ends[i + 2])
+                               if code[j - 1] in {"(", ","} and WORD.fullmatch(code[j]))
+            declarations[f"{key}.{name}"] = FunctionSite(code, i, end, fields, calls, params, native_calls)
+    return declarations
+
+
+PRIMITIVES = frozenset("bool double int real string uint".split())
+READER_WORDS = frozenset("return throw if else let const var true false null undefined NaN Infinity typeof void".split())
+PRIMITIVE_LITERALS = frozenset({"true", "false", "null"})
+PRIMITIVE_UNARY = frozenset("+ - ! ~ typeof void".split())
+PRIMITIVE_BINARY = frozenset("+ - * / % < > <= >= == != === !== & | ^ && || ??".split())
+
+
+def function_bindings(code, body):
+    """Scope each local to the block that declares it, except hoisted var."""
+    blocks = [body]
+    scopes = defaultdict(list)
+    for i in range(body + 1, code.ends[body]):
+        token = code[i]
+        if token == "{":
+            blocks.append(i)
+        elif i == code.ends[blocks[-1]]:
+            blocks.pop()
+        elif token in {"var", "let", "const"} and WORD.fullmatch(code[i + 1]):
+            owner = body if token == "var" else blocks[-1]
+            start = body if token == "var" else i
+            scopes[code[i + 1]].append((start, code.ends[owner]))
+    return scopes
+
+
+def primitive_expression(code, first, limit, names):
+    """Prove each operand primitive; no property gets, calls or coercion of objects."""
+    operand = True
+    i = first
+    while i < limit:
+        token = code[i]
+        if operand:
+            if token in PRIMITIVE_UNARY:
+                i += 1
+                continue
+            if token == "(" and code.ends[i] < limit and primitive_expression(code, i + 1, code.ends[i], names):
+                i = code.ends[i]
+            elif token not in names and token not in PRIMITIVE_LITERALS and not (
+                token.startswith(('"', "'")) or re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", token)
+            ):
+                return False
+        elif token not in PRIMITIVE_BINARY:
+            return False
+        elif token in {"<", ">"} and code[i + 1] == "=":
+            i += 1  # Existing admission lexer keeps these two tokens separate.
+        operand = not operand
+        i += 1
+    return not operand
+
+
+def reader_body(code, body, names, locals_, is_reader):
+    """Recognize a bounded proof, not all of JavaScript. A reader return may be opaque."""
+    names, locals_ = set(names), set(locals_)
+    first, limit = body + 1, code.ends[body]
+    i = first
+    while i < limit:
+        token = code[i]
+        if token == ";":
+            i += 1
+            continue
+        if token == "if" and code[i + 1] == "(":
+            end = code.ends[i + 1]
+            if not primitive_expression(code, i + 2, end, names) or code[end + 1] != "{":
+                return False
+            i = end + 1
+        if code[i] == "{":
+            # var is function-scoped; don't reason about declarations in branches.
+            if any(code[j] == "var" for j in range(i + 1, code.ends[i])):
+                return False
+            if not reader_body(code, i, names, locals_, is_reader):
+                return False
+            i = code.ends[i] + 1
+            if token == "if" and code[i] == "else":
+                if code[i + 1] != "{" or not reader_body(code, i + 1, names, locals_, is_reader):
+                    return False
+                i = code.ends[i + 1] + 1
+            continue
+        end = code.expression_end(i + 1, limit)
+        if token in {"const", "let", "var"}:
+            name = code[i + 1]
+            if not WORD.fullmatch(name) or name in names or code[i + 2] != "=" or not primitive_expression(code, i + 3, end, names):
+                return False
+            names.add(name)
+            locals_.add(name)
+        elif token in {"return", "throw"}:
+            if not primitive_expression(code, i + 1, end, names) and not is_reader(i + 1, end, names):
+                return False
+        elif token in {"++", "--"} and i + 2 == end and code[i + 1] in locals_:
+            pass
+        elif token in locals_ and code[i + 1] in {"++", "--"} and i + 2 == end:
+            pass
+        elif token in locals_ and code[i + 1] in ASSIGNMENTS and primitive_expression(code, i + 2, end, names):
+            pass
+        elif not is_reader(i, end, names):
+            return False
+        if end < limit and code[end] != ";" and code.tokens[end][0] == code.tokens[end - 1][0]:
+            return False  # Not a statement boundary (e.g. a second declarator).
+        i = end
+    return True
+
+
+def function_effect(site, effects, known_changes=False):
+    """An explicit write wins over an unresolved read; unknowns aren't runnable."""
+    code = site.code
+    params_end = code.ends[site.start + 2]
+    body = code.starts[site.limit - 1]
+    scopes = function_bindings(code, body)
+    primitive_fields = {name for name, kind in site.fields.items() if kind in PRIMITIVES}
+    if known_changes:
+        return "changes"
+
+    def call_effect(ref):
+        identity = site.calls.get(ref)
+        if not identity and len(ref) == 2 and (ref[0], None) in site.calls:
+            identity = f"{site.calls[ref[0], None]}.{ref[1]}"
+        return effects.get(identity) or site.native_calls.get(ref)
+
+    def is_reader(first, end, names):
+        # Only a direct call can use a certificate. Arguments are deliberately
+        # not part of this proof; a zero-argument callee can't coerce one.
+        if not WORD.fullmatch(code[first]) or code[first] in names or code[first] in site.fields:
+            return False
+        ref = (code[first],)
+        call = first + 1
+        if code[call] == "." and WORD.fullmatch(code[call + 1]):
+            ref += (code[call + 1],)
+            call += 2
+            if not site.calls.get((ref[0], None), "").endswith((".js", ".mjs")):
+                return False  # A QML receiver's method could be overridden.
+        return (code[call] == "(" and code[call + 1] == ")" and call + 2 == end
+                and ref[0] not in scopes and call_effect(ref) == "reads")
+
+    i = body + 1
+    while i < site.limit - 1:
+        token = code[i]
+        locals_ = site.parameters | {name for name, spans in scopes.items() if any(first <= i < stop for first, stop in spans)}
+        if token in {"delete", "++", "--"}:
+            postfix = (token != "delete" and WORD.fullmatch(code[i - 1]) and code[i - 1] not in READER_WORDS
+                       and code.tokens[i - 1][0] == code.tokens[i][0])
+            at = i - 1 if postfix else i + 1
+            refs, stop = code.references(at, {})
+            if (token == "delete" or postfix and code[at - 1] in {".", "?."}
+                    or any(len(ref) != 1 or ref[0] not in locals_ for ref in refs) or stop == at):
+                return "changes"
+        elif token in ASSIGNMENTS:
+            previous = code[i - 1]
+            if token == "=" and previous in {"<", ">"}:
+                pass  # The admission lexer does not group <= and >=.
+            elif previous not in locals_ or code[i - 2] in {".", "?."}:
+                return "changes"
+        elif WORD.fullmatch(token) and token not in READER_WORDS:
+            refs, stop = code.references(i, {})
+            ref = next(refs, ())
+            call = stop + (code[stop] == "?.")
+            if ref and code[call] == "(":
+                status = call_effect(ref) if ref[0] not in locals_ else None
+                if status == "changes" or len(ref) > 1 and ref[-1] in COLLECTION_WRITES:
+                    return "changes"
+                i = call + 1  # Also check the arguments, not just the target.
+                continue
+        i += 1
+    if any(code[i] in {"=", "[", "{", "."} for i in range(site.start + 3, params_end)):
+        return None
+    # Argument-taking functions aren't invoked. is_reader only calls zero-arg
+    # signatures, so a parameter here is either a placeholder or undefined.
+    if reader_body(code, body, primitive_fields | site.parameters, site.parameters, is_reader):
+        return "reads"
+    return None
+
+
+def classify_functions(sites, known_changes=(), exposed=()):
+    """Resolve effects to a fixed point; a cycle without a write stays unknown."""
+    effects = {}
+    while True:
+        found = {key: effect for key, site in sites.items()
+                 if (effect := function_effect(site, effects, key in known_changes))
+                 and (effect == "changes" or site.code.file not in exposed)}
+        if found == effects:
+            return found
+        effects = found
 
 
 class Bindings:
@@ -690,6 +1045,11 @@ class Inspector:
         self.seen = set()
         self.qml_roots = {}
         self.reachability = ShellWriteReachability()
+        self.function_sites = {}
+        self.reflection_safe = True
+        self.method_writes = set()
+        self.method_analysis_valid = True
+        self.exposed_scripts = set()
 
     def path(self, parent, name, file):
         relative = Path(name)
@@ -846,7 +1206,7 @@ class Inspector:
             self.inspect_sources(code, call + 1, code.expression_end(call + 1, code.ends[call]),
                                  values, generated=operation == "createQmlObject")
 
-    def inspect_code(self, code, scopes, aliases, qml):
+    def inspect_code(self, code, scopes, aliases, qml, imports=(), record=True):
         inline = {code[i + 1] for i, (_, token) in enumerate(code.tokens)
                   if token == "component" and code[i + 2] == ":"}
         values = Bindings()
@@ -953,9 +1313,20 @@ class Inspector:
                     finish = code.expression_end(i + 2, limit)
                     options = code.binding_value(i + 2, finish, values) if assignment == "=" else {()}
                     assignments.setdefault(finish, []).append((values, token, options, ordered))
+        if record:
+            try:
+                sites = function_sites(code, imports, object_bodies, qml)
+                self.function_sites.update(sites)
+                self.exposed_scripts.update(exposed_scripts(code, imports))
+                self.method_writes.update(key for key, site in sites.items()
+                                          if owners[site.start] in self.reachability.writes)
+            except (ValueError, RuntimeError, KeyError):
+                self.method_analysis_valid = False
 
-    def inspect_text(self, text, file, base_dir, qml):
-        imports, tokens = split_imports(source_tokens(text, file), file)
+    def inspect_text(self, text, file, base_dir, qml, record=False):
+        original_tokens = source_tokens(text, file)
+        self.reflection_safe = self.reflection_safe and not reflection_hazards(original_tokens)
+        imports, tokens = split_imports(original_tokens, file)
         scopes = [self.directory_scope(base_dir, file)] if qml else []
         aliases = {}
         for target, alias in imports:
@@ -966,7 +1337,7 @@ class Inspector:
                 aliases[alias] = scope
             else:
                 scopes.append(scope)
-        self.inspect_code(Code(tokens, file), scopes, aliases, qml)
+        self.inspect_code(Code(tokens, file), scopes, aliases, qml, imports, record)
 
     def inspect_file(self, path):
         file = path.relative_to(self.root).as_posix()
@@ -976,7 +1347,7 @@ class Inspector:
             return
         self.seen.add(path)
         try:
-            self.inspect_text(path.read_text(encoding="utf-8-sig"), file, path.parent, path.suffix == ".qml")
+            self.inspect_text(path.read_text(encoding="utf-8-sig"), file, path.parent, path.suffix == ".qml", record=True)
         except (OSError, UnicodeError):
             raise Refused("unknown", file) from None
 
@@ -1043,6 +1414,14 @@ def inspect_preview_tree(root, entry, excluded, generation):
         result["admitted"] = True
         result["sources"] = sorted(path.relative_to(inspector.root).as_posix()
                                    for path in inspector.seen if path.suffix == ".qml")
+        result["functionEffects"] = {}
+        if inspector.method_analysis_valid:
+            try:
+                result["functionEffects"] = classify_functions(inspector.function_sites, known_changes=inspector.method_writes,
+                                                               exposed=inspector.exposed_scripts)
+            except (ValueError, RuntimeError, KeyError):
+                pass  # Unsupported method proof never changes preview admission.
+        result["reflectionSafe"] = inspector.reflection_safe
     return result
 
 

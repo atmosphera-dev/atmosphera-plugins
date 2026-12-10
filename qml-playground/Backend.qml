@@ -635,8 +635,14 @@ Item {
       const receipt = JSON.parse(result.text);
       if (receipt.generation !== generation || typeof receipt.admitted !== "boolean"
           || typeof receipt.reason !== "string" || typeof receipt.file !== "string"
-          || (receipt.admitted && !Array.isArray(receipt.sources)))
+          || (receipt.admitted && !Array.isArray(receipt.sources))
+          || (receipt.functionEffects !== undefined && (receipt.functionEffects === null
+            || typeof receipt.functionEffects !== "object" || Array.isArray(receipt.functionEffects)
+            || !Object.values(receipt.functionEffects).every(value => value === "reads" || value === "changes")))
+          || (receipt.reflectionSafe !== undefined && typeof receipt.reflectionSafe !== "boolean"))
         throw new Error("Invalid preview admission receipt");
+      receipt.functionEffects = receipt.functionEffects ?? {};
+      receipt.reflectionSafe = receipt.reflectionSafe ?? false;
       return receipt;
     });
   }
