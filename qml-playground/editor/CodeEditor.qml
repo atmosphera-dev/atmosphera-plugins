@@ -31,6 +31,8 @@ Flickable {
   property bool keyboardCard: false
   property var cardAbove: null
   property double lastClosed: -Infinity
+  property string lastCloseReason: ""
+  property bool enteredCard: false
   property Item diagnosticFocusTarget: null
   property SourceEdit source: null
   readonly property var sources: new Map()
@@ -59,19 +61,19 @@ Flickable {
   onDocumentStateChanged: if (ready) root.syncSources()
   onSourceChanged: {
     codeHover.hoveredSource = null;
-    closeCard(false);
+    closeCard(false, Card.closeReasons.source);
   }
-  onContentYChanged: closeCard(true)
-  onInspectionBlockedChanged: if (inspectionBlocked) closeCard(false)
+  onContentYChanged: closeCard(true, Card.closeReasons.scroll)
+  onInspectionBlockedChanged: if (inspectionBlocked) closeCard(false, Card.closeReasons.blocked)
   onInspectionRevisionChanged: if (cardTarget) Qt.callLater(root.refreshCard)
-  onVisibleChanged: if (!visible) closeCard(false)
+  onVisibleChanged: if (!visible) closeCard(false, Card.closeReasons.hidden)
   Component.onCompleted: {
     root.ready = true;
     root.syncSources();
   }
   // Shell shutdown can destroy the editor without first hiding the window.
   // Retire the live row delegates while their binding contexts still exist.
-  Component.onDestruction: root.closeCard(false)
+  Component.onDestruction: root.closeCard(false, Card.closeReasons.destroyed)
 
   function syncSources() {
     const previous = root.source;
@@ -117,12 +119,12 @@ Flickable {
 
   function publishEdit(edit: SourceEdit) {
     if (edit === root.source && !edit.readOnly && edit.text !== edit.modelText) {
-      root.closeCard(true);
+      root.closeCard(true, Card.closeReasons.edit);
       root.textEdited(edit.request, edit.text);
     }
   }
 
-  function closeCard(restoreFocus) {
+  function closeCard(restoreFocus, reason) {
     dwellTimer.stop();
     leaveTimer.stop();
     copiedTimer.stop();
@@ -131,7 +133,7 @@ Flickable {
       return;
     if (keyboardCard && restoreFocus)
       source?.forceActiveFocus(Qt.OtherFocusReason);
-    lastClosed = Date.now();
+    recordClose(reason);
     cardTarget = null;
     cardModel = null;
     keyboardCard = false;
@@ -139,6 +141,13 @@ Flickable {
     visibleMethods = [];
     copiedKey = "";
     cardAbove = null;
+    enteredCard = false;
+  }
+
+  function recordClose(reason) {
+    const receipt = Card.closed(reason, !!cardModel, Date.now(), lastClosed, lastCloseReason);
+    lastClosed = receipt.time;
+    lastCloseReason = receipt.reason;
   }
 
   function refreshCard() {
@@ -146,15 +155,20 @@ Flickable {
     if (!target || !readPart)
       return;
     const read = readPart(target.key, target.location, target);
-    cardModel = Values.present(read, target, {folds: root.folds, visibleMethods: root.visibleMethods});
-    if (!cardModel && keyboardCard)
-      closeCard(true);
+    const model = Values.present(read, target, {folds: root.folds, visibleMethods: root.visibleMethods});
+    if (!model && keyboardCard) {
+      closeCard(true, Card.closeReasons.unavailable);
+      return;
+    }
+    if (!model)
+      recordClose(Card.closeReasons.unavailable);
+    cardModel = model;
   }
 
   function openCard(target, keyboard) {
     if (!target || inspectionBlocked || overlay.width <= 2 * theme.marginS || !readPart)
       return;
-    closeCard(false);
+    closeCard(false, Card.closeReasons.otherPart);
     cardTarget = target;
     keyboardCard = keyboard;
     valueCard.resetScroll();
@@ -197,8 +211,15 @@ Flickable {
   }
 
   function followPointer(position: point) {
-    if (inspectionBlocked || keyboardCard || valueCard.hovered)
+    if (inspectionBlocked || keyboardCard)
       return;
+    const zone = pointerZone(position);
+    if (zone) {
+      if (zone === "card")
+        enteredCard = true;
+      leaveTimer.stop();
+      return;
+    }
     const target = codeHover.hovered ? pointerTarget(position) : null;
     if (Card.samePart(cardTarget, target)) {
       leaveTimer.stop();
@@ -220,6 +241,19 @@ Flickable {
       codeHover.restPosition = position;
       dwellTimer.restart();
     }
+  }
+
+  function pointerZone(position: point): string {
+    if (!cardModel)
+      return "";
+    if (valueCard.hovered)
+      return "card";
+    return codeHover.hovered ? Card.pointerZone(overlay.box, overlay.placement, position) : "";
+  }
+
+  function expireHover() {
+    if (!pointerZone(codeHover.point.position))
+      closeCard(true, enteredCard ? Card.closeReasons.leftCard : Card.closeReasons.leftPart);
   }
 
   function partBox(target, layer: Item): rect {
@@ -253,7 +287,7 @@ Flickable {
     }
     if (row.link) {
       inspectFileRequested(row.link);
-      closeCard(true);
+      closeCard(true, Card.closeReasons.link);
       return;
     }
     if (row.fold && row.kind !== "method") {
@@ -347,7 +381,7 @@ Flickable {
 
       onHoveredChanged: codeHover.trackPointer(true)
       onPointChanged: codeHover.trackPointer(false)
-      onEnabledChanged: if (!enabled) root.closeCard(false)
+      onEnabledChanged: if (!enabled) root.closeCard(false, Card.closeReasons.focus)
     }
 
     ValueCard {
@@ -355,7 +389,7 @@ Flickable {
       x: overlay.placement.x
       y: overlay.placement.y
       width: overlay.placement.width
-      room: overlay.placement.room
+      height: overlay.placement.height
       theme: root.theme
       codeFont: lane.codeFont
       model: root.cardModel
@@ -364,19 +398,14 @@ Flickable {
       copiedKey: root.copiedKey
       onActivated: row => root.activateEntry(row)
       onFoldRequested: (key, open) => root.setFold(key, open)
-      onEscapeRequested: root.closeCard(true)
+      onEscapeRequested: root.closeCard(true, Card.closeReasons.key)
       onMethodsInView: keys => root.refreshVisibleMethods(keys)
-      onHoveredChanged: {
-        if (hovered)
-          leaveTimer.stop();
-        else if (!root.keyboardCard)
-          root.followPointer(codeHover.point.position);
-      }
+      onHoveredChanged: root.followPointer(codeHover.point.position)
     }
   }
 
   Timer { id: dwellTimer; interval: Card.dwell; onTriggered: root.openCard(root.pendingCard, false) }
-  Timer { id: leaveTimer; interval: Card.leave; onTriggered: if (!valueCard.hovered) root.closeCard(true) }
+  Timer { id: leaveTimer; interval: Card.leave; onTriggered: root.expireHover() }
   Timer { id: copiedTimer; interval: Card.copied; onTriggered: root.copiedKey = "" }
   Timer { interval: Card.refresh; repeat: true; running: !!root.cardTarget; onTriggered: root.refreshCard() }
 
@@ -389,7 +418,7 @@ Flickable {
     lineCount: root.source?.lineCount ?? 0
     verticalPadding: root.theme.marginL
     scrollBarHost: root
-    onHorizontalPositionChanged: root.closeCard(true)
+    onHorizontalPositionChanged: root.closeCard(true, Card.closeReasons.scroll)
 
     Rectangle {
       readonly property rect box: visible ? root.partBox(root.pinnedTarget, parent) : Qt.rect(0, 0, 0, 0)
@@ -461,7 +490,7 @@ Flickable {
       selectionColor: root.theme.mPrimary
       selectedTextColor: root.theme.mOnPrimary
       TapHandler {
-        onPressedChanged: if (pressed) root.closeCard(true)
+        onPressedChanged: if (pressed) root.closeCard(true, Card.closeReasons.press)
       }
       Keys.priority: Keys.BeforeItem
       Keys.onPressed: event => {
@@ -469,11 +498,11 @@ Flickable {
           root.openCard(root.targetAt(edit.cursorPosition), true);
           event.accepted = true;
         } else if (event.key === Qt.Key_Escape) {
-          if (root.cardTarget) root.closeCard(true);
+          if (root.cardTarget) root.closeCard(true, Card.closeReasons.key);
           else root.escapeRequested();
           event.accepted = true;
         } else {
-          root.closeCard(true);
+          root.closeCard(true, Card.closeReasons.key);
         }
       }
       onTextChanged: root.publishEdit(edit)

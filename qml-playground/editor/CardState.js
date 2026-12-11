@@ -11,6 +11,14 @@ const leave = 300;
 const restDistance = 3;
 const refresh = 1000;
 const copied = 1500;
+const closeReasons = Object.freeze({leftPart: "left part", leftCard: "left card", otherPart: "other part",
+    scroll: "scroll", edit: "edit", press: "press", key: "key", focus: "focus", source: "source",
+    blocked: "blocked", hidden: "hidden", destroyed: "destroyed", link: "link", unavailable: "unavailable",
+    drawer: "drawer", details: "details"});
+
+function closed(reason, wasOpen, now, previousTime, previousReason) {
+    return wasOpen ? {time: now, reason} : {time: previousTime, reason: previousReason};
+}
 
 function targetAt(file, text, offset) {
     if (!file.endsWith(".qml") || offset < 0 || offset >= text.length)
@@ -39,9 +47,40 @@ function placement(part, width, height, wantedWidth, wantedHeight, margin, gap, 
     const above = Math.max(0, Math.min(height - 2 * margin, part.y - gap - margin));
     const up = aboveBefore === true || (aboveBefore !== false && wantedHeight > below && (wantedHeight <= above || above > below));
     const room = up ? above : below;
+    const cardHeight = Math.min(wantedHeight, room);
     return {x: Math.max(margin, Math.min(part.x - inset, width - margin - bounded)),
-        y: up ? part.y - gap - Math.min(wantedHeight, room) : part.y + part.height + gap,
-        width: bounded, room, above: up};
+        y: up ? part.y - gap - cardHeight : part.y + part.height + gap,
+        width: bounded, height: cardHeight, room, above: up};
+}
+
+function contains(box, point) {
+    return box.width > 0 && box.height > 0 && point.x >= box.x && point.x <= box.x + box.width &&
+        point.y >= box.y && point.y <= box.y + box.height;
+}
+
+// Slice the convex hull of the part and card at the pointer's y. The sides
+// flare toward the wider rectangle, so a diagonal approach can cross code
+// on the same line without abandoning the card, but a lateral exit can swap.
+function pointerZone(part, card, point) {
+    if (contains(card, point))
+        return "card";
+    if (contains(part, point))
+        return "part";
+    if (part.width <= 0 || part.height <= 0 || card.width <= 0 || card.height <= 0)
+        return "";
+    const top = card.above ? card : part;
+    const bottom = card.above ? part : card;
+    const bottomEnd = bottom.y + bottom.height;
+    if (point.y < top.y || point.y > bottomEnd)
+        return "";
+    const blend = (a, b, start, end) => end > start ? a + (b - a) * Math.max(0, Math.min(1, (point.y - start) / (end - start))) : a;
+    const edge = (a, b, flaresAbove) => blend(a, b, flaresAbove ? top.y + top.height : top.y,
+        flaresAbove ? bottomEnd : bottom.y);
+    const rightTop = top.x + top.width;
+    const rightBottom = bottom.x + bottom.width;
+    const left = edge(top.x, bottom.x, top.x < bottom.x);
+    const right = edge(rightTop, rightBottom, rightTop > rightBottom);
+    return left <= point.x && point.x <= right ? "corridor" : "";
 }
 
 function toggleFold(folds, key, open) {

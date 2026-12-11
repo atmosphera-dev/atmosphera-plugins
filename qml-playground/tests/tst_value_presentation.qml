@@ -59,16 +59,38 @@ TestCase {
     const below = Card.placement(Qt.rect(100, 30, 4, 18), 400, 300, 260, 120, 6, 4, 18, null);
     compare(below.x, 82);
     compare(below.y, 52);
+    compare(below.height, 120);
     verify(!below.above);
     const above = Card.placement(Qt.rect(350, 270, 4, 18), 400, 300, 260, 310, 6, 4, 18, null);
     compare(above.x, 134);
     compare(above.y, 6);
     compare(above.room, 260);
+    compare(above.y + above.height, 266);
     verify(above.above);
     const grown = Card.placement(Qt.rect(12, 140, 4, 18), 180, 300, 260, 310, 6, 4, 18, true);
     compare(grown.x, 6);
     compare(grown.width, 168);
     verify(grown.above);
+  }
+
+  function test_hoverCorridor() {
+    const part = Qt.rect(80, 60, 20, 18);
+    const down = Card.placement(part, 300, 230, 160, 70, 6, 4, 18, false);
+    const up = Card.placement(part, 300, 230, 160, 190, 6, 4, 18, true);
+    compare(Card.pointerZone(part, down, Qt.point(90, 65)), "part");
+    compare(Card.pointerZone(part, down, Qt.point(90, 80)), "corridor");
+    compare(Card.pointerZone(part, up, Qt.point(90, 58)), "corridor");
+    compare(Card.pointerZone(part, down, Qt.point(150, 75)), "corridor");
+    compare(Card.pointerZone(part, down, Qt.point(150, 61)), "");
+    compare(Card.pointerZone(part, down, Qt.point(63, 83)), "card");
+    compare(Card.pointerZone(part, up, Qt.point(90, 55)), "card");
+    compare(Card.pointerZone(part, up, Qt.point(10, 58)), "");
+  }
+
+  function test_closeReceipt() {
+    const reason = Card.closeReasons.leftPart;
+    compare(Card.closed(reason, true, 40, 10, Card.closeReasons.scroll), {time: 40, reason});
+    compare(Card.closed(Card.closeReasons.focus, false, 50, 40, reason), {time: 40, reason});
   }
 
   function test_plainRowsAndNotes() {
