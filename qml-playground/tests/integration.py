@@ -162,7 +162,9 @@ def setup(work, shell_src, payload, case=None):
 
     shell = work / "shell"
     shutil.copytree(shell_src, shell, ignore=shutil.ignore_patterns(".git"))
-    shutil.copyfile(HERE.parents[1] / "tests/qml-playground/probe.qml", shell / "playground-probe.qml")
+    probe = HERE.parents[1] / "tests/qml-playground"
+    shutil.copyfile(probe / "probe.qml", shell / "playground-probe.qml")
+    shutil.copyfile(probe / "LibraryRenameTrace.js", shell / "LibraryRenameTrace.js")
     for name in ("cache", "state", "home", "hooks"):
         (work / name).mkdir(mode=0o700)
     runtime = work / "r"
