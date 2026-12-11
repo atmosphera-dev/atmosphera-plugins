@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import "../editor" as Editor
+import "../editor/Documents.js" as Documents
 
 Item {
   id: fixture
@@ -20,6 +21,27 @@ Item {
       diagnostic: null
       readPart: (_key, _location, target) => target.path === "answer" || target.path === "second"
         ? {state: "value", value: target.path === "answer" ? 42 : 17, part: {declaredType: "int"}} : null
+    }
+  }
+
+  Component {
+    id: linkEditorFixture
+    Editor.CodeEditor {
+      id: editor
+      required property string destination
+      width: 580
+      height: 320
+      theme: EditorTestTheme
+      diagnostic: null
+      documentState: ({tabs: [fixture.tab, {request: "flags", key: "clock", file: "Flags.qml", text: fixture.sourceText}],
+        active: fixture.tab.request})
+      readPart: () => ({state: "value", value: {answer: 42}, part: {
+        reflectionSafe: true, declaration: {file: editor.destination, line: 3}
+      }})
+      onInspectFileRequested: link => {
+        editor.documentState = Documents.select(editor.documentState, "clock", link.file, "Clock", 0).state;
+        editor.jumpToLine(link.line);
+      }
     }
   }
 
@@ -129,6 +151,33 @@ Item {
       tryCompare(card, "visible", false);
       compare(editor.lastCloseReason, "left card");
       compare(editor.copiedKey, "");
+    }
+
+    function test_declaredInCloseReason_data() {
+      return [
+        {tag: "different-loaded-tab", destination: "Flags.qml"},
+        {tag: "same-tab", destination: "Panel.qml"}
+      ];
+    }
+
+    function test_declaredInCloseReason(data) {
+      const editor = createTemporaryObject(linkEditorFixture, fixture, {destination: data.destination});
+      verify(editor && waitForRendering(editor));
+      compare(editor.source.fileName, "Panel.qml");
+      editor.source.cursorPosition = 0;
+      editor.openCard(editor.targetAt(fixture.sourceText.indexOf("answer")), false);
+      const card = findChild(editor, "playgroundValueCard");
+      tryCompare(card, "visible", true);
+      compare(editor.lastCloseReason, "");
+      const row = findChild(card, "playgroundValue-Declared in");
+      verify(row);
+      compare(row.row.link.file, data.destination);
+      compare(row.row.link.line, 3);
+      row.clicked();
+      compare(editor.source.fileName, data.destination);
+      compare(editor.source.cursorPosition, fixture.sourceText.indexOf("  property int answer"));
+      compare(card.visible, false);
+      compare(editor.lastCloseReason, "link");
     }
 
     function test_ctrlIAndEscapePreserveSelection() {

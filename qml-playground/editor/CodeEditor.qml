@@ -286,8 +286,9 @@ Flickable {
       return;
     }
     if (row.link) {
-      inspectFileRequested(row.link);
-      closeCard(true, Card.closeReasons.link);
+      const link = row.link;
+      root.closeCard(true, Card.closeReasons.link);
+      root.inspectFileRequested(link);
       return;
     }
     if (row.fold && row.kind !== "method") {
