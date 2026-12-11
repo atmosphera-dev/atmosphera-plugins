@@ -180,6 +180,20 @@ TestCase {
     compare(Card.toggleFold(folds, child.key, false), []);
   }
 
+  function test_rowsWithDelimitersKeepSeparateFolds() {
+    const read = {state: "value", value: {a: {b: {nested: 1}}, "a:p:b": {direct: 2}}, part: {reflectionSafe: true}};
+    const target = {path: "record"};
+    const top = View.present(read, target).rows;
+    const a = top.find(row => row.name === "a");
+    const direct = top.find(row => row.name === "a:p:b");
+    const expanded = View.present(read, target, {folds: [a.key, direct.key]}).rows;
+    const nested = expanded.find(row => row.name === "b");
+    verify(nested.key !== direct.key);
+    compare(nested.open, false);
+    verify(expanded.some(row => row.name === "direct"));
+    verify(!expanded.some(row => row.name === "nested"));
+  }
+
   function test_sourceLocations() {
     const locations = [];
     View.locations(locations, {declaration: {file: "Panel.qml", line: 14}, typeFile: "Services/PluginSurfaceApi.qml", origin: "shell"});

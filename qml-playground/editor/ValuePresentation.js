@@ -93,6 +93,10 @@ function appendPath(path, name, indexed = false) {
     return /^[A-Za-z_$][\w$]*$/.test(name) ? path + "." + name : path + "[" + Values.quoteText(name) + "]";
 }
 
+function memberRowKey(parent, kind, name) {
+    return parent + ":" + kind + ":" + JSON.stringify(name);
+}
+
 function memberFacts(context, owner, facts, member) {
     // Only the inspector can add source/native proof. Unresolved values and
     // method results start opaque, unless they already have a safe JS origin.
@@ -180,13 +184,13 @@ function appendObject(rows, value, type, facts, context, depth, path, key, ances
     const propertyRows = [];
     for (const member of properties.slice(0, propertyLimit)) {
         const target = appendPath(path, member.name, array && member.key !== undefined);
-        appendMember(propertyRows, member, value, facts, context, depth, target, key + ":p:" + member.name, ancestors);
+        appendMember(propertyRows, member, value, facts, context, depth, target, memberRowKey(key, "p", member.name), ancestors);
     }
     appendSection(rows, propertyRows, "Properties", depth, properties.length, top ? context : {});
     appendMore(rows, properties.length - Number(array), propertyLimit - Number(array), array ? "items" : "properties", depth, key);
     const methodRows = [];
     for (const method of methods.slice(0, methodLimit))
-        appendMethod(methodRows, method, value, type, facts, context, depth, path, key + ":m:" + method.name, ancestors);
+        appendMethod(methodRows, method, value, type, facts, context, depth, path, memberRowKey(key, "m", method.name), ancestors);
     appendSection(rows, methodRows, "Methods", depth, methods.length, top ? context : {}, date && hint?.methodsNote ? hint.methodsNote.replace("{zone}", date.zone) : "");
     appendMore(rows, methods.length, methodLimit, "methods", depth, key);
 }

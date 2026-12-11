@@ -160,6 +160,9 @@ Item {
   function destructured() { const {n: count} = {n: 12}; return count }
   function unshadowed() { const other = 12; return count + other }
   property var callback: function count() { return count.name }
+  function conditional() { if (count > 0) { return count } }
+  function caught() { try { throw 12 } catch (count) { return count } }
+  function typed(count: int): int { return count }
 }`;
     const fixture = createTemporaryQmlObject(Markers.markSource(text, path).text, checks, "ScopeFixture.qml");
     const index = Inspection.sourcesFor({[path]: text});
@@ -176,6 +179,9 @@ Item {
     compare(read(8).state, "unchecked");
     compare(read(9).value, 7);
     compare(read(10).state, "unchecked");
+    compare(read(11).value, 7);
+    compare(read(12).state, "unchecked");
+    compare(read(13).state, "unchecked");
   }
 
   function test_literalTokens_data() {

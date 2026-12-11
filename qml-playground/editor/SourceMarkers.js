@@ -578,7 +578,11 @@ function mayBindName(tokens, {close, parent}, script, name) {
       return true;
     if (value === "(" && close.has(i)) {
       const stop = close.get(i);
-      if (["=>", "{", ":"].includes(at(stop + 1)) && contains(i + 1, stop))
+      const following = at(stop + 1);
+      const previous = at(i - 1);
+      const blockParameters = following === "{" && (previous === "catch" || !controlHeaders.has(previous));
+      const typedFunction = following === ":" && (previous === "function" || at(i - 2) === "function");
+      if ((following === "=>" || blockParameters || typedFunction) && contains(i + 1, stop))
         return true;
     }
     if (!["let", "const", "var"].includes(value))
