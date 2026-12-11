@@ -179,9 +179,9 @@ function indexedShellText(types, texts, file) {
 function typeOrigin(object, index, data) {
   if (!object)
     return {};
-  const qualified = object.type.split(".");
-  const name = qualified.pop();
-  const qualifier = qualified.join(".");
+  const qualified = object.qualifiedType.split(".");
+  const name = object.type;
+  const qualifier = qualified.pop() === name ? qualified.join(".") : "";
   const source = index.files.get(object.file);
   const local = source?.objects.find(row => row.inlineName === name) ??
     index.files.get(relativePath(object.file, name + ".qml"))?.objects[0];
@@ -266,6 +266,8 @@ function nativeTypes(inventory) {
 function staticPart(source, object, sourceText, part, environment) {
   if (part.kind === "call" || part.resultCall)
     return null;
+  if (part.lexicalUnproven)
+    return {state: "unchecked"};
   const chain = part.chain;
   const prefix = chain[0];
   const facts = object ? objectFacts(object, typeOrigin(object, environment.index, environment), null) : {};
@@ -298,7 +300,7 @@ function enclosingItems(object, source, lookup) {
 }
 
 function repeaterSeats(object, source, lookup, environment, recordedCall = false) {
-  const origin = typeOrigin(Object.assign({}, object, {type: object.qualifiedType}), environment.index, environment);
+  const origin = typeOrigin(object, environment.index, environment);
   if (origin.nativeType !== "Repeater")
     return [];
   // As a scene node the Repeater is empty. For the recorder we need only
@@ -318,18 +320,44 @@ function repeaterSeats(object, source, lookup, environment, recordedCall = false
   return own;
 }
 
+function decodeStringToken(token) {
+  const escapes = {b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v", 0: "\0"};
+  const body = token.slice(1, -1);
+  let bad = false;
+  const value = body.replace(/\\(?:\r\n|x[\da-fA-F]{2}|u[\da-fA-F]{4}|u\{[\da-fA-F]+\}|[^])/g, (escape, offset) => {
+    const code = escape.slice(1);
+    if (/^[\r\n\u2028\u2029]/.test(code))
+      return "";
+    if (code.length > 1 && code[0] === "u" && code[1] === "{") {
+      const point = parseInt(code.slice(2, -1), 16);
+      if (point <= 0x10ffff)
+        return String.fromCodePoint(point);
+    } else if (code.length > 1) {
+      return String.fromCharCode(parseInt(code.slice(1), 16));
+    } else if (!/^[xu0-9]$/.test(code) || code === "0" && !/\d/.test(body[offset + 2] ?? "")) {
+      return escapes[code] ?? code;
+    }
+    bad = true;
+    return "";
+  });
+  return bad ? null : value;
+}
+
 function sourceValue(text, part, facts) {
   if (part.kind === "literal") {
-    const token = text.slice(part.start, part.end);
+    const tokens = part.literalTokens ?? [text.slice(part.start, part.end)];
+    const token = tokens[tokens.length - 1];
     let value;
     if (token === "true" || token === "false")
       value = token === "true";
     else if (/^["']/.test(token)) {
-      try { value = JSON.parse(token); } catch (_) { return {state: "unchecked"}; }
+      value = decodeStringToken(token);
+      if (value === null)
+        return {state: "unchecked"};
       if (facts.declaredType === "color")
         return {state: "value", value: Qt.color(value), part: facts};
     } else {
-      value = Number(token);
+      value = (tokens.length === 2 && tokens[0] === "-" ? -1 : 1) * Number(token);
     }
     return {state: "value", value, part: facts};
   }
@@ -376,6 +404,8 @@ function partOnItem(item, object, source, part, environment, callKey) {
     return Values.readChain(item, part.chain, step, initial);
   if (part.kind !== "chain" && part.kind !== "id")
     return null;
+  if (part.lexicalUnproven)
+    return {state: "unchecked"};
   const first = part.chain[0];
   const id = resolveId(item, source, first, index, receipt);
   if (id.state === "value") {

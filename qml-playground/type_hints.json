@@ -82,7 +82,7 @@
     "qt:Qt.labs.StyleKit/HandleStyle": {
       "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
       "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
-      "text": "Defines the handle style for controls such as [QtQuickControls]{Switch},"
+      "text": "Defines the handle style for controls such as [QtQuickControls]{Switch}, [QtQuickControls]{Slider} and [QtQuickControls]{RangeSlider}."
     },
     "qt:Qt.labs.StyleKit/ImageStyle": {
       "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
@@ -292,12 +292,12 @@
     "qt:QtQml.Models/AllOfFilter": {
       "file": "src/qmlmodels/sfpm/filters/qqmlalloffilter.cpp",
       "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
-      "text": "Combines multiple filters using logical AND in a"
+      "text": "Combines multiple filters using logical AND in a SortFilterProxyModel."
     },
     "qt:QtQml.Models/AnyOfFilter": {
       "file": "src/qmlmodels/sfpm/filters/qqmlanyoffilter.cpp",
       "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
-      "text": "Combines multiple filters using logical OR in a"
+      "text": "Combines multiple filters using logical OR in a SortFilterProxyModel."
     },
     "qt:QtQml.Models/CompositeFilter": {
       "file": "src/qmlmodels/sfpm/filters/qqmlcompositefilterbase.cpp",
@@ -387,7 +387,7 @@
     "qt:QtQml.Models/SortFilterProxyModel": {
       "file": "src/qmlmodels/sfpm/qqmlsortfilterproxymodel.cpp",
       "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
-      "text": "Provides sorting and filtering capabilities for a"
+      "text": "Provides sorting and filtering capabilities for a QAbstractItemModel."
     },
     "qt:QtQml.Models/Sorter": {
       "file": "src/qmlmodels/sfpm/sorters/qqmlsorterbase.cpp",
@@ -867,7 +867,7 @@
     "qt:QtQuick.Layouts/Layout": {
       "file": "src/quicklayouts/qquicklayout.cpp",
       "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
-      "text": "Provides attached properties for items pushed onto a GridLayout,"
+      "text": "Provides attached properties for items pushed onto a GridLayout, RowLayout or ColumnLayout."
     },
     "qt:QtQuick.Layouts/LayoutItemProxy": {
       "file": "src/quicklayouts/qquicklayoutitemproxy.cpp",

@@ -55,6 +55,24 @@ Column {
     item.control?.forceActiveFocus(Qt.TabFocusReason);
   }
 
+  function restoreFoldFocus(key, expectedFocus) {
+    if (!visible || root.Window.window?.activeFocusItem !== expectedFocus)
+      return;
+    const index = rows.findIndex(row => row.key === key);
+    if (index >= 0 && !rowAt(index)?.control?.activeFocus)
+      focusRow(index);
+  }
+
+  function whileFolding(index, notify) {
+    const row = rows[index];
+    const key = row?.fold && rowAt(index)?.control?.activeFocus ? row.key : "";
+    notify();
+    // Count changes can recreate every delegate. A new interaction before
+    // deferred restoration takes precedence over the old row's focus.
+    if (key)
+      Qt.callLater(root.restoreFoldFocus, key, root.Window.window?.activeFocusItem);
+  }
+
   function handleKey(event, index) {
     const row = root.rows[index];
     const key = event.key;
@@ -71,24 +89,26 @@ Column {
       break;
     case Qt.Key_Left:
       if (row.open)
-        root.foldRequested(row.key, false);
+        root.whileFolding(index, () => root.foldRequested(row.key, false));
       else
         root.focusRow(State.parentRow(root.rows, index));
       break;
     case Qt.Key_Right:
       if (row.fold && !row.open)
-        root.foldRequested(row.key, true);
+        root.whileFolding(index, () => root.foldRequested(row.key, true));
       break;
     case Qt.Key_C:
-      if (!(event.modifiers & Qt.ControlModifier) || row.copy == null)
-        root.escapeRequested();
-      else
+      if ((event.modifiers & Qt.ControlModifier) && row.copy != null)
         root.activated(row);
+      else if (nativeTabOrder)
+        return;
+      else
+        root.escapeRequested();
       break;
     case Qt.Key_Space:
     case Qt.Key_Return:
     case Qt.Key_Enter:
-      root.activated(row);
+      root.whileFolding(index, () => root.activated(row));
       break;
     default:
       if (nativeTabOrder && key !== Qt.Key_Escape)
@@ -147,8 +167,8 @@ Column {
           inViewport: entry.inViewport
           stackedLinks: root.stackedLinks
           copied: root.copiedKey !== "" && root.copiedKey === row.key
-          onClicked: if (actionable) root.activated(row)
-          onFoldRequested: open => root.foldRequested(row.key, open)
+          onClicked: if (actionable) root.whileFolding(entry.rowIndex, () => root.activated(row))
+          onFoldRequested: open => root.whileFolding(entry.rowIndex, () => root.foldRequested(row.key, open))
           Keys.priority: Keys.BeforeItem
           Keys.onPressed: event => { if (root.keyboard) root.handleKey(event, entry.rowIndex); }
         }

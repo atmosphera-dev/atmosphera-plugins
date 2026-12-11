@@ -15,7 +15,9 @@ QT_NOTICE = "Copyright (C) The Qt Company Ltd."
 QML_BLOCK = re.compile(r"/\*![\s\S]*?\*/")
 QT_TYPE = re.compile(r"(?m)^\s*\\qml(?:value)?type\s+(\w+)")
 QT_MODULE = re.compile(r"(?m)^\s*\\inqmlmodule\s+([\w.]+)")
-QT_BRIEF = re.compile(r"(?m)^\s*\\brief\s+([\s\S]+?)(?=\n[ \t]*(?:\n|\\[A-Za-z])|\s*\*/)")
+# The same inline commands that plain_qdoc handles can start a continuation
+# line. Other commands end the brief, as does an empty line.
+QT_BRIEF = re.compile(r"(?m)^\s*\\brief\s+([\s\S]+?)(?=\n[ \t]*(?:\n|\\(?!(?:l|c|b|e)\b)[A-Za-z])|\s*\*/)")
 QML_ROOT = re.compile(r"^\s*(?:\w+\.)*[A-Z]\w*\s*\{")
 QML_COMPONENT = re.compile(r"^\s*component\s+([A-Z]\w*)\s*:")
 QS_ELEMENT = re.compile(r"^\s*QML_(?:ELEMENT\b|NAMED_ELEMENT\((\w+)\))", re.M)

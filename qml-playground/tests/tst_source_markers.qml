@@ -51,8 +51,7 @@ TestCase {
     compare(part.kind, row.kind);
     compare(source.slice(part.start, part.end), row.span);
     compare(part.chain, row.chain);
-    if (row.binding)
-      compare(part.binding.name, row.binding);
+    compare(part.binding?.name ?? null, row.binding ?? null);
     if (row.type)
       compare(part.binding.type, row.type);
     if (row.resultCall)

@@ -116,3 +116,13 @@ function lineOffset(text, line) {
 function diagnosticTarget(tab, key, error) {
   return tab?.key === key && !tab.readOnly && tab.file === error?.relativeFile ? tab.request : null;
 }
+
+function inspectionTarget(tab, key, file, kind) {
+  return tab?.key === key && tab.file === file && tab.kind === kind ? tab.request : null;
+}
+
+function inspectionJumpState(tab, jump) {
+  if (!sameTabToken(jump.request, inspectionTarget(tab, jump.key, jump.file, jump.kind)) || tab.failed)
+    return "cancel";
+  return tab.text === undefined ? "wait" : "ready";
+}

@@ -87,7 +87,7 @@ Item {
   function scaled(f) { return a * f }
   function stamp() { console.log(a) }
 }`;
-    const fixture = Qt.createQmlObject(Markers.markSource(text, path).text, checks, "SettledInspection.qml");
+    const fixture = createTemporaryQmlObject(Markers.markSource(text, path).text, checks, "SettledInspection.qml");
     const index = Inspection.sourcesFor({[path]: text});
     const object = index.files.get(path).objects[0];
     const effects = {[object.key + ".total"]: "reads", [object.key + ".bump"]: "changes", [object.key + ".scaled"]: "reads"};
@@ -127,7 +127,6 @@ Item {
       compare(Object.keys(results), ["total"]);
     }
     compare(fixture.count, 0);
-    fixture.destroy();
   }
 
   function test_sourceOnlyParts() {
@@ -147,6 +146,74 @@ Rectangle { color: "transparent"; property int side: 4; Layout.fillWidth: true }
     const types = Inspection.shellTypes({"s/Theme.qml": "QtObject { component Values: QtObject {} }"});
     compare(types.get("Theme").file, "s/Theme.qml");
     compare(types.get("Values").parent, types.get("Theme").key);
+  }
+
+  function test_scope() {
+    const path = "Scope.qml";
+    const text = `import QtQuick
+Item {
+  id: root
+  property int count: 7
+  property int plain: count
+  function local() { const count = 12; return count }
+  function parameter(root) { return root.count }
+  function destructured() { const {n: count} = {n: 12}; return count }
+  function unshadowed() { const other = 12; return count + other }
+  property var callback: function count() { return count.name }
+}`;
+    const fixture = createTemporaryQmlObject(Markers.markSource(text, path).text, checks, "ScopeFixture.qml");
+    const index = Inspection.sourcesFor({[path]: text});
+    const staged = {generation: 1, root: "/previews/one", sources: {[path]: text}, inspection: index,
+      admissions: {panel: {admitted: true, sources: [path], reflectionSafe: true}}};
+    const frame = {file: path, role: "panel", hostId: "scope/panel",
+      attempt: {status: "loaded", serving: "one", generation: 1, requestId: "1:scope/panel"}, itemsFor: () => [fixture]};
+    const lines = text.split("\n");
+    const read = line => Inspection.resolvePart(staged, path, text,
+      Markers.partAt(text, line, lines[line - 1].lastIndexOf("count") + 1), [frame], {});
+    compare(read(5).value, 7);
+    compare(read(6).state, "unchecked");
+    compare(read(7).state, "unchecked");
+    compare(read(8).state, "unchecked");
+    compare(read(9).value, 7);
+    compare(read(10).state, "unchecked");
+  }
+
+  function test_literalTokens_data() {
+    return [
+      {tag: "single", raw: "'don\\'t \\" + '"' + "quote'", value: 'don\'t "quote'},
+      {tag: "escapes", raw: '"\\t\\x21\\u00e9\\u{1F331}\\\nend"', value: "\t!\u00e9\u{1f331}end"},
+      {tag: "signed-trivia", raw: "- /* gap */ 0x20", value: -32},
+      {tag: "positive", raw: "+ 0b101", value: 5}
+    ];
+  }
+
+  function test_literalTokens(row) {
+    const prefix = "Item { property var witness: ";
+    const text = prefix + row.raw + " }";
+    const part = Markers.partAt(text, 1, prefix.length + 1);
+    compare(text.slice(part.start, part.end), row.raw);
+    const read = Inspection.sourceValue(text, part, {});
+    compare(read.state, "value");
+    compare(read.value, row.value);
+  }
+
+  function test_qualifiedNativeReads() {
+    const path = "Native.qml";
+    const text = "import QtQuick as Q\nQ.Item { width: 42 }";
+    const fixture = createTemporaryQmlObject(Markers.markSource(text, path).text, checks, "NativeFixture.qml");
+    const part = Markers.partAt(text, 2, 10);
+    const catalog = {"qt-Item": {properties: ["width"], lazy: []}};
+    for (const [source, expected] of [[text, "value"], ["import QtQuick\nimport Unrelated as Q\nQ.Item { width: 42 }", "unchecked"]]) {
+      const index = Inspection.sourcesFor({[path]: source});
+      const metadata = index.files.get(path);
+      const origin = Inspection.typeOrigin(metadata.objects[0], index, {nativeTypes: Inspection.nativeTypes(catalog)});
+      compare(origin.declaredType, "Item");
+      compare(origin.nativeType, expected === "value" ? "Item" : undefined);
+      const environment = {index, nativeTypes: Inspection.nativeTypes(catalog), receipt: {sources: [path]}};
+      const read = Inspection.partOnItem(fixture, metadata.objects[0], metadata, part, environment);
+      compare(read.state, expected);
+      compare(read.value, expected === "value" ? 42 : undefined);
+    }
   }
 
   function test_repeaterScene_data() {

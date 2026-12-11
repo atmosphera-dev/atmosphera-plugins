@@ -216,7 +216,7 @@ function markSource(text, file) {
     const marker = ` property string __pgLoc: ${location}; readonly property string __pgDeclaration: ${key}; function __pgId(${argument}) { switch (${argument}) { ${cases} } } `
       + `readonly property var __pgCalls: ({${slots.join(", ")}}); function __pgCall(key, value) { __pgCalls[key] = value; __pgCalls["!" + key] = true; return value } `
       + `function __pgOptional(value, branch) { return value === null || value === void 0 ? void 0 : branch(value) } `;
-    edits.push({offset: object.offset, line: object.braceLine, column: object.column, order: -Infinity, insert: marker});
+    edits.push({offset: object.offset, line: object.braceLine, column: object.column, phase: "marker", order: 0, insert: marker});
   }
   return insertMarkers(text, edits);
 }
@@ -388,27 +388,31 @@ function recordedCalls(tokens, chain) {
   return chain.calls.filter(call => tokens[call.start].value !== "eval" && (guard === undefined || call.open < guard || guarded));
 }
 
+// At a shared offset, finish the expression on the left before opening the
+// one on the right. Width orders nested wrappers within either phase only.
+const editPhases = {marker: 0, close: 1, continuation: 2, open: 3, receiver: 4};
+
 function callEdits(text, file, tokens, chain) {
   const edits = [];
   const first = tokens[chain.start];
   const guard = chain.guards[0];
   const end = tokens[chain.end];
   const endAt = token => ({offset: token.end, line: token.line, column: token.column + token.end - token.offset});
-  const edit = (location, order, insert) => ({offset: location.offset, line: location.line, column: location.column, order, insert});
+  const edit = (location, phase, order, insert) => ({offset: location.offset, line: location.line, column: location.column, phase, order, insert});
   const calls = recordedCalls(tokens, chain);
   const guarded = guard !== undefined && calls.some(call => call.open > guard);
   if (guarded) {
-    edits.push(edit(first, -(end.end - first.offset) - 0.5, "__pgOptional("));
-    edits.push(edit(tokens[guard], -Infinity, ", __pgReceiver => "));
-    edits.push(edit(tokens[guard], 0, "__pgReceiver"));
-    edits.push(edit(endAt(end), end.end - first.offset + 0.5, ")"));
+    edits.push(edit(first, "open", -(end.end - first.offset) - 0.5, "__pgOptional("));
+    edits.push(edit(tokens[guard], "continuation", 0, ", __pgReceiver => "));
+    edits.push(edit(tokens[guard], "receiver", 0, "__pgReceiver"));
+    edits.push(edit(endAt(end), "close", end.end - first.offset + 0.5, ")"));
   }
   for (const call of calls) {
     const begin = guarded && call.open > guard ? tokens[guard] : first;
     const close = tokens[call.end];
     const length = close.end - begin.offset;
-    edits.push(edit(begin, -length, `__pgCall(${JSON.stringify(callKey(text, file, tokens, call))}, `));
-    edits.push(edit(endAt(close), length, ")"));
+    edits.push(edit(begin, "open", -length, `__pgCall(${JSON.stringify(callKey(text, file, tokens, call))}, `));
+    edits.push(edit(endAt(close), "close", length, ")"));
   }
   return edits;
 }
@@ -417,7 +421,7 @@ function insertMarkers(text, edits) {
   const lines = Object.create(null);
   let result = "";
   let offset = 0;
-  edits.sort((left, right) => left.offset - right.offset || left.order - right.order);
+  edits.sort((left, right) => left.offset - right.offset || editPhases[left.phase] - editPhases[right.phase] || left.order - right.order);
   for (const edit of edits) {
     const spans = lines[edit.line] ?? (lines[edit.line] = []);
     spans.push({column: edit.column, length: edit.insert.length});
@@ -531,6 +535,73 @@ function literalIsResult(tokens, close, first, end, target, targetEnd) {
       : literalIsResult(tokens, close, fallback + 1, end, target, targetEnd));
 }
 
+function scriptAt(tokens, {close, parent}, object, target, binding) {
+  for (let i = object + 1; i < target; ++i) {
+    if (tokens[i].value !== "function" || parent[i] !== object || !identifier.test(tokens[i + 1]?.value ?? ""))
+      continue;
+    const params = i + 2;
+    const endParams = close.get(params);
+    if (tokens[params]?.value !== "(" || endParams === undefined)
+      continue;
+    let body = endParams + 1;
+    if (tokens[body]?.value === ":") {
+      ++body;
+      while ([".", "<", ">"].includes(tokens[body]?.value) || identifier.test(tokens[body]?.value ?? ""))
+        ++body;
+    }
+    if (tokens[body]?.value === "{" && close.get(body) >= target)
+      return {first: [":", "=", "return"].includes(tokens[i - 1]?.value) ? i : i + 1, end: close.get(body) + 1};
+  }
+  if (!binding || target <= binding.colon || target >= binding.rhsEnd)
+    return null;
+  const first = binding.colon + 1;
+  const leading = tokens[first]?.value;
+  const arrow = tokens[(leading === "(" ? close.get(first) ?? first : first) + 1]?.value === "=>";
+  // Legacy handlers can receive parameters not present in their source.
+  if (binding.handler && leading !== "function" && !arrow)
+    return null;
+  return {first, end: binding.rhsEnd};
+}
+
+function mayBindName(tokens, {close, parent}, script, name) {
+  if (!script)
+    return true;
+  const {first, end} = script;
+  const at = i => tokens[i]?.value;
+  const contains = (start, stop) => tokens.slice(start, stop).some(token => token.value === name);
+  for (let i = first; i < end; ++i) {
+    const value = at(i);
+    if ([".", "?."].includes(at(i - 1)))
+      continue;
+    if ((value === "function" && at(i + (at(i + 1) === "*" ? 2 : 1)) === name) ||
+        (value === "class" && at(i + 1) === name) || (value === "=>" && at(i - 1) === name))
+      return true;
+    if (value === "(" && close.has(i)) {
+      const stop = close.get(i);
+      if (["=>", "{", ":"].includes(at(stop + 1)) && contains(i + 1, stop))
+        return true;
+    }
+    if (!["let", "const", "var"].includes(value))
+      continue;
+    // Include destructuring and subsequent declarators. Nested initializers
+    // don't terminate the declaration; nested binders are scanned separately.
+    for (let start = i + 1; start < end;) {
+      if (at(start) === name || (["{", "["].includes(at(start)) && contains(start + 1, close.get(start) ?? end)))
+        return true;
+      if (!identifier.test(at(start) ?? "") && !["{", "["].includes(at(start)))
+        break;
+      let next = (close.get(start) ?? start) + 1;
+      if (at(next) === "=")
+        for (++next; next < end && parent[next] === parent[i] && ![",", ";"].includes(at(next)); ++next)
+          next = close.get(next) ?? next;
+      if (at(next) !== "," || parent[next] !== parent[i])
+        break;
+      start = next + 1;
+    }
+  }
+  return false;
+}
+
 function partAt(text, line, column) {
   const interpolations = [];
   const tokens = sourceTokens(text, interpolations);
@@ -578,7 +649,9 @@ function partAt(text, line, column) {
     const first = unary ? sign : index;
     const end = index + (negativeOrPositive ? 2 : 1);
     const related = binding && !binding.handler && literalIsResult(tokens, structure.close, binding.colon + 1, binding.rhsEnd, first, end);
-    return pack("literal", first, end, [], related ? binding : null);
+    return Object.assign(pack("literal", first, end, [], related ? binding : null), {
+      literalTokens: tokens.slice(first, end).map(entry => entry.value)
+    });
   }
   if (!identifier.test(value) || keywords.has(value))
     return null;
@@ -613,7 +686,8 @@ function partAt(text, line, column) {
     return null;
   if (after === "(" || (after === "?." && tokens[index + 2]?.value === "("))
     return null;
-  return pack("chain", first, index + 1, chain);
+  const scope = scriptAt(tokens, structure, objectBlock, first, binding);
+  return Object.assign(pack("chain", first, index + 1, chain), {lexicalUnproven: mayBindName(tokens, structure, scope, chain[0])});
 }
 
 function declarationAt(text, line, declarations = objectDeclarations(text)) {

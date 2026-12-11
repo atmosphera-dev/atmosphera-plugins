@@ -110,6 +110,44 @@ TestCase {
     }
   }
 
+  function test_optionalAfterCall_data() {
+    return [{tag: "adjacent", gap: ""}, {tag: "spaced", gap: " "}];
+  }
+
+  function test_optionalAfterCall(row) {
+    const body = [
+      "property var receiver: null",
+      "property int makes: 0",
+      "function make() { ++makes; return receiver }",
+      "function run() { return make()" + row.gap + "?.value() }",
+      "property var witness: ({n: 27, value() { return this.n; }})"
+    ].join("\n");
+    const original = fixture(body, false);
+    let marked;
+    try {
+      marked = fixture(body, true);
+      compare(marked.run(), original.run());
+      const store = calls(marked);
+      const makeKey = "Probe.qml:6:25:6:29";
+      const valueKey = "Probe.qml:6:25:6:" + (38 + row.gap.length);
+      compare(store["!" + makeKey], true);
+      compare(store[makeKey], null);
+      compare(store["!" + valueKey], false);
+
+      const receiver = marked.witness;
+      original.receiver = marked.receiver = receiver;
+      compare(marked.run(), original.run());
+      compare(store[makeKey], receiver);
+      compare(store["!" + valueKey], true);
+      compare(store[valueKey], 27);
+      compare(marked.makes, original.makes);
+      compare(marked.makes, 2);
+    } finally {
+      original.destroy();
+      marked?.destroy();
+    }
+  }
+
   function test_statementBoundariesAndRegexp() {
     const body = [
       "property int count: 0",
@@ -180,7 +218,7 @@ TestCase {
     const marked = Markers.markSource(source, "P.qml");
     compare(Markers.unmarkColumn(marked.lines[1], marked.text.indexOf("next") + 1), source.indexOf("next") + 1);
     compare(Markers.unmarkColumn(marked.lines[1], marked.text.indexOf("c(") + 1), source.indexOf("c(") + 1);
-    compare(Markers.insertMarkers("a", [{offset: 0, line: 1, column: 1, order: 0, insert: "x"}]).text, "xa");
+    compare(Markers.insertMarkers("a", [{offset: 0, line: 1, column: 1, phase: "marker", order: 0, insert: "x"}]).text, "xa");
     compare(Markers.markSource(source, "NotQml.js").text, source);
     verify(!Markers.canMark(Markers.sourceTokens("Item { property var __pgCalls }"), []));
   }

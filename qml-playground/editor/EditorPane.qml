@@ -65,7 +65,12 @@ Item {
     else if (details)
       syncDetails();
     if (pendingDiagnosticJump) Qt.callLater(root.finishDiagnosticJump);
-    if (pendingInspectionJump) Qt.callLater(root.finishInspectionJump);
+    if (pendingInspectionJump) {
+      if (Documents.inspectionJumpState(document, pendingInspectionJump) === "cancel")
+        pendingInspectionJump = null;
+      else
+        Qt.callLater(root.finishInspectionJump);
+    }
   }
   onLibraryOpenChanged: codeEditor.closeCard(false)
   onInspectionRevisionChanged: if (details) Qt.callLater(root.refreshDetails)
@@ -79,17 +84,24 @@ Item {
     if (!key)
       return;
     const kind = link.readOnly ? (link.pluginKey ? "reference" : "shell") : "source";
-    root.pendingInspectionJump = {key, kind, file: link.file, line: link.line};
+    root.pendingInspectionJump = null;
     root.tabRequested(key, link.file, kind);
-    Qt.callLater(root.finishInspectionJump);
+    const request = Documents.inspectionTarget(root.document, key, link.file, kind);
+    if (request) {
+      root.pendingInspectionJump = {key, kind, file: link.file, line: link.line, request};
+      Qt.callLater(root.finishInspectionJump);
+    }
   }
 
   function finishInspectionJump() {
     const jump = root.pendingInspectionJump;
-    if (!jump || root.document?.key !== jump.key || root.document?.kind !== jump.kind || root.document?.file !== jump.file || root.document?.text === undefined)
+    if (!jump)
+      return;
+    const state = Documents.inspectionJumpState(root.document, jump);
+    if (state === "wait")
       return;
     root.pendingInspectionJump = null;
-    if (jump.line)
+    if (state === "ready" && jump.line)
       codeEditor.jumpToLine(jump.line);
   }
 

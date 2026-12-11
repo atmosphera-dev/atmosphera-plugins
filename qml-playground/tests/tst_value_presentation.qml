@@ -41,6 +41,20 @@ TestCase {
     compare(string.rows[0].copy, '"December 2026"');
   }
 
+  function test_recordedCallCopyPath() {
+    const text = 'Item { property var datesResult: dates(11, "month") }';
+    const target = Card.targetAt("Panel.qml", text, text.indexOf("dates("));
+    const read = {state: "value", value: [new Date(2026, 11, 1)], part: {reflectionSafe: true}, recordedCall: true};
+    const member = View.present(read, target).rows.find(row => row.name === "[0]");
+    const models = [View.present(read, target, {folds: [member.key]}), View.present(read, target, {panel: true, folds: [member.key]})];
+    for (const model of models) {
+      compare(model.path, "dates(...)");
+      compare(model.rows.find(row => row.name === "getMonth").copy, 'dates(11, "month")[0].getMonth()');
+    }
+    const unknown = View.present(read, Object.assign({}, target, {expression: null}));
+    compare(unknown.rows.find(row => row.kind === "method").copy, null);
+  }
+
   function test_placement() {
     const below = Card.placement(Qt.rect(100, 30, 4, 18), 400, 300, 260, 120, 6, 4, 18, null);
     compare(below.x, 82);
@@ -69,6 +83,45 @@ TestCase {
     compare(error.rows.length, 1);
     compare(error.rows[0].icon, "alert-triangle");
     compare(error.rows[0].copy, undefined);
+  }
+
+  function test_numberLooksRoundedButCopiesExactly() {
+    const target = {path: "n"};
+    const value = 0.00001;
+    const scalar = View.present({state: "value", value}, target).rows[0];
+    const record = View.present({state: "value", value: {small: value}, part: {reflectionSafe: true}}, target);
+    const member = record.rows.find(row => row.name === "small");
+    for (const row of [scalar, member]) {
+      compare(row.text, "0");
+      compare(row.copy, String(value));
+      compare(Number(row.copy), value);
+    }
+  }
+
+  function test_detailsKeepsFilterAndNotes() {
+    const target = {path: "result"};
+    const data = {state: "value", value: {fontSize: 10, size: 4}, part: {reflectionSafe: true}};
+    const filtered = View.present(data, target, {panel: true, filter: "font"});
+    compare(filtered.rows.filter(row => row.kind === "filter").length, 1);
+    compare(filtered.rows.filter(row => row.kind === "member").map(row => row.name), ["fontSize"]);
+    verify(!View.present(data, target, {panel: true}).rows.some(row => row.kind === "filter"));
+    for (const [value, note] of [[3, View.repeatedCallNote], [data.value, View.repeatedCallNote]]) {
+      const repeated = View.present(Object.assign({}, data, {value, varies: true, recordedCall: true}), target, {panel: true});
+      compare(repeated.rows.filter(row => row.icon === "layout-grid").map(row => row.text), [note]);
+    }
+  }
+
+  function test_detailsLargeArray() {
+    const length = 150000;
+    const value = Array(length).fill(14);
+    value[length - 1] = 123;
+    const read = {state: "value", value, part: {reflectionSafe: true}};
+    const model = View.present(read, {path: "items"}, {panel: true});
+    const members = model.rows.filter(row => row.kind === "member");
+    compare(members.length, length + 1);
+    compare(members[0].name, "length");
+    compare(members[length].name, "[" + (length - 1) + "]");
+    compare(members[length].copy, "123");
   }
 
   function test_qtHintsUseTheGeneratedModuleKey() {

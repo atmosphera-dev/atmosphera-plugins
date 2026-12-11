@@ -90,6 +90,20 @@ int Other::sizing() { return qmlExecuteDeferred(); }'''
         self.assertEqual(docs["qt:QtQuick/font"]["licence"], QT_DOCS_LICENCE)
         self.assertEqual(docs["qt:QtQuick/font"]["file"], "b.qdoc")
 
+    def test_qt_brief_continues_through_inline_markup(self):
+        source = r"""/*!
+    \qmltype AnyOfFilter
+    \inqmlmodule QtQml.Models
+    \brief Matches source items when at least one
+           \l{Filter}{child filter} accepts them, using
+           \c enabled filters only.
+    \since 6.10
+    More documentation here.
+*/"""
+        self.assertEqual(dict(qt_briefs(source)), {
+            "qt:QtQml.Models/AnyOfFilter": "Matches source items when at least one child filter accepts them, using enabled filters only.",
+        })
+
     def test_quickshell_briefs(self):
         source = """///! System clock accessor.
 /// Other details.

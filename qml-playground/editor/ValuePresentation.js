@@ -27,7 +27,8 @@ function appendSection(rows, entries, name, depth, count, context, note = "") {
         if (!count || !matching)
             rows.push({kind: "empty", text: context.filter ? "No names match" : "none", depth});
     }
-    rows.push(...filtered);
+    for (const row of filtered)
+        rows.push(row);
 }
 
 function filterRows(rows, text) {
@@ -77,13 +78,16 @@ function swatch(type, text) {
 
 function plainRows(value, type, facts, text) {
     const choices = Values.enumValuesFor(value, facts);
-    const options = choices.length ? choices : type === "boolean" ? [{text, current: true}, {text: value ? "false" : "true"}] : [{text}];
+    const options = choices.length ? choices : type === "boolean" ? [{text, current: true}, {text: value ? "false" : "true"}]
+        : [{text: Values.displayLiteral(value, text), copy: text}];
     return options.map(choice => ({kind: "value", key: "value:" + choice.text, text: choice.text,
-        copy: choice.text, swatch: swatch(type, choice.text), aside: choice.current ? "current" : "",
+        copy: choice.copy ?? choice.text, swatch: swatch(type, choice.text), aside: choice.current ? "current" : "",
         alternate: (choices.length > 1 || type === "boolean") && !choice.current}));
 }
 
 function appendPath(path, name, indexed = false) {
+    if (path === null)
+        return null;
     if (indexed)
         return path + name;
     return /^[A-Za-z_$][\w$]*$/.test(name) ? path + "." + name : path + "[" + Values.quoteText(name) + "]";
@@ -101,7 +105,7 @@ function displayValue(value, facts, locale) {
     const type = Values.typeNameOf(value, facts).name;
     const literal = Values.literalFor(value, facts);
     if (literal !== null)
-        return {type, text: literal, swatch: swatch(type, literal), literal,
+        return {type, text: Values.displayLiteral(value, literal), swatch: swatch(type, literal), literal,
             syntax: Values.enumNameFor(facts) ? "enum" : type};
     const tag = Values.valueTag(value, facts);
     const words = type === "Date" && Values.dateWords(value, locale, facts);
@@ -136,7 +140,7 @@ function appendMember(rows, member, owner, facts, context, depth, path, key, anc
 }
 
 function appendMethod(rows, method, value, type, facts, context, depth, path, key, ancestors) {
-    const copy = Values.callLiteral(path, method.name, method.params);
+    const copy = path === null ? null : Values.callLiteral(path, method.name, method.params);
     const matches = !context.filter || method.name.toLowerCase().includes(context.filter.toLowerCase());
     const result = matches && method.state === "run" && context.visibleMethods.includes(key)
         ? Values.safeResults(value, type, [method], [method.name], facts)[method.name] : null;
@@ -171,12 +175,12 @@ function appendObject(rows, value, type, facts, context, depth, path, key, ances
     const methods = top ? data.methods : type === "Date" ? data.methods.filter(row => row.state === "run") : [];
     const propertyLimit = context.panel ? properties.length : top ? (array ? 9 : 8) : 3;
     const methodLimit = context.panel ? methods.length : top && properties.length === 0 ? 8 : 3;
-    if (top && context.panel && properties.length + methods.length > 20)
+    if (top && context.panel && (context.filter || properties.length + methods.length > 20))
         rows.push({kind: "filter"});
     const propertyRows = [];
     for (const member of properties.slice(0, propertyLimit)) {
         const target = appendPath(path, member.name, array && member.key !== undefined);
-        appendMember(propertyRows, member, value, facts, context, depth, target, key + ":p:" + target, ancestors);
+        appendMember(propertyRows, member, value, facts, context, depth, target, key + ":p:" + member.name, ancestors);
     }
     appendSection(rows, propertyRows, "Properties", depth, properties.length, top ? context : {});
     appendMore(rows, properties.length - Number(array), propertyLimit - Number(array), array ? "items" : "properties", depth, key);
@@ -193,6 +197,7 @@ function present(read, target, options = {}) {
     const facts = read.part ?? {};
     const rows = [];
     const path = target.path;
+    const expression = target.expression === undefined ? path : target.expression;
     const model = {path, type: "", typeNote: "", summary: "", rows};
     if (read.state !== "value") {
         model.type = facts.declaredType === "var" ? "" : facts.declaredType ?? "";
@@ -206,8 +211,11 @@ function present(read, target, options = {}) {
     model.type = type.name;
     model.typeNote = type.note;
     const literal = Values.literalFor(value, facts);
+    const repeated = read.varies ? {kind: "note", text: read.recordedCall ? repeatedCallNote : repeatedNote, icon: "layout-grid"} : null;
     if (literal !== null && !facts.importedFile) {
         rows.push(...plainRows(value, type.name, facts, literal));
+        if (repeated)
+            rows.push(repeated);
     } else {
         const context = Object.assign({folds: [], visibleMethods: [], memberFacts: read.memberFacts}, options);
         const tag = Values.valueTag(value, facts);
@@ -228,14 +236,15 @@ function present(read, target, options = {}) {
         if (context.panel) {
             context.preamble = rows;
             const body = [];
-            appendObject(body, value, type.name, facts, context, 0, path, path, [value], date, hint);
+            appendObject(body, value, type.name, facts, context, 0, expression, path, [value], date, hint);
             locations(rows, facts);
-            if (read.varies)
-                rows.push({kind: "note", text: read.recordedCall ? repeatedCallNote : repeatedNote, icon: "layout-grid"});
-            rows.push(...body);
+            if (repeated)
+                rows.push(repeated);
+            for (const row of body)
+                rows.push(row);
         } else {
             locations(rows, facts);
-            appendObject(rows, value, type.name, facts, context, 0, path, path, [value], date, hint);
+            appendObject(rows, value, type.name, facts, context, 0, expression, path, [value], date, hint);
         }
         const whole = context.panel ? [] : Values.wholeLiteralFor(value, facts);
         if (whole.length) {
@@ -243,8 +252,8 @@ function present(read, target, options = {}) {
             for (const option of whole)
                 rows.push({kind: "value", key: "whole:" + option.label, text: option.text, copy: option.text, aside: option.label});
         }
+        if (repeated && !context.panel)
+            rows.push(repeated);
     }
-    if (read.varies && !options.panel)
-        rows.push({kind: "note", text: read.recordedCall ? repeatedCallNote : repeatedNote, icon: "layout-grid"});
     return model;
 }

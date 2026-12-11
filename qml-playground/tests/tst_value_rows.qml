@@ -35,6 +35,48 @@ Item {
     name: "ValueRows"
     when: windowShown
 
+    function test_copyKey_data() {
+      return [{tag: "card", nativeTabs: false}, {tag: "details", nativeTabs: true}];
+    }
+
+    function test_copyKey(row) {
+      const list = createTemporaryObject(fixture, parent, {nativeTabOrder: row.nativeTabs});
+      let dismissals = 0;
+      let copied = "";
+      list.escapeRequested.connect(() => ++dismissals);
+      list.activated.connect(entry => { copied = entry.copy; });
+      list.focusRow(2);
+      verify(list.rowAt(2).control.activeFocus);
+      keyClick(Qt.Key_C);
+      compare(dismissals, row.nativeTabs ? 0 : 1);
+      keyClick(Qt.Key_C, Qt.ControlModifier);
+      compare(copied, "1");
+      keyClick(Qt.Key_Escape);
+      compare(dismissals, row.nativeTabs ? 1 : 2);
+    }
+
+    function test_foldKeepsFocusByKey_data() { return test_copyKey_data(); }
+
+    function test_foldKeepsFocusByKey(row) {
+      const list = createTemporaryObject(fixture, parent, {nativeTabOrder: row.nativeTabs});
+      const folded = {kind: "member", key: "fold", name: "object", fold: true, open: false};
+      const leading = {kind: "member", key: "other", name: "another", copy: "1"};
+      const child = {kind: "member", key: "child", name: "value", copy: "2", depth: 1};
+      list.matches = [folded];
+      list.foldRequested.connect((key, open) => {
+        compare(key, "fold");
+        list.matches = open ? [leading, Object.assign({}, folded, {open}), child] : [folded];
+      });
+      list.focusRow(2);
+      verify(list.rowAt(2).control.activeFocus);
+      keyClick(Qt.Key_Right);
+      tryVerify(() => list.rowAt(3)?.control.activeFocus === true);
+      compare(list.rowAt(3).row.key, "fold");
+      keyClick(Qt.Key_Left);
+      tryVerify(() => list.rowAt(2)?.control.activeFocus === true);
+      compare(list.rowAt(2).row.key, "fold");
+    }
+
     function test_filterKeepsFocusAfterResultCountChanges() {
       const list = createTemporaryObject(fixture, parent);
       verify(list);

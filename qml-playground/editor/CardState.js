@@ -20,8 +20,9 @@ function targetAt(file, text, offset) {
     if (!part)
         return null;
     const location = Markers.declarationAt(text, lines.length);
-    return {file, text, part, location: location ? file + ":" + location.line : "",
-        path: part.kind === "call" ? text.slice(part.start, part.argsStart).replace(/\s+$/, "") + "(...)" : text.slice(part.start, part.end)};
+    const expression = text.slice(part.start, part.end);
+    return {file, text, part, location: location ? file + ":" + location.line : "", expression,
+        path: part.kind === "call" ? text.slice(part.start, part.argsStart).replace(/\s+$/, "") + "(...)" : expression};
 }
 
 function samePart(a, b) {

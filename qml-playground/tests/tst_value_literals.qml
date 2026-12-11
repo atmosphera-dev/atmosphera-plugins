@@ -27,9 +27,11 @@ TestCase {
   function test_scalarLiterals_data() {
     return [
       {tag: "integer", value: 1300, expected: "1300"},
-      {tag: "round", value: 43.428571, expected: "43.4286"},
+      {tag: "round-trip", value: 43.42857142857143, expected: "43.42857142857143"},
       {tag: "trailing-zeroes", value: 8.12, expected: "8.12"},
-      {tag: "small-negative", value: -0.00001, expected: "0"},
+      {tag: "small-negative", value: -0.00001, expected: String(-0.00001)},
+      {tag: "exponent", value: 1e-7, expected: "1e-7"},
+      {tag: "negative-zero", value: -0, expected: "-0"},
       {tag: "nan", value: NaN, expected: "NaN"},
       {tag: "infinite", value: Infinity, expected: "Infinity"},
       {tag: "negative-infinite", value: -Infinity, expected: "-Infinity"},
@@ -42,7 +44,10 @@ TestCase {
   }
 
   function test_scalarLiterals(row) {
-    compare(Values.literalFor(row.value), row.expected);
+    const copy = Values.literalFor(row.value);
+    compare(copy, row.expected);
+    if (typeof row.value === "number")
+      verify(Object.is(Number(copy), row.value));
   }
 
   function test_color() {
@@ -129,7 +134,8 @@ TestCase {
       [new Date(2026, 11, 1), "new Date(2026, 11, 1)", '"2026-12-01"'],
       [new Date(2026, 11, 9, 14, 2), "new Date(2026, 11, 9, 14, 2)", '"2026-12-09T14:02"'],
       [new Date(2026, 11, 9, 14, 2, 9), "new Date(2026, 11, 9, 14, 2, 9)", '"2026-12-09T14:02:09"'],
-      [new Date(2026, 11, 9, 14, 2, 0, 1), "new Date(2026, 11, 9, 14, 2, 0, 1)", '"2026-12-09T14:02"']
+      [new Date(2026, 11, 9, 14, 2, 0, 1), "new Date(2026, 11, 9, 14, 2, 0, 1)", '"2026-12-09T14:02:00.001"'],
+      [new Date(2026, 11, 9, 14, 2, 5, 1), "new Date(2026, 11, 9, 14, 2, 5, 1)", '"2026-12-09T14:02:05.001"']
     ];
     for (const [date, js, qml] of expected)
       compare(Values.wholeLiteralFor(date, fixture.safe), [{text: js, label: "JavaScript"}, {text: qml, label: "For a date property"}]);
@@ -138,6 +144,29 @@ TestCase {
     Object.defineProperty(expected[0][0], "getFullYear", {get() { ++fixture.calls; return Date.prototype.getFullYear; }});
     compare(Values.wholeLiteralFor(expected[0][0], fixture.safe), []);
     compare(fixture.calls, 0);
+  }
+
+  function test_dateCopyFallback_data() {
+    const rows = [];
+    for (const year of [0, 99]) {
+      const date = new Date(2026, 11, 9, 14, 2, 5, 1);
+      date.setFullYear(year);
+      rows.push({tag: "year-" + year, date});
+    }
+    const earlier = new Date(Date.UTC(2026, 10, 1, 8, 30));
+    const later = new Date(Date.UTC(2026, 10, 1, 9, 30));
+    // Run with TZ=America/Los_Angeles for a repeated local clock time. The
+    // same suite can also run on systems without this transition.
+    if (earlier.getHours() === 1 && later.getHours() === 1 && earlier.getTimezoneOffset() !== later.getTimezoneOffset()) {
+      const component = new Date(2026, 10, 1, 1, 30);
+      rows.push({tag: "repeated-time", date: component.getTime() === earlier.getTime() ? later : earlier});
+    }
+    return rows;
+  }
+
+  function test_dateCopyFallback(row) {
+    const copy = Values.wholeLiteralFor(row.date, fixture.safe)[0].text;
+    compare(copy, `new Date(${row.date.getTime()})`);
   }
 
   function test_wholeFont() {

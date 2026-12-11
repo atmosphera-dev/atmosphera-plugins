@@ -288,6 +288,12 @@ function quoteText(text) {
 }
 
 function numberLiteral(value) {
+    return Object.is(value, -0) ? "-0" : String(value);
+}
+
+function displayLiteral(value, literal) {
+    if (typeof value !== "number" || literal !== numberLiteral(value))
+        return literal;
     if (!Number.isFinite(value) || Number.isInteger(value))
         return String(value);
     const rounded = value.toFixed(4).replace(/\.?0+$/, "");
@@ -358,6 +364,12 @@ function dateWords(value, localeName, part = {}) {
 }
 
 function dateCopyRows(value) {
+    const getTime = checkedDateMethod(value, "getTime");
+    if (!getTime)
+        return [];
+    const stored = getTime.call(value);
+    if (!Number.isFinite(stored))
+        return [];
     const parts = [];
     for (const name of ["getFullYear", "getMonth", "getDate", "getHours", "getMinutes", "getSeconds", "getMilliseconds"]) {
         const getter = checkedDateMethod(value, name);
@@ -365,14 +377,15 @@ function dateCopyRows(value) {
             return [];
         parts.push(getter.call(value));
     }
-    if (!Number.isFinite(parts[0]))
-        return [];
     const [year, month, day, hours, minutes, seconds, ms] = parts;
     const clock = hours || minutes || seconds || ms;
     const args = parts.slice(0, ms ? 7 : seconds ? 6 : clock ? 5 : 3);
     const iso = [String(year).padStart(4, "0"), String(month + 1).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
-    const time = clock ? "T" + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + (seconds ? ":" + String(seconds).padStart(2, "0") : "") : "";
-    return [{text: "new Date(" + args.join(", ") + ")", label: "JavaScript"}, {text: quoteText(iso + time), label: "For a date property"}];
+    const time = clock ? "T" + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0")
+        + (seconds || ms ? ":" + String(seconds).padStart(2, "0") : "") + (ms ? "." + String(ms).padStart(3, "0") : "") : "";
+    // Local components can lose the century or select the other DST instant.
+    const js = new Date(...args).getTime() === stored ? args.join(", ") : String(stored);
+    return [{text: "new Date(" + js + ")", label: "JavaScript"}, {text: quoteText(iso + time), label: "For a date property"}];
 }
 
 function fontSizeFields(value, part) {
