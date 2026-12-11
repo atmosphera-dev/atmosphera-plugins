@@ -97,6 +97,22 @@ function memberRowKey(parent, kind, name) {
     return parent + ":" + kind + ":" + JSON.stringify(name);
 }
 
+function insertPartOf(rows, target, options) {
+    const {ownerRead, ownerTarget, panel} = options;
+    if (panel || !ownerTarget || ownerRead?.state !== "value" || ownerRead.part?.importedFile)
+        return;
+    const member = target.part?.chain[target.part.chain.length - 1];
+    const type = Values.typeNameOf(ownerRead.value, ownerRead.part).name;
+    const {properties} = Values.membersOf(ownerRead.value, type, Object.assign({}, ownerRead.part, {panel: true}));
+    if (!properties.some(row => row.name === member))
+        return;
+    let at = rows.length;
+    while (at > 0 && rows[at - 1].kind !== "where")
+        --at;
+    rows.splice(at, 0, {kind: "where", name: "Part of", text: ownerTarget.path, type, count: properties.length,
+        aside: "Show all " + properties.length, detailsTarget: ownerTarget, memberKey: memberRowKey(ownerTarget.path, "p", member)});
+}
+
 function memberFacts(context, owner, facts, member) {
     // Only the inspector can add source/native proof. Unresolved values and
     // method results start opaque, unless they already have a safe JS origin.
@@ -208,6 +224,7 @@ function present(read, target, options = {}) {
         const text = read.state === "attached" ? "Values like " + read.label + " belong to the layout around this item and can't be read here." : statusNotes[read.state];
         if (text)
             rows.push({kind: "note", text, icon: read.state === "error" ? "alert-triangle" : "info-circle"});
+        insertPartOf(rows, target, options);
         return model;
     }
     const value = read.value;
@@ -259,5 +276,6 @@ function present(read, target, options = {}) {
         if (repeated && !context.panel)
             rows.push(repeated);
     }
+    insertPartOf(rows, target, options);
     return model;
 }

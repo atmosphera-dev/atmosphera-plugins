@@ -10,12 +10,14 @@ SideDrawer {
   required property var model
   required property string filterText
   required property string copiedKey
+  property string markedKey: ""
   property Component glyph
   signal activated(var row)
   signal foldRequested(string key, bool open)
   signal methodsInView(var keys)
   signal filterRequested(string text)
   signal firstFocusRequested()
+  signal memberRevealRequested(string key)
 
   objectName: "playgroundValueDetails"
   title: model?.path ?? ""
@@ -47,6 +49,7 @@ SideDrawer {
         rows: root.model?.rows ?? []
         glyph: root.glyph
         copiedKey: root.copiedKey
+        markedKey: root.markedKey
         keyboard: true
         nativeTabOrder: true
         stackedLinks: true
@@ -61,6 +64,7 @@ SideDrawer {
         Connections {
           target: root
           function onFirstFocusRequested() { rows.focusRow(Card.stepRow(rows.rows, -1, 1)); }
+          function onMemberRevealRequested(key) { rows.revealRow(key); }
         }
 
         filterControl: Component {

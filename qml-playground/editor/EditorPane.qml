@@ -175,22 +175,32 @@ Item {
     drawer = Drawer.drawerAfter(drawer, {kind: "reset"});
   }
 
-  function openDetails(target, folds, keyboard) {
+  function openDetails(target, folds, keyboard, markedKey) {
     if (!target)
       return;
     codeEditor.closeCard(false, Card.closeReasons.details);
     retireDetails();
-    drawer = Drawer.drawerAfter(drawer, {kind: "details", target, folds});
+    drawer = Drawer.drawerAfter(drawer, {kind: "details", target, folds, markedKey});
     detailsView.resetScroll();
     refreshDetails();
     Qt.callLater(root.revealDetailsPart);
     if (keyboard)
       Qt.callLater(detailsView.firstFocusRequested);
+    if (markedKey)
+      Qt.callLater(root.revealDetailsMember);
   }
 
   function revealDetailsPart() {
     if (details && body.codeInset)
       codeEditor.revealPart(details.target);
+  }
+
+  function revealDetailsMember() {
+    const session = details;
+    if (!session?.pendingReveal)
+      return;
+    drawer = Drawer.drawerAfter(drawer, {kind: "revealed", details: session});
+    detailsView.memberRevealRequested(session.pendingReveal);
   }
 
   function dismissDetails() {
@@ -537,7 +547,7 @@ Item {
           diagnosticFocusTarget: diagnosticStrip.visible && diagnosticStrip.enabled ? diagnosticStrip : null
           onTextEdited: (request, text) => root.textEdited(request, text)
           onInspectFileRequested: link => root.openInspectionFile(link, root.document?.key)
-          onDetailsRequested: (target, folds, keyboard) => root.openDetails(target, folds, keyboard)
+          onDetailsRequested: (target, folds, keyboard, markedKey) => root.openDetails(target, folds, keyboard, markedKey)
           onEscapeRequested: if (root.details) root.dismissDetails()
           onValueCopied: text => { Quickshell.clipboardText = text; }
         }
@@ -583,6 +593,7 @@ Item {
         model: root.detailsModel
         filterText: root.details?.filter ?? ""
         copiedKey: root.detailsCopied
+        markedKey: root.details?.markedKey ?? ""
         onActivated: row => root.activateDetailsRow(row)
         onFoldRequested: (key, open) => root.setDetailsFold(key, open)
         onMethodsInView: keys => root.refreshDetailsMethods(keys)

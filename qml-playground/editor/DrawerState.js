@@ -7,7 +7,10 @@ function drawerAfter(state, event) {
     case "library": return {view: "library", details: null, returnTo: ""};
     case "details": return {view: "details", returnTo: state.view === "library" ? "library" : state.returnTo,
         details: {target: event.target, folds: event.folds.slice(),
-            filter: sameTarget(state.details?.target, event.target) ? state.details.filter : ""}};
+            filter: !event.markedKey && sameTarget(state.details?.target, event.target) ? state.details.filter : "",
+            markedKey: event.markedKey ?? "", pendingReveal: event.markedKey ?? ""}};
+    case "revealed": return state.details === event.details && state.details?.pendingReveal
+        ? drawerAfter(state, {kind: "update", patch: {pendingReveal: ""}}) : state;
     case "close": return {view: state.returnTo, details: null, returnTo: ""};
     case "update": return state.view === "details" ? Object.assign({}, state, {details: Object.assign({}, state.details, event.patch)}) : state;
     default: return {view: "", details: null, returnTo: ""};

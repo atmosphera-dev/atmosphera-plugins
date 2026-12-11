@@ -48,6 +48,29 @@ TestCase {
         compare(Drawer.moveTarget(removed, before), removed);
     }
 
+    function test_markedMember() {
+        const empty = Drawer.drawerAfter(null, {kind: "reset"});
+        const text = "Item { width: root.theme.x }";
+        const target = Object.assign({key: "clock"}, Card.targetAt("Panel.qml", text, text.indexOf("theme")));
+        const event = {kind: "details", target, folds: []};
+        const open = Drawer.drawerAfter(empty, event);
+        const filtered = Drawer.drawerAfter(open, {kind: "update", patch: {filter: "font"}});
+        const markedKey = Presentation.memberRowKey(target.path, "p", "x");
+        const marked = Drawer.drawerAfter(filtered, Object.assign({}, event, {markedKey}));
+        compare(marked.details.filter, "");
+        compare(marked.details.markedKey, markedKey);
+        compare(marked.details.pendingReveal, markedKey);
+        const revealed = Drawer.drawerAfter(marked, {kind: "revealed", details: marked.details});
+        compare(revealed.details.markedKey, markedKey);
+        compare(revealed.details.pendingReveal, "");
+        compare(Drawer.drawerAfter(revealed, {kind: "update", patch: {filter: "y"}}).details.pendingReveal, "");
+        compare(Drawer.drawerAfter(marked, {kind: "close"}).details, null);
+        const replaced = Drawer.drawerAfter(marked, Object.assign({}, event, {target: Object.assign({}, target, {key: "other"})}));
+        compare(replaced.details.markedKey, "");
+        compare(replaced.details.pendingReveal, "");
+        compare(Drawer.drawerAfter(replaced, {kind: "revealed", details: marked.details}), replaced);
+    }
+
     function test_geometry() {
         compare(Drawer.codeInset("library", 820, 440, 1), 0);
         compare(Drawer.codeInset("details", 820, 440, 1), 440);

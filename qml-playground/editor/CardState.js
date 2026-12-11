@@ -87,11 +87,14 @@ function toggleFold(folds, key, open) {
     return open ? (folds.includes(key) ? folds : folds.concat([key])) : folds.filter(value => value !== key);
 }
 
+function actionable(row) {
+    return row?.copy != null || !!row?.link || !!row?.detailsTarget || !!row?.fold || row?.kind === "more";
+}
+
 function stepRow(rows, index, direction) {
     for (let step = 1; step <= rows.length; ++step) {
         const next = (index + direction * step + rows.length) % rows.length;
-        const row = rows[next];
-        if (row?.copy != null || row?.link || row?.fold || row?.kind === "more")
+        if (actionable(rows[next]))
             return next;
     }
     return -1;
