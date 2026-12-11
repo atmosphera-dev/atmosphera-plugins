@@ -437,7 +437,8 @@ function callPart(text, tokens, call, binding = null) {
   const open = tokens[call.open];
   return {kind: "call", start: first.offset, end: tokens[call.end].end, argsStart: open.offset,
     callLine: first.line, callColumn: first.column,
-    argsLine: open.line, argsColumn: open.column, chain: [text.slice(first.offset, name.end)], binding};
+    argsLine: open.line, argsColumn: open.column, chain: [text.slice(first.offset, name.end)], binding,
+    ownerOffset: call.start < call.name && memberStart(tokens, call.name) === call.start ? tokens[call.name - 2].offset : null};
 }
 
 function callForBinding(binding, calls, tokens, close) {
@@ -637,7 +638,7 @@ function partAt(text, line, column) {
   const binding = qmlBindingAt(tokens, structure, block, index);
   const calls = [].concat(...callChains(tokens).map(chain => chain.calls));
   const pack = (kind, first, end, chain = [], relatedBinding = null) => ({kind, start: tokens[first].offset,
-    end: tokens[end - 1].end, chain, binding: relatedBinding});
+    end: tokens[end - 1].end, chain, binding: relatedBinding, ownerOffset: chain.length > 1 ? tokens[index - 2].offset : null});
   const before = tokens[index - 1]?.value;
   const after = tokens[index + 1]?.value;
   const onBindingName = binding && index >= binding.start && index < binding.colon;

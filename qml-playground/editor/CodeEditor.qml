@@ -46,7 +46,7 @@ Flickable {
   signal textEdited(string request, string text)
   signal inspectFileRequested(var link)
   signal valueCopied(string text)
-  signal detailsRequested(var target, var folds, bool keyboard)
+  signal detailsRequested(var target, var folds, bool keyboard, string markedKey)
   signal escapeRequested()
   clip: true
   boundsBehavior: Flickable.StopAtBounds
@@ -155,7 +155,9 @@ Flickable {
     if (!target || !readPart)
       return;
     const read = readPart(target.key, target.location, target);
-    const model = Values.present(read, target, {folds: root.folds, visibleMethods: root.visibleMethods});
+    const ownerTarget = target.part.ownerOffset == null ? null : targetAt(target.part.ownerOffset);
+    const ownerRead = ownerTarget ? readPart(ownerTarget.key, ownerTarget.location, ownerTarget) : null;
+    const model = Values.present(read, target, {folds: root.folds, visibleMethods: root.visibleMethods, ownerTarget, ownerRead});
     if (!model && keyboardCard) {
       closeCard(true, Card.closeReasons.unavailable);
       return;
@@ -281,8 +283,12 @@ Flickable {
   function focusSource() { source?.forceActiveFocus(Qt.OtherFocusReason); }
 
   function activateEntry(row) {
+    if (row.detailsTarget) {
+      detailsRequested(row.detailsTarget, [], keyboardCard, row.memberKey);
+      return;
+    }
     if (row.kind === "more") {
-      detailsRequested(cardTarget, folds, keyboardCard);
+      detailsRequested(cardTarget, folds, keyboardCard, "");
       return;
     }
     if (row.link) {

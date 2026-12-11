@@ -8,6 +8,43 @@ TestCase {
 
   Item { id: nativeItem }
 
+  function test_partOf() {
+    const text = "Item { width: root.theme.width }";
+    const target = Card.targetAt("Panel.qml", text, text.lastIndexOf("width"));
+    const ownerTarget = Card.targetAt("Panel.qml", text, text.indexOf("theme"));
+    const read = {state: "value", value: 42, part: {declaredType: "int"}};
+    const ownerRead = {state: "value", value: {width: 42, height: 14}, part: {reflectionSafe: true}};
+    const options = {ownerTarget, ownerRead};
+    const model = View.present(read, target, options);
+    const partOf = model.rows[0];
+    compare(partOf.name, "Part of");
+    compare(partOf.text, "root.theme");
+    compare(partOf.type, "object");
+    compare(partOf.count, 2);
+    compare(partOf.detailsTarget, ownerTarget);
+    const panelModel = View.present(ownerRead, ownerTarget, {panel: true});
+    compare(partOf.memberKey, panelModel.rows.find(row => row.name === "width").key);
+    compare(String(partOf.count), panelModel.rows.find(row => row.name === "Properties").count);
+    const object = {state: "value", value: {x: 42}, part: {reflectionSafe: true,
+      declaration: {file: "Panel.qml", line: 2}, typeFile: "Theme.qml"}};
+    compare(View.present(object, target, options).rows.slice(0, 3).map(row => row.name), ["Declared in", "Type from", "Part of"]);
+  }
+
+  function test_partOfExcluded() {
+    const text = "Item { width: owner.width }";
+    const target = Card.targetAt("Panel.qml", text, text.lastIndexOf("width"));
+    const ownerTarget = Card.targetAt("Panel.qml", text, text.indexOf("owner"));
+    const read = {state: "value", value: 42};
+    const facts = {reflectionSafe: true};
+    const proven = {state: "value", value: {width: 42}, part: facts};
+    for (const options of [{}, {ownerTarget, ownerRead: {state: "unchecked"}}, {ownerTarget, ownerRead: {state: "value", value: {width: 42}}},
+      {ownerTarget, ownerRead: Object.assign({}, proven, {part: {reflectionSafe: true, importedFile: "script.js"}})},
+      {ownerTarget, ownerRead: Object.assign({}, proven, {value: {height: 42}})},
+      {ownerTarget, ownerRead: proven, panel: true}]) {
+      verify(!View.present(read, target, options).rows.some(row => row.name === "Part of"));
+    }
+  }
+
   function test_targetAt() {
     const text = 'Item {\n  color: root.theme.mPrimary\n  text: root.locale.toString(date)\n}';
     const offset = text.indexOf("mPrimary") + 2;

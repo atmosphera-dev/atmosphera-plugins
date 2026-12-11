@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import "CardState.js" as State
 import "SyntaxHighlighting.js" as SyntaxHighlighting
 
 Button {
@@ -13,14 +14,16 @@ Button {
   property bool copied: false
   property bool inViewport: true
   property bool stackedLinks: false
-  readonly property bool actionable: row.copy != null || !!row.link || !!row.fold || row.kind === "more"
+  property bool marked: false
+  readonly property bool actionable: State.actionable(row)
   readonly property bool where: row.kind === "where"
+  readonly property bool partOf: !!row.detailsTarget
   readonly property bool value: row.kind === "value"
   readonly property bool method: row.kind === "method"
   readonly property bool more: row.kind === "more"
   readonly property bool stored: row.kind === "stored"
   readonly property bool member: row.kind === "member"
-  readonly property bool highlight: actionable && (hovered || down)
+  readonly property bool highlight: marked || actionable && (hovered || down)
   readonly property bool fullCall: method && (highlight || visualFocus)
   readonly property color fg: highlight ? theme.mOnHover : theme.mOnSurface
   readonly property color alt: highlight ? theme.mOnHover : theme.mOnSurfaceVariant
@@ -39,7 +42,7 @@ Button {
   topPadding: theme.marginXS
   bottomPadding: theme.marginXS
   implicitHeight: Math.max(value || where ? theme.baseWidgetSize : pitch, body.implicitHeight + topPadding + bottomPadding)
-  Accessible.role: row.fold && !method ? Accessible.TreeItem : row.link ? Accessible.Link : actionable ? Accessible.Button : Accessible.StaticText
+  Accessible.role: row.fold && !method ? Accessible.TreeItem : row.link || partOf ? Accessible.Link : actionable ? Accessible.Button : Accessible.StaticText
   Accessible.expandable: !!row.fold
   Accessible.expanded: !!row.open
   Accessible.name: accessibleLabel(row)
@@ -47,6 +50,8 @@ Button {
   Accessible.onPressAction: if (actionable) clicked()
 
   function accessibleLabel(entry) {
+    if (entry.detailsTarget)
+      return [entry.name, entry.text, entry.type, entry.aside].join(", ");
     if (entry.link)
       return "Open " + entry.link.file + (entry.link.line ? " at line " + entry.link.line : "") + (entry.link.readOnly ? ", read-only" : "");
     if (entry.kind === "more")
@@ -165,10 +170,11 @@ Button {
         Text {
           visible: (!root.where || !root.stackedLinks) && text !== ""
           Layout.fillWidth: true
+          Layout.maximumWidth: root.partOf ? implicitWidth : Infinity
           text: root.row.text ?? ""
           textFormat: Text.PlainText
           font: root.value ? root.codeFont : Qt.font({
-            family: root.more || root.where && !root.row.link || root.method && !root.row.arrow || !root.actionable && !root.where
+            family: root.more || root.where && !root.row.link && !root.partOf || root.method && !root.row.arrow || !root.actionable && !root.where
               ? root.font.family : root.codeFont.family,
             pointSize: root.method && !root.row.arrow ? root.theme.fontSizeXS : root.theme.fontSizeS,
             bold: root.row.syntax === "boolean"
@@ -178,6 +184,15 @@ Button {
           wrapMode: root.value || root.member || root.method && root.row.arrow ? Text.Wrap : Text.NoWrap
           elide: root.where ? Text.ElideMiddle : Text.ElideRight
         }
+
+        ValueTypePill {
+          theme: root.theme
+          codeFont: root.codeFont
+          typeName: root.partOf ? root.row.type : ""
+          note: ""
+        }
+
+        Item { visible: root.partOf; Layout.fillWidth: true }
 
         Text {
           visible: !root.stackedLinks && !!root.row.link?.readOnly
@@ -205,16 +220,17 @@ Button {
     Text {
       visible: text !== ""
       Layout.leftMargin: root.theme.marginS
-      text: root.copied ? "Copied" : root.value ? root.row.aside ?? "" : root.row.resultType || root.row.type || ""
+      Layout.rightMargin: root.partOf ? root.theme.marginM : 0
+      text: root.copied ? "Copied" : root.partOf || root.value ? root.row.aside ?? "" : root.row.resultType || root.row.type || ""
       textFormat: Text.PlainText
-      font.family: root.copied || root.value ? root.font.family : root.codeFont.family
-      font.pointSize: root.theme.fontSizeXS
+      font.family: root.copied || root.partOf || root.value ? root.font.family : root.codeFont.family
+      font.pointSize: root.partOf ? root.theme.fontSizeS : root.theme.fontSizeXS
       font.weight: root.copied ? Font.DemiBold : Font.Normal
-      color: root.copied ? root.fg : root.alt
+      color: root.partOf ? root.accent : root.copied ? root.fg : root.alt
     }
 
     Item {
-      visible: !root.more
+      visible: !root.more && !root.partOf
       Layout.preferredWidth: root.iconSlot
       Layout.preferredHeight: root.value || root.where ? root.theme.baseWidgetSize : root.pitch
       ValueGlyph {

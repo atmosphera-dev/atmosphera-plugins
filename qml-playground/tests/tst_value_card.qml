@@ -45,7 +45,26 @@ Item {
     }
   }
 
+  Component {
+    id: memberEditorFixture
+    Editor.CodeEditor {
+      width: 580
+      height: 320
+      theme: EditorTestTheme
+      diagnostic: null
+      documentState: ({tabs: [Object.assign({}, fixture.tab, {text: "Item { width: root.theme.width }"})], active: fixture.tab.request})
+      property var reads: []
+      readPart: (_key, _location, target) => {
+        reads.push(target.path);
+        return target.path === "root.theme" ? {state: "value", value: {width: 42, height: 14}, part: {reflectionSafe: true}}
+          : {state: "value", value: 42};
+      }
+      onDetailsRequested: closeCard(false, "details")
+    }
+  }
+
   SignalSpy { id: copies; signalName: "valueCopied" }
+  SignalSpy { id: details; signalName: "detailsRequested" }
   Component {
     id: stubGlyph
     Editor.ValueGlyphContent { objectName: "stubGlyph" }
@@ -70,12 +89,61 @@ Item {
     name: "ValueCard"
     when: windowShown
 
-    function walk(editor, from, to) {
+    function walk(editor, from, to, path = "answer") {
       const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 2);
       for (let i = 1; i <= steps; ++i) {
         mouseMove(editor, from.x + (to.x - from.x) * i / steps, from.y + (to.y - from.y) * i / steps, 1);
-        compare(editor.cardModel?.path, "answer");
+        compare(editor.cardModel?.path, path);
       }
+    }
+
+    function test_partOfActivation_data() {
+      return [{tag: "click", keyboard: false}, {tag: "enter", keyboard: true}];
+    }
+
+    function test_partOfActivation(data) {
+      const editor = createTemporaryObject(memberEditorFixture, fixture);
+      verify(editor && waitForRendering(editor));
+      details.target = editor;
+      details.clear();
+      const source = editor.source;
+      const offset = source.text.lastIndexOf("width");
+      // The part's rectangle spans the whole chain; point at the last token.
+      const letter = source.positionToRectangle(offset + 1);
+      const start = source.mapToItem(editor, letter.x + 2, letter.y + letter.height / 2);
+      if (data.keyboard) {
+        source.forceActiveFocus();
+        source.cursorPosition = offset;
+        keyClick(Qt.Key_I, Qt.ControlModifier);
+      } else {
+        mouseMove(editor, start.x, start.y);
+      }
+      const card = findChild(editor, "playgroundValueCard");
+      tryCompare(card, "visible", true);
+      compare(editor.reads, ["root.theme.width", "root.theme"]);
+      editor.refreshCard();
+      compare(editor.reads, ["root.theme.width", "root.theme", "root.theme.width", "root.theme"]);
+      const row = findChild(card, "playgroundValue-Part of");
+      verify(row);
+      if (data.keyboard) {
+        tryCompare(row, "activeFocus", true);
+        keyClick(Qt.Key_Tab);
+        verify(!row.activeFocus);
+        keyClick(Qt.Key_Tab);
+        tryCompare(row, "activeFocus", true);
+        keyClick(Qt.Key_Return);
+      } else {
+        walk(editor, start, row.mapToItem(editor, row.width / 2, row.height / 2), "root.theme.width");
+        tryCompare(row, "hovered", true);
+        mouseClick(row, row.width / 2, row.height / 2);
+      }
+      compare(details.count, 1);
+      const args = details.signalArguments[0];
+      compare(args[0].path, "root.theme");
+      compare(args[0].key, "clock");
+      compare(args[2], data.keyboard);
+      compare(args[3], 'root.theme:p:"width"');
+      compare(card.visible, false);
     }
 
     function test_cardDoesNotOpenUnderCoverDrawer() {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../editor/SourceMarkers.js" as Markers
+import "../editor/CardState.js" as Card
 import "../Preview.js" as Preview
 
 TestCase {
@@ -56,6 +57,27 @@ TestCase {
       compare(part.binding.type, row.type);
     if (row.resultCall)
       compare(source.slice(part.resultCall.start, part.resultCall.argsStart), row.resultCall);
+  }
+
+  function test_ownerTarget_data() {
+    return [
+      {tag: "member", chain: "root.theme.mSurface", pointed: "mSurface", owner: "root.theme"},
+      {tag: "intermediate", chain: "root.theme", pointed: "theme", owner: "root"},
+      {tag: "optional", chain: "a?.b.c", pointed: "c", owner: "a?.b"},
+      {tag: "first", chain: "root.theme", pointed: "root", owner: null}
+    ];
+  }
+
+  function test_ownerTarget(row) {
+    const text = "Item { color: " + row.chain + " }";
+    const part = Markers.partAt(text, 1, text.lastIndexOf(row.pointed) + 1);
+    verify(part);
+    if (row.owner === null) {
+      compare(part.ownerOffset ?? null, null);
+      return;
+    }
+    const owner = Card.targetAt("Panel.qml", text, part.ownerOffset);
+    compare(owner?.path, row.owner);
   }
 
   function test_markSourceIdVisibility() {

@@ -17,6 +17,7 @@ Column {
   property Component filterControl
   readonly property int filterIndex: filterControl ? rows.findIndex(row => row.kind === "filter") : -1
   property string copiedKey: ""
+  property string markedKey: ""
   signal activated(var row)
   signal foldRequested(string key, bool open)
   signal revealRequested(real y, real height)
@@ -51,8 +52,20 @@ Column {
     const item = rowAt(index);
     if (!item)
       return;
-    root.revealRequested(item.y, item.height);
+    revealItem(item);
     item.control?.forceActiveFocus(Qt.TabFocusReason);
+  }
+
+  function revealItem(item: RowLoader) {
+    root.revealRequested(item.y, item.height);
+  }
+
+  function revealRow(key: string) {
+    forceLayout();
+    const index = rows.findIndex(row => row.key === key);
+    const item = index < 0 ? null : rowAt(index);
+    if (item)
+      revealItem(item);
   }
 
   function restoreFoldFocus(key, expectedFocus) {
@@ -167,6 +180,7 @@ Column {
           inViewport: entry.inViewport
           stackedLinks: root.stackedLinks
           copied: root.copiedKey !== "" && root.copiedKey === row.key
+          marked: root.markedKey !== "" && root.markedKey === row.key
           onClicked: if (actionable) root.whileFolding(entry.rowIndex, () => root.activated(row))
           onFoldRequested: open => root.whileFolding(entry.rowIndex, () => root.foldRequested(row.key, open))
           Keys.priority: Keys.BeforeItem
