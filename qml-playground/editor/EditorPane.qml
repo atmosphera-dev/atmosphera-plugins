@@ -72,7 +72,7 @@ Item {
         Qt.callLater(root.finishInspectionJump);
     }
   }
-  onLibraryOpenChanged: codeEditor.closeCard(false)
+  onLibraryOpenChanged: codeEditor.closeCard(false, Card.closeReasons.drawer)
   onInspectionRevisionChanged: if (details) Qt.callLater(root.refreshDetails)
   onDiagnosticsChanged: root.pendingDiagnosticJump = null
   onActiveConflictChanged: root.pendingDiagnosticJump = null
@@ -178,7 +178,7 @@ Item {
   function openDetails(target, folds, keyboard) {
     if (!target)
       return;
-    codeEditor.closeCard(false);
+    codeEditor.closeCard(false, Card.closeReasons.details);
     retireDetails();
     drawer = Drawer.drawerAfter(drawer, {kind: "details", target, folds});
     detailsView.resetScroll();

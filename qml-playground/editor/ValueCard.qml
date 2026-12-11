@@ -10,7 +10,6 @@ Item {
   required property var theme
   required property font codeFont
   required property var model
-  required property real room
   property bool keyboard: false
   property Component glyph
   property string copiedKey: ""
@@ -26,7 +25,7 @@ Item {
   objectName: "playgroundValueCard"
   implicitWidth: Math.min(520 * unit, Math.max(240 * unit, head.implicitWidth + 4 * theme.marginM,
     measure.advanceWidth + 9 * theme.marginM))
-  implicitHeight: Math.min(naturalHeight, room)
+  implicitHeight: naturalHeight
   visible: model !== null && height > 0
   opacity: visible ? 1 : 0
   Behavior on opacity { NumberAnimation { duration: root.theme.animationFast ?? 0 } }
