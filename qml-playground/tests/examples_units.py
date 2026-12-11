@@ -2,11 +2,44 @@ import unittest
 import json
 import shutil
 import sys
+from contextlib import redirect_stderr
+from io import StringIO
+from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
+import editor
 from examples import stable_download_point, warning_source
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
+class ClockCliTests(unittest.TestCase):
+    flags = ("--clock-geometry", "--clock-highlight", "--undo-redo", "--compositor-reopen")
+    argv = ("editor.py", "--shell", "shell", "--catalog", "catalog", "--output", "profile",
+            "--guest-uuid", "guest", "--case", "examples", "--example", "clock", "--expect", "green")
+
+    class WorkspaceCheckReached(Exception):
+        pass
+
+    def test_clock_checks_cannot_share_a_profile(self):
+        for flags in combinations(self.flags, 2):
+            with self.subTest(flags=flags), patch.object(sys, "argv", [*self.argv, *flags]), \
+                    patch.object(editor.Path, "cwd", side_effect=self.WorkspaceCheckReached), \
+                    redirect_stderr(StringIO()) as stderr:
+                with self.assertRaises(SystemExit) as raised:
+                    editor.main()
+                self.assertEqual(raised.exception.code, 2)
+                self.assertEqual(stderr.getvalue().splitlines()[-1],
+                                 "editor.py: error: These Clock checks change the draft and need a clean profile each; "
+                                 "run them as separate invocations: " + " ".join(flags))
+
+    def test_each_clock_check_is_accepted_alone(self):
+        for flag in self.flags:
+            with self.subTest(flag=flag), patch.object(sys, "argv", [*self.argv, flag]), \
+                    patch.object(editor.Path, "cwd", side_effect=self.WorkspaceCheckReached):
+                with self.assertRaises(self.WorkspaceCheckReached):
+                    editor.main()
 
 
 class WarningSourceTests(unittest.TestCase):

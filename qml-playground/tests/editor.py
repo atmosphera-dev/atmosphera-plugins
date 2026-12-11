@@ -1903,6 +1903,18 @@ def check_syntax_colors(plain_path, result):
     print(f"PASS syntax colors: keyword and string differ from plain at unchanged geometry: {colors}")
 
 
+def require_separate_clock_profiles(parser, args):
+    flags = [flag for flag, enabled in (
+        ("--clock-geometry", args.clock_geometry),
+        ("--clock-highlight", args.clock_highlight),
+        ("--undo-redo", args.undo_redo),
+        ("--compositor-reopen", args.compositor_reopen),
+    ) if enabled]
+    if len(flags) > 1:
+        parser.error("These Clock checks change the draft and need a clean profile each; "
+                     "run them as separate invocations: " + " ".join(flags))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("shell", "catalog", "output"):
@@ -1929,8 +1941,7 @@ def main():
     parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     args = parser.parse_args()
-    if sum((args.clock_geometry, args.clock_highlight, args.undo_redo)) > 1:
-        parser.error("Clock geometry, highlight and Undo/Redo checks require separate profiles")
+    require_separate_clock_profiles(parser, args)
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
     if args.clock_highlight and (args.case != "examples" or args.example != "clock" or args.example_record):

@@ -6,6 +6,7 @@ import qs.Services
 import qs.Services.Plugins
 import qs.Services.UI
 import qs.Widgets
+import "LibraryRenameTrace.js" as RenameTrace
 
 ShellRoot {
   id: root
@@ -1145,11 +1146,12 @@ ShellRoot {
     const engine = backend();
     const name = "My older edit";
     const draftText = qml("unapplied");
-    let win, older, before, beforePath, restored, draftDigest, cleanRequest, dirtyRequest;
+    let win, older, before, beforePath, restored, draftDigest, cleanRequest, dirtyRequest, stopRenameTrace;
     const valueSource = () => visibleSource(win, "Value.qml");
     const cleanSource = () => visibleSource(win, "Shipped.qml");
     const clear = () => findItem(libraryCard(clean), "libraryClear");
     const confirm = () => findItem(libraryCard(clean), "libraryConfirmText");
+    const traceRename = (step, value) => console.log("PLAYGROUND_RENAME:", step, JSON.stringify(value));
     return editedFork(clean).then(() => ref(branch(clean))).then(head => {
       older = head;
       return update(clean);
@@ -1187,10 +1189,26 @@ ShellRoot {
       }).then(() => clickVersionAction(older, "libraryRename"))
       .then(() => waitFor(() => canClick(findItem(libraryVersion(older), "libraryNameInput")), "rename input"))
       .then(() => {
-        findItem(libraryVersion(older), "libraryNameInput").text = name;
+        const input = findItem(libraryVersion(older), "libraryNameInput");
+        const initial = input.text;
+        input.text = name;
+        traceRename("field", {commit: older, initial, expected: name, actual: input.text});
+        stopRenameTrace = RenameTrace.watchSave(libraryCard(clean).actions, traceRename);
         return clickVisibleItem(() => findItem(libraryVersion(older), "librarySaveName"), "Save name");
       }).then(() => waitFor(() => findItem(libraryVersion(older), "libraryVersionLabel")?.text === name
         && !libraryCard(clean).busy, "renamed Library row"))
+      .then(() => {
+        stopRenameTrace();
+        traceRename("history label", name);
+      }, error => {
+        stopRenameTrace?.();
+        const row = libraryVersion(older);
+        const card = libraryCard(clean);
+        traceRename("snapshot on failure", {commit: older, error: String(error), row: !!row,
+          field: findItem(row, "libraryNameInput")?.text, label: findItem(row, "libraryVersionLabel")?.text,
+          busy: card?.busy, feedback: card?.feedback, historyError: card?.historyError});
+        throw error;
+      })
       .then(() => Promise.all([readJson(namesPath()), ref(branch(clean))])).then(([names, head]) => {
         check(names[older] === name && head === before && dir(clean) === beforePath,
           "naming changed selection/history or failed to persist the name");
