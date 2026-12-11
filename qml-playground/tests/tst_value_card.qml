@@ -65,6 +65,7 @@ Item {
 
   SignalSpy { id: copies; signalName: "valueCopied" }
   SignalSpy { id: details; signalName: "detailsRequested" }
+  SignalSpy { id: codePress; signalName: "codePressed" }
   Component {
     id: stubGlyph
     Editor.ValueGlyphContent { objectName: "stubGlyph" }
@@ -88,6 +89,27 @@ Item {
   TestCase {
     name: "ValueCard"
     when: windowShown
+
+    function test_codePressKeepsCursorPlacement() {
+      const editor = createTemporaryObject(editorFixture, fixture);
+      verify(editor && waitForRendering(editor));
+      const source = editor.source;
+      codePress.target = editor;
+      verify(codePress.valid);
+      codePress.clear();
+      source.cursorPosition = 0;
+      const offset = fixture.sourceText.indexOf("answer");
+      const box = source.positionToRectangle(offset);
+      const x = Math.round(box.x), y = Math.round(box.y + box.height / 2);
+      compare(source.positionAt(x, y), offset);
+      mousePress(source, x, y);
+      const atPress = codePress.count;
+      mouseRelease(source, x, y);
+      compare(atPress, 1);
+      compare(codePress.count, 1);
+      compare(source.cursorPosition, offset);
+      verify(source.activeFocus);
+    }
 
     function walk(editor, from, to, path = "answer") {
       const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 2);

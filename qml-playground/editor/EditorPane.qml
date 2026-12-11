@@ -545,6 +545,7 @@ Item {
           visible: root.document?.text !== undefined
           diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
           diagnosticFocusTarget: diagnosticStrip.visible && diagnosticStrip.enabled ? diagnosticStrip : null
+          onCodePressed: if (root.drawer.view !== "") root.resetDrawer()
           onTextEdited: (request, text) => root.textEdited(request, text)
           onInspectFileRequested: link => root.openInspectionFile(link, root.document?.key)
           onDetailsRequested: (target, folds, keyboard, markedKey) => root.openDetails(target, folds, keyboard, markedKey)

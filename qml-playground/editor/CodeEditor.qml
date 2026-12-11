@@ -48,6 +48,7 @@ Flickable {
   signal valueCopied(string text)
   signal detailsRequested(var target, var folds, bool keyboard, string markedKey)
   signal escapeRequested()
+  signal codePressed()
   clip: true
   boundsBehavior: Flickable.StopAtBounds
   flickableDirection: Flickable.VerticalFlick
@@ -497,7 +498,10 @@ Flickable {
       selectionColor: root.theme.mPrimary
       selectedTextColor: root.theme.mOnPrimary
       TapHandler {
-        onPressedChanged: if (pressed) root.closeCard(true, Card.closeReasons.press)
+        onPressedChanged: if (pressed) {
+          root.closeCard(true, Card.closeReasons.press);
+          root.codePressed();
+        }
       }
       Keys.priority: Keys.BeforeItem
       Keys.onPressed: event => {

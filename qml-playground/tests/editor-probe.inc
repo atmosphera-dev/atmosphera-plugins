@@ -197,7 +197,36 @@
       const panelMounted = nativePanel.some(row => row.open || row.visible || row.content || row.owned) || panelSurfaces.length > 0;
       return JSON.stringify({tool: editorFixture.box(win, tool), drawer: editorFixture.box(win, drawer),
         editor: !!win?.visible, panelMounted, nativePanel, panelSurfaces,
-        tabs: tabs?.count ?? 0, pills: win?.workspacePlugins.length ?? 0});
+         tabs: tabs?.count ?? 0, pills: win?.workspacePlugins.length ?? 0});
+    }
+    function openFixtureDetails(): bool {
+      const win = editorFixture.window();
+      const pane = editorFixture.find(win?.contentItem, "playgroundEditorPane");
+      const code = editorFixture.find(pane, "playgroundCodeViewport");
+      const offset = code?.source?.text.indexOf("implicitWidth") ?? -1;
+      const target = offset >= 0 ? code.targetAt(offset) : null;
+      if (!target)
+        return false;
+      pane.openDetails(target, [], false, "");
+      return true;
+    }
+    function drawerPressState(): string {
+      const win = editorFixture.window();
+      const pane = editorFixture.find(win?.contentItem, "playgroundEditorPane");
+      const code = editorFixture.find(pane, "playgroundCodeViewport");
+      const edit = code?.source;
+      if (!edit?.visible || !edit.text.startsWith("import QtQuick"))
+        return "null";
+      const rect = edit.positionToRectangle(7);
+      const mapped = edit.mapToItem(win.contentItem, rect.x, rect.y + rect.height / 2);
+      const x = Math.round(mapped.x), y = Math.round(mapped.y);
+      const local = edit.mapFromItem(win.contentItem, x, y);
+      const view = pane.drawer.view;
+      const details = editorFixture.box(win, editorFixture.find(pane, "playgroundValueDetails"));
+      const library = editorFixture.box(win, editorFixture.find(pane, "playgroundLibraryDrawer"));
+      const viewport = editorFixture.box(win, code);
+      return JSON.stringify({view, returnTo: pane.drawer.returnTo, details, library, viewport,
+        point: [x, y], offset: edit.positionAt(local.x, local.y), cursor: edit.cursorPosition, focused: edit.activeFocus});
     }
     function libraryCardUnits(key: string): string {
       const win = editorFixture.window();
