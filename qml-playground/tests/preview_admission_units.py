@@ -9,7 +9,10 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from preview_admission import CALL_RESULT, Inspector, QmlObject, Refused, handler_source, inspect_preview_tree, shell_singleton
+from preview_admission import (
+    CALL_RESULT, Inspector, QmlObject, Refused, declaration_key, handler_source,
+    inspect_preview_tree, reflection_hazards, shell_singleton, source_tokens,
+)
 
 
 class PreviewAdmissionTests(unittest.TestCase):
@@ -39,6 +42,145 @@ class PreviewAdmissionTests(unittest.TestCase):
         result = inspect_preview_tree(self.root, "Panel.qml", ["Tile.qml"], "refused")
         self.assertFalse(result["admitted"], result)
         self.assertNotIn("sources", result)
+
+    def test_declaration_key_uses_one_based_utf16_column(self):
+        text = "Item { Item {} /*🌱*/ Item {} }"
+        tokens = source_tokens(text, "Panel.qml")
+        self.assertEqual([declaration_key("Panel.qml", row[0] + 1, row.column) for row in tokens if row[1] == "Item"],
+                         ["Panel.qml:1:1", "Panel.qml:1:8", "Panel.qml:1:23"])
+
+    def test_reflection_hazards(self):
+        for source, expected in (
+            ('// Proxy, Object.defineProperty\n const note = "a Proxy"', False),
+            ("const each = {get() {}, set(k) {}}; each.get()", False),
+            ("const o = Object.create(other())", False),
+            ("const o = Object.create(null, {name: {value: 1}})", True),
+            ("const p = new Proxy({ amount: 5 }, {get(target, key) { return target[key] }})", True),
+            ("const o = {get name() { return 3 }}", True),
+            ("const o = {set [name](v) { return v }}", True),
+            ("const o = { get 'name'() { return 3 }}", True),
+            ("Object.defineProperty(o, name, d)", True),
+            ("Object.defineProperties(o, props)", True),
+            ("o.__defineGetter__(name, f)", True),
+            ("o.__defineSetter__(name, f)", True),
+            ("Object.setPrototypeOf(o, base)", True),
+            ("o.__proto__ = base", True),
+            ("const o = {[Symbol.toStringTag]: 'Array'}", True),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(reflection_hazards(source_tokens(source, "Fixture.js")), expected)
+
+    def test_function_effects_keep_declarations_and_imports_separate(self):
+        self.write("Panel.qml", '''import QtQuick
+import "Tools.js" as Tools
+Item {
+    property int a: 2; property int b: 3; property int count: 0
+    function total() { return a + b }
+    function bump() { count += 1 }
+    function scaled(f) { return a * f }
+    function stamp() { console.log(a) }
+    function viaImport() { return Tools.twice() }
+    function recursion() { return recursion() }
+    Item { function total() { return 5 } } Item { property int count: 0; function total() { count += 1 } }
+}''')
+        self.write("Tools.js", "function twice() { let n = 2; ++n; return n * 2 }\n")
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "clean")
+        self.assertTrue(result["admitted"], result)
+        self.assertTrue(result["reflectionSafe"])
+        self.assertEqual(result["functionEffects"], {
+            "Panel.qml:3:1.total": "reads", "Panel.qml:3:1.bump": "changes",
+            "Panel.qml:3:1.scaled": "reads", "Panel.qml:3:1.viaImport": "reads",
+            "Panel.qml:11:5.total": "reads", "Panel.qml:11:44.total": "changes",
+            "Tools.js.twice": "reads",
+        })
+
+    def test_imported_hazard_does_not_change_admission(self):
+        self.write("Panel.qml", 'import QtQuick\nimport "InspectedData.js" as InspectedData\nItem {}')
+        self.write("InspectedData.js", 'function wrap(x) { return new Proxy(x, {}) }')
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "clean")
+        self.assertTrue(result["admitted"], result)
+        self.assertEqual(result["sources"], ["Panel.qml"])
+        self.assertEqual(result["inspectionScripts"], ["InspectedData.js"])
+        self.assertFalse(result["reflectionSafe"])
+
+    def test_effect_scope_does_not_hide_a_write_to_outer_state(self):
+        self.write("Panel.qml", '''import QtQuick
+Item {
+    property int count: 0
+    function increment() { if (true) { let count = 0; ++count }; ++count }
+    function nested() { if (true) { let num = 0; ++num } return 1 }
+    function fromWriter() { return increment() }
+    function fromReader() { return nested() }
+    function afterNewline() {
+        let local = 0
+        local
+        ++count
+    }
+}''')
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "clean")
+        self.assertEqual(result["functionEffects"], {
+            "Panel.qml:2:1.increment": "changes", "Panel.qml:2:1.nested": "reads",
+            "Panel.qml:2:1.fromWriter": "changes", "Panel.qml:2:1.fromReader": "reads",
+            "Panel.qml:2:1.afterNewline": "changes",
+        })
+
+    def test_reader_proof_does_not_assume_local_types_or_stable_exports(self):
+        self.write("Panel.qml", '''import QtQuick
+import "Tools.js" as Tools
+Item {
+    property var value
+    function changedLocal() { let n = 1; n = value; return n + 2 }
+    function shadowedLocal() { let n = 1; { let n = value; return n + 2 } }
+    function groupedCall() { return ("text")() }
+    function unstableImport() { return Tools.later() }
+    function prefix() { return 1 + 2 }
+}''')
+        self.write("Tools.js", "function later() { return 3 }; later = function() { return 4 }")
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "local-proof")
+        self.assertTrue(result["admitted"], result)
+        self.assertEqual(result["functionEffects"], {"Panel.qml:3:1.prefix": "reads"})
+
+    def test_declaration_columns_match_editor_text_with_bom_and_crlf(self):
+        self.write("Panel.qml", '\ufeffimport QtQuick as Q\r\nQ.Item { /*🌱*/ component Nested: Q.Item { function value() { return 2 } } }')
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "marker-proof")
+        self.assertTrue(result["admitted"], result)
+        self.assertEqual(result["functionEffects"], {"Panel.qml:2:35.value": "reads"})
+
+    def test_native_effect_requires_a_proven_receiver(self):
+        self.write("Panel.qml", '''import QtQuick as Q
+Q.Item {
+    property var other
+    Q.Timer { id: clock }
+    function changesTimer() { clock.restart() }
+    function changesItem() { forceActiveFocus() }
+    function unknown() { other.restart() }
+    function throughMethod() { return changesTimer() }
+}''')
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "native-effects")
+        self.assertTrue(result["admitted"], result)
+        self.assertEqual(result["functionEffects"], {
+            "Panel.qml:2:1.changesTimer": "changes", "Panel.qml:2:1.changesItem": "changes",
+            "Panel.qml:2:1.throughMethod": "changes",
+        })
+
+    def test_exposed_script_namespace_is_not_a_reader_source(self):
+        self.write("Panel.qml", '''import QtQuick
+import "Tools.js" as Tools
+Item {
+    property var helpers: Tools
+    function read() { return Tools.value() }
+}''')
+        self.write("Tools.js", "function value() { return 42 }")
+        result = inspect_preview_tree(self.root, "Panel.qml", [], "exposed-script")
+        self.assertTrue(result["admitted"], result)
+        self.assertEqual(result["functionEffects"], {})
+
+    def test_method_proof_failure_is_additive(self):
+        self.write("Panel.qml", "import QtQuick\nItem { function read() { return 1 } }")
+        with patch("preview_admission.function_sites", side_effect=ValueError("unsupported proof")):
+            result = inspect_preview_tree(self.root, "Panel.qml", [], "unsupported")
+        self.assertEqual(result, {"generation": "unsupported", "admitted": True, "reason": "", "file": "",
+                                  "sources": ["Panel.qml"], "inspectionScripts": [], "functionEffects": {}, "reflectionSafe": True})
 
     def test_calculator_bar_and_panel_preview_with_published_sources(self):
         self.root = Path(__file__).resolve().parents[2] / "noctalia-calculator"

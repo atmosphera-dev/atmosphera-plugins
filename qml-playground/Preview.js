@@ -46,6 +46,15 @@ function admittedSources(admissions) {
   return Array.from(paths);
 }
 
+function inspectionSources(admissions) {
+  const paths = new Set(admittedSources(admissions));
+  for (const receipt of Object.values(admissions))
+    if (receipt.admitted)
+      for (const path of receipt.inspectionScripts ?? [])
+        paths.add(path);
+  return Array.from(paths);
+}
+
 function markSources(sources) {
   const changes = Object.create(null);
   const columns = Object.create(null);

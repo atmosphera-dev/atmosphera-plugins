@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import "Documents.js" as Documents
+import "DrawerState.js" as Drawer
 
 Item {
   id: root
@@ -15,11 +16,17 @@ Item {
   readonly property real gutterWidth: gutter.width
   readonly property font codeFont: gutter.font
   readonly property real viewportWidth: horizontalScroll.width
+  signal horizontalPositionChanged()
 
   implicitHeight: Math.max(gutter.visible ? gutter.implicitHeight : 0, sourceItem?.implicitHeight ?? 0) + 2 * verticalPadding
 
   function resetHorizontalPosition() {
     horizontalScroll.contentX = horizontalScroll.originX;
+  }
+
+  function revealHorizontal(left: real, right: real) {
+    horizontalScroll.contentX = Drawer.revealOffset(left, right, viewportWidth, horizontalScroll.contentX,
+      horizontalScroll.contentWidth - viewportWidth);
   }
 
   // Gutter and code share the parent's vertical flow, not horizontal content.
@@ -57,6 +64,7 @@ Item {
       anchors.right: parent.right
       contentWidth: Math.max(width, (root.sourceItem?.implicitWidth ?? 0) + root.theme.marginL)
       contentHeight: height
+      onContentXChanged: root.horizontalPositionChanged()
       flickableDirection: Flickable.HorizontalFlick
       boundsBehavior: Flickable.StopAtBounds
       clip: true

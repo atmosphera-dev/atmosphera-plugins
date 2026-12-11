@@ -1,13 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-Rectangle {
+SideDrawer {
   id: root
 
-  required property var theme
-  required property var tr
   required property var catalog
   required property var statusFor
   required property var actions
@@ -15,73 +12,15 @@ Rectangle {
   property bool showAvailable: false
   readonly property real uiScale: theme.uiScaleRatio
   readonly property var edited: catalog.rows.filter(row => statusFor(row.pluginId).forked)
-  signal dismissed()
   signal refreshRequested(string key)
   signal conflictRequested(string key, string name)
 
   onVisibleChanged: if (!visible) showAvailable = false
 
-  Keys.onEscapePressed: dismissed()
-
   objectName: "playgroundLibraryDrawer"
-  color: theme.mSurfaceVariant
-  clip: true
-
-  RowLayout {
-    anchors.fill: parent
-    spacing: 0
-
-    Rectangle {
-      Layout.fillHeight: true
-      Layout.preferredWidth: root.theme.borderS
-      color: root.theme.mOutline
-    }
-
-    ColumnLayout {
-      Layout.fillWidth: true
-      Layout.fillHeight: true
-      spacing: 0
-
-      RowLayout {
-        Layout.fillWidth: true
-        Layout.preferredHeight: 52 * root.uiScale - root.theme.borderS
-        Layout.rightMargin: root.theme.marginS
-        Layout.leftMargin: root.theme.marginXL
-        spacing: root.theme.marginS
-
-        Text {
-          Layout.fillWidth: true
-          text: root.tr("library.title")
-          elide: Text.ElideRight
-          color: root.theme.mOnSurface
-          font.pixelSize: 16 * root.uiScale
-          font.weight: root.theme.fontWeightSemiBold
-        }
-
-        WindowIconButton {
-          theme: root.theme
-          iconName: "x"
-          label: root.tr("editor.close")
-          onClicked: root.dismissed()
-        }
-      }
-
-      Rectangle {
-        Layout.fillWidth: true
-        Layout.preferredHeight: root.theme.borderS
-        color: root.theme.mOutline
-      }
-
-      ScrollView {
-        id: scroll
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        clip: true
-        contentWidth: availableWidth
-        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-
+  title: tr("library.title")
+  bodyContent: Component {
         ColumnLayout {
-          width: scroll.availableWidth
           spacing: 0
 
           ColumnLayout {
@@ -140,7 +79,5 @@ Rectangle {
             }
           }
         }
-      }
-    }
   }
 }

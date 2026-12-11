@@ -3,7 +3,11 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
+import qs.Services.Plugins as Plugins
+import qs.Services.Theming as Theming
 import "../Preview.js" as Preview
+import "InspectionSource.js" as Inspection
+import "ValueLiterals.js" as Values
 import "WorkspaceState.js" as WorkspaceState
 
 Rectangle {
@@ -15,6 +19,7 @@ Rectangle {
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
+  required property var inspectionData
   required property var openedFile
   property string highlightLocation: ""
   required property var selection
@@ -25,6 +30,8 @@ Rectangle {
   readonly property string previewNotice: Preview.noticeFor(noticeAttempts)
   readonly property var tickets: new Map()
   readonly property var pending: new Map()
+  property var inspector: ({hints: {}, shellTypes: new Map(), shellTexts: {}, nativeTypes: {}})
+  property int inspectionRevision: 0
   signal fileRequested(string key, string file)
   signal feedbackReady(string key, var feedback)
   signal positionCommitted(string hostId, point position, rect workArea)
@@ -76,6 +83,7 @@ Rectangle {
   function invalidate(key) {
     tickets.delete(key);
     pending.delete(key);
+    ++inspectionRevision;
   }
 
   function schedule(plugin) {
@@ -94,14 +102,17 @@ Rectangle {
   function load(plugin) {
     const key = plugin.pluginId;
     const current = reviseFrames(plugin);
-    const ticket = {staged: null};
+    const ticket = {staged: null, failed: false};
     const liveTickets = tickets;
     liveTickets.set(key, ticket);
     stagePreview(key).then(result => {
       if (!result.ok) {
-        if (liveTickets.get(key) === ticket)
+        if (liveTickets.get(key) === ticket) {
+          ticket.failed = true;
           for (const item of current.values())
             item.refuse();
+          ++root.inspectionRevision;
+        }
         return;
       }
       const staged = result.value;
@@ -114,6 +125,7 @@ Rectangle {
           return;
         }
         ticket.staged = staged;
+        staged.inspection = Inspection.sourcesFor(staged.sources);
         for (const item of current.values()) {
           if (staged.admissions[item.role]?.admitted && root.previewEntries(key)[item.role] === item.file)
             item.mount(staged, hold);
@@ -128,6 +140,7 @@ Rectangle {
   }
 
   function refreshFeedback(key) {
+    ++inspectionRevision;
     const staged = tickets.get(key)?.staged;
     if (!staged)
       return;
@@ -136,9 +149,43 @@ Rectangle {
       feedbackReady(key, status);
   }
 
+  function shellType(value) {
+    if (!Values.nativeBrand(value))
+      return "";
+    if (value instanceof Plugins.PluginSurfaceApi)
+      return "PluginSurfaceApi";
+    if (Values.matchesInlineType(value, themeTypeSlot))
+      return "Values";
+    return "";
+  }
+
+  QtObject {
+    id: themeTypeSlot
+    property Theming.PluginThemeSource.Values candidate: null
+  }
+
+  // A target carries the currently displayed bytes and its exact part span.
+  // The resolver never substitutes a previous serving generation.
+  function partValues(pluginKey, location, target) {
+    if (!target?.file?.endsWith(".qml"))
+      return null;
+    const ticket = tickets.get(pluginKey);
+    if (ticket?.failed)
+      return {state: "error"};
+    const staged = ticket?.staged;
+    const result = Inspection.resolvePart(staged, target.file, target.text, target.part,
+      orderedFrames.filter(frame => frame.pluginKey === pluginKey), inspector, root.shellType);
+    return result && Object.assign({hints: inspector.hints, location}, result);
+  }
+
+  function shellSource(file: string): var {
+    return Inspection.indexedShellText(inspector.shellTypes, inspector.shellTexts, file);
+  }
+
   function remove(key) {
     pending.delete(key);
     tickets.delete(key);
+    ++inspectionRevision;
     const old = frames.get(key);
     const remaining = new Map(frames);
     remaining.delete(key);
@@ -155,6 +202,11 @@ Rectangle {
       remove(key);
   }
 
+  Component.onCompleted: inspectionData().then(data => {
+    root.inspector = {hints: data.hints, effects: data.effects, shellTypes: Inspection.shellTypes(data.sources),
+      shellPaths: data.shellPaths, shellTexts: data.sources, nativeTypes: Inspection.nativeTypes(data.lazy)};
+    ++root.inspectionRevision;
+  })
   Component.onDestruction: tickets.clear()
 
   Timer {

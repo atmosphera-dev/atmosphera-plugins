@@ -1049,6 +1049,10 @@ ShellRoot {
       "playgroundSourceTab");
   }
 
+  function sourceTabDirty(win, file) {
+    return findItem(sourceTab(win, file), "playgroundSourceTabDirty")?.visible;
+  }
+
   function visibleSource(win, file) {
     const text = findItem(win.contentItem, "playgroundCodeText");
     return win.openedFile?.file === file && canClick(text) ? text : null;
@@ -1174,8 +1178,8 @@ ShellRoot {
         check(editor.text === typed, "fixture did not edit the real text control");
         return waitForFile(() => readJson(journalPath(), true).then(draft => draft.changes?.["Value.qml"] === typed),
           "typed draft persisted");
-      }).then(() => waitFor(() => sourceTab(win, "Value.qml")?.contentItem.children[0]?.visible
-          && !sourceTab(win, "Shipped.qml")?.contentItem.children[0]?.visible && !engine.busyPlugins[clean],
+      }).then(() => waitFor(() => sourceTabDirty(win, "Value.qml") === true
+          && sourceTabDirty(win, "Shipped.qml") === false && !engine.busyPlugins[clean],
           "dirty marker only on the edited tab"))
       .then(() => journalDigest()).then(digest => {
         draftDigest = digest;
@@ -1202,7 +1206,7 @@ ShellRoot {
           && dir(clean).endsWith(head.slice(0, 12)) && installed(clean, "1.1.0") && value(clean) === "kid",
           "Restore did not append and serve the exact older tree");
         check(readback === restoreFixtureSource("old") && digest === draftDigest && win.openedFile.request === dirtyRequest
-          && valueSource()?.text === qml("kid (draft)") && sourceTab(win, "Value.qml").contentItem.children[0].visible,
+          && valueSource()?.text === qml("kid (draft)") && sourceTabDirty(win, "Value.qml") === true,
           "Restore changed the dirty tab or journal, or readFile serves the wrong text");
         return clickVisibleItem(() => sourceTab(win, "Shipped.qml"), "already-open clean tab");
       }).then(() => waitFor(() => cleanSource() && !win.openedFile.loading && !win.openedFile.read,

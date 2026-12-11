@@ -4,7 +4,26 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from generate_service_effects import include_singleton_inventory, service_effects, supported_release_refs
+from generate_service_effects import function_receipts, include_singleton_inventory, service_effects, source_paths, supported_release_refs
+
+
+class FunctionReceiptTests(unittest.TestCase):
+    def test_function_receipts(self):
+        functions, reflections = function_receipts({
+            "Services/Demo.qml": '''import QtQuick
+Item {
+    property int count: 1
+    function read() { return count }
+    function bump() { ++count }
+    function stamp() { console.log(count) }
+}''',
+            "Services/Danger.js": "function factory() { return new Proxy({}, {}) }",
+        })
+        self.assertEqual(functions, {"Services/Demo.qml": {"2:1.read": "reads", "2:1.bump": "changes"}})
+        self.assertEqual(reflections, {"Services/Demo.qml": True, "Services/Danger.js": False})
+
+    def test_source_paths(self):
+        self.assertEqual(source_paths(b"A.qml\0a b.js\0x.png\0", (".qml", ".js")), ["A.qml", "a b.js"])
 
 
 class ServiceEffectsTests(unittest.TestCase):

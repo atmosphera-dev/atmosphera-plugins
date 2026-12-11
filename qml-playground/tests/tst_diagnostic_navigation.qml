@@ -15,8 +15,7 @@ Item {
         text: Array.from({length: 80}, (_, index) => `// ${index}`).join("\n")})
       width: 280
       height: 160
-      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
+      theme: EditorTestTheme
       documentState: ({tabs: [fixtureDocument], active: fixtureDocument.request})
       diagnostic: ({line: 76})
     }
@@ -31,8 +30,7 @@ Item {
       signal relayedEdit(var request, string text)
       width: 280
       height: 160
-      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
+      theme: EditorTestTheme
       diagnostic: null
       // Model both QVariant signal transports without depending on the Qt patch version.
       onTextEdited: (request, text) => relayedEdit(unwrapToken ? JSON.parse(JSON.stringify(request)) : request, text)
@@ -236,6 +234,28 @@ Item {
       compare(Documents.diagnosticTarget(tab, "catalog:clock", error), null);
       compare(Documents.diagnosticTarget(tab, tab.key, {relativeFile: "Other.js"}), null);
       compare(Documents.diagnosticTarget(null, tab.key, error), null);
+    }
+
+    function test_inspectionJumpState_requiresOriginalActiveTab() {
+      const key = "catalog:clock";
+      const file = "Services/Clock.qml";
+      const kind = "shell";
+      const selection = Documents.select(Documents.empty(), key, file, "Clock", "installed", kind);
+      const loading = selection.state.tabs[0];
+      const request = Documents.inspectionTarget(loading, key, file, kind);
+      compare(request, selection.state.active);
+      compare(Documents.inspectionTarget(loading, key, file, "source"), null);
+      const jump = {request, key, file, kind};
+      compare(Documents.inspectionJumpState(loading, jump), "wait");
+      const loaded = Documents.settle(selection.state, selection.read, {ok: true, value: "// clock"});
+      compare(Documents.inspectionJumpState(loaded.tabs[0], jump), "ready");
+      const other = Documents.select(loaded, key, "Other.qml", "Clock", "installed").state;
+      compare(Documents.inspectionJumpState(other.tabs[Documents.activeIndex(other)], jump), "cancel");
+      compare(Documents.inspectionJumpState(null, jump), "cancel");
+      const reopened = Documents.select(Documents.close(loaded, request), key, file, "Clock", "installed", kind);
+      compare(Documents.inspectionJumpState(reopened.state.tabs[0], jump), "cancel");
+      const failed = Documents.settle(selection.state, selection.read, {ok: false});
+      compare(Documents.inspectionJumpState(failed.tabs[0], jump), "cancel");
     }
 
     function test_previewDiagnostics_promoteLinkedScriptError() {

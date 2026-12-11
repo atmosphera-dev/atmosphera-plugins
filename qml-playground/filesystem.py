@@ -88,6 +88,31 @@ def list_files(root):
     )
 
 
+def inspection_shell(root):
+    # Listing is cheap. Keep the editor's GUI thread out of bulk parsing:
+    # only types the live inspector can certify need declaration bodies here.
+    certified = {"Services/Plugins/PluginSurfaceApi.qml", "Services/Theming/PluginThemeSource.qml"}
+    paths = []
+    sources = {}
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = sorted(name for name in dirs if not name.startswith("."))
+        for file in sorted(files):
+            if not file.endswith(".qml"):
+                continue
+            rel = (Path(folder) / file).relative_to(root).as_posix()
+            path = Path(folder) / file
+            if path.is_symlink() or not path.is_file():
+                continue
+            paths.append(rel)
+            if rel not in certified:
+                continue
+            try:
+                sources[rel] = read_text(root, rel)
+            except (OSError, ValueError):
+                continue
+    return {"paths": paths, "sources": sources}
+
+
 def snapshot_ignored(folder, names):
     ignored = []
     for name in names:
@@ -178,6 +203,8 @@ def main(op, folder, rel=""):
         print(json.dumps({path: read_text(root, path) for path in json.load(sys.stdin)}))
     elif op == "list-files":
         print(json.dumps(list_files(root)))
+    elif op == "inspection-shell":
+        print(json.dumps(inspection_shell(root)))
     elif op == "copy-preview":
         copy_preview(root, Path(rel))
     elif op == "remove-preview":

@@ -18,8 +18,7 @@ Item {
     Editor.CodeEditor {
       width: 400
       height: 140
-      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
+      theme: EditorTestTheme
       documentState: ({tabs: [fixture.first, fixture.second], active: fixture.first.request})
       diagnostic: null
     }
