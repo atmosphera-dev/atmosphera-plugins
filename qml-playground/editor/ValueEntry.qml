@@ -122,8 +122,10 @@ Button {
           objectName: root.member ? "playgroundMemberName" : ""
           visible: root.where || root.stored || root.method || root.member
           readonly property bool fullName: nameArea.containsMouse || nameArea.pressed
+          readonly property bool expandedName: fullName || root.fullCall
+          Layout.fillWidth: expandedName
           Layout.preferredWidth: root.where && !root.stackedLinks ? 84 * root.unit : root.stored ? 92 * root.unit : implicitWidth
-          Layout.maximumWidth: root.method || root.member ? 185 * root.unit : Infinity
+          Layout.maximumWidth: expandedName ? implicitWidth : root.method || root.member ? 185 * root.unit : Infinity
           readonly property int nameStart: root.fullCall ? text.lastIndexOf("(") - (root.row.name ?? "").length : fullName ? text.lastIndexOf(root.row.name) : 0
           readonly property int matchStart: nameStart + (root.row.match?.start ?? 0)
           text: root.fullCall ? root.row.copy : fullName ? root.row.copyName
@@ -194,6 +196,7 @@ Button {
           objectName: root.member ? "playgroundMemberValue" : ""
           visible: (!root.where || !root.stackedLinks) && text !== ""
           Layout.fillWidth: true
+          Layout.preferredWidth: rowName.expandedName ? 0 : -1
           Layout.maximumWidth: root.partOf ? implicitWidth : Infinity
           text: root.row.text ?? ""
           textFormat: Text.PlainText
@@ -205,7 +208,7 @@ Button {
           })
           color: root.more || root.row.link ? root.accent : root.row.syntax ? root.syntaxColor(root.row.syntax) :
             root.value && !root.row.alternate || root.where || root.stored ? root.fg : root.alt
-          wrapMode: root.value || root.member || root.method && root.row.arrow ? Text.Wrap : Text.NoWrap
+          wrapMode: !rowName.expandedName && (root.value || root.member || root.method && root.row.arrow) ? Text.Wrap : Text.NoWrap
           elide: root.where ? Text.ElideMiddle : Text.ElideRight
         }
 

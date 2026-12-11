@@ -90,6 +90,13 @@ Column {
     root.activated({key: row.key, copy: row.copyName});
   }
 
+  function activateRow(row, index) {
+    if (row.copy == null && !row.fold && !row.link && !row.detailsTarget && row.copyName != null)
+      root.copyName(row);
+    else
+      root.whileFolding(index, () => root.activated(row));
+  }
+
   function handleKey(event, index) {
     const row = root.rows[index];
     const key = event.key;
@@ -128,9 +135,9 @@ Column {
         root.copyName(row);
         break;
       }
-      // Fall through to the existing activation.
+      // Fall through to primary activation.
     case Qt.Key_Space:
-      root.whileFolding(index, () => root.activated(row));
+      root.activateRow(row, index);
       break;
     default:
       if (nativeTabOrder && key !== Qt.Key_Escape)
@@ -190,7 +197,7 @@ Column {
           stackedLinks: root.stackedLinks
           copied: root.copiedKey !== "" && root.copiedKey === row.key
           marked: root.markedKey !== "" && root.markedKey === row.key
-          onClicked: if (actionable) root.whileFolding(entry.rowIndex, () => root.activated(row))
+          onClicked: if (actionable) root.activateRow(row, entry.rowIndex)
           onNameCopyRequested: root.copyName(row)
           onFoldRequested: open => root.whileFolding(entry.rowIndex, () => root.foldRequested(row.key, open))
           Keys.priority: Keys.BeforeItem

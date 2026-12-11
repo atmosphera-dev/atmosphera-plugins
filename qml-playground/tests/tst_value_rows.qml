@@ -98,6 +98,64 @@ Item {
       compare(copies[4], "root.theme.lazy");
     }
 
+    function test_activateNameOnlyRow_data() {
+      return [{tag: "click"}, {tag: "enter", key: Qt.Key_Return},
+        {tag: "space", key: Qt.Key_Space}, {tag: "accessiblePress"}];
+    }
+
+    function test_activateNameOnlyRow(data) {
+      const list = createTemporaryObject(fixture, parent);
+      list.matches = [{kind: "member", key: "lazy", name: "lazy", text: "not checked", copyName: "root.theme.lazy"}];
+      verify(waitForRendering(list));
+      const row = list.rowAt(2).control;
+      const copies = [];
+      list.activated.connect(entry => copies.push([entry.key, entry.copy]));
+
+      if (data.key) {
+        list.focusRow(2);
+        verify(row.activeFocus);
+        keyClick(data.key);
+      } else if (data.tag === "accessiblePress") {
+        compare(row.Accessible.role, Accessible.Button);
+        row.Accessible.pressAction();
+      } else {
+        const value = findChild(row, "playgroundMemberValue");
+        mouseClick(value, value.width - 4, value.height / 2);
+      }
+      compare(copies, [["lazy", "root.theme.lazy"]]);
+    }
+
+    function test_longMemberPathOnHover() {
+      const list = createTemporaryObject(fixture, parent);
+      const path = "root.appearance.theme.mSurface";
+      const literal = '"a long value"';
+      list.matches = [{kind: "member", key: "surface", name: "mSurface", text: literal,
+        copy: literal, copyName: path, type: "string"}];
+      verify(waitForRendering(list));
+      const row = list.rowAt(2).control;
+      const name = findChild(row, "playgroundMemberName");
+      const value = findChild(row, "playgroundMemberValue");
+      mouseMove(parent, parent.width - 2, parent.height - 2);
+      tryCompare(name, "text", "mSurface:");
+      const compactWidth = name.width;
+
+      mouseMove(name, 5, name.height / 2);
+      tryCompare(name, "text", path);
+      verify(name.implicitWidth > 185 * row.unit);
+      verify(waitForRendering(list));
+      compare(name.text, path);
+      tryCompare(name, "truncated", false);
+      tryCompare(value, "truncated", true);
+
+      list.width = 260;
+      tryCompare(name, "truncated", true);
+      verify(name.mapToItem(row, name.width, 0).x <= row.width - row.iconSlot);
+
+      mouseMove(parent, parent.width - 2, parent.height - 2);
+      tryCompare(name, "text", "mSurface:");
+      tryCompare(name, "width", compactWidth);
+    }
+
     function test_foldKeepsFocusByKey_data() { return test_copyKey_data(); }
 
     function test_foldKeepsFocusByKey(row) {
