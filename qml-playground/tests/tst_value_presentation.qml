@@ -170,6 +170,27 @@ TestCase {
     }
   }
 
+  function test_copyMemberPaths() {
+    const value = {month: {foo: 42}, items: ["first"], mSurface: "#202124"};
+    let reads = 0;
+    Object.defineProperty(value, "lazy", {enumerable: true, get: () => ++reads});
+    const read = {state: "value", value, part: {reflectionSafe: true}};
+    const target = {path: "root.theme"};
+    const top = View.present(read, target).rows;
+    const named = (rows, name) => rows.find(row => row.name === name);
+    compare(named(top, "mSurface").copyName, "root.theme.mSurface");
+    compare(named(top, "mSurface").copy, '"#202124"');
+    compare(named(top, "lazy").copyName, "root.theme.lazy");
+    compare(named(top, "lazy").text, "not checked");
+    for (const panel of [false, true]) {
+      const rows = View.present(read, target, {panel, folds: [named(top, "month").key, named(top, "items").key]}).rows;
+      compare(named(rows, "foo").copyName, "root.theme.month.foo");
+      compare(named(rows, "[0]").copyName, "root.theme.items[0]");
+    }
+    compare(named(View.present(read, {path: "display", expression: null}).rows, "mSurface").copyName, null);
+    compare(reads, 0);
+  }
+
   function test_detailsLargeArray() {
     const length = 150000;
     const value = Array(length).fill(14);
@@ -235,7 +256,7 @@ TestCase {
     const recursive = rows.findIndex(row => row.name === "cycle");
     compare(rows[recursive].text, "(same as above)");
     compare(Card.parentRow(rows, recursive), recursive - 1);
-    compare(Card.stepRow(rows, recursive - 1, 1), recursive - 1);
+    compare(Card.stepRow(rows, recursive - 1, 1), recursive); // The name is copyable even at a cycle.
     compare(Card.toggleFold(folds, child.key, false), []);
   }
 
@@ -260,7 +281,5 @@ TestCase {
     compare(locations[0].link.line, 14);
     compare(locations[1].name, "Type from");
     verify(locations[1].link.readOnly);
-    compare(View.appendPath("cell", "[0]", true), "cell[0]");
-    compare(View.appendPath("obj", "odd name"), 'obj["odd name"]');
   }
 }

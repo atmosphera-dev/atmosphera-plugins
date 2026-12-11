@@ -220,7 +220,7 @@ def check_installed_version_label(profile, probe_json, version, catalog_version)
 def run(args):
     profile = args.output
     catalog, keys, _, _ = setup(profile, args.shell, args.catalog / "qml-playground")
-    live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply", "syntax")
+    live = args.case in ("live-preview", "code-tabs", "files", "drafts", "apply", "syntax", "drawer-dismissal")
     preview = live or args.case == "preview"
     if args.case == "examples":
         import examples
@@ -554,6 +554,10 @@ def run(args):
                         examples.check_apply(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
                             click_fixture_point, fixture_input, lambda: action("focus-window", win))
+        elif args.case == "drawer-dismissal":
+            win = fullscreen_editor()
+            wait_fullscreen_focus(win)
+            check_drawer_dismissal(call, probe_json, profile, owner)
         elif args.case == "focus":
             win = fullscreen_editor()
             check_focus_pair(call, probe_json, windows, win)
@@ -795,6 +799,56 @@ def click_fixture_point(point):
     fixture_input("move", *point)
     fixture_input("button", "down")
     fixture_input("button", "up")
+
+
+def check_drawer_dismissal(call, probe_json, profile, owner):
+    key, file = f"{owner.split(':', 1)[0]}:playground-example-clock", "SpecialPanel.qml"
+    source = (profile / "config" / "plugins" / key / "1.0.0" / file).read_text()
+    require(call("m9Editor", "addFixturePlugin", "Zebra Clock") == "true", "could not add drawer fixture")
+    call("m9Editor", "applyFixtureOpen", key, file)
+    until(lambda: exact_draft_source(probe_json, key, file, source), "drawer fixture source not rendered")
+
+    def state():
+        return probe_json("drawerPressState")
+
+    for view, under in (("details", ""), ("library", ""), ("details", "library")):
+        label = f"{view}-over-{under}" if under else view
+        if view == "library" or under:
+            require(call("m9Editor", "pressLibrary") == "true", "could not open Library")
+            until(lambda: (row := state()) and row["view"] == "library" and row["library"], "Library not visible")
+        if view == "details":
+            require(call("m9Editor", "openFixtureDetails") == "true", "could not open fixture Details")
+        opened = until(lambda: (row := state()) and row["view"] == view and row[view] and row,
+                       f"{label} not visible")
+        require(opened["returnTo"] == under, f"{label} has the wrong return view: {opened}")
+        x, y, w, h = opened[view]
+        fixture_input("move", round(x + w / 2), round(y + h / 2))
+        fixture_input("button", "down")
+        try:
+            require(state()["view"] == view, f"press inside closed {label}")
+        finally:
+            fixture_input("button", "up")
+        before = state()
+        require(before["view"] == view, f"click inside closed {label}")
+        x, y = before["point"]
+        vx, vy, vw, vh = before["viewport"]
+        require(vx < x < min(vx + vw, before[view][0]) and vy < y < vy + vh and before["offset"] == 7,
+                f"press target is not the expected visible code position: {before}")
+        require(before["cursor"] != before["offset"], f"cursor already at the press target: {before}")
+        fixture_input("move", x, y)
+        fixture_input("button", "down")
+        try:
+            closed = until(lambda: (row := state()) and row["view"] == "" and row,
+                           f"press in visible code did not close {label}")
+        finally:
+            fixture_input("button", "up")
+        require(not any(closed[k] for k in ("details", "library", "returnTo")), f"{label} not fully closed: {closed}")
+        after = until(lambda: (row := state())["cursor"] == before["offset"] and row["focused"] and row,
+                      f"code did not get focus and cursor at the press that dismissed {label}")
+        print(f"PASS {label}: inside press keeps drawer, code press closes drawer, cursor {before['cursor']} -> {after['cursor']}")
+        # Move the cursor off the next press target without opening another drawer.
+        fixture_input("key", "home")
+        until(lambda: state()["cursor"] == 0, "could not move the cursor away from the next press target")
 
 
 def focus_pill_from_pointer(probe_json):
@@ -1920,7 +1974,7 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "syntax", "examples"), default="window")
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples"), default="window")
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")

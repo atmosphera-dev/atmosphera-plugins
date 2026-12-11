@@ -287,6 +287,14 @@ function quoteText(text) {
     return '"' + text.replace(/[\\"\x00-\x1f\x7f-\x9f\u2028\u2029]/g, escapedCharacter) + '"';
 }
 
+function memberPath(path, name) {
+    if (!path)
+        return null;
+    if (typeof name === "number")
+        return path + "[" + name + "]";
+    return /^[A-Za-z_$][\w$]*$/.test(name) ? path + "." + name : path + "[" + quoteText(name) + "]";
+}
+
 function numberLiteral(value) {
     return Object.is(value, -0) ? "-0" : String(value);
 }

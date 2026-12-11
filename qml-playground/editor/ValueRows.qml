@@ -86,6 +86,17 @@ Column {
       Qt.callLater(root.restoreFoldFocus, key, root.Window.window?.activeFocusItem);
   }
 
+  function copyName(row) {
+    root.activated({key: row.key, copy: row.copyName});
+  }
+
+  function activateRow(row, index) {
+    if (row.copy == null && !row.fold && !row.link && !row.detailsTarget && row.copyName != null)
+      root.copyName(row);
+    else
+      root.whileFolding(index, () => root.activated(row));
+  }
+
   function handleKey(event, index) {
     const row = root.rows[index];
     const key = event.key;
@@ -118,10 +129,15 @@ Column {
       else
         root.escapeRequested();
       break;
-    case Qt.Key_Space:
     case Qt.Key_Return:
     case Qt.Key_Enter:
-      root.whileFolding(index, () => root.activated(row));
+      if (row.copyName != null && (event.modifiers & Qt.ShiftModifier)) {
+        root.copyName(row);
+        break;
+      }
+      // Fall through to primary activation.
+    case Qt.Key_Space:
+      root.activateRow(row, index);
       break;
     default:
       if (nativeTabOrder && key !== Qt.Key_Escape)
@@ -181,7 +197,8 @@ Column {
           stackedLinks: root.stackedLinks
           copied: root.copiedKey !== "" && root.copiedKey === row.key
           marked: root.markedKey !== "" && root.markedKey === row.key
-          onClicked: if (actionable) root.whileFolding(entry.rowIndex, () => root.activated(row))
+          onClicked: if (actionable) root.activateRow(row, entry.rowIndex)
+          onNameCopyRequested: root.copyName(row)
           onFoldRequested: open => root.whileFolding(entry.rowIndex, () => root.foldRequested(row.key, open))
           Keys.priority: Keys.BeforeItem
           Keys.onPressed: event => { if (root.keyboard) root.handleKey(event, entry.rowIndex); }

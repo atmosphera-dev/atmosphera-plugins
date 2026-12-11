@@ -87,8 +87,8 @@ function toggleFold(folds, key, open) {
     return open ? (folds.includes(key) ? folds : folds.concat([key])) : folds.filter(value => value !== key);
 }
 
-function actionable(row) {
-    return row?.copy != null || !!row?.link || !!row?.detailsTarget || !!row?.fold || row?.kind === "more";
+function actionable(row, includeName = true) {
+    return row?.copy != null || (includeName && row?.copyName != null) || !!row?.link || !!row?.detailsTarget || !!row?.fold || row?.kind === "more";
 }
 
 function stepRow(rows, index, direction) {
