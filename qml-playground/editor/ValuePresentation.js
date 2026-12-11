@@ -85,14 +85,6 @@ function plainRows(value, type, facts, text) {
         alternate: (choices.length > 1 || type === "boolean") && !choice.current}));
 }
 
-function appendPath(path, name, indexed = false) {
-    if (path === null)
-        return null;
-    if (indexed)
-        return path + name;
-    return /^[A-Za-z_$][\w$]*$/.test(name) ? path + "." + name : path + "[" + Values.quoteText(name) + "]";
-}
-
 function memberRowKey(parent, kind, name) {
     return parent + ":" + kind + ":" + JSON.stringify(name);
 }
@@ -142,9 +134,11 @@ function appendMore(rows, count, seen, group, depth, ownerKey) {
             text: "Show all " + count + (group === "items" ? " items" : ""), group, count});
 }
 
-function appendMember(rows, member, owner, facts, context, depth, path, key, ancestors) {
+function appendMember(rows, member, owner, facts, context, depth, path, key, ancestors, indexed) {
+    const name = indexed ? Number(member.key) : member.name;
+    const copyName = Values.memberPath(path, name);
     if (member.state === "unchecked") {
-        rows.push({kind: "member", name: member.name, key, depth, text: "not checked"});
+        rows.push({kind: "member", name: member.name, key, depth, copyName, text: "not checked"});
         return;
     }
     const next = memberFacts(context, owner, facts, member);
@@ -153,10 +147,10 @@ function appendMember(rows, member, owner, facts, context, depth, path, key, anc
     const open = view.foldable && !cycle && context.folds.includes(key);
     const number = view.syntax === "enum" ? Values.numberLiteral(member.value) : "";
     rows.push(Object.assign({}, view, {kind: "member", name: member.name, key, depth,
-        copy: view.literal, fold: view.foldable && !cycle, open,
+        copy: view.literal, copyName, fold: view.foldable && !cycle, open,
         text: cycle ? "(same as above)" : view.text, aside: member.aside || number}));
     if (open)
-        appendObject(rows, member.value, view.type, next, context, depth + 1, path, key, ancestors.concat([member.value]));
+        appendObject(rows, member.value, view.type, next, context, depth + 1, copyName, key, ancestors.concat([member.value]));
 }
 
 function appendMethod(rows, method, value, type, facts, context, depth, path, key, ancestors) {
@@ -198,10 +192,8 @@ function appendObject(rows, value, type, facts, context, depth, path, key, ances
     if (top && context.panel && (context.filter || properties.length + methods.length > 20))
         rows.push({kind: "filter"});
     const propertyRows = [];
-    for (const member of properties.slice(0, propertyLimit)) {
-        const target = appendPath(path, member.name, array && member.key !== undefined);
-        appendMember(propertyRows, member, value, facts, context, depth, target, memberRowKey(key, "p", member.name), ancestors);
-    }
+    for (const member of properties.slice(0, propertyLimit))
+        appendMember(propertyRows, member, value, facts, context, depth, path, memberRowKey(key, "p", member.name), ancestors, array && member.key !== undefined);
     appendSection(rows, propertyRows, "Properties", depth, properties.length, top ? context : {});
     appendMore(rows, properties.length - Number(array), propertyLimit - Number(array), array ? "items" : "properties", depth, key);
     const methodRows = [];

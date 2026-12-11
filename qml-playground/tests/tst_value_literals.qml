@@ -24,6 +24,23 @@ TestCase {
 
   Rectangle { id: rectangle }
 
+  function test_memberPath_data() {
+    return [
+      {tag: "identifier", path: "root.theme", name: "mSurface", expected: "root.theme.mSurface"},
+      {tag: "index", path: "root.items", name: 2, expected: "root.items[2]"},
+      {tag: "zero index", path: "cell", name: 0, expected: "cell[0]"},
+      {tag: "space in key", path: "obj", name: "odd name", expected: 'obj["odd name"]'},
+      {tag: "quoted", path: "root.map", name: 'a"\\\n\t\r', expected: 'root.map["a\\"\\\\\\n\\t\\u000d"]'},
+      {tag: "numeric key", path: "root.map", name: "2", expected: 'root.map["2"]'},
+      {tag: "null path", path: null, name: "name", expected: null},
+      {tag: "empty path", path: "", name: "name", expected: null}
+    ];
+  }
+
+  function test_memberPath(row) {
+    compare(Values.memberPath(row.path, row.name), row.expected);
+  }
+
   function test_scalarLiterals_data() {
     return [
       {tag: "integer", value: 1300, expected: "1300"},

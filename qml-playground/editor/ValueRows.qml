@@ -86,6 +86,10 @@ Column {
       Qt.callLater(root.restoreFoldFocus, key, root.Window.window?.activeFocusItem);
   }
 
+  function copyName(row) {
+    root.activated({key: row.key, copy: row.copyName});
+  }
+
   function handleKey(event, index) {
     const row = root.rows[index];
     const key = event.key;
@@ -118,9 +122,14 @@ Column {
       else
         root.escapeRequested();
       break;
-    case Qt.Key_Space:
     case Qt.Key_Return:
     case Qt.Key_Enter:
+      if (row.copyName != null && (event.modifiers & Qt.ShiftModifier)) {
+        root.copyName(row);
+        break;
+      }
+      // Fall through to the existing activation.
+    case Qt.Key_Space:
       root.whileFolding(index, () => root.activated(row));
       break;
     default:
@@ -182,6 +191,7 @@ Column {
           copied: root.copiedKey !== "" && root.copiedKey === row.key
           marked: root.markedKey !== "" && root.markedKey === row.key
           onClicked: if (actionable) root.whileFolding(entry.rowIndex, () => root.activated(row))
+          onNameCopyRequested: root.copyName(row)
           onFoldRequested: open => root.whileFolding(entry.rowIndex, () => root.foldRequested(row.key, open))
           Keys.priority: Keys.BeforeItem
           Keys.onPressed: event => { if (root.keyboard) root.handleKey(event, entry.rowIndex); }

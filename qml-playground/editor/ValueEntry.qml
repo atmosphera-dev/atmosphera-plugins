@@ -16,6 +16,7 @@ Button {
   property bool stackedLinks: false
   property bool marked: false
   readonly property bool actionable: State.actionable(row)
+  readonly property bool valueActionable: State.actionable(row, false)
   readonly property bool where: row.kind === "where"
   readonly property bool partOf: !!row.detailsTarget
   readonly property bool value: row.kind === "value"
@@ -23,7 +24,7 @@ Button {
   readonly property bool more: row.kind === "more"
   readonly property bool stored: row.kind === "stored"
   readonly property bool member: row.kind === "member"
-  readonly property bool highlight: marked || actionable && (hovered || down)
+  readonly property bool highlight: marked || valueActionable && (hovered || down) && !nameArea.containsMouse && !nameArea.pressed
   readonly property bool fullCall: method && (highlight || visualFocus)
   readonly property color fg: highlight ? theme.mOnHover : theme.mOnSurface
   readonly property color alt: highlight ? theme.mOnHover : theme.mOnSurfaceVariant
@@ -59,6 +60,8 @@ Button {
     if (entry.kind === "stored")
       return "Copy " + entry.copy + ", stored inside";
     const fields = entry.kind === "method" ? [entry.copy] : [entry.name, entry.text, entry.type, entry.kind === "value" && entry.aside !== "current" ? entry.aside : ""];
+    if (entry.copyName != null)
+      fields.push("name " + entry.copyName);
     return (entry.copy != null ? "Copy " : "") + fields.filter(Boolean).join(", ");
   }
 
@@ -116,26 +119,46 @@ Button {
 
         Text {
           id: rowName
+          objectName: root.member ? "playgroundMemberName" : ""
           visible: root.where || root.stored || root.method || root.member
+          readonly property bool fullName: nameArea.containsMouse || nameArea.pressed
           Layout.preferredWidth: root.where && !root.stackedLinks ? 84 * root.unit : root.stored ? 92 * root.unit : implicitWidth
           Layout.maximumWidth: root.method || root.member ? 185 * root.unit : Infinity
-          readonly property int matchStart: (root.fullCall ? text.lastIndexOf("(") - (root.row.name ?? "").length : 0) + (root.row.match?.start ?? 0)
-          text: root.fullCall ? root.row.copy : (root.row.name ?? "") + (root.member ? ":" : root.where && root.stackedLinks && root.row.link?.readOnly ? "  read-only" : "")
+          readonly property int nameStart: root.fullCall ? text.lastIndexOf("(") - (root.row.name ?? "").length : fullName ? text.lastIndexOf(root.row.name) : 0
+          readonly property int matchStart: nameStart + (root.row.match?.start ?? 0)
+          text: root.fullCall ? root.row.copy : fullName ? root.row.copyName
+            : (root.row.name ?? "") + (root.member ? ":" : root.where && root.stackedLinks && root.row.link?.readOnly ? "  read-only" : "")
           textFormat: Text.PlainText
           elide: Text.ElideMiddle
           font.family: root.where || root.stored ? root.font.family : root.codeFont.family
           font.pointSize: root.where && root.stackedLinks ? root.theme.fontSizeXS : root.theme.fontSizeS
-          color: root.where || root.stored ? root.alt : root.fg
+          color: fullName ? root.theme.mOnHover : root.where || root.stored ? root.alt : root.fg
+
+          Rectangle {
+            anchors.fill: parent
+            z: -2
+            visible: rowName.fullName
+            radius: root.theme.radiusXS
+            color: root.theme.mHover
+          }
 
           FontMetrics { id: nameMetrics; font: rowName.font }
           Rectangle {
             z: -1
-            visible: !!root.row.match && rowName.matchStart >= 0 && !rowName.truncated
+            visible: !!root.row.match && rowName.nameStart >= 0 && !rowName.truncated
             x: nameMetrics.advanceWidth(rowName.text.slice(0, rowName.matchStart))
             width: nameMetrics.advanceWidth(rowName.text.slice(rowName.matchStart, rowName.matchStart + (root.row.match?.length ?? 0)))
             height: rowName.height
             radius: root.theme.radiusXXS
             color: Qt.alpha(root.theme.mPrimary, 0.30)
+          }
+
+          MouseArea {
+            id: nameArea
+            anchors.fill: parent
+            enabled: root.row.copyName != null
+            hoverEnabled: enabled
+            onClicked: root.nameCopyRequested()
           }
         }
 
@@ -168,13 +191,14 @@ Button {
         }
 
         Text {
+          objectName: root.member ? "playgroundMemberValue" : ""
           visible: (!root.where || !root.stackedLinks) && text !== ""
           Layout.fillWidth: true
           Layout.maximumWidth: root.partOf ? implicitWidth : Infinity
           text: root.row.text ?? ""
           textFormat: Text.PlainText
           font: root.value ? root.codeFont : Qt.font({
-            family: root.more || root.where && !root.row.link && !root.partOf || root.method && !root.row.arrow || !root.actionable && !root.where
+            family: root.more || root.where && !root.row.link && !root.partOf || root.method && !root.row.arrow || !root.valueActionable && !root.where
               ? root.font.family : root.codeFont.family,
             pointSize: root.method && !root.row.arrow ? root.theme.fontSizeXS : root.theme.fontSizeS,
             bold: root.row.syntax === "boolean"
@@ -245,4 +269,5 @@ Button {
   }
 
   signal foldRequested(bool open)
+  signal nameCopyRequested()
 }
