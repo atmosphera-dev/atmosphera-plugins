@@ -5,19 +5,30 @@ import QtQuick.Layouts
 import Quickshell
 import "Documents.js" as Documents
 import "Drafts.js" as Drafts
+import "WindowTitle.js" as WindowTitle
+import "WorkspaceState.js" as WorkspaceState
 import "../EditorFiles.js" as EditorFiles
 
 FloatingWindow {
   id: root
 
   required property var theme
+  required property var manifest
   required property var tr
   required property var installedPlugins
+  required property bool workspaceReady
+  required property var workspaceKeys
+  required property var workspacePositions
+  required property var editorShare
+  required property var setWorkspaceKeys
+  required property var rememberPosition
+  required property var rememberEditorShare
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
   required property var documentRevision
   required property var readFile
+  required property var inspectionData
   required property var recoverDraft
   required property var recordDraft
   required property var applyDraft
@@ -30,6 +41,7 @@ FloatingWindow {
   required property var conflictActions
   required property var detachedFeedback
   property var workspacePlugins: []
+  property var liveEditorShare: null
   property var fileList: null
   property alias pickerWindow: picker
   readonly property alias previewOwner: workspace
@@ -45,16 +57,20 @@ FloatingWindow {
 
   title: tr("editor.title")
   visible: false
+  maximized: true
   implicitWidth: 1440 * scale
   implicitHeight: 900 * scale
   minimumSize: Qt.size(720 * scale, 480 * scale)
   color: theme.mSurface
+  Component.onCompleted: syncWorkspacePlugins()
+  onWorkspaceReadyChanged: if (workspaceReady) syncWorkspacePlugins()
+  onWorkspaceKeysChanged: if (workspaceReady) syncWorkspacePlugins()
   onVisibleChanged: {
     if (!visible) {
       picker.closePicker();
       closeFiles();
       editorPane.closeConflictViews();
-      editorPane.dismissLibrary(false);
+      editorPane.resetDrawer();
       draftReads.clear();
       workspace.clear();
       documents = Documents.empty();
@@ -70,6 +86,12 @@ FloatingWindow {
       contentItem.Window.window?.requestActivate();
   }
 
+  function finishEditorResize() {
+    if (liveEditorShare !== null)
+      rememberEditorShare(liveEditorShare);
+    liveEditorShare = null;
+  }
+
   function openLibrary() {
     visible = true;
     editorPane.openLibrary();
@@ -77,30 +99,46 @@ FloatingWindow {
   }
 
   function addPlugin(plugin) {
-    if (workspacePlugins.some(row => row.pluginId === plugin.pluginId))
-      return false;
-    const owner = Object.assign({}, plugin);
-    workspacePlugins = workspacePlugins.concat([owner]);
-    if (visible)
-      refreshDraft(owner.pluginId);
-    return true;
+    return setWorkspaceKeys(workspaceKeys.concat([plugin.pluginId]));
   }
 
-  function removePlugin(pluginId) {
+  function discardWorkspaceViews(pluginId) {
     if (fileList?.request.owner.pluginId === pluginId)
       closeFiles();
     workspace.remove(pluginId);
+    if (editorPane.details?.target.key === pluginId)
+      editorPane.resetDrawer();
     draftReads.delete(pluginId);
     documents = Documents.removePlugin(documents, pluginId);
-    workspacePlugins = workspacePlugins.filter(row => row.pluginId !== pluginId);
+  }
+
+  function syncWorkspacePlugins() {
+    if (!workspaceReady)
+      return;
+    const previous = new Map(workspacePlugins.map(row => [row.pluginId, row]));
+    const installed = new Map(installedPlugins().map(row => [row.pluginId, row]));
+    const next = workspaceKeys.map(key => previous.get(key) || installed.get(key)).filter(Boolean);
+    const keys = new Set(next.map(row => row.pluginId));
+    for (const key of previous.keys())
+      if (!keys.has(key))
+        discardWorkspaceViews(key);
+    workspacePlugins = next;
+    for (const row of next)
+      if (!previous.has(row.pluginId))
+        refreshDraft(row.pluginId);
+  }
+
+  function removePlugin(pluginId) {
+    setWorkspaceKeys(workspaceKeys.filter(key => key !== pluginId));
   }
 
   function resetWorkspace() {
     closeFiles();
+    editorPane.resetDrawer();
     draftReads.clear();
     workspace.clear();
     documents = Documents.empty();
-    workspacePlugins = [];
+    setWorkspaceKeys([]);
   }
 
   function workspacePlugin(key) {
@@ -185,6 +223,8 @@ FloatingWindow {
   }
 
   function applyOpenDraft() {
+    if (openedFile?.readOnly)
+      return;
     const key = openedFile?.key;
     const state = draftState(key);
     const next = Drafts.startApply(state);
@@ -219,15 +259,23 @@ FloatingWindow {
     refreshDocuments(tab => tab.key === key && files.includes(tab.file) && !writes.has(tab.file));
   }
 
-  function openFile(key, file) {
+  function openFile(key, file, kind = "source") {
     const plugin = workspacePlugin(key);
     if (!plugin)
       return;
-    const next = Documents.select(documents, key, file, plugin.name, documentRevision(key));
+    const next = Documents.select(documents, key, file, plugin.name, documentRevision(key), kind);
     documents = next.state;
     editorPane.showDocument();
-    if (next.read)
-      loadDocument(plugin, file, next.read);
+    if (next.read) {
+      if (kind === "shell") {
+        const text = workspace.shellSource(file);
+        documents = Documents.settle(documents, next.read, {ok: typeof text === "string", value: text});
+      } else if (kind === "reference") {
+        readFile(key, file).then(result => { root.documents = Documents.settle(root.documents, next.read, result); });
+      } else {
+        loadDocument(plugin, file, next.read);
+      }
+    }
   }
 
   function refreshDocuments(affected) {
@@ -332,11 +380,26 @@ FloatingWindow {
       Layout.rightMargin: root.theme.marginL
       spacing: root.theme.marginL
 
-      Text {
-        text: root.title
-        color: root.theme.mOnSurface
-        font.pixelSize: 16 * root.scale
-        font.weight: root.theme.fontWeightSemiBold
+      RowLayout {
+        spacing: root.theme.marginS
+
+        Text {
+          objectName: "playgroundTitle"
+          text: root.title
+          color: root.theme.mOnSurface
+          font.pixelSize: 16 * root.scale
+          font.weight: root.theme.fontWeightSemiBold
+        }
+
+        Text {
+          objectName: "playgroundVersion"
+          text: WindowTitle.versionLabel(root.manifest)
+          visible: text.length > 0
+          color: root.theme.mOnSurfaceVariant
+          font.pixelSize: root.theme.fontSizeS
+          Accessible.role: Accessible.StaticText
+          Accessible.name: root.tr("editor.version", {version: root.manifest?.version ?? ""})
+        }
       }
 
       Flickable {
@@ -373,6 +436,7 @@ FloatingWindow {
             iconName: "plus"
             label: root.tr("editor.picker")
             rounded: true
+            enabled: root.workspaceReady
             onClicked: picker.open(root.installedPlugins(), root.workspacePlugins)
           }
         }
@@ -417,6 +481,16 @@ FloatingWindow {
       }
 
       WindowIconButton {
+        objectName: "playgroundMaximize"
+        theme: root.theme
+        visible: !root.fullscreen
+        iconName: root.maximized ? "copy" : "square"
+        label: root.tr(root.maximized ? "editor.restore" : "editor.maximize")
+        onClicked: root.maximized = !root.maximized
+      }
+
+      WindowIconButton {
+        objectName: "playgroundClose"
         theme: root.theme
         iconName: "x"
         label: root.tr("editor.close")
@@ -431,9 +505,13 @@ FloatingWindow {
     }
 
     RowLayout {
+      id: panes
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: 0
+      // Only the line's slot consumes space; the input overlaps both panes.
+      readonly property real paneWidth: Math.max(0, width - divider.implicitWidth)
+      readonly property real editorWidth: WorkspaceState.editorWidth(paneWidth, root.liveEditorShare ?? root.editorShare, root.scale)
 
       Workspace {
         id: workspace
@@ -443,17 +521,33 @@ FloatingWindow {
         previewEntries: root.previewEntries
         stagePreview: root.stagePreview
         previewCurrent: root.previewCurrent
+        inspectionData: root.inspectionData
         openedFile: root.openedFile
+        highlightLocation: editorPane.highlightLocation
+        selection: root.workspaceKeys
+        savedPositions: root.workspacePositions
+        onPositionCommitted: (id, position, area) => root.rememberPosition(id, position, area)
         onFileRequested: (key, file) => root.openFile(key, file)
         onFeedbackReady: (key, feedback) => root.previewFeedback(key, feedback)
         Layout.fillWidth: true
         Layout.fillHeight: true
       }
 
-      Rectangle {
+      PaneDivider {
+        id: divider
+        enabled: root.workspaceReady
         Layout.fillHeight: true
-        Layout.preferredWidth: root.theme.borderS
-        color: root.theme.mOutline
+        z: 1
+        theme: root.theme
+        movementPlane: panes
+        span: panes.paneWidth
+        share: span > 0 ? panes.editorWidth / span : 0
+        minimumX: span - WorkspaceState.editorWidth(span, 1, root.scale)
+        maximumX: span - WorkspaceState.editorWidth(span, 0, root.scale)
+        onMoved: x => { if (span > 0) root.liveEditorShare = (span - x) / span; }
+        onReleased: root.finishEditorResize()
+        onCanceled: root.liveEditorShare = null
+        onResetRequested: root.rememberEditorShare(null)
       }
 
       EditorPane {
@@ -466,14 +560,15 @@ FloatingWindow {
         libraryActions: root.libraryActions
         conflictActions: root.conflictActions
         detachedFeedback: root.detachedFeedback
-        tabs: root.documents.tabs
-        openedIndex: root.openedIndex
+        documentState: root.documents
         fileList: root.fileList
-        isDirty: tab => Drafts.dirty(root.draftState(tab.key), tab.file)
-        draftStatus: Drafts.status(root.openedDraft)
-        canApply: Drafts.canApply(root.openedDraft)
-        diagnostics: root.openedDraft.feedback?.errors ?? []
-        onTabRequested: (key, file) => root.openFile(key, file)
+        isDirty: tab => !tab.readOnly && Drafts.dirty(root.draftState(tab.key), tab.file)
+        draftStatus: root.openedFile?.readOnly ? "" : Drafts.status(root.openedDraft)
+        canApply: !root.openedFile?.readOnly && Drafts.canApply(root.openedDraft)
+        diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
+        partValues: (key, location, target) => workspace.partValues(key, location, target)
+        inspectionRevision: workspace.inspectionRevision
+        onTabRequested: (key, file, kind) => root.openFile(key, file, kind)
         onTabClosed: request => root.documents = Documents.close(root.documents, request)
         onTextEdited: (request, text) => root.editDocument(request, text)
         onApplyRequested: root.applyOpenDraft()
@@ -483,7 +578,7 @@ FloatingWindow {
         onNewFileRequested: file => root.changeFiles(file, false)
         onDeleteFileRequested: file => root.changeFiles(file, true)
         Layout.fillHeight: true
-        Layout.preferredWidth: Math.min(820 * root.scale, root.width * 820 / 1920)
+        Layout.preferredWidth: panes.editorWidth
       }
     }
   }

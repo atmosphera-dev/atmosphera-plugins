@@ -1,0 +1,62 @@
+{
+  "id": "playground-example-lock-keys",
+  "name": "Lock Keys",
+  "version": "1.0.1",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Caps, Num and Scroll Lock indicators.",
+  "tags": [
+    "Bar",
+    "Development"
+  ],
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "showCapsLock": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showNumLock": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showScrollLock": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "capsLockIcon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "numLockIcon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "scrollLockIcon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "hideWhenOff": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "showCapsLock": true,
+      "showNumLock": true,
+      "showScrollLock": true,
+      "capsLockIcon": "letter-c",
+      "numLockIcon": "letter-n",
+      "scrollLockIcon": "letter-s",
+      "hideWhenOff": false
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml"
+  }
+}

@@ -4,7 +4,10 @@ Install **Workspace** through Settings -> Plugins, then add it in Settings -> Ba
 
 Find **Workspace** in QML Playground to edit `BarWidget.qml` and `WorkspacePill.qml`. `Settings.qml` is the placement editor. The bar entry does not live-preview: its actions can switch real workspaces, focus or close windows, write Dock pins and launch desktop actions. Edit and Apply are still available.
 
-Not yet in this copy: hover-only app tiles can collapse while their context menu is open. The host does not expose the menu's open/dismiss lifecycle to plugins. Always-visible app tiles are unaffected.
+## Known issues
+
+- Hover-only app tiles can collapse while their context menu is open. The host does not expose the menu's open/dismiss lifecycle to plugins. Always-visible app tiles are unaffected by this collapse.
+- Like the built-in, this copy uses the grouped app tile's model snapshot as its presentation identity. Comparing that snapshot by reference can stop the right-click Pin menu from opening. The copy keeps the binding until it can be fixed together with the shell.
 
 ## Shell dependencies
 

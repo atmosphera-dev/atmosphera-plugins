@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Modules/Bar/Widgets/LockKeys.qml.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import qs.Commons
+import qs.Services.Keyboard
+import qs.Services.UI
+import qs.Widgets
+
+//test
+Item {
+  id: root
+
+  property ShellScreen screen
+  required property var pluginApi
+
+  readonly property var layout: pluginApi?.layoutFor(root)
+  readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
+  readonly property var widgetSettings: pluginApi.pluginSettings ?? ({})
+
+  readonly property string barPosition: layout?.barPosition ?? "none"
+  readonly property bool isVertical: layout?.barIsVertical ?? false
+  readonly property real capsuleHeight: layout?.capsuleHeight ?? 0
+
+  // Content dimensions for implicit sizing
+  readonly property real contentWidth: isVertical ? capsuleHeight : Math.round(iconLayout.implicitWidth + root.pluginApi.theme.margin2M)
+  readonly property real contentHeight: isVertical ? Math.round(iconLayout.implicitHeight + root.pluginApi.theme.margin2M) : capsuleHeight
+
+  readonly property bool hideWhenOff: (widgetSettings.hideWhenOff !== undefined) ? widgetSettings.hideWhenOff : (widgetMetadata.hideWhenOff !== undefined ? widgetMetadata.hideWhenOff : false)
+
+  readonly property string capsIcon: widgetSettings.capsLockIcon !== undefined ? widgetSettings.capsLockIcon : widgetMetadata.capsLockIcon
+  readonly property string numIcon: widgetSettings.numLockIcon !== undefined ? widgetSettings.numLockIcon : widgetMetadata.numLockIcon
+  readonly property string scrollIcon: widgetSettings.scrollLockIcon !== undefined ? widgetSettings.scrollLockIcon : widgetMetadata.scrollLockIcon
+  readonly property bool showCaps: (widgetSettings.showCapsLock !== undefined) ? widgetSettings.showCapsLock : widgetMetadata.showCapsLock
+  readonly property bool showNum: (widgetSettings.showNumLock !== undefined) ? widgetSettings.showNumLock : widgetMetadata.showNumLock
+  readonly property bool showScroll: (widgetSettings.showScrollLock !== undefined) ? widgetSettings.showScrollLock : widgetMetadata.showScrollLock
+
+  visible: !root.hideWhenOff || (root.showCaps && LockKeysService.capsLockOn) || (root.showNum && LockKeysService.numLockOn) || (root.showScroll && LockKeysService.scrollLockOn)
+
+  // Capture the mounted object's identity once; placements can share a screen.
+  property string samplingId: ""
+  Component.onCompleted: {
+    samplingId = "playground-example-lock-keys-bar:" + String(root);
+    LockKeysService.registerComponent(samplingId);
+  }
+  Component.onDestruction: {
+    if (samplingId)
+      LockKeysService.unregisterComponent(samplingId);
+  }
+
+  implicitHeight: contentHeight
+  implicitWidth: contentWidth
+
+  // Visual capsule centered in parent
+  Rectangle {
+    id: visualCapsule
+    anchors.centerIn: parent
+    color: root.pluginApi.theme.capsuleColor
+    width: root.contentWidth
+    height: root.contentHeight
+    radius: root.pluginApi.theme.radiusM
+    border.color: root.pluginApi.theme.capsuleBorderColor
+    border.width: root.layout?.capsuleBorderWidth ?? 0
+
+    Item {
+      id: iconLayout
+
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.verticalCenter: parent.verticalCenter
+      implicitHeight: rowLayout.visible ? rowLayout.implicitHeight : colLayout.implicitHeight
+      implicitWidth: rowLayout.visible ? rowLayout.implicitWidth : colLayout.implicitWidth
+
+      RowLayout {
+        id: rowLayout
+
+        spacing: 0
+        visible: !root.isVertical
+
+        AtmoIcon {
+          color: LockKeysService.capsLockOn ? root.pluginApi.theme.mTertiary : Qt.alpha(root.pluginApi.theme.mOnSurfaceVariant, 0.3)
+          icon: root.capsIcon
+          visible: root.showCaps && (!root.hideWhenOff || LockKeysService.capsLockOn)
+        }
+
+        AtmoIcon {
+          color: LockKeysService.numLockOn ? root.pluginApi.theme.mTertiary : Qt.alpha(root.pluginApi.theme.mOnSurfaceVariant, 0.3)
+          icon: root.numIcon
+          visible: root.showNum && (!root.hideWhenOff || LockKeysService.numLockOn)
+        }
+
+        AtmoIcon {
+          color: LockKeysService.scrollLockOn ? root.pluginApi.theme.mTertiary : Qt.alpha(root.pluginApi.theme.mOnSurfaceVariant, 0.3)
+          icon: root.scrollIcon
+          visible: root.showScroll && (!root.hideWhenOff || LockKeysService.scrollLockOn)
+        }
+      }
+
+      ColumnLayout {
+        id: colLayout
+
+        spacing: 0
+        visible: root.isVertical
+
+        AtmoIcon {
+          color: LockKeysService.capsLockOn ? root.pluginApi.theme.mTertiary : Qt.alpha(root.pluginApi.theme.mOnSurfaceVariant, 0.3)
+          icon: root.capsIcon
+          visible: root.showCaps && (!root.hideWhenOff || LockKeysService.capsLockOn)
+        }
+
+        AtmoIcon {
+          color: LockKeysService.numLockOn ? root.pluginApi.theme.mTertiary : Qt.alpha(root.pluginApi.theme.mOnSurfaceVariant, 0.3)
+          icon: root.numIcon
+          visible: root.showNum && (!root.hideWhenOff || LockKeysService.numLockOn)
+        }
+
+        AtmoIcon {
+          color: LockKeysService.scrollLockOn ? root.pluginApi.theme.mTertiary : Qt.alpha(root.pluginApi.theme.mOnSurfaceVariant, 0.3)
+          icon: root.scrollIcon
+          visible: root.showScroll && (!root.hideWhenOff || LockKeysService.scrollLockOn)
+        }
+      }
+    }
+  }
+
+  // MouseArea at root level for extended click area
+  MouseArea {
+    acceptedButtons: Qt.RightButton
+    anchors.fill: parent
+
+    onClicked: mouse => {
+      if (mouse.button === Qt.RightButton) {
+        root.pluginApi?.showContextMenu(root, []);
+      }
+    }
+  }
+}

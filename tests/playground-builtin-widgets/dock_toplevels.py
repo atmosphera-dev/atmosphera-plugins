@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 
-def observe_toplevels(profile, key, call, compositor, until, put_json, require):
+def observe_toplevels(profile, key, call, compositor, until, put_json, require, env):
     target = 'cohortDockToplevels'
     app_id = 'cmake-gui'
 
@@ -21,7 +21,7 @@ def observe_toplevels(profile, key, call, compositor, until, put_json, require):
     before = record('before', until(inventory, 'native Dock did not mount'))
     require(not before['present'] and not before['model'] and not before['tile'], f'witness already running: {before}')
     with (profile / 'dock-witness.log').open('w') as log:
-        app = subprocess.Popen(['cmake-gui'], stdout=log, stderr=subprocess.STDOUT)
+        app = subprocess.Popen(['cmake-gui'], stdout=log, stderr=subprocess.STDOUT, env=env)
         try:
             window = until(lambda: next((row for row in compositor('windows') if row['pid'] == app.pid), None),
                            'witness did not open a Wayland window')

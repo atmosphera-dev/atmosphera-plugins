@@ -1,11 +1,11 @@
 {
   "id": "niri-windows-map",
   "name": "Niri Windows Map",
-  "version": "1.0.33",
+  "version": "1.0.34",
   "author": "Atmosphera",
   "license": "GPL-3.0",
   "description": "Spatial overview map of niri windows and workspaces. Click tiles to focus, click rows to switch, or drag a window to move it.",
-  "minAtmospheraVersion": "0.14.0",
+  "minAtmospheraVersion": "0.15.1",
   "defaultEnabled": false,
   "tags": [
     "Panel",

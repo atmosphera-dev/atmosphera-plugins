@@ -55,14 +55,14 @@
     target: "builtinCalendar"
 
     function focusBarClock(key: string): bool {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
-      if (!item?.visible) return false;
+      const item = examplesFixture.mountedBarWidget(key);
+      if (!item) return false;
       item.forceActiveFocus(Qt.TabFocusReason);
       return true;
     }
 
     function barKeyboard(key: string): string {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      const item = examplesFixture.configuredBarItem("plugin:" + key, "right");
       if (!item) return "null";
       const outline = item.background?.border;
       const win = item.Window.window;
@@ -73,7 +73,7 @@
     }
 
     function pressBarClock(key: string): bool {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      const item = examplesFixture.configuredBarItem("plugin:" + key, "right");
       if (!item || item.Accessible.role !== Accessible.Button) return false;
       item.Accessible.pressAction();
       return true;
@@ -98,7 +98,13 @@
       const row = picker?.searchText === "calendar" && examplesFixture.find(popup?.contentItem, item => item.rowData?.key === widget);
       const item = name === "picker" ? combo : name === "row" ? row
         : name === "add" && picker?.currentKey === widget ? editorFixture.find(section, "fixtureBarAdd") : null;
-      return JSON.stringify(item?.enabled ? builtinCalendarFixture.center(win, item) : null);
+      return motionProbe.state([[name, item]], name);
+    }
+
+    function clickState(role: string, name: string, detail: string): string {
+      if (role === "placement") return barControl(detail, name);
+      const names = ["previous", "today", "next"];
+      return motionProbe.state(names.map(id => [id, monthControl(detail, id)]), name, null, true);
     }
 
     function editState(key: string): string {
@@ -111,19 +117,34 @@
         draft: win?.draftState(key), appliedDirectory: editorFixture.engine().appliedDirectory(key)});
     }
 
-    function libraryControl(key: string, commit: string, name: string): string {
+    function libraryState(): string {
       const win = editorFixture.window();
-      const drawer = editorFixture.find(win?.contentItem, "playgroundLibraryDrawer");
-      const card = editorFixture.find(drawer, "libraryCard:" + key);
-      const version = editorFixture.find(card, "libraryVersion:" + commit);
-      const item = name === "button" ? editorFixture.find(win?.contentItem, "playgroundLibraryButton")
-        : name === "version" ? version : name === "restore" ? editorFixture.find(version, "libraryRestore") : null;
-      return JSON.stringify(item?.enabled ? builtinCalendarFixture.center(win, item) : null);
+      const pane = editorFixture.find(win?.contentItem, "playgroundEditorPane");
+      const drawer = editorFixture.find(pane, "playgroundLibraryDrawer");
+      return JSON.stringify({open: !!pane?.libraryOpen, visible: !!drawer?.visible});
+    }
+
+    function focusLibraryControl(key: string, commit: string, name: string): bool {
+      const win = editorFixture.window();
+      let item;
+      if (name === "button") {
+        item = editorFixture.find(win?.contentItem, "playgroundLibraryButton");
+      } else {
+        const drawer = editorFixture.find(win?.contentItem, "playgroundLibraryDrawer");
+        if (!drawer?.visible) return false;
+        const card = editorFixture.find(drawer, "libraryCard:" + key);
+        const version = editorFixture.find(card, "libraryVersion:" + commit);
+        item = name === "version" ? version?.children.find(child => child.activeFocusOnTab)
+          : name === "restore" ? editorFixture.find(version, "libraryRestore") : null;
+      }
+      if (!item?.enabled || !builtinCalendarFixture.center(win, item)) return false;
+      item.forceActiveFocus(Qt.TabFocusReason);
+      return item.activeFocus;
     }
 
     function barClocks(key: string): string {
       return JSON.stringify(["Clock", "plugin:" + key].map(id => {
-        const clock = BarService.getWidgetWithMetadata(id, Quickshell.screens[0]?.name)?.instance;
+        const clock = examplesFixture.configuredBarItem(id, id.startsWith("plugin:") ? "right" : "left");
         return clock?.visible ? {width: clock.contentWidth, height: clock.contentHeight,
           vertical: clock.isBarVertical, texts: examplesFixture.values(clock, "text")} : null;
       }));
@@ -171,18 +192,22 @@
       const panel = PanelService.getPanel("clockPanel", screen, false);
       if (!panel) return false;
       if (panel.isPanelOpen !== open)
-        panel.toggle(BarService.getWidgetWithMetadata("Clock", screen.name)?.instance);
+        panel.toggle(examplesFixture.configuredBarItem("Clock", "left", screen.name));
       return true;
     }
 
-    function monthButton(key: string, control: string): string {
+    function monthControl(key, control) {
       const icons = {previous: CalendarCommons.Icon.chevronLeft, today: CalendarCommons.Icon.calendar, next: CalendarCommons.Icon.chevronRight};
-      if (!["previous", "today", "next"].includes(control)) return "null";
-      const button = examplesFixture.find(builtinCalendarFixture.monthCard(key), item =>
+      return examplesFixture.find(builtinCalendarFixture.monthCard(key), item =>
         item.visible && item.enabled && item.icon === icons[control] && typeof item.clicked === "function");
+    }
+
+    function monthButton(key: string, control: string): string {
+      const button = monthControl(key, control);
       if (!button) return "null";
       const local = button.mapToGlobal(button.width / 2, button.height / 2);
-      return JSON.stringify({icon: button.icon, hovering: button.hovering,
+      const area = examplesFixture.find(button, child => child.acceptedButtons !== undefined && child.pressed !== undefined);
+      return JSON.stringify({icon: button.icon, hovering: button.hovering, pressed: area?.pressed ?? null,
         point: [Math.round(local.x), Math.round(local.y)]});
     }
 

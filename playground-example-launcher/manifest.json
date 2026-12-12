@@ -1,0 +1,62 @@
+{
+  "id": "playground-example-launcher",
+  "name": "Launcher",
+  "author": "Atmosphera",
+  "description": "Open the application launcher from a customizable bar button.",
+  "license": "GPL-3.0",
+  "version": "1.0.2",
+  "tags": [
+    "Bar",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "useDistroLogo": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "icon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "customIconPath": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "colorizeSystemIcon": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "colorizeSystemText": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "enableColorization": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "iconColor": {
+          "type": "String",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "useDistroLogo": false,
+      "icon": "rocket",
+      "customIconPath": "",
+      "colorizeSystemIcon": "none",
+      "colorizeSystemText": "none",
+      "enableColorization": false,
+      "iconColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "Settings.qml"
+  }
+}

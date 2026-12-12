@@ -1,12 +1,62 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from generate_service_effects import service_effects
+from generate_service_effects import function_receipts, include_singleton_inventory, service_effects, source_paths, supported_release_refs
+
+
+class FunctionReceiptTests(unittest.TestCase):
+    def test_function_receipts(self):
+        functions, reflections = function_receipts({
+            "Services/Demo.qml": '''import QtQuick
+Item {
+    property int count: 1
+    function read() { return count }
+    function bump() { ++count }
+    function stamp() { console.log(count) }
+}''',
+            "Services/Danger.js": "function factory() { return new Proxy({}, {}) }",
+        })
+        self.assertEqual(functions, {"Services/Demo.qml": {"2:1.read": "reads", "2:1.bump": "changes"}})
+        self.assertEqual(reflections, {"Services/Demo.qml": True, "Services/Danger.js": False})
+
+    def test_source_paths(self):
+        self.assertEqual(source_paths(b"A.qml\0a b.js\0x.png\0", (".qml", ".js")), ["A.qml", "a b.js"])
 
 
 class ServiceEffectsTests(unittest.TestCase):
+    def test_inventory_unions_supported_sources_without_replacing_effects(self):
+        pure_singleton = "pragma Singleton\nimport QtQuick\nQtObject { function read() { return 1; } }"
+        pin = {
+            "Commons/Example.qml": pure_singleton,
+            "Services/Test/Other.qml": pure_singleton,
+            "Services/Test/Regular.qml": pure_singleton.removeprefix("pragma Singleton\n"),
+        }
+        floor = {"Services/Test/Retired.qml": pure_singleton}
+        middle = {"Services/Test/Intermediate.qml": pure_singleton, "Services/Test/Other.qml": pure_singleton}
+        services = {"qs.Services.Test": {"Other": ["put"]}}
+        include_singleton_inventory(services, (pin, floor, middle))
+        self.assertEqual(services, {
+            "qs.Commons": {"Example": []},
+            "qs.Services.Test": {"Other": ["put"], "Retired": [], "Intermediate": []},
+        })
+
+    def test_supported_releases_start_at_floor_and_use_only_matching_release_tags(self):
+        tags = b"v0.10.0\nv0.9.3\nv0.9.2\nv0.9.3-rc1\nv0.9.1\nv99.1.0\n"
+        git = Mock(side_effect=[b"false\n", tags, b"0.10.0\n", b"0.9.3\n", b"0.9.2\n", b"fork\n"])
+        self.assertEqual(supported_release_refs(git, "pin", "0.9.2"), [
+            "refs/tags/v0.9.2", "refs/tags/v0.9.3", "refs/tags/v0.10.0",
+        ])
+        self.assertEqual(git.call_args_list[1].args, ("tag", "--merged", "pin", "--list", "v*"))
+
+    def test_incomplete_release_history_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "release tags"):
+            supported_release_refs(Mock(return_value=b"true\n"), "pin", "0.14.0")
+        with self.assertRaisesRegex(ValueError, "required Atmosphera release v0.14.0"):
+            supported_release_refs(Mock(side_effect=[b"false\n", b"v0.13.0\n"]), "pin", "0.14.0")
+
     def test_returned_methods_track_closure_helpers_and_receiver_identity(self):
         sources = {"Services/Test/Example.qml": '''pragma Singleton
 import QtQuick
