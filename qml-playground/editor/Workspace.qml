@@ -149,7 +149,7 @@ Rectangle {
     const roles = Object.keys(staged.admissions).filter(role => staged.admissions[role].admitted);
     const needsInputs = plugin.kind !== "file" && roles.length > 0;
     const inputs = needsInputs ? previewInputs(key, outputName, roles) : Promise.resolve(null);
-    inputs.then(values => {
+    const delivery = inputs.then(values => {
       if (!root.stageCurrent(plugin, liveTickets, ticket, staged))
         return;
       if (needsInputs && values === null)
@@ -163,7 +163,8 @@ Rectangle {
           item.refuse(staged.generation);
       }
       root.refreshFeedback(key);
-    }).finally(hold.finish);
+    });
+    Preview.always(delivery, hold.finish);
   }
 
   function refreshFeedback(key) {
