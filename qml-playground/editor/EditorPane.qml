@@ -269,8 +269,19 @@ Item {
     const current = root.libraryStatus(key).conflict;
     if (!current)
       return;
+    if (current.kind === "file" && current.waiting) {
+      root.conflictActions.resume(key, current.incomingTip, root.detachedFeedback).then(result => {
+        if (result.ok && root.libraryStatus(key).conflict?.incomingTip === current.incomingTip)
+          root.showConflict(key, name, current);
+      });
+      return;
+    }
+    root.showConflict(key, name, current);
+  }
+
+  function showConflict(key, name, current) {
     root.resetDrawer();
-    const editor = ConflictSessions.open(root.conflictEditors, {key, name, tip: current.incomingTip},
+    const editor = ConflictSessions.open(root.conflictEditors, {key, name, tip: current.incomingTip, kind: current.kind},
       session => conflictEditor.createObject(body, {session}));
     root.activeConflict = editor;
     editor?.forceActiveFocus(Qt.OtherFocusReason);

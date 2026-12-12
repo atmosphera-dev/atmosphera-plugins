@@ -145,6 +145,22 @@ TestCase {
     }));
   }
 
+  function test_inspectPersistedConflictUsesPinnedBase() {
+    const f = fixture();
+    const store = f.open();
+    f.state.disk = "outside";
+    const parts = [{mine: "draft", base: "original", incoming: "outside"}];
+    f.state.mergeInputs = ["draft", "original", "outside"];
+    f.state.mergeResult = {clean: false, parts};
+    settled(store.write("draft").then(() => store.disk()).then(snapshot => store.capture(snapshot).then(change =>
+      store.syncConflict(snapshot, change).then(receipt => {
+        const choices = {selected: [[0, "mine"]]};
+        return store.writeConflict(Object.assign({}, receipt, {choices})).then(() => f.open().readConflict()).then(saved =>
+          f.open().inspectConflict(saved, change.draft, snapshot.content)).then(file =>
+            compare(file, {mine: "draft", incoming: "outside", parts, choices}));
+      }))));
+  }
+
   function test_clashPinsLegacyBaseAndKeepsDraft() {
     const f = fixture();
     const base = f.state.head;
@@ -232,6 +248,27 @@ TestCase {
         compare(change.kind, data.disk === "original" ? "unchanged" : "outside");
         compare(change.clash, data.disk === "outside" && !data.landed);
         return reopened.accepted().then(version => compare(version.content, data.disk));
+      });
+    }));
+  }
+
+  function test_conflictReceiptSurvivesReopenAndRejectsNewDiskIdentity() {
+    const f = fixture();
+    const store = f.open();
+    const draft = {id: "23", generation: 4, base: f.state.head, changes: {[f.item.name]: "draft"}};
+    const firstDisk = {path: f.item.path, hash: "outside"};
+    const choice = {selected: [[1, "mine"]], edits: [[1, [["mine", "local change"]]]]};
+    settled(store.syncConflict(firstDisk, {draft, clash: true}).then(first => {
+      compare(FileDrafts.conflictStatus(first, f.item.name).files, [f.item.name]);
+      verify(FileDrafts.matchesConflict(first, firstDisk, draft));
+      return store.writeConflict(Object.assign({}, first, {waiting: true, choices: choice}));
+    }).then(() => f.open().syncConflict(firstDisk, {draft, clash: true})).then(waiting => {
+      verify(waiting.waiting);
+      compare(waiting.choices, choice);
+      return f.open().syncConflict({path: f.item.path, hash: "different"}, {draft, clash: true}).then(renewed => {
+        verify(renewed.tip !== waiting.tip);
+        verify(renewed.renewed);
+        compare(renewed.choices, undefined);
       });
     }));
   }

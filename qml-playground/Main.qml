@@ -66,6 +66,7 @@ Item {
       libraryStatus: key => engine.libraryStatus(key)
       conflictActions: ({
           inspect: (key, tip, file) => engine.conflictFile(key, file, tip),
+          saveChoices: (key, tip, file, choices) => engine.saveFileConflictChoices(key, tip, file, choices),
           resolve: (key, tip, file, text, notify) => engine.resolveFile(key, file, text, notify, tip),
           finish: (key, tip, notify) => engine.completeMerge(key, notify, tip),
           cancel: (key, tip, notify) => engine.abortMerge(key, notify, tip),

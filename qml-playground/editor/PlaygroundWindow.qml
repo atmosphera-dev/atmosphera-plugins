@@ -486,7 +486,7 @@ FloatingWindow {
               leadingIcon: modelData.kind === "file" ? "file" : ""
               pathTooltip: modelData.kind === "file" ? modelData.path : ""
               current: (editorPane.conflictKey || root.openedFile?.key) === modelData.pluginId
-              waitingUpdate: modelData.kind !== "file" && !!root.libraryStatus(modelData.pluginId).conflict
+              waitingUpdate: !!root.libraryStatus(modelData.pluginId).conflict
               removeLabel: root.tr("editor.remove", {plugin: label})
               waitingLabel: root.tr("library.waiting-detail")
               onRemoved: root.removePlugin(modelData.pluginId)

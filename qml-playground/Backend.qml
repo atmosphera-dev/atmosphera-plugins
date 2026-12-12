@@ -42,6 +42,7 @@ Item {
   readonly property var _fileDraftWrites: new Map()
   readonly property var _fileChecks: new Set()
   property var _diskStates: ({})
+  property var _fileConflicts: ({})
   property var _alerts: ({})
   property var _draftAlerts: ({})
   property int _draftConflictSequence: 0
@@ -204,6 +205,8 @@ Item {
       if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
         root._persist();
       root.checkOpenFiles();
+      for (const item of root.knownFiles.filter(item => !root.workspaceKeys.includes(item.key)))
+        root._queueFile(item, store => store.readConflict().then(receipt => root._setFileConflict(item, receipt)));
       root.ready = true;
       root._drainAll();
     }, error => {
@@ -334,26 +337,37 @@ Item {
     return store.disk(path => {
       root._rearmFile(key, path);
       resolved = true;
-    }).then(snapshot =>
-      store.recoverWrite(snapshot).then(written => store.capture(snapshot).then(change => {
-        const state = {clash: change.clash, missing: change.kind === "missing", error: "", path: snapshot.path, hash: snapshot.hash};
-        const changed = root._setDiskState(key, state);
-        if (written || change.kind === "outside" || change.replaced)
-          root._finishFileVersionChange(key, {ok: true}, true, true);
-        else if (changed)
-          root.historyChanged(key);
-        return {snapshot, change, written};
-      }))).catch(error => {
+    }).catch(error => {
       if (!resolved)
         root._rearmFile(key, "");
       if (root._setDiskState(key, Object.assign({}, root._diskStates[key], {error: error.message, missing: false})))
         root.historyChanged(key);
       throw error;
-    });
+    }).then(snapshot =>
+      store.recoverWrite(snapshot).then(written => store.capture(snapshot).then(change =>
+        store.syncConflict(snapshot, change).then(receipt => {
+          const state = {clash: change.clash, missing: change.kind === "missing", error: "",
+            path: snapshot.path, hash: snapshot.hash};
+          const changed = root._setDiskState(key, state);
+          root._setFileConflict(item, receipt);
+          if (written || change.kind === "outside" || change.replaced)
+            root._finishFileVersionChange(key, {ok: true}, true, true);
+          else if (changed)
+            root.historyChanged(key);
+          return {snapshot, change, written, receipt};
+        }))));
   }
 
   function fileWriteBlock(key) {
     return _diskStates[key]?.clash ? _tr("editor.file-resolve-first") : "";
+  }
+
+  function _setFileConflict(item, receipt) {
+    const status = FileDrafts.conflictStatus(receipt, item.name);
+    if (JSON.stringify(_fileConflicts[item.key] ?? null) === JSON.stringify(status))
+      return;
+    _fileConflicts = Object.assign({}, _fileConflicts, {[item.key]: status});
+    historyChanged(item.key);
   }
 
   function openFileItem(item) {
@@ -422,7 +436,11 @@ Item {
         const touched = root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: result.clash}));
         if (touched)
           root.historyChanged(key);
-        return result;
+        const disk = root._diskStates[key];
+        return disk.path ? store.syncConflict(disk, result).then(receipt => {
+          root._setFileConflict(item, receipt);
+          return result;
+        }) : result;
       });
     });
     _fileDraftWrites.set(key, write);
@@ -811,7 +829,8 @@ Item {
   function libraryStatus(key) {
     if (_fileItem(key))
       return {forked: _fileHistory.has(key), serving: true, enabled: true, busy: false,
-        cleanup: false, paused: false, conflict: null, writeBlocked: !!root.fileWriteBlock(key)};
+        cleanup: false, paused: false, conflict: _fileConflicts[key] ?? null,
+        writeBlocked: !!root.fileWriteBlock(key)};
     const selected = _selection[key];
     return {forked: !!selected, serving: !!selected && _serves(key, selected),
       enabled: Registry.isPluginEnabled(key), busy: !!busyPlugins[key],
@@ -1478,8 +1497,9 @@ Item {
     return _operateFile(key, (store, repo, item) => root._captureFile(store, item).then(({snapshot}) => {
       if (snapshot.content === null)
         throw new Error("Expected a regular file");
-      return store.acceptForgotten(snapshot).then(repo.forget).then(() => {
+      return store.acceptForgotten(snapshot).then(repo.forget).then(() => store.writeConflict(null)).then(() => {
         root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: false}));
+        root._setFileConflict(item, null);
       });
     }))
       .then(result => root._finishFileVersionChange(key, result, false, true));
@@ -1620,7 +1640,34 @@ Item {
     return current;
   }
 
+  function _fileConflictAction(key, tip, waiting, action) {
+    return _operateFile(key, (store, repo, item) => root._captureFile(store, item).then(state => {
+      const {receipt} = state;
+      if (!receipt || receipt.tip !== tip || receipt.waiting !== waiting || receipt.disk === null)
+        throw new Error(root._tr("conflict.disk-changed"));
+      return action(store, repo, item, state);
+    }));
+  }
+
+  function _updateFileConflict(store, item, receipt) {
+    return store.writeConflict(receipt).then(() => root._setFileConflict(item, receipt));
+  }
+
+  function saveFileConflictChoices(key, tip, rel, choices) {
+    return _fileConflictAction(key, tip, false, (store, repo, item, {receipt}) => {
+      if (rel !== item.name || receipt.resolved !== undefined)
+        throw new Error(root._tr("errors.not-conflicted"));
+      return store.writeConflict(Object.assign({}, receipt, {choices}));
+    });
+  }
+
   function conflictFile(key, rel, tip) {
+    if (_fileItem(key))
+      return _fileConflictAction(key, tip, false, (store, repo, item, {snapshot, change, receipt}) => {
+        if (rel !== item.name || receipt.resolved !== undefined)
+          throw new Error(root._tr("errors.not-conflicted"));
+        return store.inspectConflict(receipt, change.draft, snapshot.content);
+      });
     return _operation(key, repo => {
       if (root._routesDraftConflict(key, tip)) {
         const current = root._activeDraftConflict(key, rel, tip);
@@ -1644,6 +1691,12 @@ Item {
   }
 
   function resolveFile(key, rel, text, notify, tip) {
+    if (_fileItem(key))
+      return _fileConflictAction(key, tip, false, (store, repo, item, {receipt}) => {
+        if (rel !== item.name || typeof text !== "string")
+          throw new Error(root._tr("errors.not-conflicted"));
+        return root._updateFileConflict(store, item, Object.assign({}, receipt, {resolved: text})).then(() => []);
+      });
     return _operation(key, repo => {
       if (root._routesDraftConflict(key, tip))
         return root._resolveDraftConflict(key, repo, root._activeDraftConflict(key, rel, tip), rel, text);
@@ -1672,6 +1725,16 @@ Item {
   }
 
   function completeMerge(key, notify, tip) {
+    if (_fileItem(key))
+      return _fileConflictAction(key, tip, false, (store, repo, item, {snapshot, change, receipt}) => {
+        if (typeof receipt.resolved !== "string")
+          throw new Error(root._tr("errors.unresolved"));
+        return repo.prepareSave(receipt.resolved).then(candidate => store.publish(snapshot, candidate, receipt.resolved, change.draft))
+          .then(() => root._updateFileConflict(store, item, null)).then(() => {
+            root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: false}));
+            root._finishFileVersionChange(key, {ok: true}, true, true);
+          });
+      });
     return _operation(key, repo => {
       if (root._routesDraftConflict(key, tip))
         return root._completeDraftConflict(key, repo, root._activeDraftConflict(key, undefined, tip));
@@ -1694,6 +1757,9 @@ Item {
   }
 
   function abortMerge(key, notify, tip) {
+    if (_fileItem(key))
+      return _fileConflictAction(key, tip, false, (store, repo, item, {receipt}) =>
+        root._updateFileConflict(store, item, Object.assign({}, receipt, {waiting: true})));
     return _operation(key, repo => {
       if (root._routesDraftConflict(key, tip))
         return root._abortDraftConflict(key, tip);
@@ -1707,6 +1773,9 @@ Item {
   }
 
   function resumeMerge(key, notify, tip) {
+    if (_fileItem(key))
+      return _fileConflictAction(key, tip, true, (store, repo, item, {receipt}) =>
+        root._updateFileConflict(store, item, Object.assign({}, receipt, {waiting: false})));
     return _operation(key, repo => {
       root._activeFork(key);
       const current = root._gitConflict(key);

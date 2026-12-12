@@ -31,6 +31,15 @@ function mergedText(merge) {
   return merge.clean ? merge.parts.map(part => part.text).join("") : null;
 }
 
+function matchesConflict(receipt, disk, draft) {
+  return receipt?.path === disk.path && receipt.disk === disk.hash && sameDraft(receipt.draft, draft);
+}
+
+function conflictStatus(receipt, file) {
+  return receipt ? {kind: "file", incomingTip: receipt.tip, waiting: receipt.waiting,
+    renewed: receipt.renewed, missing: receipt.disk === null, files: receipt.resolved === undefined ? [file] : []} : null;
+}
+
 function open(fs, dataDir, item, placement, repo, mergeText) {
   const folder = dataDir + "/files/" + item.key;
 
@@ -208,5 +217,31 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
     });
   }
 
-  return {recover, clear, disk, accepted, acceptForgotten, document, capture, write, stage, recoverWrite, publish};
+  function readConflict() { return read("disk-conflict"); }
+  function writeConflict(receipt) { return persist("disk-conflict", receipt); }
+
+  function syncConflict(snapshot, {draft, clash}) {
+    return readConflict().then(previous => {
+      if (!clash)
+        return previous ? writeConflict(null).then(() => null) : null;
+      if (matchesConflict(previous, snapshot, draft))
+        return previous;
+      const renewed = !!previous && (previous.path !== snapshot.path || previous.disk !== snapshot.hash || previous.renewed);
+      const identity = {base: draft.base, id: draft.id, generation: draft.generation};
+      return nextSequence().then(sequence => {
+        const receipt = {tip: "disk-" + sequence, base: draft.base, draft: identity, path: snapshot.path,
+          disk: snapshot.hash, waiting: !!previous || snapshot.hash === null, renewed};
+        return writeConflict(receipt).then(() => receipt);
+      });
+    });
+  }
+
+  function inspectConflict(receipt, draft, incoming) {
+    const mine = draft.changes[item.name];
+    return accepted().then(current => baseSnapshot(receipt.base, current)).then(base =>
+      mergeText([mine, base.content, incoming])).then(({parts}) => ({mine, incoming, parts, choices: receipt.choices}));
+  }
+
+  return {recover, clear, disk, accepted, acceptForgotten, document, capture, write, stage, recoverWrite, publish,
+    readConflict, writeConflict, syncConflict, inspectConflict};
 }

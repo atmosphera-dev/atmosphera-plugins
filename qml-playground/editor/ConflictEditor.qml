@@ -17,6 +17,7 @@ FocusScope {
   required property Item footerSeat
   signal dismissed()
   readonly property var current: status?.conflict?.incomingTip === session?.tip ? status?.conflict : null
+  readonly property bool diskConflict: session.kind === "file"
   readonly property var files: current?.files ?? []
   readonly property real uiScale: theme.uiScaleRatio
   readonly property color mineTint: theme.mPrimary
@@ -53,12 +54,16 @@ FocusScope {
       if (!life.valid || root.fileRequest !== ticket || root.session !== ticket.session || !root.current)
         return;
       if (!receipt.ok) {
-        root.feedback = "conflict.read-failed";
+        root.feedback = root.wording("read-failed");
         return;
       }
       root.draft = Drafts.draft(receipt.value);
       root.drafts.set(file, root.draft);
     });
+  }
+
+  function wording(key) {
+    return "conflict." + (root.diskConflict ? "disk-" : "") + key;
   }
 
   function run(action, failure, closes, file, text) {
@@ -92,13 +97,30 @@ FocusScope {
 
   function resolve(text) {
     if (root.idle && root.fileRequest && text !== undefined)
-      root.run("resolve", "conflict.save-failed", false, root.fileRequest.file, text);
+      root.run("resolve", root.wording("save-failed"), false, root.fileRequest.file, text);
+  }
+
+  function saveChoices() {
+    if (!root.diskConflict || !root.fileRequest)
+      return;
+    const life = root.lifetime;
+    const file = root.fileRequest;
+    root.actions.saveChoices(root.session.key, root.session.tip, file.file, Drafts.choices(root.draft)).then(result => {
+      if (life.valid && file === root.fileRequest && !result.ok)
+        root.feedback = root.wording("save-failed");
+    });
   }
 
   function choose(index, side) {
     root.draft.choices.set(index, side);
     ++root.changeSerial;
+    root.saveChoices();
     root.resolve(Drafts.resolution(root.draft));
+  }
+
+  function editChoice(index, side, value) {
+    Drafts.edit(root.draft, index, side, value);
+    root.saveChoices();
   }
 
   function finish() {
@@ -106,7 +128,7 @@ FocusScope {
       root.feedback = "conflict.incomplete";
       return;
     }
-    root.run("finish", "conflict.finish-failed", true);
+    root.run("finish", root.wording("finish-failed"), true);
   }
 
   function dispose() {
@@ -214,7 +236,7 @@ FocusScope {
               id: title
               Layout.fillWidth: true
               objectName: "conflictBannerTitle"
-              text: root.tr("conflict.title", {plugin: root.session?.name ?? ""})
+              text: root.tr(root.wording("title"), {plugin: root.session?.name ?? ""})
               textFormat: Text.PlainText
               elide: Text.ElideRight
               color: root.theme.mOnSurface
@@ -224,7 +246,7 @@ FocusScope {
 
             Text {
               Layout.fillWidth: true
-              text: root.tr(root.current?.waiting ? "library.waiting-detail" : "conflict.detail")
+              text: root.tr(!root.diskConflict && root.current?.waiting ? "library.waiting-detail" : root.wording("detail"))
               wrapMode: Text.Wrap
               color: root.theme.mOnSurfaceVariant
               font.pixelSize: 13 * root.uiScale
@@ -258,7 +280,7 @@ FocusScope {
               compact: true
               outlined: true
               ink: root.theme.mOnSurface
-              text: root.tr("conflict.take-incoming")
+              text: root.tr(root.wording("take-incoming"))
               enabled: root.idle
               onClicked: root.resolve(Drafts.wholeIncoming(root.draft.file))
             }
@@ -282,7 +304,7 @@ FocusScope {
               compact: true
               text: root.tr("library.resume")
               enabled: !root.working && !root.status?.busy
-              onClicked: root.run("resume", "conflict.resume-failed", false)
+              onClicked: root.run("resume", root.wording("resume-failed"), false)
             }
           }
         }
@@ -339,13 +361,13 @@ FocusScope {
                 Layout.fillWidth: true
                 theme: root.theme
                 tr: root.tr
-                heading: modelData === "text" ? "" : root.tr(mine ? "conflict.yours" : "conflict.incoming")
+                heading: modelData === "text" ? "" : root.tr(mine ? "conflict.yours" : root.wording("incoming"))
                 source: region.fileDraft ? Drafts.content(region.fileDraft, region.index, modelData) : ""
                 tint: mine ? root.mineTint : root.incomingTint
                 chosen: root.changeSerial >= 0 && region.fileDraft?.choices.get(region.index) === modelData
                 available: root.idle
                 onUsed: root.choose(region.index, modelData)
-                onEdited: value => Drafts.edit(region.fileDraft, region.index, modelData, value)
+                onEdited: value => root.editChoice(region.index, modelData, value)
               }
             }
           }
@@ -368,7 +390,7 @@ FocusScope {
       Layout.fillWidth: true
       visible: !!root.feedback || (!root.current && !root.working)
       objectName: "conflictFeedback"
-      text: visible ? root.tr(root.feedback || "conflict.changed") : ""
+      text: visible ? root.tr(root.feedback || root.wording("changed")) : ""
       wrapMode: Text.WordWrap
       color: root.theme.mError
       font.pixelSize: root.theme.fontSizeS
@@ -382,7 +404,7 @@ FocusScope {
         Layout.fillWidth: true
         objectName: "conflictFileCount"
         text: !root.current ? "" : root.current.waiting
-          ? root.tr("library.waiting", {version: root.current.upstreamVersion})
+          ? root.tr(root.diskConflict ? "library.disk-waiting" : "library.waiting", {version: root.current.upstreamVersion})
           : root.tr(root.countKey, {count: root.files.length})
         elide: Text.ElideRight
         color: root.theme.mOnSurfaceVariant
@@ -396,7 +418,7 @@ FocusScope {
         ink: root.theme.mOnSurface
         text: root.tr("actions.cancel")
         enabled: !root.working && !root.status?.busy
-        onClicked: root.idle ? root.run("cancel", "conflict.cancel-failed", true) : root.dismissed()
+        onClicked: root.idle ? root.run("cancel", root.wording("cancel-failed"), true) : root.dismissed()
       }
 
       EditorAction {
@@ -405,7 +427,7 @@ FocusScope {
         emphasized: true
         visible: !!root.current && !root.current.waiting
         text: root.tr("conflict.finish")
-        enabled: root.idle
+        enabled: root.idle && !root.status?.readFailed
         onClicked: root.finish()
       }
     }
