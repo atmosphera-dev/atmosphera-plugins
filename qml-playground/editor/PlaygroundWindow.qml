@@ -312,8 +312,19 @@ FloatingWindow {
   }
 
   function showFileWriteConflict(key, name, tip) {
+    const owner = workspacePlugin(key);
+    const request = openedFile?.request;
+    if (owner && Documents.allowsWriteConflict(openedFile, key, request, !visible || picker.visible || !editorPane.documentUnobstructed))
+      Qt.callLater(root.finishFileWriteConflict, owner, request, name, tip);
+  }
+
+  function finishFileWriteConflict(owner, request, name, tip) {
+    const key = owner.pluginId;
+    if (workspacePlugin(key) !== owner
+        || !Documents.allowsWriteConflict(openedFile, key, request, !visible || picker.visible || !editorPane.documentUnobstructed))
+      return;
     const conflict = libraryStatus(key).conflict;
-    if (visible && conflict?.incomingTip === tip && !conflict.waiting)
+    if (conflict?.kind === "file" && conflict.incomingTip === tip && !conflict.waiting)
       editorPane.openConflict(key, name);
   }
 

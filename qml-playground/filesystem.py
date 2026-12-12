@@ -186,6 +186,7 @@ def at_stat(parent, name):
 
 
 def inspect_user_exchange(target, proof, cleanup=None):
+    missing = None if cleanup is None else {"outcome": "missing"}
     name = proof["directory"]
     if (len(name) != 44 or not name.startswith(".playground-")
             or any(char not in "0123456789abcdef" for char in name[12:])):
@@ -193,13 +194,13 @@ def inspect_user_exchange(target, proof, cleanup=None):
     try:
         scratch = open_user_parent(target.parent / name)
     except (FileNotFoundError, NotADirectoryError):
-        return None
+        return missing
     try:
         if inode_identity(os.fstat(scratch)) != proof["owner"]:
-            return None
+            return missing
         info = at_stat(scratch, "file")
         if info is None or inode_identity(info) == proof["staged"]:
-            return None
+            return missing
         # The private slot contains a different inode: the exchange ran,
         # independently of whether the staged inode is still at the live path.
         os.fsync(scratch)
@@ -207,20 +208,30 @@ def inspect_user_exchange(target, proof, cleanup=None):
         path = str(target.parent / name / "file")
         content = None
         if stat.S_ISREG(info.st_mode):
+            raw = read_user_bytes(scratch, "file")
+            if raw is None:
+                return missing
             try:
-                content = read_user_bytes(scratch, "file").decode("utf-8")
+                content = raw.decode("utf-8")
             except UnicodeDecodeError:
                 pass
         if content is None:
+            if cleanup is not None:
+                return {"outcome": "retained", "path": path}
             return {"kind": "non-text", "path": path}
         result = {"kind": "text", "path": path, "content": content,
                   "hash": file_digest(content.encode("utf-8")), "inode": inode_identity(info)}
-        if cleanup == {key: result[key] for key in ("hash", "inode")}:
-            os.unlink("file", dir_fd=scratch)
-            os.fsync(scratch)
-            (target.parent / name).rmdir()
-            sync_dir(target.parent)
-        return result
+        if cleanup is None:
+            return result
+        if cleanup != {key: result[key] for key in ("hash", "inode")}:
+            return {"outcome": "retained", "path": path}
+        # The caller has made these bytes reachable in history. As with a
+        # save by rename, an open writer still refers to the old inode.
+        os.unlink("file", dir_fd=scratch)
+        os.fsync(scratch)
+        (target.parent / name).rmdir()
+        sync_dir(target.parent)
+        return {"outcome": "removed"}
     finally:
         os.close(scratch)
 
@@ -414,6 +425,8 @@ def clear_sidecar(path):
 
 
 def forget_file_versions(slot):
+    if read_sidecar(slot / "write-intent") is not None:
+        raise ValueError("Recover the pending file write before forgetting versions")
     history = slot / "history"
     clear_sidecar(slot / "draft")
     try:

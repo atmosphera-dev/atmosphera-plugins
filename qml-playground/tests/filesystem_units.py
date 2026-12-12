@@ -51,6 +51,21 @@ class FilesystemTests(unittest.TestCase):
             self.assertEqual(list(slot.iterdir()), [slot / "sequence"])
             self.assertEqual(file.read_bytes(), b"current\r\n")
 
+    def test_forget_file_versions_refuses_an_unresolved_intent(self):
+        slot = self.root / "file-slot"
+        history = slot / "history"
+        history.mkdir(parents=True)
+        filesystem.write_sidecar(slot / "write-intent", {"before": None, "after": "installed"})
+        filesystem.write_sidecar(slot / "draft", {"changes": {"Gauge.qml": "installed"}})
+        result = self.fs("forget-file-versions", slot)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(history.is_dir())
+        self.assertEqual(self.read(slot / "write-intent")["after"], "installed")
+        self.assertEqual(self.read(slot / "draft")["changes"]["Gauge.qml"], "installed")
+        filesystem.clear_sidecar(slot / "write-intent")
+        self.assertEqual(self.fs("forget-file-versions", slot).returncode, 0)
+        self.assertEqual(list(slot.iterdir()), [])
+
     def test_write_user_file_replaces_regular_file_with_exact_bytes(self):
         path = self.root / "Gauge.qml"
         path.write_bytes(b"old")
@@ -235,6 +250,46 @@ class FilesystemTests(unittest.TestCase):
                 displaced = filesystem.inspect_user_exchange(path, filesystem.read_sidecar(journal)["exchange"])
                 self.assertEqual(displaced["content"], "outside")
                 self.assertEqual(path.read_bytes(), later)
+
+    def test_exchange_cleanup_reports_retained_removed_and_missing(self):
+        path = self.root / "Gauge.qml"
+        path.write_bytes(b"before")
+        journal = self.root / "intent"
+        before = filesystem.file_digest(b"before")
+        filesystem.write_user_file(path, b"published", path, before, (journal, {}))
+        proof = filesystem.read_sidecar(journal)["exchange"]
+        displaced = filesystem.inspect_user_exchange(path, proof)
+        cleanup = {key: displaced[key] for key in ("hash", "inode")}
+        scratch = Path(displaced["path"])
+        scratch.write_bytes(b"late save")
+        self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup),
+                         {"outcome": "retained", "path": str(scratch)})
+        self.assertEqual(scratch.read_bytes(), b"late save")
+        cleanup["hash"] = filesystem.file_digest(b"late save")
+        self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup), {"outcome": "removed"})
+        self.assertFalse(scratch.exists())
+        self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup), {"outcome": "missing"})
+
+    def test_exchange_cleanup_unlinks_even_with_an_open_writer(self):
+        path = self.root / "Gauge.qml"
+        path.write_bytes(b"before")
+        journal = self.root / "intent"
+        before = filesystem.file_digest(b"before")
+        with path.open("r+b", buffering=0) as writer:
+            filesystem.write_user_file(path, b"published", path, before, (journal, {}))
+            writer.write(b"outside")
+            proof = filesystem.read_sidecar(journal)["exchange"]
+            displaced = filesystem.inspect_user_exchange(path, proof)
+            scratch = Path(displaced["path"])
+            self.assertEqual(scratch.read_bytes(), b"outside")
+            cleanup = {key: displaced[key] for key in ("hash", "inode")}
+            self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup), {"outcome": "removed"})
+            self.assertFalse(scratch.exists())
+            self.assertEqual(os.fstat(writer.fileno()).st_nlink, 0)
+            writer.write(b" later")
+            writer.seek(0)
+            self.assertEqual(writer.read(), b"outside later")
+        self.assertEqual(path.read_bytes(), b"published")
 
     def test_write_user_file_does_not_touch_a_preexisting_temp_sibling(self):
         path = self.root / "Gauge.qml"

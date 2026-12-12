@@ -20,6 +20,8 @@ function sameDraft(left, right) {
 function intentOutcome(intent, disk, head) {
   if (intent.candidate && head === intent.candidate.hash)
     return "finish";
+  if (intent.metadataOnly)
+    return "discard";
   if (intent.path === disk.path) {
     if (intent.after === disk.hash)
       return "finish";
@@ -39,6 +41,11 @@ function mergedText(merge) {
 
 function matchesConflict(receipt, disk, draft) {
   return receipt?.path === disk.path && receipt.disk === disk.hash && sameDraft(receipt.draft, draft);
+}
+
+function matchesExchangeConflict(receipt, disk, draft) {
+  return receipt?.incoming && receipt.path === disk.path && receipt.disk === disk.hash
+    && (receipt.waiting || sameDraft(receipt.draft, draft));
 }
 
 function conflictStatus(receipt, file) {
@@ -76,6 +83,11 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
 
   function accepted() {
     return repo.snapshot().then(snapshot => snapshot || read("forgotten"));
+  }
+
+  function forget(captureFile) {
+    return captureFile().then(({snapshot}) => snapshot.content === null ? accepted() : snapshot)
+      .then(acceptForgotten).then(repo.forget).then(() => writeConflict(null));
   }
 
   function baseSnapshot(hash, current) {
@@ -151,7 +163,7 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
       if (kind === "missing")
         return {kind, draft, clash: false};
       if (kind === "unchanged")
-        return readConflict().then(previous => previous?.incoming && matchesConflict(previous, snapshot, draft)
+        return readConflict().then(previous => matchesExchangeConflict(previous, snapshot, draft)
           ? {kind, draft, clash: true}
           : Promise.resolve(recovered?.change ?? reconcile(draft, current)).then(result => Object.assign({kind}, result)));
       return repo.create(() => snapshot.content).then(() => repo.prepareSave(snapshot.content, true)).then(candidate => {
@@ -229,8 +241,8 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
       return clearCompletedConflict(intent.conflict);
     // Do not expose a displaced save as the current conflict once another
     // save or a placement change has superseded the actual installation.
-    return disk().catch(() => null).then(latest => {
-      if (latest?.path !== intent.path || latest.hash !== intent.after)
+    return disk().then(latest => {
+      if (latest.path !== intent.path || latest.hash !== intent.after)
         return clearCompletedConflict(intent.conflict);
       return Promise.all([readConflict(), recover()]).then(([previous, draft]) => {
         if (previous?.incoming === result.incoming && previous.yours === result.candidate.hash)
@@ -242,11 +254,26 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
     });
   }
 
+  function retainedExchange() {
+    return read("retained-exchange").then(saved => saved?.paths ?? (saved?.path ? [saved.path] : []));
+  }
+
+  function recordExchangeCleanup(outcome) {
+    if (outcome.outcome === "removed" || outcome.outcome === "missing")
+      return Promise.resolve();
+    if (outcome.outcome !== "retained" || !outcome.path)
+      throw new Error("Expected an exchange cleanup outcome");
+    return retainedExchange().then(paths => paths.includes(outcome.path) ? null
+      : persist("retained-exchange", {paths: paths.concat(outcome.path)}));
+  }
+
   function completeExchange(intent, result) {
     return finishWrite(Object.assign({}, intent, {candidate: result.candidate}))
       .then(() => confirmRaceConflict(intent, result)).then(() => result.retained
-        ? persist("retained-exchange", {path: result.retained})
-        : fs(["clear-user-exchange", intent.path], JSON.stringify({proof: intent.exchange, cleanup: result.cleanup})))
+        ? {outcome: "retained", path: result.retained}
+        : fs(["clear-user-exchange", intent.path], JSON.stringify({proof: intent.exchange, cleanup: result.cleanup}))
+          .then(response => JSON.parse(response.text)))
+      .then(recordExchangeCleanup)
       .then(() => persist("write-intent", null)).then(() => true);
   }
 
@@ -274,18 +301,27 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
     return fs(["user-file-digest", folder], JSON.stringify(content)).then(result => JSON.parse(result.text));
   }
 
+  function publishMetadata(intent) {
+    return disk().then(latest => {
+      if (latest.path !== intent.path)
+        throw new Error("The file destination changed");
+      if (latest.hash !== intent.before)
+        throw new Error("The file changed on disk");
+      const journaled = intent.conflict !== undefined;
+      const record = journaled ? persist("write-intent", Object.assign({}, intent, {metadataOnly: true}))
+        : Promise.resolve();
+      return record.then(() => repo.accept(intent.candidate)).then(() => finishWrite(intent)
+        .then(() => clearCompletedConflict(intent.conflict))
+        .then(() => journaled ? persist("write-intent", null) : null)
+        .then(() => ({}), error => ({error})));
+    });
+  }
+
   function publish(snapshot, candidate, content, draft, keepDraft = false, conflict = undefined) {
     return digest(content).then(after => {
       const intent = {path: snapshot.path, before: snapshot.hash, after, candidate, draft, keepDraft, conflict};
       if (intent.before === intent.after)
-        return disk().then(latest => {
-          if (latest.path !== intent.path)
-            throw new Error("The file destination changed");
-          if (latest.hash !== intent.before)
-            throw new Error("The file changed on disk");
-          return repo.accept(candidate).then(() => finishWrite(intent).then(() => clearCompletedConflict(conflict))
-            .then(() => ({}), error => ({error})));
-        });
+        return publishMetadata(intent);
       function refused(error) {
         return persist("write-intent", null).then(() => { throw error; });
       }
@@ -315,7 +351,7 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
 
   function syncConflict(snapshot, {draft, clash}) {
     return readConflict().then(previous => {
-      if (previous?.incoming && matchesConflict(previous, snapshot, draft))
+      if (matchesExchangeConflict(previous, snapshot, draft))
         return previous;
       if (!clash || snapshot.hash === null)
         return previous ? writeConflict(null).then(() => null) : null;
@@ -331,16 +367,27 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
     });
   }
 
+  function resumeConflict(receipt, draft) {
+    const resumed = Object.assign({}, receipt, {waiting: false});
+    if (resumed.incoming) {
+      resumed.draft = draft;
+      resumed.draftYours = !!draft;
+      delete resumed.choices;
+      delete resumed.resolved;
+    }
+    return writeConflict(resumed).then(() => resumed);
+  }
+
   function inspectConflict(receipt, draft, incoming) {
     if (receipt.incoming)
-      return Promise.all([repo.blob(receipt.yours), repo.blob(receipt.incoming)]).then(([mine, theirs]) =>
+      return Promise.all([receipt.draftYours ? draft.changes[item.name] : repo.blob(receipt.yours),
+        repo.blob(receipt.incoming)]).then(([mine, theirs]) =>
         ({mine, incoming: theirs, parts: [{mine, incoming: theirs}], choices: receipt.choices}));
     const mine = draft.changes[item.name];
     return accepted().then(current => baseSnapshot(receipt.base, current)).then(base =>
       mergeText([mine, base.content, incoming])).then(({parts}) => ({mine, incoming, parts, choices: receipt.choices}));
   }
 
-  const retainedExchange = () => read("retained-exchange");
-  return {recover, clear, disk, accepted, acceptForgotten, document, capture, write, stage, recoverExchange,
-    recoverWrite, publish, retainedExchange, readConflict, writeConflict, syncConflict, inspectConflict};
+  return {recover, clear, disk, accepted, acceptForgotten, forget, document, capture, write, stage, recoverExchange,
+    recoverWrite, publish, retainedExchange, readConflict, writeConflict, syncConflict, resumeConflict, inspectConflict};
 }

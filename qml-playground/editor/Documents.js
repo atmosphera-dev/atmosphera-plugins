@@ -12,6 +12,10 @@ function sameTabToken(expected, received) {
   return typeof expected === "string" && expected !== "" && expected === received;
 }
 
+function allowsWriteConflict(tab, key, request, obstructed) {
+  return !obstructed && tab?.key === key && sameTabToken(tab.request, request);
+}
+
 function empty() {
   return {tabs: [], active: null};
 }

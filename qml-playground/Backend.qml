@@ -356,7 +356,7 @@ Item {
           .then(([accepted, retained]) => {
           const previous = root._diskStates[key]?.accepted;
           const state = {clash: change.clash, missing: change.kind === "missing", error: "",
-            path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash, retained: retained?.path};
+            path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash, retained: retained.join("\n")};
           const changed = root._setDiskState(key, state);
           root._setFileConflict(item, receipt);
           if (FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written))
@@ -391,9 +391,9 @@ Item {
     const folder = home && (item.folder === home || item.folder.startsWith(home + "/"))
       ? "~" + item.folder.slice(home.length) : item.folder;
     const text = state.error ? _tr("editor.file-read-error", {file: item.name, reason: state.error})
-      : state.missing ? _tr("editor.file-missing", {file: item.name, folder})
-      : state.retained ? _tr("editor.file-exchange-retained", {file: item.name, path: state.retained}) : "";
-    return {text, missing: !!state.missing, error: !!state.error};
+      : state.missing ? _tr("editor.file-missing", {file: item.name, folder}) : "";
+    const retained = state.retained ? _tr("editor.file-exchange-retained", {file: item.name, path: state.retained}) : "";
+    return {text: [text, retained].filter(Boolean).join("\n"), missing: !!state.missing, error: !!state.error};
   }
 
   function _setFileConflict(item, receipt) {
@@ -404,7 +404,7 @@ Item {
     _fileConflicts = Object.assign({}, _fileConflicts, {[item.key]: status});
     historyChanged(item.key);
     if (status?.duringWrite && !status.waiting && previous?.incomingTip !== status.incomingTip)
-      Qt.callLater(root.fileWriteConflict, item.key, item.name, status.incomingTip);
+      root.fileWriteConflict(item.key, item.name, status.incomingTip);
   }
 
   function openFileItem(item) {
@@ -471,13 +471,14 @@ Item {
       root._fileDraftWrites.delete(key);
       return store.write(write.content, write.observed).then(result => {
         const disk = root._diskStates[key];
-        const touched = root._setDiskState(key, Object.assign({}, disk, {clash: !disk?.missing && result.clash}));
-        if (touched)
-          root.historyChanged(key);
-        return disk?.path ? store.syncConflict(disk, result).then(receipt => {
+        const synced = disk?.path ? store.syncConflict(disk, result) : Promise.resolve(null);
+        return synced.then(receipt => {
+          const touched = root._setDiskState(key, Object.assign({}, disk, {clash: !disk?.missing && !!receipt}));
+          if (touched)
+            root.historyChanged(key);
           root._setFileConflict(item, receipt);
           return result;
-        }) : result;
+        });
       });
     });
     _fileDraftWrites.set(key, write);
@@ -1547,9 +1548,7 @@ Item {
 
   function forgetFileVersions(key) {
     return _operateFile(key, (store, repo, item) => {
-      const snapshot = root._diskStates[key]?.missing ? store.accepted()
-        : root._captureFile(store, item).then(({snapshot}) => snapshot.content === null ? store.accepted() : snapshot);
-      return snapshot.then(store.acceptForgotten).then(repo.forget).then(() => store.writeConflict(null)).then(() => {
+      return store.forget(() => root._captureFile(store, item)).then(() => {
         root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: false}));
         root._setFileConflict(item, null);
       });
@@ -1824,8 +1823,8 @@ Item {
 
   function resumeMerge(key, notify, tip) {
     if (_fileItem(key))
-      return _fileConflictAction(key, tip, true, (store, repo, item, {receipt}) =>
-        root._updateFileConflict(store, item, Object.assign({}, receipt, {waiting: false})));
+      return _fileConflictAction(key, tip, true, (store, repo, item, {receipt, change}) =>
+        store.resumeConflict(receipt, change.draft).then(resumed => root._setFileConflict(item, resumed)));
     return _operation(key, repo => {
       root._activeFork(key);
       const current = root._gitConflict(key);

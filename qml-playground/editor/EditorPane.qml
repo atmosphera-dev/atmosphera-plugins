@@ -47,6 +47,7 @@ Item {
   property var detailsMethods: []
   property string detailsCopied: ""
   property ConflictEditor activeConflict: null
+  readonly property bool documentUnobstructed: drawer.view === "" && !activeConflict && !fileList
   readonly property var conflictEditors: new Map()
   readonly property string conflictKey: activeConflict?.session.key ?? ""
   readonly property var document: tabs[openedIndex] ?? null

@@ -18,6 +18,8 @@ TestCase {
       switch (operation) {
       case "user-file-snapshot":
         compare(path, state.path);
+        if (state.failRead)
+          return Promise.reject(new Error("disk read failed"));
         return Promise.resolve({text: JSON.stringify({content: state.disk, hash: state.disk})});
       case "user-file-digest":
         compare(path, slot);
@@ -44,17 +46,29 @@ TestCase {
       case "inspect-user-exchange":
         return Promise.resolve({text: JSON.stringify(state.displaced ?? null)});
       case "clear-user-exchange":
-        compare(state.failRef, false);
+        verify(!state.failRef);
         compare(blobs.get(state.head), "requested");
+        if (state.exchange?.incoming) {
+          compare(state.head, state.exchange.candidate.hash);
+          compare(blobs.get(state.exchange.incoming), state.displaced.content);
+        }
+        if (state.cleanupRetained)
+          return Promise.resolve({text: JSON.stringify({outcome: "retained", path: state.cleanupRetained})});
         state.displaced = null;
-        return Promise.resolve({text: "null"});
+        return Promise.resolve({text: '{"outcome":"removed"}'});
       case "write-sidecar":
         if (state.failDraft && path === slot + "/draft")
           return Promise.reject(new Error("draft write failed"));
+        if (state.failRetention && path === slot + "/retained-exchange")
+          return Promise.reject(new Error("retention write failed"));
         files.set(path, data);
         break;
       case "read-sidecar": return Promise.resolve({text: files.get(path) ?? "null"});
-      case "clear-sidecar": files.delete(path); break;
+      case "clear-sidecar":
+        if (state.failConflictClear && path === slot + "/disk-conflict")
+          return Promise.reject(new Error("conflict clear failed"));
+        files.delete(path);
+        break;
       case "sequence": return Promise.resolve({text: String(++state.sequence)});
       case "mkdir": break;
       case "write": files.set(path + "/" + file, data); break;
@@ -89,6 +103,11 @@ TestCase {
           return Promise.reject(new Error("ref update failed"));
         state.head = candidate.hash;
         return Promise.resolve(state.head);
+      },
+      forget: () => {
+        state.head = null;
+        files.delete(slot + "/draft");
+        return Promise.resolve();
       }
     };
     function open() {
@@ -280,6 +299,43 @@ TestCase {
     })));
   }
 
+  function test_equalByteFinishReplaysOnlyWhenHeadLanded_data() {
+    return [{tag: "ref failed", landed: false}, {tag: "cleanup failed", landed: true}];
+  }
+
+  function test_equalByteFinishReplaysOnlyWhenHeadLanded(data) {
+    const f = fixture();
+    const store = f.open();
+    const conflict = {tip: "test-resolution", resolved: "original"};
+    const head = f.state.head;
+    let candidate;
+    settled(store.writeConflict(conflict).then(() => store.disk()).then(snapshot =>
+      f.repo.prepareSave("original").then(prepared => {
+        candidate = prepared;
+        f.state.failRef = !data.landed;
+        f.state.failConflictClear = data.landed;
+        return store.publish(snapshot, candidate, "original", null, false, conflict.tip);
+      })).then(result => {
+        verify(data.landed);
+        compare(result.error.message, "conflict clear failed");
+      }, error => {
+        verify(!data.landed);
+        compare(error.message, "ref update failed");
+      }).then(() => {
+        verify(f.files.has(f.slot + "/write-intent"));
+        verify(f.files.has(f.slot + "/disk-conflict"));
+        compare(f.state.head, data.landed ? candidate.hash : head);
+        compare(f.state.writes ?? 0, 0);
+        f.state.failConflictClear = f.state.failRef = false;
+        return store.disk().then(f.open().recoverWrite);
+      }).then(recovered => {
+        compare(recovered, data.landed);
+        compare(f.state.head, data.landed ? candidate.hash : head);
+        compare(f.files.has(f.slot + "/disk-conflict"), !data.landed);
+        verify(!f.files.has(f.slot + "/write-intent"));
+      }));
+  }
+
   function test_postPublicationFailureDoesNotRejectTheWrite() {
     const f = fixture();
     const store = f.open();
@@ -327,6 +383,34 @@ TestCase {
       f.state.head = null;
       return store.accepted();
     }).then(snapshot => compare(snapshot, {hash: "disk:original", content: "original"})));
+  }
+
+  function test_forgetRecoversPendingMissingFilePublish() {
+    const f = fixture();
+    const store = f.open();
+    f.state.disk = null;
+    function captureFile() {
+      return store.disk().then(snapshot => store.recoverWrite(snapshot).then(() => ({snapshot})));
+    }
+    settled(store.disk().then(missing => f.repo.prepareSave("requested").then(candidate => {
+      f.state.failRef = true;
+      return store.publish(missing, candidate, "requested", null);
+    })).then(result => {
+      compare(result.error.message, "ref update failed");
+      verify(f.files.has(f.slot + "/write-intent"));
+      return store.forget(captureFile).then(() => fail("Forget must not strand the pending intent"), error => {
+        compare(error.message, "ref update failed");
+        verify(f.state.head);
+        verify(f.files.has(f.slot + "/write-intent"));
+      });
+    }).then(() => {
+      f.state.failRef = false;
+      return store.forget(captureFile);
+    }).then(() => {
+      compare(f.state.head, null);
+      verify(!f.files.has(f.slot + "/write-intent"));
+      return store.accepted();
+    }).then(snapshot => compare(snapshot.content, "requested")));
   }
 
   function test_recoverOwnWriteBeforeCapture() {
@@ -418,8 +502,84 @@ TestCase {
         return Promise.all([store.readConflict(), store.retainedExchange()]);
       }).then(([receipt, retained]) => {
         compare(receipt, null);
-        compare(retained.path, f.state.displaced.path);
+        compare(retained, [f.state.displaced.path]);
         compare(f.state.disk, "requested");
+      }));
+  }
+
+  function test_lateSaveCleanupRecordsRetentionBeforeClearingIntent() {
+    const f = fixture();
+    const store = f.open();
+    const oldPath = "/home/tester/Code/.playground-earlier/file";
+    f.files.set(f.slot + "/retained-exchange", JSON.stringify({path: oldPath}));
+    f.state.displaced = {kind: "text", content: "outside", hash: "outside", inode: ["2", "3"]};
+    f.state.cleanupRetained = "/home/tester/Code/.playground-owned/file";
+    f.state.failRetention = true;
+    settled(store.disk().then(snapshot => f.repo.prepareSave("requested").then(candidate =>
+      store.publish(snapshot, candidate, "requested", null))).then(result => {
+        compare(result.error?.message, "retention write failed");
+        verify(f.files.has(f.slot + "/write-intent"));
+        f.state.failRetention = false;
+        return f.open().recoverExchange();
+      }).then(() => {
+        verify(!f.files.has(f.slot + "/write-intent"));
+        return store.retainedExchange();
+      }).then(paths => compare(paths, [oldPath, f.state.cleanupRetained])));
+  }
+
+  function test_exchangeReadErrorKeepsIntentUntilDiskCanBeRead() {
+    const f = fixture();
+    const store = f.open();
+    f.state.displaced = {kind: "text", content: "outside", hash: "outside", inode: ["2", "3"]};
+    settled(store.disk().then(snapshot => f.repo.prepareSave("requested").then(candidate => {
+      f.state.failRead = true;
+      return store.publish(snapshot, candidate, "requested", null);
+    })).then(result => {
+      compare(result.error?.message, "disk read failed");
+      verify(f.files.has(f.slot + "/write-intent"));
+      compare(f.state.head, f.state.exchange.candidate.hash);
+      f.state.failRead = false;
+      return f.open().recoverExchange();
+    }).then(written => {
+      verify(written);
+      verify(!f.files.has(f.slot + "/write-intent"));
+      return store.readConflict();
+    }).then(receipt => {
+      compare(receipt.incoming, f.state.exchange.incoming);
+      compare(receipt.disk, "requested");
+    }));
+  }
+
+  function test_editAfterCancelKeepsExchangeReceiptAndResumesWithNewYours_data() {
+    return [{tag: "new draft", text: "revised"}, {tag: "draft reverted to live", text: "requested"}];
+  }
+
+  function test_editAfterCancelKeepsExchangeReceiptAndResumesWithNewYours(data) {
+    const f = fixture();
+    const store = f.open();
+    f.state.displaced = {kind: "text", content: "outside", hash: "outside", inode: ["2", "3"]};
+    const choices = {selected: [[0, "mine"]], edits: []};
+    let tip;
+    settled(store.disk().then(snapshot => f.repo.prepareSave("requested").then(candidate =>
+      store.publish(snapshot, candidate, "requested", null))).then(() => store.readConflict()).then(receipt => {
+        tip = receipt.tip;
+        return store.writeConflict(Object.assign({}, receipt, {waiting: true, choices, resolved: "requested"}));
+      }).then(() => store.write("first edit")).then(() => store.write(data.text)).then(change =>
+        store.disk().then(snapshot => store.syncConflict(snapshot, change))).then(waiting => {
+        compare(waiting?.tip, tip);
+        verify(waiting.waiting);
+        return store.disk().then(snapshot => store.capture(snapshot)).then(change => {
+          verify(change.clash);
+          return store.resumeConflict(waiting, change.draft).then(resumed => {
+            verify(!resumed.waiting);
+            compare(resumed.resolved, undefined);
+            compare(resumed.choices, undefined);
+            return store.inspectConflict(resumed, change.draft, "requested");
+          });
+        });
+      }).then(view => {
+        compare(view.mine, data.text);
+        compare(view.incoming, "outside");
       }));
   }
 
