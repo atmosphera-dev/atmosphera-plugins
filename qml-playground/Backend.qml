@@ -6,6 +6,8 @@ import "Preview.js" as Preview
 import "PreviewInputs.js" as PreviewInputs
 import "EditorFiles.js" as EditorFiles
 import "DraftWriteQueue.js" as DraftWriteQueue
+import "FileItems.js" as FileItems
+import "FileDrafts.js" as FileDrafts
 import "editor/LibraryFeedback.js" as LibraryFeedback
 import "editor/WorkspaceState.js" as WorkspaceState
 
@@ -31,6 +33,12 @@ Item {
   readonly property var workspaceKeys: _workspace.keys
   readonly property var workspacePositions: _workspace.positions
   readonly property var editorShare: _workspace.editorShare ?? null
+  property var _knownFiles: []
+  readonly property var knownFiles: _knownFiles.map(FileItems.fileItem).filter(Boolean)
+  property var _fileHistory: new Set()
+  readonly property var versionedFiles: FileItems.filesWithHistory(knownFiles, _fileHistory)
+  readonly property var _fileQueue: new Map()
+  readonly property var _fileDraftWrites: new Map()
   property var _alerts: ({})
   property var _draftAlerts: ({})
   property int _draftConflictSequence: 0
@@ -142,7 +150,8 @@ Item {
       return;
     }
     const state = pluginApi.state || {};
-    _workspace = WorkspaceState.reconcile(state._workspace, _editorKeys());
+    _knownFiles = Array.from(new Set((Array.isArray(state._knownFiles) ? state._knownFiles : []).filter(FileItems.fileItem)));
+    _workspace = WorkspaceState.reconcile(state._workspace, _editorKeys(), _knownFiles);
     _upstream = Object.assign({}, state._upstream);
     const selection = {};
     for (const key of Object.keys(state)) {
@@ -152,8 +161,10 @@ Item {
     _selection = selection;
     _repository = Repository.open(_run, _fs, pluginApi.dataDir);
     _repository.init().then(() => Promise.all(Object.keys(selection).filter(_eligible).map(key =>
-      root._operation(key, repo => root._restore(key, repo), true)))).then(() => {
-      root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys());
+      root._operation(key, repo => root._restore(key, repo), true)))).then(() =>
+        FileItems.loadHistoryKeys(root.knownFiles, key => root._repository.forFile(key).head())).then(keys => {
+      root._fileHistory = keys;
+      root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys(), root._knownFiles);
       if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
         root._persist();
       root.ready = true;
@@ -171,7 +182,7 @@ Item {
   }
 
   function _persist() {
-    pluginApi.state = Object.assign({}, _selection, {_upstream, _workspace});
+    pluginApi.state = Object.assign({}, _selection, {_upstream, _workspace, _knownFiles});
     pluginApi.saveState();
   }
 
@@ -182,7 +193,7 @@ Item {
   function setWorkspaceKeys(keys) {
     if (!ready)
       return false;
-    const next = WorkspaceState.reconcile(Object.assign({}, _workspace, {keys}), _editorKeys());
+    const next = WorkspaceState.reconcile(Object.assign({}, _workspace, {keys}), _editorKeys(), _knownFiles);
     if (next.keys.length === workspaceKeys.length && next.keys.every((key, index) => key === workspaceKeys[index]))
       return false;
     _workspace = next;
@@ -193,7 +204,7 @@ Item {
   function rememberWorkspacePosition(id, point, workArea) {
     if (!ready)
       return;
-    const next = WorkspaceState.prunePositions(WorkspaceState.positionsToState({[id]: point}, workArea), workspaceKeys);
+    const next = WorkspaceState.prunePositions(WorkspaceState.positionsToState({[id]: point}, workArea), workspaceKeys, _knownFiles);
     if (!next[id])
       return;
     _workspace = Object.assign({}, _workspace, {positions: Object.assign({}, workspacePositions, next)});
@@ -210,6 +221,96 @@ Item {
       next.editorShare = share;
     _workspace = next;
     _persist();
+  }
+
+  function resetWorkspace() {
+    if (!ready)
+      return;
+    _workspace = Object.assign({}, _workspace, {keys: [], positions: {}});
+    _persist();
+  }
+
+  function _fileItem(key) {
+    return knownFiles.find(item => item.key === key);
+  }
+
+  function _installedFiles() {
+    return Registry.getAllInstalledPluginIds().map(pluginId => ({pluginId,
+      name: Registry.getPluginManifest(pluginId)?.name || pluginId,
+      directory: Registry.getInstalledPluginDir(pluginId)}));
+  }
+
+  function resolvedPlacement(path) {
+    return FileItems.resolvedPlacement(root._fs, path, root._installedFiles());
+  }
+
+  function _externalPath(item) {
+    return root.resolvedPlacement(item.path).then(placement => {
+      if (placement.kind === "plugin") {
+        const plugin = Registry.getPluginManifest(placement.key)?.name || placement.key;
+        const message = root._tr("errors.file-points-into-plugin", {file: item.name, plugin});
+        throw Object.assign(new Error(message), {libraryMessage: message});
+      }
+      return placement.realPath;
+    });
+  }
+
+  function openFileItem(item) {
+    if (!ready || !item)
+      return Promise.resolve({ok: false});
+    return _queueFile(item, (store, repo) => root.resolvedPlacement(item.path).then(placement => {
+      if (placement.kind === "plugin") {
+        const name = Registry.getPluginManifest(placement.key)?.name || placement.key;
+        return {offer: FileItems.pluginOffer({pluginId: placement.key, name}, root.editorPlugins())};
+      }
+      return repo.create(store.original).then(() => {
+        if (!root._knownFiles.includes(item.path)) {
+          root._knownFiles = root._knownFiles.concat(item.path);
+          root._persist();
+        }
+        root.setWorkspaceKeys(root.workspaceKeys.concat(item.key));
+        root._fileHistory = FileItems.setHistory(root._fileHistory, item.key, true);
+        root.historyChanged(item.key);
+        return {item};
+      });
+    }));
+  }
+
+  function _operateFile(key, action) {
+    const item = _fileItem(key);
+    if (!item || !ready || _stopping)
+      return Promise.resolve({ok: false, error: _tr("errors.unavailable")});
+    return _queueFile(item, action);
+  }
+
+  function _queueFile(item, action) {
+    const key = item.key;
+    const previous = _fileQueue.get(key) ?? Promise.resolve();
+    const result = previous.then(() => action(FileDrafts.open(root._fs, root.pluginApi.dataDir, item,
+      () => root._externalPath(item)), root._repository.forFile(key), item))
+      .then(value => ({ok: true, value}), error => ({ok: false, error: error.message, libraryMessage: error.libraryMessage}));
+    _fileQueue.set(key, result);
+    return result.then(receipt => {
+      if (root._fileQueue.get(key) === result)
+        root._fileQueue.delete(key);
+      return receipt;
+    });
+  }
+
+  function _queueFileDraft(item, content) {
+    const key = item.key;
+    const waiting = _fileDraftWrites.get(key);
+    if (waiting) {
+      waiting.content = content;
+      return waiting.result;
+    }
+    const write = {content};
+    write.result = _queueFile(item, store => {
+      root._fileDraftWrites.delete(key);
+      return store.write(write.content);
+    });
+    _fileDraftWrites.set(key, write);
+    return write.result;
   }
 
   function _setSelection(key, path, meta) {
@@ -592,6 +693,9 @@ Item {
   function conflict(key) { return _gitConflict(key) || _draftAlerts[key] || null; }
 
   function libraryStatus(key) {
+    if (_fileItem(key))
+      return {forked: _fileHistory.has(key), serving: true, enabled: true, busy: false,
+        cleanup: false, paused: false, conflict: null};
     const selected = _selection[key];
     return {forked: !!selected, serving: !!selected && _serves(key, selected),
       enabled: Registry.isPluginEnabled(key), busy: !!busyPlugins[key],
@@ -648,7 +752,7 @@ Item {
   }
 
   function appliedDirectory(key) {
-    return _selection[key] || Registry.getInstalledPluginDir(key);
+    return _fileItem(key)?.folder || _selection[key] || Registry.getInstalledPluginDir(key);
   }
 
   function _inspectPreviewRevision(directory, entry, excluded, generation) {
@@ -673,10 +777,16 @@ Item {
   }
 
   function previewEntries(key) {
+    const item = _fileItem(key);
+    if (item)
+      return {desktopWidget: item.name};
     return Object.assign({}, Registry.getPluginManifest(key)?.entryPoints);
   }
 
   function previewCurrent(key, staged) {
+    const item = _fileItem(key);
+    if (item)
+      return staged.directory === item.folder && staged.declaration === Preview.declaration(previewEntries(key));
     return _eligible(key) && staged.directory === appliedDirectory(key)
       && staged.declaration === Preview.declaration(previewEntries(key));
   }
@@ -782,6 +892,8 @@ Item {
   // Capture and inspect a private generation in the same per-plugin queue as
   // writes. Only this frozen root can be handed to the island hosts.
   function stageIslandPreview(key) {
+    if (_fileItem(key))
+      return _operateFile(key, root._stageFilePreview);
     return _operation(key, repo => {
       const entries = root.previewEntries(key);
       const directory = root.appliedDirectory(key);
@@ -810,6 +922,22 @@ Item {
         });
       });
     }, false, true, undefined, true);
+  }
+
+  function _stageFilePreview(store, repo, item) {
+    const generation = ++_previewSequence;
+    const declaration = Preview.declaration(previewEntries(item.key));
+    return store.recover().then(draft => store.stage(draft).then(revision => {
+      const release = root._previewRelease(() => root._fs(["remove-preview", revision]));
+      return root._inspectPreviewRevision(revision, item.name, [], generation)
+        .catch(() => ({admitted: false, reason: "unknown", file: item.name, generation}))
+        .then(receipt => {
+          const admissions = {desktopWidget: receipt};
+          return root._markIslandSources(revision, admissions).then(inspection => ({root: revision, release,
+            directory: item.folder, generation, declaration, admissions, fileItem: true, columns: inspection.columns,
+            sources: inspection.sources, draft: draft ? {id: draft.id, generation: draft.generation} : null}));
+        }).catch(error => release().then(() => { throw error; }));
+    }));
   }
 
   // Inspect only. These receipts intentionally do not confer a mountable
@@ -864,6 +992,13 @@ Item {
   }
 
   function readFile(key, rel) {
+    const item = _fileItem(key);
+    if (item)
+      return _operateFile(key, store => {
+        if (item.name !== rel)
+          throw new Error(root._tr("errors.unavailable"));
+        return store.recover().then(store.text);
+      });
     return _operation(key, repo => root._recoverDraft(key, repo).then(draft => {
       if (Object.prototype.hasOwnProperty.call(draft?.changes || {}, rel)) {
         if (draft.changes[rel] === null)
@@ -908,6 +1043,8 @@ Item {
   }
 
   function recoverDraft(key) {
+    if (_fileItem(key))
+      return _operateFile(key, store => store.recover());
     return _operation(key, repo => root._recoverDraft(key, repo), false, true, undefined, true);
   }
 
@@ -1008,7 +1145,13 @@ Item {
     });
   }
 
-  function recordDraft(key, rel, text) { return _changeDraft(key, rel, text, "edit"); }
+  function recordDraft(key, rel, text) {
+    const item = _fileItem(key);
+    if (item)
+      return item.name === rel && ready && !_stopping ? _queueFileDraft(item, text)
+        : Promise.resolve({ok: false, error: _tr("errors.unavailable")});
+    return _changeDraft(key, rel, text, "edit");
+  }
   function newFile(key, rel, text = "import QtQuick\n\nItem {}\n") { return _changeDraft(key, rel, text, "new"); }
   function deleteAddedFile(key, rel) { return _changeDraft(key, rel, null, "delete"); }
 
@@ -1156,6 +1299,8 @@ Item {
   }
 
   function applyDraft(key, id, generation, notify) {
+    if (_fileItem(key))
+      return applyFile(key);
     return _operation(key, repo => root._draftGeneration(key, repo, id, generation)
       .then(draft => root._checkDraftBase(key, repo, draft)).then(({draft, receipt}) => repo.saveBatch(draft).then(hash => {
         if (!hash)
@@ -1168,15 +1313,64 @@ Item {
           root._acceptDraft(key, repo, draft, hash).then(() => path));
       })), false, false, notify, true);
   }
-  function setVersionName(key, commit, name, notify) {
-    return _operation(key, repo => {
-      root._activeFork(key);
-      if (typeof name !== "string" || /[\r\n\u2028\u2029]/.test(name.trim()))
-        throw new Error(root._tr("errors.invalid-version-name"));
+
+  function _writeUserFile(item, content) {
+    return root._externalPath(item).then(path => root._fs(["write-user-file", item.path, path], JSON.stringify(content)));
+  }
+
+  function applyFile(key) {
+    return _operateFile(key, (store, repo, item) => store.apply(repo, content => root._writeUserFile(item, content)))
+      .then(result => root._finishFileVersionChange(key, result, true));
+  }
+
+  function _finishFileVersionChange(key, result, present, reread = false) {
+    if (result.ok) {
+      if (present !== undefined)
+        _fileHistory = FileItems.setHistory(_fileHistory, key, present);
+      historyChanged(key);
+      draftChanged(key);
+      if (reread)
+        draftReconciled(key, [_fileItem(key).name]);
+    }
+    return result;
+  }
+
+  function restoreFileVersion(key, commit) {
+    return _operateFile(key, (store, repo, item) => {
       if (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))
         throw new Error(root._tr("errors.invalid-revision"));
-      return repo.setVersionName(commit, name.trim());
+      return repo.revert(commit, content => root._writeUserFile(item, content));
+    }).then(result => root._finishFileVersionChange(key, result, true, true));
+  }
+
+  function forgetFileVersions(key) {
+    return _operateFile(key, (store, repo) => repo.forget())
+      .then(result => root._finishFileVersionChange(key, result, false, true));
+  }
+
+  function restoreLibraryVersion(key, commit, notify) {
+    return _fileItem(key) ? restoreFileVersion(key, commit) : revertTo(key, commit, notify);
+  }
+
+  function clearLibraryVersions(key, notify) {
+    return _fileItem(key) ? forgetFileVersions(key) : unfork(key, notify);
+  }
+  function setVersionName(key, commit, name, notify) {
+    if (_fileItem(key))
+      return _operateFile(key, (store, repo) => root._nameVersion(repo, commit, name))
+        .then(result => root._finishFileVersionChange(key, result));
+    return _operation(key, repo => {
+      root._activeFork(key);
+      return root._nameVersion(repo, commit, name);
     }, false, false, notify);
+  }
+
+  function _nameVersion(repo, commit, name) {
+    if (typeof name !== "string" || /[\r\n\u2028\u2029]/.test(name.trim()))
+      throw new Error(root._tr("errors.invalid-version-name"));
+    if (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))
+      throw new Error(root._tr("errors.invalid-revision"));
+    return repo.setVersionName(commit, name.trim());
   }
 
   function _historyTime(date, now) {
@@ -1204,19 +1398,34 @@ Item {
   }
 
   function history(key, notify) {
+    if (_fileItem(key))
+      return _operateFile(key, (store, repo) => repo.head().then(applied => applied
+        ? repo.history().then(rows => root._labelHistory(rows, applied, true)) : []));
     return _operation(key, repo => {
       root._activeFork(key);
       const selected = root._selection[key];
       return Promise.all([repo.history(), root._serves(key, selected) ? repo.revisionHash(selected) : ""])
-        .then(([rows, applied]) => {
-          const now = new Date();
-          return rows.map(row => {
-            const targets = row.restored ? rows.filter(candidate => candidate.commit.startsWith(row.restored)) : [];
-            return Object.assign(row, {current: row.commit === applied,
-              label: root.formatVersionLabel(row, now, targets.length === 1 ? targets[0] : null)});
-          });
-        });
+        .then(([rows, applied]) => root._labelHistory(rows, applied, false));
     }, false, true, notify, true);
+  }
+
+  function _labelHistory(rows, applied, file) {
+    const now = new Date();
+    function fileLabel(row) {
+      if (row.name)
+        return row.name;
+      if (row.kind === "original")
+        return root._tr("versions.file-original");
+      const targets = row.restored ? rows.filter(candidate => candidate.commit.startsWith(row.restored)) : [];
+      if (row.kind === "restore" && targets.length === 1)
+        return root._tr("versions.restore", {version: fileLabel(targets[0])});
+      return root._historyTime(row.date, now);
+    }
+    return rows.map(row => {
+      const targets = row.restored ? rows.filter(candidate => candidate.commit.startsWith(row.restored)) : [];
+      return Object.assign(row, {current: row.commit === applied,
+        label: file ? fileLabel(row) : root.formatVersionLabel(row, now, targets.length === 1 ? targets[0] : null)});
+    });
   }
 
   function saveFile(key, rel, text) {

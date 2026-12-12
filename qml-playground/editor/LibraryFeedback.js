@@ -6,6 +6,10 @@ function failureMessage(tr) {
   return tr("library.failed");
 }
 
+function actionFailure(result, tr) {
+  return result.libraryMessage || failureMessage(tr);
+}
+
 function forDisplay(notice, tr, errorTitle = notice.title) {
   return notice.kind === "error" ? {kind: notice.kind, title: errorTitle, description: failureMessage(tr)} : notice;
 }

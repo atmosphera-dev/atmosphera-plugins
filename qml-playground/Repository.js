@@ -176,11 +176,128 @@ function open(run, fs, data) {
     "-c", "user.useConfigOnly=true", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
     "-c", "tag.gpgSign=false", "-c", "core.attributesFile=/dev/null", "-c", "core.autocrlf=false",
     "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
-  const git = (args, cwd, env, allow, input) => run(["git"].concat(options,
-    cwd ? ["-C", cwd] : ["--git-dir=" + repository], args), env, input, allow);
+  const gitIn = (dir, args, cwd, env, allow, input) => run(["git"].concat(options,
+    cwd ? ["-C", cwd] : ["--git-dir=" + dir], args), env, input, allow);
+  const git = (args, cwd, env, allow, input) => gitIn(repository, args, cwd, env, allow, input);
   const text = promise => promise.then(result => result.text.trim());
-  const init = () => run(["git"].concat(options,
-    ["init", "--quiet", "--bare", "--initial-branch=unused", "--template=", repository]));
+  const initBare = (dir, branch) => run(["git"].concat(options,
+    ["init", "--quiet", "--bare", "--initial-branch=" + branch, "--template=", dir]));
+  const init = () => initBare(repository, "unused");
+
+  function commitTree(invoke, tree, parent, message) {
+    return text(invoke(["commit-tree", tree].concat(parent ? ["-p", parent] : [], ["-m", message])));
+  }
+
+  function restoreSubject(hash) {
+    return "Restore " + hash.slice(0, 12);
+  }
+
+  function captureReceipt(tip, body) {
+    const match = /^Playground-Capture: (\d+\.\d+\.\d+) (\d+)$/.exec(body.trim());
+    const activationId = match ? Number(match[2]) : NaN;
+    return Number.isSafeInteger(activationId) ? {tip, version: match[1], activationId} : null;
+  }
+
+  function versions(work, contains, namesPath, shipped, firstFileVersion = false) {
+    const versionNames = () => fs(["read-sidecar", namesPath]).then(result => JSON.parse(result.text) ?? {});
+
+    function setVersionName(hash, label) {
+      if (!/^[0-9a-f]{40}$/.test(hash))
+        throw new Error("Expected a full version ID");
+      return contains(hash).then(reachable => {
+        if (!reachable)
+          throw new Error("Version does not belong to this " + (firstFileVersion ? "file" : "plugin"));
+        return versionNames();
+      }).then(names => {
+        if (label)
+          names[hash] = label;
+        else
+          delete names[hash];
+        return fs(["write-sidecar", namesPath], JSON.stringify(names));
+      });
+    }
+
+    function history() {
+      return Promise.all([shipped(), versionNames(),
+        work(["log", "--topo-order", "-z", "--format=%H%x00%h%x00%aI%x00%s%x00%P%x00%b", "HEAD"])
+      ]).then(([tags, names, log]) => {
+        const fields = log.text.split("\0");
+        const rows = [];
+        const byHash = new Map();
+        for (let i = 0; i + 5 < fields.length; i += 6) {
+          const [commit, short, date, subject, parentList, body] = fields.slice(i, i + 6);
+          const upstream = tags.filter(pair => pair[0] === commit).map(pair => pair[1]);
+          const captured = captureReceipt(commit, body);
+          const parents = parentList ? parentList.split(" ") : [];
+          const restored = /^Restore ([0-9a-f]{12}|[0-9a-f]{40})$/.exec(subject);
+          const original = captured || upstream.length || (firstFileVersion && !parents.length);
+          const kind = original ? "original" : parents.length > 1 ? "merge" : restored ? "restore" : "edit";
+          const row = {commit, short, date, subject, upstream, kind, name: typeof names[commit] === "string" ? names[commit] : "",
+            version: captured?.version || upstream[0] || "", incoming: kind === "merge" ? parents[1] : "",
+            restored: restored?.[1] || ""};
+          rows.push(row);
+          byHash.set(commit, row);
+        }
+        for (const row of rows) {
+          if (row.kind === "merge")
+            row.version = byHash.get(row.incoming)?.version || "";
+        }
+        return rows;
+      });
+    }
+
+    return {history, setVersionName};
+  }
+
+  function forFile(key) {
+    if (!/^file:[0-9a-f]{32}$/.test(key))
+      throw new Error("Expected a file slot");
+    const folder = data + "/files/" + key;
+    const directory = folder + "/history";
+    const branch = "refs/heads/versions";
+    const work = (args, allow, input) => gitIn(directory, args, null, null, allow, input);
+    const head = () => text(work(["rev-parse", "--verify", "--quiet", "HEAD"], [1, 128]));
+    const contains = hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1])
+      .then(result => !result.code);
+    const {history, setVersionName} = versions(work, contains, directory + "/names.json", () => [], true);
+
+    function fileTree(content) {
+      return text(work(["hash-object", "-w", "--stdin"], null, content)).then(blob =>
+        text(work(["mktree"], null, "100644 blob " + blob + "\tsource.qml\n")));
+    }
+
+    function record(tree, parent, subject, publish) {
+      return commitTree(work, tree, parent, subject).then(hash =>
+        Promise.resolve().then(publish).then(() => work(["update-ref", branch, hash, parent || ""])).then(() => hash));
+    }
+
+    function create(read) {
+      return head().then(parent => parent || Promise.resolve().then(read).then(content =>
+        fs(["mkdir", folder]).then(() => initBare(directory, "versions"))
+          .then(() => fileTree(content)).then(tree => record(tree, "", "As you opened it"))));
+    }
+
+    function save(content, publish) {
+      return head().then(parent => fileTree(content).then(tree =>
+        record(tree, parent, "Apply Playground changes", publish)));
+    }
+
+    function revert(hash, publish) {
+      return contains(hash).then(reachable => {
+        if (!reachable)
+          throw new Error("Version does not belong to this file");
+        return Promise.all([head(), text(work(["rev-parse", hash + "^{tree}"])),
+          work(["cat-file", "blob", hash + ":source.qml"])]).then(([parent, tree, blob]) =>
+          record(tree, parent, restoreSubject(hash), () => publish(blob.text)));
+      });
+    }
+
+    function forget() {
+      return fs(["forget-file-versions", folder]);
+    }
+
+    return {head, create, save, revert, history, setVersionName, forget};
+  }
 
   function forPlugin(key) {
     const name = slot(key);
@@ -209,10 +326,6 @@ function open(run, fs, data) {
       .then(result => result.code === 0);
     const cleanupPending = () => hasRef(cleanupRef);
 
-    function commitTree(tree, parent, message) {
-      return text(git(["commit-tree", tree].concat(parent ? ["-p", parent] : [], ["-m", message])));
-    }
-
     function snapshot(directory, commit) {
       // A bare-repository index dedicated to this import; never write to the install.
       return fs(["stage", data]).then(result => {
@@ -233,12 +346,6 @@ function open(run, fs, data) {
     }
 
     const resolveRef = ref => text(git(["rev-parse", "--verify", "--quiet", ref], null, null, [1]));
-
-    function captureReceipt(tip, body) {
-      const match = /^Playground-Capture: (\d+\.\d+\.\d+) (\d+)$/.exec(body.trim());
-      const activationId = match ? Number(match[2]) : NaN;
-      return Number.isSafeInteger(activationId) ? {tip, version: match[1], activationId} : null;
-    }
 
     function captureAt(tip) {
       return text(git(["show", "-s", "--format=%b", tip])).then(body => {
@@ -265,7 +372,7 @@ function open(run, fs, data) {
       return resolveRef(tag).then(tagged => {
         const message = (tagged ? "Select shipped " : "Shipped ") + version
           + "\n\nPlayground-Capture: " + version + " " + activationId;
-        const commit = tree => commitTree(tree, previous?.tip, message);
+        const commit = tree => commitTree(git, tree, previous?.tip, message);
         // Reselect the immutable tagged tree, but record a new activation in
         // the capture lineage. A synthetic selection keeps the last real ID.
         const candidate = tagged ? resolveRef(tagged + "^{tree}").then(commit) : snapshot(directory, commit);
@@ -380,8 +487,6 @@ function open(run, fs, data) {
         })).then(() => replayed);
       });
     }
-
-    const versionNames = () => fs(["read-sidecar", namesPath]).then(result => JSON.parse(result.text) ?? {});
 
     function nextDraftId() {
       return fs(["sequence", data + "/draft-sequence-" + name]).then(result => result.text.trim());
@@ -533,7 +638,7 @@ function open(run, fs, data) {
           const build = git(["add", "--force", "--all", "--", "."], dir)
             .then(() => git(["diff", "--cached", "--quiet"], dir, null, [1]))
             .then(result => result.code ? text(git(["write-tree"], dir)).then(tree =>
-              commitTree(tree, draft.base, "Apply Playground changes\n\nPlayground-Draft: " + draft.id + " " + draft.generation)) : "")
+              commitTree(git, tree, draft.base, "Apply Playground changes\n\nPlayground-Draft: " + draft.id + " " + draft.generation)) : "")
             .then(hash => hash ? git(["update-ref", draftRef, hash]).then(() => hash) : "");
           return build.then(hash => removeWorktree(dir).then(() => hash), error =>
             removeWorktree(dir).then(() => { throw error; }));
@@ -553,50 +658,8 @@ function open(run, fs, data) {
       });
     }
 
-    function setVersionName(hash, label) {
-      if (!/^[0-9a-f]{40}$/.test(hash))
-        throw new Error("Expected a full version ID");
-      return contains(hash).then(reachable => {
-        if (!reachable)
-          throw new Error("Version does not belong to this plugin");
-        return versionNames();
-      }).then(names => {
-        if (label)
-          names[hash] = label;
-        else
-          delete names[hash];
-        return fs(["write-sidecar", namesPath], JSON.stringify(names));
-      });
-    }
-
-    function history() {
-      return Promise.all([tags().then(tagNames => Promise.all(tagNames.map(tag =>
-        text(git(["rev-parse", tag])).then(hash => [hash, tag.slice(prefix.length)])))), versionNames(),
-        work(["log", "--topo-order", "-z", "--format=%H%x00%h%x00%aI%x00%s%x00%P%x00%b", "HEAD"])
-      ]).then(([shipped, names, log]) => {
-        const fields = log.text.split("\0");
-        const rows = [];
-        const byHash = new Map();
-        for (let i = 0; i + 5 < fields.length; i += 6) {
-          const [commit, short, date, subject, parentList, body] = fields.slice(i, i + 6);
-          const upstream = shipped.filter(pair => pair[0] === commit).map(pair => pair[1]);
-          const captured = captureReceipt(commit, body);
-          const parents = parentList ? parentList.split(" ") : [];
-          const restored = /^Restore ([0-9a-f]{12}|[0-9a-f]{40})$/.exec(subject);
-          const kind = captured || upstream.length ? "original" : parents.length > 1 ? "merge" : restored ? "restore" : "edit";
-          const row = {commit, short, date, subject, upstream, kind, name: typeof names[commit] === "string" ? names[commit] : "",
-            version: captured?.version || upstream[0] || "", incoming: kind === "merge" ? parents[1] : "",
-            restored: restored?.[1] || ""};
-          rows.push(row);
-          byHash.set(commit, row);
-        }
-        for (const row of rows) {
-          if (row.kind === "merge")
-            row.version = byHash.get(row.incoming)?.version || "";
-        }
-        return rows;
-      });
-    }
+    const {history, setVersionName} = versions(work, contains, namesPath, () => tags().then(tagNames =>
+      Promise.all(tagNames.map(tag => text(git(["rev-parse", tag])).then(hash => [hash, tag.slice(prefix.length)])))));
 
     return {
       edit, revisions, head, unmerged, captureUpdate, captureTip, captureAt, cleanupPending, oldestPending,
@@ -638,7 +701,7 @@ function open(run, fs, data) {
       history, setVersionName,
       revert: hash => work(["merge-base", "--is-ancestor", hash, "HEAD"])
         .then(() => work(["restore", "--source=" + hash, "--staged", "--worktree", "--", "."]))
-        .then(() => work(["commit", "--allow-empty", "-m", "Restore " + hash.slice(0, 12)]))
+        .then(() => work(["commit", "--allow-empty", "-m", restoreSubject(hash)]))
         .then(head),
       merge: hash => work(["merge-base", "--is-ancestor", hash, "HEAD"], [1]).then(ancestor => {
         if (ancestor.code === 0)
@@ -654,5 +717,5 @@ function open(run, fs, data) {
     };
   }
 
-  return {init, forPlugin};
+  return {init, forPlugin, forFile};
 }

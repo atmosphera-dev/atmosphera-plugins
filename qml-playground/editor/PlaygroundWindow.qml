@@ -8,6 +8,7 @@ import "Drafts.js" as Drafts
 import "WindowTitle.js" as WindowTitle
 import "WorkspaceState.js" as WorkspaceState
 import "../EditorFiles.js" as EditorFiles
+import "../FileItems.js" as FileItems
 
 FloatingWindow {
   id: root
@@ -16,11 +17,15 @@ FloatingWindow {
   required property var manifest
   required property var tr
   required property var installedPlugins
+  property var knownFiles: []
+  property var versionedFiles: []
+  property var requestOpenFile: null
   required property bool workspaceReady
   required property var workspaceKeys
   required property var workspacePositions
   required property var editorShare
   required property var setWorkspaceKeys
+  property var clearWorkspace: () => setWorkspaceKeys([])
   required property var rememberPosition
   required property var rememberEditorShare
   required property var previewEntries
@@ -128,6 +133,18 @@ FloatingWindow {
     return setWorkspaceKeys(workspaceKeys.concat([plugin.pluginId]));
   }
 
+  function addFile(item) {
+    return requestOpenFile(item).then(result => {
+      if (result.ok && result.value?.item && visible) {
+        const file = result.value.item;
+        syncWorkspacePlugins();
+        closeFiles();
+        openFile(file.key, file.name);
+      }
+      return result;
+    });
+  }
+
   function discardWorkspaceViews(pluginId) {
     if (fileList?.request.owner.pluginId === pluginId)
       closeFiles();
@@ -143,6 +160,8 @@ FloatingWindow {
       return;
     const previous = new Map(workspacePlugins.map(row => [row.pluginId, row]));
     const installed = new Map(installedPlugins().map(row => [row.pluginId, row]));
+    for (const item of knownFiles)
+      installed.set(item.key, Object.assign({pluginId: item.key}, item));
     const next = workspaceKeys.map(key => previous.get(key) || installed.get(key)).filter(Boolean);
     const keys = new Set(next.map(row => row.pluginId));
     for (const key of previous.keys())
@@ -164,7 +183,7 @@ FloatingWindow {
     draftReads.clear();
     workspace.clear();
     documents = Documents.empty();
-    setWorkspaceKeys([]);
+    clearWorkspace();
   }
 
   function workspacePlugin(key) {
@@ -289,7 +308,9 @@ FloatingWindow {
     const plugin = workspacePlugin(key);
     if (!plugin)
       return;
-    const next = Documents.select(documents, key, file, plugin.name, documentRevision(key), kind);
+    if (plugin.kind === "file" && (file !== plugin.name || kind !== "source"))
+      return;
+    const next = Documents.select(documents, key, file, plugin.name, documentRevision(key), kind, plugin.kind === "file");
     documents = next.state;
     editorPane.showDocument();
     if (next.read) {
@@ -327,7 +348,9 @@ FloatingWindow {
       closeFiles();
       return;
     }
-    const owner = EditorFiles.chooseOwner(workspacePlugins, openedFile);
+    if (openedFile?.fileItem)
+      return;
+    const owner = EditorFiles.chooseOwner(workspacePlugins.filter(row => row.kind !== "file"), openedFile);
     if (owner)
       loadFiles(owner, []);
   }
@@ -391,6 +414,8 @@ FloatingWindow {
     parentWindow: root
     theme: root.theme
     tr: root.tr
+    knownFiles: root.versionedFiles
+    requestOpenFile: root.requestOpenFile ? root.addFile : null
     onPluginAdded: plugin => root.addPlugin(plugin)
   }
 
@@ -447,9 +472,11 @@ FloatingWindow {
             delegate: PluginPill {
               required property var modelData
               theme: root.theme
-              label: modelData.name
+              label: FileItems.pillLabel(modelData, root.workspacePlugins)
+              leadingIcon: modelData.kind === "file" ? "file" : ""
+              pathTooltip: modelData.kind === "file" ? modelData.path : ""
               current: (editorPane.conflictKey || root.openedFile?.key) === modelData.pluginId
-              waitingUpdate: !!root.libraryStatus(modelData.pluginId).conflict
+              waitingUpdate: modelData.kind !== "file" && !!root.libraryStatus(modelData.pluginId).conflict
               removeLabel: root.tr("editor.remove", {plugin: label})
               waitingLabel: root.tr("library.waiting-detail")
               onRemoved: root.removePlugin(modelData.pluginId)
@@ -477,7 +504,7 @@ FloatingWindow {
         leftPadding: root.theme.marginL
         rightPadding: root.theme.marginL
         hoverEnabled: true
-        enabled: root.workspacePlugins.length > 0
+        enabled: root.workspacePlugins.length > 0 || Object.keys(root.workspacePositions).length > 0
         onClicked: root.resetWorkspace()
         readonly property color foreground: hovered || down ? root.theme.mOnHover : root.theme.mOnSurfaceVariant
 
@@ -583,7 +610,7 @@ FloatingWindow {
         id: editorPane
         theme: root.theme
         tr: root.tr
-        hasWorkspacePlugins: root.workspacePlugins.length > 0
+        hasWorkspacePlugins: root.workspacePlugins.some(row => row.kind !== "file")
         libraryCatalog: root.libraryCatalog
         libraryStatus: root.libraryStatus
         libraryActions: root.libraryActions
@@ -594,6 +621,8 @@ FloatingWindow {
         isDirty: tab => !tab.readOnly && Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: root.openedFile?.readOnly ? "" : Drafts.status(root.openedDraft)
         canApply: !root.openedFile?.readOnly && Drafts.canApply(root.openedDraft)
+        applyError: root.openedFile?.fileItem ? root.openedDraft.applyError ?? "" : ""
+        fileRefusal: root.openedDraft.feedback?.fileRefusal ?? ""
         diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)
         inspectionRevision: workspace.inspectionRevision

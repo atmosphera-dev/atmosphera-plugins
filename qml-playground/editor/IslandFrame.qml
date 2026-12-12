@@ -15,9 +15,12 @@ FocusScope {
   required property string role
   required property string file
   required property string edge
+  property bool fileItem: false
+  readonly property bool previewSupported: !fileItem || Preview.supportsFilePreview(surface)
   required property rect workArea
   required property Item movementPlane
   required property IslandPlacement placement
+  required property real ringOutset
   property var savedPosition: null
   required property var barMetrics
   readonly property real thickness: barMetrics?.barHeight ?? 0
@@ -74,6 +77,8 @@ FocusScope {
   }
 
   function statusText() {
+    if (!previewSupported)
+      return tr("editor.preview-needs-newer-shell");
     switch (attempt.status) {
     case "loaded": return "";
     case "static-refusal": return tr(attempt.serving ? "editor.preview-old-unavailable" : "editor.preview-unavailable");
@@ -87,7 +92,7 @@ FocusScope {
   function refuse(generation = 0) {
     // No request with refused bytes. Cancel a not-yet-loaded older attempt
     // before it can promote; release() may then also retire its old content.
-    if (surface.status === "loading")
+    if (fileItem || surface.status === "loading")
       surface.release();
     attempt = {generation, status: "static-refusal", serving: surface.receipt?.servingRevisionId, errors: []};
   }
@@ -96,9 +101,11 @@ FocusScope {
     const request = Preview.requestFor(staged, hostId);
     attempt = {requestId: request.requestId, viewId: surface.viewId, generation: staged.generation, status: "loading",
       serving: attempt.serving, errors: []};
-    surface.settingsSnapshot = settings;
-    surface.translationsSnapshot = translations;
-    surface.requestRevision(request, hold.retain());
+    if (!fileItem) {
+      surface.settingsSnapshot = settings;
+      surface.translationsSnapshot = translations;
+    }
+    Preview.mountRequest(surface, fileItem, file, request, hold.retain);
   }
 
   function release() {
@@ -149,6 +156,8 @@ FocusScope {
       capsuleHeight: root.barMetrics.capsuleHeight, barFontSize: root.barMetrics.barFontSize,
       availableWidth: root.vertical ? root.workArea.height : root.workArea.width}) : ({})
     context: {
+      if (root.fileItem)
+        return {};
       switch (root.role) {
       case "barWidget": return {widgetId: "plugin:" + root.pluginKey, section: "center",
         sectionWidgetIndex: root.localIndex, sectionWidgetsCount: root.localCount};
@@ -177,6 +186,7 @@ FocusScope {
     anchors.margins: root.theme.marginXS
     text: root.vertical ? root.pluginName : root.stateLabel
     elide: Text.ElideRight
+    wrapMode: root.previewSupported ? Text.NoWrap : Text.WordWrap
     horizontalAlignment: Text.AlignHCenter
     color: root.theme.mOnSurface
     font.pixelSize: root.theme.fontSizeS
@@ -230,7 +240,7 @@ FocusScope {
   Rectangle {
     objectName: "playgroundIslandRing"
     anchors.fill: parent
-    anchors.margins: root.bar ? 0 : -(root.theme.marginXXS + root.theme.borderS)
+    anchors.margins: root.bar ? 0 : -root.ringOutset
     visible: !!root.previewNotice || root.selected || root.activeFocus || input.containsMouse
     color: "transparent"
     radius: root.bar ? root.theme.radiusXS : root.theme.radiusL

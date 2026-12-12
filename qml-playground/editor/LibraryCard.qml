@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import qs.Widgets
 import "LibraryFeedback.js" as LibraryFeedback
 
 Rectangle {
@@ -15,6 +16,7 @@ Rectangle {
   required property bool active
   readonly property real uiScale: theme.uiScaleRatio
   readonly property bool busy: status.busy || !!actionRequest
+  readonly property bool fileItem: plugin.kind === "file"
   property var historyRequest: null
   property var actionRequest: null
   property bool needsHistory: false
@@ -84,7 +86,7 @@ Rectangle {
       return;
     actionRequest = null;
     if (!result.ok) {
-      feedback = LibraryFeedback.failureMessage(tr);
+      feedback = LibraryFeedback.actionFailure(result, tr);
     } else if (action === "rename") {
       naming = "";
     } else if (action === "clear") {
@@ -126,20 +128,32 @@ Rectangle {
       Layout.bottomMargin: root.theme.marginS
       spacing: root.theme.margin2S
 
-      Text {
+      RowLayout {
         Layout.fillWidth: true
-        text: root.plugin.name
-        textFormat: Text.PlainText
-        elide: Text.ElideRight
-        color: root.theme.mOnSurface
-        font.pixelSize: 15 * root.uiScale
-        font.weight: root.theme.fontWeightSemiBold
+        spacing: root.theme.marginS
+
+        AtmoIcon {
+          visible: root.fileItem
+          icon: "file"
+          color: root.theme.mOnSurface
+        }
+
+        Text {
+          Layout.fillWidth: true
+          Layout.minimumWidth: 0
+          text: root.plugin.name
+          textFormat: Text.PlainText
+          elide: Text.ElideRight
+          color: root.theme.mOnSurface
+          font.pixelSize: 15 * root.uiScale
+          font.weight: root.theme.fontWeightSemiBold
+        }
       }
 
       Text {
         objectName: "libraryInstalled"
         Layout.fillWidth: true
-        text: root.tr(root.plugin.source ? "panel.installed" : "library.installed-version", root.plugin)
+        text: root.fileItem ? root.plugin.folder : root.tr(root.plugin.source ? "panel.installed" : "library.installed-version", root.plugin)
         textFormat: Text.PlainText
         elide: Text.ElideRight
         color: root.theme.mOnSurfaceVariant
@@ -229,6 +243,7 @@ Rectangle {
         tr: root.tr
         version: modelData
         desktop: version.current && root.status.enabled
+        currentLabel: root.tr(root.fileItem ? "library.in-file" : "library.on-desktop")
         naming: root.naming === version.commit
         canRename: !root.busy
         canRestore: !root.busy && !root.status.conflict && !version.current
@@ -267,7 +282,8 @@ Rectangle {
         Layout.fillWidth: true
         objectName: "libraryConfirmText"
         visible: root.confirming
-        text: root.tr("library.confirm-clear")
+        text: root.fileItem ? root.tr("library.confirm-forget", {file: root.plugin.name}) : root.tr("library.confirm-clear")
+        textFormat: Text.PlainText
         wrapMode: Text.WordWrap
         color: root.theme.mOnSurface
         font.pixelSize: 13 * root.uiScale
@@ -308,7 +324,7 @@ Rectangle {
           outlined: true
           ink: root.theme.mError
           outline: root.theme.mError
-          text: root.tr(root.confirming ? "library.discard" : "library.clear")
+          text: root.tr(root.fileItem ? "library.forget" : root.confirming ? "library.discard" : "library.clear")
           onClicked: root.confirming ? root.runAction("clear", []) : root.confirming = true
         }
 

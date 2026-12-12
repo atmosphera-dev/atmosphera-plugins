@@ -24,6 +24,8 @@ Item {
   required property var isDirty
   required property string draftStatus
   required property bool canApply
+  property string fileRefusal: ""
+  property string applyError: ""
   required property var diagnostics
   property var partValues
   property int inspectionRevision: 0
@@ -474,7 +476,7 @@ Item {
       EditorAction {
         id: filesButton
         objectName: "playgroundFilesButton"
-        visible: root.hasWorkspacePlugins
+        visible: root.hasWorkspacePlugins && !root.document?.fileItem
         Layout.alignment: Qt.AlignVCenter
         Layout.rightMargin: root.theme.marginS
         theme: root.theme
@@ -505,6 +507,54 @@ Item {
       Layout.fillWidth: true
       Layout.preferredHeight: root.theme.borderS
       color: root.theme.mOutline
+    }
+
+    Rectangle {
+      objectName: "playgroundFileRefusal"
+      visible: !root.activeConflict && !!root.document?.fileItem && !!root.fileRefusal
+      Layout.fillWidth: true
+      implicitHeight: refusalCopy.implicitHeight + 2 * root.theme.marginM
+      color: root.theme.mSurfaceVariant
+
+      RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: root.theme.marginXL
+        anchors.rightMargin: root.theme.marginXL
+        anchors.topMargin: root.theme.marginM
+        anchors.bottomMargin: root.theme.marginM
+        spacing: root.theme.marginM
+
+        AtmoIcon {
+          Layout.alignment: Qt.AlignTop
+          icon: "info-circle"
+          color: root.theme.mOnSurfaceVariant
+        }
+
+        ColumnLayout {
+          id: refusalCopy
+          Layout.fillWidth: true
+          spacing: root.theme.marginXS
+
+          Text {
+            Layout.fillWidth: true
+            text: root.tr("editor.file-refusal-title")
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: root.theme.mOnSurface
+            font.pixelSize: 13 * root.uiScale
+            font.weight: root.theme.fontWeightSemiBold
+          }
+
+          Text {
+            Layout.fillWidth: true
+            text: root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : ""
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            color: root.theme.mOnSurfaceVariant
+            font.pixelSize: 13 * root.uiScale
+          }
+        }
+      }
     }
 
     Item {
@@ -657,7 +707,7 @@ Item {
     RowLayout {
       id: documentFooter
       objectName: "playgroundDraftFooter"
-      visible: !root.activeConflict && !!root.document && !!root.draftStatus
+      visible: !root.activeConflict && !!root.document && (!!root.draftStatus || root.document.fileItem)
       Layout.fillWidth: true
       Layout.preferredHeight: 60 * root.uiScale - root.theme.borderS
       Layout.leftMargin: root.theme.marginXL
@@ -674,7 +724,9 @@ Item {
           objectName: "playgroundDraftStatus"
           Layout.fillWidth: !status.showingDraft
           Layout.minimumWidth: 0
-          text: documentFooter.visible ? root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          text: documentFooter.visible && root.draftStatus
+            ? root.applyError || root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          textFormat: Text.PlainText
           elide: Text.ElideRight
           color: root.theme.mStandout
           font.pixelSize: 13 * root.uiScale
