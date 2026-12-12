@@ -1,7 +1,7 @@
 {
   "id": "playground-example-clock",
   "name": "Clock and Calendar",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "minAtmospheraVersion": "0.14.1",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -12,16 +12,16 @@
     "settingsSchema": {
       "version": 1,
       "fields": {
-        "clockColor": { "type": "String" },
-        "useCustomFont": { "type": "Boolean" },
-        "customFont": { "type": "String" },
-        "formatHorizontal": { "type": "String" },
-        "formatVertical": { "type": "String" },
-        "tooltipFormat": { "type": "String" },
-        "clockStyle": { "type": "String" },
-        "format": { "type": "String" },
-        "showBackground": { "type": "Boolean" },
-        "roundedCorners": { "type": "Boolean" }
+        "clockColor": { "type": "String", "editorUsage": "configuration" },
+        "useCustomFont": { "type": "Boolean", "editorUsage": "configuration" },
+        "customFont": { "type": "String", "editorUsage": "configuration" },
+        "formatHorizontal": { "type": "String", "editorUsage": "configuration" },
+        "formatVertical": { "type": "String", "editorUsage": "configuration" },
+        "tooltipFormat": { "type": "String", "editorUsage": "configuration" },
+        "clockStyle": { "type": "String", "editorUsage": "configuration" },
+        "format": { "type": "String", "editorUsage": "configuration" },
+        "showBackground": { "type": "Boolean", "editorUsage": "configuration" },
+        "roundedCorners": { "type": "Boolean", "editorUsage": "configuration" }
       }
     },
     "defaultSettings": {
