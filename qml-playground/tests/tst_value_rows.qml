@@ -125,6 +125,27 @@ Item {
       compare(copies, [["lazy", "root.theme.lazy"]]);
     }
 
+    function test_fractionalMemberNameOnHover() {
+      const list = createTemporaryObject(fixture, parent);
+      const path = "root.theme.mSurface";
+      list.matches = [{kind: "member", key: "surface", name: "mSurface", text: '"#202124"',
+        copy: '"#202124"', copyName: path, type: "color"}];
+      verify(waitForRendering(list));
+      const row = list.rowAt(2).control;
+      const name = findChild(row, "playgroundMemberName");
+      name.font.pointSize = 10;
+      mouseMove(parent, parent.width - 2, parent.height - 2);
+      tryCompare(name, "text", "mSurface:");
+      const compactWidth = name.width;
+
+      mouseMove(name, 5, name.height / 2);
+      tryCompare(name, "text", path);
+      tryVerify(() => name.width > compactWidth && Number.isInteger(name.width));
+      const implicit = name.implicitWidth;
+      verify(!Number.isInteger(implicit), `Expected fractional implicit width, got ${implicit}`);
+      tryCompare(name, "truncated", false, 5000, `Name needs ${implicit} px, got ${name.width}`);
+    }
+
     function test_longMemberPathOnHover() {
       const list = createTemporaryObject(fixture, parent);
       const path = "root.appearance.theme.mSurface";
