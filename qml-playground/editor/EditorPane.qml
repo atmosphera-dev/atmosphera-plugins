@@ -24,6 +24,7 @@ Item {
   required property var isDirty
   required property string draftStatus
   required property bool canApply
+  property string fileNotice: ""
   property string fileRefusal: ""
   property string applyError: ""
   required property var diagnostics
@@ -522,7 +523,7 @@ Item {
 
     Rectangle {
       objectName: "playgroundFileRefusal"
-      visible: !root.activeConflict && !!root.document?.fileItem && !!root.fileRefusal
+      visible: !root.activeConflict && !!root.document?.fileItem && (!!root.fileNotice || !!root.fileRefusal)
       Layout.fillWidth: true
       implicitHeight: refusalCopy.implicitHeight + 2 * root.theme.marginM
       color: root.theme.mSurfaceVariant
@@ -548,6 +549,7 @@ Item {
 
           Text {
             Layout.fillWidth: true
+            visible: !root.fileNotice
             text: root.tr("editor.file-refusal-title")
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -558,7 +560,7 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            text: root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : ""
+            text: root.fileNotice || (root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: root.theme.mOnSurfaceVariant

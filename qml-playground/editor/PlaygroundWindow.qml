@@ -41,6 +41,7 @@ FloatingWindow {
   required property var applyDraft
   property var checkOpenFiles: () => {}
   property var fileWriteBlock: () => ""
+  property var fileNotice: () => ({text: "", missing: false, error: false})
   required property var openEditorFiles
   required property var newFile
   required property var deleteAddedFile
@@ -60,6 +61,8 @@ FloatingWindow {
   readonly property int openedIndex: Documents.activeIndex(documents)
   readonly property var openedFile: documents.tabs[openedIndex] ?? null
   readonly property var openedDraft: draftState(openedFile?.key)
+  readonly property var openedFileNotice: fileNotice(openedFile?.key)
+  readonly property string openedFileBlock: fileWriteBlock(openedFile?.key)
   readonly property real scale: theme.uiScaleRatio
   // 24 px at scale 1; the island theme exposes XL and S, not XXL.
   readonly property real workspaceInset: theme.marginXL + theme.marginS
@@ -277,11 +280,11 @@ FloatingWindow {
   }
 
   function applyOpenDraft() {
-    if (openedFile?.readOnly || (openedFile?.fileItem && fileWriteBlock(openedFile.key)))
+    if (openedFile?.readOnly || openedFileBlock || openedFileNotice.error)
       return;
     const key = openedFile?.key;
     const state = draftState(key);
-    const next = Drafts.startApply(state);
+    const next = Drafts.startApply(state, openedFileNotice.missing);
     if (next === state)
       return;
     setDraftState(key, next);
@@ -630,8 +633,10 @@ FloatingWindow {
         fileList: root.fileList
         isDirty: tab => !tab.readOnly && Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: root.openedFile?.readOnly ? "" : Drafts.status(root.openedDraft)
-        canApply: !root.openedFile?.readOnly && !root.fileWriteBlock(root.openedFile?.key) && Drafts.canApply(root.openedDraft)
-        applyError: root.openedFile?.fileItem ? root.fileWriteBlock(root.openedFile.key) || root.openedDraft.applyError : ""
+        canApply: !root.openedFile?.readOnly && !root.openedFileBlock && !root.openedFileNotice.error
+          && Drafts.canApply(root.openedDraft, root.openedFileNotice.missing)
+        applyError: root.openedFile?.fileItem ? root.openedFileBlock || root.openedDraft.applyError : ""
+        fileNotice: root.openedFileNotice.text
         fileRefusal: root.openedDraft.feedback?.fileRefusal ?? ""
         diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)

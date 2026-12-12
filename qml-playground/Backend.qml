@@ -362,6 +362,19 @@ Item {
     return _diskStates[key]?.clash ? _tr("editor.file-resolve-first") : "";
   }
 
+  function fileNotice(key) {
+    const state = _diskStates[key];
+    const item = state && _fileItem(key);
+    if (!item)
+      return {text: "", missing: false, error: false};
+    const home = Quickshell.env("HOME");
+    const folder = home && (item.folder === home || item.folder.startsWith(home + "/"))
+      ? "~" + item.folder.slice(home.length) : item.folder;
+    const text = state.missing ? _tr("editor.file-missing", {file: item.name, folder})
+      : state.error ? _tr("editor.file-read-error", {file: item.name, reason: state.error}) : "";
+    return {text, missing: !!state.missing, error: !!state.error};
+  }
+
   function _setFileConflict(item, receipt) {
     const status = FileDrafts.conflictStatus(receipt, item.name);
     if (JSON.stringify(_fileConflicts[item.key] ?? null) === JSON.stringify(status))
@@ -830,7 +843,8 @@ Item {
     if (_fileItem(key))
       return {forked: _fileHistory.has(key), serving: true, enabled: true, busy: false,
         cleanup: false, paused: false, conflict: _fileConflicts[key] ?? null,
-        writeBlocked: !!root.fileWriteBlock(key)};
+        readFailed: !!_diskStates[key]?.error,
+        writeBlocked: !!root.fileWriteBlock(key) || !!_diskStates[key]?.error};
     const selected = _selection[key];
     return {forked: !!selected, serving: !!selected && _serves(key, selected),
       enabled: Registry.isPluginEnabled(key), busy: !!busyPlugins[key],
@@ -1449,13 +1463,13 @@ Item {
       })), false, false, notify, true);
   }
 
-  function _fileWriteSnapshot(store, item, expected) {
+  function _fileWriteSnapshot(store, item, expected, allowMissing = false) {
     return root._captureFile(store, item).then(({snapshot, change, written}) => {
       if (change.clash)
         throw new Error(root.fileWriteBlock(item.key));
       if (written || change.kind === "outside" || !FileDrafts.sameDraft(change.draft, expected))
         throw new Error(root._tr("errors.file-write-stale"));
-      if (snapshot.content === null)
+      if (snapshot.content === null && !allowMissing)
         throw new Error("Expected a regular file");
       return snapshot;
     });
@@ -1463,11 +1477,15 @@ Item {
 
   function applyFile(key, id, generation) {
     return _operateFile(key, (store, repo, item) => store.recover().then(draft => {
-      if (!draft || draft.id !== id || draft.generation !== generation)
+      if ((draft?.id ?? null) !== id || (draft?.generation ?? 0) !== generation)
         throw new Error(root._tr("errors.file-write-stale"));
-      const content = draft.changes[item.name];
-      return root._fileWriteSnapshot(store, item, draft).then(snapshot => repo.create(() => snapshot.content)
-        .then(() => repo.prepareSave(content)).then(candidate => store.publish(snapshot, candidate, content, draft)));
+      return root._fileWriteSnapshot(store, item, draft, true).then(snapshot => {
+        if (!draft && snapshot.content !== null)
+          throw new Error(root._tr("errors.file-write-stale"));
+        return store.document(draft).then(({text}) => repo.create(() => snapshot.content ?? text)
+          .then(() => repo.prepareSave(text)).then(candidate => store.publish(snapshot, candidate, text, draft))
+          .then(() => root._captureFile(store, item)));
+      });
     })).then(result => root._finishFileVersionChange(key, result, true, true));
   }
 

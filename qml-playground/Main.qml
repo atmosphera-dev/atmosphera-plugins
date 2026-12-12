@@ -55,6 +55,7 @@ Item {
       applyDraft: (key, id, generation) => engine.applyDraft(key, id, generation)
       checkOpenFiles: () => engine.checkOpenFiles()
       fileWriteBlock: key => engine.fileWriteBlock(key)
+      fileNotice: key => engine.fileNotice(key)
       openEditorFiles: key => engine.openEditorFiles(key)
       newFile: (key, file) => engine.newFile(key, file)
       deleteAddedFile: (key, file) => engine.deleteAddedFile(key, file)

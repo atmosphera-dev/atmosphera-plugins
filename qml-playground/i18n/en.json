@@ -52,6 +52,8 @@
     "draft-applying": "Applying to disk...",
     "draft-apply-failed": "Could not apply. Your changes are still here.",
     "file-resolve-first": "Resolve the change on disk first.",
+    "file-missing": "{file} is no longer in {folder}. Apply to disk writes it there again.",
+    "file-read-error": "Can't read {file}: {reason}",
     "apply": "Apply to disk",
     "error-location": "{file}:{line}:{column}: {message}",
     "error-import": "{file}:{line}:{column}: {message} (imported from {importer}:{importLine}:{importColumn})",

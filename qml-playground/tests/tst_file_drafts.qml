@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import "../FileDrafts.js" as FileDrafts
 import "../FileItems.js" as FileItems
+import "../editor/Drafts.js" as EditorDrafts
 
 TestCase {
   name: "PlaygroundFileDrafts"
@@ -271,5 +272,34 @@ TestCase {
         compare(renewed.choices, undefined);
       });
     }));
+  }
+
+  function test_missingKeepsAcceptedBytesAndReturningFileIsCaptured() {
+    const f = fixture();
+    const store = f.open();
+    f.state.disk = null;
+    settled(store.disk().then(store.capture).then(change => {
+      compare(change.kind, "missing");
+      return store.document(change.draft);
+    }).then(document => {
+      compare(document.text, "original");
+      f.state.disk = "returned";
+      return store.disk().then(store.capture);
+    }).then(change => {
+      compare(change.kind, "outside");
+      return store.document(change.draft);
+    }).then(document => compare(document.text, "returned")));
+  }
+
+  function test_cleanApplyIsOnlyAvailableToRecreateAMissingFile() {
+    const unloaded = EditorDrafts.empty();
+    const loaded = EditorDrafts.withFeedback(unloaded, {ready: true});
+    verify(!EditorDrafts.canApply(unloaded, true));
+    verify(!EditorDrafts.canApply(loaded));
+    compare(EditorDrafts.startApply(loaded), loaded);
+    verify(EditorDrafts.canApply(loaded, true));
+    const applying = EditorDrafts.startApply(loaded, true);
+    compare(applying.applying, {id: null, generation: 0});
+    verify(!EditorDrafts.canApply(applying, true));
   }
 }

@@ -236,7 +236,7 @@ Rectangle {
           emphasized: true
           accent: root.theme.mStandout
           text: root.tr(root.status.conflict?.waiting ? "library.resume" : "library.resolve")
-          enabled: !root.busy && !root.status.cleanup && !root.status.conflict?.missing
+          enabled: !root.busy && !root.status.cleanup && !root.status.conflict?.missing && !root.status.readFailed
           onClicked: root.conflictRequested()
         }
       }
