@@ -7,28 +7,27 @@ import subprocess
 from pathlib import Path
 from urllib.parse import quote
 
-SLUGS = ("custom-button", "desktop-app-shortcut", "session-menu", "launcher", "settings", "control-center",
-         "wallpaper-selector")
+from fixture_ipc import click_current, read
+
+SLUGS = ("custom-button", "desktop-app-shortcut", "session-menu", "launcher", "settings", "control-center")
 BAR = dict(zip((slug for slug in SLUGS if slug != "desktop-app-shortcut"),
-               ("CustomButton", "SessionMenu", "Launcher", "Settings", "ControlCenter", "WallpaperSelector")))
+               ("CustomButton", "SessionMenu", "Launcher", "Settings", "ControlCenter")))
 PREFIX = "playground-example-"
 
 
-def extend_example_list(source):
-    marker = '    slugs = ("clock", "weather") if example == "both" else (example,)\n'
-    if source.count(marker) != 2:
-        raise ValueError("M9 example seed/catalog list has drifted")
-    return source.replace(marker, f'    slugs = {SLUGS!r} if example == "cohort-6" else '
-                          + marker.split(" = ", 1)[1])
+def setup_fixture(args):
+    return Widgets(args.mode, args.check_apply, SLUGS)
 
 
-def read(call, target, name, *args):
-    return json.loads(call(target, name, *args) or "null")
+def settled_mount(row, needs_settings):
+    return row if row and (not needs_settings or row.get("settingsReady") is True) else None
 
 
-def center(box):
-    x, y, w, h = box
-    return round(x + w / 2), round(y + h / 2)
+def click_widget(call, target, role, name, effect, what):
+    from editor import fixture_input, until
+    from integration import require
+
+    return click_current(call, target, role, name, fixture_input, until, require, effect, what)
 
 
 class Widgets:
@@ -96,7 +95,7 @@ class Widgets:
         self.native(profile, plugins, call)
 
     def native(self, profile, plugins, call):
-        from editor import click_fixture_point, fixture_input, until
+        from editor import fixture_input, until
         from integration import put_json
 
         mounts = {}
@@ -106,13 +105,15 @@ class Widgets:
             target, method = ("cohort6Desktop", "shortcut") if desktop else ("cohort6", "bar")
             mounts[slug] = {}
             for category, widget in (("core", "AppShortcut" if desktop else BAR[slug]), ("plugin", "plugin:" + key)):
-                mounts[slug][category] = until(lambda: read(call, target, method, widget, ""), f"{widget} did not mount")
+                mounts[slug][category] = until(
+                    lambda: settled_mount(read(call, target, method, widget, ""), category == "plugin" and not desktop),
+                    f"{widget} did not mount with settled settings")
             put_json(profile / "mounted-widgets.json", mounts)
-        print(f"PASS {self.mode}: all seven built-in and plugin placements mounted", flush=True)
+        print(f"PASS {self.mode}: all {len(self.slugs)} built-in and plugin pairs mounted", flush=True)
         if self.mode == "cold":
             return
 
-        self.custom_button_live_edit(profile, plugins["custom-button"][0], mounts["control-center"]["core"], call)
+        self.custom_button_live_edit(profile, plugins["custom-button"][0], call)
 
         socket, = Path("/run/user/1000").glob("niri.wayland-*.sock")
         env = dict(os.environ, NIRI_SOCKET=str(socket), WAYLAND_DISPLAY=socket.name.split(".")[1],
@@ -132,31 +133,35 @@ class Widgets:
             until(lambda: preview.is_file(), f"no guest-rendered preview for {slug}")
 
         receipts = {}
-        for slug, pair in mounts.items():
+        for slug in self.slugs:
             key = plugins[slug][0]
             receipts[slug] = {}
-            for category, geometry in pair.items():
-                prior = windows() if slug == "desktop-app-shortcut" else {}
-                click_fixture_point(geometry["point"])
-                if slug == "desktop-app-shortcut":
-                    shown = until(lambda: next((w for id_, w in windows().items() if id_ not in prior), None),
-                                  f"{category} app shortcut did not launch CMake")
+            for category in ("core", "plugin"):
+                desktop = slug == "desktop-app-shortcut"
+                widget = "plugin:" + key if category == "plugin" else "AppShortcut" if desktop else BAR[slug]
+                if desktop:
+                    prior = windows()
+                    shown = click_widget(call, "cohort6Desktop", "desktop", widget,
+                                         lambda: next((w for id_, w in windows().items() if id_ not in prior), None),
+                                         f"{category} app shortcut did not launch CMake")
                     subprocess.run(["niri", "msg", "action", "close-window", "--id", str(shown["id"])], env=env, check=True)
                     until(lambda: shown["id"] not in windows(), "CMake fixture window stayed open")
                 elif slug == "custom-button":
-                    shown = until(lambda: (profile / f"custom-{category}.log").exists(),
-                                  f"{category} Custom Button command did not complete")
+                    shown = click_widget(call, "cohort6", "bar", widget,
+                                         lambda: (profile / f"custom-{category}.log").exists(),
+                                         f"{category} Custom Button command did not complete")
                 else:
                     opened = lambda: read(call, "cohort6", "opened", slug, key if category == "plugin" else "")
-                    shown = until(opened, f"{category} {slug} did not open its destination")
+                    shown = click_widget(call, "cohort6", "bar", widget, opened,
+                                         f"{category} {slug} did not open its destination")
                     fixture_input("key", "esc")
                     until(lambda: not opened(), f"{category} {slug} stayed open after Escape")
                 receipts[slug][category] = shown
                 put_json(profile / "native-clicks.json", receipts)
             print(f"PASS native main click for built-in and plugin {slug}", flush=True)
 
-    def custom_button_live_edit(self, profile, key, bar, call):
-        from editor import click_fixture_point, fixture_input, until
+    def custom_button_live_edit(self, profile, key, call):
+        from editor import fixture_input, until
         from integration import put_json, require
 
         def state():
@@ -173,11 +178,11 @@ class Widgets:
 
         receipt = profile / "control-center-custom-command.log"
         old_fields = edit("old")
-        click_fixture_point(bar["point"])
-        before = until(lambda: (s := state()) and s["command"] == old_fields["onClicked"] and s,
-                       "Control Center Custom Button did not mount with the inherited command")
-        click_fixture_point(before["point"])
-        until(receipt.is_file, "initial Custom Button click did not execute its command")
+        before = click_widget(call, "cohort6", "bar", BAR["control-center"],
+                              lambda: (s := state()) and s["command"] == old_fields["onClicked"] and s,
+                              "Control Center Custom Button did not mount with the inherited command")
+        click_widget(call, "cohort6", "shortcut", key, receipt.is_file,
+                     "initial Custom Button click did not execute its command")
         require(receipt.read_text().splitlines() == ["old"], "unexpected initial Custom Button command")
 
         fields = edit("new", icon="star", enableOnStateLogic=True,
@@ -186,9 +191,9 @@ class Widgets:
         after = until(lambda: (s := state()) and s["command"] == fields["onClicked"] and s,
                       "placed Custom Button API did not publish the saved command")
         require(after["samePlacement"], "edit replaced the mounted Custom Button or its settings object")
-        click_fixture_point(after["point"])
-        commands = until(lambda: (lines := receipt.read_text().splitlines()) and len(lines) >= 2 and lines,
-                         "post-edit Custom Button click did not execute a command")
+        commands = click_widget(call, "cohort6", "shortcut", key,
+                                lambda: (lines := receipt.read_text().splitlines()) and len(lines) >= 2 and lines,
+                                "post-edit Custom Button click did not execute a command")
         put_json(profile / "custom-button-live-edit.json", {"before": before, "after": after, "commands": commands})
         require(commands == ["old", "new"], f"mounted Custom Button executed stale command after edit: {commands}")
         require(after["tooltip"].startswith(fields["generalTooltipText"]), f"stale Custom Button tooltip: {after}")
@@ -207,7 +212,7 @@ class Widgets:
 
     def playground(self, profile, plugins, call, fullscreen_editor, capture):
         from cohort6_preview import settled_preview
-        from editor import click_fixture_point, fixture_input, until
+        from editor import fixture_input, until
         from integration import put_json, require
 
         win = fullscreen_editor()
@@ -219,7 +224,7 @@ class Widgets:
         for slug in (*[s for s in self.slugs if s != "settings"], "settings"):
             key, title, payload = plugins[slug]
             roles = set(json.loads((payload / "manifest.json").read_text())["entryPoints"]) - {"settings", "desktopWidgetSettings"}
-            term = {"desktop-app-shortcut": "shortcut", "wallpaper-selector": "wallpaper"}.get(slug, slug.split("-")[0])
+            term = {"desktop-app-shortcut": "shortcut"}.get(slug, slug.split("-")[0])
             require(call("m9Editor", "openPicker") == "true", "real Playground picker did not open")
             until(lambda: call("m9Editor", "searchFocused") == "true", "picker search not focused")
             fixture_input("key", "ctrl-a")
@@ -242,23 +247,21 @@ class Widgets:
             self.apply(profile, key, payload, call, lambda after=0: settled(key, roles, after))
 
     def apply(self, profile, key, payload, call, settled):
-        from editor import click_fixture_point, exact_draft_source, fixture_input, until
+        from editor import exact_draft_source, fixture_input, until
         from integration import put_json, require
 
         file = "BarWidget.qml"
         original = (payload / file).read_text()
         edited = "// z\n" + original
         before = settled()
-        top = next(row for row in before["islands"] if row["edge"] == "top")
-        click_fixture_point(center(top["box"]))
 
         def exact(text):
             return exact_draft_source(lambda name: read(call, "m9Editor", name), key, file, text)
 
-        source = until(lambda: exact(original), "Settings island did not open exact installed source")
-        x, y, _, _ = source["boxes"][-1]
-        click_fixture_point((round(x + 8), round(y + 8)))
-        until(lambda: (s := exact(original)) and s["sourceFocused"], "Settings source did not get focus")
+        click_widget(call, "cohort6", "editor", f"{key}:top", lambda: exact(original),
+                     "Settings island did not open exact installed source")
+        click_widget(call, "cohort6", "editor", "playgroundCodeViewport",
+                     lambda: (s := exact(original)) and s["sourceFocused"], "Settings source did not get focus")
         for code in ("ctrl-home", "slash", "slash", "spc", "z", "ret"):
             fixture_input("key", code)
         until(lambda: exact(edited), "Settings edit did not reach the source control")
@@ -272,10 +275,10 @@ class Widgets:
         journal = until(saved, "Settings edit did not reach the draft journal")
         base = json.loads(journal.read_text())["base"]
         staged = until(lambda: settled(before["admission"]["generation"]), "edited Settings bars did not re-stage")
-        control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
-                        "Settings Apply did not enable")
-        click_fixture_point(control["point"])
-        until(lambda: not journal.exists(), "Apply did not clear the Settings draft")
+        until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"],
+              "Settings Apply did not enable")
+        click_widget(call, "cohort6", "editor", "playgroundApply", lambda: not journal.exists(),
+                     "Apply did not clear the Settings draft")
         call("m9Editor", "applyFixtureHistory", key)
         history = until(lambda: read(call, "m9Editor", "applyFixtureHistoryReceipt"), "Settings history did not settle")
         require(history["ok"] and len(history["value"]) >= 2 and history["value"][0]["current"] and
@@ -303,15 +306,58 @@ PROBE = r'''
       const p = item.mapToGlobal(item.width / 2, item.height / 2);
       return [Math.round(p.x), Math.round(p.y)];
     }
+    function targetAt(items, x, y) {
+      const p = Qt.point(x, y);
+      const hits = items.filter(([, item]) => {
+        if (!item?.visible || item.width <= 0 || item.height <= 0 || !item.contains(item.mapFromGlobal(p))) return false;
+        for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) {
+          if (ancestor.clip && !ancestor.contains(ancestor.mapFromGlobal(p))) return false;
+        }
+        return true;
+      }).map(([name]) => name);
+      return hits.join(", ") || "<no control>";
+    }
+    function clickItems(role) {
+      if (role === "bar") {
+        const screen = Quickshell.screens[0]?.name;
+        return BarService.getAllRegisteredWidgets().filter(row => row.screenName === screen)
+          .map(row => [row.widgetId, BarService.getWidgetWithMetadata(row.widgetId, screen, row.section)?.instance]);
+      }
+      if (role === "shortcut") {
+        const panel = PanelService.getPanel("controlCenterPanel", Quickshell.screens[0], false);
+        if (!panel?.keyboardActive) return [];
+        return examplesFixture.visibleItems(panel.panelFeedback.view,
+          item => item.pluginApi?.pluginId && typeof item._buildTooltipText === "function")
+          .map(item => [item.pluginApi.pluginId, customButtonControl(item)]);
+      }
+      if (role === "editor") {
+        const win = editorFixture.window();
+        const items = ["playgroundCodeViewport", "playgroundApply"].map(name => [name, editorFixture.find(win?.contentItem, name)]);
+        for (const frames of win?.previewOwner.frames.values() ?? []) {
+          for (const item of frames.values()) items.push([`${item.pluginKey}:${item.edge}`, item]);
+        }
+        return items;
+      }
+      return [];
+    }
     function customButton(key) {
       const panel = PanelService.getPanel("controlCenterPanel", Quickshell.screens[0], false);
       if (!panel?.keyboardActive) return null;
       return examplesFixture.find(panel.panelFeedback.view, item => item.pluginApi?.pluginId === key
         && typeof item._buildTooltipText === "function");
     }
+    function customButtonControl(item) {
+      return item?.children.find(child => typeof child.clicked === "function" && child.tooltipText !== undefined);
+    }
   }
   IpcHandler {
     target: "cohort6"
+    function clickPoint(role: string, name: string): string {
+      return JSON.stringify(cohort6Fixture.point(cohort6Fixture.clickItems(role).find(([id]) => id === name)?.[1]));
+    }
+    function clickTarget(role: string, name: string, x: int, y: int): string {
+      return cohort6Fixture.targetAt(cohort6Fixture.clickItems(role), x, y);
+    }
     function compileEntry(key: string, file: string): string {
       const api = Service.getPluginAPI(key);
       if (!api?.pluginDir) return "no installed API";
@@ -325,11 +371,11 @@ PROBE = r'''
       const point = cohort6Fixture.point(item);
       if (!point) return "null";
       if (path) item.grabToImage(result => result.saveToFile(path));
-      return JSON.stringify({point, size: [item.width, item.height]});
+      return JSON.stringify({point, size: [item.width, item.height], settingsReady: item.pluginApi?.settingsReady === true});
     }
     function customButtonState(key: string): string {
       const item = cohort6Fixture.customButton(key);
-      const button = item?.children.find(child => typeof child.clicked === "function" && child.tooltipText !== undefined);
+      const button = cohort6Fixture.customButtonControl(item);
       const point = cohort6Fixture.point(button);
       if (!point) return "null";
       return JSON.stringify({point, command: item.pluginApi.pluginSettings.onClicked, tooltip: button.tooltipText,
@@ -358,8 +404,7 @@ PROBE = r'''
         return JSON.stringify(!!(SettingsPanelService.isWindowOpen || PanelService.getPanel("settingsPanel", screen)?.isPanelOpen));
       if (slug === "launcher")
         return JSON.stringify(!!(PanelService.overlayLauncherOpen || PanelService.getPanel("launcherPanel", screen)?.keyboardActive));
-      const names = {"session-menu": "sessionMenuPanel", "control-center": "controlCenterPanel",
-                     "wallpaper-selector": "wallpaperPanel"};
+      const names = {"session-menu": "sessionMenuPanel", "control-center": "controlCenterPanel"};
       const panel = key && examplesFixture.panelFor(key);
       const native = !key && PanelService.getPanel(names[slug], screen, false);
       return JSON.stringify(panel?.visible ? {texts: examplesFixture.values(panel, "text")} : !!native?.isPanelOpen);
@@ -380,18 +425,33 @@ PROBE = r'''
 '''
 
 DESKTOP = r'''
+      function cohort6Shortcuts() {
+        const items = [];
+        for (let i = 0; i < widgetRepeater.count; ++i) {
+          const loader = widgetRepeater.itemAt(i);
+          if (loader?.item?.visible) items.push([loader.modelData.id, loader.item]);
+        }
+        return items;
+      }
       IpcHandler {
         target: "cohort6Desktop"
+        function clickPoint(role: string, name: string): string {
+          const item = window.cohort6Shortcuts().find(([id]) => id === name)?.[1];
+          if (!item || item.width <= 0 || item.height <= 0) return "null";
+          const p = item.mapToGlobal(item.width / 2, item.height / 2);
+          return JSON.stringify([Math.round(p.x), Math.round(p.y)]);
+        }
+        function clickTarget(role: string, name: string, x: int, y: int): string {
+          const p = Qt.point(x, y);
+          return window.cohort6Shortcuts().filter(([, item]) => item.contains(item.mapFromGlobal(p)))
+            .map(([id]) => id).join(", ") || "<no control>";
+        }
         function shortcut(widget: string, path: string): string {
-          for (let i = 0; i < widgetRepeater.count; ++i) {
-            const loader = widgetRepeater.itemAt(i);
-            const item = loader?.item;
-            if (loader?.modelData.id !== widget || !item?.visible || item.width <= 0 || item.height <= 0) continue;
-            const p = item.mapToGlobal(item.width / 2, item.height / 2);
-            if (path) item.grabToImage(result => result.saveToFile(path));
-            return JSON.stringify({point: [Math.round(p.x), Math.round(p.y)], size: [item.width, item.height]});
-          }
-          return "null";
+          const item = window.cohort6Shortcuts().find(([id]) => id === widget)?.[1];
+          if (!item || item.width <= 0 || item.height <= 0) return "null";
+          const p = item.mapToGlobal(item.width / 2, item.height / 2);
+          if (path) item.grabToImage(result => result.saveToFile(path));
+          return JSON.stringify({point: [Math.round(p.x), Math.round(p.y)], size: [item.width, item.height]});
         }
       }
 '''

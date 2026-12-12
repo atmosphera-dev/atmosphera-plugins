@@ -1,0 +1,16 @@
+{
+  "id": "playground-example-spacer",
+  "name": "Spacer",
+  "version": "1.0.1",
+  "minAtmospheraVersion": "0.14.0",
+  "author": "Atmosphera",
+  "license": "GPL-3.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "description": "Adjustable empty bar space you can edit in QML Playground.",
+  "tags": ["Bar", "Development"],
+  "metadata": {
+    "settingsSchema": { "version": 1, "fields": { "width": { "type": "Integer", "editorUsage": "configuration" } } },
+    "defaultSettings": { "width": 20 }
+  },
+  "entryPoints": { "barWidget": "BarWidget.qml", "settings": "Settings.qml" }
+}

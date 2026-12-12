@@ -1,0 +1,133 @@
+{
+  "id": "playground-example-media",
+  "name": "Media",
+  "author": "Atmosphera",
+  "description": "Now playing, album art and playback controls.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "tags": [
+    "Bar",
+    "Desktop",
+    "Panel",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.1",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "hideMode": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "scrollingMode": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "maxWidth": {
+          "type": "Integer",
+          "editorUsage": "configuration"
+        },
+        "useFixedWidth": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "hideWhenIdle": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showAlbumArt": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showArtistFirst": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showVisualizer": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showProgressRing": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "visualizerType": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "textColor": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "compactMode": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "panelShowAlbumArt": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "desktopHideMode": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "desktopShowAlbumArt": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "desktopShowVisualizer": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "desktopVisualizerType": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "showButtons": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "showBackground": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        },
+        "roundedCorners": {
+          "type": "Boolean",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "hideMode": "hidden",
+      "scrollingMode": "hover",
+      "maxWidth": 145,
+      "useFixedWidth": false,
+      "hideWhenIdle": false,
+      "showAlbumArt": true,
+      "showArtistFirst": true,
+      "showVisualizer": false,
+      "showProgressRing": true,
+      "visualizerType": "linear",
+      "textColor": "none",
+      "compactMode": false,
+      "panelShowAlbumArt": true,
+      "desktopHideMode": "visible",
+      "desktopShowAlbumArt": true,
+      "desktopShowVisualizer": true,
+      "desktopVisualizerType": "linear",
+      "showButtons": true,
+      "showBackground": true,
+      "roundedCorners": true
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "BarSettings.qml",
+    "panel": "Panel.qml",
+    "desktopWidget": "DesktopWidget.qml",
+    "desktopWidgetSettings": "DesktopWidgetSettings.qml",
+    "controlCenterWidget": "MediaCard.qml"
+  }
+}

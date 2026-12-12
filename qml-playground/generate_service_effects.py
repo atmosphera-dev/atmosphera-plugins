@@ -13,24 +13,13 @@ import subprocess
 import tarfile
 
 from preview_admission import (
-    ASSIGNMENTS, CALL_RESULT, COLLECTION_WRITES, WORD, Bindings, Code, source_tokens, split_imports,
+    ASSIGNMENTS, CALL_RESULT, COLLECTION_WRITES, NATIVE_EFFECTS, WORD, Bindings, Code, Refused, classify_functions,
+    declaration_key, exposed_scripts, function_sites, reflection_hazards, source_tokens, split_imports,
 )
 
 
-# Native operations are not visible in QML bodies. Qualify these dispatch and
-# mutation boundaries by their imported type, not by the service method name.
-NATIVE_EFFECTS = {
-    "Quickshell.Quickshell": {"execDetached", "reload"},
-    "Quickshell.Io.Process": {"startDetached"},
-    "Quickshell.Io.Socket": {"write", "flush"},
-    "Quickshell.Io.FileView": {"setText", "setData"},
-    "QtQuick.Timer": {"start", "stop", "restart"},
-    "QtQml.Timer": {"start", "stop", "restart"},
-    "DBus.DBus": {"call"},  # The arbitrary remote method body is opaque.
-    "Niri.NiriActions": {"sendAction"},
-    "Quickshell.Hyprland.Hyprland": {"dispatch"},
-    "ConfigQml.ConfigStore": {"saveSelected", "save", "editRecordList"},
-}
+SINGLETON_PRAGMA = re.compile(r"^[ \t]*pragma[ \t]+Singleton\b", re.M)
+RELEASE = re.compile(r"v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\Z")
 
 
 @dataclass
@@ -54,7 +43,7 @@ def method_body(code, start, limit):
 class Document:
     def __init__(self, path, text):
         self.path = path
-        self.singleton = bool(re.search(r"^\s*pragma\s+Singleton\b", text, re.M))
+        self.singleton = bool(SINGLETON_PRAGMA.search(text))
         self.imports, tokens = split_imports(source_tokens(text, path), path)
         self.code = Code(tokens, path)
         self.bodies = self.code.qml_objects(lambda ref: ("", ref[-1], ()), lambda _: ())
@@ -339,7 +328,7 @@ def effects_for_method(doc, body, params, objects, documents, initial, closures)
                 yield None
 
 
-def effect_tables(sources):
+def effect_tables(sources, function_writes=None):
     documents = {path: Document(path, text) for path, text in sorted(sources.items())}
     objects, environments = object_graph(documents)
     contexts = {}
@@ -362,6 +351,13 @@ def effect_tables(sources):
         for method in callers[queue.popleft()] - mutators:
             mutators.add(method)
             queue.append(method)
+    if function_writes is not None:
+        for (file, body), method in mutators:
+            code = documents[file].code
+            if body not in code.object_starts:
+                continue  # The old admission table also indexes JS return objects and closures.
+            token = code.tokens[code.object_starts[body]]
+            function_writes.add(f"{declaration_key(file, token[0] + 1, token.column)}.{method}")
     result = defaultdict(dict)
     returned = defaultdict(dict)
     for doc in documents.values():
@@ -381,33 +377,129 @@ def service_effects(sources):
     return effect_tables(sources)[0]
 
 
-def pinned_sources(archive):
+def function_receipts(sources, known_changes=()):
+    """Index pinned shell functions and reflection hazards, not live objects."""
+    reflections = {}
+    owners = {}
+    sites = {}
+    exposed = set()
+    for file, text in sorted(sources.items()):
+        try:
+            tokens = source_tokens(text.replace("\r\n", "\n").replace("\r", "\n"), file)
+            reflections[file] = not reflection_hazards(tokens)
+            imports, tokens = split_imports(tokens, file)
+            code = Code(tokens, file)
+            exposed.update(exposed_scripts(code, imports))
+            qml = file.endswith(".qml")
+            objects = code.qml_objects(lambda ref: ("", ref[-1], ()), lambda _: ()) if qml else {}
+            for key, site in function_sites(code, imports, objects, qml).items():
+                sites[key] = site
+                owners[key] = file
+        except Refused:
+            reflections[file] = False
+    functions = defaultdict(dict)
+    for key, effect in classify_functions(sites, known_changes=known_changes, exposed=exposed).items():
+        file = owners[key]
+        functions[file][key[len(file) + 1:]] = effect
+    return functions, reflections
+
+
+def include_singleton_inventory(services, source_trees):
+    """Union declarations without changing the pin's inferred service effects."""
+    for sources in source_trees:
+        for path, text in sources.items():
+            if path.startswith(("Commons/", "Services/")) and SINGLETON_PRAGMA.search(text):
+                name = PurePosixPath(path)
+                module = "qs." + ".".join(name.parent.parts)
+                services.setdefault(module, {}).setdefault(name.stem, [])
+
+
+def version_tuple(version):
+    return tuple(map(int, version.split(".")))
+
+
+def supported_release_refs(git, pin, minimum):
+    """Use Atmosphera's version-matched release tags reachable from the pin."""
+    floor_tag = "v" + minimum
+    if not RELEASE.fullmatch(floor_tag):
+        raise ValueError(f"invalid Playground minimum shell version: {minimum}")
+    if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise ValueError("fetch complete Atmosphera history and release tags")
+    releases = {}
+    floor = version_tuple(minimum)
+    for tag in git("tag", "--merged", pin, "--list", "v*").decode().splitlines():
+        match = RELEASE.fullmatch(tag)
+        if not match or version_tuple(match[1]) < floor:
+            continue
+        ref = f"refs/tags/{tag}"
+        marker = git("show", f"{ref}:VERSION", optional=True)
+        if marker is not None and marker.strip() == match[1].encode():
+            releases[version_tuple(match[1])] = ref
+    if floor not in releases:
+        raise ValueError(f"required Atmosphera release {floor_tag} was not found in the pin's history; fetch release tags")
+    return [releases[key] for key in sorted(releases)]
+
+
+def pinned_sources(archive, suffixes=(".qml",)):
     with tarfile.open(fileobj=BytesIO(archive), mode="r:") as tar:
         return {entry.name: tar.extractfile(entry).read().decode("utf-8-sig")
-                for entry in tar if entry.isfile() and entry.name.endswith(".qml")}
+                for entry in tar if entry.isfile() and entry.name.endswith(suffixes)}
 
 
-def render(pin, services, returned):
+def source_paths(tree, suffixes):
+    return [path for path in tree.decode().split("\0") if path.endswith(suffixes)]
+
+
+def render(pin, services, returned, functions, reflections):
     def table(entries):
         return ",\n".join(f"    {json.dumps(module)}: {{\n" + ",\n".join(
             f"      {json.dumps(name)}: {json.dumps(methods, sort_keys=True)}" for name, methods in sorted(singletons.items())
         ) + "\n    }" for module, singletons in sorted(entries.items()))
+    function_rows = ",\n".join(f"    {json.dumps(file)}: {json.dumps(rows, sort_keys=True)}" for file, rows in sorted(functions.items()))
+    reflection_rows = ",\n".join(f"    {json.dumps(file)}: {json.dumps(flag)}" for file, flag in sorted(reflections.items()))
     return ('{\n  "shell_ref": ' + json.dumps(pin) + ',\n  "services": {\n' + table(services)
-            + '\n  },\n  "returned": {\n' + table(returned) + '\n  }\n}\n')
+            + '\n  },\n  "returned": {\n' + table(returned) + '\n  },\n  "functions": {\n' + function_rows
+            + '\n  },\n  "reflectionSafe": {\n' + reflection_rows + '\n  }\n}\n')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("shell_source", type=Path, help="Atmosphera Git repository or tar archive made with git archive")
+    parser.add_argument("shell_source", type=Path, help="Atmosphera Git repository with release tags and full history")
+    parser.add_argument("--check", action="store_true", help="check the installed table instead of writing to stdout")
     args = parser.parse_args()
-    pin = (Path(__file__).resolve().parents[1] / ".github/atmosphera-ref").read_text().strip()
-    if args.shell_source.is_dir():
-        archive = subprocess.check_output(["git", "-C", str(args.shell_source), "archive", pin, "Commons", "Services"])
+    plugin = Path(__file__).resolve().parent
+    pin = (plugin.parent / ".github/atmosphera-ref").read_text().strip()
+    minimum = json.loads((plugin / "manifest.json").read_text())["minAtmospheraVersion"]
+    shell_source = args.shell_source
+
+    def git(*args, optional=False):
+        result = subprocess.run(["git", "-C", str(shell_source), *args], capture_output=True)
+        if result.returncode:
+            if optional:
+                return None
+            raise ValueError(result.stderr.decode().strip())
+        return result.stdout
+
+    try:
+        releases = supported_release_refs(git, pin, minimum)
+        suffixes = (".qml", ".js", ".mjs")
+        paths = source_paths(git("ls-tree", "-r", "--name-only", "-z", pin), suffixes)
+        pinned = pinned_sources(git("archive", pin, "--", *paths), suffixes)
+        sources = {path: text for path, text in pinned.items() if path.startswith(("Commons/", "Services/")) and path.endswith(".qml")}
+        function_writes = set()
+        services, returned = effect_tables(sources, function_writes)
+        functions, reflections = function_receipts(pinned, function_writes)
+        include_singleton_inventory(services, (sources,))
+        release_sources = (pinned_sources(git("archive", ref, "Commons", "Services")) for ref in releases)
+        include_singleton_inventory(services, release_sources)
+    except ValueError as exc:
+        parser.error(str(exc))
+    output = render(pin, services, returned, functions, reflections)
+    if args.check:
+        if (plugin / "service_effects.json").read_bytes() != output.encode():
+            parser.error("service_effects.json differs from the pinned shell")
     else:
-        archive = args.shell_source.read_bytes()
-        if subprocess.check_output(["git", "get-tar-commit-id"], input=archive, text=False).decode().strip() != pin:
-            parser.error("archive commit does not match .github/atmosphera-ref")
-    print(render(pin, *effect_tables(pinned_sources(archive))), end="")
+        print(output, end="")
 
 
 if __name__ == "__main__":

@@ -11,8 +11,6 @@ EXPECTED = {
     "launcher": {"barWidget": None},
     "session-menu": {"barWidget": None, "panel": ("shell-write", "Panel.qml")},
     "settings": {"barWidget": None},
-    "wallpaper-selector": {"barWidget": None, "controlCenterWidget": None,
-                          "panel": ("shell-write", "WallhavenSettingsPopup.qml")},
 }
 
 

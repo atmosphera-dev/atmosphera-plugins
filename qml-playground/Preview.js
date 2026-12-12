@@ -1,4 +1,5 @@
 .pragma library
+.import "editor/SourceMarkers.js" as SourceMarkers
 
 const roles = ["barWidget", "panel", "desktopWidget", "controlCenterWidget"];
 const edges = ["top", "left", "right", "bottom"];
@@ -36,6 +37,37 @@ function draftChanges(changes, excluded) {
   return result;
 }
 
+function admittedSources(admissions) {
+  const paths = new Set();
+  for (const receipt of Object.values(admissions))
+    if (receipt.admitted)
+      for (const path of receipt.sources)
+        paths.add(path);
+  return Array.from(paths);
+}
+
+function inspectionSources(admissions) {
+  const paths = new Set(admittedSources(admissions));
+  for (const receipt of Object.values(admissions))
+    if (receipt.admitted)
+      for (const path of receipt.inspectionScripts ?? [])
+        paths.add(path);
+  return Array.from(paths);
+}
+
+function markSources(sources) {
+  const changes = Object.create(null);
+  const columns = Object.create(null);
+  for (const [file, text] of Object.entries(sources)) {
+    const marked = SourceMarkers.markSource(text, file);
+    if (marked.text !== text) {
+      changes[file] = marked.text;
+      columns[file] = marked.lines;
+    }
+  }
+  return {changes, columns};
+}
+
 function requestFor(staged, hostId) {
   return {root: staged.root, revisionId: staged.root.split("/").pop(), requestId: staged.generation + ":" + hostId};
 }
@@ -70,9 +102,15 @@ function parseDiagnosticChains(errors, root) {
 function feedback(staged, states) {
   if (!states.every(state => state.generation === staged.generation))
     return null;
-  const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(state.errors, staged.root)), []);
+  const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(
+    state.errors.map(error => remapDiagnostic(staged.columns, error)), staged.root)), []);
   const ready = appliedGate(states);
   return {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
+}
+
+function remapDiagnostic(columns, error) {
+  const column = SourceMarkers.unmarkColumn(columns?.[error.relativeFile]?.[error.line], error.column);
+  return column === error.column ? error : Object.assign({}, error, {column});
 }
 
 function diagnostic(errors, file) {
@@ -81,19 +119,20 @@ function diagnostic(errors, file) {
     ?? own[0] ?? errors[0] ?? null;
 }
 
-function noticeRows(frames) {
-  const result = [];
-  for (const pluginFrames of frames.values()) {
-    const seen = new Set();
-    for (const frame of pluginFrames.values()) {
-      const notice = frame.previewNotice;
-      if (notice && !seen.has(notice)) {
-        seen.add(notice);
-        result.push(frame.pluginName + ": " + notice);
-      }
-    }
-  }
-  return result;
+function updateNotices(attempts, hostId, notice) {
+  const next = new Map(attempts);
+  // Move updated notices to the end without losing still-stale islands.
+  next.delete(hostId);
+  if (notice)
+    next.set(hostId, notice);
+  return next;
+}
+
+function noticeFor(attempts) {
+  let latest = "";
+  for (const notice of attempts.values())
+    latest = `${notice.pluginName} (${notice.file}): ${notice.text}`;
+  return latest;
 }
 
 // One staging hold plus one hold per actual M8 request. A host ack is not a
