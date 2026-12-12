@@ -8,6 +8,85 @@ const delimiters = {"{": "}", "[": "]", "(": ")"};
 const markerNames = new Set(["__pgLoc", "__pgDeclaration", "__pgId", "__pgCalls", "__pgCall", "__pgOptional", "__pgReceiver"]);
 const controlHeaders = new Set(["if", "for", "while", "switch", "with", "catch"]);
 
+function noteTextRevision(previous, text) {
+  return previous?.text === text ? previous : {text, number: (previous?.number ?? -1) + 1};
+}
+
+function sourceLines(text) {
+  const all = [0];
+  const lf = [0];
+  const breaks = /\r\n|\r|\n/g;
+  for (let match; (match = breaks.exec(text));) {
+    all.push(breaks.lastIndex);
+    // Diagnostic navigation has always counted LF, not standalone CR.
+    if (match[0] !== "\r")
+      lf.push(breaks.lastIndex);
+  }
+  return {all, lf};
+}
+
+function positionInSource(text, starts, offset) {
+  let low = 0;
+  let high = starts.length;
+  while (low + 1 < high) {
+    const mid = (low + high) >> 1;
+    if (starts[mid] <= offset)
+      low = mid;
+    else
+      high = mid;
+  }
+  // Match splitting the prefix: between CR and LF it ends in a lone CR.
+  if (starts[high] === offset + 1 && text[offset - 1] === "\r" && text[offset] === "\n")
+    return {line: high + 1, column: 1};
+  return {line: low + 1, column: offset - starts[low] + 1};
+}
+
+// The editor owns this cache. A new revision drops the entire old analysis;
+// diagnostics need line starts, but only inspection needs lexical analysis.
+function analysisFor(cache, revision) {
+  if (cache.revision === revision)
+    return cache.analysis;
+  const text = revision.text;
+  let lines, lexical, declarations, blocks, structure, calls, embeddedCalls;
+  const analysis = {
+    lineOffset(line) {
+      if (!Number.isInteger(line) || line < 1)
+        return -1;
+      lines = lines ?? sourceLines(text);
+      return lines.lf[line - 1] ?? -1;
+    },
+    positionAt(offset) {
+      lines = lines ?? sourceLines(text);
+      return positionInSource(text, lines.all, offset);
+    },
+    get lexical() {
+      return lexical = lexical ?? tokenizeInspection(text);
+    },
+    get declarations() {
+      if (!declarations) {
+        declarations = objectDeclarations(text, this.lexical.tokens);
+        cache.declarationScans = (cache.declarationScans ?? 0) + 1;
+      }
+      return declarations;
+    },
+    get blocks() {
+      return blocks = blocks ?? declarationBlocks(this.declarations);
+    },
+    get structure() {
+      return structure = structure ?? tokenStructure(this.lexical.tokens);
+    },
+    get calls() {
+      return calls = calls ?? inspectionCalls(this.lexical.tokens, this.structure);
+    },
+    get embeddedCalls() {
+      return embeddedCalls = embeddedCalls ?? this.lexical.interpolations.map(stream => callChains(stream));
+    }
+  };
+  cache.revision = revision;
+  cache.analysis = analysis;
+  return analysis;
+}
+
 function afterControlHeader(tokens) {
   let depth = 0;
   for (let i = tokens.length - 1; i >= 0; --i) {
@@ -259,8 +338,8 @@ function tokenStructure(tokens) {
 // Walk postfix expressions without attempting to evaluate or parse statements.
 // Each entry owns one contiguous chain, including the tail after an optional
 // segment. Groups end the chain, just as they do in ECMAScript.
-function callChains(tokens) {
-  const {close, parent} = tokenStructure(tokens);
+function callChains(tokens, structure = tokenStructure(tokens)) {
+  const {close, parent} = structure;
   const ends = new Map();
   const chains = [];
   const at = i => tokens[i]?.value;
@@ -607,23 +686,38 @@ function mayBindName(tokens, {close, parent}, script, name) {
   return false;
 }
 
-function partAt(text, line, column) {
+function tokenizeInspection(text) {
   const interpolations = [];
   const tokens = sourceTokens(text, interpolations);
+  return {tokens, interpolations};
+}
+
+function declarationBlocks(declarations) {
+  return new Set(declarations.map(row => row.offset));
+}
+
+function inspectionCalls(tokens, structure) {
+  return [].concat(...callChains(tokens, structure).map(chain => chain.calls));
+}
+
+function partAt(text, line, column, analysis) {
+  const {tokens, interpolations} = analysis?.lexical ?? tokenizeInspection(text);
   const index = tokens.findIndex(token => token.line === line && token.column <= column && column < token.column + token.end - token.offset);
-  for (const stream of interpolations)
-    for (const chain of callChains(stream))
+  for (let i = 0; i < interpolations.length; ++i) {
+    const stream = interpolations[i];
+    for (const chain of analysis?.embeddedCalls[i] ?? callChains(stream))
       for (const call of chain.calls) {
         const token = stream[call.name];
         if (identifier.test(token.value) && token.line === line && token.column <= column && column < token.column + token.value.length)
           return callPart(text, stream, call);
       }
+  }
   if (index < 0)
     return null;
   const token = tokens[index];
   const value = token.value;
-  const structure = tokenStructure(tokens);
-  const declarations = new Set(objectDeclarations(text, tokens).map(row => row.offset));
+  const structure = analysis?.structure ?? tokenStructure(tokens);
+  const declarations = analysis?.blocks ?? declarationBlocks(objectDeclarations(text, tokens));
   let objectBlock = structure.parent[index];
   while (objectBlock !== undefined && !declarations.has(tokens[objectBlock].end))
     objectBlock = structure.parent[objectBlock];
@@ -636,7 +730,7 @@ function partAt(text, line, column) {
       block = inner;
   }
   const binding = qmlBindingAt(tokens, structure, block, index);
-  const calls = [].concat(...callChains(tokens).map(chain => chain.calls));
+  const calls = analysis?.calls ?? inspectionCalls(tokens);
   const pack = (kind, first, end, chain = [], relatedBinding = null) => ({kind, start: tokens[first].offset,
     end: tokens[end - 1].end, chain, binding: relatedBinding, ownerOffset: chain.length > 1 ? tokens[index - 2].offset : null});
   const before = tokens[index - 1]?.value;

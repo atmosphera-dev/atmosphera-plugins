@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
-import "Documents.js" as Documents
 import "SourceMarkers.js" as SourceMarkers
 import "SyntaxHighlighting.js" as SyntaxHighlighting
 import "CardState.js" as Card
@@ -39,7 +38,9 @@ Flickable {
   readonly property bool canUndo: source?.canUndo ?? false
   readonly property bool canRedo: source?.canRedo ?? false
   readonly property font codeFont: lane.codeFont
-  readonly property var sourceDeclarations: source?.fileName.endsWith(".qml") ? SourceMarkers.objectDeclarations(source.text) : []
+  property var revisionState: SourceMarkers.noteTextRevision(null, "")
+  readonly property int textRevision: revisionState.number
+  readonly property var analysisCache: ({})
   readonly property string highlightLocation: valueCard.hovered && !keyboardCard ? cardTarget?.location ?? "" :
     hoverLocation(codeHover.hovered && codeHover.hoveredSource === source, codeHover.point.position)
   property bool ready: false
@@ -61,6 +62,7 @@ Flickable {
 
   onDocumentStateChanged: if (ready) root.syncSources()
   onSourceChanged: {
+    noteTextRevision(source?.text ?? "");
     codeHover.hoveredSource = null;
     closeCard(false, Card.closeReasons.source);
   }
@@ -118,10 +120,22 @@ Flickable {
     root.source?.forceActiveFocus(Qt.OtherFocusReason);
   }
 
+  function noteTextRevision(text: string): bool {
+    const next = SourceMarkers.noteTextRevision(revisionState, text);
+    if (next === revisionState)
+      return false;
+    revisionState = next;
+    return true;
+  }
+
+  function currentAnalysis(): var {
+    return SourceMarkers.analysisFor(analysisCache, revisionState);
+  }
+
   function publishEdit(edit: SourceEdit) {
-    if (edit === root.source && !edit.readOnly && edit.text !== edit.modelText) {
+    if (edit === root.source && root.noteTextRevision(edit.text) && !edit.readOnly) {
       root.closeCard(true, Card.closeReasons.edit);
-      root.textEdited(edit.request, edit.text);
+      root.textEdited(edit.request, revisionState.text);
     }
   }
 
@@ -190,7 +204,8 @@ Flickable {
 
   function targetAt(offset: int): var {
     const tab = documentState.tabs.find(tab => tab.request === documentState.active);
-    const target = tab && source ? Card.targetAt(source.fileName, source.text, offset) : null;
+    const target = tab && source?.fileName.endsWith(".qml")
+      ? Card.targetAt(source.fileName, revisionState.text, offset, currentAnalysis()) : null;
     return target ? Object.assign({key: tab.key, request: tab.request}, target) : null;
   }
 
@@ -269,7 +284,7 @@ Flickable {
   function pinsSource(target): bool {
     const tab = documentState.tabs.find(tab => tab.request === documentState.active);
     return !!target && !target.removed && !!source && !source.readOnly && tab?.key === target.key &&
-      tab.file === target.file && source.text === target.text;
+      tab.file === target.file && revisionState.text === target.text;
   }
 
   function revealPart(target) {
@@ -325,7 +340,7 @@ Flickable {
     const source = root.source;
     if (!root.visible || !source)
       return false;
-    const offset = Documents.lineOffset(source.text, line);
+    const offset = currentAnalysis().lineOffset(line);
     if (offset < 0)
       return false;
 
@@ -342,7 +357,7 @@ Flickable {
 
   function hoverLocation(hovering: bool, position: point): string {
     const source = root.source;
-    if (!hovering || !root.visible || !source || !root.contains(position) || position.x < root.width - lane.viewportWidth)
+    if (!hovering || !root.visible || !source?.fileName.endsWith(".qml") || !root.contains(position) || position.x < root.width - lane.viewportWidth)
       return "";
 
     const y = source.mapFromItem(root.contentItem, 0, position.y + root.contentY).y;
@@ -350,8 +365,8 @@ Flickable {
       return "";
 
     const offset = source.positionAt(0, y);
-    const line = source.text.slice(0, offset).split(/\r\n|\r|\n/).length;
-    const declaration = SourceMarkers.declarationAt(source.text, line, root.sourceDeclarations);
+    const analysis = currentAnalysis();
+    const declaration = SourceMarkers.declarationAt(revisionState.text, analysis.positionAt(offset).line, analysis.declarations);
     return declaration ? `${source.fileName}:${declaration.line}` : "";
   }
 
@@ -453,7 +468,7 @@ Flickable {
     }
 
     Rectangle {
-      readonly property int offset: root.source ? Documents.lineOffset(root.source.text, root.diagnostic?.line) : -1
+      readonly property int offset: root.source && root.diagnostic ? root.currentAnalysis().lineOffset(root.diagnostic.line) : -1
       readonly property rect lineBox: offset < 0 ? Qt.rect(0, 0, 0, 0) : root.source.positionToRectangle(offset)
       objectName: "playgroundErrorLine"
       visible: offset >= 0
