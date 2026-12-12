@@ -60,6 +60,7 @@ FloatingWindow {
 
   title: tr("editor.title")
   visible: false
+  maximized: true
   implicitWidth: 1440 * scale
   implicitHeight: 900 * scale
   minimumSize: Qt.size(720 * scale, 480 * scale)
@@ -503,6 +504,15 @@ FloatingWindow {
         iconName: root.fullscreen ? "minimize" : "maximize"
         label: root.tr(root.fullscreen ? "editor.normal" : "editor.fullscreen")
         onClicked: root.fullscreen = !root.fullscreen
+      }
+
+      WindowIconButton {
+        objectName: "playgroundMaximize"
+        theme: root.theme
+        visible: !root.fullscreen
+        iconName: root.maximized ? "copy" : "square"
+        label: root.tr(root.maximized ? "editor.restore" : "editor.maximize")
+        onClicked: root.maximized = !root.maximized
       }
 
       WindowIconButton {

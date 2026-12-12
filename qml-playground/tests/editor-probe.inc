@@ -106,6 +106,22 @@
       return JSON.stringify({ready: win.workspaceReady, hit: editorFixture.box(win, input),
         width: pane.width, live: win.liveEditorShare, saved: win.editorShare});
     }
+    function editorMaximized(): bool { return !!editorFixture.window()?.maximized; }
+    function editorMaximizeControl(): string {
+      const win = editorFixture.window();
+      const button = editorFixture.find(win?.contentItem, "playgroundMaximize");
+      return JSON.stringify(!button ? null : {
+        box: editorFixture.box(win, button),
+        icon: button.contentItem.children[0].icon,
+        label: button.label
+      });
+    }
+    function clickEditorMaximize(): bool {
+      const button = editorFixture.find(editorFixture.window()?.contentItem, "playgroundMaximize");
+      if (!button?.visible || !button.enabled) return false;
+      button.click();
+      return true;
+    }
     function emitFixtureClosed(): void { editorFixture.window().closed(); }
     function editorCloseControl(): string {
       const win = editorFixture.window();
