@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import Quickshell
 import qs.Widgets
 
@@ -121,6 +122,24 @@ FloatingWindow {
         radius: root.theme.radiusS
         color: root.theme.mSurfaceVariant
 
+        function previewSource(plugin) {
+          const directory = plugin.previewDirectory;
+          if (!directory || previewFiles.status !== FolderListModel.Ready || previewFiles.count !== 1)
+            return "";
+          // A recycled delegate can still have rows from its previous folder.
+          return previewFiles.get(0, "filePath") === directory + "/preview.png"
+            ? previewFiles.folder.toString() + "/preview.png" : "";
+        }
+
+        FolderListModel {
+          id: previewFiles
+          folder: tile.modelData.previewDirectory
+            ? "file://" + tile.modelData.previewDirectory.split("/").map(part => encodeURIComponent(part)).join("/") : ""
+          nameFilters: ["preview.png"]
+          showDirs: false
+          showOnlyReadable: true
+        }
+
         RowLayout {
           id: row
           anchors.fill: parent
@@ -142,7 +161,7 @@ FloatingWindow {
               id: preview
               objectName: "playgroundInstalledPreview"
               anchors.fill: parent
-              source: tile.modelData.preview
+              source: tile.previewSource(tile.modelData)
               fillMode: Image.PreserveAspectFit
               asynchronous: true
             }

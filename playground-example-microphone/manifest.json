@@ -1,0 +1,47 @@
+{
+  "id": "playground-example-microphone",
+  "name": "Microphone",
+  "author": "Atmosphera",
+  "description": "Microphone level and mute in the bar.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "tags": [
+    "Bar",
+    "Development"
+  ],
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "minAtmospheraVersion": "0.14.0",
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "displayMode": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "middleClickCommand": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "iconColor": {
+          "type": "String",
+          "editorUsage": "configuration"
+        },
+        "textColor": {
+          "type": "String",
+          "editorUsage": "configuration"
+        }
+      }
+    },
+    "defaultSettings": {
+      "displayMode": "onhover",
+      "middleClickCommand": "pwvucontrol || pavucontrol",
+      "iconColor": "none",
+      "textColor": "none"
+    }
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "settings": "BarSettings.qml"
+  }
+}

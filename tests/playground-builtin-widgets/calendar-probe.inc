@@ -55,8 +55,8 @@
     target: "builtinCalendar"
 
     function focusBarClock(key: string): bool {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
-      if (!item?.visible) return false;
+      const item = examplesFixture.mountedBarWidget(key);
+      if (!item) return false;
       item.forceActiveFocus(Qt.TabFocusReason);
       return true;
     }
@@ -111,14 +111,29 @@
         draft: win?.draftState(key), appliedDirectory: editorFixture.engine().appliedDirectory(key)});
     }
 
-    function libraryControl(key: string, commit: string, name: string): string {
+    function libraryState(): string {
       const win = editorFixture.window();
-      const drawer = editorFixture.find(win?.contentItem, "playgroundLibraryDrawer");
-      const card = editorFixture.find(drawer, "libraryCard:" + key);
-      const version = editorFixture.find(card, "libraryVersion:" + commit);
-      const item = name === "button" ? editorFixture.find(win?.contentItem, "playgroundLibraryButton")
-        : name === "version" ? version : name === "restore" ? editorFixture.find(version, "libraryRestore") : null;
-      return JSON.stringify(item?.enabled ? builtinCalendarFixture.center(win, item) : null);
+      const pane = editorFixture.find(win?.contentItem, "playgroundEditorPane");
+      const drawer = editorFixture.find(pane, "playgroundLibraryDrawer");
+      return JSON.stringify({open: !!pane?.libraryOpen, visible: !!drawer?.visible});
+    }
+
+    function focusLibraryControl(key: string, commit: string, name: string): bool {
+      const win = editorFixture.window();
+      let item;
+      if (name === "button") {
+        item = editorFixture.find(win?.contentItem, "playgroundLibraryButton");
+      } else {
+        const drawer = editorFixture.find(win?.contentItem, "playgroundLibraryDrawer");
+        if (!drawer?.visible) return false;
+        const card = editorFixture.find(drawer, "libraryCard:" + key);
+        const version = editorFixture.find(card, "libraryVersion:" + commit);
+        item = name === "version" ? version?.children.find(child => child.activeFocusOnTab)
+          : name === "restore" ? editorFixture.find(version, "libraryRestore") : null;
+      }
+      if (!item?.enabled || !builtinCalendarFixture.center(win, item)) return false;
+      item.forceActiveFocus(Qt.TabFocusReason);
+      return item.activeFocus;
     }
 
     function barClocks(key: string): string {
@@ -182,7 +197,8 @@
         item.visible && item.enabled && item.icon === icons[control] && typeof item.clicked === "function");
       if (!button) return "null";
       const local = button.mapToGlobal(button.width / 2, button.height / 2);
-      return JSON.stringify({icon: button.icon, hovering: button.hovering,
+      const area = examplesFixture.find(button, child => child.acceptedButtons !== undefined && child.pressed !== undefined);
+      return JSON.stringify({icon: button.icon, hovering: button.hovering, pressed: area?.pressed ?? null,
         point: [Math.round(local.x), Math.round(local.y)]});
     }
 

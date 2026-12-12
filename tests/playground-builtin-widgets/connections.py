@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from fixture_ipc import read
+from fixture_ipc import click_and_wait, read
 
 
 SLUGS = {
@@ -46,6 +46,29 @@ def airplane_available(radios):
     return radios["wifiAvailable"] and radios["bluetoothAvailable"]
 
 
+def setup_fixture(args, *, driver):
+    return Connections(args.mode, args.check_apply, driver=driver)
+
+
+def observe_background_clicks(shell):
+    # Only the disposable shell copy is instrumented. Do not add another input target.
+    panel = shell / "Modules/MainScreen/SmartPanel.qml"
+    source = panel.read_text()
+    handler = "          mouse.accepted = true; // Accept and ignore - prevents propagation to background\n"
+    marker = "  id: root\n"
+    if source.count(handler) != 1 or source.count(marker) != 1:
+        raise ValueError("SmartPanel background click handler changed")
+    source = source.replace(marker, marker + '  property var fixtureBackgroundClickReceipt: null\n', 1)
+    panel.write_text(source.replace(handler, handler + '''          if (root.objectName.startsWith("controlCenterPanel")) {
+            const point = panelBackground.mapToGlobal(mouse.x, mouse.y);
+            root.fixtureBackgroundClickReceipt = {
+              sequence: (root.fixtureBackgroundClickReceipt?.sequence ?? 0) + 1,
+              point: [Math.round(point.x), Math.round(point.y)]
+            };
+          }
+''', 1))
+
+
 class Connections:
     def __init__(self, mode, check_apply, *, driver):
         self.mode = mode
@@ -70,6 +93,7 @@ class Connections:
             version.write_text("0.14.1\n")
         if self.mode == "playground":
             return
+        observe_background_clicks(shell)
         namespace = owner.split(":", 1)[0]
 
         def placed(slug, plugin):
@@ -118,6 +142,19 @@ class Connections:
     def manifest(folder):
         return json.loads((folder / "manifest.json").read_text())
 
+    def click_control(self, call, role, identifier, effect, what, *, button="button", pressed=None, receipt=None):
+        point = read(call, IPC, "clickPoint", role, identifier)
+        require, gesture = self.driver.require, self.driver.fixture_input
+        require(point, f"{role}: no visible click target for {identifier}")
+
+        def aim(point):
+            gesture("move", *point)
+            actual = call(IPC, "clickTarget", role, identifier, *map(str, point))
+            require(actual == identifier, f"{role}: expected {identifier} at {point}, found {actual}")
+
+        return click_and_wait(gesture, self.driver.until, point, effect, what,
+                              button=button, aim=aim, pressed=pressed, receipt=receipt)
+
     def native(self, profile, call):
         fixture_input, until = self.driver.fixture_input, self.driver.until
         put_json, require = self.driver.put_json, self.driver.require
@@ -135,10 +172,9 @@ class Connections:
             panel_rows[slug] = []
             for side, placed_id in zip(("core", "plugin"), pairs[slug], strict=True):
                 identifier = placed_id if side == "plugin" else name
-                bar = read(call, IPC, "geometry", "bar", placed_id)
-                fixture_input("click", *bar["point"])
-                row = until(lambda: (row := read(call, IPC, "geometry", "panel", identifier)) and row["height"] > 80 and row,
-                            f"{slug} {side} click did not open its own panel")
+                row = self.click_control(call, "bar", placed_id,
+                                         lambda: (row := read(call, IPC, "geometry", "panel", identifier)) and row["height"] > 80 and row,
+                                         f"{slug} {side} click did not open its own panel")
                 panel_rows[slug].append(row)
                 put_json(profile / "mounted-panels.json", panel_rows)
                 self.capture_item(profile, call, "panel", identifier, f"{slug}-panel-{side}")
@@ -157,26 +193,29 @@ class Connections:
                 count = 3 if isinstance(initial, dict) and initial["available"] else 1 if isinstance(initial, dict) else 2
                 for _ in range(count):
                     before = state()
-                    row = read(call, IPC, "geometry", "bar", identifier)
-                    fixture_input("click", *row["point"])
                     if isinstance(before, dict) and not before["available"]:
+                        self.click_control(call, "bar", identifier, None, f"{identifier}: release not observed",
+                                           pressed=lambda: read(call, IPC, "barPressed", identifier))
                         require(state() == before, "Night Light changed without wlsunset")
                         after = state()
                     else:
-                        until(lambda: state() != before, f"{identifier}: click had no backend effect")
+                        self.click_control(call, "bar", identifier, lambda: state() != before,
+                                           f"{identifier}: click had no backend effect")
                         after = state()
                     changes.append({"id": identifier, "before": before, "after": after})
                 require(state() == initial, f"{identifier} did not restore the starting state")
             toggles[slug] = changes
             put_json(profile / "native-toggles.json", toggles)
         self.vpn_menu(profile, call, pairs["vpn"])
-        cc = until(lambda: read(call, IPC, "geometry", "bar", "ControlCenter"), "Control Center anchor missing")
-        fixture_input("click", *cc["point"])
+        until(lambda: read(call, IPC, "geometry", "bar", "ControlCenter"), "Control Center anchor missing")
+        self.click_control(call, "bar", "ControlCenter", lambda: call(IPC, "controlCenterActive") == "true",
+                           "Control Center did not open")
         fixture_input("move", 960, 700)
         cc_rows = {}
         for slug in SHORTCUTS:
             identifiers = [SHORTCUT_IDS[slug], pairs[slug][1]]
-            pair = [until(lambda: read(call, IPC, "geometry", "shortcut", identifier), f"missing shortcut {identifier}")
+            pair = [until(lambda: (row := read(call, IPC, "geometry", "shortcut", identifier)) and row["visible"]
+                          and row["width"] > 0 and row, f"missing shortcut {identifier}")
                     for identifier in identifiers]
             cc_rows[slug] = pair
             self.capture_pair(profile, call, slug, "shortcut", identifiers, pair)
@@ -187,32 +226,32 @@ class Connections:
         put_json(profile / "sampling.json", read(call, IPC, "sampling"))
 
     def vpn_menu(self, profile, call, identifiers):
-        fixture_input, until = self.driver.fixture_input, self.driver.until
         put_json, require = self.driver.put_json, self.driver.require
         receipts = []
         for identifier in identifiers:
-            row = read(call, IPC, "geometry", "bar", identifier)
-            fixture_input("right-click", *row["point"])
-            menu = until(lambda: read(call, IPC, "vpnMenu", identifier), f"no owned VPN popup for {identifier}")
+            menu = self.click_control(call, "bar", identifier, lambda: read(call, IPC, "vpnMenu", identifier),
+                                      f"no owned VPN popup for {identifier}", button="right-button")
             receipts.append({"id": identifier, **menu})
             put_json(profile / "vpn-menu.json", receipts)
             require(vpn_rows_match(menu), f"VPN popup did not reflect live profiles and Settings: {menu}")
             self.grab_screen(profile, "vpn-menu-" + ("plugin" if identifier.startswith("plugin:") else "core"))
-            fixture_input("click", 960, 700)
-            until(lambda: read(call, IPC, "vpnMenu", identifier) is None, f"VPN popup stayed open for {identifier}")
+            self.click_control(call, "vpn-dismiss", identifier, lambda: read(call, IPC, "vpnMenu", identifier) is None,
+                               f"VPN popup stayed open for {identifier}")
         print("PASS VPN right-click showed an owned menu with rows matching real profile availability", flush=True)
 
     def shortcut_controls(self, profile, call, pairs, rows):
-        fixture_input, until = self.driver.fixture_input, self.driver.until
         put_json, require = self.driver.put_json, self.driver.require
         state = read(call, IPC, "radios")
         airplane = rows["airplane-mode"]
         available = airplane_available(state)
         require(all(row["enabled"] == available for row in airplane), f"Airplane Mode availability: {state}, {airplane}")
-        radio_receipt = {"before": state, "airplaneButtons": airplane, "afterDisabledClicks": []}
+        radio_receipt = {"before": state, "airplaneButtons": airplane, "afterDisabledClicks": [], "disabledClickReceipts": []}
         if not available:
-            for row in airplane:
-                fixture_input("click", *row["point"])
+            for identifier in (SHORTCUT_IDS["airplane-mode"], pairs["airplane-mode"][1]):
+                receipt = self.click_control(call, "shortcut", identifier, None, f"No background click receipt for {identifier}",
+                                             receipt=lambda: read(call, IPC, "controlCenterClickReceipt"))
+                radio_receipt["disabledClickReceipts"].append({"id": identifier, **receipt})
+                require(call(IPC, "controlCenterActive") == "true", f"Disabled {identifier} click closed Control Center")
                 after = read(call, IPC, "radios")
                 radio_receipt["afterDisabledClicks"].append(after)
                 require(after == state, f"Disabled Airplane Mode click changed radio state: {state} -> {after}")
@@ -221,10 +260,9 @@ class Connections:
         changes = []
         for identifier in (SHORTCUT_IDS["notifications"], pairs["notifications"][1]):
             for before in (initial, not initial):
-                row = read(call, IPC, "geometry", "shortcut", identifier)
-                fixture_input("right-click", *row["point"])
-                until(lambda: read(call, IPC, "toggleState", "notifications") is (not before),
-                      f"{identifier} right-click did not change Do Not Disturb")
+                self.click_control(call, "shortcut", identifier,
+                                   lambda: read(call, IPC, "toggleState", "notifications") is (not before),
+                                   f"{identifier} right-click did not change Do Not Disturb", button="right-button")
                 changes.append({"id": identifier, "before": before, "after": not before})
         put_json(profile / "notification-shortcuts.json", changes)
         print("PASS all seven shortcut pairs mounted; Notifications right-click changed and restored Do Not Disturb", flush=True)
@@ -233,7 +271,7 @@ class Connections:
     def mounted_bars(call, pairs):
         rows = {slug: [read(call, IPC, "geometry", "bar", identifier) for identifier in pair]
                 for slug, pair in pairs.items()}
-        return rows if all(all(pair) and pair[1]["settingsReady"] for pair in rows.values()) else None
+        return rows if all(all(pair) and pair[1].get("settingsReady") is True for pair in rows.values()) else None
 
     def capture_pair(self, profile, call, slug, role, identifiers, pair):
         for side, identifier, row in zip(("core", "plugin"), identifiers, pair, strict=True):
@@ -281,6 +319,17 @@ class Connections:
         if self.check_apply:
             self.apply_network(profile, call, win)
 
+    def native_width(self, call, key):
+        from examples import native_panel_instance
+
+        until, require = self.driver.until, self.driver.require
+        instance = native_panel_instance(call, key, "unplaced")
+        require(call("m9Examples", "nativePanel", key, "open", instance) == "true", "Network panel refused native open")
+        row = until(lambda: read(call, IPC, "geometry", "panel", key), "Network native panel did not mount")
+        require(call("m9Examples", "nativePanel", key, "close", instance) == "true", "Network panel refused native close")
+        until(lambda: read(call, IPC, "geometry", "panel", key) is None, "Network panel stayed mounted")
+        return row["preferredWidth"]
+
     def apply_network(self, profile, call, win):
         fixture_input, until = self.driver.fixture_input, self.driver.until
         put_json, require = self.driver.put_json, self.driver.require
@@ -291,13 +340,6 @@ class Connections:
         pattern = f"*/data/drafts/{plugin_id}-{source_id}/draft.json"
         require(not list((profile / "config/plugins").glob(pattern)), "unexpected Network draft before edit")
 
-        def native_width():
-            require(call("m9Examples", "nativePanel", key, "open") == "true", "Network panel refused native open")
-            row = until(lambda: read(call, IPC, "geometry", "panel", key), "Network native panel did not mount")
-            require(call("m9Examples", "nativePanel", key, "close") == "true", "Network panel refused native close")
-            until(lambda: read(call, IPC, "geometry", "panel", key) is None, "Network panel stayed mounted")
-            return row["preferredWidth"]
-
         def history():
             call("m9Editor", "applyFixtureHistory", key)
             return until(lambda: read(call, "m9Editor", "applyFixtureHistoryReceipt"), "Network history did not settle")
@@ -305,7 +347,7 @@ class Connections:
         def exact(source):
             return exact_draft_source(lambda name: read(call, "m9Editor", name), key, file, source)
 
-        before = native_width()
+        before = self.native_width(call, key)
         original = (payload / file).read_text()
         marker = "Math.round(440 * root.theme.uiScaleRatio)"
         require(original.count(marker) == 1, "Network preferred-width marker changed")
@@ -322,10 +364,10 @@ class Connections:
         subprocess.run(["niri", "msg", "action", "focus-window", "--id", str(win)], check=True,
                        env=dict(os.environ, NIRI_SOCKET=str(socket)))
         require(call(IPC, "openSource", key, file) == "true", "could not select Network panel source")
-        x, y, width, height = until(lambda: exact(original), "Network original source was not displayed")["boxes"][-1]
+        _, _, width, height = until(lambda: exact(original), "Network original source was not displayed")["boxes"][-1]
         require(width > 16 and height > 16, "Network source is too small for real input")
-        fixture_input("click", round(x + 8), round(y + 8))
-        until(lambda: (state := exact(original)) and state["sourceFocused"], "source click did not focus Network editor")
+        self.click_control(call, "editor", "playgroundCodeViewport", lambda: (state := exact(original)) and state["sourceFocused"],
+                           "source click did not focus Network editor")
         fixture_input("key", "ctrl-home")
         for _ in range(original.count("\n", 0, offset)):
             fixture_input("key", "down")
@@ -342,15 +384,14 @@ class Connections:
         put_json(profile / "network-draft.json", draft)
         until(lambda: (rows := self.settled(call, key, self.manifest(payload)["entryPoints"])) and
               all(row["attempt"]["generation"] > generation for row in rows), "Network draft previews did not settle")
-        require(native_width() == before, "unapplied Network draft changed the native width")
-        control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
-                        "Apply did not enable for the Network draft")
-        fixture_input("click", *control["point"])
-        until(lambda: not journal.exists(), "Apply did not clear the Network draft")
+        require(self.native_width(call, key) == before, "unapplied Network draft changed the native width")
+        until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"],
+              "Apply did not enable for the Network draft")
+        self.click_control(call, "editor", "playgroundApply", lambda: not journal.exists(), "Apply did not clear the Network draft")
         applied = history()
         require(applied["ok"] and len(applied["value"]) >= 2 and applied["value"][0]["current"]
                 and applied["value"][1]["commit"] == base, f"invalid Network Apply history: {applied}")
-        after = native_width()
+        after = self.native_width(call, key)
         require(after == before + 32, f"native Network width after Apply: {before} -> {after}")
 
         require((payload / file).read_text() == original, "Apply overwrote immutable installed Network bytes")

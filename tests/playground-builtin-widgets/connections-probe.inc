@@ -16,6 +16,15 @@
       return PanelService.getPanel(name, Quickshell.screens[0], false);
     }
 
+    function shortcutItem(wrapper) {
+      return examplesFixture.find(wrapper, item => item.entryPoint === "controlCenterWidget")?.item;
+    }
+
+    function shortcutPanel() {
+      const panel = corePanel("controlCenterPanel");
+      return panel?.keyboardActive && panel.panelFeedback.view?.visible ? panel.panelFeedback.view : null;
+    }
+
     function placedPanel(identifier) {
       const item = bar(identifier, "right");
       const api = item?.pluginApi;
@@ -36,16 +45,87 @@
         return panel?.isPanelOpen ? panel.panelFeedback.view : null;
       }
       if (role === "shortcut") {
-        const panel = surface("panel", "controlCenterPanel");
-        const wrapper = examplesFixture.find(panel, item => item.widgetId === identifier && item.widgetScreen !== undefined);
-        return examplesFixture.find(wrapper, item => item.entryPoint === "controlCenterWidget")?.item;
+        const wrapper = examplesFixture.find(shortcutPanel(), item => item.widgetId === identifier && item.widgetScreen !== undefined);
+        return shortcutItem(wrapper);
       }
       return null;
+    }
+
+    function vpnPopup(identifier) {
+      const host = menuOwner(surface("bar", identifier));
+      const popup = PanelService.getPluginPopupMenuWindow(Quickshell.screens[0]);
+      return host && popup?.ownsPluginMenu(host) && popup.popupContentItem?.visible ? popup : null;
+    }
+
+    function clickItems(role, identifier) {
+      if (role === "bar") {
+        const screen = Quickshell.screens[0]?.name;
+        return BarService.getAllRegisteredWidgets().filter(row => row.screenName === screen)
+          .map(row => [row.widgetId, bar(row.widgetId, row.section)]);
+      }
+      if (role === "shortcut") {
+        return examplesFixture.visibleItems(shortcutPanel(), item => item.widgetId && item.widgetScreen !== undefined)
+          .map(wrapper => [wrapper.widgetId, shortcutItem(wrapper)]);
+      }
+      if (role === "editor") {
+        const content = editorFixture.window()?.contentItem;
+        return ["playgroundCodeViewport", "playgroundApply"].map(name => [name, editorFixture.find(content, name)]);
+      }
+      if (role === "vpn-dismiss") {
+        const popup = vpnPopup(identifier);
+        if (!popup) return [];
+        const outside = popup.contentItem.children.find(item => typeof item.clicked === "function" && item.acceptedButtons !== undefined);
+        return [[identifier, outside], ["VPN menu", popup.popupContentItem.contentItem]];
+      }
+      return [];
+    }
+
+    function center(item) {
+      if (!item?.visible || item.width <= 0 || item.height <= 0) return null;
+      const point = item.mapToGlobal(item.width / 2, item.height / 2);
+      return [Math.round(point.x), Math.round(point.y)];
+    }
+
+    // Test the live geometry, including disabled controls. They do not report
+    // hover but still have an intended hit region for the negative gesture.
+    function containsPoint(item, point) {
+      if (!item?.visible || item.width <= 0 || item.height <= 0) return false;
+      if (!item.contains(item.mapFromGlobal(point))) return false;
+      for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) {
+        if (ancestor.clip && !ancestor.contains(ancestor.mapFromGlobal(point))) return false;
+      }
+      return true;
     }
   }
 
   IpcHandler {
     target: "builtinConnections"
+
+    function clickPoint(role: string, identifier: string): string {
+      const items = connectionsFixture.clickItems(role, identifier);
+      const item = items.find(([name, item]) => name === identifier && item?.visible)?.[1];
+      return JSON.stringify(connectionsFixture.center(item));
+    }
+
+    function clickTarget(role: string, identifier: string, x: int, y: int): string {
+      const items = connectionsFixture.clickItems(role, identifier);
+      const hits = items.filter(([, item]) => connectionsFixture.containsPoint(item, Qt.point(x, y)))
+        .map(([name]) => name);
+      if (role === "vpn-dismiss" && hits.includes("VPN menu")) return "VPN menu";
+      return hits.join(", ") || "<no control>";
+    }
+
+    function controlCenterActive(): bool { return !!connectionsFixture.shortcutPanel(); }
+
+    function controlCenterClickReceipt(): string {
+      return JSON.stringify(connectionsFixture.corePanel("controlCenterPanel")?.fixtureBackgroundClickReceipt ?? null);
+    }
+
+    function barPressed(identifier: string): string {
+      const item = connectionsFixture.surface("bar", identifier);
+      const area = examplesFixture.find(item, child => child.acceptedButtons !== undefined && child.pressed !== undefined);
+      return JSON.stringify(area?.pressed ?? null);
+    }
 
     function compileEntry(key: string, file: string): string {
       const api = Service.getPluginAPI(key);
@@ -63,7 +143,7 @@
       const origin = item.mapToGlobal(0, 0);
       const icon = examplesFixture.find(item, child => child.visible && child._resolved !== undefined && child.hasOwnProperty("maskImage"));
       return JSON.stringify({width: item.width, height: item.height, visible: item.visible,
-        settingsReady: item.pluginApi?.settingsReady, enabled: item.enabled,
+        settingsReady: item.pluginApi?.settingsReady === true, enabled: item.enabled,
         origin: [Math.round(origin.x), Math.round(origin.y)],
         iconReady: !!icon && (icon._resolved?.type === "svg" ? icon.maskImage?.imageState === "ready" : !!icon._resolved?.char),
         iconName: typeof icon?.icon === "string" ? icon.icon : null,
@@ -119,9 +199,8 @@
     }
 
     function vpnMenu(identifier: string): string {
-      const host = connectionsFixture.menuOwner(connectionsFixture.surface("bar", identifier));
-      const popup = PanelService.getPluginPopupMenuWindow(Quickshell.screens[0]);
-      if (!host || !popup?.ownsPluginMenu(host) || !popup.popupContentItem?.visible) return "null";
+      const popup = connectionsFixture.vpnPopup(identifier);
+      if (!popup) return "null";
       const vpn = ConnectionNetworking.VPNService;
       return JSON.stringify({active: vpn.activeConnections.map(row => row.uuid),
         inactive: vpn.inactiveConnections.map(row => row.uuid),
