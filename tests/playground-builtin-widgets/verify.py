@@ -26,10 +26,6 @@ class Calendar:
         self.check_apply = check_apply
 
     def prepare(self, profile, shell, owner):
-        # VERSION belongs to the private fixture copy, not to the release tree.
-        version = shell / "VERSION"
-        if version.read_text().strip() == "0.14.0":
-            version.write_text("0.14.1\n")
         if self.mode == "cold":
             # Exercise the installed bar in a keyboard-capable layer shell.
             # niri does not report layer-shell focus in focused-window.

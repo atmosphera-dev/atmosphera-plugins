@@ -464,6 +464,46 @@ def run(args):
             raise
         print(f"NIRI focused window: id={win} size={window['layout']['window_size']}")
 
+    def require_window_size_button(maximized):
+        icon, label = ("copy", "Restore") if maximized else ("square", "Maximize")
+        control = probe_json("editorMaximizeControl")
+        require(control is not None, "Playground has no Maximize/Restore button")
+        require(control["box"] and (control["icon"], control["label"]) == (icon, label),
+                f"expected a visible {label} button with icon {icon}, got {control}")
+
+    def compositor_width(win):
+        return next((row["layout"]["window_size"][0] for row in windows() if row["id"] == win), 0)
+
+    def width_matching(win, predicate):
+        width = compositor_width(win)
+        return width if width > 0 and predicate(width) else None
+
+    def exercise_window_size_button(win):
+        require_window_size_button(True)
+        width = until(lambda: compositor_width(win), "compositor did not commit the opening width")
+        require(call("m9Editor", "clickEditorMaximize") == "true", "Restore could not be clicked")
+        until(lambda: call("m9Editor", "editorMaximized") == "false", "Restore did not un-maximize")
+        restored = until(lambda: width_matching(win, lambda value: value < width),
+                         "compositor did not commit the restored width")
+        require_window_size_button(False)
+        require(call("m9Editor", "clickEditorMaximize") == "true", "Maximize could not be clicked")
+        until(lambda: call("m9Editor", "editorMaximized") == "true", "Maximize did not maximize")
+        until(lambda: width_matching(win, lambda value: value > restored),
+              "compositor did not commit the maximized width again")
+        require_window_size_button(True)
+        print("PASS window: Restore and Maximize each show the correct icon and label and toggle the window")
+
+    def exercise_window_size_fullscreen(win):
+        action("fullscreen-window", win)
+        until(lambda: call("m9Editor", "fullscreen") == "true", "compositor fullscreen did not reach the window")
+        control = probe_json("editorMaximizeControl")
+        require(control is not None and control["box"] is None, "window size button is not hidden in fullscreen")
+        action("fullscreen-window", win)
+        until(lambda: call("m9Editor", "fullscreen") == "false" and call("m9Editor", "editorMaximized") == "true",
+              "leaving fullscreen did not restore maximization")
+        require_window_size_button(True)
+        print("PASS window: fullscreen hides the size button and exiting fullscreen restores it")
+
     def fullscreen_editor():
         require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "editor toggle failed")
         win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
@@ -493,8 +533,7 @@ def run(args):
             current = until(lambda: probe_json("watchPreview"), "recovered draft did not mount a preview")
             restored = open_draft_source(call, probe_json, key, file, expected)
             require(not restored["readOnly"] and journal.read_bytes() == contents, "restart changed the durable draft")
-            require(serving_panel_source(current) == expected,
-                    "recovered preview came from stale text")
+            check_serving_panel(call, current, file, expected, "recovered preview came from stale text")
             require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
                     and not probe_json("livePreview")["native"], "restart published the draft or changed installed bytes")
             capture("draft-recovered", win)
@@ -516,6 +555,12 @@ def run(args):
         if args.picker_previews:
             fullscreen_editor()
             check_picker_previews(call, probe_json, log, profile, owner)
+        elif args.case == "window-controls":
+            require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "could not open the editor")
+            native = until(windows, "no Playground toplevel appeared")
+            require(len(native) == 1 and call("m9Editor", "editorMaximized") == "true", "editor did not open maximized")
+            exercise_window_size_button(native[0]["id"])
+            exercise_window_size_fullscreen(native[0]["id"])
         elif args.case == "examples":
             missing_examples, installed = (example_seed if args.example_seed else
                                           examples.check_catalog(profile, owner, args.catalog, args.example, call, until,
@@ -554,6 +599,10 @@ def run(args):
                         examples.check_apply(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
                             click_fixture_point, fixture_input, lambda: action("focus-window", win))
+        elif args.case == "divider-readiness":
+            win = fullscreen_editor()
+            wait_fullscreen_focus(win)
+            check_divider_readiness(call, probe_json, profile / "state" / "plugins" / owner / "state.json")
         elif args.case == "drawer-dismissal":
             win = fullscreen_editor()
             wait_fullscreen_focus(win)
@@ -592,6 +641,9 @@ def run(args):
             require(result.returncode == 0, result.stderr)
             first = until(windows, "no normal Playground toplevel appeared")
             require(len(first) == 1 and call("m9Editor", "fullscreen") == "false", "expected one normal window")
+            if args.expect == "green":
+                require(call("m9Editor", "editorMaximized") == "true", "Playground did not request maximized on first show")
+                print("PASS window: first show requests maximized, not fullscreen")
             win = first[0]["id"]
             before = installed_state(profile)
             normal = geometry("normal")
@@ -599,7 +651,11 @@ def run(args):
             action("fullscreen-window", win)
             until(lambda: call("m9Editor", "fullscreen") == "true", "compositor fullscreen did not reach the window")
             require([row["id"] for row in windows()] == [win], "fullscreen created a second window")
-            full = geometry("fullscreen", lambda boxes: boxes["TitleBand"][2] > normal["TitleBand"][2])
+            if args.expect == "green":
+                wait_fullscreen_focus(win)
+                full = geometry("fullscreen")
+            else:
+                full = geometry("fullscreen", lambda boxes: boxes["TitleBand"][2] > normal["TitleBand"][2])
             capture("window-fullscreen", win)
             action("fullscreen-window", win)
             until(lambda: call("m9Editor", "fullscreen") == "false", "did not return to normal")
@@ -799,6 +855,33 @@ def click_fixture_point(point):
     fixture_input("move", *point)
     fixture_input("button", "down")
     fixture_input("button", "up")
+
+
+def check_divider_readiness(call, probe_json, state_path):
+    # Hold the same backend ready flag the window sees during async startup.
+    call("m9Editor", "setDividerFixtureReady", "false")
+    try:
+        before = probe_json("dividerState")
+        require(not before["ready"] and before["hit"] and before["live"] is None,
+                f"divider fixture did not reach the unready state: {before}")
+        saved_before = state_path.read_bytes() if state_path.exists() else None
+        hit_x, hit_y, hit_w, hit_h = before["hit"]
+        x, y = round(hit_x + hit_w / 2), round(hit_y + hit_h / 2)
+        fixture_input("move", x, y)
+        fixture_input("button", "down")
+        try:
+            fixture_input("move", x - 20, y)
+            fixture_input("move", x - 80, y)
+            during = probe_json("dividerState")
+        finally:
+            fixture_input("button", "up")
+        after = probe_json("dividerState")
+        saved_after = state_path.read_bytes() if state_path.exists() else None
+        require(before == during == after and saved_before == saved_after,
+                f"unready drag altered the rendered or saved split: {before}, {during}, {after}")
+    finally:
+        call("m9Editor", "setDividerFixtureReady", "true")
+    print("PASS divider readiness: unready pointer drag did not change the visible split or write state")
 
 
 def check_drawer_dismissal(call, probe_json, profile, owner):
@@ -1570,16 +1653,11 @@ def open_draft_source(call, probe_json, key, file, text):
     return until(lambda: exact_draft_source(probe_json, key, file, text), "draft did not render the exact island source")
 
 
-def serving_panel_source(current):
-    staged = Path(unquote(urlsplit(current["source"]).path)).read_text()
-    # The fixed synthetic panel has exactly these three declarations. Strip
-    # only their expected instrumentation, not arbitrary differences.
-    for declaration, line in (("Rectangle", 3), ("Text", 10), ("FileView", 12)):
-        prefix = f'{declaration} {{'
-        marker = f' property string __pgLoc: "SpecialPanel.qml:{line}";'
-        require(staged.count(prefix + marker) == 1, f"missing staged marker: {declaration} at {line}")
-        staged = staged.replace(prefix + marker, prefix, 1)
-    return staged
+def check_serving_panel(call, current, file, draft, message):
+    marked = call("m9Editor", "markedDraft", file, draft)
+    require(marked is not None, "preview marking probe did not return source")
+    staged = Path(unquote(urlsplit(current["source"]).path)).read_bytes()
+    require(staged == json.loads(marked).encode("utf-8"), message)
 
 
 def check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before):
@@ -1622,8 +1700,7 @@ def check_draft_input(args, call, probe_json, profile, owner, win, capture, obse
 
     contents = until(saved, "no durable journal with the exact edited text")
     current = observe_promotion("draft edit")
-    require(serving_panel_source(current) == edited,
-            "serving preview came from stale text")
+    check_serving_panel(call, current, file, edited, "serving preview came from stale text")
     require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
             and not probe_json("livePreview")["native"], "typing changed native selection or installed files")
     print("PASS draft edit: real source input, exact durable journal and serving revision; native unchanged")
@@ -1974,7 +2051,7 @@ def build_parser():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples"), default="window")
+    parser.add_argument("--case", choices=("window", "window-controls", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples", "divider-readiness"), default="window")
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
@@ -2001,6 +2078,8 @@ def main():
     parser = build_parser()
     args = parser.parse_args()
     require_separate_clock_profiles(parser, args)
+    if args.case == "window-controls" and args.expect != "green":
+        parser.error("--case window-controls requires --expect green")
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
     if args.clock_highlight and (args.case != "examples" or args.example != "clock" or args.example_record):

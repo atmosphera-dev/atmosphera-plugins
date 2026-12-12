@@ -16,6 +16,7 @@ Item {
   readonly property real gutterWidth: gutter.width
   readonly property font codeFont: gutter.font
   readonly property real viewportWidth: horizontalScroll.width
+  readonly property string lineLabels: Documents.lineNumbers(root.lineCount)
   signal horizontalPositionChanged()
 
   implicitHeight: Math.max(gutter.visible ? gutter.implicitHeight : 0, sourceItem?.implicitHeight ?? 0) + 2 * verticalPadding
@@ -51,7 +52,7 @@ Item {
       textFormat: TextEdit.PlainText
       font.family: "monospace"
       font.pixelSize: 14 * root.theme.uiScaleRatio
-      text: Documents.lineNumbers(root.lineCount)
+      text: root.lineLabels
       color: root.theme.mOnSurfaceVariant
     }
 

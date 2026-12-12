@@ -13,6 +13,8 @@ Button {
   required property bool current
   required property bool waitingUpdate
   required property string waitingLabel
+  property string leadingIcon: ""
+  property string pathTooltip: ""
   readonly property real uiScale: theme.uiScaleRatio
   readonly property real seatPadding: theme.marginL + theme.borderS
   readonly property real glyphSize: 16 * uiScale
@@ -28,6 +30,8 @@ Button {
   hoverEnabled: true
   Accessible.name: removeLabel
   Accessible.description: waitingUpdate ? waitingLabel : ""
+  ToolTip.text: pathTooltip
+  ToolTip.visible: pathTooltip !== "" && (hovered || visualFocus)
   onClicked: removed()
 
   background: Rectangle {
@@ -51,11 +55,29 @@ Button {
       color: root.theme.mStandout
     }
 
+    Item {
+      Layout.fillHeight: true
+      Layout.rightMargin: root.theme.marginS
+      visible: root.leadingIcon !== ""
+      implicitWidth: leading.implicitWidth
+
+      AtmoIcon {
+        id: leading
+        objectName: "playgroundPillLeadingIcon"
+        anchors.centerIn: parent
+        icon: root.leadingIcon
+        pointSize: root.glyphSize
+        applyUiScale: false
+        color: root.foreground
+      }
+    }
+
     Text {
       objectName: "playgroundPillLabel"
       Layout.alignment: Qt.AlignVCenter
       Layout.maximumWidth: 220 * root.uiScale
       text: root.label
+      textFormat: Text.PlainText
       elide: Text.ElideRight
       font.pixelSize: 13 * root.uiScale
       font.weight: root.current ? root.theme.fontWeightMedium : Font.Normal

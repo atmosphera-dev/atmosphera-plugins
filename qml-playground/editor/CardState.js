@@ -20,17 +20,22 @@ function closed(reason, wasOpen, now, previousTime, previousReason) {
     return wasOpen ? {time: now, reason} : {time: previousTime, reason: previousReason};
 }
 
-function targetAt(file, text, offset) {
+function targetAt(file, text, offset, analysis) {
     if (!file.endsWith(".qml") || offset < 0 || offset >= text.length)
         return null;
-    const lines = text.slice(0, offset).split(/\r\n|\r|\n/);
-    const part = Markers.partAt(text, lines.length, lines[lines.length - 1].length + 1);
+    const {line, column} = analysis?.positionAt(offset) ?? targetPosition(text, offset);
+    const part = Markers.partAt(text, line, column, analysis);
     if (!part)
         return null;
-    const location = Markers.declarationAt(text, lines.length);
+    const location = Markers.declarationAt(text, line, analysis?.declarations);
     const expression = text.slice(part.start, part.end);
     return {file, text, part, location: location ? file + ":" + location.line : "", expression,
         path: part.kind === "call" ? text.slice(part.start, part.argsStart).replace(/\s+$/, "") + "(...)" : expression};
+}
+
+function targetPosition(text, offset) {
+    const lines = text.slice(0, offset).split(/\r\n|\r|\n/);
+    return {line: lines.length, column: lines[lines.length - 1].length + 1};
 }
 
 function samePart(a, b) {
