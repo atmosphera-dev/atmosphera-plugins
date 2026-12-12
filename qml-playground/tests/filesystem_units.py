@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import tempfile
@@ -62,6 +63,52 @@ class FilesystemTests(unittest.TestCase):
         result = self.fs("write-user-file", path, payload="é\r\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(path.read_bytes(), b"\xc3\xa9\r\n")
+
+    def test_snapshot_distinguishes_absence_empty_and_read_errors(self):
+        path = self.root / "parent" / "Gauge.qml"
+        self.assertEqual(filesystem.user_file_snapshot(path), {"hash": None, "content": None})
+        path.parent.mkdir()
+        path.touch()
+        self.assertEqual(filesystem.user_file_snapshot(path), {"hash": filesystem.file_digest(b""), "content": ""})
+        path.write_bytes(b"\xff")
+        with self.assertRaises(UnicodeDecodeError):
+            filesystem.user_file_snapshot(path)
+        path.unlink()
+        os.mkfifo(path)
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            filesystem.user_file_snapshot(path)
+
+    def test_user_file_digest_matches_utf8_snapshot(self):
+        path = self.root / "Gauge.qml"
+        text = "é\r\nno newline"
+        path.write_bytes(text.encode("utf-8"))
+        result = self.fs("user-file-digest", self.root, payload=text)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), filesystem.user_file_snapshot(path)["hash"])
+
+    def test_write_checks_bytes_at_replacement_boundary(self):
+        path = self.root / "Gauge.qml"
+        path.write_bytes(b"original")
+        before = filesystem.file_digest(b"original")
+        original_fsync = os.fsync
+
+        def change_while_staging(fd):
+            if stat.S_ISREG(os.fstat(fd).st_mode):
+                path.write_bytes(b"outside")
+            return original_fsync(fd)
+
+        with mock.patch.object(os, "fsync", side_effect=change_while_staging):
+            with self.assertRaisesRegex(ValueError, "changed on disk"):
+                filesystem.write_user_file(path, b"draft", path, before)
+        self.assertEqual(path.read_bytes(), b"outside")
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+    def test_write_checks_expected_absence(self):
+        path = self.root / "Gauge.qml"
+        filesystem.write_user_file(path, b"created", path, None)
+        with self.assertRaisesRegex(ValueError, "changed on disk"):
+            filesystem.write_user_file(path, b"must not overwrite", path, None)
+        self.assertEqual(path.read_bytes(), b"created")
 
     def test_write_user_file_does_not_touch_a_preexisting_temp_sibling(self):
         path = self.root / "Gauge.qml"

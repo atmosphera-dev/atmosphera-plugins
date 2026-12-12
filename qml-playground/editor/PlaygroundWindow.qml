@@ -39,6 +39,8 @@ FloatingWindow {
   required property var recoverDraft
   required property var recordDraft
   required property var applyDraft
+  property var checkOpenFiles: () => {}
+  property var fileWriteBlock: () => ""
   required property var openEditorFiles
   required property var newFile
   required property var deleteAddedFile
@@ -91,7 +93,11 @@ FloatingWindow {
 
   Connections {
     target: root.contentItem.Window.window
-    function onActiveChanged() { root.refreshActivePreviewInputs(); }
+    function onActiveChanged() {
+      if (root.contentItem.Window.window?.active)
+        root.checkOpenFiles();
+      root.refreshActivePreviewInputs();
+    }
   }
 
   function refreshActivePreviewInputs() {
@@ -250,7 +256,8 @@ FloatingWindow {
     // Queue while handling the text event, before any close/removal can
     // release the view. Only construction of previews is debounced.
     const owner = workspacePlugin(key);
-    recordDraft(key, document.file, text).then(result => root.finishDraftWrite(key, edit.write, result, owner, request));
+    recordDraft(key, document.file, text, document.fileBase)
+      .then(result => root.finishDraftWrite(key, edit.write, result, owner, request));
   }
 
   function finishDraftWrite(key, write, result, owner, request) {
@@ -260,6 +267,8 @@ FloatingWindow {
       return;
     setDraftState(key, next);
     refreshDraft(key);
+    if (owner?.kind === "file" && result.ok)
+      draftReconciled(key, [write.file]);
     openDraftConflict(owner, request, result.value?.resolveTip);
   }
 
@@ -268,7 +277,7 @@ FloatingWindow {
   }
 
   function applyOpenDraft() {
-    if (openedFile?.readOnly)
+    if (openedFile?.readOnly || (openedFile?.fileItem && fileWriteBlock(openedFile.key)))
       return;
     const key = openedFile?.key;
     const state = draftState(key);
@@ -340,7 +349,8 @@ FloatingWindow {
     if (workspacePlugin(owner.pluginId) !== owner)
       return;
     const memory = draftState(owner.pluginId).writes.get(file);
-    documents = Documents.settle(documents, read, memory ? {ok: true, value: memory.text} : result);
+    const tab = documents.tabs.find(candidate => candidate.read === read);
+    documents = Documents.settle(documents, read, memory ? {ok: true, value: memory.text, fileBase: tab?.fileBase} : result);
   }
 
   function showFiles() {
@@ -620,8 +630,8 @@ FloatingWindow {
         fileList: root.fileList
         isDirty: tab => !tab.readOnly && Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: root.openedFile?.readOnly ? "" : Drafts.status(root.openedDraft)
-        canApply: !root.openedFile?.readOnly && Drafts.canApply(root.openedDraft)
-        applyError: root.openedFile?.fileItem ? root.openedDraft.applyError ?? "" : ""
+        canApply: !root.openedFile?.readOnly && !root.fileWriteBlock(root.openedFile?.key) && Drafts.canApply(root.openedDraft)
+        applyError: root.openedFile?.fileItem ? root.fileWriteBlock(root.openedFile.key) || root.openedDraft.applyError : ""
         fileRefusal: root.openedDraft.feedback?.fileRefusal ?? ""
         diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)

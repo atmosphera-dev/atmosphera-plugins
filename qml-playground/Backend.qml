@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Services.Plugins
 import "Repository.js" as Repository
 import "Preview.js" as Preview
@@ -39,6 +40,8 @@ Item {
   readonly property var versionedFiles: FileItems.filesWithHistory(knownFiles, _fileHistory)
   readonly property var _fileQueue: new Map()
   readonly property var _fileDraftWrites: new Map()
+  readonly property var _fileChecks: new Set()
+  property var _diskStates: ({})
   property var _alerts: ({})
   property var _draftAlerts: ({})
   property int _draftConflictSequence: 0
@@ -63,6 +66,39 @@ Item {
   Component {
     id: commandFactory
     Command {}
+  }
+
+  // Watch the resolved file for writes and the chosen directory for link
+  // replacement. Neither watcher loads source; placement and reads go via fs.
+  Repeater {
+    id: fileWatches
+    model: root.workspaceKeys.filter(key => key.startsWith("file:"))
+    Item {
+      id: fileWatch
+      required property string modelData
+      readonly property var file: root._fileItem(modelData)
+
+      function rearm(path) {
+        directoryWatch.path = "";
+        directoryWatch.path = file?.folder ?? "";
+        targetWatch.path = "";
+        targetWatch.path = path;
+      }
+
+      FileView {
+        id: directoryWatch
+        preload: false
+        watchChanges: true
+        onFileChanged: root._scheduleFileCheck(fileWatch.modelData)
+      }
+      FileView {
+        id: targetWatch
+        preload: false
+        watchChanges: true
+        onFileChanged: root._scheduleFileCheck(fileWatch.modelData)
+      }
+      Component.onCompleted: root._scheduleFileCheck(modelData)
+    }
   }
 
   Connections {
@@ -167,6 +203,7 @@ Item {
       root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys(), root._knownFiles);
       if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
         root._persist();
+      root.checkOpenFiles();
       root.ready = true;
       root._drainAll();
     }, error => {
@@ -255,6 +292,70 @@ Item {
     });
   }
 
+  function _rearmFile(key, path) {
+    for (let index = 0; index < fileWatches.count; ++index) {
+      const watcher = fileWatches.itemAt(index);
+      if (watcher?.modelData === key) {
+        watcher.rearm(path);
+        break;
+      }
+    }
+  }
+
+  function checkOpenFiles() {
+    for (const key of workspaceKeys)
+      _scheduleFileCheck(key);
+  }
+
+  function _scheduleFileCheck(key) {
+    const item = _fileItem(key);
+    if (!item || !_repository || _stopping || !workspaceKeys.includes(key) || _fileChecks.has(key))
+      return;
+    _fileChecks.add(key);
+    _queueFile(item, store => {
+      root._fileChecks.delete(key);
+      if (root.workspaceKeys.includes(key))
+        return root._captureFile(store, item);
+    });
+  }
+
+  function _setDiskState(key, state) {
+    const old = _diskStates[key];
+    if (!old || Object.keys(state).some(name => old[name] !== state[name])) {
+      _diskStates = Object.assign({}, _diskStates, {[key]: state});
+      return true;
+    }
+    return false;
+  }
+
+  function _captureFile(store, item) {
+    const key = item.key;
+    let resolved = false;
+    return store.disk(path => {
+      root._rearmFile(key, path);
+      resolved = true;
+    }).then(snapshot =>
+      store.recoverWrite(snapshot).then(written => store.capture(snapshot).then(change => {
+        const state = {clash: change.clash, missing: change.kind === "missing", error: "", path: snapshot.path, hash: snapshot.hash};
+        const changed = root._setDiskState(key, state);
+        if (written || change.kind === "outside" || change.replaced)
+          root._finishFileVersionChange(key, {ok: true}, true, true);
+        else if (changed)
+          root.historyChanged(key);
+        return {snapshot, change, written};
+      }))).catch(error => {
+      if (!resolved)
+        root._rearmFile(key, "");
+      if (root._setDiskState(key, Object.assign({}, root._diskStates[key], {error: error.message, missing: false})))
+        root.historyChanged(key);
+      throw error;
+    });
+  }
+
+  function fileWriteBlock(key) {
+    return _diskStates[key]?.clash ? _tr("editor.file-resolve-first") : "";
+  }
+
   function openFileItem(item) {
     if (!ready || !item)
       return Promise.resolve({ok: false});
@@ -263,15 +364,21 @@ Item {
         const name = Registry.getPluginManifest(placement.key)?.name || placement.key;
         return {offer: FileItems.pluginOffer({pluginId: placement.key, name}, root.editorPlugins())};
       }
-      return repo.create(store.original).then(() => {
+      return store.accepted().then(snapshot => snapshot || store.disk().then(disk => {
+        if (disk.content === null)
+          throw new Error("Expected a regular file");
+        return repo.create(() => disk.content);
+      })).then(() => {
         if (!root._knownFiles.includes(item.path)) {
           root._knownFiles = root._knownFiles.concat(item.path);
           root._persist();
         }
         root.setWorkspaceKeys(root.workspaceKeys.concat(item.key));
-        root._fileHistory = FileItems.setHistory(root._fileHistory, item.key, true);
-        root.historyChanged(item.key);
-        return {item};
+        return repo.head().then(head => {
+          root._fileHistory = FileItems.setHistory(root._fileHistory, item.key, !!head);
+          root.historyChanged(item.key);
+          return root._captureFile(store, item).then(() => ({item}), () => ({item}));
+        });
       });
     }));
   }
@@ -286,8 +393,11 @@ Item {
   function _queueFile(item, action) {
     const key = item.key;
     const previous = _fileQueue.get(key) ?? Promise.resolve();
-    const result = previous.then(() => action(FileDrafts.open(root._fs, root.pluginApi.dataDir, item,
-      () => root._externalPath(item)), root._repository.forFile(key), item))
+    const result = previous.then(() => {
+      const repo = root._repository.forFile(key);
+      return action(FileDrafts.open(root._fs, root.pluginApi.dataDir, item, () => root._externalPath(item),
+        repo, root._repository.mergeText), repo, item);
+    })
       .then(value => ({ok: true, value}), error => ({ok: false, error: error.message, libraryMessage: error.libraryMessage}));
     _fileQueue.set(key, result);
     return result.then(receipt => {
@@ -297,17 +407,23 @@ Item {
     });
   }
 
-  function _queueFileDraft(item, content) {
+  function _queueFileDraft(item, content, observed) {
     const key = item.key;
     const waiting = _fileDraftWrites.get(key);
     if (waiting) {
       waiting.content = content;
+      waiting.observed = observed;
       return waiting.result;
     }
-    const write = {content};
+    const write = {content, observed};
     write.result = _queueFile(item, store => {
       root._fileDraftWrites.delete(key);
-      return store.write(write.content);
+      return store.write(write.content, write.observed).then(result => {
+        const touched = root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: result.clash}));
+        if (touched)
+          root.historyChanged(key);
+        return result;
+      });
     });
     _fileDraftWrites.set(key, write);
     return write.result;
@@ -695,7 +811,7 @@ Item {
   function libraryStatus(key) {
     if (_fileItem(key))
       return {forked: _fileHistory.has(key), serving: true, enabled: true, busy: false,
-        cleanup: false, paused: false, conflict: null};
+        cleanup: false, paused: false, conflict: null, writeBlocked: !!root.fileWriteBlock(key)};
     const selected = _selection[key];
     return {forked: !!selected, serving: !!selected && _serves(key, selected),
       enabled: Registry.isPluginEnabled(key), busy: !!busyPlugins[key],
@@ -997,8 +1113,8 @@ Item {
       return _operateFile(key, store => {
         if (item.name !== rel)
           throw new Error(root._tr("errors.unavailable"));
-        return store.recover().then(store.text);
-      });
+        return store.recover().then(store.document);
+      }).then(result => result.ok ? {ok: true, value: result.value.text, fileBase: result.value.base} : result);
     return _operation(key, repo => root._recoverDraft(key, repo).then(draft => {
       if (Object.prototype.hasOwnProperty.call(draft?.changes || {}, rel)) {
         if (draft.changes[rel] === null)
@@ -1145,10 +1261,10 @@ Item {
     });
   }
 
-  function recordDraft(key, rel, text) {
+  function recordDraft(key, rel, text, observed) {
     const item = _fileItem(key);
     if (item)
-      return item.name === rel && ready && !_stopping ? _queueFileDraft(item, text)
+      return item.name === rel && ready && !_stopping ? _queueFileDraft(item, text, observed)
         : Promise.resolve({ok: false, error: _tr("errors.unavailable")});
     return _changeDraft(key, rel, text, "edit");
   }
@@ -1300,7 +1416,7 @@ Item {
 
   function applyDraft(key, id, generation, notify) {
     if (_fileItem(key))
-      return applyFile(key);
+      return applyFile(key, id, generation);
     return _operation(key, repo => root._draftGeneration(key, repo, id, generation)
       .then(draft => root._checkDraftBase(key, repo, draft)).then(({draft, receipt}) => repo.saveBatch(draft).then(hash => {
         if (!hash)
@@ -1314,13 +1430,26 @@ Item {
       })), false, false, notify, true);
   }
 
-  function _writeUserFile(item, content) {
-    return root._externalPath(item).then(path => root._fs(["write-user-file", item.path, path], JSON.stringify(content)));
+  function _fileWriteSnapshot(store, item, expected) {
+    return root._captureFile(store, item).then(({snapshot, change, written}) => {
+      if (change.clash)
+        throw new Error(root.fileWriteBlock(item.key));
+      if (written || change.kind === "outside" || !FileDrafts.sameDraft(change.draft, expected))
+        throw new Error(root._tr("errors.file-write-stale"));
+      if (snapshot.content === null)
+        throw new Error("Expected a regular file");
+      return snapshot;
+    });
   }
 
-  function applyFile(key) {
-    return _operateFile(key, (store, repo, item) => store.apply(repo, content => root._writeUserFile(item, content)))
-      .then(result => root._finishFileVersionChange(key, result, true));
+  function applyFile(key, id, generation) {
+    return _operateFile(key, (store, repo, item) => store.recover().then(draft => {
+      if (!draft || draft.id !== id || draft.generation !== generation)
+        throw new Error(root._tr("errors.file-write-stale"));
+      const content = draft.changes[item.name];
+      return root._fileWriteSnapshot(store, item, draft).then(snapshot => repo.create(() => snapshot.content)
+        .then(() => repo.prepareSave(content)).then(candidate => store.publish(snapshot, candidate, content, draft)));
+    })).then(result => root._finishFileVersionChange(key, result, true, true));
   }
 
   function _finishFileVersionChange(key, result, present, reread = false) {
@@ -1339,12 +1468,20 @@ Item {
     return _operateFile(key, (store, repo, item) => {
       if (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))
         throw new Error(root._tr("errors.invalid-revision"));
-      return repo.revert(commit, content => root._writeUserFile(item, content));
+      return store.recover().then(draft => root._fileWriteSnapshot(store, item, draft)
+        .then(snapshot => repo.prepareRevert(commit).then(candidate => repo.blob(candidate.hash)
+          .then(content => store.publish(snapshot, candidate, content, draft, true)))));
     }).then(result => root._finishFileVersionChange(key, result, true, true));
   }
 
   function forgetFileVersions(key) {
-    return _operateFile(key, (store, repo) => repo.forget())
+    return _operateFile(key, (store, repo, item) => root._captureFile(store, item).then(({snapshot}) => {
+      if (snapshot.content === null)
+        throw new Error("Expected a regular file");
+      return store.acceptForgotten(snapshot).then(repo.forget).then(() => {
+        root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: false}));
+      });
+    }))
       .then(result => root._finishFileVersionChange(key, result, false, true));
   }
 
@@ -1399,8 +1536,9 @@ Item {
 
   function history(key, notify) {
     if (_fileItem(key))
-      return _operateFile(key, (store, repo) => repo.head().then(applied => applied
-        ? repo.history().then(rows => root._labelHistory(rows, applied, true)) : []));
+      return _operateFile(key, (store, repo) => repo.snapshot().then(applied => applied
+        ? Promise.all([repo.history(), store.disk().catch(() => null)]).then(([rows, disk]) =>
+          root._labelHistory(rows, disk?.content === applied.content ? applied.hash : "", true)) : []));
     return _operation(key, repo => {
       root._activeFork(key);
       const selected = root._selection[key];
@@ -1416,6 +1554,8 @@ Item {
         return row.name;
       if (row.kind === "original")
         return root._tr("versions.file-original");
+      if (row.kind === "outside")
+        return root._tr("versions.file-outside");
       const targets = row.restored ? rows.filter(candidate => candidate.commit.startsWith(row.restored)) : [];
       if (row.kind === "restore" && targets.length === 1)
         return root._tr("versions.restore", {version: fileLabel(targets[0])});

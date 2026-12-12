@@ -718,14 +718,14 @@ Item {
         id: status
         Layout.fillWidth: true
         spacing: root.theme.margin2S
-        readonly property bool showingDraft: root.draftStatus === "editor.draft-live"
+        readonly property bool showingDraft: !root.applyError && root.draftStatus === "editor.draft-live"
 
         Text {
           objectName: "playgroundDraftStatus"
           Layout.fillWidth: !status.showingDraft
           Layout.minimumWidth: 0
-          text: documentFooter.visible && root.draftStatus
-            ? root.applyError || root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          text: documentFooter.visible ? root.applyError || (root.draftStatus
+            ? root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : "") : ""
           textFormat: Text.PlainText
           elide: Text.ElideRight
           color: root.theme.mStandout

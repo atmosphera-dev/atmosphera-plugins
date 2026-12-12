@@ -246,12 +246,23 @@ Rectangle {
         currentLabel: root.tr(root.fileItem ? "library.in-file" : "library.on-desktop")
         naming: root.naming === version.commit
         canRename: !root.busy
-        canRestore: !root.busy && !root.status.conflict && !version.current
+        canRestore: !root.busy && !root.status.conflict && !root.status.writeBlocked && !version.current
         onRenameRequested: root.naming = version.commit
         onNameDismissed: root.naming = ""
         onNameSubmitted: name => root.runAction("rename", [version.commit, name])
         onRestoreRequested: root.runAction("restore", [version.commit])
       }
+    }
+
+    Text {
+      Layout.fillWidth: true
+      Layout.leftMargin: root.theme.marginL
+      Layout.rightMargin: root.theme.marginL
+      visible: root.fileItem && !!root.status.writeBlocked
+      text: visible ? root.tr("editor.file-resolve-first") : ""
+      color: root.theme.mOnSurfaceVariant
+      font.pixelSize: root.theme.fontSizeS
+      wrapMode: Text.Wrap
     }
 
     Text {

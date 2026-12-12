@@ -52,7 +52,8 @@ function settle(state, read, result) {
   if (index === -1)
     return state;
   const tabs = state.tabs.slice();
-  tabs[index] = Object.assign({}, tabs[index], {read: null, loading: false, failed: !result.ok, text: result.ok ? result.value : undefined});
+  tabs[index] = Object.assign({}, tabs[index], {read: null, loading: false, failed: !result.ok,
+    text: result.ok ? result.value : undefined, fileBase: result.fileBase});
   return {tabs, active: state.active};
 }
 
