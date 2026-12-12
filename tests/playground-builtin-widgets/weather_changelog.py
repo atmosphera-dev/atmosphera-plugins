@@ -101,7 +101,6 @@ class WeatherChangelog:
         self.check_apply = check_apply
 
     def prepare(self, profile, shell, owner):
-        (shell / "VERSION").write_text("0.14.1\n")
         source_id = owner.split(":", 1)[0]
         plugin = f"plugin:{source_id}:playground-example-weather"
         settings = profile / "config" / "settings"
