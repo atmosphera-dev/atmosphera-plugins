@@ -139,6 +139,8 @@ FocusScope {
     entryPoint: root.role
     hostId: root.hostId
     surfaceOwner: root.surfaceOwner
+    themePalette: root.theme
+    themeStyleValues: root.theme
     // The editor alone owns input. No requestHooks: facade requests are
     // locally refused, never forwarded to a native presentation service.
     enabled: false
