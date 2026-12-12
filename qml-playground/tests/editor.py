@@ -464,6 +464,46 @@ def run(args):
             raise
         print(f"NIRI focused window: id={win} size={window['layout']['window_size']}")
 
+    def require_window_size_button(maximized):
+        icon, label = ("copy", "Restore") if maximized else ("square", "Maximize")
+        control = probe_json("editorMaximizeControl")
+        require(control is not None, "Playground has no Maximize/Restore button")
+        require(control["box"] and (control["icon"], control["label"]) == (icon, label),
+                f"expected a visible {label} button with icon {icon}, got {control}")
+
+    def compositor_width(win):
+        return next((row["layout"]["window_size"][0] for row in windows() if row["id"] == win), 0)
+
+    def width_matching(win, predicate):
+        width = compositor_width(win)
+        return width if width > 0 and predicate(width) else None
+
+    def exercise_window_size_button(win):
+        require_window_size_button(True)
+        width = until(lambda: compositor_width(win), "compositor did not commit the opening width")
+        require(call("m9Editor", "clickEditorMaximize") == "true", "Restore could not be clicked")
+        until(lambda: call("m9Editor", "editorMaximized") == "false", "Restore did not un-maximize")
+        restored = until(lambda: width_matching(win, lambda value: value < width),
+                         "compositor did not commit the restored width")
+        require_window_size_button(False)
+        require(call("m9Editor", "clickEditorMaximize") == "true", "Maximize could not be clicked")
+        until(lambda: call("m9Editor", "editorMaximized") == "true", "Maximize did not maximize")
+        until(lambda: width_matching(win, lambda value: value > restored),
+              "compositor did not commit the maximized width again")
+        require_window_size_button(True)
+        print("PASS window: Restore and Maximize each show the correct icon and label and toggle the window")
+
+    def exercise_window_size_fullscreen(win):
+        action("fullscreen-window", win)
+        until(lambda: call("m9Editor", "fullscreen") == "true", "compositor fullscreen did not reach the window")
+        control = probe_json("editorMaximizeControl")
+        require(control is not None and control["box"] is None, "window size button is not hidden in fullscreen")
+        action("fullscreen-window", win)
+        until(lambda: call("m9Editor", "fullscreen") == "false" and call("m9Editor", "editorMaximized") == "true",
+              "leaving fullscreen did not restore maximization")
+        require_window_size_button(True)
+        print("PASS window: fullscreen hides the size button and exiting fullscreen restores it")
+
     def fullscreen_editor():
         require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "editor toggle failed")
         win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
@@ -515,6 +555,12 @@ def run(args):
         if args.picker_previews:
             fullscreen_editor()
             check_picker_previews(call, probe_json, log, profile, owner)
+        elif args.case == "window-controls":
+            require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "could not open the editor")
+            native = until(windows, "no Playground toplevel appeared")
+            require(len(native) == 1 and call("m9Editor", "editorMaximized") == "true", "editor did not open maximized")
+            exercise_window_size_button(native[0]["id"])
+            exercise_window_size_fullscreen(native[0]["id"])
         elif args.case == "examples":
             missing_examples, installed = (example_seed if args.example_seed else
                                           examples.check_catalog(profile, owner, args.catalog, args.example, call, until,
@@ -595,6 +641,9 @@ def run(args):
             require(result.returncode == 0, result.stderr)
             first = until(windows, "no normal Playground toplevel appeared")
             require(len(first) == 1 and call("m9Editor", "fullscreen") == "false", "expected one normal window")
+            if args.expect == "green":
+                require(call("m9Editor", "editorMaximized") == "true", "Playground did not request maximized on first show")
+                print("PASS window: first show requests maximized, not fullscreen")
             win = first[0]["id"]
             before = installed_state(profile)
             normal = geometry("normal")
@@ -602,7 +651,11 @@ def run(args):
             action("fullscreen-window", win)
             until(lambda: call("m9Editor", "fullscreen") == "true", "compositor fullscreen did not reach the window")
             require([row["id"] for row in windows()] == [win], "fullscreen created a second window")
-            full = geometry("fullscreen", lambda boxes: boxes["TitleBand"][2] > normal["TitleBand"][2])
+            if args.expect == "green":
+                wait_fullscreen_focus(win)
+                full = geometry("fullscreen")
+            else:
+                full = geometry("fullscreen", lambda boxes: boxes["TitleBand"][2] > normal["TitleBand"][2])
             capture("window-fullscreen", win)
             action("fullscreen-window", win)
             until(lambda: call("m9Editor", "fullscreen") == "false", "did not return to normal")
@@ -1998,7 +2051,7 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples", "divider-readiness"), default="window")
+    parser.add_argument("--case", choices=("window", "window-controls", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples", "divider-readiness"), default="window")
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
@@ -2020,6 +2073,8 @@ def main():
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     args = parser.parse_args()
     require_separate_clock_profiles(parser, args)
+    if args.case == "window-controls" and args.expect != "green":
+        parser.error("--case window-controls requires --expect green")
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
     if args.clock_highlight and (args.case != "examples" or args.example != "clock" or args.example_record):
