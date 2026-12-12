@@ -249,6 +249,7 @@ Rectangle {
       theme: root.theme
       tr: root.tr
       surfaceOwner: root
+      ringOutset: centerPlacement.ringOutset
       barMetrics: root.barMetrics[edge] ?? null
       workArea: Qt.rect(0, 0, centerLane.width, centerLane.height)
       movementPlane: bar ? null : centerLane
@@ -439,6 +440,8 @@ Rectangle {
             edge: ""
             orderedFrames: root.orderedFrames
             spacing: root.theme.marginS
+            canvasMargin: root.theme.marginS
+            ringOutset: root.theme.marginXXS + root.theme.borderS
           }
         }
       }

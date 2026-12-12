@@ -20,6 +20,7 @@ FocusScope {
   required property rect workArea
   required property Item movementPlane
   required property IslandPlacement placement
+  required property real ringOutset
   property var savedPosition: null
   required property var barMetrics
   readonly property real thickness: barMetrics?.barHeight ?? 0
@@ -239,7 +240,7 @@ FocusScope {
   Rectangle {
     objectName: "playgroundIslandRing"
     anchors.fill: parent
-    anchors.margins: root.bar ? 0 : -(root.theme.marginXXS + root.theme.borderS)
+    anchors.margins: root.bar ? 0 : -root.ringOutset
     visible: !!root.previewNotice || root.selected || root.activeFocus || input.containsMouse
     color: "transparent"
     radius: root.bar ? root.theme.radiusXS : root.theme.radiusL
