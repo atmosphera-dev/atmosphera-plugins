@@ -144,4 +144,28 @@ TestCase {
       compare(result, {barHeight: 31, capsuleHeight: 25, barFontSize: 9.92});
     }
   }
+
+  function test_laneHostLayout_data() {
+    return [
+      {tag: "top-with-outline", edge: "top", placement: {showCapsule: true, showOutline: true}, width: 550,
+        extra: {showCapsule: true, showOutline: true, capsuleBorderWidth: 2}},
+      {tag: "bottom-fill-only", edge: "bottom", placement: {showCapsule: true, showOutline: false}, width: 550,
+        extra: {showCapsule: true, showOutline: false}},
+      {tag: "left-outline-only", edge: "left", placement: {showCapsule: false, showOutline: true}, width: 420,
+        extra: {showCapsule: false, showOutline: true, capsuleBorderWidth: 2}},
+      {tag: "right-hidden", edge: "right", placement: {edge: "none", showCapsule: false, showOutline: false}, width: 420,
+        extra: {showCapsule: false, showOutline: false}},
+      {tag: "legacy-top", edge: "top", placement: {edge: "top", thickness: 32}, width: 400, extra: {}},
+      {tag: "legacy-right", edge: "right", placement: {edge: "top", thickness: 32}, width: 330, extra: {}},
+      {tag: "partial-facts", edge: "bottom", placement: {showCapsule: true}, width: 400, extra: {}},
+      {tag: "no-output", edge: "left", placement: null, width: 330, extra: {}}
+    ];
+  }
+
+  function test_laneHostLayout(row) {
+    const metrics = {barHeight: 32, capsuleHeight: 26, barFontSize: 10};
+    const layout = Inputs.laneHostLayout(row.edge, metrics, row.placement, Qt.rect(0, 0, 550, 420),
+      Qt.rect(0, 0, 400, 330), {capsuleBorderWidth: 2});
+    compare(layout, Object.assign({barPosition: row.edge, availableWidth: row.width}, metrics, row.extra));
+  }
 }
