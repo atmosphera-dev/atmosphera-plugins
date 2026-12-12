@@ -129,3 +129,35 @@ function snapshotSettings(request, selected, needsBase, legacy, defaults) {
     });
   });
 }
+
+function flattenTranslations(primary, fallback) {
+  function flatten(dictionary) {
+    const flat = Object.create(null);
+    const depths = Object.create(null);
+    function visit(node, prefix, depth) {
+      if (!record(node))
+        return;
+      for (const [key, value] of Object.entries(node)) {
+        const path = prefix ? prefix + "." + key : key;
+        if (typeof value === "string") {
+          if (depth >= (depths[path] ?? -1)) {
+            depths[path] = depth;
+            flat[path] = value;
+          }
+        } else {
+          visit(value, path, depth + 1);
+        }
+      }
+    }
+    visit(dictionary, "", 0);
+    return flat;
+  }
+  return Object.assign(flatten(fallback), flatten(primary));
+}
+
+function translationSnapshot(language, loaded, read) {
+  if (loaded)
+    return Promise.resolve(loaded.language === language ? flattenTranslations(loaded.primary, loaded.fallback) : null);
+  return Promise.all([read(language), language === "en" ? null : read("en")])
+    .then(([primary, fallback]) => flattenTranslations(primary, fallback));
+}

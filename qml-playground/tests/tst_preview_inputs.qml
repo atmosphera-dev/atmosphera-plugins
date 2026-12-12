@@ -81,4 +81,30 @@ TestCase {
     tryVerify(() => result !== undefined);
     compare(Object.keys(result.bar), []);
   }
+
+  function test_flattenTranslations() {
+    const fallback = {view: {title: "fallback", note: "note", subtitle: "English"}, "count.one": "one", count: {other: "many"}};
+    const primary = {"view.title": "literal", view: {title: "nested", subtitle: 3}, "count.one": "single", array: ["ignore"]};
+    const result = Inputs.flattenTranslations(primary, fallback);
+    compare(JSON.parse(JSON.stringify(result)), {"view.title": "nested", "view.note": "note",
+      "view.subtitle": "English", "count.one": "single", "count.other": "many"});
+  }
+
+  function test_translationSnapshot() {
+    const calls = [];
+    const target = {language: "de", primary: {calendar: "Kalender"}, fallback: {englishOnly: "English"}};
+    function read(code) {
+      calls.push(code);
+      return code === "en" ? target.fallback : null;
+    }
+    let result;
+    Promise.all([Inputs.translationSnapshot("de", target, read), Inputs.translationSnapshot("fr", target, read),
+      Inputs.translationSnapshot("fr", null, read)]).then(values => { result = values; });
+    tryVerify(() => result !== undefined);
+    compare(calls, ["fr", "en"]);
+    compare(result[0].calendar, "Kalender");
+    compare(result[0].englishOnly, "English");
+    compare(result[1], null);
+    compare(result[2].englishOnly, "English");
+  }
 }

@@ -143,11 +143,13 @@ Rectangle {
     inputs.then(values => {
       if (!root.stageCurrent(plugin, liveTickets, ticket, staged))
         return;
+      if (roles.length && values === null)
+        return;
       ticket.staged = staged;
       staged.inspection = Inspection.sourcesFor(staged.sources);
       for (const item of frames.values()) {
         if (staged.admissions[item.role]?.admitted && root.previewEntries(key)[item.role] === item.file)
-          item.mount(staged, hold, item.bar ? values.bar : values.base);
+          item.mount(staged, hold, item.bar ? values.bar : values.base, values.translations);
         else
           item.refuse(staged.generation);
       }

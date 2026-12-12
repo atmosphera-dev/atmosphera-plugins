@@ -704,8 +704,29 @@ Item {
       ? (placement, deliver) => Service["requestSettingsSnapshot"](key, placement, deliver) : null;
     const selected = request && roles.includes("barWidget")
       ? PreviewInputs.previewPlacement(Service.pluginSurfaces(key), outputName) : null;
-    return PreviewInputs.snapshotSettings(request, selected, roles.some(role => role !== "barWidget"),
+    const settings = PreviewInputs.snapshotSettings(request, selected, roles.some(role => role !== "barWidget"),
       () => root._legacyPreviewSettings(key, defaults), defaults);
+    return root._previewTranslations(key, settings);
+  }
+
+  function _previewTranslations(key, settings) {
+    const language = pluginApi.currentLanguage || "en";
+    const target = Service.getPluginAPI(key);
+    const version = target?.translationVersion;
+    const directory = Registry.getPluginDir(key);
+    const loaded = target ? {language: target.currentLanguage, primary: target.pluginTranslations,
+      fallback: target.pluginFallbackTranslations} : null;
+    const translation = PreviewInputs.translationSnapshot(language, loaded, code =>
+      root._readOptionalJson(directory, "i18n/" + code + ".json"));
+    return Promise.all([settings, translation]).then(([values, translations]) => {
+      // The target bundle and the window's language may publish in either
+      // order. Keep serving the previous revision until they agree again.
+      const current = Service.getPluginAPI(key);
+      if (translations === null || (pluginApi.currentLanguage || "en") !== language || current !== target
+          || current?.translationVersion !== version || Registry.getPluginDir(key) !== directory)
+        return null;
+      return Object.assign(values, {translations});
+    });
   }
 
   function _previewDraftChanges(draft, entries) {

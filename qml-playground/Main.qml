@@ -88,6 +88,25 @@ Item {
   }
 
   Connections {
+    target: root.pluginApi
+    function onCurrentLanguageChanged() { root.editorWindow?.refreshPreviewInputs(); }
+  }
+
+  Repeater {
+    model: root.editorWindow ? engine.workspaceKeys : []
+    Item {
+      id: translationWatch
+      required property string modelData
+      readonly property var targetApi: Service.getPluginAPI(modelData)
+      onTargetApiChanged: root.editorWindow?.refreshPreviewInputs(modelData)
+      Connections {
+        target: translationWatch.targetApi
+        function onTranslationVersionChanged() { root.editorWindow?.refreshPreviewInputs(translationWatch.modelData); }
+      }
+    }
+  }
+
+  Connections {
     target: Registry
     function onPluginsChanged() {
       ++root.catalogRevision;
