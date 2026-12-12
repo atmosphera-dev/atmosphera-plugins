@@ -2,13 +2,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import "../editor" as Editor
+import "../editor/CardState.js" as Card
 import "../editor/Documents.js" as Documents
 
 Item {
   id: fixture
   width: 600
   height: 330
-  readonly property string sourceText: "import QtQuick\nItem {\n  property int answer: 42\n  property int second: 17\n}\n"
+  readonly property string sourceText: "import QtQuick\nItem {\n  property int answer: 42\n  property int second: 17\n  property int third: 3\n}\n"
   readonly property var tab: ({request: "value", key: "clock", file: "Panel.qml", text: sourceText})
 
   Component {
@@ -19,8 +20,10 @@ Item {
       theme: EditorTestTheme
       documentState: ({tabs: [fixture.tab], active: fixture.tab.request})
       diagnostic: null
-      readPart: (_key, _location, target) => target.path === "answer" || target.path === "second"
-        ? {state: "value", value: target.path === "answer" ? 42 : 17, part: {declaredType: "int"}} : null
+      readPart: (_key, _location, target) => {
+        const value = ({answer: 42, second: 17, third: 3})[target.path];
+        return value === undefined ? null : {state: "value", value, part: {declaredType: "int"}};
+      }
     }
   }
 
@@ -117,6 +120,52 @@ Item {
         mouseMove(editor, from.x + (to.x - from.x) * i / steps, from.y + (to.y - from.y) * i / steps, 1);
         compare(editor.cardModel?.path, path);
       }
+    }
+
+    function partPoint(editor, path) {
+      const part = editor.partBox(editor.targetAt(fixture.sourceText.indexOf(path)), editor);
+      return Qt.point(Math.round(part.x + 2), Math.round(part.y + part.height / 2));
+    }
+
+    function test_sweepAfterCloseAndRest() {
+      const editor = createTemporaryObject(editorFixture, fixture);
+      verify(editor && waitForRendering(editor));
+      const card = findChild(editor, "playgroundValueCard");
+      const third = partPoint(editor, "third");
+      mouseMove(editor, third.x, third.y);
+      tryCompare(card, "visible", true);
+      mouseMove(fixture, 598, 325);
+      tryCompare(card, "visible", false);
+
+      for (const path of ["answer", "second", "third"]) {
+        const point = partPoint(editor, path);
+        mouseMove(editor, point.x, point.y);
+        compare(card.visible, false, `A moving pointer must not open ${path}`);
+      }
+      wait(Card.dwell / 2);
+      compare(card.visible, false);
+      tryCompare(card, "visible", true);
+      compare(card.model.path, "third");
+    }
+
+    function test_otherPartClosesThenWaitsForRest() {
+      const editor = createTemporaryObject(editorFixture, fixture);
+      verify(editor && waitForRendering(editor));
+      const card = findChild(editor, "playgroundValueCard");
+      const second = partPoint(editor, "second");
+      mouseMove(editor, second.x, second.y);
+      tryCompare(card, "visible", true);
+      compare(card.model.path, "second");
+
+      const answer = partPoint(editor, "answer");
+      compare(editor.pointerZone(answer), "");
+      mouseMove(editor, answer.x, answer.y);
+      compare(card.visible, false);
+      compare(editor.lastCloseReason, Card.closeReasons.otherPart);
+      wait(Card.dwell / 2);
+      compare(card.visible, false);
+      tryCompare(card, "visible", true);
+      compare(card.model.path, "answer");
     }
 
     function test_partOfActivation_data() {
