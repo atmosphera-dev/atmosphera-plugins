@@ -161,3 +161,19 @@ function translationSnapshot(language, loaded, read) {
   return Promise.all([read(language), language === "en" ? null : read("en")])
     .then(([primary, fallback]) => flattenTranslations(primary, fallback));
 }
+
+function laneMetrics(theme, screenName, edge, configuredEdge) {
+  const edges = ["top", "bottom", "left", "right"];
+  const vertical = edges.indexOf(edge) > 1;
+  const configured = edges.indexOf(configuredEdge);
+  if (screenName && theme.supportsBarMetricsForEdge === true)
+    return {barHeight: theme.getBarHeightForScreen(screenName, edge),
+      capsuleHeight: theme.getCapsuleHeightForScreen(screenName, edge),
+      barFontSize: theme.getBarFontSizeForScreen(screenName, edge)};
+  if (screenName && configured !== -1 && (configured > 1) === vertical)
+    return {barHeight: theme.getBarHeightForScreen(screenName),
+      capsuleHeight: theme.getCapsuleHeightForScreen(screenName),
+      barFontSize: theme.getBarFontSizeForScreen(screenName)};
+  const thickness = (vertical ? 33 : 31) * theme.uiScaleRatio;
+  return {barHeight: thickness, capsuleHeight: thickness, barFontSize: theme.fontSizeS};
+}

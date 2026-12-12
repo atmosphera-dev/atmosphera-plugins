@@ -27,6 +27,7 @@ FloatingWindow {
   required property var stagePreview
   required property var previewCurrent
   required property var previewInputs
+  required property string configuredBarEdge
   required property var documentRevision
   required property var readFile
   required property var inspectionData
@@ -538,6 +539,7 @@ FloatingWindow {
         previewCurrent: root.previewCurrent
         previewInputs: root.previewInputs
         outputName: root.previewOutput
+        configuredBarEdge: root.configuredBarEdge
         inspectionData: root.inspectionData
         openedFile: root.openedFile
         highlightLocation: editorPane.highlightLocation

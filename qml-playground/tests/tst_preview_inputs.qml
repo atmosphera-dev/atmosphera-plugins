@@ -107,4 +107,41 @@ TestCase {
     compare(result[1], null);
     compare(result[2].englishOnly, "English");
   }
+
+  function test_laneMetrics_data() {
+    return [
+      {tag: "new-top", known: true, edge: "top", actual: "top", modern: true, argument: "top"},
+      {tag: "new-left", known: true, edge: "left", actual: "top", modern: true, argument: "left"},
+      {tag: "legacy-top", known: true, edge: "bottom", actual: "top"},
+      {tag: "legacy-left", known: true, edge: "right", actual: "left"},
+      {tag: "legacy-unmatched", known: true, edge: "left", actual: "top", fallback: 66},
+      {tag: "legacy-none-top", known: true, edge: "top", actual: "none", fallback: 62},
+      {tag: "legacy-none-bottom", known: true, edge: "bottom", actual: "none", fallback: 62},
+      {tag: "legacy-none-left", known: true, edge: "left", actual: "none", fallback: 66},
+      {tag: "legacy-none-right", known: true, edge: "right", actual: "none", fallback: 66},
+      {tag: "unknown-screen", known: false, edge: "top", modern: true, fallback: 62}
+    ];
+  }
+
+  function test_laneMetrics(row) {
+    const calls = [];
+    function getter(result) {
+      return function metric(output, edge) {
+        calls.push([output, edge, arguments.length]);
+        return result;
+      };
+    }
+    const theme = {supportsBarMetricsForEdge: row.modern === true, uiScaleRatio: 2, fontSizeS: 12,
+      getBarHeightForScreen: getter(31), getCapsuleHeightForScreen: getter(25), getBarFontSizeForScreen: getter(9.92)};
+    const result = Inputs.laneMetrics(theme, row.known ? "known" : "", row.edge, row.actual);
+    if (row.fallback) {
+      compare(calls, []);
+      compare(result, {barHeight: row.fallback, capsuleHeight: row.fallback, barFontSize: 12});
+    } else {
+      compare(calls.length, 3);
+      for (const call of calls)
+        compare(call, ["known", row.argument, row.modern ? 2 : 1]);
+      compare(result, {barHeight: 31, capsuleHeight: 25, barFontSize: 9.92});
+    }
+  }
 }

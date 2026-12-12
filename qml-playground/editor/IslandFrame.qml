@@ -19,7 +19,8 @@ FocusScope {
   required property Item movementPlane
   required property IslandPlacement placement
   property var savedPosition: null
-  property real thickness: 0
+  required property var barMetrics
+  readonly property real thickness: barMetrics?.barHeight ?? 0
   readonly property int localIndex: placement?.frames.indexOf(root) ?? -1
   readonly property int localCount: placement?.frames.length ?? 0
   property bool selected: false
@@ -143,7 +144,8 @@ FocusScope {
     enabled: false
     placement: ({id: root.hostId, edge: root.edge, index: root.localIndex})
     hostLayout: root.bar ? ({barPosition: root.edge, barHeight: root.thickness,
-      capsuleHeight: root.thickness, barFontSize: root.theme.fontSizeS, availableWidth: root.vertical ? root.workArea.height : root.workArea.width}) : ({})
+      capsuleHeight: root.barMetrics.capsuleHeight, barFontSize: root.barMetrics.barFontSize,
+      availableWidth: root.vertical ? root.workArea.height : root.workArea.width}) : ({})
     context: {
       switch (root.role) {
       case "barWidget": return {widgetId: "plugin:" + root.pluginKey, section: "center",

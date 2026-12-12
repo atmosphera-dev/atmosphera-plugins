@@ -6,6 +6,7 @@ import QtQuick.Shapes
 import qs.Services.Plugins as Plugins
 import qs.Services.Theming as Theming
 import "../Preview.js" as Preview
+import "../PreviewInputs.js" as PreviewInputs
 import "InspectionSource.js" as Inspection
 import "ValueLiterals.js" as Values
 import "WorkspaceState.js" as WorkspaceState
@@ -21,6 +22,7 @@ Rectangle {
   required property var previewCurrent
   required property var previewInputs
   required property string outputName
+  required property string configuredBarEdge
   required property var inspectionData
   required property var openedFile
   property string highlightLocation: ""
@@ -38,11 +40,15 @@ Rectangle {
   signal feedbackReady(string key, var feedback)
   signal positionCommitted(string hostId, point position, rect workArea)
   readonly property real uiScale: theme.uiScaleRatio
-  readonly property real horizontalBarSize: 31 * uiScale
-  readonly property real verticalBarSize: 33 * uiScale
+  readonly property var barMetrics: ({top: laneMetrics("top"), bottom: laneMetrics("bottom"),
+    left: laneMetrics("left"), right: laneMetrics("right")})
 
   objectName: "playgroundWorkspace"
   color: theme.mSurfaceVariant
+
+  function laneMetrics(edge) {
+    return PreviewInputs.laneMetrics(theme, outputName, edge, configuredBarEdge);
+  }
 
   function lanes() {
     return {top: topLane, bottom: bottomLane, left: leftLane, right: rightLane, "": centerPlacement};
@@ -240,7 +246,7 @@ Rectangle {
       theme: root.theme
       tr: root.tr
       surfaceOwner: root
-      thickness: vertical ? root.verticalBarSize : root.horizontalBarSize
+      barMetrics: root.barMetrics[edge] ?? null
       workArea: Qt.rect(0, 0, centerLane.width, centerLane.height)
       movementPlane: bar ? null : centerLane
       savedPosition: root.savedPositions?.[hostId] ?? null
@@ -278,7 +284,7 @@ Rectangle {
         objectName: "playgroundTopBar"
         Layout.columnSpan: 3
         Layout.fillWidth: true
-        Layout.preferredHeight: root.horizontalBarSize
+        Layout.preferredHeight: root.barMetrics.top.barHeight
         clip: true
 
         IslandPlacement {
@@ -292,7 +298,7 @@ Rectangle {
       Item {
         objectName: "playgroundLeftBar"
         Layout.fillHeight: true
-        Layout.preferredWidth: root.verticalBarSize
+        Layout.preferredWidth: root.barMetrics.left.barHeight
         clip: true
 
         IslandPlacement {
@@ -437,7 +443,7 @@ Rectangle {
       Item {
         objectName: "playgroundRightBar"
         Layout.fillHeight: true
-        Layout.preferredWidth: root.verticalBarSize
+        Layout.preferredWidth: root.barMetrics.right.barHeight
         clip: true
 
         IslandPlacement {
@@ -452,7 +458,7 @@ Rectangle {
         objectName: "playgroundBottomBar"
         Layout.columnSpan: 3
         Layout.fillWidth: true
-        Layout.preferredHeight: root.horizontalBarSize
+        Layout.preferredHeight: root.barMetrics.bottom.barHeight
         clip: true
 
         IslandPlacement {

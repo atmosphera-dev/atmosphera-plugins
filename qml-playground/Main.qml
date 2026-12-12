@@ -42,6 +42,8 @@ Item {
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
       previewInputs: (key, output, roles) => engine.previewInputs(key, output, roles)
+      configuredBarEdge: previewOutput && !root.pluginApi.theme["supportsBarMetricsForEdge"]
+        ? root.pluginApi.barPlacementFor(previewOutput).edge : ""
       inspectionData: () => engine.inspectionData()
       documentRevision: key => engine.appliedDirectory(key)
       readFile: (key, file) => engine.readFile(key, file)
