@@ -11,5 +11,5 @@ NTextInput {
   text: String(pluginApi.pluginSettings?.width ?? 20)
   placeholderText: I18n.tr("placeholders.enter-width-pixels")
   defaultValue: "20"
-  onTextEdited: pluginApi.field("width")?.set(Math.max(1, parseInt(text) || 20))
+  onEditCommitted: pluginApi.field("width")?.set(Math.max(1, parseInt(text) || 20))
 }

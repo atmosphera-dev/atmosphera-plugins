@@ -31,14 +31,22 @@ Item {
         return root.pluginApi.tr(key, args || {});
       }
       installedPlugins: () => engine.editorPlugins()
+      knownFiles: engine.knownFiles
+      versionedFiles: engine.versionedFiles
+      requestOpenFile: item => engine.openFileItem(item)
       workspaceReady: engine.ready
       workspaceKeys: engine.workspaceKeys
       workspacePositions: engine.workspacePositions
+      editorShare: engine.editorShare
       setWorkspaceKeys: keys => engine.setWorkspaceKeys(keys)
+      clearWorkspace: () => engine.resetWorkspace()
       rememberPosition: (id, point, area) => engine.rememberWorkspacePosition(id, point, area)
+      rememberEditorShare: share => engine.rememberEditorShare(share)
       previewEntries: key => engine.previewEntries(key)
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
+      previewInputs: (key, output, roles) => engine.previewInputs(key, output, roles)
+      barPlacement: previewOutput ? root.pluginApi.barPlacementFor(previewOutput) : null
       inspectionData: () => engine.inspectionData()
       documentRevision: key => engine.appliedDirectory(key)
       readFile: (key, file) => engine.readFile(key, file)
@@ -51,7 +59,7 @@ Item {
       libraryCatalog: {
         const revision = root.catalogRevision;
         return {revision, ready: engine.ready, supported: engine.supported, error: engine.startupError,
-          rows: engine.ready ? engine.forkablePlugins() : []};
+          rows: engine.ready ? engine.forkablePlugins() : [], files: engine.versionedFiles};
       }
       libraryStatus: key => engine.libraryStatus(key)
       conflictActions: ({
@@ -66,9 +74,9 @@ Item {
           fork: (key, notify) => engine.fork(key, notify),
           retry: (key, notify) => engine.retryUpdate(key, notify),
           rename: (key, commit, name, notify) => engine.setVersionName(key, commit, name, notify),
-          restore: (key, commit, notify) => engine.revertTo(key, commit, notify),
-          clear: (key, notify) => engine.unfork(key, notify).then(result => {
-            if (result.ok)
+          restore: (key, commit, notify) => engine.restoreLibraryVersion(key, commit, notify),
+          clear: (key, notify) => engine.clearLibraryVersions(key, notify).then(result => {
+            if (result.ok && !engine.knownFiles.some(item => item.key === key))
               root.editorWindow?.libraryCleared(key);
             return result;
           })
@@ -82,6 +90,25 @@ Item {
     function onDraftChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
     function onHistoryChanged(pluginId) { root.editorWindow?.historyChanged(pluginId); }
     function onDraftReconciled(pluginId, files) { root.editorWindow?.draftReconciled(pluginId, files); }
+  }
+
+  Connections {
+    target: root.pluginApi
+    function onCurrentLanguageChanged() { root.editorWindow?.refreshPreviewInputs(); }
+  }
+
+  Repeater {
+    model: root.editorWindow ? engine.workspaceKeys : []
+    Item {
+      id: translationWatch
+      required property string modelData
+      readonly property var targetApi: Service.getPluginAPI(modelData)
+      onTargetApiChanged: root.editorWindow?.refreshPreviewInputs(modelData)
+      Connections {
+        target: translationWatch.targetApi
+        function onTranslationVersionChanged() { root.editorWindow?.refreshPreviewInputs(translationWatch.modelData); }
+      }
+    }
   }
 
   Connections {

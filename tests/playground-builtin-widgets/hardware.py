@@ -55,9 +55,6 @@ class Hardware:
         return missing, installed
 
     def prepare(self, profile, shell, owner):
-        version = shell / "VERSION"
-        if version.read_text().strip() == "0.14.0":
-            version.write_text("0.14.1\n")
         if self.mode == "playground":
             return
         namespace = owner.split(":", 1)[0]
