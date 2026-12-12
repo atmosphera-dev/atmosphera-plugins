@@ -1,6 +1,7 @@
 """Behavior of the filesystem operations used by the Playground engine."""
 
 import importlib.util
+import errno
 import json
 import os
 from pathlib import Path
@@ -78,6 +79,34 @@ class FilesystemTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "regular file"):
             filesystem.user_file_snapshot(path)
 
+    def test_nearest_existing_directory_rearms_down_the_recreated_path(self):
+        parent = self.root / "a" / "b"
+        self.assertEqual(filesystem.nearest_existing_directory(parent), self.root)
+        parent.parent.mkdir()
+        self.assertEqual(filesystem.nearest_existing_directory(parent), parent.parent)
+        parent.mkdir()
+        self.assertEqual(filesystem.nearest_existing_directory(parent), parent)
+
+    def test_watch_directories_cover_parent_disappearance_and_recreation(self):
+        parent = self.root / "desk"
+        parent.mkdir()
+        self.assertEqual(filesystem.user_file_watch_directories([parent, parent]), [parent, self.root])
+        parent.rmdir()
+        self.assertEqual(filesystem.user_file_watch_directories([parent, parent]), [self.root])
+
+    def test_guarded_write_refuses_existing_sibling_without_touching_it(self):
+        path = self.root / "Gauge.qml"
+        path.write_bytes(b"old")
+        sibling = self.root / ".Gauge.qml.playground-tmp"
+        sibling.write_bytes(b"preserve")
+        result = self.fs("write-user-file", path, str(path), payload={
+            "content": "new", "before": filesystem.file_digest(b"old"),
+        })
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("refused", json.loads(result.stdout))
+        self.assertEqual(path.read_bytes(), b"old")
+        self.assertEqual(sibling.read_bytes(), b"preserve")
+
     def test_user_file_digest_matches_utf8_snapshot(self):
         path = self.root / "Gauge.qml"
         text = "é\r\nno newline"
@@ -109,6 +138,27 @@ class FilesystemTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed on disk"):
             filesystem.write_user_file(path, b"must not overwrite", path, None)
         self.assertEqual(path.read_bytes(), b"created")
+
+    def test_no_replace_publish_refuses_file_created_at_boundary(self):
+        path = self.root / "Gauge.qml"
+        check = filesystem.check_user_destination
+
+        def create_after_check(*args):
+            check(*args)
+            path.write_bytes(b"outside")
+
+        with mock.patch.object(filesystem, "check_user_destination", side_effect=create_after_check):
+            with self.assertRaisesRegex(filesystem.UserFileChanged, "changed on disk"):
+                filesystem.write_user_file(path, b"draft", path, None)
+        self.assertEqual(path.read_bytes(), b"outside")
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+    def test_no_replace_publish_handles_unsupported_filesystem(self):
+        path = self.root / "Gauge.qml"
+        with mock.patch.object(filesystem, "rename_linux", side_effect=OSError(errno.EOPNOTSUPP, "unsupported")):
+            with self.assertRaisesRegex(filesystem.UserFileChanged, "filesystem can't be written safely"):
+                filesystem.write_user_file(path, b"draft", path, None)
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_write_user_file_does_not_touch_a_preexisting_temp_sibling(self):
         path = self.root / "Gauge.qml"

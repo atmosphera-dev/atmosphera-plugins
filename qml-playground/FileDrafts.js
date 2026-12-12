@@ -17,7 +17,9 @@ function sameDraft(left, right) {
     && (left?.base ?? null) === (right?.base ?? null);
 }
 
-function intentOutcome(intent, disk) {
+function intentOutcome(intent, disk, head) {
+  if (intent.candidate && head === intent.candidate.hash)
+    return "finish";
   if (intent.path === disk.path) {
     if (intent.after === disk.hash)
       return "finish";
@@ -25,6 +27,10 @@ function intentOutcome(intent, disk) {
       return "discard";
   }
   return "unmatched";
+}
+
+function shouldRefreshCapture(previous, accepted, change, written) {
+  return previous !== accepted || change.replaced || written;
 }
 
 function mergedText(merge) {
@@ -57,13 +63,14 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
 
   function disk(rearm) {
     return placement().then(path => {
-      rearm?.(path);
-      return fs(["user-file-snapshot", path]).then(result => Object.assign({path}, JSON.parse(result.text)));
+      return (rearm ? rearm(path) : Promise.resolve()).then(() =>
+        fs(["user-file-snapshot", path]).then(result => Object.assign({path}, JSON.parse(result.text))));
     });
   }
 
   function acceptForgotten(snapshot) {
-    return persist("forgotten", {hash: "disk:" + snapshot.hash, content: snapshot.content});
+    return digest(snapshot.content).then(hash =>
+      persist("forgotten", {hash: "disk:" + hash, content: snapshot.content}));
   }
 
   function accepted() {
@@ -105,16 +112,15 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
     });
   }
 
-  function reconcile(draft, previous, current) {
+  function reconcile(draft, current, base = draftBase(draft, current)) {
     if (!draft)
       return Promise.resolve({draft: null, clash: false});
     const mine = draft.changes[item.name];
-    const base = draftBase(draft, previous);
     if (mine === current.content)
       return clear().then(() => ({draft: null, clash: false, replaced: true}));
     if (base === current.hash)
       return Promise.resolve({draft, clash: false});
-    return baseSnapshot(base, previous).then(snapshot => mergeText([mine, snapshot.content, current.content])).then(merge => {
+    return baseSnapshot(base, current).then(snapshot => mergeText([mine, snapshot.content, current.content])).then(merge => {
       const text = mergedText(merge);
       if (text === null) {
         // Keep the old base addressable even after the incoming bytes are
@@ -127,24 +133,34 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
     });
   }
 
-  function capture(snapshot) {
-    return Promise.all([accepted(), recover()]).then(([current, draft]) => {
-      const kind = classify(current, snapshot);
+  function finishOutside(receipt) {
+    return repo.accept(receipt.candidate).then(() => Promise.all([accepted(), recover()])).then(([current, draft]) =>
+      reconcile(draft, current, sameDraft(draft, receipt.draft) ? receipt.base : draftBase(draft, current))
+        .then(change => persist("outside-reconciliation", null).then(() => ({current, change}))));
+  }
+
+  function recoverOutside() {
+    return read("outside-reconciliation").then(receipt => receipt ? finishOutside(receipt) : null);
+  }
+
+  function capture(snapshot, returning = false) {
+    return recoverOutside().then(recovered => Promise.all([recovered?.current ?? accepted(), recover()])
+      .then(([current, draft]) => {
+      const kind = returning && snapshot.content !== null ? "outside" : classify(current, snapshot);
       if (kind === "missing")
-        return {kind, draft, clash: !!draft && draftBase(draft, current) !== current.hash};
+        return {kind, draft, clash: false};
       if (kind === "unchanged")
-        return reconcile(draft, current, current).then(result => Object.assign({kind}, result));
-      const history = repo.create(() => snapshot.content);
-      return history.then(() => repo.prepareSave(snapshot.content, true)).then(candidate => {
-        const next = {hash: candidate.hash, content: snapshot.content};
-        return reconcile(draft, current ?? next, next).then(result => repo.accept(candidate)
-          .then(() => Object.assign({kind}, result)));
+        return Promise.resolve(recovered?.change ?? reconcile(draft, current)).then(result => Object.assign({kind}, result));
+      return repo.create(() => snapshot.content).then(() => repo.prepareSave(snapshot.content, true)).then(candidate => {
+        const receipt = {candidate, draft, base: draftBase(draft, current ?? candidate)};
+        return persist("outside-reconciliation", receipt).then(() => finishOutside(receipt))
+          .then(({change}) => Object.assign({kind}, change));
       });
-    });
+    }));
   }
 
   function write(content, observed) {
-    return Promise.all([recover(), accepted()]).then(([previous, current]) => {
+    return recoverOutside().then(() => Promise.all([recover(), accepted()])).then(([previous, current]) => {
       if (!current)
         throw new Error("No accepted file version");
       const base = observed ?? current;
@@ -179,29 +195,34 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
       // we intentionally restored are its new applied base, not an outside edit.
       return repo.blob(intent.candidate.hash).then(content =>
         saveDraft(draft, intent.candidate.hash, draft.changes[item.name], content));
-    }).then(() => persist("write-intent", null));
+    });
   }
 
   function recoverWrite(snapshot) {
     return read("write-intent").then(intent => {
       if (!intent)
         return false;
-      switch (intentOutcome(intent, snapshot)) {
-      case "finish": return finishWrite(intent).then(() => true);
-      case "discard": return persist("write-intent", null).then(() => false);
-      default:
-        // Without disk proof, only a landed history ref proves this write.
-        // Otherwise keep the draft for ordinary outside-change reconciliation.
-        return repo.head().then(head => head === intent.candidate.hash
-          ? finishWrite(intent).then(() => true)
-          : persist("write-intent", null).then(() => false));
-      }
+      return repo.head().then(head => intentOutcome(intent, snapshot, head) === "finish"
+        ? finishWrite(intent).then(() => persist("write-intent", null)).then(() => true)
+        : persist("write-intent", null).then(() => false));
     });
   }
 
+  function digest(content) {
+    return fs(["user-file-digest", folder], JSON.stringify(content)).then(result => JSON.parse(result.text));
+  }
+
   function publish(snapshot, candidate, content, draft, keepDraft = false) {
-    return fs(["user-file-digest", folder], JSON.stringify(content)).then(result => {
-      const intent = {path: snapshot.path, before: snapshot.hash, after: JSON.parse(result.text), candidate, draft, keepDraft};
+    return digest(content).then(after => {
+      const intent = {path: snapshot.path, before: snapshot.hash, after, candidate, draft, keepDraft};
+      if (intent.before === intent.after)
+        return disk().then(latest => {
+          if (latest.path !== intent.path)
+            throw new Error("The file destination changed");
+          if (latest.hash !== intent.before)
+            throw new Error("The file changed on disk");
+          return repo.accept(candidate).then(() => finishWrite(intent).then(() => ({}), error => ({error})));
+        });
       function refused(error) {
         return persist("write-intent", null).then(() => { throw error; });
       }
@@ -211,7 +232,10 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
         return fs(["write-user-file", item.path, path], JSON.stringify({content, before: intent.before}))
           .then(response => {
             const refusal = JSON.parse(response.text).refused;
-            return refusal ? refused(new Error(refusal)) : finishWrite(intent);
+             if (refusal)
+               return refused(new Error(refusal));
+             return finishWrite(intent).then(() => persist("write-intent", null))
+               .then(() => ({}), error => ({error}));
           });
       }, refused));
     });
@@ -222,7 +246,7 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
 
   function syncConflict(snapshot, {draft, clash}) {
     return readConflict().then(previous => {
-      if (!clash)
+      if (!clash || snapshot.hash === null)
         return previous ? writeConflict(null).then(() => null) : null;
       if (matchesConflict(previous, snapshot, draft))
         return previous;

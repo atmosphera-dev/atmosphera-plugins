@@ -9,6 +9,7 @@ import "DrawerState.js" as Drawer
 import "CardState.js" as Card
 import "ValuePresentation.js" as Values
 import "ConflictSessions.js" as ConflictSessions
+import "LibraryFeedback.js" as LibraryFeedback
 import "../Preview.js" as Preview
 
 Item {
@@ -25,6 +26,9 @@ Item {
   required property string draftStatus
   required property bool canApply
   property string fileNotice: ""
+  property string operationNotice: ""
+  property var resumeRequest: null
+  readonly property string notice: operationNotice || fileNotice
   property string fileRefusal: ""
   property string applyError: ""
   required property var diagnostics
@@ -161,6 +165,8 @@ Item {
   function dismissLibrary(returnFocus) {
     if (!root.libraryOpen)
       return;
+    root.resumeRequest = null;
+    root.operationNotice = "";
     root.drawer = Drawer.drawerAfter(root.drawer, {kind: "close"});
     if (returnFocus && libraryButton.visible)
       libraryButton.forceActiveFocus(Qt.TabFocusReason);
@@ -174,6 +180,8 @@ Item {
   }
 
   function resetDrawer() {
+    resumeRequest = null;
+    operationNotice = "";
     retireDetails();
     drawer = Drawer.drawerAfter(drawer, {kind: "reset"});
   }
@@ -271,7 +279,14 @@ Item {
     if (!current)
       return;
     if (current.kind === "file" && current.waiting) {
+      const request = {key, tip: current.incomingTip};
+      root.resumeRequest = request;
+      root.operationNotice = "";
       root.conflictActions.resume(key, current.incomingTip, root.detachedFeedback).then(result => {
+        if (root.resumeRequest !== request)
+          return;
+        root.resumeRequest = null;
+        root.operationNotice = LibraryFeedback.fileResumeNotice(result, name, root.tr);
         if (result.ok && root.libraryStatus(key).conflict?.incomingTip === current.incomingTip)
           root.showConflict(key, name, current);
       });
@@ -523,7 +538,7 @@ Item {
 
     Rectangle {
       objectName: "playgroundFileRefusal"
-      visible: !root.activeConflict && !!root.document?.fileItem && (!!root.fileNotice || !!root.fileRefusal)
+      visible: !root.activeConflict && (!!root.notice || (!!root.document?.fileItem && !!root.fileRefusal))
       Layout.fillWidth: true
       implicitHeight: refusalCopy.implicitHeight + 2 * root.theme.marginM
       color: root.theme.mSurfaceVariant
@@ -549,7 +564,7 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            visible: !root.fileNotice
+            visible: !root.notice
             text: root.tr("editor.file-refusal-title")
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -560,7 +575,7 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            text: root.fileNotice || (root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
+            text: root.notice || (root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: root.theme.mOnSurfaceVariant

@@ -18,6 +18,7 @@ FocusScope {
   signal dismissed()
   readonly property var current: status?.conflict?.incomingTip === session?.tip ? status?.conflict : null
   readonly property bool diskConflict: session.kind === "file"
+  readonly property bool endedByDeletion: diskConflict && !!status?.missing
   readonly property var files: current?.files ?? []
   readonly property real uiScale: theme.uiScaleRatio
   readonly property color mineTint: theme.mPrimary
@@ -137,6 +138,7 @@ FocusScope {
   }
 
   onIdleChanged: Qt.callLater(root.sync)
+  onEndedByDeletionChanged: if (endedByDeletion) Qt.callLater(root.dismissed)
   Component.onCompleted: root.sync()
   Component.onDestruction: lifetime.valid = false
 

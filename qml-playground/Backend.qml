@@ -69,28 +69,34 @@ Item {
     Command {}
   }
 
-  // Watch the resolved file for writes and the chosen directory for link
-  // replacement. Neither watcher loads source; placement and reads go via fs.
+  // Watch the resolved file and both paths' nearest existing directories.
+  // The directory watches catch replacement and recreation without polling.
   Repeater {
     id: fileWatches
     model: root.workspaceKeys.filter(key => key.startsWith("file:"))
     Item {
       id: fileWatch
       required property string modelData
-      readonly property var file: root._fileItem(modelData)
-
-      function rearm(path) {
-        directoryWatch.path = "";
-        directoryWatch.path = file?.folder ?? "";
+      property var watchDirectories: []
+      function rearm(path, directories) {
+        if (JSON.stringify(watchDirectories) !== JSON.stringify(directories))
+          watchDirectories = directories;
         targetWatch.path = "";
         targetWatch.path = path;
       }
 
-      FileView {
-        id: directoryWatch
-        preload: false
-        watchChanges: true
-        onFileChanged: root._scheduleFileCheck(fileWatch.modelData)
+      Repeater {
+        model: fileWatch.watchDirectories
+        Item {
+          id: directory
+          required property string modelData
+          FileView {
+            path: directory.modelData
+            preload: false
+            watchChanges: true
+            onFileChanged: root._scheduleFileCheck(fileWatch.modelData)
+          }
+        }
       }
       FileView {
         id: targetWatch
@@ -295,14 +301,19 @@ Item {
     });
   }
 
-  function _rearmFile(key, path) {
-    for (let index = 0; index < fileWatches.count; ++index) {
-      const watcher = fileWatches.itemAt(index);
-      if (watcher?.modelData === key) {
-        watcher.rearm(path);
-        break;
+  function _rearmFile(item, path) {
+    if (!workspaceKeys.includes(item.key))
+      return Promise.resolve();
+    return _fs(["user-file-watch-directories", item.folder, path]).then(result => {
+      const directories = JSON.parse(result.text);
+      for (let index = 0; index < fileWatches.count; ++index) {
+        const watcher = fileWatches.itemAt(index);
+        if (watcher?.modelData === item.key) {
+          watcher.rearm(path, directories);
+          break;
+        }
       }
-    }
+    });
   }
 
   function checkOpenFiles() {
@@ -335,27 +346,33 @@ Item {
     const key = item.key;
     let resolved = false;
     return store.disk(path => {
-      root._rearmFile(key, path);
       resolved = true;
-    }).catch(error => {
-      if (!resolved)
-        root._rearmFile(key, "");
-      if (root._setDiskState(key, Object.assign({}, root._diskStates[key], {error: error.message, missing: false})))
-        root.historyChanged(key);
-      throw error;
+      return root._rearmFile(item, path);
     }).then(snapshot =>
-      store.recoverWrite(snapshot).then(written => store.capture(snapshot).then(change =>
-        store.syncConflict(snapshot, change).then(receipt => {
+      store.recoverWrite(snapshot).then(written => store.capture(snapshot, !written && root._diskStates[key]?.missing).then(change =>
+        store.syncConflict(snapshot, change).then(receipt => store.accepted().then(accepted => {
+          const previous = root._diskStates[key]?.accepted;
           const state = {clash: change.clash, missing: change.kind === "missing", error: "",
-            path: snapshot.path, hash: snapshot.hash};
+            path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash};
           const changed = root._setDiskState(key, state);
           root._setFileConflict(item, receipt);
-          if (written || change.kind === "outside" || change.replaced)
-            root._finishFileVersionChange(key, {ok: true}, true, true);
+          if (FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written))
+            root._finishFileVersionChange(key, {ok: true}, !!state.accepted && !state.accepted.startsWith("disk:"), true);
           else if (changed)
             root.historyChanged(key);
           return {snapshot, change, written, receipt};
-        }))));
+        }))))).catch(error => {
+      const rearm = resolved ? Promise.resolve() : root._rearmFile(item, "").catch(() => {});
+      return rearm.then(() => {
+        root._fileCaptureFailed(key, error);
+        throw error;
+      });
+    });
+  }
+
+  function _fileCaptureFailed(key, error) {
+    if (_setDiskState(key, Object.assign({}, _diskStates[key], {error: error.message})))
+      historyChanged(key);
   }
 
   function fileWriteBlock(key) {
@@ -370,8 +387,8 @@ Item {
     const home = Quickshell.env("HOME");
     const folder = home && (item.folder === home || item.folder.startsWith(home + "/"))
       ? "~" + item.folder.slice(home.length) : item.folder;
-    const text = state.missing ? _tr("editor.file-missing", {file: item.name, folder})
-      : state.error ? _tr("editor.file-read-error", {file: item.name, reason: state.error}) : "";
+    const text = state.error ? _tr("editor.file-read-error", {file: item.name, reason: state.error})
+      : state.missing ? _tr("editor.file-missing", {file: item.name, folder}) : "";
     return {text, missing: !!state.missing, error: !!state.error};
   }
 
@@ -446,11 +463,11 @@ Item {
     write.result = _queueFile(item, store => {
       root._fileDraftWrites.delete(key);
       return store.write(write.content, write.observed).then(result => {
-        const touched = root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: result.clash}));
+        const disk = root._diskStates[key];
+        const touched = root._setDiskState(key, Object.assign({}, disk, {clash: !disk?.missing && result.clash}));
         if (touched)
           root.historyChanged(key);
-        const disk = root._diskStates[key];
-        return disk.path ? store.syncConflict(disk, result).then(receipt => {
+        return disk?.path ? store.syncConflict(disk, result).then(receipt => {
           root._setFileConflict(item, receipt);
           return result;
         }) : result;
@@ -843,6 +860,7 @@ Item {
     if (_fileItem(key))
       return {forked: _fileHistory.has(key), serving: true, enabled: true, busy: false,
         cleanup: false, paused: false, conflict: _fileConflicts[key] ?? null,
+        missing: !!_diskStates[key]?.missing,
         readFailed: !!_diskStates[key]?.error,
         writeBlocked: !!root.fileWriteBlock(key) || !!_diskStates[key]?.error};
     const selected = _selection[key];
@@ -1463,15 +1481,25 @@ Item {
       })), false, false, notify, true);
   }
 
-  function _fileWriteSnapshot(store, item, expected, allowMissing = false) {
+  function _fileWriteSnapshot(store, item, expected) {
     return root._captureFile(store, item).then(({snapshot, change, written}) => {
       if (change.clash)
         throw new Error(root.fileWriteBlock(item.key));
       if (written || change.kind === "outside" || !FileDrafts.sameDraft(change.draft, expected))
         throw new Error(root._tr("errors.file-write-stale"));
-      if (snapshot.content === null && !allowMissing)
-        throw new Error("Expected a regular file");
       return snapshot;
+    });
+  }
+
+  function _publishFile(store, item, snapshot, candidate, content, draft, keepDraft = false) {
+    return store.publish(snapshot, candidate, content, draft, keepDraft).then(({error}) => {
+      if (error) {
+        root._fileCaptureFailed(item.key, error);
+      } else {
+        if (root._diskStates[item.key]?.missing)
+          root._setDiskState(item.key, Object.assign({}, root._diskStates[item.key], {missing: false}));
+        root._queueFile(item, next => root._captureFile(next, item));
+      }
     });
   }
 
@@ -1479,14 +1507,13 @@ Item {
     return _operateFile(key, (store, repo, item) => store.recover().then(draft => {
       if ((draft?.id ?? null) !== id || (draft?.generation ?? 0) !== generation)
         throw new Error(root._tr("errors.file-write-stale"));
-      return root._fileWriteSnapshot(store, item, draft, true).then(snapshot => {
+      return root._fileWriteSnapshot(store, item, draft).then(snapshot => {
         if (!draft && snapshot.content !== null)
           throw new Error(root._tr("errors.file-write-stale"));
         return store.document(draft).then(({text}) => repo.create(() => snapshot.content ?? text)
-          .then(() => repo.prepareSave(text)).then(candidate => store.publish(snapshot, candidate, text, draft))
-          .then(() => root._captureFile(store, item)));
+          .then(() => repo.prepareSave(text)).then(candidate => root._publishFile(store, item, snapshot, candidate, text, draft)));
       });
-    })).then(result => root._finishFileVersionChange(key, result, true, true));
+    }));
   }
 
   function _finishFileVersionChange(key, result, present, reread = false) {
@@ -1507,19 +1534,19 @@ Item {
         throw new Error(root._tr("errors.invalid-revision"));
       return store.recover().then(draft => root._fileWriteSnapshot(store, item, draft)
         .then(snapshot => repo.prepareRevert(commit).then(candidate => repo.blob(candidate.hash)
-          .then(content => store.publish(snapshot, candidate, content, draft, true)))));
-    }).then(result => root._finishFileVersionChange(key, result, true, true));
+          .then(content => root._publishFile(store, item, snapshot, candidate, content, draft, true)))));
+    });
   }
 
   function forgetFileVersions(key) {
-    return _operateFile(key, (store, repo, item) => root._captureFile(store, item).then(({snapshot}) => {
-      if (snapshot.content === null)
-        throw new Error("Expected a regular file");
-      return store.acceptForgotten(snapshot).then(repo.forget).then(() => store.writeConflict(null)).then(() => {
+    return _operateFile(key, (store, repo, item) => {
+      const snapshot = root._diskStates[key]?.missing ? store.accepted()
+        : root._captureFile(store, item).then(({snapshot}) => snapshot.content === null ? store.accepted() : snapshot);
+      return snapshot.then(store.acceptForgotten).then(repo.forget).then(() => store.writeConflict(null)).then(() => {
         root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: false}));
         root._setFileConflict(item, null);
       });
-    }))
+    })
       .then(result => root._finishFileVersionChange(key, result, false, true));
   }
 
@@ -1747,11 +1774,8 @@ Item {
       return _fileConflictAction(key, tip, false, (store, repo, item, {snapshot, change, receipt}) => {
         if (typeof receipt.resolved !== "string")
           throw new Error(root._tr("errors.unresolved"));
-        return repo.prepareSave(receipt.resolved).then(candidate => store.publish(snapshot, candidate, receipt.resolved, change.draft))
-          .then(() => root._updateFileConflict(store, item, null)).then(() => {
-            root._setDiskState(key, Object.assign({}, root._diskStates[key], {clash: false}));
-            root._finishFileVersionChange(key, {ok: true}, true, true);
-          });
+        return repo.prepareSave(receipt.resolved).then(candidate =>
+          root._publishFile(store, item, snapshot, candidate, receipt.resolved, change.draft));
       });
     return _operation(key, repo => {
       if (root._routesDraftConflict(key, tip))

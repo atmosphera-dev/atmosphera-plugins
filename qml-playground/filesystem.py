@@ -1,5 +1,7 @@
 """Filesystem-only operations. Git is invoked directly by QML Process."""
 
+import ctypes
+import errno
 import hashlib
 import json
 import os
@@ -98,6 +100,24 @@ def file_digest(content):
     return hashlib.sha256(content).hexdigest() if content is not None else None
 
 
+def nearest_existing_directory(path):
+    while path != path.parent and not path.is_dir():
+        path = path.parent
+    return path
+
+
+def user_file_watch_directories(folders):
+    watched = {}
+    for path in folders:
+        nearest = nearest_existing_directory(path)
+        watched[nearest] = None
+        # FileView reports directory events only for watch targets that still
+        # exist. Also watch the containing directory when the parent can vanish.
+        if nearest == path:
+            watched[nearest.parent] = None
+    return list(watched)
+
+
 def user_file_snapshot(path):
     try:
         parent = open_user_parent(path.parent)
@@ -115,6 +135,29 @@ _UNCHECKED = object()
 
 class UserFileChanged(ValueError):
     """The guarded write did not reach the replacement step."""
+
+
+def rename_linux(parent, source, target, flags):
+    # Linux renameat2(2); both names are relative to the verified directory.
+    rename = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
+    if rename is None:
+        raise OSError(errno.ENOSYS, os.strerror(errno.ENOSYS))
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if rename(parent, os.fsencode(source), parent, os.fsencode(target), flags) != 0:
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code))
+
+
+def publish_no_replace(parent, source, target):
+    try:
+        rename_linux(parent, source, target, 1)  # RENAME_NOREPLACE
+    except OSError as error:
+        if error.errno == errno.EEXIST:
+            raise UserFileChanged("The file changed on disk") from error
+        if error.errno in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
+            raise UserFileChanged("This folder's filesystem can't be written safely by the Playground.") from error
+        raise
 
 
 def check_user_destination(path, target, parent, before):
@@ -155,7 +198,11 @@ def write_user_file(path, content, expected=None, before=_UNCHECKED):
                 output.flush()
                 os.fsync(output.fileno())
             check_user_destination(path, target, parent, before)
-            os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
+            missing = info is None if before is _UNCHECKED else before is None
+            if missing:
+                publish_no_replace(parent, sibling, target.name)
+            else:
+                os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
             renamed = True
             os.fsync(parent)
         finally:
@@ -309,6 +356,9 @@ def main(op, folder, rel=""):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
     elif op == "real-path":
         print(json.dumps(str(root.resolve())))
+    elif op == "user-file-watch-directories":
+        folders = [root, Path(rel).parent] if rel else [root]
+        print(json.dumps([str(path) for path in user_file_watch_directories(folders)]))
     elif op == "read-user-file":
         print(json.dumps(read_text(root.parent, root.name)))
     elif op == "user-file-snapshot":
@@ -333,7 +383,7 @@ def main(op, folder, rel=""):
         if isinstance(payload, dict):
             try:
                 write_user_file(root, payload["content"].encode("utf-8"), Path(rel), payload["before"])
-            except UserFileChanged as error:
+            except (UserFileChanged, FileExistsError) as error:
                 print(json.dumps({"refused": str(error)}))
             else:
                 print("{}")

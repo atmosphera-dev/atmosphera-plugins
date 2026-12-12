@@ -23,6 +23,7 @@ TestCase {
         compare(path, slot);
         return Promise.resolve({text: data});
       case "write-user-file": {
+        state.writes = (state.writes ?? 0) + 1;
         compare(path, item.path);
         compare(file, state.path);
         const payload = JSON.parse(data);
@@ -34,7 +35,11 @@ TestCase {
           return Promise.reject(new Error("interrupted"));
         return Promise.resolve({text: "{}"});
       }
-      case "write-sidecar": files.set(path, data); break;
+      case "write-sidecar":
+        if (state.failDraft && path === slot + "/draft")
+          return Promise.reject(new Error("draft write failed"));
+        files.set(path, data);
+        break;
       case "read-sidecar": return Promise.resolve({text: files.get(path) ?? "null"});
       case "clear-sidecar": files.delete(path); break;
       case "sequence": return Promise.resolve({text: String(++state.sequence)});
@@ -58,7 +63,12 @@ TestCase {
         blobs.set(candidate.hash, content);
         return Promise.resolve(candidate);
       },
-      accept: candidate => { state.head = candidate.hash; return Promise.resolve(state.head); }
+      accept: candidate => {
+        if (state.failRef)
+          return Promise.reject(new Error("ref update failed"));
+        state.head = candidate.hash;
+        return Promise.resolve(state.head);
+      }
     };
     function open() {
       return FileDrafts.open(fs, "/workspace", item, () => Promise.resolve(state.path), repo, inputs => {
@@ -81,6 +91,12 @@ TestCase {
     compare(FileDrafts.classify({content: "old\n"}, {content: "old\r\n"}), "outside");
     compare(FileDrafts.classify({content: ""}, {content: null}), "missing");
     compare(FileDrafts.classify({content: ""}, {content: ""}), "unchanged");
+  }
+
+  function test_refreshFollowsAcceptedSnapshotEvenWithUnchangedDisk() {
+    const change = {kind: "unchanged", replaced: false};
+    verify(FileDrafts.shouldRefreshCapture("old", "new", change, false));
+    verify(!FileDrafts.shouldRefreshCapture("new", "new", change, false));
   }
 
   function test_intentIdentity() {
@@ -187,6 +203,111 @@ TestCase {
     }));
   }
 
+  function test_legacyOutsideReceipt_data() {
+    return [{tag: "ref update failed", error: "ref update failed", failRef: true},
+      {tag: "landed ref, draft write failed", error: "draft write failed", failRef: false}];
+  }
+
+  function test_legacyOutsideReceipt(data) {
+    const f = fixture();
+    const original = f.state.head;
+    const path = f.slot + "/draft";
+    const raw = JSON.stringify({id: "legacy", generation: 1, changes: {[f.item.name]: "draft"}});
+    f.files.set(path, raw);
+    f.state.disk = "outside";
+    f.state.mergeInputs = ["draft", "original", "outside"];
+    f.state.mergeResult = {clean: true, parts: [{text: "merged"}]};
+    f.state.failRef = data.failRef;
+    f.state.failDraft = !data.failRef;
+    const store = f.open();
+    settled(store.disk().then(store.capture).then(() => fail("expected failure"), error => {
+      compare(error.message, data.error);
+      compare(f.files.get(path), raw);
+      compare(f.state.head === original, data.failRef);
+      f.state.failRef = f.state.failDraft = false;
+      const retry = f.open();
+      return retry.disk().then(retry.capture);
+    }).then(change => {
+      compare(change.draft.changes[f.item.name], "merged");
+      compare(change.draft.base, f.state.head);
+      verify(!change.clash);
+    }));
+  }
+
+  function test_equalBytesPublishWithoutIntentOrWrite() {
+    const f = fixture();
+    const store = f.open();
+    settled(store.disk().then(snapshot => f.repo.prepareSave("original").then(candidate =>
+      store.publish(snapshot, candidate, "original", null).then(() => {
+        compare(f.state.head, candidate.hash);
+        compare(f.state.writes ?? 0, 0);
+        verify(!f.files.has(f.slot + "/write-intent"));
+      }))));
+  }
+
+  function test_equalBytesPublishStillRefusesStaleSnapshot() {
+    const f = fixture();
+    const store = f.open();
+    const head = f.state.head;
+    settled(store.disk().then(snapshot => f.repo.prepareSave("original").then(candidate => {
+      f.state.disk = "outside";
+      return store.publish(snapshot, candidate, "original", null).then(() => fail("expected stale write"), error => {
+        compare(error.message, "The file changed on disk");
+        compare(f.state.head, head);
+        verify(!f.files.has(f.slot + "/write-intent"));
+      });
+    })));
+  }
+
+  function test_postPublicationFailureDoesNotRejectTheWrite() {
+    const f = fixture();
+    const store = f.open();
+    let candidate;
+    settled(store.disk().then(before => store.write("draft").then(({draft}) =>
+      f.repo.prepareSave("draft").then(prepared => {
+        candidate = prepared;
+        f.state.failRef = true;
+        return store.publish(before, candidate, "draft", draft);
+      }))).then(({error}) => {
+      compare(error.message, "ref update failed");
+      compare(f.state.disk, "draft");
+      verify(f.files.has(f.slot + "/write-intent"));
+      verify(f.files.has(f.slot + "/draft"));
+      f.state.failRef = false;
+      return store.disk().then(store.recoverWrite);
+    }).then(written => {
+      verify(written);
+      compare(f.state.head, candidate.hash);
+      verify(!f.files.has(f.slot + "/draft"));
+    }));
+  }
+
+  function test_restoreToMissingPathKeepsAndRebasesDraft() {
+    const f = fixture();
+    const store = f.open();
+    f.state.disk = null;
+    settled(store.disk().then(missing => store.write("draft").then(({draft}) =>
+      f.repo.prepareSave("restored").then(candidate => store.publish(missing, candidate, "restored", draft, true))
+    )).then(result => {
+      compare(result.error, undefined);
+      compare(f.state.disk, "restored");
+      return store.recover();
+    }).then(draft => {
+      compare(draft.changes[f.item.name], "draft");
+      compare(draft.base, f.state.head);
+    }));
+  }
+
+  function test_rememberAcceptedBytesWithoutDiskRead() {
+    const f = fixture();
+    const store = f.open();
+    f.state.disk = null;
+    settled(store.accepted().then(store.acceptForgotten).then(() => {
+      f.state.head = null;
+      return store.accepted();
+    }).then(snapshot => compare(snapshot, {hash: "disk:original", content: "original"})));
+  }
+
   function test_recoverOwnWriteBeforeCapture() {
     const f = fixture();
     const store = f.open();
@@ -215,6 +336,7 @@ TestCase {
     return [{tag: "before still present", disk: "original", retargeted: false, landed: false},
       {tag: "different bytes", disk: "outside", retargeted: false, landed: false},
       {tag: "different target", disk: "draft", retargeted: true, landed: false},
+      {tag: "history accepted before old bytes returned", disk: "original", retargeted: false, landed: true},
       {tag: "history already accepted", disk: "outside", retargeted: false, landed: true},
       {tag: "history accepted before retarget", disk: "outside", retargeted: true, landed: true}];
   }
@@ -246,7 +368,7 @@ TestCase {
           return reopened.capture(snapshot);
         });
       })).then(change => {
-        compare(change.kind, data.disk === "original" ? "unchanged" : "outside");
+        compare(change.kind, data.disk === "original" && !data.landed ? "unchanged" : "outside");
         compare(change.clash, data.disk === "outside" && !data.landed);
         return reopened.accepted().then(version => compare(version.content, data.disk));
       });
@@ -289,6 +411,35 @@ TestCase {
       compare(change.kind, "outside");
       return store.document(change.draft);
     }).then(document => compare(document.text, "returned")));
+  }
+
+  function test_deletionEndsConflictButKeepsDraft() {
+    const f = fixture();
+    const store = f.open();
+    f.state.mergeInputs = ["draft", "original", "outside"];
+    f.state.mergeResult = {clean: false, parts: []};
+    function capture() {
+      return store.disk().then(snapshot => store.capture(snapshot).then(change =>
+        store.syncConflict(snapshot, change).then(receipt => ({change, receipt}))));
+    }
+    settled(store.write("draft").then(() => {
+      f.state.disk = "outside";
+      return capture();
+    }).then(({receipt}) => {
+      verify(!!receipt);
+      f.state.disk = null;
+      return capture();
+    }).then(({change, receipt}) => {
+      compare(receipt, null);
+      verify(!change.clash);
+      compare(change.draft.changes[f.item.name], "draft");
+      f.state.disk = "returned";
+      f.state.mergeInputs = ["draft", "original", "returned"];
+      return capture();
+    }).then(({change, receipt}) => {
+      compare(change.kind, "outside");
+      verify(!!receipt);
+    }));
   }
 
   function test_cleanApplyIsOnlyAvailableToRecreateAMissingFile() {
