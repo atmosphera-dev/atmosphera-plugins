@@ -2011,12 +2011,12 @@
       "author": "Atmosphera",
       "description": "A clock and calendar you can change in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "tags": ["Bar", "Desktop", "Panel", "Development"],
       "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "minAtmospheraVersion": "0.14.1"
+      "minAtmospheraVersion": "0.15.0"
     },
     {
       "id": "playground-example-weather",
