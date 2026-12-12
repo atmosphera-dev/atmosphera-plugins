@@ -59,8 +59,22 @@ function prunePositions(map, keys) {
   return kept;
 }
 
+function validEditorShare(share) {
+  return Number.isFinite(share) && share > 0 && share < 1;
+}
+
+function editorWidth(rowWidth, share, scale) {
+  const maximum = Math.max(0, rowWidth - 320 * scale);
+  const preferred = Number.isFinite(share)
+    ? share * rowWidth : Math.min(820 * scale, rowWidth * 820 / 1920);
+  return Math.min(maximum, Math.max(360 * scale, preferred));
+}
+
 function reconcile(state, installedKeys) {
   const installed = new Set(installedKeys);
   const keys = Array.from(new Set(Array.isArray(state?.keys) ? state.keys : [])).filter(key => installed.has(key));
-  return {keys, positions: prunePositions(state?.positions, keys)};
+  const next = {keys, positions: prunePositions(state?.positions, keys)};
+  if (validEditorShare(state?.editorShare))
+    next.editorShare = state.editorShare;
+  return next;
 }
