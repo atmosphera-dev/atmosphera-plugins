@@ -91,10 +91,11 @@ FocusScope {
     attempt = {generation, status: "static-refusal", serving: surface.receipt?.servingRevisionId, errors: []};
   }
 
-  function mount(staged, hold) {
+  function mount(staged, hold, settings) {
     const request = Preview.requestFor(staged, hostId);
     attempt = {requestId: request.requestId, viewId: surface.viewId, generation: staged.generation, status: "loading",
       serving: attempt.serving, errors: []};
+    surface.settingsSnapshot = settings;
     surface.requestRevision(request, hold.retain());
   }
 

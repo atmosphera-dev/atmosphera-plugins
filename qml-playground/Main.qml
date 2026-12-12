@@ -41,6 +41,7 @@ Item {
       previewEntries: key => engine.previewEntries(key)
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
+      previewInputs: (key, output, roles) => engine.previewInputs(key, output, roles)
       inspectionData: () => engine.inspectionData()
       documentRevision: key => engine.appliedDirectory(key)
       readFile: (key, file) => engine.readFile(key, file)

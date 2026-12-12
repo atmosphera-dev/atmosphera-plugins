@@ -3,6 +3,7 @@ import Quickshell
 import qs.Services.Plugins
 import "Repository.js" as Repository
 import "Preview.js" as Preview
+import "PreviewInputs.js" as PreviewInputs
 import "EditorFiles.js" as EditorFiles
 import "DraftWriteQueue.js" as DraftWriteQueue
 import "editor/LibraryFeedback.js" as LibraryFeedback
@@ -678,6 +679,33 @@ Item {
   function previewCurrent(key, staged) {
     return _eligible(key) && staged.directory === appliedDirectory(key)
       && staged.declaration === Preview.declaration(previewEntries(key));
+  }
+
+  function _readOptionalJson(directory, file) {
+    return root._fs(["read-optional", directory, file])
+      .then(result => JSON.parse(JSON.parse(result.text) || "null")).catch(() => null);
+  }
+
+  function _legacyPreviewSettings(key, defaults) {
+    const api = Service.getPluginAPI(key);
+    if (!api?.pluginDir || !api.settingsContext)
+      return defaults;
+    return root._readOptionalJson(api.pluginDir, "manifest.json").then(manifest => {
+      if (Service.getPluginAPI(key) !== api || !api.settingsContext.current()
+          || manifest?.id !== api.manifest?.id || manifest?.version !== api.manifest?.version)
+        return defaults;
+      return PreviewInputs.legacySettings(api.settingsContext.appliedSettings, manifest.metadata, defaults);
+    });
+  }
+
+  function previewInputs(key, outputName, roles) {
+    const defaults = Registry.getPluginManifest(key)?.metadata?.defaultSettings ?? {};
+    const request = typeof Service["requestSettingsSnapshot"] === "function"
+      ? (placement, deliver) => Service["requestSettingsSnapshot"](key, placement, deliver) : null;
+    const selected = request && roles.includes("barWidget")
+      ? PreviewInputs.previewPlacement(Service.pluginSurfaces(key), outputName) : null;
+    return PreviewInputs.snapshotSettings(request, selected, roles.some(role => role !== "barWidget"),
+      () => root._legacyPreviewSettings(key, defaults), defaults);
   }
 
   function _previewDraftChanges(draft, entries) {

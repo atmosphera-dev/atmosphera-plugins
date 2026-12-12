@@ -19,6 +19,8 @@ Rectangle {
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
+  required property var previewInputs
+  required property string outputName
   required property var inspectionData
   required property var openedFile
   property string highlightLocation: ""
@@ -117,26 +119,40 @@ Rectangle {
       }
       const staged = result.value;
       const hold = Preview.retainRevision(() => staged.release().catch(error => console.warn("Playground preview cleanup: " + error)));
-      try {
-        if (liveTickets.get(key) !== ticket)
-          return;
-        if (!root.previewCurrent(key, staged)) {
-          root.schedule(plugin);
-          return;
-        }
-        ticket.staged = staged;
-        staged.inspection = Inspection.sourcesFor(staged.sources);
-        for (const item of current.values()) {
-          if (staged.admissions[item.role]?.admitted && root.previewEntries(key)[item.role] === item.file)
-            item.mount(staged, hold);
-          else
-            item.refuse(staged.generation);
-        }
-        root.refreshFeedback(key);
-      } finally {
-        hold.finish();
-      }
+      root.deliverPreview(plugin, liveTickets, ticket, current, staged, hold);
     });
+  }
+
+  function stageCurrent(plugin, liveTickets, ticket, staged) {
+    if (liveTickets.get(plugin.pluginId) !== ticket)
+      return false;
+    if (previewCurrent(plugin.pluginId, staged))
+      return true;
+    schedule(plugin);
+    return false;
+  }
+
+  function deliverPreview(plugin, liveTickets, ticket, frames, staged, hold) {
+    if (!stageCurrent(plugin, liveTickets, ticket, staged)) {
+      hold.finish();
+      return;
+    }
+    const key = plugin.pluginId;
+    const roles = Object.keys(staged.admissions).filter(role => staged.admissions[role].admitted);
+    const inputs = roles.length ? previewInputs(key, outputName, roles) : Promise.resolve(null);
+    inputs.then(values => {
+      if (!root.stageCurrent(plugin, liveTickets, ticket, staged))
+        return;
+      ticket.staged = staged;
+      staged.inspection = Inspection.sourcesFor(staged.sources);
+      for (const item of frames.values()) {
+        if (staged.admissions[item.role]?.admitted && root.previewEntries(key)[item.role] === item.file)
+          item.mount(staged, hold, item.bar ? values.bar : values.base);
+        else
+          item.refuse(staged.generation);
+      }
+      root.refreshFeedback(key);
+    }).finally(hold.finish);
   }
 
   function refreshFeedback(key) {

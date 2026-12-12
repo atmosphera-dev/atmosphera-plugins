@@ -1,0 +1,84 @@
+import QtQuick
+import QtTest
+import "../PreviewInputs.js" as Inputs
+
+TestCase {
+  name: "PlaygroundPreviewInputs"
+
+  function placement(output, section, index, kind = "bar", status = "instantiated", entry = "barWidget") {
+    return {hostKind: kind, entryPoint: entry, status, placement: {output, section, index}};
+  }
+
+  function test_previewPlacement() {
+    const other = placement("other", "right", 3);
+    const left = placement("active", "left", 1);
+    const rows = [placement("active", "left", 0, "playground"), other,
+      placement("active", "left", 0, "bar", "loading"), placement("active", "center", 0),
+      placement("active", "left", 0, "bar", "instantiated", "panel"),
+      placement("active", "left", 2), left, placement("active", "right", 0)];
+    verify(Inputs.previewPlacement(rows, "active") === left);
+    verify(Inputs.previewPlacement(rows, "missing") === other);
+    compare(Inputs.previewPlacement(rows.slice(0, 1), "active"), null);
+  }
+
+  function test_legacySettings() {
+    const defaults = {secret: "shipped", config: {token: "demo"}, rows: [{token: "first", label: "first"}],
+      privateMap: {publicDefaultKey: "demo"}};
+    const values = {secret: "saved", absentSecret: "hide", config: {token: "hide", count: 0, unknown: "hide"},
+      rows: [{token: "hide", label: "real"}, {token: "hide", label: "extra"}], privateMap: {privateKey: "hide"},
+      publicMap: {item: {token: "hide", count: 2}}};
+    const descriptor = {version: 1, definitions: {secret: {type: "String", sensitive: true},
+      nested: {type: "Record", fields: {token: {ref: "secret"}, count: {type: "Integer"}}}},
+      fields: {secret: {ref: "secret"}, absentSecret: {ref: "secret"}, config: {ref: "nested"},
+        rows: {type: "List", element: {type: "Record", fields: {token: {ref: "secret"}, label: {type: "String"}}}},
+        privateMap: {type: "Map", element: {ref: "secret"}}, publicMap: {type: "Map", element: {ref: "nested"}},
+        absentPublic: {type: "String", optional: true}}};
+    const result = Inputs.legacySettings(values, {settingsSchema: descriptor, defaultSettings: defaults}, {});
+    compare(JSON.parse(JSON.stringify(result)), {secret: "shipped", config: {token: "demo", count: 0},
+      rows: [{token: "first", label: "real"}, {label: "extra"}], privateMap: {publicDefaultKey: "demo"},
+      publicMap: {item: {count: 2}}});
+    verify(Inputs.legacySettings(values, {defaultSettings: defaults}, defaults) === defaults);
+    verify(Inputs.legacySettings(values, {settingsSchema: {version: 1, fields: {token: {ref: "missing"}}}}, defaults) === defaults);
+  }
+
+  function test_snapshotFallback_data() {
+    return [
+      {tag: "legacy", enabled: false, calls: [], base: "legacy", bar: "legacy"},
+      {tag: "unplaced", selected: false, calls: [null], base: "base", bar: "base"},
+      {tag: "placement", calls: ["spot", null], base: "base", bar: "bar"},
+      {tag: "bar-only", needsBase: false, calls: ["spot"], base: "default", bar: "bar"},
+      {tag: "stale-placement", barStatus: "stale", calls: ["spot", null], base: "base", bar: "base"},
+      {tag: "unavailable", barStatus: "unavailable", baseStatus: "unavailable", calls: ["spot", null], base: "default", bar: "default"}
+    ];
+  }
+
+  function test_snapshotFallback(row) {
+    const calls = [];
+    let result;
+    let legacy = false;
+    function request(spot, deliver) {
+      calls.push(spot);
+      deliver(spot ? {status: row.barStatus ?? "ok", settings: {value: "bar"}}
+        : {status: row.baseStatus ?? "ok", settings: {value: "base"}});
+    }
+    function oldReader() {
+      legacy = true;
+      return {value: "legacy"};
+    }
+    Inputs.snapshotSettings(row.enabled === false ? null : request, row.selected === false ? null : "spot",
+      row.needsBase !== false, oldReader, {value: "default"}).then(value => { result = value; });
+    tryVerify(() => result !== undefined);
+    compare(calls, row.calls);
+    compare(legacy, row.enabled === false);
+    compare(result.base.value, row.base);
+    compare(result.bar.value, row.bar);
+  }
+
+  function test_successfulEmptySettingsNotDefaults() {
+    let result;
+    Inputs.snapshotSettings((spot, deliver) => deliver({status: "ok", settings: {}}), null, true,
+      () => fail("used legacy"), {sample: "default"}).then(value => { result = value; });
+    tryVerify(() => result !== undefined);
+    compare(Object.keys(result.bar), []);
+  }
+}
