@@ -1,5 +1,13 @@
   QtObject {
     id: examplesFixture
+    property var panelInstances: new Map()
+    property int nextPanelInstanceId: 0
+
+    function mountedBarWidget(key) {
+      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      return item?.visible ? item : null;
+    }
+
     function panelFor(key) {
       const screen = Quickshell.screens[0];
       for (const name of ["pluginPanel1", "pluginPanel2"]) {
@@ -36,14 +44,123 @@
       return result;
     }
     property string captureStatus: ""
+    property string recording: ""
+
+    function sampleGeometry() {
+      const content = editorFixture.window()?.contentItem;
+      const workspace = editorFixture.find(content, "playgroundWorkspace");
+      const rows = [];
+      for (const frames of workspace.frames.values())
+        for (const island of frames.values()) {
+          const surface = editorFixture.find(island, "playgroundSurfaceHost");
+          const ring = editorFixture.find(island, "playgroundIslandRing");
+          const point = island.mapToItem(content, 0, 0);
+          rows.push({id: island.hostId, role: island.role, file: island.file,
+            geometry: [point.x, point.y, island.width, island.height],
+            preferred: [surface.preferredWidth, surface.preferredHeight],
+            status: surface.status, attempt: island.attempt.status, revision: surface.receipt?.servingRevisionId ?? "",
+            stale: !!island.previewNotice, ring: ring.visible, ringColor: ring.border.color.toString(),
+            standout: island.theme.mStandout.toString(), primary: island.theme.mPrimary.toString()});
+        }
+      const canvas = editorFixture.find(workspace, "playgroundCanvas");
+      const bottom = editorFixture.find(workspace, "playgroundBottomBar");
+      return {islands: rows, canvasHeight: canvas.height, bottomY: bottom.mapToItem(content, 0, 0).y,
+        notices: workspace.previewNotice ?? workspace["previewNotices"]};
+    }
+  }
+
+  FrameAnimation {
+    running: examplesFixture.recording !== ""
+    onTriggered: {
+      const sample = examplesFixture.sampleGeometry();
+      sample.label = examplesFixture.recording;
+      sample.frame = currentFrame;
+      console.info("CLOCK_FRAME", JSON.stringify(sample));
+    }
   }
 
   IpcHandler {
     target: "m9Examples"
 
+    function recordGeometry(label: string): void { examplesFixture.recording = label; }
+    function clockIslands(): string { return JSON.stringify(examplesFixture.sampleGeometry().islands); }
+    function revealSource(offset: int): bool {
+      const content = editorFixture.window()?.contentItem;
+      const source = editorFixture.find(content, "playgroundCodeText");
+      const viewport = editorFixture.find(content, "playgroundCodeViewport");
+      if (!source?.visible || offset < 0 || offset >= source.length) return false;
+      const rect = source.positionToRectangle(offset);
+      const point = source.mapToItem(viewport.contentItem, rect.x, rect.y);
+      viewport.contentY = Math.max(viewport.originY, Math.min(viewport.originY + viewport.contentHeight - viewport.height,
+        point.y - viewport.height / 2));
+      return true;
+    }
+    function sourcePoint(offset: int): string {
+      const content = editorFixture.window()?.contentItem;
+      const source = editorFixture.find(content, "playgroundCodeText");
+      if (!source?.visible || offset < 0 || offset >= source.length) return "null";
+      const rect = source.positionToRectangle(offset);
+      const point = source.mapToItem(content, rect.x + 2, rect.y + rect.height / 2);
+      const viewport = editorFixture.find(content, "playgroundCodeViewport");
+      const local = viewport.mapFromItem(content, point);
+      if (!viewport.contains(local)) return "null";
+      return JSON.stringify([Math.round(point.x), Math.round(point.y)]);
+    }
+    function highlightState(key: string): string {
+      const win = editorFixture.window();
+      const content = win.contentItem;
+      const workspace = editorFixture.find(content, "playgroundWorkspace");
+      const panel = Array.from(workspace.frames.get(key)?.values() ?? []).find(island => island.role === "panel");
+      if (!panel) return "null";
+      const host = editorFixture.find(panel, "playgroundSurfaceHost");
+      const served = host?._serving?.contentItem;
+      function box(item) {
+        const rect = item.mapToItem(content, 0, 0, item.width, item.height);
+        return [rect.x, rect.y, rect.width, rect.height];
+      }
+      const targets = examplesFixture.visibleItems(served, item => item.toString().startsWith("QQuickColumnLayout"));
+      const weekdays = examplesFixture.visibleItems(served, item => typeof item["text"] === "string"
+        && Number.isInteger(item["index"]) && item["index"] >= 0 && item["index"] < 7);
+      const dayCells = examplesFixture.visibleItems(served, item => typeof item["today"] === "boolean"
+        && item["modelData"] instanceof Date);
+      const outlines = examplesFixture.visibleItems(workspace, item => item.objectName === "playgroundSourceOutline");
+      const source = editorFixture.find(content, "playgroundCodeText");
+      return JSON.stringify({layout: targets.map(box), weekdays: weekdays.map(box), dayCells: dayCells.map(box),
+        location: panel.highlightLocation, sourceFocused: !!source?.activeFocus, caret: source?.cursorPosition,
+        outlines: outlines.map(item => ({box: box(item), enabled: item.enabled, border: item.border.width,
+          color: item.border.color.toString()})), primary: panel.theme.mPrimary.toString(),
+        attempt: panel.attempt, applied: editorFixture.engine().appliedDirectory(key)});
+    }
+    function insertSource(offset: int, text: string): bool {
+      const source = editorFixture.find(editorFixture.window()?.contentItem, "playgroundCodeText");
+      if (!source?.visible || source.readOnly || offset > source.text.length) return false;
+      source.insert(offset, text);
+      return true;
+    }
+
     function settingsVisible(): bool { return !!examplesFixture.settingsContent(); }
-    function nativePanel(key: string, verb: string): bool {
-      return Service.invokePluginPanel(key, verb, Quickshell.screens[0], null);
+    function nativeInstance(key: string, placement: string): string {
+      let api;
+      if (placement === "bar") {
+        api = examplesFixture.mountedBarWidget(key)?.pluginApi;
+      } else if (placement === "unplaced") {
+        const base = Service.getPluginAPI(key);
+        if (base)
+          api = PluginInstances.createInvocationApi(base);
+      }
+      if (!api)
+        return "";
+      const instanceId = "panel-instance-" + ++examplesFixture.nextPanelInstanceId;
+      examplesFixture.panelInstances.set(instanceId, api);
+      return instanceId;
+    }
+    function nativePanel(key: string, verb: string, instanceId: string): bool {
+      const api = examplesFixture.panelInstances.get(instanceId);
+      if (!api) {
+        console.warn("Unknown native panel instance id: " + JSON.stringify(instanceId));
+        return false;
+      }
+      return Service.invokePluginPanel(key, verb, Quickshell.screens[0], null, api);
     }
     function nativeText(key: string): string {
       return JSON.stringify(examplesFixture.values(examplesFixture.panelFor(key), "text"));
@@ -149,6 +266,8 @@
       }
       const warnings = examplesFixture.visibleItems(workspace, item =>
         typeof item["text"] === "string" && item["text"].endsWith(message));
+      const strip = editorFixture.find(workspace, "playgroundNoticeStrip");
+      const tooltip = strip?.data.find(item => item.objectName === "playgroundNoticeTooltip");
       const surfaces = [];
       for (const frames of workspace.frames.values()) {
         for (const island of frames.values()) {
@@ -159,7 +278,11 @@
               host: box(host), texts: island.pluginKey === key ? examplesFixture.values(serving, "text") : []});
         }
       }
-      return JSON.stringify({workspace: box(workspace), surfaces, warnings: warnings.map(item => ({
+      return JSON.stringify({workspace: box(workspace), strip: strip ? box(strip) : null, surfaces,
+         tooltip: tooltip?.visible ? {text: tooltip.text, truncated: tooltip.contentItem.truncated,
+           box: box(tooltip.background), contentBox: box(tooltip.contentItem),
+           content: [tooltip.contentItem.contentWidth, tooltip.contentItem.contentHeight]} : null,
+        warnings: warnings.map(item => ({
         text: item.text, box: box(item), truncated: item.truncated,
         content: [item.contentWidth, item.contentHeight]}))});
     }

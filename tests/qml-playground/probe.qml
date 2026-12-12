@@ -6,11 +6,13 @@ import qs.Services
 import qs.Services.Plugins
 import qs.Services.UI
 import qs.Widgets
+import "LibraryRenameTrace.js" as RenameTrace
 
 ShellRoot {
   id: root
 
   readonly property string phase: Quickshell.env("PLAYGROUND_PHASE")
+  readonly property string binaryAsset: Quickshell.env("PLAYGROUND_BINARY_ASSET")
   readonly property string source: Quickshell.env("PLAYGROUND_CATALOG")
   readonly property string owner: Registry.generateCompositeKey("qml-playground", source)
   readonly property string clean: Registry.generateCompositeKey("playground-clean", source)
@@ -539,8 +541,8 @@ ShellRoot {
   }
 
   function overlapWholeFile(binary) {
-    const engine = backend(), key = collide, rel = binary ? "Options.qml" : "Value.qml";
-    const original = qml("shipped"), mine = qml("saved draft");
+    const engine = backend(), key = collide, rel = binary ? binaryAsset : "Value.qml";
+    const original = qml("shipped"), mine = binary ? "saved draft\n" : qml("saved draft");
     let running, head, token;
     return result(engine.fork(key)).then(() => result(engine.recordDraft(key, rel, mine)))
       .then(draft => update(key).then(() => waitFor(() => value(key) === "shipped conflict"
@@ -1048,15 +1050,22 @@ ShellRoot {
       "playgroundSourceTab");
   }
 
+  function sourceTabDirty(win, file) {
+    return findItem(sourceTab(win, file), "playgroundSourceTabDirty")?.visible;
+  }
+
   function visibleSource(win, file) {
     const text = findItem(win.contentItem, "playgroundCodeText");
     return win.openedFile?.file === file && canClick(text) ? text : null;
   }
 
   function editorDraftResolve(binary) {
-    const engine = backend(), key = collide, file = binary ? "Options.qml" : "Value.qml";
-    const initial = binary ? "old options" : "shipped";
-    const typed = qml(initial + " draft"), latest = qml(initial + " draft revised");
+    const engine = backend(), key = collide, file = binary ? binaryAsset : "Value.qml";
+    const initial = binary ? "old artwork" : "shipped";
+    function contents(label) {
+      return binary ? label + "\n" : qml(label);
+    }
+    const typed = contents(initial + " draft"), latest = contents(initial + " draft revised");
     const incoming = binary ? undefined : qml("shipped conflict");
     const journal = oldApi().dataDir + "/drafts/" + slot(key) + "/draft.json";
     let win, running, request, revision, firstTip;
@@ -1077,7 +1086,7 @@ ShellRoot {
       check(plugin, "The overlap fixture lacks an editor preview role");
       check(win.addPlugin(plugin), "Could not add the overlap fixture to the editor");
       win.openFile(key, file);
-      return waitFor(() => source()?.text === qml(initial), "fork text in the open tab");
+      return waitFor(() => source()?.text === contents(initial), "fork text in the open tab");
     }).then(() => {
       const editor = source();
       editor.insert(editor.text.indexOf(initial) + initial.length, " draft");
@@ -1098,6 +1107,10 @@ ShellRoot {
         .catch(() => { throw new Error(binary ? "Editor did not offer Take Incoming for the undecodable file"
           : "Editor did not open the overlapping draft resolver"); })).then(() => {
         unchanged();
+        for (const name of ["playgroundUndo", "playgroundRedo"]) {
+          const button = item(name);
+          check(button && !button.visible && !button.visualFocus, `${name} was not hidden during conflict resolution`);
+        }
         firstTip = resolver().session.tip;
         check(resolver().current.kind === "draft" && resolver().draft.file.mine === typed
           && resolver().draft.file.incoming === incoming, "Existing resolver displayed the wrong sides");
@@ -1133,11 +1146,12 @@ ShellRoot {
     const engine = backend();
     const name = "My older edit";
     const draftText = qml("unapplied");
-    let win, older, before, beforePath, restored, draftDigest, cleanRequest, dirtyRequest;
+    let win, older, before, beforePath, restored, draftDigest, cleanRequest, dirtyRequest, stopRenameTrace;
     const valueSource = () => visibleSource(win, "Value.qml");
     const cleanSource = () => visibleSource(win, "Shipped.qml");
     const clear = () => findItem(libraryCard(clean), "libraryClear");
     const confirm = () => findItem(libraryCard(clean), "libraryConfirmText");
+    const traceRename = (step, value) => console.log("PLAYGROUND_RENAME:", step, JSON.stringify(value));
     return editedFork(clean).then(() => ref(branch(clean))).then(head => {
       older = head;
       return update(clean);
@@ -1166,8 +1180,8 @@ ShellRoot {
         check(editor.text === typed, "fixture did not edit the real text control");
         return waitForFile(() => readJson(journalPath(), true).then(draft => draft.changes?.["Value.qml"] === typed),
           "typed draft persisted");
-      }).then(() => waitFor(() => sourceTab(win, "Value.qml")?.contentItem.children[0]?.visible
-          && !sourceTab(win, "Shipped.qml")?.contentItem.children[0]?.visible && !engine.busyPlugins[clean],
+      }).then(() => waitFor(() => sourceTabDirty(win, "Value.qml") === true
+          && sourceTabDirty(win, "Shipped.qml") === false && !engine.busyPlugins[clean],
           "dirty marker only on the edited tab"))
       .then(() => journalDigest()).then(digest => {
         draftDigest = digest;
@@ -1175,10 +1189,26 @@ ShellRoot {
       }).then(() => clickVersionAction(older, "libraryRename"))
       .then(() => waitFor(() => canClick(findItem(libraryVersion(older), "libraryNameInput")), "rename input"))
       .then(() => {
-        findItem(libraryVersion(older), "libraryNameInput").text = name;
+        const input = findItem(libraryVersion(older), "libraryNameInput");
+        const initial = input.text;
+        input.text = name;
+        traceRename("field", {commit: older, initial, expected: name, actual: input.text});
+        stopRenameTrace = RenameTrace.watchSave(libraryCard(clean).actions, traceRename);
         return clickVisibleItem(() => findItem(libraryVersion(older), "librarySaveName"), "Save name");
       }).then(() => waitFor(() => findItem(libraryVersion(older), "libraryVersionLabel")?.text === name
         && !libraryCard(clean).busy, "renamed Library row"))
+      .then(() => {
+        stopRenameTrace();
+        traceRename("history label", name);
+      }, error => {
+        stopRenameTrace?.();
+        const row = libraryVersion(older);
+        const card = libraryCard(clean);
+        traceRename("snapshot on failure", {commit: older, error: String(error), row: !!row,
+          field: findItem(row, "libraryNameInput")?.text, label: findItem(row, "libraryVersionLabel")?.text,
+          busy: card?.busy, feedback: card?.feedback, historyError: card?.historyError});
+        throw error;
+      })
       .then(() => Promise.all([readJson(namesPath()), ref(branch(clean))])).then(([names, head]) => {
         check(names[older] === name && head === before && dir(clean) === beforePath,
           "naming changed selection/history or failed to persist the name");
@@ -1194,7 +1224,7 @@ ShellRoot {
           && dir(clean).endsWith(head.slice(0, 12)) && installed(clean, "1.1.0") && value(clean) === "kid",
           "Restore did not append and serve the exact older tree");
         check(readback === restoreFixtureSource("old") && digest === draftDigest && win.openedFile.request === dirtyRequest
-          && valueSource()?.text === qml("kid (draft)") && sourceTab(win, "Value.qml").contentItem.children[0].visible,
+          && valueSource()?.text === qml("kid (draft)") && sourceTabDirty(win, "Value.qml") === true,
           "Restore changed the dirty tab or journal, or readFile serves the wrong text");
         return clickVisibleItem(() => sourceTab(win, "Shipped.qml"), "already-open clean tab");
       }).then(() => waitFor(() => cleanSource() && !win.openedFile.loading && !win.openedFile.read,

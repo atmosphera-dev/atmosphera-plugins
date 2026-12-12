@@ -16,15 +16,15 @@ function empty() {
   return {tabs: [], active: null};
 }
 
-function select(state, key, file, plugin, revision) {
-  const index = state.tabs.findIndex(tab => tab.key === key && tab.file === file);
+function select(state, key, file, plugin, revision, kind = "source") {
+  const index = state.tabs.findIndex(tab => tab.key === key && tab.file === file && (tab.kind ?? "source") === kind);
   const previous = state.tabs[index];
   if (previous && (!previous.failed || previous.read))
     return {state: {tabs: state.tabs, active: previous.request}, read: null};
 
   const request = previous?.request ?? issueTabToken();
   const read = {};
-  const tab = {key, file, plugin, request, read, revision, loading: true};
+  const tab = {key, file, plugin, kind, readOnly: kind !== "source", request, read, revision, loading: true};
   const tabs = state.tabs.slice();
   tabs[index === -1 ? tabs.length : index] = tab;
   return {state: {tabs, active: request}, read};
@@ -33,6 +33,8 @@ function select(state, key, file, plugin, revision) {
 function refresh(state, revisionFor, affected) {
   const reads = [];
   const tabs = state.tabs.map(tab => {
+    if (tab.readOnly)
+      return tab;
     const revision = revisionFor(tab.key);
     if (tab.revision === revision && !affected?.(tab))
       return tab;
@@ -59,7 +61,7 @@ function edit(state, request, text) {
     return state;
   const index = activeIndex(state);
   const tab = state.tabs[index];
-  if (!tab || tab.text === undefined || tab.text === text)
+  if (!tab || tab.readOnly || tab.text === undefined || tab.text === text)
     return state;
   const tabs = state.tabs.slice();
   // A refresh started before this edit can no longer replace it.
@@ -80,7 +82,7 @@ function removePlugin(state, key) {
 }
 
 function removeFile(state, key, file) {
-  return removeTabs(state, tab => tab.key === key && tab.file === file);
+  return removeTabs(state, tab => tab.key === key && tab.file === file && !tab.readOnly);
 }
 
 function removeTabs(state, matches) {
@@ -112,5 +114,15 @@ function lineOffset(text, line) {
 }
 
 function diagnosticTarget(tab, key, error) {
-  return tab?.key === key && tab.file === error?.relativeFile ? tab.request : null;
+  return tab?.key === key && !tab.readOnly && tab.file === error?.relativeFile ? tab.request : null;
+}
+
+function inspectionTarget(tab, key, file, kind) {
+  return tab?.key === key && tab.file === file && tab.kind === kind ? tab.request : null;
+}
+
+function inspectionJumpState(tab, jump) {
+  if (!sameTabToken(jump.request, inspectionTarget(tab, jump.key, jump.file, jump.kind)) || tab.failed)
+    return "cancel";
+  return tab.text === undefined ? "wait" : "ready";
 }

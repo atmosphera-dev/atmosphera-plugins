@@ -8,6 +8,7 @@ Button {
 
   required property var theme
   property string iconName: ""
+  property string iconLabel: ""
   property bool emphasized: false
   property bool leading: false
   property bool compact: false
@@ -20,13 +21,16 @@ Button {
 
   implicitHeight: (compact ? 28 : 36) * uiScale
   implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
-  horizontalPadding: compact ? theme.marginM : emphasized ? theme.marginXL : theme.marginL
+  horizontalPadding: iconLabel ? 0 : compact ? theme.marginM : emphasized ? theme.marginXL : theme.marginL
   verticalPadding: 0
   hoverEnabled: true
   // Tab and explicit return from a popup can focus the action; pointer
   // activation alone must not leave a keyboard ring.
   focusPolicy: Qt.TabFocus
   opacity: enabled ? 1 : 0.4
+  Accessible.name: iconLabel || text
+  ToolTip.text: iconLabel
+  ToolTip.visible: !!iconLabel && hovered
 
   contentItem: Item {
     implicitWidth: label.implicitWidth

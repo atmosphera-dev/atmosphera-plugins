@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "hints": {
+    "qt:QtNetwork/NetworkInformation": {
+      "file": "src/qmlnetwork/qqmlnetworkinformation.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "Provides a cross-platform interface to network-related information."
+    },
+    "qt:QtNetwork/sslConfiguration": {
+      "file": "src/qmlnetwork/ssl/qqmlssl.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "The sslConfiguration class holds the configuration and state of an SSL connection."
+    },
+    "qt:QtNetwork/sslDtlsConfiguration": {
+      "file": "src/qmlnetwork/ssl/qqmlssl.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "The sslDtlsConfiguration class holds the Dtls default configuration and state of an SSL connection."
+    },
+    "qt:QtNetwork/sslKey": {
+      "file": "src/qmlnetwork/ssl/qqmlssl.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "The sslKey class provides the interface for private and public keys."
+    },
+    "qt:QtQml.Models/ItemSelectionModel": {
+      "file": "src/qmlmodels/qqmlitemselectionmodel.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "Instantiates a QItemSelectionModel to be used in conjunction with a QAbstractItemModel and any view supporting it."
+    },
+    "qt:QtQml/Easing": {
+      "file": "src/qml/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "Provides access to the easing enums and convenience API."
+    },
+    "qt:QtQml/date": {
+      "file": "src/qml/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "a date value."
+    },
+    "qt:QtQml/easingCurve": {
+      "file": "src/qml/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "Value that represents an easing curve."
+    },
+    "qt:QtQml/point": {
+      "file": "src/qml/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "a value with x and y attributes."
+    },
+    "qt:QtQml/qmlProperty": {
+      "file": "src/qml/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "a value referring to a property of an object."
+    },
+    "qt:QtQml/rect": {
+      "file": "src/qml/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "a value with x, y, width and height attributes."
+    },
+    "qt:QtQml/size": {
+      "file": "src/qml/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "a value with width and height attributes."
+    },
+    "qt:QtQuick/color": {
+      "file": "src/quick/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "An ARGB color value."
+    },
+    "qt:QtQuick/font": {
+      "file": "src/quick/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "a font value with the properties of QFont."
+    },
+    "qt:QtQuick/matrix4x4": {
+      "file": "src/quick/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "A matrix4x4 type is a 4-row and 4-column matrix."
+    },
+    "qt:QtQuick/quaternion": {
+      "file": "src/quick/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "A quaternion type has scalar, x, y, and z attributes."
+    },
+    "qt:QtQuick/vector2d": {
+      "file": "src/quick/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "A vector2d type has x and y attributes."
+    },
+    "qt:QtQuick/vector3d": {
+      "file": "src/quick/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "a value with x, y, and z attributes."
+    },
+    "qt:QtQuick/vector4d": {
+      "file": "src/quick/doc/src/qmltypereference.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "A vector4d type has x, y, z and w attributes."
+    },
+    "qt:QtTest/TouchEventSequence": {
+      "file": "src/qmltest/doc/src/toucheventsequence.qdoc",
+      "licence": "GFDL-1.3-no-invariants-only",
+      "text": "TouchEventSequence is used to build and dispatch touch events for testing."
+    }
+  },
+  "licence": "GFDL-1.3-no-invariants-only",
+  "notices": {
+    "qt": "Copyright (C) The Qt Company Ltd."
+  },
+  "refs": {
+    "qt": "v6.12.0",
+    "quickshell": "v0.3.2",
+    "shell": "052639efee4bdb01b32241276aa128595192bf74"
+  }
+}

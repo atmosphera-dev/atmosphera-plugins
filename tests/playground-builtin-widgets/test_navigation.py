@@ -1,7 +1,80 @@
 import unittest
 from datetime import date
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
-from verify import calendar_reached, recorded_appointments
+from verify import Calendar, calendar_reached, editor_options, recorded_appointments, restore_from_library, setup_fixture, stage_shared_probe
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qml-playground" / "tests"))
+import editor
+
+
+class RunnerOptions(unittest.TestCase):
+    def test_fixture_namespace_inherits_every_stock_option(self):
+        args = SimpleNamespace(shell=Path("shell").resolve(), catalog=Path("catalog").resolve(),
+                               output=Path("output").resolve(), guest_uuid="guest", cohort="clock-calendar",
+                               mode="cold", check_apply=False)
+        stock = editor.build_parser().parse_args([
+            "--shell", str(args.shell), "--catalog", str(args.catalog), "--output", str(args.output),
+            "--guest-uuid", args.guest_uuid, "--expect", "green",
+        ])
+        for mode in ("cold", "native", "playground"):
+            with self.subTest(mode=mode):
+                args.mode = mode
+                args.check_apply = mode == "playground"
+                expected = dict(vars(stock), case="examples", example="clock", example_seed=mode == "cold",
+                                capture=mode != "cold", cohort=args.cohort, mode=mode, check_apply=args.check_apply)
+                self.assertEqual(vars(editor_options(editor, args)), expected)
+
+    def test_fixture_lookup_keeps_the_calendar_and_names_missing_plugins(self):
+        args = SimpleNamespace(mode="playground", check_apply=True)
+        fixture = setup_fixture("playground-example-clock", args)
+        self.assertIsInstance(fixture, Calendar)
+        self.assertEqual((fixture.mode, fixture.check_apply), ("playground", True))
+        with self.assertRaisesRegex(ValueError, "playground-example-missing"):
+            setup_fixture("playground-example-missing", args)
+
+
+class RunnerStaging(unittest.TestCase):
+    def test_stages_every_shared_probe_file(self):
+        catalog = Path(__file__).resolve().parents[2]
+        probe = Path("tests/qml-playground")
+        with TemporaryDirectory() as work:
+            staged = Path(work)
+            stage_shared_probe(catalog, staged)
+            expected = {file.relative_to(catalog) for file in (catalog / probe).rglob("*") if file.is_file()}
+            actual = {file.relative_to(staged) for file in (staged / probe).rglob("*") if file.is_file()}
+            self.assertEqual(actual, expected)
+            for file in expected:
+                self.assertEqual((staged / file).read_bytes(), (catalog / file).read_bytes(), str(file))
+
+
+class LibraryRestore(unittest.TestCase):
+    def test_keyboard_waits_for_open_visible_drawer_before_focusing_exact_base(self):
+        events = []
+        states = iter(['{"open":true,"visible":false}', '{"open":false,"visible":true}', '{"open":true,"visible":true}'])
+
+        def call(target, method, *args):
+            events.append((target, method, *args))
+            return next(states) if method == "libraryState" else "true"
+
+        def wait(predicate, message):
+            for _ in range(3):
+                if value := predicate():
+                    return value
+            self.fail(message)
+
+        drawer = restore_from_library(call, "source:clock", "exact-base", lambda: events.append(("refocus",)),
+                                      lambda *args: events.append(args), wait)
+        self.assertEqual(drawer, {"open": True, "visible": True})
+        self.assertEqual(events, [
+            ("refocus",), ("builtinCalendar", "focusLibraryControl", "source:clock", "exact-base", "button"),
+            ("key", "spc"), *[("builtinCalendar", "libraryState")] * 3,
+            ("builtinCalendar", "focusLibraryControl", "source:clock", "exact-base", "version"),
+            ("builtinCalendar", "focusLibraryControl", "source:clock", "exact-base", "restore"), ("key", "spc"),
+        ])
 
 
 class CalendarNavigation(unittest.TestCase):

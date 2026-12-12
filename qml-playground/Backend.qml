@@ -5,6 +5,7 @@ import "Repository.js" as Repository
 import "Preview.js" as Preview
 import "EditorFiles.js" as EditorFiles
 import "editor/LibraryFeedback.js" as LibraryFeedback
+import "editor/WorkspaceState.js" as WorkspaceState
 
 Item {
   id: root
@@ -24,6 +25,9 @@ Item {
   property var _repository: null
   property var _selection: ({})
   property var _upstream: ({})
+  property var _workspace: ({keys: [], positions: {}})
+  readonly property var workspaceKeys: _workspace.keys
+  readonly property var workspacePositions: _workspace.positions
   property var _alerts: ({})
   property var _draftAlerts: ({})
   property int _draftConflictSequence: 0
@@ -33,6 +37,7 @@ Item {
   property var _draftBuffers: new Map()
   property var _operationQueue: new Map()
   property int _previewSequence: 0
+  property var _inspectionData: null
   readonly property var _previewRoles: Preview.roles
   property int _requestSequence: 0
   property bool _started: false
@@ -134,6 +139,7 @@ Item {
       return;
     }
     const state = pluginApi.state || {};
+    _workspace = WorkspaceState.reconcile(state._workspace, _editorKeys());
     _upstream = Object.assign({}, state._upstream);
     const selection = {};
     for (const key of Object.keys(state)) {
@@ -144,6 +150,9 @@ Item {
     _repository = Repository.open(_run, _fs, pluginApi.dataDir);
     _repository.init().then(() => Promise.all(Object.keys(selection).filter(_eligible).map(key =>
       root._operation(key, repo => root._restore(key, repo), true)))).then(() => {
+      root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys());
+      if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
+        root._persist();
       root.ready = true;
       root._drainAll();
     }, error => {
@@ -159,8 +168,33 @@ Item {
   }
 
   function _persist() {
-    pluginApi.state = Object.assign({}, _selection, {_upstream});
+    pluginApi.state = Object.assign({}, _selection, {_upstream, _workspace});
     pluginApi.saveState();
+  }
+
+  function _editorKeys() {
+    return editorPlugins().map(row => row.pluginId);
+  }
+
+  function setWorkspaceKeys(keys) {
+    if (!ready)
+      return false;
+    const next = WorkspaceState.reconcile({keys, positions: workspacePositions}, _editorKeys());
+    if (next.keys.length === workspaceKeys.length && next.keys.every((key, index) => key === workspaceKeys[index]))
+      return false;
+    _workspace = next;
+    _persist();
+    return true;
+  }
+
+  function rememberWorkspacePosition(id, point, workArea) {
+    if (!ready)
+      return;
+    const next = WorkspaceState.prunePositions(WorkspaceState.positionsToState({[id]: point}, workArea), workspaceKeys);
+    if (!next[id])
+      return;
+    _workspace = {keys: workspaceKeys, positions: Object.assign({}, workspacePositions, next)};
+    _persist();
   }
 
   function _setSelection(key, path, meta) {
@@ -573,7 +607,7 @@ Item {
       return Object.assign(row, {
         enabled: Registry.isPluginEnabled(key),
         example: id === "playground-example-clock" || id === "playground-example-weather",
-        preview: "file://" + installed.split("/").map(part => encodeURIComponent(part)).join("/") + "/preview.png"
+        previewDirectory: installed || ""
       });
     }).sort((a, b) => Number(b.example) - Number(a.example) || a.name.localeCompare(b.name));
   }
@@ -601,8 +635,18 @@ Item {
     return _run(["python3", pluginApi.pluginDir + "/preview_admission.py", directory], null, request).then(result => {
       const receipt = JSON.parse(result.text);
       if (receipt.generation !== generation || typeof receipt.admitted !== "boolean"
-          || typeof receipt.reason !== "string" || typeof receipt.file !== "string")
+          || typeof receipt.reason !== "string" || typeof receipt.file !== "string"
+          || (receipt.admitted && !Array.isArray(receipt.sources))
+          || (receipt.functionEffects !== undefined && (receipt.functionEffects === null
+            || typeof receipt.functionEffects !== "object" || Array.isArray(receipt.functionEffects)
+            || !Object.values(receipt.functionEffects).every(value => value === "reads" || value === "changes")))
+          || (receipt.reflectionSafe !== undefined && typeof receipt.reflectionSafe !== "boolean"))
         throw new Error("Invalid preview admission receipt");
+      if (receipt.inspectionScripts !== undefined && (!Array.isArray(receipt.inspectionScripts)
+          || !receipt.inspectionScripts.every(path => typeof path === "string" && /\.m?js$/.test(path))))
+        throw new Error("Invalid inspection source paths");
+      receipt.functionEffects = receipt.functionEffects ?? {};
+      receipt.reflectionSafe = receipt.reflectionSafe ?? false;
       return receipt;
     });
   }
@@ -633,6 +677,39 @@ Item {
     }));
   }
 
+  function _markIslandSources(revision, admissions) {
+    const paths = Preview.inspectionSources(admissions);
+    if (!paths.length)
+      return Promise.resolve({columns: {}, sources: {}});
+    return root._fs(["read-sources", revision], JSON.stringify(paths)).then(result => {
+      const sources = JSON.parse(result.text);
+      const qml = Object.create(null);
+      for (const file of Preview.admittedSources(admissions))
+        qml[file] = sources[file];
+      const marked = Preview.markSources(qml);
+      const inspection = {columns: marked.columns, sources};
+      return Object.keys(marked.changes).length
+        ? root._fs(["overlay", revision], JSON.stringify(marked.changes)).then(() => inspection)
+        : inspection;
+    });
+  }
+
+  function inspectionData() {
+    if (!_inspectionData) {
+      const load = (directory, file) => root._fs(["read-optional", directory, file])
+        .then(result => JSON.parse(JSON.parse(result.text) || "{}"))
+        .catch(() => ({}));
+      const plugin = root.pluginApi.pluginDir;
+      const shell = Quickshell.shellDir;
+      _inspectionData = Promise.all([load(plugin, "type_hints.json"), load(plugin, "type_hints.qt-docs.json"),
+        load(plugin, "lazy_properties.json"), load(plugin, "service_effects.json"),
+        root._fs(["inspection-shell", shell]).then(result => JSON.parse(result.text), () => ({}))])
+        .then(([hints, docs, lazy, effects, shellSources]) => ({hints: Object.assign({}, hints.hints, docs.hints),
+          lazy: lazy.types ?? {}, effects, sources: shellSources.sources ?? {}, shellPaths: shellSources.paths ?? []}));
+    }
+    return _inspectionData;
+  }
+
   // Capture and inspect a private generation in the same per-plugin queue as
   // writes. Only this frozen root can be handed to the island hosts.
   function stageIslandPreview(key) {
@@ -655,9 +732,12 @@ Item {
             const admissions = {};
             for (const [role, receipt] of results)
               admissions[role] = receipt;
-            return {root: revision, release, directory, generation, declaration, admissions,
-              draft: draft ? {id: draft.id, generation: draft.generation} : null};
-          });
+            // Admission sees the original source. Only this disposable root,
+            // never the draft journal or the Apply/Library path, gets markers.
+            return root._markIslandSources(revision, admissions).then(inspection => ({root: revision, release,
+              directory, generation, declaration, admissions, columns: inspection.columns, sources: inspection.sources,
+              draft: draft ? {id: draft.id, generation: draft.generation} : null}));
+          }).catch(error => release().then(() => { throw error; }));
         });
       });
     }, false, true, undefined, true);

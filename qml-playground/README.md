@@ -28,15 +28,41 @@ helpers and programmatic activation of input handlers.
 The checker follows resolvable source references, not arbitrary JavaScript at
 runtime; when it cannot tie a write to input, it keeps the refusal.
 
-The preview checker adds known service effects to its existing denials using
-`service_effects.json`, generated from the Atmosphera commit in
+The preview checker recognizes shell singletons and their known write methods
+using `service_effects.json`, generated from the Atmosphera commit in
 `.github/atmosphera-ref`. When updating the pin, regenerate
 the table in the project test VM with
 `python3 qml-playground/generate_service_effects.py /path/to/atmosphera > qml-playground/service_effects.json`.
-The generator reads the Git object, not the checked-out shell. It follows QML
-state writes and resolvable calls, including methods on literal objects returned
-by service functions. Opaque native writes use type-qualified entries. This is
-not a general JavaScript side-effect analysis.
+The shell repository needs full history and release tags. The generator reads
+Git objects, not checked-out files. It includes Commons and Services singletons
+from the pin and all release tags in its history starting at the plugin's
+`minAtmospheraVersion`. For service effects it follows QML state writes and
+resolvable calls in the pin, including methods on literal objects returned by
+service functions. Opaque native writes use type-qualified entries. This is not
+a general JavaScript side-effect analysis.
+
+Regenerate the type hints in the project test VM when the Qt, Quickshell or
+shell pin moves. Use clones holding the exact refs in `.github/qt-ref`,
+`.github/quickshell-ref` and `.github/atmosphera-ref`:
+
+```sh
+python3 qml-playground/generate_type_hints.py --qtdeclarative /path/to/qtdeclarative \
+  --quickshell /path/to/quickshell --shell /path/to/atmosphera
+```
+
+Use the same command with `--check` to verify the generated files.
+Type hints for Qt's basic types quote the Qt documentation, (C) The Qt Company
+Ltd., GFDL 1.3 (see GFDL-1.3.txt).
+
+Use **Undo** and **Redo** in the editor toolbar. Each open file keeps its own
+edit history when you switch tabs.
+
+Hover over an object in QML source to outline its visible instances in the
+preview. When you use the keyboard, the text cursor chooses the object instead.
+
+The Playground remembers which plugins are in the workspace and where you
+dragged their previews, even after restarting the shell. Remove a plugin or
+use **Reset workspace** to forget its placement.
 
 Open **Library** to inspect edited versions, name them, or go back to one.
 Use **Show more installed plugins**, then **Start version history**, to start
