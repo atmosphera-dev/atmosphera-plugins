@@ -63,6 +63,7 @@ Item {
   signal historyChanged(string pluginId)
   signal draftChanged(string pluginId)
   signal draftReconciled(string pluginId, var files)
+  signal fileWriteConflict(string key, string name, string tip)
 
   Component {
     id: commandFactory
@@ -345,15 +346,17 @@ Item {
   function _captureFile(store, item) {
     const key = item.key;
     let resolved = false;
-    return store.disk(path => {
+    return store.recoverExchange().then(exchanged => store.disk(path => {
       resolved = true;
       return root._rearmFile(item, path);
     }).then(snapshot =>
-      store.recoverWrite(snapshot).then(written => store.capture(snapshot, !written && root._diskStates[key]?.missing).then(change =>
-        store.syncConflict(snapshot, change).then(receipt => store.accepted().then(accepted => {
+      (exchanged ? Promise.resolve(true) : store.recoverWrite(snapshot)).then(written =>
+        store.capture(snapshot, !written && root._diskStates[key]?.missing).then(change =>
+        store.syncConflict(snapshot, change).then(receipt => Promise.all([store.accepted(), store.retainedExchange()])
+          .then(([accepted, retained]) => {
           const previous = root._diskStates[key]?.accepted;
           const state = {clash: change.clash, missing: change.kind === "missing", error: "",
-            path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash};
+            path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash, retained: retained?.path};
           const changed = root._setDiskState(key, state);
           root._setFileConflict(item, receipt);
           if (FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written))
@@ -361,7 +364,7 @@ Item {
           else if (changed)
             root.historyChanged(key);
           return {snapshot, change, written, receipt};
-        }))))).catch(error => {
+        })))))).catch(error => {
       const rearm = resolved ? Promise.resolve() : root._rearmFile(item, "").catch(() => {});
       return rearm.then(() => {
         root._fileCaptureFailed(key, error);
@@ -388,7 +391,8 @@ Item {
     const folder = home && (item.folder === home || item.folder.startsWith(home + "/"))
       ? "~" + item.folder.slice(home.length) : item.folder;
     const text = state.error ? _tr("editor.file-read-error", {file: item.name, reason: state.error})
-      : state.missing ? _tr("editor.file-missing", {file: item.name, folder}) : "";
+      : state.missing ? _tr("editor.file-missing", {file: item.name, folder})
+      : state.retained ? _tr("editor.file-exchange-retained", {file: item.name, path: state.retained}) : "";
     return {text, missing: !!state.missing, error: !!state.error};
   }
 
@@ -396,8 +400,11 @@ Item {
     const status = FileDrafts.conflictStatus(receipt, item.name);
     if (JSON.stringify(_fileConflicts[item.key] ?? null) === JSON.stringify(status))
       return;
+    const previous = _fileConflicts[item.key];
     _fileConflicts = Object.assign({}, _fileConflicts, {[item.key]: status});
     historyChanged(item.key);
+    if (status?.duringWrite && !status.waiting && previous?.incomingTip !== status.incomingTip)
+      Qt.callLater(root.fileWriteConflict, item.key, item.name, status.incomingTip);
   }
 
   function openFileItem(item) {
@@ -1491,8 +1498,8 @@ Item {
     });
   }
 
-  function _publishFile(store, item, snapshot, candidate, content, draft, keepDraft = false) {
-    return store.publish(snapshot, candidate, content, draft, keepDraft).then(({error}) => {
+  function _publishFile(store, item, snapshot, candidate, content, draft, keepDraft = false, conflict = undefined) {
+    return store.publish(snapshot, candidate, content, draft, keepDraft, conflict).then(({error}) => {
       if (error) {
         root._fileCaptureFailed(item.key, error);
       } else {
@@ -1775,7 +1782,8 @@ Item {
         if (typeof receipt.resolved !== "string")
           throw new Error(root._tr("errors.unresolved"));
         return repo.prepareSave(receipt.resolved).then(candidate =>
-          root._publishFile(store, item, snapshot, candidate, receipt.resolved, change.draft));
+          root._publishFile(store, item, snapshot, candidate, receipt.resolved, change.draft,
+            receipt.keepDraft, receipt.tip));
       });
     return _operation(key, repo => {
       if (root._routesDraftConflict(key, tip))

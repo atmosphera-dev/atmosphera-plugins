@@ -311,6 +311,12 @@ FloatingWindow {
       editorPane.openConflict(owner.pluginId, owner.name);
   }
 
+  function showFileWriteConflict(key, name, tip) {
+    const conflict = libraryStatus(key).conflict;
+    if (visible && conflict?.incomingTip === tip && !conflict.waiting)
+      editorPane.openConflict(key, name);
+  }
+
   function draftReconciled(key, files) {
     const writes = draftState(key).writes;
     refreshDocuments(tab => tab.key === key && files.includes(tab.file) && !writes.has(tab.file));

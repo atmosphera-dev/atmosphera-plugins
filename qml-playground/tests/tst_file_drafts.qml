@@ -30,11 +30,24 @@ TestCase {
         compare(payload.before, state.disk);
         if (state.interrupt === "before")
           return Promise.reject(new Error("interrupted"));
+        if (state.displaced) {
+          files.set(payload.journal, JSON.stringify(Object.assign(payload.intent, {exchange: {directory: "owned"}})));
+        }
         state.disk = payload.content;
-        if (state.interrupt)
+        if (state.interrupt) {
+          if (state.later !== undefined)
+            state.disk = state.later;
           return Promise.reject(new Error("interrupted"));
+        }
         return Promise.resolve({text: "{}"});
       }
+      case "inspect-user-exchange":
+        return Promise.resolve({text: JSON.stringify(state.displaced ?? null)});
+      case "clear-user-exchange":
+        compare(state.failRef, false);
+        compare(blobs.get(state.head), "requested");
+        state.displaced = null;
+        return Promise.resolve({text: "null"});
       case "write-sidecar":
         if (state.failDraft && path === slot + "/draft")
           return Promise.reject(new Error("draft write failed"));
@@ -62,6 +75,14 @@ TestCase {
         const candidate = {parent: state.head, hash: String(++state.sequence).padStart(40, "0")};
         blobs.set(candidate.hash, content);
         return Promise.resolve(candidate);
+      },
+      prepareExchange: (candidate, content) => {
+        const incoming = String(++state.sequence).padStart(40, "0");
+        const hash = String(++state.sequence).padStart(40, "0");
+        blobs.set(incoming, content);
+        blobs.set(hash, blobs.get(candidate.hash));
+        state.exchange = {incoming, candidate: {parent: candidate.parent, hash}};
+        return Promise.resolve(state.exchange);
       },
       accept: candidate => {
         if (state.failRef)
@@ -339,6 +360,67 @@ TestCase {
       {tag: "history accepted before old bytes returned", disk: "original", retargeted: false, landed: true},
       {tag: "history already accepted", disk: "outside", retargeted: false, landed: true},
       {tag: "history accepted before retarget", disk: "outside", retargeted: true, landed: true}];
+  }
+
+  function test_recoverProvenExchange_data() {
+    return [{tag: "original restored", later: "original"}, {tag: "later save", later: "later"},
+      {tag: "still installed", later: "requested"}];
+  }
+
+  function test_recoverProvenExchange(data) {
+    const f = fixture();
+    const store = f.open();
+    f.state.displaced = {kind: "text", content: "outside", hash: "outside", inode: ["2", "3"]};
+    f.state.interrupt = "after";
+    f.state.failRef = true;
+    f.state.later = data.later;
+    settled(store.disk().then(snapshot => store.write("requested").then(({draft}) =>
+      f.repo.prepareSave("requested").then(candidate => store.publish(snapshot, candidate, "requested", draft))))
+    .then(({error}) => {
+      compare(error.message, "ref update failed");
+      verify(!!f.state.displaced);
+      verify(f.files.has(f.slot + "/draft"));
+      f.state.failRef = false;
+      return f.open().recoverExchange();
+    }).then(recovered => {
+      verify(recovered);
+      compare(f.state.head, f.state.exchange.candidate.hash);
+      compare(f.state.disk, data.later);
+      compare(f.state.displaced, null);
+      verify(!f.files.has(f.slot + "/write-intent"));
+      verify(!f.files.has(f.slot + "/draft"));
+      return f.repo.blob(f.state.exchange.incoming);
+    }).then(content => {
+      compare(content, "outside");
+      return store.disk().then(snapshot => store.capture(snapshot).then(change =>
+        store.syncConflict(snapshot, change)));
+    }).then(receipt => {
+      if (data.later !== "requested") {
+        compare(receipt, null);
+        return store.accepted().then(accepted => compare(accepted.content, data.later));
+      }
+      compare(receipt.disk, "requested");
+      verify(FileDrafts.conflictStatus(receipt, f.item.name).duringWrite);
+      return store.inspectConflict(receipt, null, "requested").then(view => {
+        compare(view.mine, "requested");
+        compare(view.incoming, "outside");
+      });
+    }));
+  }
+
+  function test_nonTextExchangeRetainsTheObjectWithoutConflict() {
+    const f = fixture();
+    const store = f.open();
+    f.state.displaced = {kind: "non-text", path: "/home/tester/Code/.playground-owned/file"};
+    settled(store.disk().then(snapshot => f.repo.prepareSave("requested").then(candidate =>
+      store.publish(snapshot, candidate, "requested", null))).then(result => {
+        compare(result.error, undefined);
+        return Promise.all([store.readConflict(), store.retainedExchange()]);
+      }).then(([receipt, retained]) => {
+        compare(receipt, null);
+        compare(retained.path, f.state.displaced.path);
+        compare(f.state.disk, "requested");
+      }));
   }
 
   function test_recoverUnprovenWrite(data) {

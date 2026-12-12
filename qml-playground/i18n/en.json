@@ -53,6 +53,7 @@
     "draft-apply-failed": "Could not apply. Your changes are still here.",
     "file-resolve-first": "Resolve the change on disk first.",
     "file-missing": "{file} is no longer in {folder}. Apply to disk writes it there again.",
+    "file-exchange-retained": "Another program put something else at {file} while the Playground was writing it. It was kept as {path}.",
     "file-read-error": "Can't read {file}: {reason}",
     "file-resume-error": "Could not resume the change on disk for {file}: {reason}",
     "apply": "Apply to disk",
@@ -115,6 +116,9 @@
   },
   "conflict": {
     "disk-title": "{plugin} changed on disk, on the same lines you edited",
+    "exchange-title": "Another program saved {plugin} while the Playground was writing it.",
+    "exchange-incoming": "Their save",
+    "exchange-take-incoming": "Take their save",
     "disk-detail": "Pick a version for each block, or edit the text yourself. Nothing is written until you finish.",
     "disk-take-incoming": "Take the one on disk",
     "disk-incoming": "On disk now",

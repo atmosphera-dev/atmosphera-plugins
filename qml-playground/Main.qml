@@ -94,6 +94,7 @@ Item {
     function onDraftChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
     function onHistoryChanged(pluginId) { root.editorWindow?.historyChanged(pluginId); }
     function onDraftReconciled(pluginId, files) { root.editorWindow?.draftReconciled(pluginId, files); }
+    function onFileWriteConflict(key, name, tip) { root.editorWindow?.showFileWriteConflict(key, name, tip); }
   }
 
   Connections {
