@@ -13,6 +13,8 @@
     "reset": "Reset workspace",
     "fullscreen": "Full screen",
     "normal": "Exit full screen",
+    "maximize": "Maximize",
+    "restore": "Restore",
     "close": "Close",
     "hero-title": "Pick a piece to change",
     "hero-empty": "Add an installed plugin to set up your workspace.",
