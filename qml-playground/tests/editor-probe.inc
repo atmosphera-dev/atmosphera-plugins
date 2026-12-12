@@ -98,6 +98,14 @@
     function readiness(): string { return editorFixture.readiness(); }
     function editorVisible(): bool { return !!editorFixture.window()?.visible; }
     function editorLoaded(): bool { return !!editorFixture.window(); }
+    function setDividerFixtureReady(ready: bool): void { editorFixture.engine().ready = ready; }
+    function dividerState(): string {
+      const win = editorFixture.window();
+      const pane = editorFixture.find(win.contentItem, "playgroundEditorPane");
+      const input = editorFixture.find(win.contentItem, "playgroundPaneDividerInput");
+      return JSON.stringify({ready: win.workspaceReady, hit: editorFixture.box(win, input),
+        width: pane.width, live: win.liveEditorShare, saved: win.editorShare});
+    }
     function emitFixtureClosed(): void { editorFixture.window().closed(); }
     function editorCloseControl(): string {
       const win = editorFixture.window();

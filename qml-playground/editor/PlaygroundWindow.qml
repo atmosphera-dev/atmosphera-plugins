@@ -525,6 +525,7 @@ FloatingWindow {
 
       PaneDivider {
         id: divider
+        enabled: root.workspaceReady
         Layout.fillHeight: true
         z: 1
         theme: root.theme

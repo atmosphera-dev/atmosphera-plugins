@@ -33,9 +33,19 @@ Item {
     }
   }
 
+  function cancelDrag() {
+    if (!input.pressed || input.dragCanceled)
+      return;
+    input.dragCanceled = true;
+    canceled();
+  }
+
   Keys.onLeftPressed: root.step(-1)
   Keys.onRightPressed: root.step(1)
-  Keys.onReturnPressed: root.resetRequested()
+  Keys.onReturnPressed: {
+    root.cancelDrag();
+    root.resetRequested();
+  }
 
   Rectangle {
     objectName: "playgroundPaneDividerLine"
@@ -43,8 +53,8 @@ Item {
     anchors.alignWhenCentered: false
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    width: input.containsMouse || input.drag.active ? 2 * root.theme.borderS : root.theme.borderS
-    color: input.containsMouse || input.drag.active ? root.theme.mPrimary : root.theme.mOutline
+    width: input.containsMouse || input.dragging ? 2 * root.theme.borderS : root.theme.borderS
+    color: input.containsMouse || input.dragging ? root.theme.mPrimary : root.theme.mOutline
   }
 
   Rectangle {
@@ -66,6 +76,8 @@ Item {
 
   MouseArea {
     id: input
+    property bool dragCanceled: false
+    readonly property bool dragging: drag.active && !dragCanceled
     objectName: "playgroundPaneDividerInput"
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.alignWhenCentered: false
@@ -79,13 +91,16 @@ Item {
     drag.minimumX: root.minimumX
     drag.maximumX: root.maximumX
     drag.smoothed: false
-    onPressed: dragPosition.x = root.splitX
+    onPressed: {
+      dragCanceled = false;
+      dragPosition.x = root.splitX;
+    }
     onPositionChanged: {
-      if (drag.active)
+      if (dragging)
         root.moved(dragPosition.x);
     }
     onReleased: {
-      if (drag.active)
+      if (dragging)
         root.released();
     }
     onCanceled: root.canceled()

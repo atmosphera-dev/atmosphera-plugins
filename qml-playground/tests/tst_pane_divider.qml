@@ -14,7 +14,9 @@ Item {
       anchors.fill: parent
       property alias divider: divider
       property alias startFocus: startFocus
-      property real split: 240
+      property real savedSplit: 240
+      property var liveSplit: null
+      readonly property real split: liveSplit ?? savedSplit
 
       Item {
         id: startFocus
@@ -34,8 +36,13 @@ Item {
         share: (span - plane.split) / span
         minimumX: 120
         maximumX: 300
-        onMoved: x => { plane.split = x; }
-        onResetRequested: plane.split = 240
+        onMoved: x => { plane.liveSplit = x; }
+        onReleased: {
+          plane.savedSplit = plane.split;
+          plane.liveSplit = null;
+        }
+        onCanceled: plane.liveSplit = null
+        onResetRequested: plane.savedSplit = 240
       }
     }
   }
@@ -72,6 +79,33 @@ Item {
       mouseDoubleClickSequence(plane, 180, 60);
       compare(resets.count, 1);
       compare(plane.split, 240);
+    }
+
+    function test_returnCancelsDrag() {
+      const plane = createTemporaryObject(fixture, this.parent, {savedSplit: 264});
+      releases.target = plane.divider;
+      resets.target = plane.divider;
+      releases.clear();
+      resets.clear();
+      plane.startFocus.forceActiveFocus();
+      keyClick(Qt.Key_Tab);
+      tryCompare(plane.divider, "activeFocus", true);
+      mousePress(plane, 264, 60);
+      mouseMove(plane, 244, 60);
+      mouseMove(plane, 204, 60);
+      tryCompare(plane, "split", 204);
+      compare(plane.savedSplit, 264);
+      keyClick(Qt.Key_Return);
+      const resetSplit = plane.split;
+      mouseMove(plane, 174, 60);
+      const afterMove = plane.split;
+      mouseRelease(plane, 174, 60);
+      compare(plane.savedSplit, 240);
+      compare(resetSplit, 240);
+      compare(afterMove, 240);
+      compare(plane.liveSplit, null);
+      compare(resets.count, 1);
+      compare(releases.count, 0);
     }
 
     function test_keyboard() {

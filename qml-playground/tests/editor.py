@@ -553,6 +553,10 @@ def run(args):
                         examples.check_apply(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
                             click_fixture_point, fixture_input, lambda: action("focus-window", win))
+        elif args.case == "divider-readiness":
+            win = fullscreen_editor()
+            wait_fullscreen_focus(win)
+            check_divider_readiness(call, probe_json, profile / "state" / "plugins" / owner / "state.json")
         elif args.case == "drawer-dismissal":
             win = fullscreen_editor()
             wait_fullscreen_focus(win)
@@ -798,6 +802,33 @@ def click_fixture_point(point):
     fixture_input("move", *point)
     fixture_input("button", "down")
     fixture_input("button", "up")
+
+
+def check_divider_readiness(call, probe_json, state_path):
+    # Hold the same backend ready flag the window sees during async startup.
+    call("m9Editor", "setDividerFixtureReady", "false")
+    try:
+        before = probe_json("dividerState")
+        require(not before["ready"] and before["hit"] and before["live"] is None,
+                f"divider fixture did not reach the unready state: {before}")
+        saved_before = state_path.read_bytes() if state_path.exists() else None
+        hit_x, hit_y, hit_w, hit_h = before["hit"]
+        x, y = round(hit_x + hit_w / 2), round(hit_y + hit_h / 2)
+        fixture_input("move", x, y)
+        fixture_input("button", "down")
+        try:
+            fixture_input("move", x - 20, y)
+            fixture_input("move", x - 80, y)
+            during = probe_json("dividerState")
+        finally:
+            fixture_input("button", "up")
+        after = probe_json("dividerState")
+        saved_after = state_path.read_bytes() if state_path.exists() else None
+        require(before == during == after and saved_before == saved_after,
+                f"unready drag altered the rendered or saved split: {before}, {during}, {after}")
+    finally:
+        call("m9Editor", "setDividerFixtureReady", "true")
+    print("PASS divider readiness: unready pointer drag did not change the visible split or write state")
 
 
 def check_drawer_dismissal(call, probe_json, profile, owner):
@@ -1967,7 +1998,7 @@ def main():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples"), default="window")
+    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples", "divider-readiness"), default="window")
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
