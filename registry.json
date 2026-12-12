@@ -1,6 +1,19 @@
 {
   "plugins": [
     {
+      "id": "wallhaven",
+      "name": "Wallhaven",
+      "author": "Atmosphera",
+      "description": "Search, filter and apply wallpapers from Wallhaven.",
+      "license": "GPL-3.0",
+      "version": "1.0.1",
+      "tags": ["Desktop", "Wallpapers"],
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "lastUpdated": "2026-12-12",
+      "minAtmospheraVersion": "0.15.2"
+    },
+    {
       "id": "digest-watcher",
       "name": "Digest Watcher",
       "author": "domovoy#arch",
@@ -2127,7 +2140,7 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.86",
+      "version": "1.0.87",
       "tags": ["Panel", "Development"],
       "lastUpdated": "2026-12-11",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

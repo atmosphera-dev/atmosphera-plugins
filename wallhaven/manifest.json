@@ -1,0 +1,45 @@
+{
+  "id": "wallhaven",
+  "name": "Wallhaven",
+  "author": "Atmosphera",
+  "description": "Search, filter and apply wallpapers from Wallhaven.",
+  "license": "GPL-3.0",
+  "version": "1.0.1",
+  "minAtmospheraVersion": "0.15.2",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "icon": "wallpaper-selector",
+  "tags": ["Desktop", "Wallpapers"],
+  "entryPoints": {
+    "wallpapers": "Wallpapers.qml",
+    "settings": "Settings.qml"
+  },
+  "metadata": {
+    "defaultSettings": {
+      "apiKey": "",
+      "categories": "111",
+      "order": "desc",
+      "purity": "100",
+      "query": "",
+      "ratios": "",
+      "resolutionHeight": "",
+      "resolutionMode": "atleast",
+      "resolutionWidth": "",
+      "sorting": "relevance"
+    },
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "apiKey": {"type": "String", "editorUsage": "configuration", "sensitive": true},
+        "categories": {"type": "String", "editorUsage": "configuration"},
+        "order": {"type": "String", "editorUsage": "configuration"},
+        "purity": {"type": "String", "editorUsage": "configuration"},
+        "query": {"type": "String", "editorUsage": "operational"},
+        "ratios": {"type": "String", "editorUsage": "configuration"},
+        "resolutionHeight": {"type": "String", "editorUsage": "configuration"},
+        "resolutionMode": {"type": "String", "editorUsage": "configuration"},
+        "resolutionWidth": {"type": "String", "editorUsage": "configuration"},
+        "sorting": {"type": "String", "editorUsage": "configuration"}
+      }
+    }
+  }
+}

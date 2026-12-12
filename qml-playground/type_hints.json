@@ -2786,6 +2786,10 @@
       "file": "Services/Plugins/PluginInvocationPlacement.qml",
       "text": "Several views of a shared placement count as one instance."
     },
+    "shell:PluginLifecycleFixture": {
+      "file": "Scripts/dev/fixtures/PluginLifecycleFixture.qml",
+      "text": "Synthetic runtimes are an input to the production publisher, not a second store."
+    },
     "shell:PluginLoader": {
       "file": "Services/Plugins/PluginLoader.qml",
       "text": "The one place that hands values to plugin QML (shared-loader design, 3.2-3.3)."
@@ -3103,6 +3107,6 @@
   "refs": {
     "qt": "v6.12.0",
     "quickshell": "v0.3.2",
-    "shell": "052639efee4bdb01b32241276aa128595192bf74"
+    "shell": "29c6b25c14a3947f45b5924000fd6a6b818bca28"
   }
 }
