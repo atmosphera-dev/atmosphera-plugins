@@ -18,6 +18,7 @@ FloatingWindow {
   required property var tr
   required property var installedPlugins
   property var knownFiles: []
+  property var versionedFiles: []
   property var requestOpenFile: null
   required property bool workspaceReady
   required property var workspaceKeys
@@ -413,7 +414,7 @@ FloatingWindow {
     parentWindow: root
     theme: root.theme
     tr: root.tr
-    knownFiles: root.knownFiles
+    knownFiles: root.versionedFiles
     requestOpenFile: root.requestOpenFile ? root.addFile : null
     onPluginAdded: plugin => root.addPlugin(plugin)
   }

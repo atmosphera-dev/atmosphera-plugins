@@ -10,6 +10,7 @@ Rectangle {
   required property var tr
   required property var version
   required property bool desktop
+  required property string currentLabel
   required property bool naming
   required property bool canRename
   required property bool canRestore
@@ -92,7 +93,7 @@ Rectangle {
         Text {
           objectName: "libraryDesktop"
           visible: root.desktop && !root.interacting
-          text: root.tr("library.on-desktop")
+          text: root.currentLabel
           color: root.theme.mTertiary
           font.pixelSize: 12 * root.uiScale
         }

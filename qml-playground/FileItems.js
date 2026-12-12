@@ -10,6 +10,26 @@ function fileItem(absPath) {
     folder: absPath.slice(0, slash) || "/", path: absPath};
 }
 
+function setHistory(keys, key, present) {
+  if (keys.has(key) === present)
+    return keys;
+  const next = new Set(keys);
+  if (present)
+    next.add(key);
+  else
+    next.delete(key);
+  return next;
+}
+
+function filesWithHistory(items, keys) {
+  return items.filter(item => keys.has(item.key));
+}
+
+function loadHistoryKeys(items, headFor) {
+  return Promise.all(items.map(item => headFor(item.key).then(head => head ? item.key : null)))
+    .then(keys => new Set(keys.filter(Boolean)));
+}
+
 function pillLabel(item, items) {
   if (item.kind !== "file" || !items.some(other => other.kind === "file"
       && other.key !== item.key && other.name === item.name))

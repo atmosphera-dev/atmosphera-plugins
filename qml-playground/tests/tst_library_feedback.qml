@@ -4,6 +4,13 @@ import "../editor/LibraryFeedback.js" as LibraryFeedback
 TestCase {
   name: "LibraryFeedback"
 
+  function test_onlyAuthoredActionFailureIsExposed() {
+    const tr = key => "Translated " + key;
+    compare(LibraryFeedback.actionFailure({error: "raw diagnostic"}, tr), "Translated library.failed");
+    compare(LibraryFeedback.actionFailure({libraryMessage: "Gauge.qml now points into Weather"}, tr),
+      "Gauge.qml now points into Weather");
+  }
+
   function translate(key) {
     return "Translated " + key;
   }

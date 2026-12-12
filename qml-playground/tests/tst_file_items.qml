@@ -32,4 +32,21 @@ TestCase {
     compare(FileItems.pillLabel(sketches, [desk, sketches, plugin]), "Gauge.qml - sketches");
     compare(FileItems.pillLabel(plugin, [desk, sketches, plugin]), "Gauge.qml");
   }
+
+  function test_historyEligibility() {
+    const desk = FileItems.fileItem("/home/tester/desk/Gauge.qml");
+    const sketches = FileItems.fileItem("/home/tester/sketches/Gauge.qml");
+    const known = [desk, sketches];
+    let history, error;
+    FileItems.loadHistoryKeys(known, key => Promise.resolve(key === desk.key ? "head" : ""))
+      .then(keys => { history = keys; }, failure => { error = failure; });
+    tryVerify(() => history || error);
+    verify(!error);
+    compare(FileItems.filesWithHistory(known, history), [desk]);
+    verify(FileItems.setHistory(history, desk.key, true) === history);
+    const forgotten = FileItems.setHistory(history, desk.key, false);
+    compare(FileItems.filesWithHistory(known, forgotten), []);
+    compare(FileItems.filesWithHistory(known, FileItems.setHistory(forgotten, sketches.key, true)), [sketches]);
+    compare(FileItems.filesWithHistory(known, history), [desk]);
+  }
 }

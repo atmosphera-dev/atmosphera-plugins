@@ -32,6 +32,7 @@ Item {
       }
       installedPlugins: () => engine.editorPlugins()
       knownFiles: engine.knownFiles
+      versionedFiles: engine.versionedFiles
       requestOpenFile: item => engine.openFileItem(item)
       workspaceReady: engine.ready
       workspaceKeys: engine.workspaceKeys
@@ -59,7 +60,7 @@ Item {
       libraryCatalog: {
         const revision = root.catalogRevision;
         return {revision, ready: engine.ready, supported: engine.supported, error: engine.startupError,
-          rows: engine.ready ? engine.forkablePlugins() : []};
+          rows: engine.ready ? engine.forkablePlugins() : [], files: engine.versionedFiles};
       }
       libraryStatus: key => engine.libraryStatus(key)
       conflictActions: ({
@@ -74,9 +75,9 @@ Item {
           fork: (key, notify) => engine.fork(key, notify),
           retry: (key, notify) => engine.retryUpdate(key, notify),
           rename: (key, commit, name, notify) => engine.setVersionName(key, commit, name, notify),
-          restore: (key, commit, notify) => engine.revertTo(key, commit, notify),
-          clear: (key, notify) => engine.unfork(key, notify).then(result => {
-            if (result.ok)
+          restore: (key, commit, notify) => engine.restoreLibraryVersion(key, commit, notify),
+          clear: (key, notify) => engine.clearLibraryVersions(key, notify).then(result => {
+            if (result.ok && !engine.knownFiles.some(item => item.key === key))
               root.editorWindow?.libraryCleared(key);
             return result;
           })

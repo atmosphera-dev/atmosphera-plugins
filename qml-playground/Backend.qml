@@ -35,6 +35,8 @@ Item {
   readonly property var editorShare: _workspace.editorShare ?? null
   property var _knownFiles: []
   readonly property var knownFiles: _knownFiles.map(FileItems.fileItem).filter(Boolean)
+  property var _fileHistory: new Set()
+  readonly property var versionedFiles: FileItems.filesWithHistory(knownFiles, _fileHistory)
   readonly property var _fileQueue: new Map()
   readonly property var _fileDraftWrites: new Map()
   property var _alerts: ({})
@@ -159,7 +161,9 @@ Item {
     _selection = selection;
     _repository = Repository.open(_run, _fs, pluginApi.dataDir);
     _repository.init().then(() => Promise.all(Object.keys(selection).filter(_eligible).map(key =>
-      root._operation(key, repo => root._restore(key, repo), true)))).then(() => {
+      root._operation(key, repo => root._restore(key, repo), true)))).then(() =>
+        FileItems.loadHistoryKeys(root.knownFiles, key => root._repository.forFile(key).head())).then(keys => {
+      root._fileHistory = keys;
       root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys(), root._knownFiles);
       if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
         root._persist();
@@ -244,7 +248,8 @@ Item {
     return root.resolvedPlacement(item.path).then(placement => {
       if (placement.kind === "plugin") {
         const plugin = Registry.getPluginManifest(placement.key)?.name || placement.key;
-        throw new Error(root._tr("errors.file-points-into-plugin", {file: item.name, plugin}));
+        const message = root._tr("errors.file-points-into-plugin", {file: item.name, plugin});
+        throw Object.assign(new Error(message), {libraryMessage: message});
       }
       return placement.realPath;
     });
@@ -264,6 +269,7 @@ Item {
           root._persist();
         }
         root.setWorkspaceKeys(root.workspaceKeys.concat(item.key));
+        root._fileHistory = FileItems.setHistory(root._fileHistory, item.key, true);
         root.historyChanged(item.key);
         return {item};
       });
@@ -282,7 +288,7 @@ Item {
     const previous = _fileQueue.get(key) ?? Promise.resolve();
     const result = previous.then(() => action(FileDrafts.open(root._fs, root.pluginApi.dataDir, item,
       () => root._externalPath(item)), root._repository.forFile(key), item))
-      .then(value => ({ok: true, value}), error => ({ok: false, error: error.message}));
+      .then(value => ({ok: true, value}), error => ({ok: false, error: error.message, libraryMessage: error.libraryMessage}));
     _fileQueue.set(key, result);
     return result.then(receipt => {
       if (root._fileQueue.get(key) === result)
@@ -687,6 +693,9 @@ Item {
   function conflict(key) { return _gitConflict(key) || _draftAlerts[key] || null; }
 
   function libraryStatus(key) {
+    if (_fileItem(key))
+      return {forked: _fileHistory.has(key), serving: true, enabled: true, busy: false,
+        cleanup: false, paused: false, conflict: null};
     const selected = _selection[key];
     return {forked: !!selected, serving: !!selected && _serves(key, selected),
       enabled: Registry.isPluginEnabled(key), busy: !!busyPlugins[key],
@@ -1311,13 +1320,17 @@ Item {
 
   function applyFile(key) {
     return _operateFile(key, (store, repo, item) => store.apply(repo, content => root._writeUserFile(item, content)))
-      .then(result => root._finishFileVersionChange(key, result));
+      .then(result => root._finishFileVersionChange(key, result, true));
   }
 
-  function _finishFileVersionChange(key, result) {
+  function _finishFileVersionChange(key, result, present, reread = false) {
     if (result.ok) {
+      if (present !== undefined)
+        _fileHistory = FileItems.setHistory(_fileHistory, key, present);
       historyChanged(key);
       draftChanged(key);
+      if (reread)
+        draftReconciled(key, [_fileItem(key).name]);
     }
     return result;
   }
@@ -1327,7 +1340,20 @@ Item {
       if (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))
         throw new Error(root._tr("errors.invalid-revision"));
       return repo.revert(commit, content => root._writeUserFile(item, content));
-    }).then(result => root._finishFileVersionChange(key, result));
+    }).then(result => root._finishFileVersionChange(key, result, true, true));
+  }
+
+  function forgetFileVersions(key) {
+    return _operateFile(key, (store, repo) => repo.forget())
+      .then(result => root._finishFileVersionChange(key, result, false, true));
+  }
+
+  function restoreLibraryVersion(key, commit, notify) {
+    return _fileItem(key) ? restoreFileVersion(key, commit) : revertTo(key, commit, notify);
+  }
+
+  function clearLibraryVersions(key, notify) {
+    return _fileItem(key) ? forgetFileVersions(key) : unfork(key, notify);
   }
   function setVersionName(key, commit, name, notify) {
     if (_fileItem(key))

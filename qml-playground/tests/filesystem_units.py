@@ -34,6 +34,21 @@ class FilesystemTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def test_forget_file_versions_drops_only_history_and_draft(self):
+        file = self.root / "Gauge.qml"
+        file.write_bytes(b"current\r\n")
+        slot = self.root / "data" / "files" / "file:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        history = slot / "history"
+        history.mkdir(parents=True)
+        (history / "HEAD").write_text("ref: refs/heads/versions\n")
+        (slot / "draft").write_text('{"changes": {"Gauge.qml": "draft"}}')
+        (slot / "sequence").write_text("4")
+        for _ in range(2):
+            result = self.fs("forget-file-versions", slot)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(list(slot.iterdir()), [slot / "sequence"])
+            self.assertEqual(file.read_bytes(), b"current\r\n")
+
     def test_write_user_file_replaces_regular_file_with_exact_bytes(self):
         path = self.root / "Gauge.qml"
         path.write_bytes(b"old")

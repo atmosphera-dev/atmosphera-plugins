@@ -229,6 +229,17 @@ def clear_sidecar(path):
         sync_dir(path.parent)
 
 
+def forget_file_versions(slot):
+    history = slot / "history"
+    clear_sidecar(slot / "draft")
+    try:
+        shutil.rmtree(history)
+    except FileNotFoundError:
+        pass
+    else:
+        sync_dir(slot)
+
+
 def main(op, folder, rel=""):
     root = Path(folder)
     if op == "mkdir":
@@ -276,6 +287,8 @@ def main(op, folder, rel=""):
         write_sidecar(root, json.load(sys.stdin))
     elif op == "clear-sidecar":
         clear_sidecar(root)
+    elif op == "forget-file-versions":
+        forget_file_versions(root)
     else:
         raise ValueError("Unknown filesystem operation")
 

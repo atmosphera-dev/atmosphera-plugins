@@ -292,7 +292,11 @@ function open(run, fs, data) {
       });
     }
 
-    return {head, create, save, revert, history, setVersionName};
+    function forget() {
+      return fs(["forget-file-versions", folder]);
+    }
+
+    return {head, create, save, revert, history, setVersionName, forget};
   }
 
   function forPlugin(key) {
