@@ -10,6 +10,7 @@ QtObject {
   readonly property var wallpaper: root.pluginApi.wallpaper
   required property string screenName
   required property bool active
+  readonly property string appearance: root.wallpaper?.favoriteAppearance ?? ""
 
   property var indexResult: ({state: "loading", pictures: []})
   property var notice: null
@@ -93,35 +94,37 @@ QtObject {
     if (!root.active || root.busy || !root.screenName)
       return;
     const life = root._lifetime;
-    const intent = {picture: picture, star: star, cancelled: false};
+    const intent = {picture: picture, star: star, screenName: root.screenName, appearance: root.appearance};
     root._intent = intent;
     root.notice = {state: "downloading", title: picture.title};
     root.wallpaper.download(root.baseUrl + picture.file, picture.fileName, function (receipt) {
-      if (life.alive && root._intent === intent)
+      if (life.alive && root.ownsIntent(intent))
         root.downloadFinished(intent, receipt);
     }, picture.sha256);
   }
 
+  function ownsIntent(intent): bool {
+    return root._intent === intent && root.active && intent.screenName === root.screenName && intent.appearance === root.appearance;
+  }
+
   function downloadFinished(intent, receipt) {
-    if (intent.cancelled) {
-      root.finishIntent(null);
-      return;
-    }
     const download = Catalog.downloadResult(receipt, intent.picture);
     if (!download.path) {
       root.finishIntent(download.notice);
       return;
     }
     root.rememberDownload(intent.picture, download.path);
+    if (!root.ownsIntent(intent))
+      return;
     if (intent.star) {
       const accepted = root.wallpaper.setFavorite(download.path, true);
       root.finishIntent(accepted ? null : {state: "favoriteFailed"});
       return;
     }
     const life = root._lifetime;
-    root.wallpaper.request(download.path, undefined, function (receipt) {
-      if (life.alive && root._intent === intent)
-        root.finishIntent(receipt.ok || intent.cancelled ? null : {state: "applyFailed"});
+    root.wallpaper.request(download.path, {slot: intent.appearance}, function (receipt) {
+      if (life.alive && root.ownsIntent(intent))
+        root.finishIntent(receipt.ok ? null : {state: "applyFailed"});
     });
   }
 
@@ -131,14 +134,13 @@ QtObject {
   }
 
   function cancelIntent() {
-    if (root._intent) {
-      root._intent.cancelled = true;
-      root.notice = null;
-    }
+    if (root._intent)
+      root.finishIntent(null);
   }
 
   onActiveChanged: if (!active) root.cancelIntent()
   onScreenNameChanged: root.cancelIntent()
+  onAppearanceChanged: root.cancelIntent()
   Component.onCompleted: {
     root.refreshFavorites();
     root.load();
