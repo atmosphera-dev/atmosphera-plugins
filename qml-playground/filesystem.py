@@ -68,6 +68,38 @@ def replace(path, text, durable=False):
         Path(temp).unlink(missing_ok=True)
 
 
+def write_user_file(path, content):
+    target = Path(path).resolve()
+    parent = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            info = os.stat(target.name or ".", dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError:
+            info = None
+        if info is not None and not stat.S_ISREG(info.st_mode):
+            raise ValueError("Expected a regular file")
+
+        sibling = "." + target.name + ".playground-tmp"
+        # An existing sibling is not ours to write or remove.
+        fd = os.open(sibling, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
+        renamed = False
+        try:
+            with os.fdopen(fd, "wb") as output:
+                if info is not None:
+                    os.fchmod(output.fileno(), stat.S_IMODE(info.st_mode))
+                output.write(content)
+                output.flush()
+                os.fsync(output.fileno())
+            os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
+            renamed = True
+            os.fsync(parent)
+        finally:
+            if not renamed:
+                os.unlink(sibling, dir_fd=parent)
+    finally:
+        os.close(parent)
+
+
 def read_text(root, rel, optional=False):
     path = edit_path(root, rel)
     if regular_or_missing(path) is None:
@@ -212,6 +244,8 @@ def main(op, folder, rel=""):
             shutil.rmtree(root)
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
+    elif op == "write-user-file":
+        write_user_file(root, json.load(sys.stdin).encode("utf-8"))
     elif op == "overlay":
         overlay(root, json.load(sys.stdin))
     elif op == "read-sidecar":
