@@ -22,7 +22,7 @@ Rectangle {
   required property var previewCurrent
   required property var previewInputs
   required property string outputName
-  required property string configuredBarEdge
+  required property var barPlacement
   required property var inspectionData
   required property var openedFile
   property string highlightLocation: ""
@@ -47,7 +47,7 @@ Rectangle {
   color: theme.mSurfaceVariant
 
   function laneMetrics(edge) {
-    return PreviewInputs.laneMetrics(theme, outputName, edge, configuredBarEdge);
+    return PreviewInputs.laneMetrics(theme, outputName, edge, barPlacement?.edge ?? "");
   }
 
   function lanes() {
@@ -251,6 +251,7 @@ Rectangle {
       surfaceOwner: root
       ringOutset: centerPlacement.ringOutset
       barMetrics: root.barMetrics[edge] ?? null
+      barPlacement: root.barPlacement
       workArea: Qt.rect(0, 0, centerLane.width, centerLane.height)
       movementPlane: bar ? null : centerLane
       savedPosition: root.savedPositions?.[hostId] ?? null
