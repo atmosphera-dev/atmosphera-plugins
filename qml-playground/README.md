@@ -59,6 +59,11 @@ Ltd., GFDL 1.3 (see GFDL-1.3.txt).
 Use **Undo** and **Redo** in the editor toolbar. Each open file keeps its own
 edit history when you switch tabs.
 
+Built-in QML, JavaScript and JSON source colours follow the shell theme. Use the
+toolbar's colour scheme menu to switch between **Rich** (default),
+**Balanced** and **Simple**. The Playground remembers your choice. Other
+files and the conflict editor display plain text.
+
 Hover over an object in QML source to outline its visible instances in the
 preview. When you use the keyboard, the text cursor chooses the object instead.
 

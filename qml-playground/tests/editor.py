@@ -817,7 +817,7 @@ def run(args):
         return
     if args.case == "syntax":
         require("org.kde.syntaxhighlighting" not in log.read_text(), "optional import leaked into shell diagnostics")
-        check_syntax_colors(args.syntax_plain, json.loads((profile / "syntax.json").read_text()))
+        check_syntax_colors(args.syntax_reference, json.loads((profile / "syntax.json").read_text()))
     if recovery:
         recover_after_join(first_pid, recovery)
     if args.case in ("files", "apply") and args.expect == "green" and not args.files_raw:
@@ -2027,20 +2027,17 @@ def check_syntax(call, probe_json, win, capture, profile, owner):
     print("PASS syntax editing: native edit and undo, gutter and installed source unchanged")
 
 
-def check_syntax_colors(plain_path, result):
+def check_syntax_colors(reference_path, result):
     def separated(first, second):
         return max(abs(a - b) for a, b in zip(first, second)) > 20
 
-    if plain_path is None:
-        require(not separated(*result["colors"]), f"plain editor has unlike token colors: {result}")
-        return
-    plain = json.loads(plain_path.read_text())
-    require(plain["tokens"] == result["tokens"] and plain["boxes"] == result["boxes"],
-            f"paired capture moved editor geometry: plain={plain}, present={result}")
     colors = result["colors"]
-    require(separated(*colors) and all(separated(color, other) for color, other in zip(colors, plain["colors"])),
-            f"M9_SYNTAX_COLORS_MISSING: keyword and string did not acquire separate glyph colors: plain={plain['colors']}, present={colors}")
-    print(f"PASS syntax colors: keyword and string differ from plain at unchanged geometry: {colors}")
+    require(separated(*colors), f"M9_SYNTAX_COLORS_MISSING: keyword and string have similar ink: {colors}")
+    print(f"PASS built-in syntax colors: keyword and string differ: {colors}")
+    if reference_path is not None:
+        reference = json.loads(reference_path.read_text())
+        require(reference == result, f"mask changed rendered ink or geometry: unmasked={reference}, masked={result}")
+        print("PASS masked syntax colors: same ink and geometry with the KDE module hidden")
 
 
 def require_separate_clock_profiles(parser, args):
@@ -2078,7 +2075,7 @@ def build_parser():
     parser.add_argument("--files-raw", action="store_true", help="measure Files/Apply visuals but gate only existing functional behavior")
     parser.add_argument("--diagnostic-input", choices=("both", "keyboard", "pointer"), default="both",
                         help="isolate cross-file diagnostics input without skipping the same-file pointer check")
-    parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
+    parser.add_argument("--syntax-reference", type=Path, help="syntax.json from the unmasked built-in renderer run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     return parser
 
@@ -2105,6 +2102,8 @@ def main():
         parser.error("warning and diagnostics checks require an examples run with Weather and no --example-record")
     if args.case == "syntax" and (not args.capture or args.expect != "green"):
         parser.error("--case syntax requires --capture and --expect green")
+    if args.syntax_reference is not None and (args.case != "syntax" or args.syntax_mask is None):
+        parser.error("--syntax-reference requires a masked syntax run")
     if args.expect == "no-library" and args.case != "window":
         parser.error("no-library requires --case window")
     if (args.expect == "no-files" and args.case != "files") or (args.case == "files" and args.expect not in ("no-files", "green")):
@@ -2118,8 +2117,9 @@ def main():
     require(args.output.is_relative_to(ROOT / "runs"), "output must be in the guest runs directory")
     if args.syntax_mask is not None:
         args.syntax_mask = args.syntax_mask.resolve(strict=True)
-        require((args.case == "syntax" or (args.case == "examples" and args.example_diagnostics))
-                and args.syntax_plain is None and args.syntax_mask.is_relative_to(ROOT / "tmp")
+        require((args.case == "syntax" or (args.case == "examples" and (args.example_diagnostics or
+                (args.example == "clock" and args.example_seed and args.expect == "green"))))
+                and args.syntax_mask.is_relative_to(ROOT / "tmp")
                 and args.syntax_mask.is_dir() and not any(args.syntax_mask.iterdir()), "invalid syntax module mask")
     args.output.mkdir(mode=0o700)
     run(args)
