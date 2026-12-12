@@ -1,0 +1,35 @@
+import QtQuick
+import QtTest
+import "../FileItems.js" as FileItems
+
+TestCase {
+  name: "PlaygroundFileItems"
+
+  function test_fileKey() {
+    const first = "/home/tester/Code/desk/Gauge.qml";
+    const second = "/home/tester/Code/sketches/Gauge.qml";
+    verify(/^file:[0-9a-f]{32}$/.test(FileItems.fileKey(first)));
+    compare(FileItems.fileKey(first), FileItems.fileKey(first));
+    verify(FileItems.fileKey(first) !== FileItems.fileKey(second));
+  }
+
+  function test_fileItem() {
+    const path = "/home/tester/Code/desk/Rain #1.qml";
+    compare(FileItems.fileItem(path), {key: FileItems.fileKey(path), kind: "file", name: "Rain #1.qml",
+      folder: "/home/tester/Code/desk", path});
+    compare(FileItems.fileItem("/Gauge.qml").folder, "/");
+    compare(FileItems.fileItem("Gauge.qml"), null);
+    compare(FileItems.fileItem("/Gauge.js"), null);
+    compare(FileItems.fileItem(null), null);
+  }
+
+  function test_pillLabel() {
+    const desk = FileItems.fileItem("/home/tester/desk/Gauge.qml");
+    const sketches = FileItems.fileItem("/home/tester/sketches/Gauge.qml");
+    const plugin = {pluginId: "source:gauge", name: "Gauge.qml"};
+    compare(FileItems.pillLabel(desk, [desk, plugin]), "Gauge.qml");
+    compare(FileItems.pillLabel(desk, [desk, sketches, plugin]), "Gauge.qml - desk");
+    compare(FileItems.pillLabel(sketches, [desk, sketches, plugin]), "Gauge.qml - sketches");
+    compare(FileItems.pillLabel(plugin, [desk, sketches, plugin]), "Gauge.qml");
+  }
+}

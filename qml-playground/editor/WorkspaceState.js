@@ -1,6 +1,7 @@
 // The manifest part order is shared with preview requests, not inferred from
 // which plugin's asynchronous draft read happened to finish first.
 .import "../Preview.js" as Preview
+.import "../FileItems.js" as FileItems
 
 function dotPoints(width, height, spacing) {
   const points = [];
@@ -47,13 +48,19 @@ function positionFromState(entry, workArea) {
   return validPosition(entry) ? Qt.point(entry.x * workArea.width, entry.y * workArea.height) : null;
 }
 
-function prunePositions(map, keys) {
+function knownFileKeys(paths) {
+  return new Set((Array.isArray(paths) ? paths : []).map(FileItems.fileItem).filter(Boolean).map(item => item.key));
+}
+
+function prunePositions(map, keys, knownFiles) {
   const wanted = new Set(keys);
+  const files = knownFileKeys(knownFiles);
   const kept = {};
   for (const [id, entry] of Object.entries(map || {})) {
     const [key, role, edge] = id.split("/");
-    if (wanted.has(key) && !edge && id === key + "/" + role
-        && ["panel", "desktopWidget", "controlCenterWidget"].includes(role) && validPosition(entry))
+    const allowed = key.startsWith("file:") ? files.has(key) && role === "desktopWidget"
+      : wanted.has(key) && ["panel", "desktopWidget", "controlCenterWidget"].includes(role);
+    if (allowed && !edge && id === key + "/" + role && validPosition(entry))
       kept[id] = {x: entry.x, y: entry.y};
   }
   return kept;
@@ -70,10 +77,12 @@ function editorWidth(rowWidth, share, scale) {
   return Math.min(maximum, Math.max(360 * scale, preferred));
 }
 
-function reconcile(state, installedKeys) {
+function reconcile(state, installedKeys, knownFiles) {
   const installed = new Set(installedKeys);
-  const keys = Array.from(new Set(Array.isArray(state?.keys) ? state.keys : [])).filter(key => installed.has(key));
-  const next = {keys, positions: prunePositions(state?.positions, keys)};
+  const files = knownFileKeys(knownFiles);
+  const keys = Array.from(new Set(Array.isArray(state?.keys) ? state.keys : [])).filter(key =>
+    typeof key === "string" && (key.startsWith("file:") ? files.has(key) : installed.has(key)));
+  const next = {keys, positions: prunePositions(state?.positions, keys, knownFiles)};
   if (validEditorShare(state?.editorShare))
     next.editorShare = state.editorShare;
   return next;
