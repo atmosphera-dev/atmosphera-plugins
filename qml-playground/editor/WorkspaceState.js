@@ -2,6 +2,16 @@
 // which plugin's asynchronous draft read happened to finish first.
 .import "../Preview.js" as Preview
 
+function dotPoints(width, height, spacing) {
+  const points = [];
+  if (!(spacing > 0))
+    return points;
+  for (let y = spacing / 2; y < height; y += spacing)
+    for (let x = spacing / 2; x < width; x += spacing)
+      points.push(Qt.point(x, y));
+  return points;
+}
+
 function seatOrder(selection, islands) {
   const ordered = [];
   for (const key of selection) {

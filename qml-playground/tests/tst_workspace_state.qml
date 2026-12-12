@@ -5,6 +5,17 @@ import "../editor/WorkspaceState.js" as WorkspaceState
 TestCase {
   name: "PlaygroundWorkspaceState"
 
+  function test_dotPoints() {
+    const points = WorkspaceState.dotPoints(87, 64, 24);
+    compare(points.length, 12);
+    compare(points[0], Qt.point(12, 12));
+    compare(points[points.length - 1], Qt.point(84, 60));
+    verify(points.every(point => point.x >= 0 && point.x < 87 && point.y >= 0 && point.y < 64));
+    compare(WorkspaceState.dotPoints(36, 36, 24), [Qt.point(12, 12)]);
+    compare(WorkspaceState.dotPoints(0, 72, 24), []);
+    compare(WorkspaceState.dotPoints(72, 72, 0), []);
+  }
+
   function test_seatsFollowSelectionNotDraftReadiness() {
     const first = "id:zebra";
     const second = "id:amber";

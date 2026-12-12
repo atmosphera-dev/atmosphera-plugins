@@ -317,6 +317,30 @@ Rectangle {
           }
         }
 
+        Canvas {
+          id: dots
+          objectName: "playgroundCanvasDots"
+          anchors.fill: parent
+          readonly property real uiScale: root.uiScale
+          readonly property color dotColor: Qt.alpha(root.theme.mOnSurface, 0.14)
+
+          onWidthChanged: requestPaint()
+          onHeightChanged: requestPaint()
+          onUiScaleChanged: requestPaint()
+          onDotColorChanged: requestPaint()
+          onPaint: {
+            const ctx = getContext("2d");
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = dotColor;
+            ctx.beginPath();
+            for (const point of WorkspaceState.dotPoints(width, height, 24 * uiScale)) {
+              ctx.moveTo(point.x + uiScale, point.y);
+              ctx.arc(point.x, point.y, uiScale, 0, 2 * Math.PI);
+            }
+            ctx.fill();
+          }
+        }
+
         // Reserve the line even when empty. Neither the message length nor
         // its presence participates in the preview lanes' geometry.
         Item {
