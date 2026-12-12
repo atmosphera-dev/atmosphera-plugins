@@ -23,7 +23,7 @@
       "author": "Atmosphera",
       "description": "Spatial overview map of niri windows and workspaces. Click tiles to focus, click rows to switch, or drag a window to move it.",
       "license": "GPL-3.0",
-      "version": "1.0.33",
+      "version": "1.0.34",
       "tags": [
         "Panel",
         "Niri",
@@ -31,8 +31,8 @@
       ],
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "lastUpdated": "2026-12-06",
-      "minAtmospheraVersion": "0.14.0"
+      "lastUpdated": "2026-12-11",
+      "minAtmospheraVersion": "0.15.1"
     },
     {
       "id": "2-in-1-tools",
@@ -2127,7 +2127,7 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.79",
+      "version": "1.0.80",
       "tags": ["Panel", "Development"],
       "lastUpdated": "2026-12-11",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
