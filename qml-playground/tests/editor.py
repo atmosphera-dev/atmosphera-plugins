@@ -2046,7 +2046,7 @@ def require_separate_clock_profiles(parser, args):
                      "run them as separate invocations: " + " ".join(flags))
 
 
-def main():
+def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
@@ -2071,6 +2071,11 @@ def main():
                         help="isolate cross-file diagnostics input without skipping the same-file pointer check")
     parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
+    return parser
+
+
+def main():
+    parser = build_parser()
     args = parser.parse_args()
     require_separate_clock_profiles(parser, args)
     if args.case == "window-controls" and args.expect != "green":

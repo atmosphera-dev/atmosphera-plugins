@@ -15,6 +15,8 @@ FocusScope {
   property Item contentItem
   property Item background
   signal clicked()
+  signal rightClicked()
+  property bool contextMenuEnabled: false
 
   activeFocusOnTab: true
   Accessible.role: Accessible.Button
@@ -49,7 +51,17 @@ FocusScope {
     id: pointer
     anchors.fill: parent
     hoverEnabled: true
-    onPressed: root.forceActiveFocus(Qt.MouseFocusReason)
-    onClicked: root.clicked()
+    cursorShape: Qt.PointingHandCursor
+    acceptedButtons: root.contextMenuEnabled ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+    onPressed: mouse => {
+      if (mouse.button === Qt.LeftButton)
+        root.forceActiveFocus(Qt.MouseFocusReason);
+    }
+    onClicked: mouse => {
+      if (mouse.button === Qt.RightButton)
+        root.rightClicked();
+      else
+        root.clicked();
+    }
   }
 }
