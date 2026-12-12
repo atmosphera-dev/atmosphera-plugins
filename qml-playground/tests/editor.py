@@ -49,6 +49,16 @@ def until(check, what):
     raise AssertionError(what)
 
 
+def ensure_settings_fullscreen(win, action, call):
+    def fullscreen():
+        return call("m9Examples", "settingsFullscreen") == "true"
+
+    if not fullscreen():
+        action("fullscreen-window", win)
+        until(fullscreen, "bar Settings did not go fullscreen")
+    return win
+
+
 def workspace_fixture(folder, manifest, clock):
     entries = manifest["entryPoints"]
     entries["barWidget"] = "EdgePiece.qml"
@@ -518,8 +528,7 @@ def run(args):
     def fullscreen_settings():
         win = until(lambda: next((row["id"] for row in windows("Atmosphera") if row["is_focused"]), None),
                     "no focused Settings window")
-        action("fullscreen-window", win)
-        return win
+        return ensure_settings_fullscreen(win, action, call)
 
     def recover_after_join(first_pid, recovery):
         key, file, expected, journal, contents, originals, before = recovery
