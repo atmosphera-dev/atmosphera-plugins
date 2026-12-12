@@ -90,10 +90,10 @@ FloatingWindow {
     if (_fileRequest !== request)
       return;
     _fileRequest = null;
-    if (result.ok && !result.value?.plugin)
+    if (result.ok && !result.value?.offer)
       closePicker();
     else
-      _fileOffer = {item: request.item, plugin: result.value?.plugin, error: !result.ok};
+      _fileOffer = {item: request.item, offer: result.value?.offer, error: !result.ok};
   }
 
   Dialogs.FileDialog {
@@ -154,21 +154,23 @@ FloatingWindow {
         PickerRow {
           Layout.fillWidth: true
           visible: !!root.requestOpenFile
-          name: root._fileOffer?.plugin
-            ? root.tr("editor.file-part-of-plugin", {file: root._fileOffer.item.name, plugin: root._fileOffer.plugin.name})
-            : root.tr("editor.open-qml")
-          description: root._fileOffer?.error ? root.tr("editor.source-unavailable")
-            : root._fileOffer ? "" : root.tr("editor.open-qml-detail")
+          name: root.tr("editor.open-qml")
+          description: root._fileOffer?.error ? root.tr("editor.source-unavailable") : root.tr("editor.open-qml-detail")
           iconName: "folder-open"
-          actionLabel: root._fileOffer?.plugin
-            ? root.tr("editor.add-named-plugin", {plugin: root._fileOffer.plugin.name}) : root.tr("editor.choose-file")
+          actionLabel: root.tr("editor.choose-file")
           actionEnabled: !root._fileRequest
-          onChosen: {
-            if (root._fileOffer?.plugin)
-              root.choose(root._fileOffer.plugin);
-            else
-              fileDialog.open();
-          }
+          onChosen: fileDialog.open()
+        }
+
+        PickerRow {
+          readonly property var offer: root._fileOffer?.offer
+          Layout.fillWidth: true
+          visible: !!offer
+          name: offer ? root.tr(offer.plugin ? "editor.file-part-of-plugin" : "editor.file-part-of-unaddable-plugin",
+            {file: root._fileOffer.item.name, plugin: offer.name}) : ""
+          iconName: "apps"
+          actionLabel: offer?.plugin ? root.tr("editor.add-named-plugin", {plugin: offer.name}) : ""
+          onChosen: root.choose(offer.plugin)
         }
 
         SectionLabel {
@@ -319,6 +321,7 @@ FloatingWindow {
           NButton {
             objectName: "playgroundChoose"
             text: tile.actionLabel
+            visible: text !== ""
             enabled: tile.actionEnabled
             keyboardAccessible: true
             onClicked: tile.chosen()

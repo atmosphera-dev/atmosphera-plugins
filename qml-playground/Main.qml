@@ -31,11 +31,14 @@ Item {
         return root.pluginApi.tr(key, args || {});
       }
       installedPlugins: () => engine.editorPlugins()
+      knownFiles: engine.knownFiles
+      requestOpenFile: item => engine.openFileItem(item)
       workspaceReady: engine.ready
       workspaceKeys: engine.workspaceKeys
       workspacePositions: engine.workspacePositions
       editorShare: engine.editorShare
       setWorkspaceKeys: keys => engine.setWorkspaceKeys(keys)
+      clearWorkspace: () => engine.resetWorkspace()
       rememberPosition: (id, point, area) => engine.rememberWorkspacePosition(id, point, area)
       rememberEditorShare: share => engine.rememberEditorShare(share)
       previewEntries: key => engine.previewEntries(key)

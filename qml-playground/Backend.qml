@@ -6,6 +6,8 @@ import "Preview.js" as Preview
 import "PreviewInputs.js" as PreviewInputs
 import "EditorFiles.js" as EditorFiles
 import "DraftWriteQueue.js" as DraftWriteQueue
+import "FileItems.js" as FileItems
+import "FileDrafts.js" as FileDrafts
 import "editor/LibraryFeedback.js" as LibraryFeedback
 import "editor/WorkspaceState.js" as WorkspaceState
 
@@ -31,6 +33,9 @@ Item {
   readonly property var workspaceKeys: _workspace.keys
   readonly property var workspacePositions: _workspace.positions
   readonly property var editorShare: _workspace.editorShare ?? null
+  property var _knownFiles: []
+  readonly property var knownFiles: _knownFiles.map(FileItems.fileItem).filter(Boolean)
+  readonly property var _fileQueue: new Map()
   property var _alerts: ({})
   property var _draftAlerts: ({})
   property int _draftConflictSequence: 0
@@ -142,7 +147,8 @@ Item {
       return;
     }
     const state = pluginApi.state || {};
-    _workspace = WorkspaceState.reconcile(state._workspace, _editorKeys());
+    _knownFiles = Array.from(new Set((Array.isArray(state._knownFiles) ? state._knownFiles : []).filter(FileItems.fileItem)));
+    _workspace = WorkspaceState.reconcile(state._workspace, _editorKeys(), _knownFiles);
     _upstream = Object.assign({}, state._upstream);
     const selection = {};
     for (const key of Object.keys(state)) {
@@ -153,7 +159,7 @@ Item {
     _repository = Repository.open(_run, _fs, pluginApi.dataDir);
     _repository.init().then(() => Promise.all(Object.keys(selection).filter(_eligible).map(key =>
       root._operation(key, repo => root._restore(key, repo), true)))).then(() => {
-      root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys());
+      root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys(), root._knownFiles);
       if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
         root._persist();
       root.ready = true;
@@ -171,7 +177,7 @@ Item {
   }
 
   function _persist() {
-    pluginApi.state = Object.assign({}, _selection, {_upstream, _workspace});
+    pluginApi.state = Object.assign({}, _selection, {_upstream, _workspace, _knownFiles});
     pluginApi.saveState();
   }
 
@@ -182,7 +188,7 @@ Item {
   function setWorkspaceKeys(keys) {
     if (!ready)
       return false;
-    const next = WorkspaceState.reconcile(Object.assign({}, _workspace, {keys}), _editorKeys());
+    const next = WorkspaceState.reconcile(Object.assign({}, _workspace, {keys}), _editorKeys(), _knownFiles);
     if (next.keys.length === workspaceKeys.length && next.keys.every((key, index) => key === workspaceKeys[index]))
       return false;
     _workspace = next;
@@ -193,7 +199,7 @@ Item {
   function rememberWorkspacePosition(id, point, workArea) {
     if (!ready)
       return;
-    const next = WorkspaceState.prunePositions(WorkspaceState.positionsToState({[id]: point}, workArea), workspaceKeys);
+    const next = WorkspaceState.prunePositions(WorkspaceState.positionsToState({[id]: point}, workArea), workspaceKeys, _knownFiles);
     if (!next[id])
       return;
     _workspace = Object.assign({}, _workspace, {positions: Object.assign({}, workspacePositions, next)});
@@ -210,6 +216,55 @@ Item {
       next.editorShare = share;
     _workspace = next;
     _persist();
+  }
+
+  function resetWorkspace() {
+    if (!ready)
+      return;
+    _workspace = Object.assign({}, _workspace, {keys: [], positions: {}});
+    _persist();
+  }
+
+  function _fileItem(key) {
+    return knownFiles.find(item => item.key === key);
+  }
+
+  function openFileItem(item) {
+    const installed = Registry.getAllInstalledPluginIds().map(pluginId => ({pluginId,
+      name: Registry.getPluginManifest(pluginId)?.name || pluginId,
+      directory: Registry.getInstalledPluginDir(pluginId)}));
+    const offer = FileItems.installedOffer(item.path, installed, editorPlugins());
+    return offer ? Promise.resolve({ok: true, value: {offer}}) : rememberFile(item.path);
+  }
+
+  function rememberFile(path) {
+    const item = FileItems.fileItem(path);
+    if (!ready || !item)
+      return Promise.resolve({ok: false});
+    const store = FileDrafts.open(_fs, pluginApi.dataDir, item);
+    return store.recover().then(store.text).then(() => {
+      if (!_knownFiles.includes(path)) {
+        _knownFiles = _knownFiles.concat(path);
+        _persist();
+      }
+      setWorkspaceKeys(workspaceKeys.concat(item.key));
+      return {ok: true, value: {item}};
+    }, error => ({ok: false, error: error.message}));
+  }
+
+  function _operateFile(key, action) {
+    const item = _fileItem(key);
+    if (!item || !ready || _stopping)
+      return Promise.resolve({ok: false, error: _tr("errors.unavailable")});
+    const previous = _fileQueue.get(key) ?? Promise.resolve();
+    const result = previous.then(() => action(FileDrafts.open(root._fs, root.pluginApi.dataDir, item), item))
+      .then(value => ({ok: true, value}), error => ({ok: false, error: error.message}));
+    _fileQueue.set(key, result);
+    return result.then(receipt => {
+      if (root._fileQueue.get(key) === result)
+        root._fileQueue.delete(key);
+      return receipt;
+    });
   }
 
   function _setSelection(key, path, meta) {
@@ -648,7 +703,7 @@ Item {
   }
 
   function appliedDirectory(key) {
-    return _selection[key] || Registry.getInstalledPluginDir(key);
+    return _fileItem(key)?.folder || _selection[key] || Registry.getInstalledPluginDir(key);
   }
 
   function _inspectPreviewRevision(directory, entry, excluded, generation) {
@@ -673,10 +728,16 @@ Item {
   }
 
   function previewEntries(key) {
+    const item = _fileItem(key);
+    if (item)
+      return {desktopWidget: item.name};
     return Object.assign({}, Registry.getPluginManifest(key)?.entryPoints);
   }
 
   function previewCurrent(key, staged) {
+    const item = _fileItem(key);
+    if (item)
+      return staged.directory === item.folder && staged.declaration === Preview.declaration(previewEntries(key));
     return _eligible(key) && staged.directory === appliedDirectory(key)
       && staged.declaration === Preview.declaration(previewEntries(key));
   }
@@ -782,6 +843,8 @@ Item {
   // Capture and inspect a private generation in the same per-plugin queue as
   // writes. Only this frozen root can be handed to the island hosts.
   function stageIslandPreview(key) {
+    if (_fileItem(key))
+      return _operateFile(key, root._stageFilePreview);
     return _operation(key, repo => {
       const entries = root.previewEntries(key);
       const directory = root.appliedDirectory(key);
@@ -810,6 +873,22 @@ Item {
         });
       });
     }, false, true, undefined, true);
+  }
+
+  function _stageFilePreview(store, item) {
+    const generation = ++_previewSequence;
+    const declaration = Preview.declaration(previewEntries(item.key));
+    return store.recover().then(draft => store.stage(draft).then(revision => {
+      const release = root._previewRelease(() => root._fs(["remove-preview", revision]));
+      return root._inspectPreviewRevision(revision, item.name, [], generation)
+        .catch(() => ({admitted: false, reason: "unknown", file: item.name, generation}))
+        .then(receipt => {
+          const admissions = {desktopWidget: receipt};
+          return root._markIslandSources(revision, admissions).then(inspection => ({root: revision, release,
+            directory: item.folder, generation, declaration, admissions, fileItem: true, columns: inspection.columns,
+            sources: inspection.sources, draft: draft ? {id: draft.id, generation: draft.generation} : null}));
+        }).catch(error => release().then(() => { throw error; }));
+    }));
   }
 
   // Inspect only. These receipts intentionally do not confer a mountable
@@ -864,6 +943,13 @@ Item {
   }
 
   function readFile(key, rel) {
+    const item = _fileItem(key);
+    if (item)
+      return _operateFile(key, store => {
+        if (item.name !== rel)
+          throw new Error(root._tr("errors.unavailable"));
+        return store.recover().then(store.text);
+      });
     return _operation(key, repo => root._recoverDraft(key, repo).then(draft => {
       if (Object.prototype.hasOwnProperty.call(draft?.changes || {}, rel)) {
         if (draft.changes[rel] === null)
@@ -908,6 +994,8 @@ Item {
   }
 
   function recoverDraft(key) {
+    if (_fileItem(key))
+      return _operateFile(key, store => store.recover());
     return _operation(key, repo => root._recoverDraft(key, repo), false, true, undefined, true);
   }
 
@@ -1008,7 +1096,16 @@ Item {
     });
   }
 
-  function recordDraft(key, rel, text) { return _changeDraft(key, rel, text, "edit"); }
+  function recordDraft(key, rel, text) {
+    const item = _fileItem(key);
+    if (item)
+      return _operateFile(key, store => {
+        if (item.name !== rel)
+          throw new Error(root._tr("errors.unavailable"));
+        return store.write(text);
+      });
+    return _changeDraft(key, rel, text, "edit");
+  }
   function newFile(key, rel, text = "import QtQuick\n\nItem {}\n") { return _changeDraft(key, rel, text, "new"); }
   function deleteAddedFile(key, rel) { return _changeDraft(key, rel, null, "delete"); }
 

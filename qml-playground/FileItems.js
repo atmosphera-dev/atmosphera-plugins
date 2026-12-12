@@ -17,3 +17,13 @@ function pillLabel(item, items) {
   const folder = item.folder.slice(item.folder.lastIndexOf("/") + 1) || "/";
   return item.name + " - " + folder;
 }
+
+function installedOffer(path, installed, addable) {
+  const owner = installed.reduce((match, plugin) => plugin.directory
+    && path.startsWith(plugin.directory + "/")
+    && (!match || plugin.directory.length > match.directory.length) ? plugin : match, null);
+  if (!owner)
+    return null;
+  const plugin = addable.find(row => row.pluginId === owner.pluginId);
+  return {name: owner.name, plugin: plugin ?? null};
+}
