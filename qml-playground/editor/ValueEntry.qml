@@ -124,8 +124,8 @@ Button {
           readonly property bool fullName: nameArea.containsMouse || nameArea.pressed
           readonly property bool expandedName: fullName || root.fullCall
           Layout.fillWidth: expandedName
-          Layout.preferredWidth: root.where && !root.stackedLinks ? 84 * root.unit : root.stored ? 92 * root.unit : implicitWidth
-          Layout.maximumWidth: expandedName ? implicitWidth : root.method || root.member ? 185 * root.unit : Infinity
+          Layout.preferredWidth: root.where && !root.stackedLinks ? 84 * root.unit : root.stored ? 92 * root.unit : Math.ceil(implicitWidth)
+          Layout.maximumWidth: expandedName ? Math.ceil(implicitWidth) : root.method || root.member ? Math.ceil(185 * root.unit) : Infinity
           readonly property int nameStart: root.fullCall ? text.lastIndexOf("(") - (root.row.name ?? "").length : fullName ? text.lastIndexOf(root.row.name) : 0
           readonly property int matchStart: nameStart + (root.row.match?.start ?? 0)
           text: root.fullCall ? root.row.copy : fullName ? root.row.copyName

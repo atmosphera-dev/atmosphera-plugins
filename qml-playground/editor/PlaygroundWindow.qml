@@ -6,6 +6,7 @@ import Quickshell
 import "Documents.js" as Documents
 import "Drafts.js" as Drafts
 import "WindowTitle.js" as WindowTitle
+import "WorkspaceState.js" as WorkspaceState
 import "../EditorFiles.js" as EditorFiles
 
 FloatingWindow {
@@ -18,11 +19,15 @@ FloatingWindow {
   required property bool workspaceReady
   required property var workspaceKeys
   required property var workspacePositions
+  required property var editorShare
   required property var setWorkspaceKeys
   required property var rememberPosition
+  required property var rememberEditorShare
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
+  required property var previewInputs
+  required property string configuredBarEdge
   required property var documentRevision
   required property var readFile
   required property var inspectionData
@@ -38,6 +43,7 @@ FloatingWindow {
   required property var conflictActions
   required property var detachedFeedback
   property var workspacePlugins: []
+  property var liveEditorShare: null
   property var fileList: null
   property alias pickerWindow: picker
   readonly property alias previewOwner: workspace
@@ -50,9 +56,11 @@ FloatingWindow {
   readonly property real scale: theme.uiScaleRatio
   // 24 px at scale 1; the island theme exposes XL and S, not XXL.
   readonly property real workspaceInset: theme.marginXL + theme.marginS
+  readonly property string previewOutput: root.screen?.name ?? ""
 
   title: tr("editor.title")
   visible: false
+  maximized: true
   implicitWidth: 1440 * scale
   implicitHeight: 900 * scale
   minimumSize: Qt.size(720 * scale, 480 * scale)
@@ -60,6 +68,7 @@ FloatingWindow {
   Component.onCompleted: syncWorkspacePlugins()
   onWorkspaceReadyChanged: if (workspaceReady) syncWorkspacePlugins()
   onWorkspaceKeysChanged: if (workspaceReady) syncWorkspacePlugins()
+  onPreviewOutputChanged: refreshActivePreviewInputs()
   onVisibleChanged: {
     if (!visible) {
       picker.closePicker();
@@ -75,10 +84,38 @@ FloatingWindow {
     }
   }
 
+  Connections {
+    target: root.contentItem.Window.window
+    function onActiveChanged() { root.refreshActivePreviewInputs(); }
+  }
+
+  function refreshActivePreviewInputs() {
+    if (contentItem.Window.window?.active)
+      refreshPreviewInputs();
+  }
+
+  function refreshPreviewInputs(onlyKey) {
+    if (!visible)
+      return;
+    for (const plugin of workspacePlugins) {
+      const key = plugin.pluginId;
+      const state = draftState(key);
+      // The already queued document operation will request fresh inputs.
+      if ((!onlyKey || onlyKey === key) && !draftReads.has(key) && !state.applying && !state.writes.size)
+        workspace.schedule(plugin);
+    }
+  }
+
   function toggle() {
     visible = !visible;
     if (visible)
       contentItem.Window.window?.requestActivate();
+  }
+
+  function finishEditorResize() {
+    if (liveEditorShare !== null)
+      rememberEditorShare(liveEditorShare);
+    liveEditorShare = null;
   }
 
   function openLibrary() {
@@ -470,6 +507,15 @@ FloatingWindow {
       }
 
       WindowIconButton {
+        objectName: "playgroundMaximize"
+        theme: root.theme
+        visible: !root.fullscreen
+        iconName: root.maximized ? "copy" : "square"
+        label: root.tr(root.maximized ? "editor.restore" : "editor.maximize")
+        onClicked: root.maximized = !root.maximized
+      }
+
+      WindowIconButton {
         objectName: "playgroundClose"
         theme: root.theme
         iconName: "x"
@@ -485,9 +531,13 @@ FloatingWindow {
     }
 
     RowLayout {
+      id: panes
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: 0
+      // Only the line's slot consumes space; the input overlaps both panes.
+      readonly property real paneWidth: Math.max(0, width - divider.implicitWidth)
+      readonly property real editorWidth: WorkspaceState.editorWidth(paneWidth, root.liveEditorShare ?? root.editorShare, root.scale)
 
       Workspace {
         id: workspace
@@ -497,6 +547,9 @@ FloatingWindow {
         previewEntries: root.previewEntries
         stagePreview: root.stagePreview
         previewCurrent: root.previewCurrent
+        previewInputs: root.previewInputs
+        outputName: root.previewOutput
+        configuredBarEdge: root.configuredBarEdge
         inspectionData: root.inspectionData
         openedFile: root.openedFile
         highlightLocation: editorPane.highlightLocation
@@ -509,10 +562,21 @@ FloatingWindow {
         Layout.fillHeight: true
       }
 
-      Rectangle {
+      PaneDivider {
+        id: divider
+        enabled: root.workspaceReady
         Layout.fillHeight: true
-        Layout.preferredWidth: root.theme.borderS
-        color: root.theme.mOutline
+        z: 1
+        theme: root.theme
+        movementPlane: panes
+        span: panes.paneWidth
+        share: span > 0 ? panes.editorWidth / span : 0
+        minimumX: span - WorkspaceState.editorWidth(span, 1, root.scale)
+        maximumX: span - WorkspaceState.editorWidth(span, 0, root.scale)
+        onMoved: x => { if (span > 0) root.liveEditorShare = (span - x) / span; }
+        onReleased: root.finishEditorResize()
+        onCanceled: root.liveEditorShare = null
+        onResetRequested: root.rememberEditorShare(null)
       }
 
       EditorPane {
@@ -543,7 +607,7 @@ FloatingWindow {
         onNewFileRequested: file => root.changeFiles(file, false)
         onDeleteFileRequested: file => root.changeFiles(file, true)
         Layout.fillHeight: true
-        Layout.preferredWidth: Math.min(820 * root.scale, root.width * 820 / 1920)
+        Layout.preferredWidth: panes.editorWidth
       }
     }
   }

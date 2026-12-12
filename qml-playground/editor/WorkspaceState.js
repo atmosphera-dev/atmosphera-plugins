@@ -2,6 +2,16 @@
 // which plugin's asynchronous draft read happened to finish first.
 .import "../Preview.js" as Preview
 
+function dotPoints(width, height, spacing) {
+  const points = [];
+  if (!(spacing > 0))
+    return points;
+  for (let y = spacing / 2; y < height; y += spacing)
+    for (let x = spacing / 2; x < width; x += spacing)
+      points.push(Qt.point(x, y));
+  return points;
+}
+
 function seatOrder(selection, islands) {
   const ordered = [];
   for (const key of selection) {
@@ -49,8 +59,22 @@ function prunePositions(map, keys) {
   return kept;
 }
 
+function validEditorShare(share) {
+  return Number.isFinite(share) && share > 0 && share < 1;
+}
+
+function editorWidth(rowWidth, share, scale) {
+  const maximum = Math.max(0, rowWidth - 320 * scale);
+  const preferred = Number.isFinite(share)
+    ? share * rowWidth : Math.min(820 * scale, rowWidth * 820 / 1920);
+  return Math.min(maximum, Math.max(360 * scale, preferred));
+}
+
 function reconcile(state, installedKeys) {
   const installed = new Set(installedKeys);
   const keys = Array.from(new Set(Array.isArray(state?.keys) ? state.keys : [])).filter(key => installed.has(key));
-  return {keys, positions: prunePositions(state?.positions, keys)};
+  const next = {keys, positions: prunePositions(state?.positions, keys)};
+  if (validEditorShare(state?.editorShare))
+    next.editorShare = state.editorShare;
+  return next;
 }
