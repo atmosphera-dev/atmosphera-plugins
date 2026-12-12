@@ -177,3 +177,19 @@ function laneMetrics(theme, screenName, edge, configuredEdge) {
   const thickness = (vertical ? 33 : 31) * theme.uiScaleRatio;
   return {barHeight: thickness, capsuleHeight: thickness, barFontSize: theme.fontSizeS};
 }
+
+function laneHostLayout(edge, metrics, barPlacement, lane, workArea, theme) {
+  const vertical = edge === "left" || edge === "right";
+  const layout = {barPosition: edge, barHeight: metrics.barHeight,
+    capsuleHeight: metrics.capsuleHeight, barFontSize: metrics.barFontSize};
+  const hasCapsuleFacts = typeof barPlacement?.showCapsule === "boolean" && typeof barPlacement?.showOutline === "boolean";
+  const area = hasCapsuleFacts ? lane : workArea;
+  layout.availableWidth = vertical ? area.height : area.width;
+  if (hasCapsuleFacts) {
+    layout.showCapsule = barPlacement.showCapsule;
+    layout.showOutline = barPlacement.showOutline;
+    if (layout.showOutline)
+      layout.capsuleBorderWidth = theme.capsuleBorderWidth;
+  }
+  return layout;
+}

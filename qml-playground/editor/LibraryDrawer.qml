@@ -35,14 +35,14 @@ SideDrawer {
               wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: !root.catalog.supported ? root.tr("panel.unsupported") : root.catalog.error
-                || (!root.catalog.ready ? root.tr("panel.loading") : !root.catalog.rows.length ? root.tr("panel.empty")
-                : !root.edited.length ? root.tr("library.no-edits") : "")
+                || (!root.catalog.ready ? root.tr("panel.loading") : root.catalog.files?.length ? ""
+                : !root.catalog.rows.length ? root.tr("panel.empty") : !root.edited.length ? root.tr("library.no-edits") : "")
               color: root.theme.mOnSurface
               font.pixelSize: 13 * root.uiScale
             }
 
             Repeater {
-              model: root.catalog.rows
+              model: (root.catalog.files ?? []).map(file => Object.assign({pluginId: file.key}, file)).concat(root.catalog.rows)
 
               delegate: LibraryCard {
                 id: card

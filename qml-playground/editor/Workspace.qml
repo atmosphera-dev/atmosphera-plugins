@@ -22,7 +22,7 @@ Rectangle {
   required property var previewCurrent
   required property var previewInputs
   required property string outputName
-  required property string configuredBarEdge
+  required property var barPlacement
   required property var inspectionData
   required property var openedFile
   property string highlightLocation: ""
@@ -47,7 +47,7 @@ Rectangle {
   color: theme.mSurfaceVariant
 
   function laneMetrics(edge) {
-    return PreviewInputs.laneMetrics(theme, outputName, edge, configuredBarEdge);
+    return PreviewInputs.laneMetrics(theme, outputName, edge, barPlacement?.edge ?? "");
   }
 
   function lanes() {
@@ -71,7 +71,7 @@ Rectangle {
         retireFrame(existing);
       const lane = byEdge[part.edge];
       const item = island.createObject(lane.parent, {placement: lane, pluginKey: key, pluginName: plugin.name,
-        role: part.role, edge: part.edge, file: part.file});
+        role: part.role, edge: part.edge, file: part.file, fileItem: plugin.kind === "file"});
       if (item)
         next.set(id, item);
     }
@@ -110,6 +110,8 @@ Rectangle {
   function load(plugin) {
     const key = plugin.pluginId;
     const current = reviseFrames(plugin);
+    if (plugin.kind === "file" && !current.values().next().value?.previewSupported)
+      return;
     const ticket = {staged: null, failed: false};
     const liveTickets = tickets;
     liveTickets.set(key, ticket);
@@ -145,17 +147,18 @@ Rectangle {
     }
     const key = plugin.pluginId;
     const roles = Object.keys(staged.admissions).filter(role => staged.admissions[role].admitted);
-    const inputs = roles.length ? previewInputs(key, outputName, roles) : Promise.resolve(null);
+    const needsInputs = plugin.kind !== "file" && roles.length > 0;
+    const inputs = needsInputs ? previewInputs(key, outputName, roles) : Promise.resolve(null);
     inputs.then(values => {
       if (!root.stageCurrent(plugin, liveTickets, ticket, staged))
         return;
-      if (roles.length && values === null)
+      if (needsInputs && values === null)
         return;
       ticket.staged = staged;
       staged.inspection = Inspection.sourcesFor(staged.sources);
       for (const item of frames.values()) {
         if (staged.admissions[item.role]?.admitted && root.previewEntries(key)[item.role] === item.file)
-          item.mount(staged, hold, item.bar ? values.bar : values.base, values.translations);
+          item.mount(staged, hold, item.bar ? values?.bar : values?.base, values?.translations);
         else
           item.refuse(staged.generation);
       }
@@ -246,7 +249,9 @@ Rectangle {
       theme: root.theme
       tr: root.tr
       surfaceOwner: root
+      ringOutset: centerPlacement.ringOutset
       barMetrics: root.barMetrics[edge] ?? null
+      barPlacement: root.barPlacement
       workArea: Qt.rect(0, 0, centerLane.width, centerLane.height)
       movementPlane: bar ? null : centerLane
       savedPosition: root.savedPositions?.[hostId] ?? null
@@ -436,6 +441,8 @@ Rectangle {
             edge: ""
             orderedFrames: root.orderedFrames
             spacing: root.theme.marginS
+            canvasMargin: root.theme.marginS
+            ringOutset: root.theme.marginXXS + root.theme.borderS
           }
         }
       }

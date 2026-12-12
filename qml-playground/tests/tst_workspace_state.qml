@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../FileItems.js" as FileItems
 import "../editor/WorkspaceState.js" as WorkspaceState
 
 TestCase {
@@ -85,5 +86,23 @@ TestCase {
     compare(WorkspaceState.reconcile({keys: [weather, clock, weather, "missing"], positions}, [clock, weather]),
       {keys: [weather, clock], positions: {[clock + "/panel"]: point, [weather + "/desktopWidget"]: point}});
     compare(WorkspaceState.reconcile(null, [clock]), {keys: [], positions: {}});
+  }
+
+  function test_knownFilePlacementsSurviveRemoval() {
+    const path = "/home/tester/desk/Gauge.qml";
+    const gauge = FileItems.fileKey(path);
+    const unknown = FileItems.fileKey("/home/tester/desk/Notes.qml");
+    const id = gauge + "/desktopWidget";
+    const clock = "012345:clock";
+    const point = {x: 0.25, y: 0.5};
+    const positions = {[id]: point, [unknown + "/desktopWidget"]: point, [gauge + "/panel"]: point,
+      [gauge + "/desktopWidget/bottom"]: point, [clock + "/panel"]: point};
+    compare(Array.from(WorkspaceState.knownFileKeys([path, path, null, "relative.qml"])), [gauge]);
+    compare(WorkspaceState.prunePositions(positions, [clock, unknown], [path]),
+      {[id]: point, [clock + "/panel"]: point});
+    compare(WorkspaceState.reconcile({keys: [unknown, gauge, clock, gauge], positions}, [clock, unknown], [path]),
+      {keys: [gauge, clock], positions: {[id]: point, [clock + "/panel"]: point}});
+    compare(WorkspaceState.reconcile({keys: [], positions}, [clock], [path]), {keys: [], positions: {[id]: point}});
+    compare(WorkspaceState.reconcile({keys: [], positions}, [clock], []), {keys: [], positions: {}});
   }
 }

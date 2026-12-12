@@ -68,6 +68,56 @@ def replace(path, text, durable=False):
         Path(temp).unlink(missing_ok=True)
 
 
+def open_user_parent(path):
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    parent = os.open(path.anchor, flags)
+    try:
+        for part in path.parts[1:]:
+            child = os.open(part, flags, dir_fd=parent)
+            os.close(parent)
+            parent = child
+        return parent
+    except BaseException:
+        os.close(parent)
+        raise
+
+
+def write_user_file(path, content, expected=None):
+    target = Path(path).resolve()
+    if expected is not None and target != expected:
+        raise ValueError("The file destination changed")
+    parent = open_user_parent(target.parent)
+    try:
+        try:
+            info = os.stat(target.name or ".", dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError:
+            info = None
+        if info is not None and not stat.S_ISREG(info.st_mode):
+            raise ValueError("Expected a regular file")
+
+        sibling = "." + target.name + ".playground-tmp"
+        # An existing sibling is not ours to write or remove.
+        fd = os.open(sibling, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
+        renamed = False
+        try:
+            with os.fdopen(fd, "wb") as output:
+                if info is not None:
+                    os.fchmod(output.fileno(), stat.S_IMODE(info.st_mode))
+                output.write(content)
+                output.flush()
+                os.fsync(output.fileno())
+            if Path(path).resolve() != target:
+                raise ValueError("The file destination changed")
+            os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
+            renamed = True
+            os.fsync(parent)
+        finally:
+            if not renamed:
+                os.unlink(sibling, dir_fd=parent)
+    finally:
+        os.close(parent)
+
+
 def read_text(root, rel, optional=False):
     path = edit_path(root, rel)
     if regular_or_missing(path) is None:
@@ -179,6 +229,17 @@ def clear_sidecar(path):
         sync_dir(path.parent)
 
 
+def forget_file_versions(slot):
+    history = slot / "history"
+    clear_sidecar(slot / "draft")
+    try:
+        shutil.rmtree(history)
+    except FileNotFoundError:
+        pass
+    else:
+        sync_dir(slot)
+
+
 def main(op, folder, rel=""):
     root = Path(folder)
     if op == "mkdir":
@@ -199,6 +260,10 @@ def main(op, folder, rel=""):
         print(number)
     elif op in ("read", "read-optional"):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
+    elif op == "real-path":
+        print(json.dumps(str(root.resolve())))
+    elif op == "read-user-file":
+        print(json.dumps(read_text(root.parent, root.name)))
     elif op == "read-sources":
         print(json.dumps({path: read_text(root, path) for path in json.load(sys.stdin)}))
     elif op == "list-files":
@@ -212,6 +277,8 @@ def main(op, folder, rel=""):
             shutil.rmtree(root)
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
+    elif op == "write-user-file":
+        write_user_file(root, json.load(sys.stdin).encode("utf-8"), Path(rel) if rel else None)
     elif op == "overlay":
         overlay(root, json.load(sys.stdin))
     elif op == "read-sidecar":
@@ -220,6 +287,8 @@ def main(op, folder, rel=""):
         write_sidecar(root, json.load(sys.stdin))
     elif op == "clear-sidecar":
         clear_sidecar(root)
+    elif op == "forget-file-versions":
+        forget_file_versions(root)
     else:
         raise ValueError("Unknown filesystem operation")
 
