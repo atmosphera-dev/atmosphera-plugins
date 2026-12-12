@@ -26,6 +26,8 @@ FloatingWindow {
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
+  required property var previewInputs
+  required property string configuredBarEdge
   required property var documentRevision
   required property var readFile
   required property var inspectionData
@@ -54,6 +56,7 @@ FloatingWindow {
   readonly property real scale: theme.uiScaleRatio
   // 24 px at scale 1; the island theme exposes XL and S, not XXL.
   readonly property real workspaceInset: theme.marginXL + theme.marginS
+  readonly property string previewOutput: root.screen?.name ?? ""
 
   title: tr("editor.title")
   visible: false
@@ -65,6 +68,7 @@ FloatingWindow {
   Component.onCompleted: syncWorkspacePlugins()
   onWorkspaceReadyChanged: if (workspaceReady) syncWorkspacePlugins()
   onWorkspaceKeysChanged: if (workspaceReady) syncWorkspacePlugins()
+  onPreviewOutputChanged: refreshActivePreviewInputs()
   onVisibleChanged: {
     if (!visible) {
       picker.closePicker();
@@ -77,6 +81,28 @@ FloatingWindow {
     } else {
       for (const plugin of workspacePlugins)
         refreshDraft(plugin.pluginId);
+    }
+  }
+
+  Connections {
+    target: root.contentItem.Window.window
+    function onActiveChanged() { root.refreshActivePreviewInputs(); }
+  }
+
+  function refreshActivePreviewInputs() {
+    if (contentItem.Window.window?.active)
+      refreshPreviewInputs();
+  }
+
+  function refreshPreviewInputs(onlyKey) {
+    if (!visible)
+      return;
+    for (const plugin of workspacePlugins) {
+      const key = plugin.pluginId;
+      const state = draftState(key);
+      // The already queued document operation will request fresh inputs.
+      if ((!onlyKey || onlyKey === key) && !draftReads.has(key) && !state.applying && !state.writes.size)
+        workspace.schedule(plugin);
     }
   }
 
@@ -521,6 +547,9 @@ FloatingWindow {
         previewEntries: root.previewEntries
         stagePreview: root.stagePreview
         previewCurrent: root.previewCurrent
+        previewInputs: root.previewInputs
+        outputName: root.previewOutput
+        configuredBarEdge: root.configuredBarEdge
         inspectionData: root.inspectionData
         openedFile: root.openedFile
         highlightLocation: editorPane.highlightLocation

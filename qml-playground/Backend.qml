@@ -3,6 +3,7 @@ import Quickshell
 import qs.Services.Plugins
 import "Repository.js" as Repository
 import "Preview.js" as Preview
+import "PreviewInputs.js" as PreviewInputs
 import "EditorFiles.js" as EditorFiles
 import "DraftWriteQueue.js" as DraftWriteQueue
 import "editor/LibraryFeedback.js" as LibraryFeedback
@@ -678,6 +679,54 @@ Item {
   function previewCurrent(key, staged) {
     return _eligible(key) && staged.directory === appliedDirectory(key)
       && staged.declaration === Preview.declaration(previewEntries(key));
+  }
+
+  function _readOptionalJson(directory, file) {
+    return root._fs(["read-optional", directory, file])
+      .then(result => JSON.parse(JSON.parse(result.text) || "null")).catch(() => null);
+  }
+
+  function _legacyPreviewSettings(key, defaults) {
+    const api = Service.getPluginAPI(key);
+    if (!api?.pluginDir || !api.settingsContext)
+      return defaults;
+    return root._readOptionalJson(api.pluginDir, "manifest.json").then(manifest => {
+      if (Service.getPluginAPI(key) !== api || !api.settingsContext.current()
+          || manifest?.id !== api.manifest?.id || manifest?.version !== api.manifest?.version)
+        return defaults;
+      return PreviewInputs.legacySettings(api.settingsContext.appliedSettings, manifest.metadata, defaults);
+    });
+  }
+
+  function previewInputs(key, outputName, roles) {
+    const defaults = Registry.getPluginManifest(key)?.metadata?.defaultSettings ?? {};
+    const request = typeof Service["requestSettingsSnapshot"] === "function"
+      ? (placement, deliver) => Service["requestSettingsSnapshot"](key, placement, deliver) : null;
+    const selected = request && roles.includes("barWidget")
+      ? PreviewInputs.previewPlacement(Service.pluginSurfaces(key), outputName) : null;
+    const settings = PreviewInputs.snapshotSettings(request, selected, roles.some(role => role !== "barWidget"),
+      () => root._legacyPreviewSettings(key, defaults), defaults);
+    return root._previewTranslations(key, settings);
+  }
+
+  function _previewTranslations(key, settings) {
+    const language = pluginApi.currentLanguage || "en";
+    const target = Service.getPluginAPI(key);
+    const version = target?.translationVersion;
+    const directory = Registry.getPluginDir(key);
+    const loaded = target ? {language: target.currentLanguage, primary: target.pluginTranslations,
+      fallback: target.pluginFallbackTranslations} : null;
+    const translation = PreviewInputs.translationSnapshot(language, loaded, code =>
+      root._readOptionalJson(directory, "i18n/" + code + ".json"));
+    return Promise.all([settings, translation]).then(([values, translations]) => {
+      // The target bundle and the window's language may publish in either
+      // order. Keep serving the previous revision until they agree again.
+      const current = Service.getPluginAPI(key);
+      if (translations === null || (pluginApi.currentLanguage || "en") !== language || current !== target
+          || current?.translationVersion !== version || Registry.getPluginDir(key) !== directory)
+        return null;
+      return Object.assign(values, {translations});
+    });
   }
 
   function _previewDraftChanges(draft, entries) {

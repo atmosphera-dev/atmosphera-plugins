@@ -19,7 +19,8 @@ FocusScope {
   required property Item movementPlane
   required property IslandPlacement placement
   property var savedPosition: null
-  property real thickness: 0
+  required property var barMetrics
+  readonly property real thickness: barMetrics?.barHeight ?? 0
   readonly property int localIndex: placement?.frames.indexOf(root) ?? -1
   readonly property int localCount: placement?.frames.length ?? 0
   property bool selected: false
@@ -91,10 +92,12 @@ FocusScope {
     attempt = {generation, status: "static-refusal", serving: surface.receipt?.servingRevisionId, errors: []};
   }
 
-  function mount(staged, hold) {
+  function mount(staged, hold, settings, translations) {
     const request = Preview.requestFor(staged, hostId);
     attempt = {requestId: request.requestId, viewId: surface.viewId, generation: staged.generation, status: "loading",
       serving: attempt.serving, errors: []};
+    surface.settingsSnapshot = settings;
+    surface.translationsSnapshot = translations;
     surface.requestRevision(request, hold.retain());
   }
 
@@ -141,7 +144,8 @@ FocusScope {
     enabled: false
     placement: ({id: root.hostId, edge: root.edge, index: root.localIndex})
     hostLayout: root.bar ? ({barPosition: root.edge, barHeight: root.thickness,
-      capsuleHeight: root.thickness, barFontSize: root.theme.fontSizeS, availableWidth: root.vertical ? root.workArea.height : root.workArea.width}) : ({})
+      capsuleHeight: root.barMetrics.capsuleHeight, barFontSize: root.barMetrics.barFontSize,
+      availableWidth: root.vertical ? root.workArea.height : root.workArea.width}) : ({})
     context: {
       switch (root.role) {
       case "barWidget": return {widgetId: "plugin:" + root.pluginKey, section: "center",

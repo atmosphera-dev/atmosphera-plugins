@@ -41,6 +41,9 @@ Item {
       previewEntries: key => engine.previewEntries(key)
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)
+      previewInputs: (key, output, roles) => engine.previewInputs(key, output, roles)
+      configuredBarEdge: previewOutput && !root.pluginApi.theme["supportsBarMetricsForEdge"]
+        ? root.pluginApi.barPlacementFor(previewOutput).edge : ""
       inspectionData: () => engine.inspectionData()
       documentRevision: key => engine.appliedDirectory(key)
       readFile: (key, file) => engine.readFile(key, file)
@@ -84,6 +87,25 @@ Item {
     function onDraftChanged(pluginId) { root.editorWindow?.refreshDraft(pluginId); }
     function onHistoryChanged(pluginId) { root.editorWindow?.historyChanged(pluginId); }
     function onDraftReconciled(pluginId, files) { root.editorWindow?.draftReconciled(pluginId, files); }
+  }
+
+  Connections {
+    target: root.pluginApi
+    function onCurrentLanguageChanged() { root.editorWindow?.refreshPreviewInputs(); }
+  }
+
+  Repeater {
+    model: root.editorWindow ? engine.workspaceKeys : []
+    Item {
+      id: translationWatch
+      required property string modelData
+      readonly property var targetApi: Service.getPluginAPI(modelData)
+      onTargetApiChanged: root.editorWindow?.refreshPreviewInputs(modelData)
+      Connections {
+        target: translationWatch.targetApi
+        function onTranslationVersionChanged() { root.editorWindow?.refreshPreviewInputs(translationWatch.modelData); }
+      }
+    }
   }
 
   Connections {
