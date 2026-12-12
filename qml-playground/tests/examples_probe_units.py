@@ -25,6 +25,14 @@ class NativePanelProbe(unittest.TestCase):
   QtObject { id: weatherBase; property var invocation: weatherApi }
   QtObject { id: weatherApi; property string pluginId: "fixture:weather" }
   QtObject { id: weatherReplacement; property string pluginId: "fixture:weather" }
+  Item {
+    id: previewRoot
+    Item { id: fadedParent; opacity: 0; Text { text: "parent transparent" } }
+    Text { text: "self transparent"; opacity: 0 }
+    Text { text: "hidden"; visible: false }
+    Text { text: "drawn"; opacity: .5 }
+    Item { id: icon; property string name: "foot"; opacity: 0 }
+  }
   QtObject {
     id: fixtureBar
     function getWidgetWithMetadata(widgetId, screenName) {
@@ -79,6 +87,14 @@ class NativePanelProbe(unittest.TestCase):
       compare(fixtureService.calls.length, 2);
       compare(fixtureService.calls[0].api, barApi);
       compare(fixtureService.calls[1].api, fixtureService.calls[0].api);
+    }
+    function test_renderedValuesRequireEffectiveOpacity() {
+      compare(examplesFixture.renderedValues(previewRoot, "text"), ["drawn"]);
+      compare(examplesFixture.renderedValues(previewRoot, "name"), []);
+      compare(examplesFixture.renderedValues(fadedParent.children[0], "text"), []);
+      icon.opacity = 1;
+      compare(examplesFixture.renderedValues(previewRoot, "name"), ["foot"]);
+      icon.opacity = 0;
     }
     function test_rejectUnknownAndMissingIds() {
       fixtureService.panel = barApi;
