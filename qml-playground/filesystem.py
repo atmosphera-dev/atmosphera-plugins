@@ -1,7 +1,5 @@
 """Filesystem-only operations. Git is invoked directly by QML Process."""
 
-import ctypes
-import errno
 import hashlib
 import json
 import os
@@ -138,102 +136,11 @@ class UserFileChanged(ValueError):
     """The guarded write did not reach the replacement step."""
 
 
-def rename_linux(parent, source, target, flags, source_parent=None):
-    # Linux renameat2(2); both names are relative to the verified directory.
-    rename = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
-    if rename is None:
-        raise OSError(errno.ENOSYS, os.strerror(errno.ENOSYS))
-    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
-    rename.restype = ctypes.c_int
-    if rename(parent if source_parent is None else source_parent, os.fsencode(source),
-              parent, os.fsencode(target), flags) != 0:
-        code = ctypes.get_errno()
-        raise OSError(code, os.strerror(code))
-
-
-def publish_no_replace(parent, source, target):
-    try:
-        rename_linux(parent, source, target, 1)  # RENAME_NOREPLACE
-    except OSError as error:
-        if error.errno == errno.EEXIST:
-            raise UserFileChanged("The file changed on disk") from error
-        if error.errno in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
-            raise UserFileChanged("This folder's filesystem can't be written safely by the Playground.") from error
-        raise
-
-
-def publish_exchange(parent, source, target, source_parent):
-    try:
-        rename_linux(parent, source, target, 2, source_parent)  # RENAME_EXCHANGE
-    except OSError as error:
-        if error.errno == errno.ENOENT:
-            raise UserFileChanged("The file changed on disk") from error
-        if error.errno in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
-            raise UserFileChanged("This folder's filesystem can't be written safely by the Playground.") from error
-        raise
-
-
-def inode_identity(info):
-    # Strings keep 64-bit inode numbers exact across the QML JSON boundary.
-    return [str(info.st_dev), str(info.st_ino)]
-
-
 def at_stat(parent, name):
     try:
         return os.stat(name, dir_fd=parent, follow_symlinks=False)
     except FileNotFoundError:
         return None
-
-
-def inspect_user_exchange(target, proof, cleanup=None):
-    missing = None if cleanup is None else {"outcome": "missing"}
-    name = proof["directory"]
-    if (len(name) != 44 or not name.startswith(".playground-")
-            or any(char not in "0123456789abcdef" for char in name[12:])):
-        raise ValueError("Expected a Playground exchange directory")
-    try:
-        scratch = open_user_parent(target.parent / name)
-    except (FileNotFoundError, NotADirectoryError):
-        return missing
-    try:
-        if inode_identity(os.fstat(scratch)) != proof["owner"]:
-            return missing
-        info = at_stat(scratch, "file")
-        if info is None or inode_identity(info) == proof["staged"]:
-            return missing
-        # The private slot contains a different inode: the exchange ran,
-        # independently of whether the staged inode is still at the live path.
-        os.fsync(scratch)
-        sync_dir(target.parent)
-        path = str(target.parent / name / "file")
-        content = None
-        if stat.S_ISREG(info.st_mode):
-            raw = read_user_bytes(scratch, "file")
-            if raw is None:
-                return missing
-            try:
-                content = raw.decode("utf-8")
-            except UnicodeDecodeError:
-                pass
-        if content is None:
-            if cleanup is not None:
-                return {"outcome": "retained", "path": path}
-            return {"kind": "non-text", "path": path}
-        result = {"kind": "text", "path": path, "content": content,
-                  "hash": file_digest(content.encode("utf-8")), "inode": inode_identity(info)}
-        if cleanup is None:
-            return result
-        if cleanup != {key: result[key] for key in ("hash", "inode")}:
-            return {"outcome": "retained", "path": path}
-        # The caller has made these bytes reachable in history. As with a
-        # save by rename, an open writer still refers to the old inode.
-        os.unlink("file", dir_fd=scratch)
-        os.fsync(scratch)
-        (target.parent / name).rmdir()
-        sync_dir(target.parent)
-        return {"outcome": "removed"}
-    finally:
-        os.close(scratch)
 
 
 def check_user_destination(path, target, parent, before):
@@ -249,7 +156,7 @@ def check_user_destination(path, target, parent, before):
         os.close(latest_parent)
 
 
-def write_user_file(path, content, expected=None, before=_UNCHECKED, journal=None):
+def write_user_file(path, content, expected=None, before=_UNCHECKED):
     target = Path(path).resolve()
     if expected is not None and target != expected:
         raise UserFileChanged("The file destination changed")
@@ -259,56 +166,30 @@ def write_user_file(path, content, expected=None, before=_UNCHECKED, journal=Non
         if info is not None and not stat.S_ISREG(info.st_mode):
             raise ValueError("Expected a regular file")
 
-        sibling = "." + target.name + ".playground-tmp"
-        # An existing sibling is not ours to write or remove.
-        if at_stat(parent, sibling) is not None:
-            raise FileExistsError("A Playground scratch file is already in this folder")
         if before is _UNCHECKED:
             before = file_digest(read_user_bytes(parent, target.name))
-        name = None if before is None else ".playground-" + uuid4().hex
-        scratch = parent
-        if name is not None:
-            os.mkdir(name, mode=0o700, dir_fd=parent)
-            scratch = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
-            sibling = "file"
-        staged = None
+        sibling = ".playground-" + uuid4().hex
+        fd = os.open(sibling, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
+        published = False
         try:
-            fd = os.open(sibling, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=scratch)
             with os.fdopen(fd, "wb") as output:
-                staged = inode_identity(os.fstat(fd))
                 if info is not None:
                     os.fchmod(output.fileno(), stat.S_IMODE(info.st_mode))
                 output.write(content)
                 output.flush()
                 os.fsync(output.fileno())
-            if name is not None:
-                proof = {"directory": name, "owner": inode_identity(os.fstat(scratch)), "staged": staged}
-                os.fsync(scratch)
-                os.fsync(parent)
-                if journal is not None:
-                    intent_path, intent = journal
-                    write_sidecar(intent_path, dict(intent, exchange=proof))
+            # Match ordinary editor saves: a write after this check but before
+            # replacement can be overwritten. The replacement itself is atomic.
             check_user_destination(path, target, parent, before)
-            if name is None:
-                publish_no_replace(parent, sibling, target.name)
-            else:
-                publish_exchange(parent, sibling, target.name, scratch)
-                os.fsync(scratch)
+            os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
+            published = True
             os.fsync(parent)
-            if name is not None and journal is None:
-                displaced = inspect_user_exchange(target, proof)
-                if displaced.get("hash") == before:
-                    inspect_user_exchange(target, proof, {key: displaced[key] for key in ("hash", "inode")})
         finally:
-            remaining = at_stat(scratch, sibling)
-            # Never clean up the displaced inode, even if the helper was
-            # interrupted in between the syscall and the following statement.
-            if remaining is not None and inode_identity(remaining) == staged:
-                os.unlink(sibling, dir_fd=scratch)
-                if name is not None:
-                    os.rmdir(name, dir_fd=parent)
-            if scratch != parent:
-                os.close(scratch)
+            if not published:
+                try:
+                    os.unlink(sibling, dir_fd=parent)
+                except FileNotFoundError:
+                    pass
     finally:
         os.close(parent)
 
@@ -485,19 +366,13 @@ def main(op, folder, rel=""):
         payload = json.load(sys.stdin)
         if isinstance(payload, dict):
             try:
-                journal = (Path(payload["journal"]), payload["intent"]) if "journal" in payload else None
-                write_user_file(root, payload["content"].encode("utf-8"), Path(rel), payload["before"], journal)
+                write_user_file(root, payload["content"].encode("utf-8"), Path(rel), payload["before"])
             except (UserFileChanged, FileExistsError) as error:
                 print(json.dumps({"refused": str(error)}))
             else:
                 print("{}")
         else:
             write_user_file(root, payload.encode("utf-8"), Path(rel) if rel else None)
-    elif op == "inspect-user-exchange":
-        print(json.dumps(inspect_user_exchange(root, json.load(sys.stdin))))
-    elif op == "clear-user-exchange":
-        payload = json.load(sys.stdin)
-        print(json.dumps(inspect_user_exchange(root, payload["proof"], payload["cleanup"])))
     elif op == "overlay":
         overlay(root, json.load(sys.stdin))
     elif op == "read-sidecar":

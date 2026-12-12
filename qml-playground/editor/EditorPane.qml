@@ -16,6 +16,7 @@ Item {
   id: root
 
   required property var theme
+  required property string colourScheme
   required property var tr
   required property bool hasWorkspacePlugins
   required property var documentState
@@ -47,7 +48,6 @@ Item {
   property var detailsMethods: []
   property string detailsCopied: ""
   property ConflictEditor activeConflict: null
-  readonly property bool documentUnobstructed: drawer.view === "" && !activeConflict && !fileList
   readonly property var conflictEditors: new Map()
   readonly property string conflictKey: activeConflict?.session.key ?? ""
   readonly property var document: tabs[openedIndex] ?? null
@@ -59,6 +59,7 @@ Item {
   signal tabClosed(string request)
   signal textEdited(string request, string text)
   signal applyRequested()
+  signal colourSchemeRequested(string scheme)
   signal filesRequested()
   signal filesDismissed()
   signal fileRequested(string file)
@@ -501,6 +502,16 @@ Item {
         }
       }
 
+      CodeColourAction {
+        visible: !root.activeConflict
+        Layout.alignment: Qt.AlignVCenter
+        Layout.rightMargin: root.theme.marginS
+        theme: root.theme
+        tr: root.tr
+        scheme: root.colourScheme
+        onSchemeRequested: scheme => root.colourSchemeRequested(scheme)
+      }
+
       EditorAction {
         id: filesButton
         objectName: "playgroundFilesButton"
@@ -601,6 +612,7 @@ Item {
           anchors.fill: parent
           anchors.rightMargin: body.codeInset
           theme: root.theme
+          colourScheme: root.colourScheme
           documentState: root.documentState
           readPart: root.partValues
           inspectionRevision: root.inspectionRevision

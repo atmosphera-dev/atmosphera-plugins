@@ -14,7 +14,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
-from m9_adapter import with_example_suite
+from m9_adapter import with_example_slugs, with_example_suite, with_exit_receipt
+from settings_metadata import check_editor_metadata
 
 
 class Calendar:
@@ -91,11 +92,6 @@ class Calendar:
         call("settings", "openTab", "bar/1")
         win = fullscreen_settings()
         capture("settings-bar-widgets", win, "Atmosphera")
-        # The previous Settings visit can leave a restored fullscreen state.
-        # Niri's fullscreen action toggles; assert the actual content dimensions.
-        if call("builtinCalendar", "settingsFullscreen") == "false":
-            require(fullscreen_settings() == win, "bar Settings changed windows while entering fullscreen")
-            until(lambda: call("builtinCalendar", "settingsFullscreen") == "true", "bar Settings did not go fullscreen")
         widget = f"plugin:{key}"
 
         def control(name):
@@ -458,7 +454,11 @@ def restore_from_library(call, key, base, refocus, send_input, wait):
 
 
 def read(call, target, name, *args):
-    return json.loads(call(target, name, *args) or "null")
+    result = call(target, name, *args)
+    try:
+        return json.loads(result or "null")
+    except json.JSONDecodeError as error:
+        raise AssertionError(f"{target}.{name} failed: {result[:240]!r}") from error
 
 
 def recorded_appointments(today):
@@ -502,8 +502,9 @@ def calendar_reached(before, after, expected):
 
 
 def check_diagnostics(profile, key, mode):
+    plugin_id = key.split(":", 1)[1]
     lines = [re.sub(r"\x1b\[[0-9;]*m", "", line) for line in (profile / "launch.log").read_text().splitlines()]
-    errors = [(i, line) for i, line in enumerate(lines) if "playground-example-clock" in line
+    errors = [(i, line) for i, line in enumerate(lines) if plugin_id in line
               and re.search(r"\b(?:WARN|ERROR|CRITICAL)\b", line)]
     if mode != "cold":
         handler = [i for i, line in enumerate(lines) if f"PM_NATIVE_HANDLER {key} " in line]
@@ -513,7 +514,9 @@ def check_diagnostics(profile, key, mode):
             r"\s*WARN qml: .*\bPluginService\s+Plugin not loaded: " + re.escape(key), line)]
         if len(expected) == len(handler) == 1 and enabled and loaded and handler[0] < expected[0][0] < enabled[0] < loaded[0]:
             errors.remove(expected[0])
-            put_json(profile / "known-shell-install-warning.json", {"line": expected[0][1], "handler": handler[0] + 1,
+            receipt = ("known-shell-install-warning.json" if plugin_id == "playground-example-clock"
+                       else f"known-shell-install-warning-{plugin_id}.json")
+            put_json(profile / receipt, {"line": expected[0][1], "handler": handler[0] + 1,
                      "warning": expected[0][0] + 1, "enable": enabled[0] + 1, "load": loaded[0] + 1})
     require(not errors, f"candidate runtime diagnostics: {errors}")
 
@@ -522,7 +525,26 @@ def setup_calendar(args):
     return Calendar(args.mode, args.check_apply)
 
 
-FIXTURES = {"playground-example-clock": setup_calendar}
+def setup_weather_changelog(args):
+    # Resolve the cohort module only after the disposable M9 drivers are on the path.
+    from weather_changelog import setup_fixture
+
+    return setup_fixture(args)
+
+
+FIXTURES = {
+    "playground-example-clock": setup_calendar,
+    "playground-example-weather": setup_weather_changelog,
+    "playground-example-weather-forecast": setup_weather_changelog,
+    "playground-example-changelog": setup_weather_changelog,
+    "playground-example-active-window": setup_weather_changelog,
+    "playground-example-spacer": setup_weather_changelog,
+}
+
+COHORTS = {
+    "clock-calendar": ("clock",),
+    "weather-changelog": ("weather", "weather-forecast", "changelog", "active-window", "spacer"),
+}
 
 
 def setup_fixture(plugin_id, args):
@@ -533,6 +555,14 @@ def setup_fixture(plugin_id, args):
     return setup(args)
 
 
+def setup_cohort(args):
+    plugin_ids = [f"playground-example-{slug}" for slug in COHORTS[args.cohort]]
+    for plugin_id in plugin_ids:
+        if plugin_id not in FIXTURES:
+            raise ValueError(f"No fixture for plugin {plugin_id}")
+    return setup_fixture(plugin_ids[0], args)
+
+
 def editor_options(editor, args):
     flags = ["--shell", str(args.shell), "--catalog", str(args.catalog), "--output", str(args.output),
              "--guest-uuid", args.guest_uuid, "--case", "examples", "--expect", "green", "--example", "clock"]
@@ -541,6 +571,8 @@ def editor_options(editor, args):
     options.cohort = args.cohort
     options.mode = args.mode
     options.check_apply = args.check_apply
+    if len(COHORTS[args.cohort]) > 1:
+        options.example = COHORTS[args.cohort]
     return options
 
 
@@ -549,15 +581,22 @@ def stage_shared_probe(catalog, work):
     shutil.copytree(catalog / common_probe, work / common_probe)
 
 
-def main():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--cohort", required=True)
+    parser.add_argument("--cohort", choices=COHORTS, required=True)
     parser.add_argument("--mode", choices=("cold", "native", "playground"), required=True)
     parser.add_argument("--check-apply", action="store_true", help="also verify the Playground editor with the fixed document token")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.check_apply and args.mode != "playground":
+        parser.error("--check-apply requires --mode playground")
+    return parser, args
+
+
+def main():
+    parser, args = parse_args()
 
     root = Path("/home/tester/Projects/plugin-overlay")
     if Path.cwd() != root or any(os.environ.get(name) != str(root / "tmp") for name in ("TMPDIR", "TMP", "TEMP")):
@@ -568,6 +607,7 @@ def main():
     if actual != args.guest_uuid or not args.output.is_relative_to(root / "runs"):
         parser.error("wrong guest identity or evidence root")
 
+    check_editor_metadata(args.shell, args.catalog)
     args.output.mkdir(mode=0o700)
     print(f"FIXTURE {args.cohort} {args.mode}: shell={args.shell} catalog={args.catalog}", flush=True)
     # Keep the opt-in fixture hook in a private test copy. Settings installs
@@ -577,7 +617,9 @@ def main():
         shutil.copytree(args.catalog / "qml-playground" / "tests", helpers)
         stage_shared_probe(args.catalog, Path(work))
         driver = helpers / "editor.py"
-        driver.write_text(with_example_suite(driver.read_text()))
+        driver.write_text(with_exit_receipt(with_example_suite(driver.read_text())))
+        driver = helpers / "examples.py"
+        driver.write_text(with_example_slugs(driver.read_text()))
         sys.path.insert(0, str(helpers))
         global require, put_json, until, fixture_input, exact_draft_source, click_fixture_point, native_panel_instance
         import editor
@@ -585,9 +627,10 @@ def main():
         from examples import native_panel_instance
         from integration import put_json, require
 
-        suite = setup_fixture("playground-example-clock", args)
+        suite = setup_cohort(args)
         editor.run(editor_options(editor, args), example_suite=suite)
-    check_diagnostics(args.output, suite.installed_key, args.mode)
+    for key in (suite.installed_key,) if isinstance(suite, Calendar) else suite.installed_keys:
+        check_diagnostics(args.output, key, args.mode)
 
 
 if __name__ == "__main__":

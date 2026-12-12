@@ -1,7 +1,6 @@
 """Behavior of the filesystem operations used by the Playground engine."""
 
 import importlib.util
-import errno
 import json
 import os
 from pathlib import Path
@@ -109,19 +108,6 @@ class FilesystemTests(unittest.TestCase):
         parent.rmdir()
         self.assertEqual(filesystem.user_file_watch_directories([parent, parent]), [self.root])
 
-    def test_guarded_write_refuses_existing_sibling_without_touching_it(self):
-        path = self.root / "Gauge.qml"
-        path.write_bytes(b"old")
-        sibling = self.root / ".Gauge.qml.playground-tmp"
-        sibling.write_bytes(b"preserve")
-        result = self.fs("write-user-file", path, str(path), payload={
-            "content": "new", "before": filesystem.file_digest(b"old"),
-        })
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("refused", json.loads(result.stdout))
-        self.assertEqual(path.read_bytes(), b"old")
-        self.assertEqual(sibling.read_bytes(), b"preserve")
-
     def test_user_file_digest_matches_utf8_snapshot(self):
         path = self.root / "Gauge.qml"
         text = "é\r\nno newline"
@@ -154,151 +140,25 @@ class FilesystemTests(unittest.TestCase):
             filesystem.write_user_file(path, b"must not overwrite", path, None)
         self.assertEqual(path.read_bytes(), b"created")
 
-    def test_no_replace_publish_refuses_file_created_at_boundary(self):
+    def test_write_user_file_uses_plain_replace_for_existing_and_absent_destinations(self):
+        for before in (None, b"old"):
+            with self.subTest(before=before):
+                path = self.root / "Gauge.qml"
+                if before is not None:
+                    path.write_bytes(before)
+                with mock.patch.object(os, "replace", wraps=os.replace) as replace:
+                    filesystem.write_user_file(path, b"new", path, filesystem.file_digest(before))
+                replace.assert_called_once()
+                self.assertEqual(path.read_bytes(), b"new")
+                self.assertEqual(list(self.root.iterdir()), [path])
+                path.unlink()
+
+    def test_write_user_file_leaves_unrelated_siblings_and_can_retry(self):
         path = self.root / "Gauge.qml"
-        check = filesystem.check_user_destination
-
-        def create_after_check(*args):
-            check(*args)
-            path.write_bytes(b"outside")
-
-        with mock.patch.object(filesystem, "check_user_destination", side_effect=create_after_check):
-            with self.assertRaisesRegex(filesystem.UserFileChanged, "changed on disk"):
-                filesystem.write_user_file(path, b"draft", path, None)
-        self.assertEqual(path.read_bytes(), b"outside")
-        self.assertEqual(list(self.root.iterdir()), [path])
-
-    def test_no_replace_publish_handles_unsupported_filesystem(self):
-        path = self.root / "Gauge.qml"
-        with mock.patch.object(filesystem, "rename_linux", side_effect=OSError(errno.EOPNOTSUPP, "unsupported")):
-            with self.assertRaisesRegex(filesystem.UserFileChanged, "filesystem can't be written safely"):
-                filesystem.write_user_file(path, b"draft", path, None)
-        self.assertEqual(list(self.root.iterdir()), [])
-
-    def test_exchange_preserves_the_object_displaced_at_the_boundary(self):
-        check = filesystem.check_user_destination
-        for kind in ("in-place", "rename", "directory", "symlink", "invalid UTF-8"):
-            with self.subTest(kind=kind):
-                room = self.root / kind
-                room.mkdir()
-                path = room / "Gauge.qml"
-                incoming = room / "incoming"
-                journal = self.root / "intents" / kind
-                path.write_bytes(b"before")
-                outside = b"outside\r\n"
-                intent = {"path": str(path), "before": filesystem.file_digest(b"before"),
-                          "after": filesystem.file_digest(b"draft")}
-
-                def save_after_check(*args):
-                    check(*args)
-                    if kind == "in-place":
-                        path.write_bytes(outside)
-                        return
-                    if kind == "directory":
-                        path.unlink()
-                        incoming.mkdir()
-                        (incoming / "nested").write_bytes(outside)
-                    elif kind == "symlink":
-                        incoming.symlink_to("not-opened")
-                    else:
-                        incoming.write_bytes(b"\xff\x80" if kind == "invalid UTF-8" else outside)
-                    os.replace(incoming, path)
-
-                with mock.patch.object(filesystem, "check_user_destination", side_effect=save_after_check):
-                    filesystem.write_user_file(path, b"draft", path, intent["before"], journal=(journal, intent))
-                self.assertEqual(path.read_bytes(), b"draft")
-                proof = filesystem.read_sidecar(journal)["exchange"]
-                displaced = filesystem.inspect_user_exchange(path, proof)
-                scratch = Path(displaced["path"])
-                if kind in ("in-place", "rename"):
-                    self.assertEqual(displaced["content"], outside.decode())
-                    self.assertEqual(scratch.read_bytes(), outside)
-                else:
-                    self.assertEqual(displaced["kind"], "non-text")
-                    if kind == "directory":
-                        self.assertEqual((scratch / "nested").read_bytes(), outside)
-                    elif kind == "symlink":
-                        self.assertEqual(os.readlink(scratch), "not-opened")
-                    else:
-                        self.assertEqual(scratch.read_bytes(), b"\xff\x80")
-
-    def test_exchange_remains_provable_if_helper_stops_and_live_file_changes(self):
-        exchange = filesystem.publish_exchange
-        for later in (b"later save", b"before"):
-            with self.subTest(later=later):
-                room = self.root / later.decode()
-                room.mkdir()
-                path = room / "Gauge.qml"
-                journal = self.root / "intents" / room.name
-                path.write_bytes(b"before")
-                intent = {"path": str(path), "before": filesystem.file_digest(b"before"),
-                          "after": filesystem.file_digest(b"draft")}
-
-                def exchange_then_stop(*args):
-                    self.assertIn("exchange", filesystem.read_sidecar(journal))
-                    path.write_bytes(b"outside")
-                    exchange(*args)
-                    raise SystemExit("stopped before reporting")
-
-                with mock.patch.object(filesystem, "publish_exchange", side_effect=exchange_then_stop):
-                    with self.assertRaisesRegex(SystemExit, "stopped before reporting"):
-                        filesystem.write_user_file(path, b"draft", path, intent["before"], journal=(journal, intent))
-                self.assertEqual(path.read_bytes(), b"draft")
-                temp = room / "later"
-                temp.write_bytes(later)
-                os.replace(temp, path)
-                displaced = filesystem.inspect_user_exchange(path, filesystem.read_sidecar(journal)["exchange"])
-                self.assertEqual(displaced["content"], "outside")
-                self.assertEqual(path.read_bytes(), later)
-
-    def test_exchange_cleanup_reports_retained_removed_and_missing(self):
-        path = self.root / "Gauge.qml"
-        path.write_bytes(b"before")
-        journal = self.root / "intent"
-        before = filesystem.file_digest(b"before")
-        filesystem.write_user_file(path, b"published", path, before, (journal, {}))
-        proof = filesystem.read_sidecar(journal)["exchange"]
-        displaced = filesystem.inspect_user_exchange(path, proof)
-        cleanup = {key: displaced[key] for key in ("hash", "inode")}
-        scratch = Path(displaced["path"])
-        scratch.write_bytes(b"late save")
-        self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup),
-                         {"outcome": "retained", "path": str(scratch)})
-        self.assertEqual(scratch.read_bytes(), b"late save")
-        cleanup["hash"] = filesystem.file_digest(b"late save")
-        self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup), {"outcome": "removed"})
-        self.assertFalse(scratch.exists())
-        self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup), {"outcome": "missing"})
-
-    def test_exchange_cleanup_unlinks_even_with_an_open_writer(self):
-        path = self.root / "Gauge.qml"
-        path.write_bytes(b"before")
-        journal = self.root / "intent"
-        before = filesystem.file_digest(b"before")
-        with path.open("r+b", buffering=0) as writer:
-            filesystem.write_user_file(path, b"published", path, before, (journal, {}))
-            writer.write(b"outside")
-            proof = filesystem.read_sidecar(journal)["exchange"]
-            displaced = filesystem.inspect_user_exchange(path, proof)
-            scratch = Path(displaced["path"])
-            self.assertEqual(scratch.read_bytes(), b"outside")
-            cleanup = {key: displaced[key] for key in ("hash", "inode")}
-            self.assertEqual(filesystem.inspect_user_exchange(path, proof, cleanup), {"outcome": "removed"})
-            self.assertFalse(scratch.exists())
-            self.assertEqual(os.fstat(writer.fileno()).st_nlink, 0)
-            writer.write(b" later")
-            writer.seek(0)
-            self.assertEqual(writer.read(), b"outside later")
-        self.assertEqual(path.read_bytes(), b"published")
-
-    def test_write_user_file_does_not_touch_a_preexisting_temp_sibling(self):
-        path = self.root / "Gauge.qml"
-        path.write_bytes(b"old")
         sibling = self.root / ".Gauge.qml.playground-tmp"
         sibling.write_bytes(b"unrelated")
-        with self.assertRaises(FileExistsError):
-            filesystem.write_user_file(path, b"new")
-        self.assertEqual(path.read_bytes(), b"old")
+        filesystem.write_user_file(path, b"new", path, None)
+        self.assertEqual(path.read_bytes(), b"new")
         self.assertEqual(sibling.read_bytes(), b"unrelated")
 
     def test_write_user_file_replaces_symlink_target_and_leaves_link(self):
@@ -369,13 +229,13 @@ class FilesystemTests(unittest.TestCase):
         path = self.root / "Gauge.qml"
         path.write_bytes(b"old")
 
-        def reject_rename(parent, source, destination, flags, source_parent):
-            self.assertEqual(flags, 2)
+        def reject_rename(source, destination, *, src_dir_fd, dst_dir_fd):
+            self.assertEqual(src_dir_fd, dst_dir_fd)
             self.assertEqual(destination, path.name)
-            self.assertEqual(filesystem.read_user_bytes(source_parent, source), b"new")
+            self.assertEqual(filesystem.read_user_bytes(src_dir_fd, source), b"new")
             raise OSError("rename failed")
 
-        with mock.patch.object(filesystem, "rename_linux", side_effect=reject_rename):
+        with mock.patch.object(os, "replace", side_effect=reject_rename):
             with self.assertRaisesRegex(OSError, "rename failed"):
                 filesystem.write_user_file(path, b"new")
         self.assertEqual(path.read_bytes(), b"old")

@@ -306,20 +306,11 @@ function open(run, fs, data) {
       });
     }
 
-    function prepareExchange(candidate, displaced) {
-      // The outside save happened first; keep both versions reachable with
-      // one guarded ref update, with the actually installed version at HEAD.
-      return fileTree(displaced).then(tree => prepare(tree, candidate.parent, "Changed outside the Playground"))
-        .then(incoming => text(work(["rev-parse", candidate.hash + "^{tree}"])).then(tree =>
-          prepare(tree, incoming.hash, candidate.subject).then(written => ({incoming: incoming.hash,
-            candidate: {hash: written.hash, parent: candidate.parent}}))));
-    }
-
     function forget() {
       return fs(["forget-file-versions", folder]);
     }
 
-    return {head, blob, snapshot, create, prepareSave, prepareRevert, prepareExchange, accept, history, setVersionName, forget};
+    return {head, blob, snapshot, create, prepareSave, prepareRevert, accept, history, setVersionName, forget};
   }
 
   function mergeText(contents) {

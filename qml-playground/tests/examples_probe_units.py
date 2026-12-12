@@ -25,6 +25,14 @@ class NativePanelProbe(unittest.TestCase):
   QtObject { id: weatherBase; property var invocation: weatherApi }
   QtObject { id: weatherApi; property string pluginId: "fixture:weather" }
   QtObject { id: weatherReplacement; property string pluginId: "fixture:weather" }
+  Item {
+    id: previewRoot
+    Item { id: fadedParent; opacity: 0; Text { text: "parent transparent" } }
+    Text { text: "self transparent"; opacity: 0 }
+    Text { text: "hidden"; visible: false }
+    Text { text: "drawn"; opacity: .5 }
+    Item { id: icon; property string name: "foot"; opacity: 0 }
+  }
   QtObject {
     id: fixtureBar
     function getWidgetWithMetadata(widgetId, screenName) {
@@ -34,6 +42,10 @@ class NativePanelProbe(unittest.TestCase):
   QtObject {
     id: fixtureInstances
     function createInvocationApi(base) { return base.invocation; }
+    function apiFor(key, placement) {
+      return key === checks.key && placement.kind === "desktop" && placement.screenName === output.name
+             && placement.index === 1 ? desktopApi : null;
+    }
   }
   QtObject {
     id: fixtureService
@@ -76,6 +88,14 @@ class NativePanelProbe(unittest.TestCase):
       compare(fixtureService.calls[0].api, barApi);
       compare(fixtureService.calls[1].api, fixtureService.calls[0].api);
     }
+    function test_renderedValuesRequireEffectiveOpacity() {
+      compare(examplesFixture.renderedValues(previewRoot, "text"), ["drawn"]);
+      compare(examplesFixture.renderedValues(previewRoot, "name"), []);
+      compare(examplesFixture.renderedValues(fadedParent.children[0], "text"), []);
+      icon.opacity = 1;
+      compare(examplesFixture.renderedValues(previewRoot, "name"), ["foot"]);
+      icon.opacity = 0;
+    }
     function test_rejectUnknownAndMissingIds() {
       fixtureService.panel = barApi;
       for (const id of ["unknown-id", ""]) {
@@ -84,6 +104,17 @@ class NativePanelProbe(unittest.TestCase):
       }
       compare(fixtureService.calls.length, 0);
       compare(fixtureService.panel, barApi);
+    }
+    function test_openAndCloseExactDesktopPlacement() {
+      fixtureService.mounted = [desktopApi, barApi]; // Bar mounted last.
+      compare(examplesIpc.nativeDesktopInstance(key, output.name, 0), "");
+      const id = examplesIpc.nativeDesktopInstance(key, output.name, 1);
+      verify(id.length > 0);
+      verify(examplesIpc.nativePanel(key, "open", id));
+      compare(fixtureService.panel, desktopApi);
+      verify(examplesIpc.nativePanel(key, "close", id));
+      compare(fixtureService.panel, null);
+      compare(fixtureService.calls[1].api, fixtureService.calls[0].api);
     }
     function test_unplacedPairAfterReplacement() {
       const key = weatherApi.pluginId;

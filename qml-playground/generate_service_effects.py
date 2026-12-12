@@ -14,7 +14,7 @@ import tarfile
 
 from preview_admission import (
     ASSIGNMENTS, CALL_RESULT, COLLECTION_WRITES, NATIVE_EFFECTS, WORD, Bindings, Code, Refused, classify_functions,
-    declaration_key, exposed_scripts, function_sites, reflection_hazards, source_tokens, split_imports,
+    declaration_key, exposed_scripts, function_sites, reflection_hazards, script_imports, source_tokens, split_imports,
 )
 
 
@@ -300,9 +300,78 @@ def index_closures(doc, objects):
     return contexts
 
 
-def effects_for_method(doc, body, params, objects, documents, initial, closures):
+def script_bindings(path, imports, scripts):
+    return {alias: {(("script", target),)} for alias, target in script_imports(path, imports).items()
+            if target in scripts}
+
+
+def call_arguments(code, start, values):
+    end = code.ends[start]
+    first = start + 1
+    for i in code.level(first, end):
+        if code[i] == ",":
+            yield receiver_values(code, first, i, values)
+            first = i + 1
+    if first < end:
+        yield receiver_values(code, first, end, values)
+
+
+def script_parameter_writes(scripts):
+    """Summarize writes through formal parameters, including direct forwarding."""
+    writes = defaultdict(set)
+    callers = defaultdict(list)
+    for path, text in scripts.items():
+        try:
+            imports, tokens = split_imports(source_tokens(text, path), path)
+            code = Code(tokens, path)
+            sites = function_sites(code, imports, {}, False)
+        except Refused:
+            continue  # The lexical graph only models statically resolved scripts.
+        initial = script_bindings(path, imports, scripts)
+        initial.update({key[len(path) + 1:]: {(("script", path), key[len(path) + 1:])} for key in sites})
+        for key, site in sites.items():
+            identity = path, key[len(path) + 1:]
+            params_end = code.ends[site.start + 2]
+            params = [code[i] for i in range(site.start + 3, params_end, 2)]
+            if any(not WORD.fullmatch(name) for name in params) or any(
+                code[i] != "," for i in range(site.start + 4, params_end, 2)
+            ):
+                continue  # Do not guess positions for default, rest or destructured parameters.
+            bound = initial | {name: {(("param", i),)} for i, name in enumerate(params)}
+            body = code.starts[site.limit - 1]
+            for i, end, ref, values in references(code, body + 1, site.limit - 1, bound):
+                owner, *members = ref
+                start = end + (code[end] == "?.")
+                if not isinstance(owner, tuple):
+                    continue
+                if owner[0] == "param" and members and (assigned(code, i, end) or
+                        code[start] == "(" and members[-1] in COLLECTION_WRITES):
+                    writes[identity].add(owner[1])
+                elif owner[0] == "script" and len(members) == 1 and code[start] == "(":
+                    for arg, refs in enumerate(call_arguments(code, start, values)):
+                        for target in refs:
+                            if isinstance(target, tuple) and target and isinstance(target[0], tuple) and target[0][0] == "param":
+                                callers[(owner[1], members[0]), arg].append((identity, target[0][1]))
+    pending = deque((identity, index) for identity, indices in writes.items() for index in indices)
+    while pending:
+        for caller, index in callers[pending.popleft()]:
+            if index not in writes[caller]:
+                writes[caller].add(index)
+                pending.append((caller, index))
+    return writes
+
+
+def effects_for_method(doc, body, params, objects, documents, initial, closures, script_writes):
     code = doc.code
-    for i, end, ref, _ in references(code, body + 1, code.ends[body], initial | params, closures):
+    for i, end, ref, values in references(code, body + 1, code.ends[body], initial | params, closures):
+        if isinstance(ref[0], tuple) and ref[0][0] == "script":
+            start = end + (code[end] == "?.")
+            if len(ref) == 2 and code[start] == "(":
+                indices = script_writes.get((ref[0][1], ref[1]), ())
+                if any(index in indices and any(isinstance(arg, tuple) and arg and arg[0] in objects for arg in args)
+                       for index, args in enumerate(call_arguments(code, start, values))):
+                    yield None
+            continue
         if isinstance(ref[0], tuple) and ref[0][0] == "import" and len(ref) > 1 and ref[1]:
             module = ref[0][1]
             alias = next(alias for target, alias in doc.imports if target == module and alias)
@@ -328,9 +397,13 @@ def effects_for_method(doc, body, params, objects, documents, initial, closures)
                 yield None
 
 
-def effect_tables(sources, function_writes=None):
-    documents = {path: Document(path, text) for path, text in sorted(sources.items())}
+def revision_effect_tables(sources, function_writes=None):
+    documents = {path: Document(path, text) for path, text in sorted(sources.items())
+                 if path.startswith(("Commons/", "Services/")) and path.endswith(".qml")}
+    scripts = {path: text for path, text in sources.items() if path.endswith((".js", ".mjs"))}
+    script_writes = script_parameter_writes(scripts)
     objects, environments = object_graph(documents)
+    imported_scripts = {doc.path: script_bindings(doc.path, doc.imports, scripts) for doc in documents.values()}
     contexts = {}
     for doc in documents.values():
         contexts.update(index_closures(doc, objects))
@@ -340,8 +413,9 @@ def effect_tables(sources, function_writes=None):
         for name, (body, params) in obj.methods.items():
             method = key, name
             owner, locals_, closures = contexts.get(method, (key, {}, ()))
+            initial = imported_scripts[key[0]] | environments[owner] | locals_
             for callee in effects_for_method(documents[key[0]], body, params, objects, documents,
-                                             environments[owner] | locals_, closures):
+                                              initial, closures, script_writes):
                 if callee is None:
                     mutators.add(method)
                 else:
@@ -371,6 +445,24 @@ def effect_tables(sources, function_writes=None):
                 if methods:
                     returned[module].setdefault(name.stem, {})[factory] = methods
     return result, returned
+
+
+def effect_tables(sources, function_writes=None, supported_sources=()):
+    """Union effects by public identity; source-location receipts stay at the pin."""
+    services, returned = revision_effect_tables(sources, function_writes)
+    include_singleton_inventory(services, (sources,))
+    for release in supported_sources:
+        older_services, older_returned = revision_effect_tables(release)
+        include_singleton_inventory(services, (release,))
+        for module, singletons in older_services.items():
+            for name, methods in singletons.items():
+                services[module][name] = sorted(set(services[module][name]).union(methods))
+        for module, singletons in older_returned.items():
+            for name, factories in singletons.items():
+                receiver = returned[module].setdefault(name, {})
+                for factory, methods in factories.items():
+                    receiver[factory] = sorted(set(receiver.get(factory, ())).union(methods))
+    return services, returned
 
 
 def service_effects(sources):
@@ -483,15 +575,15 @@ def main():
     try:
         releases = supported_release_refs(git, pin, minimum)
         suffixes = (".qml", ".js", ".mjs")
-        paths = source_paths(git("ls-tree", "-r", "--name-only", "-z", pin), suffixes)
-        pinned = pinned_sources(git("archive", pin, "--", *paths), suffixes)
-        sources = {path: text for path, text in pinned.items() if path.startswith(("Commons/", "Services/")) and path.endswith(".qml")}
+        def read_sources(ref):
+            paths = source_paths(git("ls-tree", "-r", "--name-only", "-z", ref), suffixes)
+            return pinned_sources(git("archive", ref, "--", *paths), suffixes)
+
+        pinned = read_sources(pin)
+        release_sources = (read_sources(ref) for ref in releases if git("rev-parse", f"{ref}^{{commit}}").decode().strip() != pin)
         function_writes = set()
-        services, returned = effect_tables(sources, function_writes)
+        services, returned = effect_tables(pinned, function_writes, release_sources)
         functions, reflections = function_receipts(pinned, function_writes)
-        include_singleton_inventory(services, (sources,))
-        release_sources = (pinned_sources(git("archive", ref, "Commons", "Services")) for ref in releases)
-        include_singleton_inventory(services, release_sources)
     except ValueError as exc:
         parser.error(str(exc))
     output = render(pin, services, returned, functions, reflections)

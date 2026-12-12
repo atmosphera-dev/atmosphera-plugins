@@ -210,8 +210,7 @@ Rectangle {
           Text {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: root.status.conflict?.duringWrite ? root.tr("conflict.exchange-title", {plugin: root.plugin.name})
-              : root.fileItem ? root.tr("library.disk-detail", {file: root.plugin.name}) : root.tr("library.waiting-detail")
+            text: root.fileItem ? root.tr("library.disk-detail", {file: root.plugin.name}) : root.tr("library.waiting-detail")
             wrapMode: Text.Wrap
             color: root.theme.mOnSurface
             font.pixelSize: 13 * root.uiScale

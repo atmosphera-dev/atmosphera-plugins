@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from verify import Calendar, calendar_reached, editor_options, recorded_appointments, restore_from_library, setup_fixture, stage_shared_probe
+from verify import COHORTS, FIXTURES, Calendar, calendar_reached, editor_options, recorded_appointments, restore_from_library, setup_cohort, setup_fixture, stage_shared_probe
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qml-playground" / "tests"))
 import editor
@@ -35,6 +35,12 @@ class RunnerOptions(unittest.TestCase):
         self.assertEqual((fixture.mode, fixture.check_apply), ("playground", True))
         with self.assertRaisesRegex(ValueError, "playground-example-missing"):
             setup_fixture("playground-example-missing", args)
+
+    def test_every_admitted_plugin_has_a_fixture(self):
+        self.assertEqual(set(FIXTURES), {f"playground-example-{slug}" for slugs in COHORTS.values() for slug in slugs})
+        args = SimpleNamespace(cohort="weather-changelog", mode="native", check_apply=False)
+        from weather_changelog import WeatherChangelog
+        self.assertIsInstance(setup_cohort(args), WeatherChangelog)
 
 
 class RunnerStaging(unittest.TestCase):

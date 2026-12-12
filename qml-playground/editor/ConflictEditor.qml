@@ -64,8 +64,6 @@ FocusScope {
   }
 
   function wording(key) {
-    if (root.current?.duringWrite && ["title", "take-incoming", "incoming"].includes(key))
-      return "conflict.exchange-" + key;
     return "conflict." + (root.diskConflict ? "disk-" : "") + key;
   }
 

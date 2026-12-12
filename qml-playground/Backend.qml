@@ -63,7 +63,6 @@ Item {
   signal historyChanged(string pluginId)
   signal draftChanged(string pluginId)
   signal draftReconciled(string pluginId, var files)
-  signal fileWriteConflict(string key, string name, string tip)
 
   Component {
     id: commandFactory
@@ -346,17 +345,16 @@ Item {
   function _captureFile(store, item) {
     const key = item.key;
     let resolved = false;
-    return store.recoverExchange().then(exchanged => store.disk(path => {
+    return store.disk(path => {
       resolved = true;
       return root._rearmFile(item, path);
     }).then(snapshot =>
-      (exchanged ? Promise.resolve(true) : store.recoverWrite(snapshot)).then(written =>
+      store.recoverWrite(snapshot).then(written =>
         store.capture(snapshot, !written && root._diskStates[key]?.missing).then(change =>
-        store.syncConflict(snapshot, change).then(receipt => Promise.all([store.accepted(), store.retainedExchange()])
-          .then(([accepted, retained]) => {
+        store.syncConflict(snapshot, change).then(receipt => store.accepted().then(accepted => {
           const previous = root._diskStates[key]?.accepted;
-          const state = {clash: change.clash, missing: change.kind === "missing", error: "",
-            path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash, retained: retained.join("\n")};
+          const state = {clash: !!receipt, missing: change.kind === "missing", error: "",
+            path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash};
           const changed = root._setDiskState(key, state);
           root._setFileConflict(item, receipt);
           if (FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written))
@@ -364,7 +362,7 @@ Item {
           else if (changed)
             root.historyChanged(key);
           return {snapshot, change, written, receipt};
-        })))))).catch(error => {
+        }))))).catch(error => {
       const rearm = resolved ? Promise.resolve() : root._rearmFile(item, "").catch(() => {});
       return rearm.then(() => {
         root._fileCaptureFailed(key, error);
@@ -392,19 +390,15 @@ Item {
       ? "~" + item.folder.slice(home.length) : item.folder;
     const text = state.error ? _tr("editor.file-read-error", {file: item.name, reason: state.error})
       : state.missing ? _tr("editor.file-missing", {file: item.name, folder}) : "";
-    const retained = state.retained ? _tr("editor.file-exchange-retained", {file: item.name, path: state.retained}) : "";
-    return {text: [text, retained].filter(Boolean).join("\n"), missing: !!state.missing, error: !!state.error};
+    return {text, missing: !!state.missing, error: !!state.error};
   }
 
   function _setFileConflict(item, receipt) {
     const status = FileDrafts.conflictStatus(receipt, item.name);
     if (JSON.stringify(_fileConflicts[item.key] ?? null) === JSON.stringify(status))
       return;
-    const previous = _fileConflicts[item.key];
     _fileConflicts = Object.assign({}, _fileConflicts, {[item.key]: status});
     historyChanged(item.key);
-    if (status?.duringWrite && !status.waiting && previous?.incomingTip !== status.incomingTip)
-      root.fileWriteConflict(item.key, item.name, status.incomingTip);
   }
 
   function openFileItem(item) {
@@ -1782,7 +1776,7 @@ Item {
           throw new Error(root._tr("errors.unresolved"));
         return repo.prepareSave(receipt.resolved).then(candidate =>
           root._publishFile(store, item, snapshot, candidate, receipt.resolved, change.draft,
-            receipt.keepDraft, receipt.tip));
+            false, receipt.tip));
       });
     return _operation(key, repo => {
       if (root._routesDraftConflict(key, tip))
@@ -1823,8 +1817,8 @@ Item {
 
   function resumeMerge(key, notify, tip) {
     if (_fileItem(key))
-      return _fileConflictAction(key, tip, true, (store, repo, item, {receipt, change}) =>
-        store.resumeConflict(receipt, change.draft).then(resumed => root._setFileConflict(item, resumed)));
+      return _fileConflictAction(key, tip, true, (store, repo, item, {receipt}) =>
+        store.resumeConflict(receipt).then(resumed => root._setFileConflict(item, resumed)));
     return _operation(key, repo => {
       root._activeFork(key);
       const current = root._gitConflict(key);

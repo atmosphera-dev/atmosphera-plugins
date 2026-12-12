@@ -35,16 +35,6 @@ TestCase {
     compare(Documents.close(reset, reopened.active).tabs.length, 1);
   }
 
-  function test_writeConflictNeedsItsActiveTabAndAnUnobstructedView() {
-    const request = Documents.issueTabToken();
-    const tab = {key: "file:gauge", request};
-    verify(Documents.allowsWriteConflict(tab, tab.key, request, false));
-    verify(!Documents.allowsWriteConflict(tab, "file:another", request, false));
-    verify(!Documents.allowsWriteConflict(tab, tab.key, Documents.issueTabToken(), false));
-    verify(!Documents.allowsWriteConflict(tab, tab.key, request, true));
-    verify(!Documents.allowsWriteConflict(null, tab.key, request, false));
-  }
-
   function test_refreshCleanTabsKeepsIdentity() {
     const opened = Documents.select(Documents.empty(), "clock", "Panel.qml", "Clock", "fork-new");
     const loaded = Documents.settle(opened.state, opened.read, {ok: true, value: "new"});
