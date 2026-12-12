@@ -1,0 +1,3108 @@
+{
+  "format": 1,
+  "hints": {
+    "js:Array": {
+      "text": "A list of values, numbered from 0."
+    },
+    "js:Boolean": {
+      "text": "A value that is either true or false."
+    },
+    "js:Date": {
+      "methodsNote": "Methods like `getMonth()` work out their answer from the stored number, in the local time zone ({zone}).",
+      "stored": "milliseconds since January 1, 1970 (UTC)",
+      "text": "A single moment in time."
+    },
+    "js:JSON": {
+      "text": "Tools for reading and writing JSON text."
+    },
+    "js:Map": {
+      "text": "Keys, each with a value."
+    },
+    "js:Math": {
+      "text": "Mathematical constants and functions."
+    },
+    "js:Number": {
+      "text": "A number."
+    },
+    "js:Object": {
+      "text": "Names, each with a value."
+    },
+    "js:Promise": {
+      "text": "A result that may not be available yet."
+    },
+    "js:RegExp": {
+      "text": "A pattern to look for in text."
+    },
+    "js:Set": {
+      "text": "A collection that keeps each value only once."
+    },
+    "js:String": {
+      "text": "A piece of text."
+    },
+    "qt:Qt.labs.StyleKit/AbstractStyle": {
+      "file": "src/labs/stylekit/qqstylekitstyleandthemebase.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type with properties common to both Style and Theme."
+    },
+    "qt:Qt.labs.StyleKit/BorderStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the border style for a delegate."
+    },
+    "qt:Qt.labs.StyleKit/ControlStateStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolstate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Describes the style of a control in a given state."
+    },
+    "qt:Qt.labs.StyleKit/ControlStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrol.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the style for a control in the normal state."
+    },
+    "qt:Qt.labs.StyleKit/ControlStyleProperties": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the stylable properties for a control."
+    },
+    "qt:Qt.labs.StyleKit/CustomControl": {
+      "file": "src/labs/stylekit/qqstylekitcustomcontrol.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines styling for a custom (non-built-in) control."
+    },
+    "qt:Qt.labs.StyleKit/CustomTheme": {
+      "file": "src/labs/stylekit/qqstylekitcustomtheme.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a named custom theme."
+    },
+    "qt:Qt.labs.StyleKit/DelegateStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the visual appearance of an element within a control."
+    },
+    "qt:Qt.labs.StyleKit/HandleStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the handle style for controls such as [QtQuickControls]{Switch}, [QtQuickControls]{Slider} and [QtQuickControls]{RangeSlider}."
+    },
+    "qt:Qt.labs.StyleKit/ImageStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the image style for a delegate."
+    },
+    "qt:Qt.labs.StyleKit/IndicatorStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the style for a control's indicator."
+    },
+    "qt:Qt.labs.StyleKit/ShadowStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the drop shadow style for a delegate."
+    },
+    "qt:Qt.labs.StyleKit/StylableControls": {
+      "file": "src/labs/stylekit/qqstylekitcontrols.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type containing the control types that can be styled."
+    },
+    "qt:Qt.labs.StyleKit/Style": {
+      "file": "src/labs/stylekit/qqstylekitstyle.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The root type for a style definition."
+    },
+    "qt:Qt.labs.StyleKit/StyleAnimation": {
+      "file": "src/labs/stylekit/qqstylekitanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A convenience type for animating style properties."
+    },
+    "qt:Qt.labs.StyleKit/StyleKit": {
+      "file": "src/labs/stylekit/qqstylekit.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A singleton for setting and accessing the current style."
+    },
+    "qt:Qt.labs.StyleKit/StyleKitDebug": {
+      "file": "src/labs/stylekit/qqstylekitdebug.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Traces how style properties are resolved for a control."
+    },
+    "qt:Qt.labs.StyleKit/StyleReader": {
+      "file": "src/labs/stylekit/qqstylekitreader.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Reads properties from the active Style for a specific control."
+    },
+    "qt:Qt.labs.StyleKit/StyleVariation": {
+      "file": "src/labs/stylekit/qqstylekitvariation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines alternative styling for specific controls."
+    },
+    "qt:Qt.labs.StyleKit/StyledItem": {
+      "file": "src/labs/stylekit/qqstylekitdelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Renders a DelegateStyle."
+    },
+    "qt:Qt.labs.StyleKit/SubIndicatorStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the style for a sub-indicator delegate."
+    },
+    "qt:Qt.labs.StyleKit/TextStyle": {
+      "file": "src/labs/stylekit/qqstylekitcontrolproperties.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the text style for a control's label."
+    },
+    "qt:Qt.labs.StyleKit/Theme": {
+      "file": "src/labs/stylekit/qqstylekittheme.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines color and style overrides for a color scheme."
+    },
+    "qt:Qt.labs.animation/BoundaryRule": {
+      "file": "src/labs/animation/qquickboundaryrule.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a restriction on the range of values that can be set on a numeric property."
+    },
+    "qt:Qt.labs.folderlistmodel/FolderListModel": {
+      "file": "src/labs/folderlistmodel/qquickfolderlistmodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The FolderListModel provides a model of the contents of a file system folder."
+    },
+    "qt:Qt.labs.platform/ColorDialog": {
+      "file": "src/labs/platform/qquicklabsplatformcolordialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native color dialog."
+    },
+    "qt:Qt.labs.platform/Dialog": {
+      "file": "src/labs/platform/qquicklabsplatformdialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The base class of native dialogs."
+    },
+    "qt:Qt.labs.platform/FileDialog": {
+      "file": "src/labs/platform/qquicklabsplatformfiledialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native file dialog."
+    },
+    "qt:Qt.labs.platform/FolderDialog": {
+      "file": "src/labs/platform/qquicklabsplatformfolderdialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native folder dialog."
+    },
+    "qt:Qt.labs.platform/FontDialog": {
+      "file": "src/labs/platform/qquicklabsplatformfontdialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native font dialog."
+    },
+    "qt:Qt.labs.platform/Menu": {
+      "file": "src/labs/platform/qquicklabsplatformmenu.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native menu."
+    },
+    "qt:Qt.labs.platform/MenuBar": {
+      "file": "src/labs/platform/qquicklabsplatformmenubar.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native menubar."
+    },
+    "qt:Qt.labs.platform/MenuItem": {
+      "file": "src/labs/platform/qquicklabsplatformmenuitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native menu item."
+    },
+    "qt:Qt.labs.platform/MenuItemGroup": {
+      "file": "src/labs/platform/qquicklabsplatformmenuitemgroup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A group for managing native menu items."
+    },
+    "qt:Qt.labs.platform/MenuSeparator": {
+      "file": "src/labs/platform/qquicklabsplatformmenuseparator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native menu separator."
+    },
+    "qt:Qt.labs.platform/MessageDialog": {
+      "file": "src/labs/platform/qquicklabsplatformmessagedialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native message dialog."
+    },
+    "qt:Qt.labs.platform/StandardPaths": {
+      "file": "src/labs/platform/qquicklabsplatformstandardpaths.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides access to the standard system paths."
+    },
+    "qt:Qt.labs.platform/SystemTrayIcon": {
+      "file": "src/labs/platform/qquicklabsplatformsystemtrayicon.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A system tray icon."
+    },
+    "qt:Qt.labs.qmlmodels/TableModel": {
+      "file": "src/labs/models/qqmltablemodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Encapsulates a simple table model."
+    },
+    "qt:Qt.labs.qmlmodels/TableModelColumn": {
+      "file": "src/labs/models/qqmltablemodelcolumn.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Represents a column in a model."
+    },
+    "qt:Qt.labs.qmlmodels/TreeModel": {
+      "file": "src/labs/models/qqmltreemodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Encapsulates a simple tree model."
+    },
+    "qt:Qt.labs.settings/Settings": {
+      "file": "src/labs/settings/qqmlsettings.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides persistent platform-independent application settings."
+    },
+    "qt:Qt.labs.synchronizer/Synchronizer": {
+      "file": "src/labs/synchronizer/qqmlsynchronizer.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Synchronizes values between two or more properties."
+    },
+    "qt:Qt.labs.wavefrontmesh/WavefrontMesh": {
+      "file": "src/labs/wavefrontmesh/qwavefrontmesh.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The WavefrontMesh provides a mesh based on a Wavefront .obj file."
+    },
+    "qt:QtCore/Settings": {
+      "file": "src/core/qqmlsettings.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides persistent platform-independent application settings."
+    },
+    "qt:QtCore/StandardPaths": {
+      "file": "src/core/qqmlstandardpaths.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides access to the standard system paths."
+    },
+    "qt:QtCore/SystemInformation": {
+      "file": "src/core/qqmlsysteminformation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides information about the system."
+    },
+    "qt:QtQml.DesignSupport/MultiObjectRegistryRef": {
+      "file": "src/qmldesignsupport/qmultiobjectregistryref.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "This type is used to access objects registered with ObjectRegistry type."
+    },
+    "qt:QtQml.DesignSupport/ObjectRegistry": {
+      "file": "src/qmldesignsupport/qobjectregistry.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "This type is used to register objects for later access based on a key string."
+    },
+    "qt:QtQml.DesignSupport/ObjectRegistryRef": {
+      "file": "src/qmldesignsupport/qobjectregistryref.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "This type is used to access an object registered with ObjectRegistry type."
+    },
+    "qt:QtQml.Models/AllOfFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlalloffilter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Combines multiple filters using logical AND in a SortFilterProxyModel."
+    },
+    "qt:QtQml.Models/AnyOfFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlanyoffilter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Combines multiple filters using logical OR in a SortFilterProxyModel."
+    },
+    "qt:QtQml.Models/CompositeFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlcompositefilterbase.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type providing functionality common to composite filters."
+    },
+    "qt:QtQml.Models/DelegateChoice": {
+      "file": "src/qmlmodels/qqmldelegatecomponent.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Encapsulates a delegate and when to use it."
+    },
+    "qt:QtQml.Models/DelegateChooser": {
+      "file": "src/qmlmodels/qqmldelegatecomponent.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows a view to use different delegates for different types of items in the model."
+    },
+    "qt:QtQml.Models/DelegateModel": {
+      "file": "src/qmlmodels/qqmldelegatemodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Encapsulates a model and delegate."
+    },
+    "qt:QtQml.Models/DelegateModelGroup": {
+      "file": "src/qmlmodels/qqmldelegatemodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Encapsulates a filtered set of visual data items."
+    },
+    "qt:QtQml.Models/FilterBase": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlfilterbase.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type providing functionality common to filters."
+    },
+    "qt:QtQml.Models/FunctionFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlfunctionfilter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Filters data in a SortFilterProxyModel based on the evaluation of the designated 'filter' method."
+    },
+    "qt:QtQml.Models/FunctionSorter": {
+      "file": "src/qmlmodels/sfpm/sorters/qqmlfunctionsorter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Sorts data in a SortFilterProxyModel based on the evaluation of the designated 'compare' method."
+    },
+    "qt:QtQml.Models/Instantiator": {
+      "file": "src/qmlmodels/qqmlinstantiator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Dynamically creates objects."
+    },
+    "qt:QtQml.Models/ListElement": {
+      "file": "src/qmlmodels/qqmllistmodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a data item in a ListModel."
+    },
+    "qt:QtQml.Models/ListModel": {
+      "file": "src/qmlmodels/qqmllistmodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a free-form list data source."
+    },
+    "qt:QtQml.Models/ObjectModel": {
+      "file": "src/qmlmodels/qqmlobjectmodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a set of items to be used as a model."
+    },
+    "qt:QtQml.Models/Package": {
+      "file": "src/qmlmodels/qquickpackage.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies a collection of named items."
+    },
+    "qt:QtQml.Models/RangeFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlrangefilter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Filters data in a SortFilterProxyModel by testing whether a role value falls within a given range."
+    },
+    "qt:QtQml.Models/RegExpFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlregexpfilter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Filters data in a SortFilterProxyModel by matching a role value against a regular expression."
+    },
+    "qt:QtQml.Models/RoleFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlrolefilter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type providing functionality to role-dependent filters."
+    },
+    "qt:QtQml.Models/RoleSorter": {
+      "file": "src/qmlmodels/sfpm/sorters/qqmlrolesorter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Sort data in a SortFilterProxyModel based on configured role name."
+    },
+    "qt:QtQml.Models/SortFilterProxyModel": {
+      "file": "src/qmlmodels/sfpm/qqmlsortfilterproxymodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides sorting and filtering capabilities for a QAbstractItemModel."
+    },
+    "qt:QtQml.Models/Sorter": {
+      "file": "src/qmlmodels/sfpm/sorters/qqmlsorterbase.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type providing functionality common to sorters."
+    },
+    "qt:QtQml.Models/StringSorter": {
+      "file": "src/qmlmodels/sfpm/sorters/qqmlstringsorter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Sort data in a SortFilterProxyModel based on ordering of the locale."
+    },
+    "qt:QtQml.Models/ValueFilter": {
+      "file": "src/qmlmodels/sfpm/filters/qqmlvaluefilter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Filters data in a SortFilterProxyModel based on role name and value."
+    },
+    "qt:QtQml.WorkerScript/WorkerScript": {
+      "file": "src/qmlworkerscript/qquickworkerscript.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables the use of threads in a Qt Quick application."
+    },
+    "qt:QtQml.XmlListModel/XmlListModel": {
+      "file": "src/qmlxmllistmodel/qqmlxmllistmodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a read-only model using XML data."
+    },
+    "qt:QtQml.XmlListModel/XmlListModelRole": {
+      "file": "src/qmlxmllistmodel/qqmlxmllistmodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a role to an XmlListModel."
+    },
+    "qt:QtQml/Binding": {
+      "file": "src/qmlmeta/types/qqmlbind.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables the arbitrary creation of property bindings."
+    },
+    "qt:QtQml/Component": {
+      "file": "src/qml/qml/qqmlcomponent.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Encapsulates a QML component definition."
+    },
+    "qt:QtQml/Connections": {
+      "file": "src/qmlmeta/types/qqmlconnections.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Describes generalized connections to signals."
+    },
+    "qt:QtQml/Locale": {
+      "file": "src/qml/qml/qqmllocale.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides locale specific properties and formatted data."
+    },
+    "qt:QtQml/LoggingCategory": {
+      "file": "src/qmlmeta/types/qqmlloggingcategory.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a logging category in QML."
+    },
+    "qt:QtQml/Qt": {
+      "file": "src/qml/qml/qqmlbuiltinfunctions.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a global object with useful enums and functions from Qt."
+    },
+    "qt:QtQml/QtObject": {
+      "file": "src/qml/qml/qqmlengine.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A basic QML type."
+    },
+    "qt:QtQml/Timer": {
+      "file": "src/qmlmeta/types/qqmltimer.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Triggers a handler at a specified interval."
+    },
+    "qt:QtQuick.Controls/AbstractButton": {
+      "file": "src/quicktemplates/qquickabstractbutton.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type providing functionality common to buttons."
+    },
+    "qt:QtQuick.Controls/Action": {
+      "file": "src/quicktemplates/qquickaction.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract user interface action."
+    },
+    "qt:QtQuick.Controls/ActionGroup": {
+      "file": "src/quicktemplates/qquickactiongroup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Groups actions together."
+    },
+    "qt:QtQuick.Controls/ApplicationWindow": {
+      "file": "src/quicktemplates/qquickapplicationwindow.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Styled top-level window with support for a header and footer."
+    },
+    "qt:QtQuick.Controls/BusyIndicator": {
+      "file": "src/quicktemplates/qquickbusyindicator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Indicates background activity, for example, while content is being loaded."
+    },
+    "qt:QtQuick.Controls/Button": {
+      "file": "src/quicktemplates/qquickbutton.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Push-button that can be clicked to perform a command or answer a question."
+    },
+    "qt:QtQuick.Controls/ButtonGroup": {
+      "file": "src/quicktemplates/qquickbuttongroup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Mutually-exclusive group of checkable buttons."
+    },
+    "qt:QtQuick.Controls/Calendar": {
+      "file": "src/quicktemplates/qquickcalendar.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A calendar namespace."
+    },
+    "qt:QtQuick.Controls/CalendarModel": {
+      "file": "src/quicktemplates/qquickcalendarmodel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A calendar model."
+    },
+    "qt:QtQuick.Controls/CheckBox": {
+      "file": "src/quicktemplates/qquickcheckbox.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Check button that can be toggled on or off."
+    },
+    "qt:QtQuick.Controls/CheckDelegate": {
+      "file": "src/quicktemplates/qquickcheckdelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Item delegate with a check indicator that can be toggled on or off."
+    },
+    "qt:QtQuick.Controls/ComboBox": {
+      "file": "src/quicktemplates/qquickcombobox.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Combined button and popup list for selecting options."
+    },
+    "qt:QtQuick.Controls/Container": {
+      "file": "src/quicktemplates/qquickcontainer.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type providing functionality common to containers."
+    },
+    "qt:QtQuick.Controls/ContextMenu": {
+      "file": "src/quicktemplates/qquickcontextmenu.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The ContextMenu attached type provides a way to open a context menu in a platform-appropriate manner."
+    },
+    "qt:QtQuick.Controls/Control": {
+      "file": "src/quicktemplates/qquickcontrol.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract base type providing functionality common to all controls."
+    },
+    "qt:QtQuick.Controls/DayOfWeekRow": {
+      "file": "src/quicktemplates/qquickdayofweekrow.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A row of names for the days in a week."
+    },
+    "qt:QtQuick.Controls/DelayButton": {
+      "file": "src/quicktemplates/qquickdelaybutton.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Check button that triggers when held down long enough."
+    },
+    "qt:QtQuick.Controls/Dial": {
+      "file": "src/quicktemplates/qquickdial.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Circular dial that is rotated to set a value."
+    },
+    "qt:QtQuick.Controls/Dialog": {
+      "file": "src/quicktemplates/qquickdialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Popup dialog with standard buttons and a title, used for short-term interaction with the user."
+    },
+    "qt:QtQuick.Controls/DialogButtonBox": {
+      "file": "src/quicktemplates/qquickdialogbuttonbox.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A button box used in dialogs."
+    },
+    "qt:QtQuick.Controls/DoubleSpinBox": {
+      "file": "src/quicktemplates/qquickdoublespinbox.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows the user to select from a set of preset floating-point values."
+    },
+    "qt:QtQuick.Controls/Drawer": {
+      "file": "src/quicktemplates/qquickdrawer.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Side panel that can be opened and closed using a swipe gesture."
+    },
+    "qt:QtQuick.Controls/Frame": {
+      "file": "src/quicktemplates/qquickframe.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Visual frame for a logical group of controls."
+    },
+    "qt:QtQuick.Controls/GroupBox": {
+      "file": "src/quicktemplates/qquickgroupbox.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Visual frame and title for a logical group of controls."
+    },
+    "qt:QtQuick.Controls/HorizontalHeaderView": {
+      "file": "src/quicktemplates/qquickheaderview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a horizontal header view to accompany a TableView."
+    },
+    "qt:QtQuick.Controls/ItemDelegate": {
+      "file": "src/quicktemplates/qquickitemdelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Basic item delegate that can be used in various views and controls."
+    },
+    "qt:QtQuick.Controls/Label": {
+      "file": "src/quicktemplates/qquicklabel.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Styled text label with inherited font."
+    },
+    "qt:QtQuick.Controls/Menu": {
+      "file": "src/quicktemplates/qquickmenu.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Menu popup that can be used as a context menu or popup menu."
+    },
+    "qt:QtQuick.Controls/MenuBar": {
+      "file": "src/quicktemplates/qquickmenubar.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a window menu bar."
+    },
+    "qt:QtQuick.Controls/MenuBarItem": {
+      "file": "src/quicktemplates/qquickmenubaritem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Presents a drop-down menu within a MenuBar."
+    },
+    "qt:QtQuick.Controls/MenuItem": {
+      "file": "src/quicktemplates/qquickmenuitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Presents an item within a Menu."
+    },
+    "qt:QtQuick.Controls/MenuSeparator": {
+      "file": "src/quicktemplates/qquickmenuseparator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Separates a group of items in a menu from adjacent items."
+    },
+    "qt:QtQuick.Controls/MonthGrid": {
+      "file": "src/quicktemplates/qquickmonthgrid.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A grid of days for a calendar month."
+    },
+    "qt:QtQuick.Controls/Overlay": {
+      "file": "src/quicktemplates/qquickoverlay.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A window overlay for popups."
+    },
+    "qt:QtQuick.Controls/Page": {
+      "file": "src/quicktemplates/qquickpage.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Styled page control with support for a header and footer."
+    },
+    "qt:QtQuick.Controls/PageIndicator": {
+      "file": "src/quicktemplates/qquickpageindicator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Indicates the currently active page."
+    },
+    "qt:QtQuick.Controls/Pane": {
+      "file": "src/quicktemplates/qquickpane.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a background matching with the application style and theme."
+    },
+    "qt:QtQuick.Controls/Popup": {
+      "file": "src/quicktemplates/qquickpopup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Base type of popup-like user interface controls."
+    },
+    "qt:QtQuick.Controls/ProgressBar": {
+      "file": "src/quicktemplates/qquickprogressbar.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Indicates the progress of an operation."
+    },
+    "qt:QtQuick.Controls/RadioButton": {
+      "file": "src/quicktemplates/qquickradiobutton.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Exclusive radio button that can be toggled on or off."
+    },
+    "qt:QtQuick.Controls/RadioDelegate": {
+      "file": "src/quicktemplates/qquickradiodelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Exclusive item delegate with a radio indicator that can be toggled on or off."
+    },
+    "qt:QtQuick.Controls/RangeSlider": {
+      "file": "src/quicktemplates/qquickrangeslider.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Used to select a range of values by sliding two handles along a track."
+    },
+    "qt:QtQuick.Controls/RoundButton": {
+      "file": "src/quicktemplates/qquickroundbutton.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A push-button control with rounded corners that can be clicked by the user."
+    },
+    "qt:QtQuick.Controls/ScrollBar": {
+      "file": "src/quicktemplates/qquickscrollbar.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Vertical or horizontal interactive scroll bar."
+    },
+    "qt:QtQuick.Controls/ScrollIndicator": {
+      "file": "src/quicktemplates/qquickscrollindicator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Vertical or horizontal non-interactive scroll indicator."
+    },
+    "qt:QtQuick.Controls/ScrollView": {
+      "file": "src/quicktemplates/qquickscrollview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Scrollable view."
+    },
+    "qt:QtQuick.Controls/SearchField": {
+      "file": "src/quicktemplates/qquicksearchfield.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A specialized input field designed to use for search functionality."
+    },
+    "qt:QtQuick.Controls/SelectionRectangle": {
+      "file": "src/quicktemplates/qquickselectionrectangle.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Used to select table cells inside a TableView."
+    },
+    "qt:QtQuick.Controls/Slider": {
+      "file": "src/quicktemplates/qquickslider.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Used to select a value by sliding a handle along a track."
+    },
+    "qt:QtQuick.Controls/SpinBox": {
+      "file": "src/quicktemplates/qquickspinbox.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows the user to select from a set of preset values."
+    },
+    "qt:QtQuick.Controls/SplitHandle": {
+      "file": "src/quicktemplates/qquicksplitview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides attached properties for SplitView handles."
+    },
+    "qt:QtQuick.Controls/SplitView": {
+      "file": "src/quicktemplates/qquicksplitview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Lays out items with a draggable splitter between each item."
+    },
+    "qt:QtQuick.Controls/StackView": {
+      "file": "src/quicktemplates/qquickstackview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a stack-based navigation model."
+    },
+    "qt:QtQuick.Controls/SwipeDelegate": {
+      "file": "src/quicktemplates/qquickswipedelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Swipable item delegate."
+    },
+    "qt:QtQuick.Controls/SwipeView": {
+      "file": "src/quicktemplates/qquickswipeview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables the user to navigate pages by swiping sideways."
+    },
+    "qt:QtQuick.Controls/Switch": {
+      "file": "src/quicktemplates/qquickswitch.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Switch button that can be toggled on or off."
+    },
+    "qt:QtQuick.Controls/SwitchDelegate": {
+      "file": "src/quicktemplates/qquickswitchdelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Item delegate with a switch indicator that can be toggled on or off."
+    },
+    "qt:QtQuick.Controls/TabBar": {
+      "file": "src/quicktemplates/qquicktabbar.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows the user to switch between different views or subtasks."
+    },
+    "qt:QtQuick.Controls/TabButton": {
+      "file": "src/quicktemplates/qquicktabbutton.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Button with a look suitable for a TabBar."
+    },
+    "qt:QtQuick.Controls/TableViewDelegate": {
+      "file": "src/quicktemplates/qquicktableviewdelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A delegate that can be assigned to a TableView."
+    },
+    "qt:QtQuick.Controls/TextArea": {
+      "file": "src/quicktemplates/qquicktextarea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Multi-line text input area."
+    },
+    "qt:QtQuick.Controls/TextField": {
+      "file": "src/quicktemplates/qquicktextfield.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Single-line text input field."
+    },
+    "qt:QtQuick.Controls/ToolBar": {
+      "file": "src/quicktemplates/qquicktoolbar.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Container for context-sensitive controls."
+    },
+    "qt:QtQuick.Controls/ToolButton": {
+      "file": "src/quicktemplates/qquicktoolbutton.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Button with a look suitable for a ToolBar."
+    },
+    "qt:QtQuick.Controls/ToolSeparator": {
+      "file": "src/quicktemplates/qquicktoolseparator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Separates a group of items in a toolbar from adjacent items."
+    },
+    "qt:QtQuick.Controls/ToolTip": {
+      "file": "src/quicktemplates/qquicktooltip.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides tool tips for any control."
+    },
+    "qt:QtQuick.Controls/TreeViewDelegate": {
+      "file": "src/quicktemplates/qquicktreeviewdelegate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A delegate that can be assigned to a TreeView."
+    },
+    "qt:QtQuick.Controls/Tumbler": {
+      "file": "src/quicktemplates/qquicktumbler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Spinnable wheel of items that can be selected."
+    },
+    "qt:QtQuick.Controls/VerticalHeaderView": {
+      "file": "src/quicktemplates/qquickheaderview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Offers a vertical header view to accompany a TableView."
+    },
+    "qt:QtQuick.Controls/WeekNumberColumn": {
+      "file": "src/quicktemplates/qquickweeknumbercolumn.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A column of week numbers."
+    },
+    "qt:QtQuick.Dialogs/ColorDialog": {
+      "file": "src/quickdialogs/quickdialogs/qquickcolordialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A color dialog."
+    },
+    "qt:QtQuick.Dialogs/Dialog": {
+      "file": "src/quickdialogs/quickdialogs/qquickabstractdialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The base class of native dialogs."
+    },
+    "qt:QtQuick.Dialogs/FileDialog": {
+      "file": "src/quickdialogs/quickdialogs/qquickfiledialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A file dialog."
+    },
+    "qt:QtQuick.Dialogs/FolderDialog": {
+      "file": "src/quickdialogs/quickdialogs/qquickfolderdialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A native folder dialog."
+    },
+    "qt:QtQuick.Dialogs/FontDialog": {
+      "file": "src/quickdialogs/quickdialogs/qquickfontdialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A font dialog."
+    },
+    "qt:QtQuick.Dialogs/MessageDialog": {
+      "file": "src/quickdialogs/quickdialogs/qquickmessagedialog.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A message dialog."
+    },
+    "qt:QtQuick.Effects/MultiEffect": {
+      "file": "src/effects/qquickmultieffect.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Applies post-processing effect to an item."
+    },
+    "qt:QtQuick.Effects/RectangularShadow": {
+      "file": "src/effects/qquickrectangularshadow.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Creates smoothed rectangle, suitable for example for shadow and glow effects."
+    },
+    "qt:QtQuick.Layouts/ColumnLayout": {
+      "file": "src/quicklayouts/qquicklinearlayout.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Identical to GridLayout, but having only one column."
+    },
+    "qt:QtQuick.Layouts/FlexboxLayout": {
+      "file": "src/quicklayouts/qquickflexboxlayout.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The FlexboxLayout QML construct provides a flex layout for the quick items."
+    },
+    "qt:QtQuick.Layouts/GridLayout": {
+      "file": "src/quicklayouts/qquicklinearlayout.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a way of dynamically arranging items in a grid."
+    },
+    "qt:QtQuick.Layouts/Layout": {
+      "file": "src/quicklayouts/qquicklayout.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides attached properties for items pushed onto a GridLayout, RowLayout or ColumnLayout."
+    },
+    "qt:QtQuick.Layouts/LayoutItemProxy": {
+      "file": "src/quicklayouts/qquicklayoutitemproxy.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The LayoutItemProxy class provides a placeholder for QQuickItems in layouts."
+    },
+    "qt:QtQuick.Layouts/RowLayout": {
+      "file": "src/quicklayouts/qquicklinearlayout.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Identical to GridLayout, but having only one row."
+    },
+    "qt:QtQuick.Layouts/StackLayout": {
+      "file": "src/quicklayouts/qquickstacklayout.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The StackLayout class provides a stack of items where only one item is visible at a time."
+    },
+    "qt:QtQuick.Particles/Affector": {
+      "file": "src/particles/qquickcustomaffector.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Applies alterations to the attributes of logical particles at any point in their lifetime."
+    },
+    "qt:QtQuick.Particles/Age": {
+      "file": "src/particles/qquickage.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For altering particle ages."
+    },
+    "qt:QtQuick.Particles/AngleDirection": {
+      "file": "src/particles/qquickangledirection.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a direction that varies in angle."
+    },
+    "qt:QtQuick.Particles/Attractor": {
+      "file": "src/particles/qquickpointattractor.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Attracts particles towards a specific point."
+    },
+    "qt:QtQuick.Particles/CumulativeDirection": {
+      "file": "src/particles/qquickcumulativedirection.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a direction made of other directions."
+    },
+    "qt:QtQuick.Particles/Direction": {
+      "file": "src/particles/qquickdirection.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a vector space."
+    },
+    "qt:QtQuick.Particles/EllipseShape": {
+      "file": "src/particles/qquickellipseextruder.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Represents an ellipse to other particle system elements."
+    },
+    "qt:QtQuick.Particles/Emitter": {
+      "file": "src/particles/qquickparticleemitter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Emits logical particles."
+    },
+    "qt:QtQuick.Particles/Friction": {
+      "file": "src/particles/qquickfriction.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For applying friction proportional to the particle's current velocity."
+    },
+    "qt:QtQuick.Particles/Gravity": {
+      "file": "src/particles/qquickgravity.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For applying acceleration in an angle."
+    },
+    "qt:QtQuick.Particles/GroupGoal": {
+      "file": "src/particles/qquickgroupgoal.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For changing the state of a group of a particle."
+    },
+    "qt:QtQuick.Particles/ImageParticle": {
+      "file": "src/particles/qquickimageparticle.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For visualizing logical particles using an image."
+    },
+    "qt:QtQuick.Particles/ItemParticle": {
+      "file": "src/particles/qquickitemparticle.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a delegate to paint particles."
+    },
+    "qt:QtQuick.Particles/LineShape": {
+      "file": "src/particles/qquicklineextruder.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Represents a line for affectors and emitters."
+    },
+    "qt:QtQuick.Particles/MaskShape": {
+      "file": "src/particles/qquickmaskextruder.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For representing an image as a shape to affectors and emitters."
+    },
+    "qt:QtQuick.Particles/Particle": {
+      "file": "src/particles/qquickv4particledata.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Represents particles manipulated by emitters and affectors."
+    },
+    "qt:QtQuick.Particles/ParticleAffector": {
+      "file": "src/particles/qquickparticleaffector.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Applies alterations to the attributes of logical particles at any point in their lifetime."
+    },
+    "qt:QtQuick.Particles/ParticleExtruder": {
+      "file": "src/particles/qquickparticleextruder.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying an area for affectors and emitters."
+    },
+    "qt:QtQuick.Particles/ParticleGroup": {
+      "file": "src/particles/qquickparticlegroup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For setting attributes on a logical particle group."
+    },
+    "qt:QtQuick.Particles/ParticlePainter": {
+      "file": "src/particles/qquickparticlepainter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying how to paint particles."
+    },
+    "qt:QtQuick.Particles/ParticleSystem": {
+      "file": "src/particles/qquickparticlesystem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A system which includes particle painter, emitter, and affector types."
+    },
+    "qt:QtQuick.Particles/PointDirection": {
+      "file": "src/particles/qquickpointdirection.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a direction that varies in x and y components."
+    },
+    "qt:QtQuick.Particles/RectangleShape": {
+      "file": "src/particles/qquickrectangleextruder.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying an area for affectors and emitter."
+    },
+    "qt:QtQuick.Particles/SpriteGoal": {
+      "file": "src/particles/qquickspritegoal.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For changing the state of a sprite particle."
+    },
+    "qt:QtQuick.Particles/TargetDirection": {
+      "file": "src/particles/qquicktargetdirection.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a direction towards the target point."
+    },
+    "qt:QtQuick.Particles/TrailEmitter": {
+      "file": "src/particles/qquicktrailemitter.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Emits logical particles from other logical particles."
+    },
+    "qt:QtQuick.Particles/Turbulence": {
+      "file": "src/particles/qquickturbulence.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides fluid-like forces from a noise image."
+    },
+    "qt:QtQuick.Particles/Wander": {
+      "file": "src/particles/qquickwander.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For applying random particle trajectory."
+    },
+    "qt:QtQuick.Shapes.DesignHelpers/EllipseShape": {
+      "file": "src/quickshapes/designhelpers/qquickellipseshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A shape component that can render an ellipse, an arc, or a pie slice."
+    },
+    "qt:QtQuick.Shapes.DesignHelpers/RectangleShape": {
+      "file": "src/quickshapes/designhelpers/qquickrectangleshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A filled rectangle with an optional border."
+    },
+    "qt:QtQuick.Shapes.DesignHelpers/RegularPolygonShape": {
+      "file": "src/quickshapes/designhelpers/qquickregularpolygonshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A filled regular polygon with an optional border."
+    },
+    "qt:QtQuick.Shapes.DesignHelpers/StarShape": {
+      "file": "src/quickshapes/designhelpers/qquickstarshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A filled star-shaped polygon with an optional border."
+    },
+    "qt:QtQuick.Shapes/ConicalGradient": {
+      "file": "src/quickshapes/qquickshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Conical gradient."
+    },
+    "qt:QtQuick.Shapes/LinearGradient": {
+      "file": "src/quickshapes/qquickshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Linear gradient."
+    },
+    "qt:QtQuick.Shapes/RadialGradient": {
+      "file": "src/quickshapes/qquickshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Radial gradient."
+    },
+    "qt:QtQuick.Shapes/Shape": {
+      "file": "src/quickshapes/qquickshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Renders a path."
+    },
+    "qt:QtQuick.Shapes/ShapeGradient": {
+      "file": "src/quickshapes/qquickshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Base type of Shape fill gradients."
+    },
+    "qt:QtQuick.Shapes/ShapePath": {
+      "file": "src/quickshapes/qquickshape.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Describes a Path and associated properties for stroking and filling."
+    },
+    "qt:QtQuick.VectorImage.Helpers/ColorOpacityAnimation": {
+      "file": "src/quickvectorimage/helpers/qquickcoloropacityanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates the alpha value of a color without modifying the rest of the color."
+    },
+    "qt:QtQuick.VectorImage.Helpers/ItemSpy": {
+      "file": "src/quickvectorimage/helpers/qquickitemspy.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a way to track the world size of an item and bind to it."
+    },
+    "qt:QtQuick.VectorImage.Helpers/PathInterpolated": {
+      "file": "src/quickvectorimage/helpers/qquickpathinterpolated.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a path as an interpolated value between two of the paths in a list."
+    },
+    "qt:QtQuick.VectorImage.Helpers/TransformGroup": {
+      "file": "src/quickvectorimage/helpers/qquicktransformgroup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides specialization for sequences of transforms."
+    },
+    "qt:QtQuick.VectorImage/VectorImage": {
+      "file": "src/quickvectorimage/qquickvectorimage.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Loads a vector image file and displays it in a Qt Quick scene."
+    },
+    "qt:QtQuick/Accessible": {
+      "file": "src/quick/items/qquickaccessibleattached.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables accessibility of QML items."
+    },
+    "qt:QtQuick/AnchorAnimation": {
+      "file": "src/quick/items/qquickitemanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates changes in anchor values."
+    },
+    "qt:QtQuick/AnchorChanges": {
+      "file": "src/quick/items/qquickstateoperations.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies how to change the anchors of an item in a state."
+    },
+    "qt:QtQuick/AnimatedImage": {
+      "file": "src/quick/items/qquickanimatedimage.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Plays animations stored as a series of images."
+    },
+    "qt:QtQuick/AnimatedSprite": {
+      "file": "src/quick/items/qquickanimatedsprite.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Draws a sprite animation."
+    },
+    "qt:QtQuick/Animation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Is the base of all QML animations."
+    },
+    "qt:QtQuick/AnimationController": {
+      "file": "src/quick/util/qquickanimationcontroller.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables manual control of animations."
+    },
+    "qt:QtQuick/Animator": {
+      "file": "src/quick/util/qquickanimator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Is the base of all QML animators."
+    },
+    "qt:QtQuick/Application": {
+      "file": "src/quick/util/qquickapplication.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides access to global application state properties shared by many QML components."
+    },
+    "qt:QtQuick/Behavior": {
+      "file": "src/quick/util/qquickbehavior.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a default animation for a property change."
+    },
+    "qt:QtQuick/BorderImage": {
+      "file": "src/quick/items/qquickborderimage.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Paints a border based on an image."
+    },
+    "qt:QtQuick/BorderImageMesh": {
+      "file": "src/quick/items/qquickshadereffectmesh.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a mesh with vertices arranged like those of a BorderImage."
+    },
+    "qt:QtQuick/Canvas": {
+      "file": "src/quick/items/context2d/qquickcanvasitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a 2D canvas item enabling drawing via JavaScript."
+    },
+    "qt:QtQuick/CanvasGradient": {
+      "file": "src/quick/items/context2d/qquickcontext2d.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides an opaque CanvasGradient interface."
+    },
+    "qt:QtQuick/CanvasImageData": {
+      "file": "src/quick/items/context2d/qquickcontext2d.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Contains image pixel data in RGBA order."
+    },
+    "qt:QtQuick/CanvasPixelArray": {
+      "file": "src/quick/items/context2d/qquickcontext2d.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides ordered and indexed access to the components of each pixel in image data."
+    },
+    "qt:QtQuick/CloseEvent": {
+      "file": "src/quick/items/qquickwindow.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Notification that a Window is about to be closed."
+    },
+    "qt:QtQuick/ColorAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates changes in color values."
+    },
+    "qt:QtQuick/ColorGroup": {
+      "file": "src/quick/items/qquickcolorgroup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The set of colors by roles."
+    },
+    "qt:QtQuick/Column": {
+      "file": "src/quick/items/qquickpositioners.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Positions its children in a column."
+    },
+    "qt:QtQuick/Context2D": {
+      "file": "src/quick/items/context2d/qquickcontext2d.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides 2D context for shapes on a Canvas item."
+    },
+    "qt:QtQuick/DoubleValidator": {
+      "file": "src/quick/util/qquickvalidator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a validator for non-integer numbers."
+    },
+    "qt:QtQuick/Drag": {
+      "file": "src/quick/items/qquickdrag.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying drag and drop events for moved Items."
+    },
+    "qt:QtQuick/DragEvent": {
+      "file": "src/quick/items/qquickdroparea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides information about a drag event."
+    },
+    "qt:QtQuick/DragHandler": {
+      "file": "src/quick/handlers/qquickdraghandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Handler for dragging."
+    },
+    "qt:QtQuick/DropArea": {
+      "file": "src/quick/items/qquickdroparea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying drag and drop handling in an area."
+    },
+    "qt:QtQuick/EnterKey": {
+      "file": "src/quick/items/qquickitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a property to manipulate the appearance of Enter key on an on-screen keyboard."
+    },
+    "qt:QtQuick/Flickable": {
+      "file": "src/quick/items/qquickflickable.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a surface that can be \"flicked\"."
+    },
+    "qt:QtQuick/Flipable": {
+      "file": "src/quick/items/qquickflipable.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a surface that can be flipped."
+    },
+    "qt:QtQuick/Flow": {
+      "file": "src/quick/items/qquickpositioners.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Positions its children side by side, wrapping as necessary."
+    },
+    "qt:QtQuick/FocusScope": {
+      "file": "src/quick/items/qquickfocusscope.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Explicitly creates a focus scope."
+    },
+    "qt:QtQuick/FontInfo": {
+      "file": "src/quick/util/qquickfontinfo.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides info about how a given font query is resolved."
+    },
+    "qt:QtQuick/FontLoader": {
+      "file": "src/quick/util/qquickfontloader.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows fonts to be loaded by URL."
+    },
+    "qt:QtQuick/FontMetrics": {
+      "file": "src/quick/util/qquickfontmetrics.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides metrics for a given font."
+    },
+    "qt:QtQuick/FrameAnimation": {
+      "file": "src/quick/util/qquickframeanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Triggers a handler at every animation frame update."
+    },
+    "qt:QtQuick/GestureEvent": {
+      "file": "src/quick/items/qquickmultipointtoucharea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The parameter given with the gestureStarted signal."
+    },
+    "qt:QtQuick/Gradient": {
+      "file": "src/quick/items/qquickrectangle.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a gradient fill."
+    },
+    "qt:QtQuick/GradientStop": {
+      "file": "src/quick/items/qquickrectangle.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines the color at a position in a Gradient."
+    },
+    "qt:QtQuick/GraphicsInfo": {
+      "file": "src/quick/items/qquickgraphicsinfo.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides information about the scenegraph backend and the graphics API used by Qt Quick."
+    },
+    "qt:QtQuick/Grid": {
+      "file": "src/quick/items/qquickpositioners.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Positions its children in grid formation."
+    },
+    "qt:QtQuick/GridMesh": {
+      "file": "src/quick/items/qquickshadereffectmesh.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a mesh with vertices arranged in a grid."
+    },
+    "qt:QtQuick/GridView": {
+      "file": "src/quick/items/qquickgridview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying a grid view of items provided by a model."
+    },
+    "qt:QtQuick/HoverHandler": {
+      "file": "src/quick/handlers/qquickhoverhandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Handler for mouse and tablet hover."
+    },
+    "qt:QtQuick/Image": {
+      "file": "src/quick/items/qquickimage.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Displays an image."
+    },
+    "qt:QtQuick/IntValidator": {
+      "file": "src/quick/util/qquickvalidator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a validator for integer values."
+    },
+    "qt:QtQuick/Item": {
+      "file": "src/quick/items/qquickitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A basic visual QML type."
+    },
+    "qt:QtQuick/KeyEvent": {
+      "file": "src/quick/items/qquickevents.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides information about a key event."
+    },
+    "qt:QtQuick/KeyNavigation": {
+      "file": "src/quick/items/qquickitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Supports key navigation by arrow keys."
+    },
+    "qt:QtQuick/Keys": {
+      "file": "src/quick/items/qquickitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides key handling to Items."
+    },
+    "qt:QtQuick/LayoutMirroring": {
+      "file": "src/quick/items/qquickitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Property used to mirror layout behavior."
+    },
+    "qt:QtQuick/ListView": {
+      "file": "src/quick/items/qquicklistview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a list view of items provided by a model."
+    },
+    "qt:QtQuick/Loader": {
+      "file": "src/quick/items/qquickloader.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows dynamic loading of a subtree from a URL or Component."
+    },
+    "qt:QtQuick/Matrix4x4": {
+      "file": "src/quick/items/qquicktranslate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a way to apply a 4x4 tranformation matrix to an Item."
+    },
+    "qt:QtQuick/MouseArea": {
+      "file": "src/quick/items/qquickmousearea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables simple mouse handling."
+    },
+    "qt:QtQuick/MouseEvent": {
+      "file": "src/quick/items/qquickevents.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides information about a mouse event."
+    },
+    "qt:QtQuick/MultiPointHandler": {
+      "file": "src/quick/handlers/qquickmultipointhandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract handler for multi-point Pointer Events."
+    },
+    "qt:QtQuick/MultiPointTouchArea": {
+      "file": "src/quick/items/qquickmultipointtoucharea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables handling of multiple touch points."
+    },
+    "qt:QtQuick/NumberAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates changes in qreal-type values."
+    },
+    "qt:QtQuick/OpacityAnimator": {
+      "file": "src/quick/util/qquickanimator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The OpacityAnimator type animates the opacity of an Item."
+    },
+    "qt:QtQuick/Palette": {
+      "file": "src/quick/items/qquickpalette.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Contains color groups for each QML item state."
+    },
+    "qt:QtQuick/ParallelAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables animations to be run in parallel."
+    },
+    "qt:QtQuick/ParentAnimation": {
+      "file": "src/quick/items/qquickitemanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates changes in parent values."
+    },
+    "qt:QtQuick/ParentChange": {
+      "file": "src/quick/items/qquickstateoperations.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies how to reparent an Item in a state change."
+    },
+    "qt:QtQuick/Path": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a path for use by PathView and Shape."
+    },
+    "qt:QtQuick/PathAngleArc": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines an arc with the given radii and center."
+    },
+    "qt:QtQuick/PathAnimation": {
+      "file": "src/quick/items/qquickitemanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates an item along a path."
+    },
+    "qt:QtQuick/PathArc": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines an arc with the given radius."
+    },
+    "qt:QtQuick/PathAttribute": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies how to set an attribute at a given position in a Path."
+    },
+    "qt:QtQuick/PathCubic": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a cubic Bezier curve with two control points."
+    },
+    "qt:QtQuick/PathCurve": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a point on a Catmull-Rom curve."
+    },
+    "qt:QtQuick/PathElement": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "PathElement is the base path type."
+    },
+    "qt:QtQuick/PathInterpolator": {
+      "file": "src/quick/util/qquickpathinterpolator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies how to manually animate along a path."
+    },
+    "qt:QtQuick/PathLine": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a straight line."
+    },
+    "qt:QtQuick/PathMove": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Moves the Path's position."
+    },
+    "qt:QtQuick/PathMultiline": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a set of polylines through a list of lists of coordinates."
+    },
+    "qt:QtQuick/PathPercent": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Manipulates the way a path is interpreted."
+    },
+    "qt:QtQuick/PathPolyline": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a polyline through a list of coordinates."
+    },
+    "qt:QtQuick/PathQuad": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a quadratic Bezier curve with a control point."
+    },
+    "qt:QtQuick/PathRectangle": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a rectangle with optionally rounded corners."
+    },
+    "qt:QtQuick/PathSvg": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a path using an SVG path data string."
+    },
+    "qt:QtQuick/PathText": {
+      "file": "src/quick/util/qquickpath.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines a string in a specified font."
+    },
+    "qt:QtQuick/PathView": {
+      "file": "src/quick/items/qquickpathview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Lays out model-provided items on a path."
+    },
+    "qt:QtQuick/PauseAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a pause for an animation."
+    },
+    "qt:QtQuick/PinchArea": {
+      "file": "src/quick/items/qquickpincharea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Enables simple pinch gesture handling."
+    },
+    "qt:QtQuick/PinchEvent": {
+      "file": "src/quick/items/qquickpincharea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying information about a pinch event."
+    },
+    "qt:QtQuick/PinchHandler": {
+      "file": "src/quick/handlers/qquickpinchhandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Handler for pinch gestures."
+    },
+    "qt:QtQuick/PlanarTransform": {
+      "file": "src/quick/util/qquickvaluetypes.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides utility functions for matrix4x4 when used for 2D transforms."
+    },
+    "qt:QtQuick/PointHandler": {
+      "file": "src/quick/handlers/qquickpointhandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Handler for reacting to a single touchpoint."
+    },
+    "qt:QtQuick/PointerDevice": {
+      "file": "src/quick/items/qquickitemsmodule.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "QML equivalent for QPointingDevice."
+    },
+    "qt:QtQuick/PointerDeviceHandler": {
+      "file": "src/quick/handlers/qquickpointerdevicehandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract handler for pointer events with device-specific constraints."
+    },
+    "qt:QtQuick/PointerEvent": {
+      "file": "src/quick/items/qquickitemsmodule.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "QML equivalent for QPointerEvent."
+    },
+    "qt:QtQuick/PointerHandler": {
+      "file": "src/quick/handlers/qquickpointerhandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract handler for pointer events."
+    },
+    "qt:QtQuick/Positioner": {
+      "file": "src/quick/items/qquickpositioners.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides attached properties that contain details on where an item exists in a positioner."
+    },
+    "qt:QtQuick/PropertyAction": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies immediate property changes during animation."
+    },
+    "qt:QtQuick/PropertyAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates changes in property values."
+    },
+    "qt:QtQuick/PropertyChanges": {
+      "file": "src/quick/util/qquickpropertychanges.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Describes new property bindings or values for a state."
+    },
+    "qt:QtQuick/Rectangle": {
+      "file": "src/quick/items/qquickrectangle.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Paints a filled rectangle with an optional border."
+    },
+    "qt:QtQuick/RegularExpressionValidator": {
+      "file": "src/quick/util/qquickvalidator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a string validator."
+    },
+    "qt:QtQuick/Repeater": {
+      "file": "src/quick/items/qquickrepeater.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Instantiates a number of Item-based components using a provided model."
+    },
+    "qt:QtQuick/Rotation": {
+      "file": "src/quick/items/qquicktranslate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a way to rotate an Item."
+    },
+    "qt:QtQuick/RotationAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates changes in rotation values."
+    },
+    "qt:QtQuick/RotationAnimator": {
+      "file": "src/quick/util/qquickanimator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The RotationAnimator type animates the rotation of an Item."
+    },
+    "qt:QtQuick/Row": {
+      "file": "src/quick/items/qquickpositioners.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Positions its children in a row."
+    },
+    "qt:QtQuick/SafeArea": {
+      "file": "src/quick/items/qquicksafearea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides access to the safe area properties of the item or window."
+    },
+    "qt:QtQuick/Scale": {
+      "file": "src/quick/items/qquicktranslate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a way to scale an Item."
+    },
+    "qt:QtQuick/ScaleAnimator": {
+      "file": "src/quick/util/qquickanimator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The ScaleAnimator type animates the scale factor of an Item."
+    },
+    "qt:QtQuick/Screen": {
+      "file": "src/quick/items/qquickscreen.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The Screen attached object provides information about the Screen an Item or Window is displayed on."
+    },
+    "qt:QtQuick/ScriptAction": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines scripts to be run during an animation."
+    },
+    "qt:QtQuick/SequentialAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows animations to be run sequentially."
+    },
+    "qt:QtQuick/ShaderEffect": {
+      "file": "src/quick/items/qquickshadereffect.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Applies custom shaders to a rectangle."
+    },
+    "qt:QtQuick/ShaderEffectSource": {
+      "file": "src/quick/items/qquickshadereffectsource.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Renders a Qt Quick item into a texture and displays it."
+    },
+    "qt:QtQuick/Shear": {
+      "file": "src/quick/items/qquicktranslate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a way to shear an Item."
+    },
+    "qt:QtQuick/Shortcut": {
+      "file": "src/quick/util/qquickshortcut.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides keyboard shortcuts."
+    },
+    "qt:QtQuick/SinglePointHandler": {
+      "file": "src/quick/handlers/qquicksinglepointhandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Abstract handler for single-point Pointer Events."
+    },
+    "qt:QtQuick/SmoothedAnimation": {
+      "file": "src/quick/util/qquicksmoothedanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows a property to smoothly track a value."
+    },
+    "qt:QtQuick/SpringAnimation": {
+      "file": "src/quick/util/qquickspringanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows a property to track a value in a spring-like motion."
+    },
+    "qt:QtQuick/Sprite": {
+      "file": "src/quick/items/qquicksprite.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies sprite animations."
+    },
+    "qt:QtQuick/SpriteSequence": {
+      "file": "src/quick/items/qquickspritesequence.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Draws a sprite animation."
+    },
+    "qt:QtQuick/State": {
+      "file": "src/quick/util/qquickstate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines configurations of objects and properties."
+    },
+    "qt:QtQuick/StateChangeScript": {
+      "file": "src/quick/util/qquickstatechangescript.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies how to run a script in a state."
+    },
+    "qt:QtQuick/StateGroup": {
+      "file": "src/quick/util/qquickstategroup.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides built-in state support for non-Item types."
+    },
+    "qt:QtQuick/SystemPalette": {
+      "file": "src/quick/util/qquicksystempalette.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides access to the Qt palettes."
+    },
+    "qt:QtQuick/TableView": {
+      "file": "src/quick/items/qquicktableview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a table view of items to display data from a model."
+    },
+    "qt:QtQuick/TapHandler": {
+      "file": "src/quick/handlers/qquicktaphandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Handler for taps and clicks."
+    },
+    "qt:QtQuick/Text": {
+      "file": "src/quick/items/qquicktext.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies how to add formatted text to a scene."
+    },
+    "qt:QtQuick/TextDocument": {
+      "file": "src/quick/items/qquicktextdocument.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "A wrapper around TextEdit's backing QTextDocument."
+    },
+    "qt:QtQuick/TextEdit": {
+      "file": "src/quick/items/qquicktextedit.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Displays multiple lines of editable formatted text."
+    },
+    "qt:QtQuick/TextInput": {
+      "file": "src/quick/items/qquicktextinput.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Displays an editable line of text."
+    },
+    "qt:QtQuick/TextMetrics": {
+      "file": "src/quick/util/qquicktextmetrics.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides metrics for a given font and text."
+    },
+    "qt:QtQuick/TextSelection": {
+      "file": "src/quick/util/qquicktextselection.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Represents a contiguous selection of text and its properties."
+    },
+    "qt:QtQuick/TouchPoint": {
+      "file": "src/quick/items/qquickmultipointtoucharea.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Describes a touch point in a MultiPointTouchArea."
+    },
+    "qt:QtQuick/Transform": {
+      "file": "src/quick/items/qquickitem.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "For specifying advanced transformations on Items."
+    },
+    "qt:QtQuick/Transition": {
+      "file": "src/quick/util/qquicktransition.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Defines animated transitions that occur on state changes."
+    },
+    "qt:QtQuick/Translate": {
+      "file": "src/quick/items/qquicktranslate.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a way to move an Item without changing its x or y properties."
+    },
+    "qt:QtQuick/TreeView": {
+      "file": "src/quick/items/qquicktreeview.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides a tree view to display data from a QAbstractItemModel."
+    },
+    "qt:QtQuick/UniformAnimator": {
+      "file": "src/quick/util/qquickanimator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The UniformAnimator type animates a uniform of a ShaderEffect."
+    },
+    "qt:QtQuick/Vector3dAnimation": {
+      "file": "src/quick/util/qquickanimation.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Animates changes in QVector3d values."
+    },
+    "qt:QtQuick/ViewTransition": {
+      "file": "src/quick/items/qquickitemviewtransition.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Specifies items under transition in a view."
+    },
+    "qt:QtQuick/WheelEvent": {
+      "file": "src/quick/items/qquickevents.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Provides information about a mouse wheel event."
+    },
+    "qt:QtQuick/WheelHandler": {
+      "file": "src/quick/handlers/qquickwheelhandler.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Handler for the mouse wheel."
+    },
+    "qt:QtQuick/Window": {
+      "file": "src/quick/items/qquickwindow.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Creates a new top-level window."
+    },
+    "qt:QtQuick/WindowContainer": {
+      "file": "src/quick/items/qquickwindowcontainer.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Allows embedding arbitrary QWindows into a Qt Quick scene."
+    },
+    "qt:QtQuick/XAnimator": {
+      "file": "src/quick/util/qquickanimator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The XAnimator type animates the x position of an Item."
+    },
+    "qt:QtQuick/YAnimator": {
+      "file": "src/quick/util/qquickanimator.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "The YAnimator type animates the y position of an Item."
+    },
+    "qt:QtQuick/eventPoint": {
+      "file": "src/quick/util/qquickforeignutils.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "Qml equivalent for QEventPoint."
+    },
+    "qt:QtQuick/handlerPoint": {
+      "file": "src/quick/handlers/qquickhandlerpoint.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "An event point."
+    },
+    "qt:QtQuick/pointingDeviceUniqueId": {
+      "file": "src/quick/items/qquickitemsmodule.cpp",
+      "licence": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "text": "QML equivalent for QPointingDeviceUniqueId."
+    },
+    "quickshell:BackgroundEffect": {
+      "file": "src/wayland/background_effect/qml.hpp",
+      "text": "Background blur effect for Wayland surfaces."
+    },
+    "quickshell:Bluetooth": {
+      "file": "src/bluetooth/bluez.hpp",
+      "text": "Bluetooth manager"
+    },
+    "quickshell:BluetoothAdapter": {
+      "file": "src/bluetooth/adapter.hpp",
+      "text": "A Bluetooth adapter"
+    },
+    "quickshell:BluetoothAdapterState": {
+      "file": "src/bluetooth/adapter.hpp",
+      "text": "Power state of a Bluetooth adapter."
+    },
+    "quickshell:BluetoothDevice": {
+      "file": "src/bluetooth/device.hpp",
+      "text": "A tracked Bluetooth device."
+    },
+    "quickshell:BluetoothDeviceState": {
+      "file": "src/bluetooth/device.hpp",
+      "text": "Connection state of a Bluetooth device."
+    },
+    "quickshell:BoundComponent": {
+      "file": "src/core/boundcomponent.hpp",
+      "text": "Component loader that allows setting initial properties."
+    },
+    "quickshell:ColorQuantizer": {
+      "file": "src/core/colorquantizer.hpp",
+      "text": "Color Quantization Utility"
+    },
+    "quickshell:ConnectionFailReason": {
+      "file": "src/network/enums.hpp",
+      "text": "The reason a connection failed."
+    },
+    "quickshell:ConnectionState": {
+      "file": "src/network/enums.hpp",
+      "text": "The connection state of a device or network."
+    },
+    "quickshell:DBusMenuHandle": {
+      "file": "src/dbus/dbusmenu/dbusmenu.hpp",
+      "text": "Handle to a DBusMenu tree."
+    },
+    "quickshell:DBusMenuItem": {
+      "file": "src/dbus/dbusmenu/dbusmenu.hpp",
+      "text": "Menu item shared by an external program."
+    },
+    "quickshell:DataStream": {
+      "file": "src/io/datastream.hpp",
+      "text": "Data source that can be streamed into a parser."
+    },
+    "quickshell:DataStreamParser": {
+      "file": "src/io/datastream.hpp",
+      "text": "Parser for streamed input data."
+    },
+    "quickshell:DesktopAction": {
+      "file": "src/core/desktopentry.hpp",
+      "text": "An action of a DesktopEntry$."
+    },
+    "quickshell:DesktopEntries": {
+      "file": "src/core/desktopentry.hpp",
+      "text": "Desktop entry index."
+    },
+    "quickshell:DesktopEntry": {
+      "file": "src/core/desktopentry.hpp",
+      "text": "A desktop entry."
+    },
+    "quickshell:DeviceType": {
+      "file": "src/network/enums.hpp",
+      "text": "Type of a NetworkDevice."
+    },
+    "quickshell:EasingCurve": {
+      "file": "src/core/easingcurve.hpp",
+      "text": "Easing curve."
+    },
+    "quickshell:ElapsedTimer": {
+      "file": "src/core/elapsedtimer.hpp",
+      "text": "Measures time between events"
+    },
+    "quickshell:FileViewAdapter": {
+      "file": "src/io/fileview.hpp",
+      "text": "See adapter."
+    },
+    "quickshell:FileViewInternal": {
+      "file": "src/io/fileview.hpp",
+      "text": "Simple accessor for small files."
+    },
+    "quickshell:FloatingWindow": {
+      "file": "src/window/floatingwindow.hpp",
+      "text": "Standard toplevel operating system window that looks like any other application."
+    },
+    "quickshell:GlobalShortcut": {
+      "file": "src/wayland/hyprland/global_shortcuts/qml.hpp",
+      "text": "Hyprland global shortcut."
+    },
+    "quickshell:Greetd": {
+      "file": "src/services/greetd/qml.hpp",
+      "text": "This object provides access to a running greetd instance if present."
+    },
+    "quickshell:GreetdState": {
+      "file": "src/services/greetd/connection.hpp",
+      "text": "State of the Greetd connection."
+    },
+    "quickshell:HyprlandEvent": {
+      "file": "src/wayland/hyprland/ipc/connection.hpp",
+      "text": "Live Hyprland IPC event."
+    },
+    "quickshell:HyprlandFocusGrab": {
+      "file": "src/wayland/hyprland/focus_grab/qml.hpp",
+      "text": "Input focus grabber"
+    },
+    "quickshell:HyprlandToplevel": {
+      "file": "src/wayland/hyprland/ipc/hyprland_toplevel.hpp",
+      "text": "Represents a window as Hyprland exposes it."
+    },
+    "quickshell:HyprlandWindow": {
+      "file": "src/wayland/hyprland/surface/qml.hpp",
+      "text": "Hyprland specific QsWindow properties."
+    },
+    "quickshell:I3": {
+      "file": "src/x11/i3/ipc/qml.hpp",
+      "text": "I3/Sway IPC integration"
+    },
+    "quickshell:I3Event": {
+      "file": "src/x11/i3/ipc/connection.hpp",
+      "text": "I3/Sway IPC Events"
+    },
+    "quickshell:I3IpcListener": {
+      "file": "src/x11/i3/ipc/listener.hpp",
+      "text": "I3/Sway IPC event listener"
+    },
+    "quickshell:I3Monitor": {
+      "file": "src/x11/i3/ipc/monitor.hpp",
+      "text": "I3/Sway monitors"
+    },
+    "quickshell:I3Workspace": {
+      "file": "src/x11/i3/ipc/workspace.hpp",
+      "text": "I3/Sway workspaces"
+    },
+    "quickshell:IdleInhibitor": {
+      "file": "src/wayland/idle_inhibit/inhibitor.hpp",
+      "text": "Prevents a wayland session from idling"
+    },
+    "quickshell:IdleMonitor": {
+      "file": "src/wayland/idle_notify/monitor.hpp",
+      "text": "Provides a notification when a wayland session is makred idle"
+    },
+    "quickshell:IpcHandler": {
+      "file": "src/io/ipchandler.hpp",
+      "text": "Handler for IPC message calls."
+    },
+    "quickshell:JsonAdapter": {
+      "file": "src/io/jsonadapter.hpp",
+      "text": "FileView adapter for accessing JSON files."
+    },
+    "quickshell:JsonObject": {
+      "file": "src/io/jsonadapter.hpp",
+      "text": "See JsonAdapter."
+    },
+    "quickshell:LazyLoader": {
+      "file": "src/core/lazyloader.hpp",
+      "text": "Asynchronous component loader."
+    },
+    "quickshell:MarginWrapperManager": {
+      "file": "src/widgets/marginwrapper.hpp",
+      "text": "Helper object for applying sizes and margins to a single child item."
+    },
+    "quickshell:MprisLoopState": {
+      "file": "src/services/mpris/player.hpp",
+      "text": "Loop state of an MprisPlayer"
+    },
+    "quickshell:MprisPlaybackState": {
+      "file": "src/services/mpris/player.hpp",
+      "text": "Playback state of an MprisPlayer"
+    },
+    "quickshell:MprisPlayer": {
+      "file": "src/services/mpris/player.hpp",
+      "text": "A media player exposed over MPRIS."
+    },
+    "quickshell:NMConnectionStateReason": {
+      "file": "src/network/nm/enums.hpp",
+      "text": "In sync with https://networkmanager.dev/docs/api/latest/nm-dbus-types.html#NMActiveConnectionStateReason."
+    },
+    "quickshell:NMSettings": {
+      "file": "src/network/nm/settings.hpp",
+      "text": "A NetworkManager connection settings profile."
+    },
+    "quickshell:Network": {
+      "file": "src/network/network.hpp",
+      "text": "A network."
+    },
+    "quickshell:NetworkBackendType": {
+      "file": "src/network/enums.hpp",
+      "text": "The backend supplying the Network service."
+    },
+    "quickshell:NetworkConnectivity": {
+      "file": "src/network/enums.hpp",
+      "text": "The degree to which the host can reach the internet."
+    },
+    "quickshell:NetworkDevice": {
+      "file": "src/network/device.hpp",
+      "text": "A network device."
+    },
+    "quickshell:Networking": {
+      "file": "src/network/qml.hpp",
+      "text": "The Network service."
+    },
+    "quickshell:Notification": {
+      "file": "src/services/notifications/notification.hpp",
+      "text": "A notification emitted by a NotificationServer."
+    },
+    "quickshell:NotificationAction": {
+      "file": "src/services/notifications/notification.hpp",
+      "text": "An action associated with a Notification."
+    },
+    "quickshell:NotificationCloseReason": {
+      "file": "src/services/notifications/notification.hpp",
+      "text": "The reason a Notification was closed."
+    },
+    "quickshell:NotificationServer": {
+      "file": "src/services/notifications/qml.hpp",
+      "text": "Desktop Notifications Server."
+    },
+    "quickshell:NotificationUrgency": {
+      "file": "src/services/notifications/notification.hpp",
+      "text": "The urgency level of a Notification."
+    },
+    "quickshell:ObjectModel": {
+      "file": "src/core/model.hpp",
+      "text": "View into a list of objets"
+    },
+    "quickshell:PamContext": {
+      "file": "src/services/pam/qml.hpp",
+      "text": "Connection to pam."
+    },
+    "quickshell:PamError": {
+      "file": "src/services/pam/conversation.hpp",
+      "text": "An error that occurred during an authentication."
+    },
+    "quickshell:PamResult": {
+      "file": "src/services/pam/conversation.hpp",
+      "text": "The result of an authentication."
+    },
+    "quickshell:PanelWindow": {
+      "file": "src/window/panelinterface.hpp",
+      "text": "Decorationless window attached to screen edges by anchors."
+    },
+    "quickshell:PerformanceDegradationReason": {
+      "file": "src/services/upower/powerprofiles.hpp",
+      "text": "Reason for performance degradation exposed by the PowerProfiles service."
+    },
+    "quickshell:PersistentProperties": {
+      "file": "src/core/persistentprops.hpp",
+      "text": "Object that holds properties that can persist across a config reload."
+    },
+    "quickshell:Pipewire": {
+      "file": "src/services/pipewire/qml.hpp",
+      "text": "Contains links to all pipewire objects."
+    },
+    "quickshell:PopupAnchor": {
+      "file": "src/core/popupanchor.hpp",
+      "text": "Anchorpoint or positioner for popup windows."
+    },
+    "quickshell:PopupWindow": {
+      "file": "src/window/popupwindow.hpp",
+      "text": "Popup window."
+    },
+    "quickshell:PowerProfile": {
+      "file": "src/services/upower/powerprofiles.hpp",
+      "text": "Power profile exposed by the PowerProfiles service."
+    },
+    "quickshell:PowerProfiles": {
+      "file": "src/services/upower/powerprofiles.hpp",
+      "text": "Provides access to the Power Profiles service."
+    },
+    "quickshell:Process": {
+      "file": "src/io/process.hpp",
+      "text": "Child process."
+    },
+    "quickshell:PwAudioChannel": {
+      "file": "src/services/pipewire/node.hpp",
+      "text": "Audio channel of a pipewire node."
+    },
+    "quickshell:PwLink": {
+      "file": "src/services/pipewire/qml.hpp",
+      "text": "A connection between pipewire nodes."
+    },
+    "quickshell:PwLinkGroup": {
+      "file": "src/services/pipewire/qml.hpp",
+      "text": "A group of connections between pipewire nodes."
+    },
+    "quickshell:PwLinkState": {
+      "file": "src/services/pipewire/link.hpp",
+      "text": "State of a pipewire link."
+    },
+    "quickshell:PwNode": {
+      "file": "src/services/pipewire/qml.hpp",
+      "text": "A node in the pipewire connection graph."
+    },
+    "quickshell:PwNodeAudio": {
+      "file": "src/services/pipewire/qml.hpp",
+      "text": "Audio specific properties of pipewire nodes."
+    },
+    "quickshell:PwNodeLinkTracker": {
+      "file": "src/services/pipewire/qml.hpp",
+      "text": "Tracks non-monitor link connections to a given node."
+    },
+    "quickshell:PwNodePeakMonitor": {
+      "file": "src/services/pipewire/peak.hpp",
+      "text": "Monitors peak levels of an audio node."
+    },
+    "quickshell:PwNodeType": {
+      "file": "src/services/pipewire/node.hpp",
+      "text": "The type of a pipewire node."
+    },
+    "quickshell:PwObjectTracker": {
+      "file": "src/services/pipewire/qml.hpp",
+      "text": "Binds pipewire objects."
+    },
+    "quickshell:QsMenuAnchor": {
+      "file": "src/core/qsmenuanchor.hpp",
+      "text": "Display anchor for platform menus."
+    },
+    "quickshell:QsMenuButtonType": {
+      "file": "src/core/qsmenu.hpp",
+      "text": "Button type associated with a QsMenuEntry."
+    },
+    "quickshell:QsMenuHandle": {
+      "file": "src/core/qsmenu.hpp",
+      "text": "Menu handle for QsMenuOpener"
+    },
+    "quickshell:QsMenuOpener": {
+      "file": "src/core/qsmenu.hpp",
+      "text": "Provides access to children of a QsMenuEntry"
+    },
+    "quickshell:QsWindow": {
+      "file": "src/window/windowinterface.hpp",
+      "text": "Base class of Quickshell windows"
+    },
+    "quickshell:QuickshellSettings": {
+      "file": "src/core/qmlglobal.hpp",
+      "text": "Accessor for some options under the Quickshell type."
+    },
+    "quickshell:Region": {
+      "file": "src/core/region.hpp",
+      "text": "A composable region used as a mask."
+    },
+    "quickshell:Reloadable": {
+      "file": "src/core/reload.hpp",
+      "text": "The base class of all types that can be reloaded."
+    },
+    "quickshell:Retainable": {
+      "file": "src/core/retainable.hpp",
+      "text": "Attached object for types that can have delayed destruction."
+    },
+    "quickshell:RetainableLock": {
+      "file": "src/core/retainable.hpp",
+      "text": "A helper for easily using Retainable."
+    },
+    "quickshell:Scope": {
+      "file": "src/core/reload.hpp",
+      "text": "Scope that propagates reloads to child items in order."
+    },
+    "quickshell:ScreenProjection": {
+      "file": "src/windowmanager/screenprojection.hpp",
+      "text": "WindowsetProjection covering one specific screen."
+    },
+    "quickshell:ScreencopyView": {
+      "file": "src/wayland/screencopy/view.hpp",
+      "text": "Displays a video stream from other windows or a monitor."
+    },
+    "quickshell:ScriptModel": {
+      "file": "src/core/scriptmodel.hpp",
+      "text": "QML model reflecting a javascript expression"
+    },
+    "quickshell:ShellRoot": {
+      "file": "src/core/shell.hpp",
+      "text": "Optional root config element, allowing some settings to be specified inline."
+    },
+    "quickshell:ShellScreen": {
+      "file": "src/core/qmlscreen.hpp",
+      "text": "Monitor object useful for setting the monitor for a QsWindow or querying information about the monitor. > [!WARNING] If the monitor is disconnected, then any stored copies of its ShellMonitor will > be marked as dangling and all properties will return default values. > Reconnecting the monitor will not reconnect it to the ShellMonitor object."
+    },
+    "quickshell:ShortcutInhibitor": {
+      "file": "src/wayland/shortcuts_inhibit/inhibitor.hpp",
+      "text": "Prevents compositor keyboard shortcuts from being triggered"
+    },
+    "quickshell:Singleton": {
+      "file": "src/core/singleton.hpp",
+      "text": "The root component for reloadable singletons."
+    },
+    "quickshell:Socket": {
+      "file": "src/io/socket.hpp",
+      "text": "Unix socket listener."
+    },
+    "quickshell:SocketServer": {
+      "file": "src/io/socket.hpp",
+      "text": "Unix socket server."
+    },
+    "quickshell:SplitParser": {
+      "file": "src/io/datastream.hpp",
+      "text": "DataStreamParser for delimited data streams."
+    },
+    "quickshell:StdioCollector": {
+      "file": "src/io/datastream.hpp",
+      "text": "DataStreamParser that collects all output into a buffer"
+    },
+    "quickshell:SystemClock": {
+      "file": "src/core/clock.hpp",
+      "text": "System clock accessor."
+    },
+    "quickshell:SystemTray": {
+      "file": "src/services/status_notifier/qml.hpp",
+      "text": "System tray"
+    },
+    "quickshell:SystemTrayItem": {
+      "file": "src/services/status_notifier/item.hpp",
+      "text": "An item in the system tray."
+    },
+    "quickshell:Toplevel": {
+      "file": "src/wayland/toplevel/qml.hpp",
+      "text": "Window from another application."
+    },
+    "quickshell:ToplevelManager": {
+      "file": "src/wayland/toplevel/qml.hpp",
+      "text": "Exposes a list of Toplevels."
+    },
+    "quickshell:TransformWatcher": {
+      "file": "src/core/transformwatcher.hpp",
+      "text": "Monitor of all geometry changes between two objects."
+    },
+    "quickshell:UPower": {
+      "file": "src/services/upower/core.hpp",
+      "text": "Provides access to the UPower service."
+    },
+    "quickshell:UPowerDevice": {
+      "file": "src/services/upower/device.hpp",
+      "text": "A device exposed through the UPower system service."
+    },
+    "quickshell:UPowerDeviceState": {
+      "file": "src/services/upower/device.hpp",
+      "text": "Power state of a UPower device."
+    },
+    "quickshell:UPowerDeviceType": {
+      "file": "src/services/upower/device.hpp",
+      "text": "Type of a UPower device."
+    },
+    "quickshell:Variants": {
+      "file": "src/core/variants.hpp",
+      "text": "Creates instances of a component based on a given model."
+    },
+    "quickshell:WifiDevice": {
+      "file": "src/network/wifi.hpp",
+      "text": "WiFi variant of a NetworkDevice."
+    },
+    "quickshell:WifiDeviceMode": {
+      "file": "src/network/enums.hpp",
+      "text": "The 802.11 mode of a WifiDevice."
+    },
+    "quickshell:WifiNetwork": {
+      "file": "src/network/wifi.hpp",
+      "text": "WiFi subtype of Network."
+    },
+    "quickshell:WifiSecurityType": {
+      "file": "src/network/enums.hpp",
+      "text": "The security type of a WifiNetwork."
+    },
+    "quickshell:WindowManager": {
+      "file": "src/windowmanager/windowmanager.hpp",
+      "text": "Window management interfaces exposed by the window manager."
+    },
+    "quickshell:Windowset": {
+      "file": "src/windowmanager/windowset.hpp",
+      "text": "A group of windows worked with by a user, usually known as a Workspace or Tag."
+    },
+    "quickshell:WindowsetProjection": {
+      "file": "src/windowmanager/windowset.hpp",
+      "text": "A space occupiable by a Windowset."
+    },
+    "quickshell:WiredDevice": {
+      "file": "src/network/wired.hpp",
+      "text": "Wired variant of a NetworkDevice."
+    },
+    "quickshell:WlSessionLock": {
+      "file": "src/wayland/session_lock.hpp",
+      "text": "Wayland session locker."
+    },
+    "quickshell:WlSessionLockSurface": {
+      "file": "src/wayland/session_lock.hpp",
+      "text": "Surface to display with a `WlSessionLock`."
+    },
+    "quickshell:WlrLayershell": {
+      "file": "src/wayland/wlr_layershell/wlr_layershell.hpp",
+      "text": "Wlroots layershell window"
+    },
+    "quickshell:WrapperManager": {
+      "file": "src/widgets/wrapper.hpp",
+      "text": "Helper object for creating components with a single visual child."
+    },
+    "shell:AllScreens": {
+      "file": "Modules/MainScreen/AllScreens.qml",
+      "text": "------------------------------ MainScreen for each screen (manages bar + all panels) Wrapped in Loader to optimize memory - only loads when screen needs it"
+    },
+    "shell:AtmoAppIcon": {
+      "file": "Commons/AtmoAppIcon.qml",
+      "text": "Theme lookup stays with XdgIcon; the resolved file is decoded by the shared image owner."
+    },
+    "shell:AtmoIcon": {
+      "file": "Widgets/AtmoIcon.qml",
+      "text": "Renders an icon from the shell's icon sets (IconRegistry)."
+    },
+    "shell:AtmoSingletonCheck": {
+      "file": "Commons/AtmoSingletonCheck.qml",
+      "text": "Consumer-side check that an Atmosphera singleton name resolves to the Atmosphera service."
+    },
+    "shell:AudioCard": {
+      "file": "Modules/Cards/AudioCard.qml",
+      "text": "Audio controls card: output and input volume controls"
+    },
+    "shell:Bar": {
+      "file": "Modules/Bar/Bar.qml",
+      "text": "Bar Component"
+    },
+    "shell:BarWidgetSettingsDialog": {
+      "file": "Modules/Panels/Settings/Bar/BarWidgetSettingsDialog.qml",
+      "text": "Widget Settings Dialog Component"
+    },
+    "shell:BindingsService": {
+      "file": "Services/Keyboard/BindingsService.qml",
+      "text": "One FIFO owner."
+    },
+    "shell:BrightnessCard": {
+      "file": "Modules/Cards/BrightnessCard.qml",
+      "text": "Brightness control card for the ControlCenter"
+    },
+    "shell:CalendarHeaderCard": {
+      "file": "Modules/Cards/CalendarHeaderCard.qml",
+      "text": "Calendar header with date, month/year, location, and clock"
+    },
+    "shell:CalendarMonthCard": {
+      "file": "Modules/Cards/CalendarMonthCard.qml",
+      "text": "Calendar month grid with navigation"
+    },
+    "shell:CardAdapter": {
+      "file": "Scripts/dev/fixtures/settings-model-adapters.qml",
+      "text": "Both card consumers share scalar role access."
+    },
+    "shell:ChooserButton": {
+      "file": "Modules/FileChooser/ChooserButton.qml",
+      "text": "The existing NButton, with keyboard and focus presentation for this window."
+    },
+    "shell:ChooserComboBox": {
+      "file": "Modules/FileChooser/ChooserComboBox.qml",
+      "text": "NComboBox uses the shell's secondary focus color."
+    },
+    "shell:ChooserFocusScope": {
+      "file": "Modules/FileChooser/ChooserFocusScope.qml",
+      "text": "Modal chooser surfaces cycle only through their own visible controls."
+    },
+    "shell:ChooserMenu": {
+      "file": "Modules/FileChooser/ChooserMenu.qml",
+      "text": "A local, keyboard-owned menu."
+    },
+    "shell:ChooserPathField": {
+      "file": "Modules/FileChooser/ChooserPathField.qml",
+      "text": "Both location and filename entry share completion presentation and input handling."
+    },
+    "shell:ChooserScrollHandler": {
+      "file": "Modules/FileChooser/ChooserScrollHandler.qml",
+      "text": "Keep Qt's wheel/finger deltas, without Flickable's wheel-velocity easing."
+    },
+    "shell:ChooserSlider": {
+      "file": "Modules/FileChooser/ChooserSlider.qml",
+      "text": "The shell slider with the chooser's explicit keyboard-focus presentation."
+    },
+    "shell:ChooserTextField": {
+      "file": "Modules/FileChooser/ChooserTextField.qml",
+      "text": "NTextInput fixes its focused border to mSecondary."
+    },
+    "shell:ClipboardService": {
+      "file": "Services/Keyboard/ClipboardService.qml",
+      "text": "Clipboard history service using cliphist + local content cache"
+    },
+    "shell:CompositorInit": {
+      "file": "Services/Compositor/CompositorInit.qml",
+      "text": "Compositor integration init — dispatches to the per-compositor init module."
+    },
+    "shell:ControlCenterWidgetSettingsDialog": {
+      "file": "Modules/Panels/Settings/ControlCenter/ControlCenterWidgetSettingsDialog.qml",
+      "text": "Widget Settings Dialog Component"
+    },
+    "shell:DockGeometryService": {
+      "file": "Services/UI/DockGeometryService.qml",
+      "text": "Dock.qml publishes its own current reveal surface."
+    },
+    "shell:EdgeScrollController": {
+      "file": "Services/UI/EdgeScrollController.qml",
+      "text": "Timing owner."
+    },
+    "shell:EdgeScrollGlow": {
+      "file": "Modules/MainScreen/EdgeScrollGlow.qml",
+      "text": "Presentation only: geometry, progress and pulse are owned by the service."
+    },
+    "shell:EmergencyLock": {
+      "file": "Quickshell/atmosphera-emergency-lock/EmergencyLock.qml",
+      "text": "Deliberately independent of Commons, settings, icons, media and plugins."
+    },
+    "shell:EmojiService": {
+      "file": "Services/Keyboard/EmojiService.qml",
+      "text": "Manages emoji data loading, searching, and clipboard operations"
+    },
+    "shell:ExtWorkspaceService": {
+      "file": "Services/Compositor/ExtWorkspaceService.qml",
+      "text": "Generic ext-workspace-v1 + toplevel handling"
+    },
+    "shell:ExternalCommandCheck": {
+      "file": "Helpers/ExternalCommandCheck.qml",
+      "text": "Availability only: neither the command nor its arguments are ever executed."
+    },
+    "shell:FileAppOptions": {
+      "file": "Modules/FileChooser/FileAppOptions.qml",
+      "text": "Request-owned additions, visually distinct from the picker's permanent row."
+    },
+    "shell:FileColumnHeader": {
+      "file": "Modules/FileChooser/FileColumnHeader.qml",
+      "text": "Column labels occupy the same bounds as row text, without button padding."
+    },
+    "shell:FileEntryArtwork": {
+      "file": "Modules/FileChooser/FileEntryArtwork.qml",
+      "text": "One async artwork graph for grid, compact and details; off means no sources."
+    },
+    "shell:FileListColumns": {
+      "file": "Modules/FileChooser/FileListColumns.qml",
+      "text": "Headers and every row use this same column structure, including icon space."
+    },
+    "shell:FileListingInput": {
+      "file": "Modules/FileChooser/FileListingInput.qml",
+      "text": "One viewport interaction owner for every presentation."
+    },
+    "shell:FileOperations": {
+      "file": "Services/Files/FileOperations.qml",
+      "text": "The only mutation owner."
+    },
+    "shell:FilePathResolver": {
+      "file": "Services/Files/FilePathResolver.qml",
+      "text": "One typed-path contract for both Name and Location."
+    },
+    "shell:FilePlaceButton": {
+      "file": "Modules/FileChooser/FilePlaceButton.qml",
+      "text": "A place has separate icon and label roles."
+    },
+    "shell:FilePlayback": {
+      "file": "Services/Files/FilePlayback.qml",
+      "text": "One transport for both media kinds."
+    },
+    "shell:FileViewSettings": {
+      "file": "Services/Files/FileViewSettings.qml",
+      "text": "Request-local presentation preferences."
+    },
+    "shell:FileVolumes": {
+      "file": "Services/Files/FileVolumes.qml",
+      "text": "UDisks is the authority for discovery and mount state."
+    },
+    "shell:FolderBrowserController": {
+      "file": "Services/Files/FolderBrowserController.qml",
+      "text": "Browse and activate files; never open a portal request or settle a selection."
+    },
+    "shell:HardwareHealthService": {
+      "file": "Services/Hardware/HardwareHealthService.qml",
+      "text": "HardwareHealthService — visibility + early warning layer over SystemStatService's hwmon inventory. - Thermal early-warning: per-sensor crit-derived thresholds (warn at crit - warnOffsetC, sustained polls, hysteresis re-arm, rate-limited, per-sensor \"mute 1h\" action)."
+    },
+    "shell:HostToastDispatcher": {
+      "file": "Services/UI/HostToastDispatcher.qml",
+      "text": "Native host transport; the plugin API resolves the host before reaching here."
+    },
+    "shell:HostTooltip": {
+      "file": "Widgets/HostTooltip.qml",
+      "text": "Shared controls use the consumer's capability."
+    },
+    "shell:HotCornersController": {
+      "file": "Services/UI/HotCornersController.qml",
+      "text": "Dwell owner for hot corners."
+    },
+    "shell:HotCornersService": {
+      "file": "Services/UI/HotCornersService.qml",
+      "text": "Hot corners: one command per corner, run with bash -c after a dwell."
+    },
+    "shell:ImageDownloads": {
+      "file": "Services/UI/ImageDownloads.qml",
+      "text": "One acquisition owner for every remote ImageInput in this shell process."
+    },
+    "shell:ImageInput": {
+      "file": "Services/UI/ImageInput.qml",
+      "text": "Policy only."
+    },
+    "shell:ImageOriginalStore": {
+      "file": "Services/UI/ImageOriginalStore.qml",
+      "text": "One ordered channel for durable history and pending/live original claims."
+    },
+    "shell:InitService": {
+      "file": "Services/Session/InitService.qml",
+      "text": "Atmosphera session init seam — runs on every shell start."
+    },
+    "shell:InputMethodBinds": {
+      "file": "Services/Keyboard/InputMethodBinds.qml",
+      "text": "Generates the input-method binds of the running compositor from Settings.data.inputMethod: one bind per input-method switch and next-key combo. niri: ~/.config/niri/atmosphera-input.kdl (its session includes it)."
+    },
+    "shell:Interface": {
+      "file": "Services/Networking/NmDevice.qml",
+      "text": "Shared retained-interface implementation for the named backend records."
+    },
+    "shell:LargeButton": {
+      "file": "Modules/Panels/SessionMenu/SessionMenu.qml",
+      "text": "Large buttons style button component"
+    },
+    "shell:LauncherActionService": {
+      "file": "Services/UI/LauncherActionService.qml",
+      "text": "Committed work contains data, never a callback owned by a launcher/provider."
+    },
+    "shell:LauncherCore": {
+      "file": "Modules/Panels/Launcher/LauncherCore.qml",
+      "text": "Core launcher logic and UI - shared between SmartPanel (Launcher.qml) and overlay (LauncherOverlayWindow.qml)"
+    },
+    "shell:LauncherOverlayWindow": {
+      "file": "Modules/Panels/Launcher/LauncherOverlayWindow.qml",
+      "text": "Standalone launcher window for Overlay layer mode."
+    },
+    "shell:LauncherPasteSession": {
+      "file": "Services/UI/LauncherPasteSession.qml",
+      "text": "Owned by the durable action service, never by the closing launcher/provider."
+    },
+    "shell:Legacy": {
+      "file": "Scripts/dev/fixtures/plugin-settings-popup/Legacy.qml",
+      "text": "A legacy page has local input but no settingsDirty contract."
+    },
+    "shell:LocationService": {
+      "file": "Services/Location/LocationService.qml",
+      "text": "Location and weather service with decoupled geocoding and weather fetching."
+    },
+    "shell:LockAuth": {
+      "file": "Services/Locker/LockAuth.qml",
+      "text": "Lock-only authentication."
+    },
+    "shell:LockClient": {
+      "file": "Services/Locker/LockClient.qml",
+      "text": "Process-local protocol lifetime, shared by the full and emergency lockers."
+    },
+    "shell:LockContext": {
+      "file": "Modules/LockScreen/LockContext.qml",
+      "text": "Existing lock UI contract, adapted to the shared lock-only PAM owner."
+    },
+    "shell:LockKeys": {
+      "file": "Modules/Bar/Widgets/LockKeys.qml",
+      "text": "test"
+    },
+    "shell:LockOwnerService": {
+      "file": "Services/Locker/LockOwnerService.qml",
+      "text": "Sole lock-operation actuator."
+    },
+    "shell:LockPasswordInput": {
+      "file": "Modules/LockScreen/LockPasswordInput.qml",
+      "text": "Qt owns all editing."
+    },
+    "shell:LockScreenHeader": {
+      "file": "Modules/LockScreen/LockScreenHeader.qml",
+      "text": "Time, Date, and User Profile Container"
+    },
+    "shell:LockSettingsStore": {
+      "file": "Services/Locker/LockSettingsStore.qml",
+      "text": "A native read-only consumer of one generation's published effective values."
+    },
+    "shell:LockWallpaper": {
+      "file": "Services/Locker/LockWallpaper.qml",
+      "text": "A lock consumes the shell's wallpaper cache."
+    },
+    "shell:LockerService": {
+      "file": "Services/Locker/LockerService.qml",
+      "text": "Lock actuation presence + universal lock state for the out-of-process lock screen (no-modes model, 2026-09-30 owner ruling): - contractAvailable — a persistent class-3 locker (aerial-lock) owns app.atmosphera.Locker; name ownership selects signal invocation (Lock()) over spawning. - locked — niri sets the session's logind LockedHint compositor-side for ANY session-lock client (bundled config, swaylock class, contract service, even the in-process fallback), so it is the one state source that covers every locker class."
+    },
+    "shell:LockerSettings": {
+      "file": "Commons/LockerSettings.qml",
+      "text": "Installed as the bundled config's qs.Commons.Settings."
+    },
+    "shell:MangoService": {
+      "file": "Services/Compositor/MangoService.qml",
+      "text": "MangoService — mangowc compositor integration via mangoqml (mmsg IPC)."
+    },
+    "shell:MangoServiceBackend": {
+      "file": "Services/Compositor/MangoServiceBackend.qml",
+      "text": "mangoqml-backed IPC backend for MangoService."
+    },
+    "shell:Migration62": {
+      "file": "Scripts/dev/fixtures/Migration62.qml",
+      "text": "Launcher regression compatibility wrapper, not a production migration owner."
+    },
+    "shell:MonitorWidgetsConfig": {
+      "file": "Modules/Panels/Settings/Bar/MonitorWidgetsConfig.qml",
+      "text": "Monitor Widgets Configuration (inline)"
+    },
+    "shell:NActionPicker": {
+      "file": "Widgets/NActionPicker.qml",
+      "text": "One command string bound to ActionRegistry: an action field plus the argument rows of the matched action."
+    },
+    "shell:NBattery": {
+      "file": "Widgets/NBattery.qml",
+      "text": "Battery widget with Android 16 style rendering (horizontal or vertical)"
+    },
+    "shell:NCircleStat": {
+      "file": "Widgets/NCircleStat.qml",
+      "text": "Compact circular statistic display using Layout management"
+    },
+    "shell:NClockAnalog": {
+      "file": "Widgets/NClock.qml",
+      "text": "Analog Clock Component"
+    },
+    "shell:NClockBinary": {
+      "file": "Widgets/NClock.qml",
+      "text": "Binary Clock Component"
+    },
+    "shell:NClockDigital": {
+      "file": "Widgets/NClock.qml",
+      "text": "Digital Clock Component"
+    },
+    "shell:NDropShadow": {
+      "file": "Widgets/NDropShadow.qml",
+      "text": "Unified shadow system"
+    },
+    "shell:NImage": {
+      "file": "Widgets/NImage.qml",
+      "text": "Atmosphera presentation and input policy; ImvImage owns decoding, texture upload, animation, masks and request/cache lifetime."
+    },
+    "shell:NImageBackdrop": {
+      "file": "Widgets/NImageBackdrop.qml",
+      "text": "Static backdrops keep their last presented texture while a replacement is decoded."
+    },
+    "shell:NImageIcon": {
+      "file": "Widgets/NImageIcon.qml",
+      "text": "Image presentation with the labelled failure badge (icons, logos, tray and menu textures, plugin previews) through the shared image owner."
+    },
+    "shell:NImageText": {
+      "file": "Widgets/NImageText.qml",
+      "text": "Rich text or Markdown that can carry images (notifications, changelog, plugin README/chat)."
+    },
+    "shell:NInputAction": {
+      "file": "Widgets/NInputAction.qml",
+      "text": "Input and button row"
+    },
+    "shell:NInputGuard": {
+      "file": "Widgets/NInputGuard.qml",
+      "text": "One ownership predicate for focus-based Keys and window-scoped Shortcuts."
+    },
+    "shell:NKeyOwner": {
+      "file": "Widgets/NKeyOwner.qml",
+      "text": "One native editor and one key table per surface."
+    },
+    "shell:NLiveSettingsEditSession": {
+      "file": "Widgets/NLiveSettingsEditSession.qml",
+      "text": "Immediate/debounced field edits, not an Apply/Cancel draft."
+    },
+    "shell:NNotificationImage": {
+      "file": "Widgets/NNotificationImage.qml",
+      "text": "Popup and history receive the same retained-image record."
+    },
+    "shell:NPluginSettingsField": {
+      "file": "Widgets/NPluginSettingsField.qml",
+      "text": "Field chrome knows only its injected capability and child controls."
+    },
+    "shell:NPluginSettingsPageLoader": {
+      "file": "Widgets/NPluginSettingsPageLoader.qml",
+      "text": "One construction attempt, distinct from native editor or popup lifetime."
+    },
+    "shell:NPopupContextMenu": {
+      "file": "Widgets/NPopupContextMenu.qml",
+      "text": "Simple context menu PopupWindow (similar to TrayMenu) Designed to be rendered inside a PopupMenuWindow for click-outside-to-close Automatically positions itself to respect shellScreen boundaries"
+    },
+    "shell:NPresentationAnchor": {
+      "file": "Widgets/NPresentationAnchor.qml",
+      "text": "An anchor QObject can survive while its delegate represents another entity."
+    },
+    "shell:NScopedShortcut": {
+      "file": "Widgets/NScopedShortcut.qml",
+      "text": "A shortcut belongs to a live visual scope, not merely to a QML object. enabled is an additional caller condition; it cannot bypass scope ownership."
+    },
+    "shell:NSettingsBaseline": {
+      "file": "Widgets/NSettingsBaseline.qml",
+      "text": "Consumers declare readonly typed inputs here."
+    },
+    "shell:NSettingsInputGuard": {
+      "file": "Widgets/NSettingsInputGuard.qml",
+      "text": "UI input ownership only."
+    },
+    "shell:NSettingsRange": {
+      "file": "Widgets/NSettingsRange.qml",
+      "text": "Independent metadata bindings keep a dependent range from evaluating siblings."
+    },
+    "shell:NShape": {
+      "file": "Widgets/NShape.qml",
+      "text": "Analytic edge coverage survives offscreen layers without MSAA attachments."
+    },
+    "shell:NetworkService": {
+      "file": "Services/Networking/NetworkService.qml",
+      "text": "Public network API and presentation only."
+    },
+    "shell:NmDevice": {
+      "file": "Services/Networking/NmDevice.qml",
+      "text": "Retained device bundle."
+    },
+    "shell:NmState": {
+      "file": "Services/Networking/NmState.qml",
+      "text": "The only NetworkManager inventory/command owner."
+    },
+    "shell:Notification": {
+      "file": "Modules/Notification/Notification.qml",
+      "text": "Simple notification popup - displays multiple notifications"
+    },
+    "shell:NotificationHistoryPanel": {
+      "file": "Modules/Panels/NotificationHistory/NotificationHistoryPanel.qml",
+      "text": "Notification History panel"
+    },
+    "shell:OSD": {
+      "file": "Modules/OSD/OSD.qml",
+      "text": "Unified OSD component that displays volume, input volume, and brightness changes"
+    },
+    "shell:PdfQuickLook": {
+      "file": "Modules/FileChooser/Optional/PdfQuickLook.qml",
+      "text": "Loaded by URL only after FilePreview has successfully probed this module."
+    },
+    "shell:PluginDesktopWidget": {
+      "file": "Widgets/PluginDesktopWidget.qml",
+      "text": "Keep the native placement wrapper, but let a preview host position the item."
+    },
+    "shell:PluginDetachedFeedback": {
+      "file": "Services/Plugins/PluginDetachedFeedback.qml",
+      "text": "One native API owns only its live detached tooltip leases."
+    },
+    "shell:PluginEntryProperties": {
+      "file": "Services/Plugins/PluginEntryProperties.qml",
+      "text": "Module access for consumers installed at a different depth than their source."
+    },
+    "shell:PluginInstanceApi": {
+      "file": "Services/Plugins/PluginInstanceApi.qml",
+      "text": "The plugin api of one placed or invocation-created instance."
+    },
+    "shell:PluginInstances": {
+      "file": "Services/Plugins/PluginInstances.qml",
+      "text": "Placement addressing and handle lifetime only."
+    },
+    "shell:PluginInvocationPlacement": {
+      "file": "Services/Plugins/PluginInvocationPlacement.qml",
+      "text": "Several views of a shared placement count as one instance."
+    },
+    "shell:PluginLoader": {
+      "file": "Services/Plugins/PluginLoader.qml",
+      "text": "The one place that hands values to plugin QML (shared-loader design, 3.2-3.3)."
+    },
+    "shell:PluginPlaceholder": {
+      "file": "Widgets/PluginPlaceholder.qml",
+      "text": "Shown in place of a plugin piece that could not be loaded (shared-loader design, 3.3)."
+    },
+    "shell:PluginPreferenceEditor": {
+      "file": "Services/Plugins/PluginPreferenceEditor.qml",
+      "text": "UI lifetime around a real draft/overlay."
+    },
+    "shell:PluginPreferenceOwner": {
+      "file": "Services/Plugins/PluginPreferenceOwner.qml",
+      "text": "Dynamic schema construction is separate from preference ownership."
+    },
+    "shell:PluginSettingsFields": {
+      "file": "Services/Plugins/PluginSettingsFields.qml",
+      "text": "Field capabilities around one already-selected native editor."
+    },
+    "shell:PluginSettingsPageApi": {
+      "file": "Services/Plugins/PluginSettingsPageApi.qml",
+      "text": "Only closure-bound field capabilities cross into a generic page."
+    },
+    "shell:PluginSettingsPoller": {
+      "file": "Services/Plugins/PluginSettingsPoller.qml",
+      "text": "A Main-owned scheduling client, not a second observation or preference owner."
+    },
+    "shell:PluginSettingsPreview": {
+      "file": "Services/Plugins/PluginSettingsPreview.qml",
+      "text": "Presentation uses the actual selected native draft."
+    },
+    "shell:PluginSettingsSession": {
+      "file": "Services/Plugins/PluginSettingsSession.qml",
+      "text": "Selected editor lifetime and receipt ownership, independent of popup chrome."
+    },
+    "shell:PluginSurfaceHost": {
+      "file": "Services/Plugins/PluginSurfaceHost.qml",
+      "text": "One editor-owned view."
+    },
+    "shell:PluginView": {
+      "file": "Services/Plugins/PluginView.qml",
+      "text": "One plugin piece drawn in place (shared-loader design, 3.3)."
+    },
+    "shell:PluginViewFeedback": {
+      "file": "Services/Plugins/PluginViewFeedback.qml",
+      "text": "Native adapter owned by one visual host, not by a cached pluginApi."
+    },
+    "shell:PluginViewPresentation": {
+      "file": "Services/Plugins/PluginViewPresentation.qml",
+      "text": "Owned by the visual host, never by the cached placement API."
+    },
+    "shell:PluginWallpaperApi": {
+      "file": "Services/Plugins/PluginWallpaperApi.qml",
+      "text": "The host supplies the routes."
+    },
+    "shell:PluginWidgetLoader": {
+      "file": "Services/Plugins/PluginWidgetLoader.qml",
+      "text": "Owns the placed plugin entry, not its placement."
+    },
+    "shell:PopupMenuWindow": {
+      "file": "Modules/MainScreen/PopupMenuWindow.qml",
+      "text": "Generic full-shellScreen popup window for menus and context menus This is a top-level PanelWindow (sibling to MainScreen, not nested inside it) Provides click-outside-to-close functionality for any popup content Loads TrayMenu by default but can show context menus via showContextMenu()"
+    },
+    "shell:PowerButton": {
+      "file": "Modules/Panels/SessionMenu/SessionMenu.qml",
+      "text": "Custom power button component"
+    },
+    "shell:PowerProfile": {
+      "file": "Modules/Panels/ControlCenter/Widgets/PowerProfile.qml",
+      "text": "Performance"
+    },
+    "shell:ProfileCard": {
+      "file": "Modules/Cards/ProfileCard.qml",
+      "text": "Header card with avatar, user and quick actions"
+    },
+    "shell:ProgramCheckerService": {
+      "file": "Services/System/ProgramCheckerService.qml",
+      "text": "Service to check if various programs are available on the system"
+    },
+    "shell:ProgressRing": {
+      "file": "Modules/Bar/Widgets/MediaMini.qml",
+      "text": "Progress Ring Component"
+    },
+    "shell:ScreenZonesService": {
+      "file": "Services/UI/ScreenZonesService.qml",
+      "text": "The only publisher of per-screen pointer zones."
+    },
+    "shell:SessionMenuEntrySettingsDialog": {
+      "file": "Modules/Panels/Settings/Tabs/SessionMenu/SessionMenuEntrySettingsDialog.qml",
+      "text": "Session Menu Entry Settings Dialog Component"
+    },
+    "shell:Settings": {
+      "file": "Scripts/dev/fixtures/plugin-loader/plugins/fx-instance/Settings.qml",
+      "text": "Minimal settings page for the fx-instance fixture."
+    },
+    "shell:SettingsBootstrap": {
+      "file": "Commons/SettingsBootstrap.qml",
+      "text": "Prepare directory scaffolding before loading the graph that constructs file owners."
+    },
+    "shell:SettingsPaths": {
+      "file": "Commons/SettingsPaths.qml",
+      "text": "Pure path metadata, safe before construction of any settings/service graph."
+    },
+    "shell:SettingsRecordListPolicies": {
+      "file": "Commons/SettingsRecordListPolicies.qml",
+      "text": "Immutable declarations."
+    },
+    "shell:SettingsStore": {
+      "file": "Commons/SettingsStore.qml",
+      "text": "The sole main preference owner."
+    },
+    "shell:SettingsWidgetPolicies": {
+      "file": "Services/Plugins/SettingsWidgetPolicies.qml",
+      "text": "Shell composition, not preference loading, owns plugin-dependent policies."
+    },
+    "shell:SetupBindingsStep": {
+      "file": "Modules/Panels/SetupWizard/SetupBindingsStep.qml",
+      "text": "Setup wizard — Bindings step content (chrome comes from WizardPanel)"
+    },
+    "shell:SetupDockStep": {
+      "file": "Modules/Panels/SetupWizard/SetupDockStep.qml",
+      "text": "Setup wizard — Dock step content (chrome comes from WizardPanel)"
+    },
+    "shell:SetupService": {
+      "file": "Services/UI/SetupService.qml",
+      "text": "Preparation belongs to the captured queue operation, not a wizard instance."
+    },
+    "shell:ShellRegistration": {
+      "file": "Services/Session/ShellRegistration.qml",
+      "text": "One election for the shell, its startup side effects and public endpoints."
+    },
+    "shell:ShellState": {
+      "file": "Commons/ShellState.qml",
+      "text": "Centralized shell state management for small cache files"
+    },
+    "shell:SystemMonitorCard": {
+      "file": "Modules/Cards/SystemMonitorCard.qml",
+      "text": "Unified system card: monitors CPU, temp, memory, disk"
+    },
+    "shell:ThemingFileOracle": {
+      "file": "Scripts/dev/fixtures/ThemingFileOracle.qml",
+      "text": "Test-only file observation owner."
+    },
+    "shell:TipOrigin": {
+      "file": "Services/Plugins/PluginViewFeedback.qml",
+      "text": "A tip's observer reads its own origin, never the active-origin pointer."
+    },
+    "shell:TooltipContent": {
+      "file": "Modules/Tooltip/TooltipContent.qml",
+      "text": "Shared content renderer; no window or global coordinates."
+    },
+    "shell:ToplevelIds": {
+      "file": "Services/Compositor/ToplevelIds.qml",
+      "text": "Stable window ids for Wayland toplevel handles, which carry no id of their own."
+    },
+    "shell:TrayDrawerPanel": {
+      "file": "Modules/Panels/Tray/TrayDrawerPanel.qml",
+      "text": "A compact grid panel listing all tray items, opened from the Tray widget"
+    },
+    "shell:TurboService": {
+      "file": "Services/Hardware/TurboService.qml",
+      "text": "TurboService — CPU turbo/boost toggle via the app.atmosphera.HwController helper (root, polkit-gated, D-Bus-activated)."
+    },
+    "shell:VPNService": {
+      "file": "Services/Networking/VPNService.qml",
+      "text": "Compatibility/presentation facade."
+    },
+    "shell:Version": {
+      "file": "Services/Version.qml",
+      "text": "Version service: installed-version detection, upstream GitHub data fetching (releases, main commit, contributors), version math, and changelog UX."
+    },
+    "shell:WeatherCard": {
+      "file": "Modules/Cards/WeatherCard.qml",
+      "text": "Weather overview card (placeholder data)"
+    },
+    "shell:WizardPanel": {
+      "file": "Widgets/WizardPanel.qml",
+      "text": "Shared wizard chrome: breadcrumbs, model-driven step header, guaranteed scrollable step content, and Skip/Reset/Back/Continue footer."
+    },
+    "shell:artwork": {
+      "file": "Scripts/dev/fixtures/image-decoding/artwork.qml",
+      "text": "Shared small-image presentation (NImageIcon) and actual shell roots that use it: the bar ControlCenter custom icon and the chooser's app options row."
+    },
+    "shell:artwork-red": {
+      "file": "Scripts/dev/fixtures/image-decoding/artwork-red.qml",
+      "text": "Red control: the actual bar ControlCenter custom icon and the chooser's app options row of a baseline tree, without the shared presentation widget."
+    },
+    "shell:desktop-widget-placement-commands": {
+      "file": "Scripts/dev/fixtures/desktop-widget-placement-commands.qml",
+      "text": "Drive the production tab, popup and measured-mount owner with a private shard."
+    },
+    "shell:filechooser-volumes": {
+      "file": "Scripts/dev/fixtures/filechooser-volumes.qml",
+      "text": "This dedicated guest-only probe intentionally talks to the real guest system bus; the normal UI/portal suites retain their blocked system-bus contract."
+    },
+    "shell:hot-corners-migration": {
+      "file": "Scripts/dev/fixtures/hot-corners-migration.qml",
+      "text": "Runs PluginProfileMigration.planV6 over the cases in HOT_CORNERS_PLAN_CASES (a JSON object: name -> input) and prints one line per case."
+    },
+    "shell:icons": {
+      "file": "Scripts/dev/fixtures/image-decoding/icons.qml",
+      "text": "Actual AtmoAppIcon (XdgIcon theme lookup in the private XDG data root) and AtmoIcon (registered icon-set files)."
+    },
+    "shell:launcher": {
+      "file": "Scripts/dev/fixtures/image-decoding/launcher.qml",
+      "text": "Actual launcher list and grid delegates with a fixture image provider: decodable art, art that fails, and a row without art (ordinary icon)."
+    },
+    "shell:locker-owner": {
+      "file": "Scripts/dev/fixtures/locker-owner.qml",
+      "text": "Match the production root's directory-before-store construction boundary."
+    },
+    "shell:locker-resources": {
+      "file": "Scripts/dev/fixtures/locker-resources.qml",
+      "text": "Installed beside the actual packaged LockSession; no production file is changed."
+    },
+    "shell:locker-sentinel": {
+      "file": "Scripts/dev/fixtures/locker-sentinel.qml",
+      "text": "An unmistakable desktop-only overlay. ext-session-lock must cover this, including the interval after the emergency holder dies without unlocking."
+    },
+    "shell:locker-settings": {
+      "file": "Scripts/dev/fixtures/locker-settings.qml",
+      "text": "No Wayland lock, PAM or synthetic secure/unlock event."
+    },
+    "shell:notification-body": {
+      "file": "Scripts/dev/fixtures/image-decoding/notification-body.qml",
+      "text": "A notification whose summary and body carry <img>, a Markdown image and an HTML background, through the actual service, popup and history panel."
+    },
+    "shell:plugin-runtime-writers": {
+      "file": "Scripts/dev/fixtures/plugin-runtime-writers.qml",
+      "text": "Actual plugin Main writers -> native completion -> consumer; disk/cold oracle is in the guest runner."
+    },
+    "shell:plugin-settings-child-writers": {
+      "file": "Scripts/dev/fixtures/plugin-settings-child-writers.qml",
+      "text": "Actual shared Settings children and runtime Panel callers."
+    },
+    "shell:plugins": {
+      "file": "Scripts/dev/fixtures/image-decoding/plugins.qml",
+      "text": "Actual plugin roots from the delivered plugins tree, created with the inputs their plugin normally provides (pluginApi stubs carry only data)."
+    },
+    "shell:popup-close-contract": {
+      "file": "Scripts/dev/fixtures/popup-close-contract.qml",
+      "text": "Actual host, generic page and native editor."
+    },
+    "shell:settings-input-commit": {
+      "file": "Scripts/dev/fixtures/settings-input-commit.qml",
+      "text": "Actual deferred-text page and actual held-drag page."
+    },
+    "shell:settings-live-input": {
+      "file": "Scripts/dev/fixtures/settings-live-input.qml",
+      "text": "The actual dialog, page, debounce timer and selected owner."
+    },
+    "shell:settings-managed-bindings": {
+      "file": "Scripts/dev/fixtures/settings-managed-bindings.qml",
+      "text": "The real FIFO and native retained groups are under test."
+    },
+    "shell:settings-native-map-copy": {
+      "file": "Scripts/dev/fixtures/settings-native-map-copy.qml",
+      "text": "Characterize an owned native record copy without converting opaque integer members through JavaScript numbers."
+    },
+    "shell:settings-native-model-invariants": {
+      "file": "Scripts/dev/fixtures/settings-native-model-invariants.qml",
+      "text": "The historical trace IDs now exercise the installed native owner through real ConfigFacade QObjects."
+    },
+    "shell:settings-native-number-presentation": {
+      "file": "Scripts/dev/fixtures/settings-native-number-presentation.qml",
+      "text": "Independent library boundary witness for retained widget-array consumers."
+    },
+    "shell:settings-overlay-runtime-contract": {
+      "file": "Scripts/dev/fixtures/settings-overlay-runtime-contract.qml",
+      "text": "Characterizes the native surfaces against the existing runtime instance API."
+    },
+    "shell:settings-owner-cutover": {
+      "file": "Scripts/dev/fixtures/settings-owner-cutover.qml",
+      "text": "Run only in a disposable workspace through settings-cutover-regression.py."
+    },
+    "shell:settings-plugin-editors-native": {
+      "file": "Scripts/dev/fixtures/settings-plugin-editors-native.qml",
+      "text": "Native equivalent of the retained old-owner plugin-settings-editors fixture."
+    },
+    "shell:settings-plugin-notifications": {
+      "file": "Scripts/dev/fixtures/settings-plugin-notifications.qml",
+      "text": "Actual consumers of stable native namespace notifications, not API replacement."
+    },
+    "shell:settings-plugin-receipts-native": {
+      "file": "Scripts/dev/fixtures/settings-plugin-receipts-native.qml",
+      "text": "Native port of plugin-settings-receipts.qml."
+    },
+    "shell:settings-receipt-acceptance": {
+      "file": "Scripts/dev/fixtures/settings-receipt-acceptance.qml",
+      "text": "Pure component callback contract; no fabricated native-store result."
+    },
+    "shell:settings-retained-first-use": {
+      "file": "Scripts/dev/fixtures/settings-retained-first-use.qml",
+      "text": "Minimal first-use parent-directory witness."
+    },
+    "shell:settings-startup-boundaries": {
+      "file": "Scripts/dev/fixtures/settings-startup-boundaries.qml",
+      "text": "Exercise the actual bootstrap and native file owner, without starting plugins."
+    },
+    "shell:text": {
+      "file": "Scripts/dev/fixtures/image-decoding/text.qml",
+      "text": "NImageText: HTML and Markdown images (inline, block, reference, inline HTML inside Markdown, relative and literal paths, repeated, replaced, failing, animated), links over images, code that only looks like images, and plain text without image work."
+    },
+    "shell:text-red": {
+      "file": "Scripts/dev/fixtures/image-decoding/text-red.qml",
+      "text": "Red control: a baseline NText in its rich and Markdown modes with images."
+    }
+  },
+  "notices": {
+    "qt": "Copyright (C) The Qt Company Ltd. LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+    "quickshell": "Copyright the Quickshell contributors. LGPL-3.0",
+    "shell": "Atmosphera, GPL-3.0"
+  },
+  "refs": {
+    "qt": "v6.12.0",
+    "quickshell": "v0.3.2",
+    "shell": "052639efee4bdb01b32241276aa128595192bf74"
+  }
+}

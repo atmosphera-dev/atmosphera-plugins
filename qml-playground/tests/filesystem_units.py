@@ -29,6 +29,22 @@ class FilesystemTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def test_inspection_shell(self):
+        (self.root / "Services").mkdir()
+        (self.root / "Services" / "Theming").mkdir()
+        certified = "Services/Theming/PluginThemeSource.qml"
+        (self.root / certified).write_text("QtObject {}")
+        (self.root / "Services" / "Theme.qml").write_text("QtObject {}")
+        (self.root / "Services" / "Utility.js").write_text("value = 1")
+        (self.root / "Alias.qml").symlink_to(self.root / "Services" / "Theme.qml")
+        (self.root / ".git").mkdir()
+        (self.root / ".git" / "Hidden.qml").write_text("Item {}")
+        result = self.fs("inspection-shell", self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "paths": ["Services/Theme.qml", certified], "sources": {certified: "QtObject {}"},
+        })
+
     def test_sidecar_replacement_survives_new_process_and_invalid_write(self):
         path = self.root / "drafts" / "widget-123456" / "draft.json"
         self.assertIsNone(self.read(path))

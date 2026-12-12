@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Atmosphera Modules/Panels/Settings/Bar/WidgetSettings/BrightnessSettings.qml.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import qs.Commons
+import qs.Widgets
+
+ColumnLayout {
+  id: root
+  spacing: root.pluginApi.theme.marginM
+
+
+  required property var pluginApi
+  readonly property var widgetData: pluginApi.pluginSettings ?? ({})
+  readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
+
+  // Local state
+  property string valueDisplayMode: widgetData.displayMode !== undefined ? widgetData.displayMode : widgetMetadata.displayMode
+  property string valueIconColor: widgetData.iconColor !== undefined ? widgetData.iconColor : widgetMetadata.iconColor
+  property string valueTextColor: widgetData.textColor !== undefined ? widgetData.textColor : widgetMetadata.textColor
+  property bool valueApplyToAllMonitors: widgetData.applyToAllMonitors !== undefined ? widgetData.applyToAllMonitors : widgetMetadata.applyToAllMonitors
+
+  readonly property bool hasMultipleMonitors: (Quickshell.screens || []).length > 1
+
+  function saveSettings(fields) {
+    for (const key of Object.keys(fields ?? {}))
+      pluginApi.field(key)?.set(fields[key]);
+  }
+
+  NComboBox {
+    label: I18n.tr("common.display-mode")
+    description: I18n.tr("bar.volume.display-mode-description")
+    minimumWidth: 200
+    model: [
+      {
+        "key": "onhover",
+        "name": I18n.tr("display-modes.on-hover")
+      },
+      {
+        "key": "alwaysShow",
+        "name": I18n.tr("display-modes.always-show")
+      },
+      {
+        "key": "alwaysHide",
+        "name": I18n.tr("display-modes.always-hide")
+      }
+    ]
+    currentKey: valueDisplayMode
+    onSelected: key => {
+      valueDisplayMode = key;
+      saveSettings({displayMode: valueDisplayMode});
+    }
+    defaultValue: widgetMetadata.displayMode
+  }
+
+  NColorChoice {
+    label: I18n.tr("common.select-icon-color")
+    currentKey: valueIconColor
+    onSelected: key => {
+      valueIconColor = key;
+      saveSettings({iconColor: valueIconColor});
+    }
+    defaultValue: widgetMetadata.iconColor
+  }
+
+  NColorChoice {
+    currentKey: valueTextColor
+    onSelected: key => {
+      valueTextColor = key;
+      saveSettings({textColor: valueTextColor});
+    }
+    defaultValue: widgetMetadata.textColor
+  }
+
+  NToggle {
+    visible: hasMultipleMonitors
+    Layout.fillWidth: true
+    label: I18n.tr("bar.brightness.apply-all-label")
+    description: I18n.tr("bar.brightness.apply-all-description")
+    checked: valueApplyToAllMonitors
+    onToggled: checked => {
+      valueApplyToAllMonitors = checked;
+      saveSettings({applyToAllMonitors: valueApplyToAllMonitors});
+    }
+    defaultValue: widgetMetadata.applyToAllMonitors
+  }
+}

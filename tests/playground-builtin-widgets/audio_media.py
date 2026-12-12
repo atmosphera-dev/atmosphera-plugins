@@ -48,16 +48,70 @@ def check_volume_shortcut(card):
 
 
 def admission_expectations(admissions, entries):
-    from verify import BAR_EDGES
+    from weather_changelog import BAR_EDGES
     expected = {}
     for key, receipt in admissions.items():
+        plugin_id = key.split(':', 1)[1]
         for role, file in entries[key].items():
             detail = receipt['receipts'].get(role)
-            require(detail == {'admitted': False, 'reason': 'shell-write', 'file': file},
-                    f'{key}/{role} must refuse its own shell writes: {detail}')
+            # These bars call Quickshell.execDetached for configured commands.
+            reason = ('process' if role == 'barWidget' and plugin_id in
+                      ('playground-example-volume', 'playground-example-microphone') else 'shell-write')
+            require(detail == {'admitted': False, 'reason': reason, 'file': file},
+                    f'{key}/{role} must be refused for {reason}: {detail}')
             for edge in BAR_EDGES if role == 'barWidget' else ('',):
                 expected[key, role, edge] = 'static-refusal'
     return expected
+
+
+def prepare_bar_picker(shell):
+    section = shell / "Widgets" / "NSectionEditor.qml"
+    source = section.read_text()
+    labels = (("        id: comboBox\n", '        objectName: "fixtureBarPicker"\n'),
+              ("        icon: Icon.add\n", '        objectName: "fixtureBarAdd"\n'))
+    for marker, label in labels:
+        require(source.count(marker) == 1, f"bar picker fixture marker changed: {marker}")
+        source = source.replace(marker, marker + label, 1)
+    section.write_text(source)
+
+
+def place_bar(profile, key, query, call, fullscreen_settings, capture, previous=()):
+    from verify import read
+
+    # Catalog #61: Bar -> Widgets -> section picker -> search -> row -> plus.
+    call("settings", "openTab", "bar/1")
+    win = fullscreen_settings()
+    widget = f"plugin:{key}"
+
+    def control(name):
+        return read(call, "cohortBar", "barControl", widget, query, name)
+
+    # The live spectrum behind a windowed Settings surface changes every
+    # frame. Assert fullscreen before comparing whole-output pixels.
+    until(lambda: call("cohortBar", "settingsFullscreen") == "true" and control("picker"),
+          "fullscreen Settings and the right bar picker did not settle")
+    capture("settings-bar-widgets", win, "Atmosphera")
+    fixture_input("click", *until(lambda: control("picker"), "right bar picker did not appear"))
+    until(lambda: control("search"), "bar picker search did not take focus")
+    for char in query:
+        fixture_input("key", char)
+    fixture_input("click", *until(lambda: control("row"), f"{query} search did not find the installed bar widget"))
+    fixture_input("click", *until(lambda: control("add"), f"choosing {query} did not enable the plus button"))
+
+    def persisted():
+        rows = json.loads((profile / "config/settings/bar.json").read_text())["widgets"]["right"]
+        return rows if tuple(row["id"] for row in rows) == (*previous, widget) else None
+
+    receipt = f"bar-placement-{query}" if previous else "bar-placement"
+    put_json(profile / f"{receipt}.json", until(persisted, "right bar placement was not persisted"))
+    capture("settings-bar-placement", win, "Atmosphera")
+    call("settings", "toggleTab", "bar/1")
+    until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
+    print(f"PASS {key} added and persisted through Settings > Bar > Widgets", flush=True)
+
+
+def setup_fixture(args):
+    return AudioMedia(args.mode, args.check_apply)
 
 
 class AudioMedia:
@@ -93,12 +147,13 @@ class AudioMedia:
                 )],
             }]})
             if self.mode == 'native':
-                from verify import prepare_bar_picker
                 prepare_bar_picker(shell)
 
     def fixture(self):
-        return ('import qs.Services.Media as CohortMedia\n',
-                Path(__file__).with_name('audio-media-probe.inc').read_text())
+        probe = Path(__file__).with_name('audio-media-probe.inc').read_text()
+        if self.mode == 'native':
+            probe += Path(__file__).with_name('bar-probe.inc').read_text()
+        return 'import qs.Services.Media as CohortMedia\n', probe
 
     def check(self, profile, installed, call, fullscreen_editor, fullscreen_settings, capture):
         from verify import read
@@ -129,7 +184,6 @@ class AudioMedia:
             finally:
                 call('controlCenter', 'toggle')
             if self.mode == 'native':
-                from verify import place_bar
                 previous = ()
                 for key, query in zip(self.installed_keys, ('volume', 'microphone', 'visualizer', 'media')):
                     place_bar(profile, key, query, call, fullscreen_settings, capture, previous)
@@ -257,7 +311,8 @@ class AudioMedia:
         return failures
 
     def playground(self, profile, installed, call, fullscreen_editor):
-        from verify import read, settled_islands
+        from verify import read
+        from weather_changelog import settled_islands
         win = fullscreen_editor()
         for title, query in zip(self.TITLES, ('volume', 'microphone', 'visualizer', 'media')):
             require(call('m9Editor', 'openPicker') == 'true', 'picker did not open')
@@ -293,8 +348,26 @@ class AudioMedia:
             key, _, payload = installed[0]
             self.apply_volume(profile, key, payload, call, win, settled, generation[key])
 
+    def native_width(self, profile, key, call, phase, token, refocus, receipts):
+        from examples import native_panel_instance
+        from verify import read
+
+        instance_id = native_panel_instance(call, key, 'unplaced')
+        require(call('m9Examples', 'nativePanel', key, 'open', instance_id) == 'true', 'Volume native panel did not open')
+        try:
+            row = until(lambda: (row := read(call, self.TARGET, 'panel', key)) and row['texts'] and row,
+                        'Volume native panel did not render')
+            receipts[phase] = {'directory': token()['appliedDirectory'], 'width': row['width'], 'panel': row}
+            put_json(profile / 'volume-apply.json', receipts)
+            return receipts[phase]
+        finally:
+            require(call('m9Examples', 'nativePanel', key, 'close', instance_id) == 'true', 'Volume native panel did not close')
+            until(lambda: not read(call, self.TARGET, 'panel', key), 'native Volume panel did not retire')
+            refocus()
+
     def apply_volume(self, profile, key, payload, call, win, settled, generation):
-        from verify import exact_draft_source, read
+        from editor import exact_draft_source
+        from verify import read
         file = 'Panel.qml'
         snapshot = {p: p.read_bytes() for p in payload.rglob('*') if p.is_file()}
         original = snapshot[payload / file].decode()
@@ -324,17 +397,7 @@ class AudioMedia:
 
         receipts = {}
         def native_width(phase):
-            require(call('m9Examples', 'nativePanel', key, 'open') == 'true', 'Volume native panel did not open')
-            try:
-                row = until(lambda: (row := read(call, self.TARGET, 'panel', key)) and row['texts'] and row,
-                            'Volume native panel did not render')
-                receipts[phase] = {'directory': token()['appliedDirectory'], 'width': row['width'], 'panel': row}
-                put_json(profile / 'volume-apply.json', receipts)
-                return receipts[phase]
-            finally:
-                require(call('m9Examples', 'nativePanel', key, 'close') == 'true', 'Volume native panel did not close')
-                until(lambda: not read(call, self.TARGET, 'panel', key), 'native Volume panel did not retire')
-                refocus()
+            return self.native_width(profile, key, call, phase, token, refocus, receipts)
 
         call('m9Editor', 'applyFixtureOpen', key, file)
         before = native_width('before')

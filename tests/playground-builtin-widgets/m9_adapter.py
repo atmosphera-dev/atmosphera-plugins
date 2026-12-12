@@ -60,14 +60,19 @@ def parse_fixture_entry(entry, log):
 HOOKS = (
     ("def run(args):\n", "def run(args, *, example_suite=None):\n"),
     (
+        "            example_seed = examples.seed(profile, catalog, keys[NAMES[0]], args.catalog, args.example)\n",
+        "            if hasattr(example_suite, 'seed'):\n"
+        "                example_seed = example_suite.seed(examples.seed, profile, catalog, keys[NAMES[0]], args.catalog)\n"
+        "            else:\n"
+        "                example_seed = examples.seed(profile, catalog, keys[NAMES[0]], args.catalog, args.example)\n",
+    ),
+    (
         "            probe += examples.install_settings_probe(shell)\n",
         "            probe += examples.install_settings_probe(shell)\n"
         "        if example_suite is not None:\n"
         "            example_suite.prepare(profile, shell, owner)\n"
         "            imports_for_suite, suite_probe = example_suite.fixture()\n"
-        "            probe += suite_probe\n"
-        "            if args.mode == 'native':\n"
-        "                probe += example_suite.bar_probe\n",
+        "            probe += suite_probe\n",
     ),
     (
         "    files_green = args.case == \"files\" and args.expect == \"green\"\n",

@@ -1,7 +1,10 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qml-playground' / 'tests'))
 
 import audio_media
 from m9_adapter import ensure_settings_fullscreen, parse_fixture_entry
@@ -76,15 +79,37 @@ class AudioFixtureContract(unittest.TestCase):
         self.assertFalse(audio_media.changed_mute_icons([core, copy], [muted]))
 
     def test_admission_reuses_same_classification_across_bar_edges(self):
-        entries = {'sample': {'barWidget': 'Bar.qml', 'panel': 'Panel.qml'}}
-        receipts = {'sample': {'receipts': {'barWidget': {'admitted': False, 'reason': 'shell-write', 'file': 'Bar.qml'},
-                                            'panel': {'admitted': False, 'reason': 'shell-write', 'file': 'Panel.qml'}}}}
-        rows = audio_media.admission_expectations(receipts, entries)
-        self.assertEqual(rows.pop(('sample', 'panel', '')), 'static-refusal')
-        self.assertEqual(rows, {('sample', 'barWidget', edge): 'static-refusal' for edge in ('top', 'bottom', 'left', 'right')})
-        receipts['sample']['receipts']['panel']['reason'] = 'unknown'
-        with self.assertRaisesRegex(AssertionError, 'must refuse its own shell writes'):
-            audio_media.admission_expectations(receipts, entries)
+        cases = {
+            'volume': {'barWidget': ('BarWidget.qml', 'process'),
+                       'panel': ('Panel.qml', 'shell-write'),
+                       'controlCenterWidget': ('AudioCard.qml', 'shell-write')},
+            'microphone': {'barWidget': ('BarWidget.qml', 'process')},
+            'audio-visualizer': {'barWidget': ('BarWidget.qml', 'shell-write'),
+                                 'desktopWidget': ('DesktopWidget.qml', 'shell-write')},
+            'media': {'barWidget': ('BarWidget.qml', 'shell-write'),
+                      'panel': ('Panel.qml', 'shell-write'),
+                      'desktopWidget': ('DesktopWidget.qml', 'shell-write'),
+                      'controlCenterWidget': ('MediaCard.qml', 'shell-write')},
+        }
+        entries, receipts, expected = {}, {}, {}
+        for slug, roles in cases.items():
+            key = f'fixture-source:playground-example-{slug}'
+            entries[key] = {role: file for role, (file, _) in roles.items()}
+            receipts[key] = {'receipts': {
+                role: {'admitted': False, 'reason': reason, 'file': file}
+                for role, (file, reason) in roles.items()
+            }}
+            for role in roles:
+                for edge in ('top', 'bottom', 'left', 'right') if role == 'barWidget' else ('',):
+                    expected[key, role, edge] = 'static-refusal'
+        self.assertEqual(audio_media.admission_expectations(receipts, entries), expected)
+        for key, receipt in receipts.items():
+            for role, detail in receipt['receipts'].items():
+                reason = detail['reason']
+                for wrong in {'process', 'shell-write', 'unknown'} - {reason}:
+                    with self.subTest(key=key, role=role, wrong=wrong), patch.dict(detail, reason=wrong):
+                        with self.assertRaisesRegex(AssertionError, f'{key}/{role} must be refused for {reason}'):
+                            audio_media.admission_expectations(receipts, entries)
 
     def test_volume_shortcut_checks_the_card_and_both_slider_bounds(self):
         lane = [0, 0, 200, 52]
@@ -97,3 +122,38 @@ class AudioFixtureContract(unittest.TestCase):
             audio_media.check_volume_shortcut(dict(lane=lane, card=card, sliders=sliders[:1]))
         with self.assertRaisesRegex(AssertionError, 'equal and aligned side by side'):
             audio_media.check_volume_shortcut(dict(lane=lane, card=card, sliders=[sliders[0], [80, 24, 75, 16]]))
+
+    def test_volume_width_observes_and_retires_each_fresh_unplaced_instance(self):
+        suite = audio_media.AudioMedia('playground', True)
+        key = 'source:playground-example-volume'
+        ids = iter(('before-id', 'pending-id', 'after-id'))
+        events = []
+        opened = False
+
+        def call(target, method, *args):
+            nonlocal opened
+            if target == 'm9Examples':
+                events.append((method, *args))
+            if method == 'nativeInstance':
+                return next(ids)
+            if method == 'nativePanel':
+                opened = args[1] == 'open'
+                return 'true'
+            self.assertEqual((target, method, args), (suite.TARGET, 'panel', (key,)))
+            return '{"texts":["Volume"],"width":440}' if opened else 'null'
+
+        refocus = Mock()
+        receipts = {}
+        phases = ('before', 'pending', 'after')
+        with patch.object(audio_media, 'until', side_effect=lambda check, _: check(), create=True), \
+             patch.object(audio_media, 'put_json', create=True):
+            for phase in phases:
+                result = suite.native_width(Path('.'), key, call, phase,
+                                            lambda: {'appliedDirectory': '/fixture'}, refocus, receipts)
+                self.assertEqual(result['width'], 440)
+        self.assertEqual(events, [event for phase in phases for event in (
+            ('nativeInstance', key, 'unplaced'),
+            ('nativePanel', key, 'open', f'{phase}-id'),
+            ('nativePanel', key, 'close', f'{phase}-id'),
+        )])
+        self.assertEqual(refocus.call_count, len(phases))

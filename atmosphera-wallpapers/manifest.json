@@ -1,0 +1,15 @@
+{
+  "id": "atmosphera-wallpapers",
+  "name": "Atmosphera Wallpapers",
+  "author": "Atmosphera",
+  "description": "Browse and apply wallpapers from the Atmosphera collection.",
+  "license": "GPL-3.0",
+  "version": "1.0.0",
+  "minAtmospheraVersion": "0.15.0",
+  "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+  "icon": "wallpaper-selector",
+  "tags": ["Desktop", "Wallpapers"],
+  "entryPoints": {
+    "wallpapers": "Wallpapers.qml"
+  }
+}
