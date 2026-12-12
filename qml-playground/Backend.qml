@@ -4,6 +4,7 @@ import qs.Services.Plugins
 import "Repository.js" as Repository
 import "Preview.js" as Preview
 import "EditorFiles.js" as EditorFiles
+import "DraftWriteQueue.js" as DraftWriteQueue
 import "editor/LibraryFeedback.js" as LibraryFeedback
 import "editor/WorkspaceState.js" as WorkspaceState
 
@@ -294,30 +295,36 @@ Item {
     busyPlugins = next;
   }
 
-  function _operation(key, action, internal, readOnly, notify, enqueue) {
+  function _operation(key, action, internal, readOnly, notify, enqueue, draftWrite) {
     const request = {action, internal, readOnly, notify};
     if (busyPlugins[key]) {
       if (!enqueue || !ready || _stopping)
         return Promise.resolve({ok: false, error: _tr("errors.busy")});
-      return new Promise(resolve => {
-        const queue = root._operationQueue.get(key) || [];
-        queue.push({request, resolve});
-        root._operationQueue.set(key, queue);
-      });
+      const queue = _operationQueue.get(key) || [];
+      const pending = draftWrite ? DraftWriteQueue.queueDraftWrite(queue, key, draftWrite.file, draftWrite.snapshot)
+        : queue.concat({key});
+      // This queue is per plugin, so a new or replaced entry is always last.
+      const entry = pending[pending.length - 1];
+      if (!entry.receipt) {
+        entry.request = request;
+        entry.receipt = new Promise(resolve => { entry.resolve = resolve; });
+      }
+      _operationQueue.set(key, pending);
+      return entry.receipt;
     }
     if (!_canRunOperation(key, request))
       return Promise.resolve({ok: false, error: _tr("errors.unavailable")});
     _busy(key, true);
-    return _runOperation(key, request);
+    return _runOperation(key, request, draftWrite?.snapshot);
   }
 
   function _canRunOperation(key, request) {
     return !_stopping && (ready || request.internal) && _eligible(key);
   }
 
-  function _runOperation(key, request) {
+  function _runOperation(key, request, snapshot) {
     const admitted = _canRunOperation(key, request);
-    const receipt = admitted ? Promise.resolve().then(() => request.action(root._repository.forPlugin(key)))
+    const receipt = admitted ? Promise.resolve().then(() => request.action(root._repository.forPlugin(key), snapshot))
       .then(value => ({ok: true, value}), error => {
         if (error.draftConflict)
           return {ok: false, error: error.message, draftConflict: error.draftConflict};
@@ -349,7 +356,7 @@ Item {
     // Preserve ownership through the handoff. Even refused work settles via
     // the same completion path, so it cannot strand the next request.
     if (next)
-      next.resolve(_runOperation(key, next.request));
+      next.resolve(_runOperation(key, next.request, next.snapshot));
     else
       _busy(key, false);
   }
@@ -896,8 +903,10 @@ Item {
   }
 
   function _changeDraft(key, rel, content, mode) {
-    return _operation(key, repo => {
-      if (root.cleanupPending(key) || typeof rel !== "string" || (mode !== "delete" && typeof content !== "string"))
+    const edit = mode === "edit";
+    return _operation(key, (repo, snapshot) => {
+      const text = edit ? snapshot : content;
+      if (root.cleanupPending(key) || typeof rel !== "string" || (mode !== "delete" && typeof text !== "string"))
         throw new Error(root._tr("errors.unavailable"));
       // Refuse deletion of a shipped install without creating a fork.
       const exists = repo.exists().then(forked => {
@@ -906,9 +915,9 @@ Item {
         return root._ensureLocalFork(key, repo);
       });
       return exists.then(() => root._recoverDraft(key, repo))
-        .then(draft => root._persistDraftEdit(key, repo, draft, rel, content, mode))
+        .then(draft => root._persistDraftEdit(key, repo, draft, rel, text, mode))
         .then(draft => root._reconcileDraftEdit(key, repo, draft));
-    }, false, false, undefined, true);
+    }, false, false, undefined, true, edit ? {file: rel, snapshot: content} : undefined);
   }
 
   function _persistDraftEdit(key, repo, draft, rel, content, mode) {

@@ -493,8 +493,7 @@ def run(args):
             current = until(lambda: probe_json("watchPreview"), "recovered draft did not mount a preview")
             restored = open_draft_source(call, probe_json, key, file, expected)
             require(not restored["readOnly"] and journal.read_bytes() == contents, "restart changed the durable draft")
-            require(serving_panel_source(current) == expected,
-                    "recovered preview came from stale text")
+            check_serving_panel(call, current, file, expected, "recovered preview came from stale text")
             require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
                     and not probe_json("livePreview")["native"], "restart published the draft or changed installed bytes")
             capture("draft-recovered", win)
@@ -1570,16 +1569,11 @@ def open_draft_source(call, probe_json, key, file, text):
     return until(lambda: exact_draft_source(probe_json, key, file, text), "draft did not render the exact island source")
 
 
-def serving_panel_source(current):
-    staged = Path(unquote(urlsplit(current["source"]).path)).read_text()
-    # The fixed synthetic panel has exactly these three declarations. Strip
-    # only their expected instrumentation, not arbitrary differences.
-    for declaration, line in (("Rectangle", 3), ("Text", 10), ("FileView", 12)):
-        prefix = f'{declaration} {{'
-        marker = f' property string __pgLoc: "SpecialPanel.qml:{line}";'
-        require(staged.count(prefix + marker) == 1, f"missing staged marker: {declaration} at {line}")
-        staged = staged.replace(prefix + marker, prefix, 1)
-    return staged
+def check_serving_panel(call, current, file, draft, message):
+    marked = call("m9Editor", "markedDraft", file, draft)
+    require(marked is not None, "preview marking probe did not return source")
+    staged = Path(unquote(urlsplit(current["source"]).path)).read_bytes()
+    require(staged == json.loads(marked).encode("utf-8"), message)
 
 
 def check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before):
@@ -1622,8 +1616,7 @@ def check_draft_input(args, call, probe_json, profile, owner, win, capture, obse
 
     contents = until(saved, "no durable journal with the exact edited text")
     current = observe_promotion("draft edit")
-    require(serving_panel_source(current) == edited,
-            "serving preview came from stale text")
+    check_serving_panel(call, current, file, edited, "serving preview came from stale text")
     require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
             and not probe_json("livePreview")["native"], "typing changed native selection or installed files")
     print("PASS draft edit: real source input, exact durable journal and serving revision; native unchanged")
