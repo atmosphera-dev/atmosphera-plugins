@@ -160,6 +160,11 @@ function noticeFor(attempts) {
   return latest;
 }
 
+// Qt's QML Promise has no finally method.
+function always(promise, fn) {
+  return promise.then(value => { fn(); return value; }, error => { fn(); throw error; });
+}
+
 // One staging hold plus one hold per actual M8 request. A host ack is not a
 // release of a hold; the production caller hands the closure to M8 itself.
 function retainRevision(prune) {
