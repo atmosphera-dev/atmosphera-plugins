@@ -461,15 +461,20 @@ Item {
             }''')
         self.assertEqual(self.inspect(), (False, "shell-write", "Panel.qml"))
 
-    def test_process_and_window_refusals_do_not_depend_on_input(self):
-        for script, reason in (
-            ('Quickshell.execDetached(["example"])', 'process'),
-            ('Qt.createQmlObject("import QtQuick; Window {}", parent)', 'window'),
-        ):
-            with self.subTest(script=script):
-                self.write("Panel.qml", f'import QtQuick\nimport Quickshell\n'
-                           f'MouseArea {{ onClicked: {{ {script} }} }}')
-                self.assertEqual(self.inspect(), (False, reason, "Panel.qml"))
+    def test_window_refusal_does_not_depend_on_input(self):
+        script, reason = 'Qt.createQmlObject("import QtQuick; Window {}", parent)', 'window'
+        self.write("Panel.qml", f'import QtQuick\nimport Quickshell\n'
+                   f'MouseArea {{ onClicked: {{ {script} }} }}')
+        self.assertEqual(self.inspect(), (False, reason, "Panel.qml"))
+
+    def test_detached_start_requires_input(self):
+        script = 'Quickshell.execDetached(["example"])'
+        self.write("Panel.qml", f'import QtQuick\nimport Quickshell\n'
+                   f'MouseArea {{ onClicked: {{ {script} }} }}')
+        self.assertEqual(self.inspect(), (True, "", ""))
+        self.write("Panel.qml", f'import QtQuick\nimport Quickshell\n'
+                   f'Item {{ property var result: {script} }}')
+        self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
 
     def test_comments_and_ordinary_text_are_not_code(self):
         self.write("Panel.qml", '''import QtQuick
@@ -478,29 +483,222 @@ Item {
         ''')
         self.assertEqual(self.inspect(), (True, "", ""))
 
-    def test_process_is_refused_even_if_dormant(self):
-        self.write("Panel.qml", "import QtQuick\nimport Quickshell.Io as IO\nItem {\nproperty var pluginApi\nIO.Process { running: false }\n}")
+    def test_dormant_process_is_admitted(self):
+        source = "import QtQuick\nimport Quickshell.Io as IO\nItem {\nproperty var pluginApi\nIO.Process { running: false }\n}"
+        self.write("Panel.qml", source)
+        self.assertEqual(self.inspect(), (True, "", ""))
+        for running in ("true", "parent.enabled"):
+            with self.subTest(running=running):
+                self.write("Panel.qml", source.replace("running: false", f"running: {running}"))
+                self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_process_start_reachability_follows_assignments_and_helpers(self):
+        for trigger, expected in (
+            ("MouseArea { onClicked: run() }", (True, "", "")),
+            ("Timer { onTriggered: run() }", (False, "process", "Panel.qml")),
+            ("Component.onCompleted: run()", (False, "process", "Panel.qml")),
+            ("Loader { onLoaded: run() }", (False, "process", "Panel.qml")),
+        ):
+            with self.subTest(trigger=trigger):
+                self.write("Panel.qml", f'''import QtQuick
+                    import Quickshell.Io as IO
+                    Item {{
+                        IO.Process {{ id: job }}
+                        function run() {{ job.running = true }}
+                        {trigger}
+                    }}''')
+                self.assertEqual(self.inspect(), expected)
+
+    def test_process_methods_follow_input_and_certify_the_helper_as_changes(self):
+        for invocation in ('job.exec(["example"])', 'job.startDetached()',
+                           '(job)["exec"](["example"])', 'exec(["example"])',
+                           'const f = job.exec; f.call(job, ["example"])'):
+            with self.subTest(invocation=invocation):
+                source = f'''import QtQuick
+                    import Quickshell.Io
+                    MouseArea {{
+                        Process {{
+                            id: job
+                            function run() {{ {invocation} }}
+                        }}
+                        onClicked: job.run()
+                    }}'''
+                self.write("Panel.qml", source)
+                result = inspect_preview_tree(self.root, "Panel.qml", [], 1)
+                self.assertTrue(result["admitted"], result)
+                self.assertEqual(list(result["functionEffects"].values()), ["changes"])
+                self.write("Panel.qml", source.replace("onClicked:", "Component.onCompleted:"))
+                self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_process_wrapper_and_typed_member_follow_input(self):
+        self.write("Worker.qml", '''import QtQuick
+            import Quickshell.Io
+            Process { function start() { running = true } }''')
+        source = '''import QtQuick
+            MouseArea {
+                id: root
+                component InlineWorker: Worker {}
+                property InlineWorker worker: InlineWorker {}
+                onClicked: root.worker.start()
+            }'''
+        self.write("Panel.qml", source)
+        self.assertEqual(self.inspect(), (True, "", ""))
+        self.write("Panel.qml", source.replace("onClicked:", "Component.onCompleted:"))
+        self.assertEqual(self.inspect(), (False, "process", "Worker.qml"))
+
+    def test_process_aliases_and_lexical_receivers(self):
+        for body in ('const target = root.worker; (target)["running"] = enabled',
+                     'const target = root.indirect; target.exec(["example"])',
+                     'const target = worker; target.exec(["example"])',
+                     'root.busy = enabled'):
+            with self.subTest(body=body):
+                source = f'''import QtQuick
+                    import Quickshell.Io as IO
+                    MouseArea {{
+                        id: root
+                        property alias worker: job
+                        property alias busy: job.running
+                        property var indirect: worker
+                        IO.Process {{ id: job }}
+                        onClicked: {{ {body} }}
+                    }}'''
+                self.write("Panel.qml", source)
+                self.assertEqual(self.inspect(), (True, "", ""))
+                self.write("Panel.qml", source.replace("onClicked:", "Component.onCompleted:"))
+                self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_running_binding_and_property_changes_targets(self):
+        for host in ('Binding { target: job; property: "running"; value: VALUE }',
+                     'Binding { job.running: VALUE }',
+                     'State { PropertyChanges { target: job; running: VALUE } }',
+                     'State { PropertyChanges { job { running: VALUE } } }',
+                     'State { PropertyChanges { job.running: VALUE } }'):
+            for value, expected in (("false", (True, "", "")), ("parent.enabled", (False, "process", "Panel.qml"))):
+                with self.subTest(host=host, value=value):
+                    self.write("Panel.qml", f'''import QtQuick
+                        import Quickshell.Io
+                        Item {{ Process {{ id: job }} {host.replace('VALUE', value)} }}''')
+                    self.assertEqual(self.inspect(), expected)
+
+        self.write("Panel.qml", '''import QtQuick
+            import Quickshell.Io
+            Process { Binding on running { value: command.length > 0 } }''')
         self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
 
-    def test_detached_process_reference_is_refused(self):
-        self.write("Panel.qml", "import QtQuick\nimport Quickshell as QS\nItem { property var start: QS.Quickshell.execDetached }")
+    def test_process_stop_read_and_non_process_calls_do_not_start_one(self):
+        self.write("Panel.qml", '''import QtQuick
+            import Quickshell.Io
+            Item {
+                Timer { id: timer; running: true }
+                QtObject { id: other; function exec() { return 1 } }
+                Process { id: job; property bool observed: running }
+                Component.onCompleted: {
+                    timer.start()
+                    other.exec()
+                    job.running = (false)
+                    job.signal(15)
+                    job.write("text")
+                }
+            }''')
+        self.assertEqual(self.inspect(), (True, "", ""))
+
+    def test_unresolved_process_receiver_keeps_the_veto_even_from_input(self):
+        self.write("Panel.qml", '''import QtQuick
+            import Quickshell.Io
+            MouseArea {
+                Process { id: job }
+                property string operation: "exec"
+                onClicked: job[operation](["example"])
+            }''')
+        self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_loaded_process_hook_is_an_automatic_root_even_when_creation_is_click_only(self):
+        self.write("Panel.qml", '''import QtQuick
+            MouseArea {
+                Loader { id: contents }
+                onClicked: contents.setSource("Worker.qml")
+            }''')
+        self.write("Worker.qml", '''import QtQuick
+            import Quickshell.Io
+            Process { Component.onCompleted: exec(["example"]) }''')
+        self.assertEqual(self.inspect(), (False, "process", "Worker.qml"))
+
+    def test_dynamic_process_instance_keeps_the_veto(self):
+        self.write("Worker.qml", "import Quickshell.Io\nProcess {}")
+        for factory in ('Qt.createQmlObject("import Quickshell.Io; Process {}", parent)',
+                        'Qt.createComponent("Worker.qml").createObject(parent)'):
+            with self.subTest(factory=factory):
+                self.write("Panel.qml", f'import QtQuick\nMouseArea {{ onClicked: {{ {factory} }} }}')
+                self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_automatic_process_reason_has_precedence_over_shell_write(self):
+        self.write("Panel.qml", '''import QtQuick
+            import Quickshell
+            import qs.Commons
+            Item {
+                Component.onCompleted: Settings.data.foo = true
+                property var startResult: Quickshell.execDetached(["example"])
+            }''')
+        self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_screenshot_bar_preview_with_published_sources(self):
+        self.root = Path(__file__).resolve().parents[2] / "screenshot"
+        entries = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))["entryPoints"]
+        entry = entries["barWidget"]
+        result = inspect_preview_tree(self.root, entry, [path for path in entries.values() if path != entry], "screenshot")
+        self.assertTrue(result["admitted"], result)
+        self.assertIn("ScreenshotHelper.qml", result["sources"])
+
+    def test_detached_process_reference_is_not_a_start(self):
+        source = "import QtQuick\nimport Quickshell as QS\nItem { property var start: QS.Quickshell.execDetached }"
+        self.write("Panel.qml", source)
+        self.assertEqual(self.inspect(), (True, "", ""))
+        self.write("Panel.qml", source.replace("execDetached", 'execDetached(["example"])'))
         self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
 
     def test_literal_index_on_quickshell_is_a_process_reference(self):
-        self.write("Panel.qml", '''import QtQuick
+        source = '''import QtQuick
             import Quickshell as QS
-            Item { property var run: QS.Quickshell["execDetached"] }''')
+            Item { property var run: QS.Quickshell["execDetached"] }'''
+        self.write("Panel.qml", source)
+        self.assertEqual(self.inspect(), (True, "", ""))
+        self.write("Panel.qml", source.replace('["execDetached"]', '["execDetached"](["example"])'))
         self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
 
     def test_process_member_inside_template_uses_alias_and_constant_index(self):
-        self.write("Panel.qml", '''import QtQuick
+        source = '''import QtQuick
             import Quickshell as QS
             Item { function run() {
                 const key = "execDetached";
                 const runner = QS.Quickshell;
                 return `plain Settings ${runner?.[key]}`;
-            } }''')
+            } }'''
+        self.write("Panel.qml", source)
+        self.assertEqual(self.inspect(), (True, "", ""))
+        self.write("Panel.qml", source.replace('runner?.[key]', 'runner?.[key](["example"])'))
         self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_clock_template_interpolations_do_not_create_opaque_call_edges(self):
+        source = '''import QtQuick
+            import Quickshell
+            import qs.Commons
+            MouseArea {
+                onEntered: {
+                    const startFormatted = I18n.locale.toString(start, timeFormat);
+                    const endFormatted = I18n.locale.toString(end, timeFormat);
+                    return [`${startFormatted}-${endFormatted} ${event.summary}`];
+                }
+                onClicked: EFFECT
+            }'''
+        for effect, reason in (('Quickshell.execDetached(["example"])', "process"),
+                               ("Settings.save()", "shell-write")):
+            with self.subTest(reason=reason):
+                fixture = source.replace("EFFECT", effect)
+                self.write("Panel.qml", fixture)
+                self.assertEqual(self.inspect(), (True, "", ""))
+                self.write("Panel.qml", fixture.replace(
+                    "${startFormatted}-${endFormatted}", "${(startFormatted)(endFormatted)}"))
+                self.assertEqual(self.inspect(), (False, reason, "Panel.qml"))
 
     def test_window_and_process_names_in_unrelated_aliases_are_not_effects(self):
         self.write("Panel.qml", '''import QtQuick
@@ -651,6 +849,8 @@ Item {
         self.write("pieces/Probe.qml", "import QtQuick\nItem {}")
         self.assertEqual(self.inspect(), (True, "", ""))
         self.write("pieces/Probe.qml", "import Quickshell.Io\nProcess {}")
+        self.assertEqual(self.inspect(), (True, "", ""))
+        self.write("pieces/Probe.qml", "import Quickshell.Io\nProcess { running: true }")
         self.assertEqual(self.inspect(), (False, "process", "pieces/Probe.qml"))
 
     def test_scans_literal_generated_qml_but_not_unrelated_data_apis(self):
