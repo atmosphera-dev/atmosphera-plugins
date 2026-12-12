@@ -2,10 +2,15 @@
 
 const endpoint = "https://wallhaven.cc/api/v1/search";
 
+function effectivePurity(value, hasKey) {
+    const purity = /^[01]{3}$/.test(value) ? value : "100";
+    const allowed = hasKey ? purity : purity.slice(0, 2) + "0";
+    return allowed === "000" ? "100" : allowed;
+}
+
 function searchUrl(filterText, filters, page, seed) {
     const query = filterText.trim();
     const sorting = filters.sorting || "relevance";
-    const purity = filters.purity || "100";
     const params = [];
     function append(key, value) {
         params.push(key + "=" + encodeURIComponent(value));
@@ -13,7 +18,7 @@ function searchUrl(filterText, filters, page, seed) {
     if (query)
         append("q", query);
     append("categories", filters.categories || "111");
-    append("purity", purity === "000" ? "100" : purity);
+    append("purity", effectivePurity(filters.purity, !!filters.apiKey));
     // Wallhaven returns an empty result set for relevance with no search term.
     if (query || sorting !== "relevance")
         append("sorting", sorting);
@@ -39,6 +44,10 @@ function pageNumber(input, lastPage) {
         return 0;
     const number = Number(text);
     return Number.isSafeInteger(number) && number >= 1 && number <= lastPage ? number : 0;
+}
+
+function visibleImages(result, loading) {
+    return loading || result.error ? [] : result.images ?? [];
 }
 
 function changeBit(value, index, checked) {

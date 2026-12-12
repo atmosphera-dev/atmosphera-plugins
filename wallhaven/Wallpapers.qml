@@ -15,7 +15,7 @@ FocusScope {
   required property bool active
   readonly property var theme: pluginApi.theme
   readonly property string filterPlaceholder: pluginApi.tr("search")
-  readonly property var images: search.result.images ?? []
+  readonly property var images: Query.visibleImages(search.result, search.loading)
   readonly property string error: search.result.error || actions.error
 
   function navigate(event) {
@@ -46,6 +46,7 @@ FocusScope {
     pluginApi: root.pluginApi
     active: root.active
     screenName: root.screenName
+    results: search.result
   }
 
   ColumnLayout {

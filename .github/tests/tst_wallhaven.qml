@@ -69,4 +69,19 @@ TestCase {
     compare(Query.changeBit("100", 1, true), "110");
     compare(Query.changeBit("111", 1, false), "101");
   }
+
+  function test_purityWithUnavailableKey() {
+    const query = purity => Query.searchUrl("nature", {purity}, 1, "");
+    verify(query("001").includes("purity=100"));
+    verify(query("011").includes("purity=010"));
+    verify(query("111").includes("purity=110"));
+    verify(Query.searchUrl("nature", {purity: "001", apiKey: "fixture-key"}, 1, "").includes("purity=001"));
+  }
+
+  function test_loadingAndFailedSearchExposeNoImages() {
+    const images = [{id: "abcdef"}];
+    compare(Query.visibleImages({images}, false), images);
+    compare(Query.visibleImages({images}, true), []);
+    compare(Query.visibleImages({images, error: "api-error"}, false), []);
+  }
 }

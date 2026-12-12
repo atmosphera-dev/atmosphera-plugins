@@ -57,6 +57,7 @@ ColumnLayout {
     label: root.translate("purity-label")
     labels: [root.translate("purity-sfw"), root.translate("purity-sketchy"), root.translate("purity-nsfw")]
     enabledCount: root.hasKey ? 3 : 2
+    shownValue: Query.effectivePurity(field.value, root.hasKey)
   }
 
   FilterChoice {
@@ -126,6 +127,7 @@ ColumnLayout {
     required property string label
     required property var labels
     required property int enabledCount
+    property string shownValue: field.value
     RowLayout {
       Layout.fillWidth: true
       spacing: root.theme.marginL
@@ -136,7 +138,7 @@ ColumnLayout {
         delegate: NCheckbox {
           required property int index
           label: bits.labels[index]
-          checked: bits.field.value[index] === "1"
+          checked: bits.shownValue[index] === "1"
           onToggled: checked => bits.field.set(Query.changeBit(bits.field.value, index, checked))
         }
       }

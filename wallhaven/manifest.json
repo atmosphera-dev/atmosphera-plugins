@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Search, filter and apply wallpapers from Wallhaven.",
   "license": "GPL-3.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAtmospheraVersion": "0.15.2",
   "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
   "icon": "wallpaper-selector",

@@ -10,42 +10,41 @@ QtObject {
   required property string screenName
   readonly property var wallpaper: pluginApi.wallpaper
   readonly property bool busy: _intent !== null
-  property string error: ""
+  property var results: null
+  readonly property string error: _failure && _failure.results === root.results ? _failure.message : ""
+  property var _failure: null
   property var _intent: null
   readonly property var _lifetime: ({alive: true})
 
-  function finish(message) {
-    root.error = message;
+  function finish(intent, message) {
+    root._failure = message ? {results: intent.results, message: message} : null;
     root._intent = null;
   }
 
   function apply(image) {
     if (!image || !active || !screenName || busy)
       return;
-    root.error = "";
+    root._failure = null;
     const life = root._lifetime;
-    const intent = {cancelled: false};
+    const intent = {results: root.results};
     root._intent = intent;
     wallpaper.download(image.path, image.filename, function (receipt) {
       if (!life.alive || root._intent !== intent)
         return;
-      if (intent.cancelled) {
-        root.finish("");
-      } else if (!receipt.ok) {
-        root.finish("download-error");
+      if (!receipt.ok) {
+        root.finish(intent, "download-error");
       } else {
         root.wallpaper.request(receipt.path, undefined, function (settlement) {
           if (life.alive && root._intent === intent)
-            root.finish(settlement.ok || intent.cancelled ? "" : "apply-error");
+            root.finish(intent, settlement.ok ? "" : "apply-error");
         });
       }
     });
   }
 
   function cancel() {
-    if (_intent)
-      _intent.cancelled = true;
-    error = "";
+    _intent = null;
+    _failure = null;
   }
 
   onActiveChanged: if (!active) cancel()
