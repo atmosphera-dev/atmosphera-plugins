@@ -29,6 +29,15 @@ TestCase {
     compare(Highlight.analyze("const thing = 42", "").scanned, 0);
   }
 
+  function test_rowOffsets() {
+    const first = Highlight.analyze("one\r\ntwo\r\n😀\u2028\nlast\u2029", "js");
+    compare(first.rows.map(row => row.text), ["one", "two", "😀", "", "last", ""]);
+    compare(first.offsets, [0, 5, 10, 13, 14, 19]);
+    const next = Highlight.analyze("one\r\n2\r\n😀\u2028\nlast\u2029", "js", first);
+    compare(next.offsets, [0, 5, 8, 11, 12, 17]);
+    compare(next.rows[4], first.rows[4]);
+  }
+
   function test_qml() {
     const source = "import QtQuick as QQ\nQQ.Item\n{\n  property int count: later.width\n  property list<Item> stuff\n  property Item other: object as Item\n  visible: later !== laterPart\n  id: later\n  width: 42\n}";
     const data = Highlight.analyze(source, "qml");

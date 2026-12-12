@@ -241,8 +241,16 @@ function analyze(text, mode, previous) {
   if (previous?.mode === mode && previous.text === text)
     return previous;
   if (!mode)
-    return {text, mode, rows: [], scanned: 0};
-  const lines = text.split(/\r\n|[\n\r\u2028\u2029]/);
+    return {text, mode, rows: [], offsets: [], scanned: 0};
+  const parts = text.split(/(\r\n|[\n\r\u2028\u2029])/);
+  const lines = [];
+  const offsets = [];
+  let offset = 0;
+  for (let part = 0; part < parts.length; part += 2) {
+    lines.push(parts[part]);
+    offsets.push(offset);
+    offset += parts[part].length + (parts[part + 1]?.length ?? 0);
+  }
   const old = previous?.mode === mode ? previous.rows : [];
   let prefix = 0;
   while (prefix < lines.length && prefix < old.length && lines[prefix] === old[prefix].text)
@@ -265,7 +273,7 @@ function analyze(text, mode, previous) {
     rows.push(scanLine(lines[index], state, mode));
     ++scanned;
   }
-  return {text, mode, rows, scanned};
+  return {text, mode, rows, offsets, scanned};
 }
 
 // Call only after the revision settles, never from analyze(). The declarations
