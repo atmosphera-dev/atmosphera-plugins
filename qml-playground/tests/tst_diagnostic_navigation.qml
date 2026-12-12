@@ -15,9 +15,8 @@ Item {
         text: Array.from({length: 80}, (_, index) => `// ${index}`).join("\n")})
       width: 280
       height: 160
-      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
-      document: fixtureDocument
+      theme: EditorTestTheme
+      documentState: ({tabs: [fixtureDocument], active: fixtureDocument.request})
       diagnostic: ({line: 76})
     }
   }
@@ -25,14 +24,13 @@ Item {
   Component {
     id: editFixture
     Editor.CodeEditor {
-      property var documentState: Documents.empty()
+      property Item closedEditorWitness
+      documentState: Documents.empty()
       property bool unwrapToken: false
       signal relayedEdit(var request, string text)
       width: 280
       height: 160
-      theme: ({uiScaleRatio: 1, marginL: 12, mSurface: "#212121", mOnSurface: "white",
-        mOnSurfaceVariant: "lightgray", mError: "red", mPrimary: "blue", mOnPrimary: "white"})
-      document: documentState.tabs[Documents.activeIndex(documentState)] ?? null
+      theme: EditorTestTheme
       diagnostic: null
       // Model both QVariant signal transports without depending on the Qt patch version.
       onTextEdited: (request, text) => relayedEdit(unwrapToken ? JSON.parse(JSON.stringify(request)) : request, text)
@@ -88,6 +86,46 @@ Item {
       editor.documentState = Documents.settle(reopened.state, reopened.read, {ok: true, value: "// reopened"});
       editor.textEdited(oldToken, "stale edit");
       compare(editor.documentState.tabs[0].text, "// reopened");
+    }
+
+    function test_switchingTabsPreservesNativeHistory() {
+      const editor = createTemporaryObject(editFixture, tests.parent);
+      const first = Documents.select(editor.documentState, "catalog:clock", "One.js", "Clock", "installed");
+      editor.documentState = Documents.settle(first.state, first.read, {ok: true, value: "const one = 1;\n"});
+      const source = editor.source;
+      source.insert(0, "// edit\n");
+      verify(source.canUndo);
+      const second = Documents.select(editor.documentState, "catalog:clock", "Two.qml", "Clock", "installed");
+      editor.documentState = Documents.settle(second.state, second.read, {ok: true, value: "import QtQuick\nItem {}\n"});
+      const other = editor.source;
+      verify(!source.visible && other.visible && !editor.canUndo && !editor.canRedo);
+      const edit = "// edit\nconst one = 1;\n";
+      other.insert(0, "/* second */\n");
+      // Keep the highlighters attached to their own block queues while switching.
+      for (let index = 0; index < 16; ++index) {
+        wait(0);
+        editor.documentState = Documents.select(editor.documentState, "catalog:clock", "One.js", "Clock", "installed").state;
+        compare(editor.source, source);
+        compare(source.text, edit);
+        editor.documentState = Documents.select(editor.documentState, "catalog:clock", "Two.qml", "Clock", "installed").state;
+        compare(editor.source, other);
+        compare(other.text, "/* second */\nimport QtQuick\nItem {}\n");
+      }
+      editor.undo();
+      compare(other.text, "import QtQuick\nItem {}\n");
+      editor.documentState = Documents.select(editor.documentState, "catalog:clock", "One.js", "Clock", "installed").state;
+      verify(editor.canUndo && !editor.canRedo, "switching to another open tab discarded the native Undo stack");
+      editor.undo();
+      compare(editor.source.text, "const one = 1;\n");
+      verify(!editor.canUndo && editor.canRedo);
+      editor.redo();
+      compare(editor.source.text, edit);
+      verify(editor.canUndo && !editor.canRedo);
+      editor.closedEditorWitness = other;
+      editor.documentState = Documents.close(editor.documentState, second.state.active);
+      compare(other.parent, null);
+      compare(editor.source, source);
+      tryCompare(editor, "closedEditorWitness", null);
     }
 
     function test_repeatedSourceReplacementWhileHighlighting() {
@@ -196,6 +234,28 @@ Item {
       compare(Documents.diagnosticTarget(tab, "catalog:clock", error), null);
       compare(Documents.diagnosticTarget(tab, tab.key, {relativeFile: "Other.js"}), null);
       compare(Documents.diagnosticTarget(null, tab.key, error), null);
+    }
+
+    function test_inspectionJumpState_requiresOriginalActiveTab() {
+      const key = "catalog:clock";
+      const file = "Services/Clock.qml";
+      const kind = "shell";
+      const selection = Documents.select(Documents.empty(), key, file, "Clock", "installed", kind);
+      const loading = selection.state.tabs[0];
+      const request = Documents.inspectionTarget(loading, key, file, kind);
+      compare(request, selection.state.active);
+      compare(Documents.inspectionTarget(loading, key, file, "source"), null);
+      const jump = {request, key, file, kind};
+      compare(Documents.inspectionJumpState(loading, jump), "wait");
+      const loaded = Documents.settle(selection.state, selection.read, {ok: true, value: "// clock"});
+      compare(Documents.inspectionJumpState(loaded.tabs[0], jump), "ready");
+      const other = Documents.select(loaded, key, "Other.qml", "Clock", "installed").state;
+      compare(Documents.inspectionJumpState(other.tabs[Documents.activeIndex(other)], jump), "cancel");
+      compare(Documents.inspectionJumpState(null, jump), "cancel");
+      const reopened = Documents.select(Documents.close(loaded, request), key, file, "Clock", "installed", kind);
+      compare(Documents.inspectionJumpState(reopened.state.tabs[0], jump), "cancel");
+      const failed = Documents.settle(selection.state, selection.read, {ok: false});
+      compare(Documents.inspectionJumpState(failed.tabs[0], jump), "cancel");
     }
 
     function test_previewDiagnostics_promoteLinkedScriptError() {

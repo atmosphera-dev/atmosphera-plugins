@@ -1,6 +1,7 @@
 {
   "editor": {
     "title": "Playground",
+    "version": "QML Playground version {version}",
     "picker": "Add a plugin",
     "search": "Search installed plugins",
     "no-match": "No installed plugins match your search.",
@@ -36,6 +37,8 @@
     "error-import": "{file}:{line}:{column}: {message} (imported from {importer}:{importLine}:{importColumn})",
     "error-file": "{file}: {message}",
     "files": "Files",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
     "files-title": "{plugin} files",
     "files-loading": "Opening files...",
     "files-unavailable": "These files could not be opened. Open Files to try again.",

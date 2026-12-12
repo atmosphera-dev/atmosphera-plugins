@@ -193,6 +193,22 @@
       "minAtmospheraVersion": "0.14.0"
     },
     {
+      "id": "atmosphera-wallpapers",
+      "name": "Atmosphera Wallpapers",
+      "author": "Atmosphera",
+      "description": "Browse and apply wallpapers from the Atmosphera collection.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "minAtmospheraVersion": "0.15.0",
+      "tags": [
+        "Desktop",
+        "Wallpapers"
+      ],
+      "lastUpdated": "2026-12-10",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true
+    },
+    {
       "id": "auto-cpufreq",
       "name": "auto-cpufreq",
       "author": "4rmcyt",
@@ -1990,6 +2006,19 @@
       "minNoctaliaVersion": "3.6.0"
     },
     {
+      "id": "playground-example-active-window",
+      "name": "Active Window",
+      "author": "Atmosphera",
+      "description": "Focused window title and icon you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.1",
+      "tags": ["Bar", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "playground-example-battery",
       "name": "Battery",
       "version": "1.0.1",
@@ -2022,6 +2051,19 @@
       ],
       "official": true,
       "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-changelog",
+      "name": "Changelog",
+      "author": "Atmosphera",
+      "description": "Atmosphera release notes you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Panel", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "playground-example-clock",
@@ -2119,6 +2161,19 @@
       "lastUpdated": "2026-12-07"
     },
     {
+      "id": "playground-example-spacer",
+      "name": "Spacer",
+      "author": "Atmosphera",
+      "description": "Adjustable empty bar space you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.1",
+      "tags": ["Bar", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "playground-example-system-monitor",
       "name": "System Monitor",
       "version": "1.0.1",
@@ -2148,6 +2203,19 @@
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-weather-forecast",
+      "name": "Weather Forecast",
+      "author": "Atmosphera",
+      "description": "Live desktop weather and forecast you can edit in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.0",
+      "tags": ["Desktop", "Panel", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.1"
     },
     {
       "id": "polkit-agent",
@@ -2245,9 +2313,9 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.44",
+      "version": "1.0.78",
       "tags": ["Panel", "Development"],
-      "lastUpdated": "2026-12-05",
+      "lastUpdated": "2026-12-11",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"

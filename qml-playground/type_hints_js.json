@@ -1,0 +1,18 @@
+{
+  "js:Array": {"text": "A list of values, numbered from 0."},
+  "js:Boolean": {"text": "A value that is either true or false."},
+  "js:Date": {
+    "methodsNote": "Methods like `getMonth()` work out their answer from the stored number, in the local time zone ({zone}).",
+    "stored": "milliseconds since January 1, 1970 (UTC)",
+    "text": "A single moment in time."
+  },
+  "js:JSON": {"text": "Tools for reading and writing JSON text."},
+  "js:Map": {"text": "Keys, each with a value."},
+  "js:Math": {"text": "Mathematical constants and functions."},
+  "js:Number": {"text": "A number."},
+  "js:Object": {"text": "Names, each with a value."},
+  "js:Promise": {"text": "A result that may not be available yet."},
+  "js:RegExp": {"text": "A pattern to look for in text."},
+  "js:Set": {"text": "A collection that keeps each value only once."},
+  "js:String": {"text": "A piece of text."}
+}

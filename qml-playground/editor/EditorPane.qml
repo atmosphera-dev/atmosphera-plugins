@@ -2,7 +2,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import Quickshell
+import qs.Widgets
 import "Documents.js" as Documents
+import "DrawerState.js" as Drawer
+import "CardState.js" as Card
+import "ValuePresentation.js" as Values
 import "ConflictSessions.js" as ConflictSessions
 import "../Preview.js" as Preview
 
@@ -12,27 +17,37 @@ Item {
   required property var theme
   required property var tr
   required property bool hasWorkspacePlugins
-  required property var tabs
-  required property int openedIndex
+  required property var documentState
+  readonly property var tabs: documentState.tabs
+  readonly property int openedIndex: Documents.activeIndex(documentState)
   required property var fileList
   required property var isDirty
   required property string draftStatus
   required property bool canApply
   required property var diagnostics
+  property var partValues
+  property int inspectionRevision: 0
   readonly property var diagnostic: Preview.diagnostic(diagnostics, document?.file)
   required property var libraryCatalog
   required property var libraryStatus
   required property var libraryActions
   required property var conflictActions
   required property var detachedFeedback
-  property bool libraryOpen: false
+  property var drawer: Drawer.drawerAfter(null, {kind: "reset"})
+  readonly property bool libraryOpen: drawer.view === "library"
+  readonly property var details: drawer.details
+  property var detailsModel: null
+  property var detailsMethods: []
+  property string detailsCopied: ""
   property ConflictEditor activeConflict: null
   readonly property var conflictEditors: new Map()
   readonly property string conflictKey: activeConflict?.session.key ?? ""
   readonly property var document: tabs[openedIndex] ?? null
+  readonly property string highlightLocation: activeConflict || libraryOpen || fileList ? "" : codeEditor.highlightLocation
   readonly property real uiScale: theme.uiScaleRatio
   property var pendingDiagnosticJump: null
-  signal tabRequested(string key, string file)
+  property var pendingInspectionJump: null
+  signal tabRequested(string key, string file, string kind)
   signal tabClosed(string request)
   signal textEdited(string request, string text)
   signal applyRequested()
@@ -44,9 +59,51 @@ Item {
 
   objectName: "playgroundEditorPane"
 
-  onDocumentChanged: if (pendingDiagnosticJump) Qt.callLater(root.finishDiagnosticJump)
+  onDocumentChanged: {
+    if (details && document && document.key !== details.target.key)
+      resetDrawer();
+    else if (details)
+      syncDetails();
+    if (pendingDiagnosticJump) Qt.callLater(root.finishDiagnosticJump);
+    if (pendingInspectionJump) {
+      if (Documents.inspectionJumpState(document, pendingInspectionJump) === "cancel")
+        pendingInspectionJump = null;
+      else
+        Qt.callLater(root.finishInspectionJump);
+    }
+  }
+  onLibraryOpenChanged: codeEditor.closeCard(false, Card.closeReasons.drawer)
+  onInspectionRevisionChanged: if (details) Qt.callLater(root.refreshDetails)
   onDiagnosticsChanged: root.pendingDiagnosticJump = null
   onActiveConflictChanged: root.pendingDiagnosticJump = null
+
+  Component.onDestruction: root.retireDetails()
+
+  function openInspectionFile(link, ownerKey) {
+    const key = link.pluginKey ?? ownerKey;
+    if (!key)
+      return;
+    const kind = link.readOnly ? (link.pluginKey ? "reference" : "shell") : "source";
+    root.pendingInspectionJump = null;
+    root.tabRequested(key, link.file, kind);
+    const request = Documents.inspectionTarget(root.document, key, link.file, kind);
+    if (request) {
+      root.pendingInspectionJump = {key, kind, file: link.file, line: link.line, request};
+      Qt.callLater(root.finishInspectionJump);
+    }
+  }
+
+  function finishInspectionJump() {
+    const jump = root.pendingInspectionJump;
+    if (!jump)
+      return;
+    const state = Documents.inspectionJumpState(root.document, jump);
+    if (state === "wait")
+      return;
+    root.pendingInspectionJump = null;
+    if (state === "ready" && jump.line)
+      codeEditor.jumpToLine(jump.line);
+  }
 
   function activateDiagnostic() {
     if (!diagnosticStrip.enabled || !diagnosticStrip.visible)
@@ -58,7 +115,7 @@ Item {
       codeEditor.jumpToLine(error.line);
       return;
     }
-    root.tabRequested(key, error.relativeFile);
+    root.tabRequested(key, error.relativeFile, "source");
     const request = Documents.diagnosticTarget(root.document, key, error);
     if (request && root.diagnostics === diagnostics) {
       root.pendingDiagnosticJump = {key, error, request, diagnostics};
@@ -93,15 +150,114 @@ Item {
 
   function openLibrary() {
     root.filesDismissed();
-    root.libraryOpen = true;
+    root.retireDetails();
+    root.drawer = Drawer.drawerAfter(root.drawer, {kind: "library"});
     library.forceActiveFocus(Qt.OtherFocusReason);
   }
 
   function dismissLibrary(returnFocus) {
-    root.libraryOpen = false;
+    if (!root.libraryOpen)
+      return;
+    root.drawer = Drawer.drawerAfter(root.drawer, {kind: "close"});
     if (returnFocus && libraryButton.visible)
       libraryButton.forceActiveFocus(Qt.TabFocusReason);
   }
+
+  function retireDetails() {
+    detailsModel = null;
+    detailsMethods = [];
+    detailsCopied = "";
+    detailsCopyTimer.stop();
+  }
+
+  function resetDrawer() {
+    retireDetails();
+    drawer = Drawer.drawerAfter(drawer, {kind: "reset"});
+  }
+
+  function openDetails(target, folds, keyboard, markedKey) {
+    if (!target)
+      return;
+    codeEditor.closeCard(false, Card.closeReasons.details);
+    retireDetails();
+    drawer = Drawer.drawerAfter(drawer, {kind: "details", target, folds, markedKey});
+    detailsView.resetScroll();
+    refreshDetails();
+    Qt.callLater(root.revealDetailsPart);
+    if (keyboard)
+      Qt.callLater(detailsView.firstFocusRequested);
+    if (markedKey)
+      Qt.callLater(root.revealDetailsMember);
+  }
+
+  function revealDetailsPart() {
+    if (details && body.codeInset)
+      codeEditor.revealPart(details.target);
+  }
+
+  function revealDetailsMember() {
+    const session = details;
+    if (!session?.pendingReveal)
+      return;
+    drawer = Drawer.drawerAfter(drawer, {kind: "revealed", details: session});
+    detailsView.memberRevealRequested(session.pendingReveal);
+  }
+
+  function dismissDetails() {
+    retireDetails();
+    drawer = Drawer.drawerAfter(drawer, {kind: "close"});
+    codeEditor.focusSource();
+  }
+
+  function syncDetails() {
+    const target = details?.target;
+    if (!target)
+      return;
+    const text = tabs.find(tab => !tab.readOnly && tab.key === target.key && tab.file === target.file)?.text;
+    if (typeof text !== "string" || text === target.text)
+      return;
+    updateDetails({target: Drawer.moveTarget(target, text)});
+  }
+
+  function updateDetails(patch) {
+    drawer = Drawer.drawerAfter(drawer, {kind: "update", patch});
+    refreshDetails();
+  }
+
+  function refreshDetails() {
+    if (!details || !partValues)
+      return;
+    const target = details.target;
+    const read = target.removed ? {state: "removed", part: {declaredType: detailsModel?.type}} : partValues(target.key, target.location, target);
+    detailsModel = Values.present(read, target, {panel: true, folds: details.folds, filter: details.filter, visibleMethods: detailsMethods});
+  }
+
+  function refreshDetailsMethods(keys) {
+    if (!details || keys.length === detailsMethods.length && keys.every((key, i) => key === detailsMethods[i]))
+      return;
+    detailsMethods = keys;
+    Qt.callLater(root.refreshDetails);
+  }
+
+  function setDetailsFold(key, open) {
+    updateDetails({folds: Card.toggleFold(details.folds, key, open)});
+  }
+
+  function activateDetailsRow(row) {
+    if (row.link)
+      openInspectionFile(row.link, details?.target.key);
+    else if (row.fold && row.kind !== "method")
+      setDetailsFold(row.key, !row.open);
+    else if (row.copy != null) {
+      Quickshell.clipboardText = row.copy;
+      detailsCopied = row.key;
+      detailsView.Accessible.announce("Copied");
+      detailsCopyTimer.restart();
+    }
+  }
+
+  Timer { interval: Card.refresh; repeat: true; running: !!root.details; onTriggered: root.refreshDetails() }
+  Timer { id: detailsCopyTimer; interval: Card.copied; onTriggered: root.detailsCopied = "" }
 
   function refreshLibrary(key) {
     library.refreshRequested(key);
@@ -111,7 +267,7 @@ Item {
     const current = root.libraryStatus(key).conflict;
     if (!current)
       return;
-    root.dismissLibrary(false);
+    root.resetDrawer();
     const editor = ConflictSessions.open(root.conflictEditors, {key, name, tip: current.incomingTip},
       session => conflictEditor.createObject(body, {session}));
     root.activeConflict = editor;
@@ -138,6 +294,12 @@ Item {
   function closeConflictViews() {
     root.activeConflict = null;
     ConflictSessions.releaseAll(root.conflictEditors, editor => editor.dispose());
+  }
+
+  component HistoryAction: EditorAction {
+    theme: root.theme
+    visible: !root.activeConflict
+    Layout.alignment: Qt.AlignVCenter
   }
 
   ColumnLayout {
@@ -188,6 +350,23 @@ Item {
       spacing: 0
       readonly property real filesEnd: filesButton.x + filesButton.width
 
+      HistoryAction {
+        objectName: "playgroundUndo"
+        Layout.leftMargin: root.theme.marginS
+        iconName: "arrow-back-up"
+        iconLabel: root.tr("editor.undo")
+        enabled: codeEditor.canUndo
+        onClicked: codeEditor.undo()
+      }
+
+      HistoryAction {
+        objectName: "playgroundRedo"
+        iconName: "arrow-forward-up"
+        iconLabel: root.tr("editor.redo")
+        enabled: codeEditor.canRedo
+        onClicked: codeEditor.redo()
+      }
+
       Item {
         id: sourceTabs
         Layout.fillWidth: true
@@ -237,12 +416,19 @@ Item {
                 hoverEnabled: true
                 Accessible.role: Accessible.PageTab
                 Accessible.selected: tabRow.selected
-                onClicked: if (tabRow.row) root.tabRequested(tabRow.row.key, tabRow.row.file)
+                onClicked: if (tabRow.row) root.tabRequested(tabRow.row.key, tabRow.row.file, tabRow.row.kind)
 
                 contentItem: RowLayout {
                   spacing: root.theme.marginS
 
+                  AtmoIcon {
+                    visible: !!tabRow.row?.readOnly
+                    icon: "lock"
+                    color: tabButton.engaged ? root.theme.mOnHover : root.theme.mOnSurface
+                  }
+
                   Rectangle {
+                    objectName: "playgroundSourceTabDirty"
                     Layout.preferredWidth: 8 * root.uiScale
                     Layout.preferredHeight: Layout.preferredWidth
                     radius: width / 2
@@ -323,6 +509,7 @@ Item {
 
     Item {
       id: body
+      readonly property real codeInset: Drawer.codeInset(root.drawer.view, width, detailsView.width, root.uiScale)
       Layout.fillWidth: true
       Layout.fillHeight: true
 
@@ -333,12 +520,37 @@ Item {
         CodeEditor {
           id: codeEditor
           anchors.fill: parent
+          anchors.rightMargin: body.codeInset
           theme: root.theme
-          document: root.document
+          documentState: root.documentState
+          readPart: root.partValues
+          inspectionRevision: root.inspectionRevision
+          inspectionBlocked: !!root.activeConflict || !!root.fileList || !!root.document?.readOnly
+          inspectionCover: root.libraryOpen ? library.width : root.details && !body.codeInset ? detailsView.width : 0
+          pinnedTarget: root.details?.target ?? null
+          inspectionGlyph: Component {
+            ValueGlyphContent {
+              id: glyphContent
+              implicitWidth: pointSize
+              implicitHeight: pointSize
+              AtmoIcon {
+                anchors.centerIn: parent
+                applyUiScale: false
+                icon: glyphContent.icon
+                pointSize: glyphContent.pointSize
+                color: glyphContent.color
+              }
+            }
+          }
           visible: root.document?.text !== undefined
           diagnostic: root.diagnostic?.relativeFile === root.document?.file ? root.diagnostic : null
           diagnosticFocusTarget: diagnosticStrip.visible && diagnosticStrip.enabled ? diagnosticStrip : null
+          onCodePressed: if (root.drawer.view !== "") root.resetDrawer()
           onTextEdited: (request, text) => root.textEdited(request, text)
+          onInspectFileRequested: link => root.openInspectionFile(link, root.document?.key)
+          onDetailsRequested: (target, folds, keyboard, markedKey) => root.openDetails(target, folds, keyboard, markedKey)
+          onEscapeRequested: if (root.details) root.dismissDetails()
+          onValueCopied: text => { Quickshell.clipboardText = text; }
         }
 
         Text {
@@ -358,9 +570,7 @@ Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        width: Math.min(440 * root.uiScale, parent.width)
         visible: root.libraryOpen
-        z: 1
         theme: root.theme
         tr: root.tr
         catalog: root.libraryCatalog
@@ -369,6 +579,30 @@ Item {
         detachedFeedback: root.detachedFeedback
         onDismissed: root.dismissLibrary(true)
         onConflictRequested: (key, name) => root.openConflict(key, name)
+      }
+
+      ValueDetails {
+        id: detailsView
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        visible: !!root.details
+        theme: root.theme
+        tr: root.tr
+        codeFont: codeEditor.codeFont
+        glyph: codeEditor.inspectionGlyph
+        model: root.detailsModel
+        filterText: root.details?.filter ?? ""
+        copiedKey: root.detailsCopied
+        markedKey: root.details?.markedKey ?? ""
+        onActivated: row => root.activateDetailsRow(row)
+        onFoldRequested: (key, open) => root.setDetailsFold(key, open)
+        onMethodsInView: keys => root.refreshDetailsMethods(keys)
+        onFilterRequested: text => {
+          root.detailsMethods = [];
+          root.updateDetails({filter: text});
+        }
+        onDismissed: root.dismissDetails()
       }
     }
 

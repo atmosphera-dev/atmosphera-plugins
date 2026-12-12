@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 from editor import exact_draft_source, fixture_input, until
+from examples import native_panel_instance
 from hardware_desktop import DESKTOP_STATS, desktop_statistics_ready
 from integration import put_json, require
 from verify import read
@@ -31,6 +32,10 @@ IPC = "builtinHardware"
 def placement(identifier, *, plugin, fields=None, **geometry):
     fields = fields or {}
     return {"id": identifier, **geometry, **({"instanceSettings": fields} if plugin else fields)}
+
+
+def setup_fixture(args):
+    return Hardware(args.mode, args.check_apply)
 
 
 class Hardware:
@@ -200,7 +205,7 @@ class Hardware:
     def mounted_bars(call, pairs):
         rows = {slug: [read(call, IPC, "geometry", "bar", identifier) for identifier in pair]
                 for slug, pair in pairs.items()}
-        return rows if all(all(pair) and pair[1]["settingsReady"] for pair in rows.values()) else None
+        return rows if all(all(pair) and pair[1]["settingsReady"] is True for pair in rows.values()) else None
 
     def capture_pair(self, profile, call, slug, role, identifiers, pair):
         for side, identifier, row in zip(("core", "plugin"), identifiers, pair, strict=True):
@@ -244,19 +249,21 @@ class Hardware:
         if self.check_apply:
             self.apply_brightness(profile, call, win)
 
+    @staticmethod
+    def native_width(call, key):
+        instance_id = native_panel_instance(call, key, "unplaced")
+        require(call("m9Examples", "nativePanel", key, "open", instance_id) == "true", "Brightness panel refused native open")
+        row = until(lambda: read(call, IPC, "geometry", "panel", key), "Brightness native panel did not mount")
+        require(call("m9Examples", "nativePanel", key, "close", instance_id) == "true", "Brightness panel refused native close")
+        until(lambda: read(call, IPC, "geometry", "panel", key) is None, "Brightness panel stayed mounted")
+        return row["preferredWidth"]
+
     def apply_brightness(self, profile, call, win):
         key, _, payload = self.entries["brightness"]
         file = "Panel.qml"
         source_id, plugin_id = key.split(":", 1)
         pattern = f"*/data/drafts/{plugin_id}-{source_id}/draft.json"
         require(not list((profile / "config/plugins").glob(pattern)), "unexpected Brightness draft before edit")
-
-        def native_width():
-            require(call("m9Examples", "nativePanel", key, "open") == "true", "Brightness panel refused native open")
-            row = until(lambda: read(call, IPC, "geometry", "panel", key), "Brightness native panel did not mount")
-            require(call("m9Examples", "nativePanel", key, "close") == "true", "Brightness panel refused native close")
-            until(lambda: read(call, IPC, "geometry", "panel", key) is None, "Brightness panel stayed mounted")
-            return row["preferredWidth"]
 
         def history():
             call("m9Editor", "applyFixtureHistory", key)
@@ -265,7 +272,7 @@ class Hardware:
         def exact(source):
             return exact_draft_source(lambda name: read(call, "m9Editor", name), key, file, source)
 
-        before = native_width()
+        before = self.native_width(call, key)
         original = (payload / file).read_text()
         marker = "Math.round(440 * root.theme.uiScaleRatio)"
         require(original.count(marker) == 1, "Brightness preferred-width marker changed")
@@ -302,7 +309,7 @@ class Hardware:
         put_json(profile / "brightness-draft.json", draft)
         until(lambda: (rows := self.settled(call, key, self.manifest(payload)["entryPoints"])) and
               all(row["attempt"]["generation"] > generation for row in rows), "Brightness draft previews did not settle")
-        require(native_width() == before, "unapplied Brightness draft changed the native width")
+        require(self.native_width(call, key) == before, "unapplied Brightness draft changed the native width")
         control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
                         "Apply did not enable for the Brightness draft")
         fixture_input("click", *control["point"])
@@ -310,7 +317,7 @@ class Hardware:
         applied = history()
         require(applied["ok"] and len(applied["value"]) >= 2 and applied["value"][0]["current"]
                 and applied["value"][1]["commit"] == base, f"invalid Brightness Apply history: {applied}")
-        after = native_width()
+        after = self.native_width(call, key)
         require(after == before + 32, f"native Brightness width after Apply: {before} -> {after}")
 
         require((payload / file).read_text() == original, "Apply overwrote immutable installed Brightness bytes")

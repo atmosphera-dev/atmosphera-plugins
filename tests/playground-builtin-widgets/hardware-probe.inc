@@ -56,7 +56,7 @@
       if (!item) return "null";
       const center = item.mapToGlobal(item.width / 2, item.height / 2);
       return JSON.stringify({width: item.width, height: item.height, visible: item.visible,
-        settingsReady: item.pluginApi?.settingsReady, showAtmospheraPerformance: item.showAtmospheraPerformance,
+        settingsReady: item.pluginApi?.settingsReady === true, showAtmospheraPerformance: item.showAtmospheraPerformance,
         preferredWidth: item.contentPreferredWidth,
         point: [Math.round(center.x), Math.round(center.y)], texts: examplesFixture.values(item, "text"),
         icons: examplesFixture.values(item, "icon")});
