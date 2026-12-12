@@ -10,18 +10,9 @@ Item {
 
   Editor.IslandPlacement {
     id: placement
+    edge: ""
+    orderedFrames: []
     spacing: 6
-  }
-
-  Repeater {
-    id: seats
-    parent: placement.seatParent
-
-    Item {
-      required property var modelData
-      width: modelData[0]
-      height: modelData[1]
-    }
   }
 
   TestCase {
@@ -39,14 +30,14 @@ Item {
     }
 
     function test_seats(data) {
-      seats.model = data.sizes;
+      placement.orderedFrames = data.sizes.map(([width, height]) => ({edge: "", width, height}));
       placement.seatParent.forceLayout();
       if (data.sizes.length) {
-        tryVerify(() => (placement.rectFor(seats.itemAt(0)).y > 0) === (data.tag !== "viewport-overflow"),
-          2000, "centers fitted rows and starts overflow at the top");
+        tryVerify(() => (placement.rectFor(0).y > 0) === (data.tag !== "viewport-overflow"),
+           2000, "centers fitted rows and starts overflow at the top");
       }
-      const rects = data.sizes.map((_, i) => placement.rectFor(seats.itemAt(i)));
-      compare(rects.length, seats.count);
+      const rects = data.sizes.map((_, i) => placement.rectFor(i));
+      compare(placement.rectFor(rects.length).width, 0);
       for (let i = 0; i < rects.length; i++) {
         const a = rects[i];
         compare([a.width, a.height], data.sizes[i]);

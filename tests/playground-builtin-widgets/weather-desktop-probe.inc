@@ -15,6 +15,7 @@
             const box = item.mapToItem(null, 0, 0, item.width, item.height);
             result.push({id: loader.modelData.id, texts: texts(item),
               box: [box.x, box.y, box.width, box.height],
+              placement: item.pluginApi?.placement ?? null,
               background: item.widgetData?.showBackground ?? true,
               rounded: item.widgetData?.roundedCorners ?? true});
           }

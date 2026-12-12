@@ -24,9 +24,7 @@ HOOKS = (
         "        if example_suite is not None:\n"
         "            example_suite.prepare(profile, shell, owner)\n"
         "            imports_for_suite, suite_probe = example_suite.fixture()\n"
-        "            probe += suite_probe\n"
-        "            if args.mode == 'native':\n"
-        "                probe += example_suite.bar_probe\n",
+        "            probe += suite_probe\n",
     ),
     (
         "    files_green = args.case == \"files\" and args.expect == \"green\"\n",

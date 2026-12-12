@@ -1,8 +1,11 @@
+import json
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from verify import BAR_EDGES, WeatherChangelog, rendered_bar_previews, settled_islands
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qml-playground" / "tests"))
+from weather_changelog import BAR_EDGES, WeatherChangelog, rendered_bar_previews, settled_islands
 
 
 class SampleWeatherClick(unittest.TestCase):
@@ -12,17 +15,56 @@ class SampleWeatherClick(unittest.TestCase):
         replies = iter((old, new, new, ["Sample forecast", "18\u00b0"], new, new, []))
         from integration import require
 
-        with patch("verify.read", side_effect=lambda *_: next(replies)), \
-                patch("verify.require", require, create=True), \
-                patch("verify.until", side_effect=lambda check, _: next(filter(None, (check() for _ in range(4)))),
-                      create=True), \
-                patch("verify.fixture_input", create=True) as drive, patch("verify.put_json", create=True) as save:
+        with patch("weather_changelog.read", side_effect=lambda *_: next(replies)), \
+                patch("weather_changelog.require", require), \
+                patch("weather_changelog.until", side_effect=lambda check, _: next(filter(None, (check() for _ in range(4))))), \
+                patch("weather_changelog.fixture_input") as drive, patch("weather_changelog.put_json") as save:
             WeatherChangelog("cold", False).sample_weather(Path("fixture"), object(), "source:weather")
         self.assertEqual([invocation.args for invocation in drive.call_args_list], [
             ("move", 1723, 16), ("move", 1785, 16), ("button", "down"), ("button", "up"),
             ("move", 1785, 16), ("button", "down"), ("button", "up"),
         ])
         self.assertEqual(save.call_args.args[1]["texts"], ["Sample forecast", "18\u00b0"])
+
+
+class NativePanelInstances(unittest.TestCase):
+    def test_forecast_uses_mounted_desktop_id_and_changelog_gets_unplaced_id(self):
+        suite = WeatherChangelog("cold", False)
+        forecast, changelog = "source:forecast", "source:changelog"
+        suite.installed_keys = ("source:weather", forecast, changelog)
+        rows = [{"id": "Weather", "box": [1, 2, 3, 4], "texts": ["23"]},
+                {"id": "plugin:" + forecast, "box": [5, 2, 3, 4], "texts": ["23"],
+                 "placement": {"screenName": "Virtual-1", "index": 1}}]
+        events, opened = [], set()
+
+        def call(target, method, *args):
+            if method in {"nativeDesktopInstance", "nativeInstance", "nativePanel"}:
+                events.append((method, *args))
+            if method == "nativeDesktopInstance":
+                return "placed-forecast"
+            if method == "nativeInstance":
+                return "unplaced-changelog"
+            if method == "nativePanel":
+                key, action, _ = args
+                (opened.add if action == "open" else opened.remove)(key)
+                return "true"
+            if method == "weatherWidgets":
+                return json.dumps(rows)
+            if method == "presentation":
+                return '{"texts":["23"]}' if args[0] in opened else "null"
+            return {"captureNative": "true", "captureStatus": "saved", "dismissPoint": "[1, 2]"}[method]
+
+        with patch("weather_changelog.until", side_effect=lambda check, _: check()), \
+                patch("weather_changelog.put_json"), \
+                patch("weather_changelog.click_fixture_point", side_effect=lambda _: opened.remove(changelog)):
+            suite.native(Path("fixture"), call)
+        self.assertEqual(events, [
+            ("nativeDesktopInstance", forecast, "Virtual-1", "1"),
+            ("nativePanel", forecast, "open", "placed-forecast"),
+            ("nativePanel", forecast, "close", "placed-forecast"),
+            ("nativeInstance", changelog, "unplaced"),
+            ("nativePanel", changelog, "open", "unplaced-changelog"),
+        ])
 
 
 class SettledPreviews(unittest.TestCase):
