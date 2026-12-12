@@ -15,8 +15,8 @@ TestCase {
     function fs(argv, data) {
       const [operation, path, file] = argv;
       switch (operation) {
-      case "read":
-        compare(path + "/" + file, item.path);
+      case "read-user-file":
+        compare(path, item.path);
         return Promise.resolve({text: JSON.stringify("original")});
       case "write-sidecar":
         compare(path, folder + "/draft");
@@ -32,7 +32,8 @@ TestCase {
       return Promise.resolve({text: ""});
     }
     let done = false, failure = null;
-    const store = FileDrafts.open(fs, "/workspace", item);
+    const placement = () => Promise.resolve(item.path);
+    const store = FileDrafts.open(fs, "/workspace", item, placement);
     store.recover().then(journal => {
       compare(journal, null);
       return store.text(journal);
@@ -42,7 +43,7 @@ TestCase {
     }).then(journal => {
       compare(journal.changes, {"Gauge.qml": "draft"});
       compare(journal.generation, 1);
-      return FileDrafts.open(fs, "/workspace", item).recover();
+      return FileDrafts.open(fs, "/workspace", item, placement).recover();
     }).then(journal => store.stage(journal)).then(path => {
       compare(path, folder + "/rev/1");
       compare(changes.get(path + "/Gauge.qml"), JSON.stringify("draft"));
@@ -64,5 +65,52 @@ TestCase {
     }, error => { failure = String(error); done = true; });
     tryVerify(() => done);
     compare(failure, null);
+  }
+
+  function test_retargetedApplyKeepsDraft() {
+    const item = FileItems.fileItem("/home/tester/Code/Gauge.qml");
+    const draft = {id: item.key, generation: 1, changes: {[item.name]: "draft"}};
+    const installed = [{pluginId: "aaaaaa:weather", directory: "/plugins/weather"}];
+    let target = "/home/tester/Code/outside.qml", journal = JSON.stringify(draft), saves = 0;
+    function fs(argv) {
+      const [mode, path] = argv;
+      switch (mode) {
+      case "read-sidecar": return Promise.resolve({text: journal});
+      case "clear-sidecar": journal = "null"; return Promise.resolve({});
+      case "real-path": compare(path, item.path); return Promise.resolve({text: JSON.stringify(target)});
+      default: fail(mode);
+      }
+    }
+    function publish() {
+      return FileItems.resolvedPlacement(fs, item.path, installed).then(placement => {
+        if (placement.kind === "plugin")
+          throw new Error("points into Weather");
+        compare(placement.realPath, target);
+      });
+    }
+    const repo = {create: () => Promise.resolve(), save: (content, write) => {
+      compare(content, "draft");
+      return write().then(() => { ++saves; });
+    }};
+    const store = FileDrafts.open(fs, "/workspace", item);
+    let done = false, error = null;
+    FileItems.resolvedPlacement(fs, item.path, installed).then(placement => {
+      compare(placement, {kind: "file", realPath: target});
+      target = "/plugins/weather/Gauge.qml";
+      return store.apply(repo, publish).then(() => fail("Apply accepted a plugin target"), refusal => {
+        compare(refusal.message, "points into Weather");
+        compare(JSON.parse(journal), draft);
+        compare(saves, 0);
+      });
+    }).then(() => {
+      target = "/home/tester/Code/outside.qml";
+      return store.apply(repo, publish);
+    }).then(() => {
+      compare(journal, "null");
+      compare(saves, 1);
+      done = true;
+    }, failure => { error = String(failure); done = true; });
+    tryVerify(() => done);
+    compare(error, null);
   }
 }

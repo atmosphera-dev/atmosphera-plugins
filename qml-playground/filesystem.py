@@ -68,9 +68,25 @@ def replace(path, text, durable=False):
         Path(temp).unlink(missing_ok=True)
 
 
-def write_user_file(path, content):
+def open_user_parent(path):
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    parent = os.open(path.anchor, flags)
+    try:
+        for part in path.parts[1:]:
+            child = os.open(part, flags, dir_fd=parent)
+            os.close(parent)
+            parent = child
+        return parent
+    except BaseException:
+        os.close(parent)
+        raise
+
+
+def write_user_file(path, content, expected=None):
     target = Path(path).resolve()
-    parent = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    if expected is not None and target != expected:
+        raise ValueError("The file destination changed")
+    parent = open_user_parent(target.parent)
     try:
         try:
             info = os.stat(target.name or ".", dir_fd=parent, follow_symlinks=False)
@@ -90,6 +106,8 @@ def write_user_file(path, content):
                 output.write(content)
                 output.flush()
                 os.fsync(output.fileno())
+            if Path(path).resolve() != target:
+                raise ValueError("The file destination changed")
             os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
             renamed = True
             os.fsync(parent)
@@ -231,6 +249,10 @@ def main(op, folder, rel=""):
         print(number)
     elif op in ("read", "read-optional"):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
+    elif op == "real-path":
+        print(json.dumps(str(root.resolve())))
+    elif op == "read-user-file":
+        print(json.dumps(read_text(root.parent, root.name)))
     elif op == "read-sources":
         print(json.dumps({path: read_text(root, path) for path in json.load(sys.stdin)}))
     elif op == "list-files":
@@ -245,7 +267,7 @@ def main(op, folder, rel=""):
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
     elif op == "write-user-file":
-        write_user_file(root, json.load(sys.stdin).encode("utf-8"))
+        write_user_file(root, json.load(sys.stdin).encode("utf-8"), Path(rel) if rel else None)
     elif op == "overlay":
         overlay(root, json.load(sys.stdin))
     elif op == "read-sidecar":

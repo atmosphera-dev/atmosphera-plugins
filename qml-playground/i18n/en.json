@@ -34,7 +34,7 @@
     "preview-unavailable": "No live preview. Click to edit.",
     "preview-needs-newer-shell": "Previewing files needs a newer Atmosphera.",
     "file-refusal-title": "No live preview for this file",
-    "file-refusal-detail": "{reason} You can still edit it.",
+    "file-refusal-detail": "{reason} You can still edit it, apply it to disk and go back to versions.",
     "file-refusal-window": "It opens its own window. Previews only show pieces that stay inside the Playground.",
     "file-refusal-process": "It starts other programs.",
     "file-refusal-shell-write": "It changes shell settings or state on its own.",
@@ -52,7 +52,6 @@
     "draft-applying": "Applying to disk...",
     "draft-apply-failed": "Could not apply. Your changes are still here.",
     "apply": "Apply to disk",
-    "saving-comes-next": "Saving comes next",
     "error-location": "{file}:{line}:{column}: {message}",
     "error-import": "{file}:{line}:{column}: {message} (imported from {importer}:{importLine}:{importColumn})",
     "error-file": "{file}: {message}",
@@ -146,6 +145,7 @@
     "conflict-toast": "{plugin} {version} conflicts with your fork. Your current version is still running."
   },
   "versions": {
+    "file-original": "As you opened it",
     "today": "Today {time}",
     "yesterday": "Yesterday {time}",
     "original": "Original, version {version}",
@@ -161,6 +161,7 @@
     "cleanup-pending": "Retry Unfork to finish removing this fork.",
     "merge-open": "Finish or abort the merge first.",
     "invalid-revision": "Invalid revision.",
+    "file-points-into-plugin": "{file} now points into the {plugin} plugin, so it can't be saved here.",
     "invalid-version-name": "Use one line for the version name.",
     "not-conflicted": "There is no matching conflict to resolve.",
     "unresolved": "Resolve every conflicted file before completing the merge."

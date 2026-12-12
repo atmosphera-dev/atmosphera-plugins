@@ -18,12 +18,28 @@ function pillLabel(item, items) {
   return item.name + " - " + folder;
 }
 
-function installedOffer(path, installed, addable) {
-  const owner = installed.reduce((match, plugin) => plugin.directory
+function installedOwner(path, installed) {
+  return installed.reduce((match, plugin) => plugin.directory
     && path.startsWith(plugin.directory + "/")
     && (!match || plugin.directory.length > match.directory.length) ? plugin : match, null);
+}
+
+function resolvedPlacement(fs, path, installed) {
+  return fs(["real-path", path]).then(result => {
+    const realPath = JSON.parse(result.text);
+    const owner = installedOwner(realPath, installed);
+    return owner ? {kind: "plugin", key: owner.pluginId} : {kind: "file", realPath};
+  });
+}
+
+function installedOffer(path, installed, addable) {
+  const owner = installedOwner(path, installed);
   if (!owner)
     return null;
+  return pluginOffer(owner, addable);
+}
+
+function pluginOffer(owner, addable) {
   const plugin = addable.find(row => row.pluginId === owner.pluginId);
   return {name: owner.name, plugin: plugin ?? null};
 }

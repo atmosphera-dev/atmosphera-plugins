@@ -25,6 +25,7 @@ Item {
   required property string draftStatus
   required property bool canApply
   property string fileRefusal: ""
+  property string applyError: ""
   required property var diagnostics
   property var partValues
   property int inspectionRevision: 0
@@ -723,7 +724,9 @@ Item {
           objectName: "playgroundDraftStatus"
           Layout.fillWidth: !status.showingDraft
           Layout.minimumWidth: 0
-          text: documentFooter.visible && root.draftStatus ? root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          text: documentFooter.visible && root.draftStatus
+            ? root.applyError || root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          textFormat: Text.PlainText
           elide: Text.ElideRight
           color: root.theme.mStandout
           font.pixelSize: 13 * root.uiScale
@@ -747,7 +750,6 @@ Item {
         emphasized: true
         text: root.tr("editor.apply")
         enabled: root.canApply
-        tooltipText: root.document?.fileItem ? root.tr("editor.saving-comes-next") : ""
         onClicked: root.applyRequested()
       }
     }

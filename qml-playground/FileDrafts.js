@@ -1,6 +1,6 @@
 .pragma library
 
-function open(fs, dataDir, item) {
+function open(fs, dataDir, item, placement) {
   const folder = dataDir + "/files/" + item.key;
   const journalPath = folder + "/draft";
 
@@ -9,7 +9,11 @@ function open(fs, dataDir, item) {
   }
 
   function original() {
-    return fs(["read", item.folder, item.name]).then(result => JSON.parse(result.text));
+    return placement().then(realPath => fs(["read-user-file", realPath])).then(result => JSON.parse(result.text));
+  }
+
+  function clear() {
+    return fs(["clear-sidecar", journalPath]);
   }
 
   function text(draft) {
@@ -20,7 +24,7 @@ function open(fs, dataDir, item) {
   function write(content) {
     return Promise.all([recover(), original()]).then(([previous, base]) => {
       if (base === content) {
-        return previous ? fs(["clear-sidecar", journalPath]).then(() => null) : null;
+        return previous ? clear().then(() => null) : null;
       }
       const draft = {id: item.key, generation: (previous?.generation || 0) + 1, changes: {[item.name]: content}};
       return fs(["write-sidecar", journalPath], JSON.stringify(draft)).then(() => draft);
@@ -37,5 +41,14 @@ function open(fs, dataDir, item) {
       }));
   }
 
-  return {recover, text, write, stage};
+  function apply(repo, publish) {
+    return recover().then(draft => {
+      if (!draft || typeof draft.changes[item.name] !== "string")
+        throw new Error("No file draft to apply");
+      const content = draft.changes[item.name];
+      return repo.create(original).then(() => repo.save(content, () => publish(content))).then(clear);
+    });
+  }
+
+  return {recover, original, text, write, stage, clear, apply};
 }

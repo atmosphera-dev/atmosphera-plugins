@@ -267,7 +267,7 @@ FloatingWindow {
   }
 
   function applyOpenDraft() {
-    if (openedFile?.readOnly || openedFile?.fileItem)
+    if (openedFile?.readOnly)
       return;
     const key = openedFile?.key;
     const state = draftState(key);
@@ -619,7 +619,8 @@ FloatingWindow {
         fileList: root.fileList
         isDirty: tab => !tab.readOnly && Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: root.openedFile?.readOnly ? "" : Drafts.status(root.openedDraft)
-        canApply: !root.openedFile?.readOnly && !root.openedFile?.fileItem && Drafts.canApply(root.openedDraft)
+        canApply: !root.openedFile?.readOnly && Drafts.canApply(root.openedDraft)
+        applyError: root.openedFile?.fileItem ? root.openedDraft.applyError ?? "" : ""
         fileRefusal: root.openedDraft.feedback?.fileRefusal ?? ""
         diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)
