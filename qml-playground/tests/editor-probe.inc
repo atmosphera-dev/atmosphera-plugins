@@ -305,6 +305,9 @@
       return "PASS";
     }
     function watchPreview(): string { return JSON.stringify(editorFixture.watchPreview()); }
+    function markedDraft(file: string, text: string): string {
+      return JSON.stringify(M9Preview.markSources({[file]: text}).changes[file] ?? text);
+    }
     function releasePreview(): string {
       const current = editorFixture.watchPreview();
       if (current)

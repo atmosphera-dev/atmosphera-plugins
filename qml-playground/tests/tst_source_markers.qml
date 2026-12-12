@@ -232,6 +232,18 @@ TestCase {
     compare(Markers.markSource(partial, "Panel.qml").text, partial);
   }
 
+  function test_draftMarksToServingSource() {
+    const file = "Panel.qml";
+    const draft = "import QtQuick\r\nItem {\r\n  id: draft\r\n  property var sample: draft?.toString() // caf\u00e9\r\n}\r\n";
+    const serving = 'import QtQuick\r\nItem { property string __pgLoc: "Panel.qml:2"; readonly property string __pgDeclaration: "Panel.qml:2:1"; '
+      + 'function __pgId(name) { switch (name) { case "draft": return draft; } } '
+      + 'readonly property var __pgCalls: ({"Panel.qml:4:24:4:39": null, "!Panel.qml:4:24:4:39": false}); '
+      + 'function __pgCall(key, value) { __pgCalls[key] = value; __pgCalls["!" + key] = true; return value } '
+      + 'function __pgOptional(value, branch) { return value === null || value === void 0 ? void 0 : branch(value) } '
+      + '\r\n  id: draft\r\n  property var sample: __pgOptional(draft, __pgReceiver => __pgCall("Panel.qml:4:24:4:39", __pgReceiver?.toString())) // caf\u00e9\r\n}\r\n';
+    compare(Preview.markSources({[file]: draft}).changes[file], serving);
+  }
+
   function test_inlineEnumIsNotAnObject() {
     const raw = 'import QtQuick\nItem {\n  enum Status { Idle, Busy }\n  Rectangle {}\n}';
     compare(Markers.objectDeclarations(raw).map(row => row.type), ["Item", "Rectangle"]);
