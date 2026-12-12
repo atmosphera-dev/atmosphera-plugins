@@ -1,18 +1,48 @@
 {
   "id": "playground-example-clock",
-  "name": "Clock",
-  "version": "1.0.0",
-  "minAtmospheraVersion": "0.14.0",
+  "name": "Clock and Calendar",
+  "version": "1.0.6",
+  "minAtmospheraVersion": "0.14.1",
   "author": "Atmosphera",
   "license": "GPL-3.0",
   "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
   "description": "A clock and calendar you can change in QML Playground.",
   "tags": ["Bar", "Desktop", "Panel", "Development"],
-  "metadata": { "settingsSchema": { "version": 1, "fields": {} } },
+  "metadata": {
+    "settingsSchema": {
+      "version": 1,
+      "fields": {
+        "clockColor": { "type": "String", "editorUsage": "configuration" },
+        "useCustomFont": { "type": "Boolean", "editorUsage": "configuration" },
+        "customFont": { "type": "String", "editorUsage": "configuration" },
+        "formatHorizontal": { "type": "String", "editorUsage": "configuration" },
+        "formatVertical": { "type": "String", "editorUsage": "configuration" },
+        "tooltipFormat": { "type": "String", "editorUsage": "configuration" },
+        "clockStyle": { "type": "String", "editorUsage": "configuration" },
+        "format": { "type": "String", "editorUsage": "configuration" },
+        "showBackground": { "type": "Boolean", "editorUsage": "configuration" },
+        "roundedCorners": { "type": "Boolean", "editorUsage": "configuration" }
+      }
+    },
+    "defaultSettings": {
+      "clockColor": "none",
+      "useCustomFont": false,
+      "customFont": "",
+      "formatHorizontal": "HH:mm ddd, MMM dd",
+      "formatVertical": "HH mm - dd MM",
+      "tooltipFormat": "HH:mm ddd, MMM dd",
+      "clockStyle": "digital",
+      "format": "HH:mm\\nd MMMM yyyy",
+      "showBackground": true,
+      "roundedCorners": true
+    }
+  },
   "entryPoints": {
     "barWidget": "BarWidget.qml",
     "panel": "Panel.qml",
     "desktopWidget": "DesktopWidget.qml",
-    "controlCenterWidget": "ControlCenterWidget.qml"
+    "controlCenterWidget": "ControlCenterWidget.qml",
+    "settings": "Settings.qml",
+    "desktopWidgetSettings": "DesktopWidgetSettings.qml"
   }
 }

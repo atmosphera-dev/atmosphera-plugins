@@ -1,5 +1,13 @@
   QtObject {
     id: examplesFixture
+    property var panelInstances: new Map()
+    property int nextPanelInstanceId: 0
+
+    function mountedBarWidget(key) {
+      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      return item?.visible ? item : null;
+    }
+
     function panelFor(key) {
       const screen = Quickshell.screens[0];
       for (const name of ["pluginPanel1", "pluginPanel2"]) {
@@ -131,8 +139,28 @@
     }
 
     function settingsVisible(): bool { return !!examplesFixture.settingsContent(); }
-    function nativePanel(key: string, verb: string): bool {
-      return Service.invokePluginPanel(key, verb, Quickshell.screens[0], null);
+    function nativeInstance(key: string, placement: string): string {
+      let api;
+      if (placement === "bar") {
+        api = examplesFixture.mountedBarWidget(key)?.pluginApi;
+      } else if (placement === "unplaced") {
+        const base = Service.getPluginAPI(key);
+        if (base)
+          api = PluginInstances.createInvocationApi(base);
+      }
+      if (!api)
+        return "";
+      const instanceId = "panel-instance-" + ++examplesFixture.nextPanelInstanceId;
+      examplesFixture.panelInstances.set(instanceId, api);
+      return instanceId;
+    }
+    function nativePanel(key: string, verb: string, instanceId: string): bool {
+      const api = examplesFixture.panelInstances.get(instanceId);
+      if (!api) {
+        console.warn("Unknown native panel instance id: " + JSON.stringify(instanceId));
+        return false;
+      }
+      return Service.invokePluginPanel(key, verb, Quickshell.screens[0], null, api);
     }
     function nativeText(key: string): string {
       return JSON.stringify(examplesFixture.values(examplesFixture.panelFor(key), "text"));

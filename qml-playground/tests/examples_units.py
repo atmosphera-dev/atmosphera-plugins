@@ -7,10 +7,10 @@ from io import StringIO
 from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import editor
-from examples import stable_download_point, warning_source
+from examples import native_panel_instance, stable_download_point, warning_source
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
@@ -75,6 +75,16 @@ class NativeDownloadTests(unittest.TestCase):
             return settled()
 
         self.assertEqual(stable_download_point(lambda: next(rows), until, "clock", lambda: next(times)), (1432, 374))
+
+
+class PanelInstanceTests(unittest.TestCase):
+    def test_requests_the_named_placement_and_requires_an_id(self):
+        call = Mock(return_value="opaque")
+        self.assertEqual(native_panel_instance(call, "fixture:clock", "bar"), "opaque")
+        call.assert_called_once_with("m9Examples", "nativeInstance", "fixture:clock", "bar")
+        call.return_value = ""
+        with self.assertRaisesRegex(AssertionError, "no unplaced panel instance for fixture:weather"):
+            native_panel_instance(call, "fixture:weather", "unplaced")
 
 
 if __name__ == "__main__":

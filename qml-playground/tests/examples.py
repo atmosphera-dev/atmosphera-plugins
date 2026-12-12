@@ -473,6 +473,12 @@ def check_clock_highlight(profile, installed, call, until, exact_source, capture
     print(f"PASS Clock highlight: Qt column {raw['column']} displayed as {column}; Apply and Library byte-exact")
 
 
+def native_panel_instance(call, key, placement):
+    instance_id = call("m9Examples", "nativeInstance", key, placement)
+    require(instance_id, f"no {placement} panel instance for {key}")
+    return instance_id
+
+
 def check_apply(profile, installed, call, until, exact_source, click, gesture, refocus):
     """Edit the shared fixture forecast and read it through a separate native host."""
     key, _, path = next(row for row in installed if row[1] == "Weather")
@@ -486,10 +492,11 @@ def check_apply(profile, installed, call, until, exact_source, click, gesture, r
     originals = {file: file.read_bytes() for file in kept}
 
     def native(label):
-        require(call("m9Examples", "nativePanel", key, "open") == "true", "native forecast did not open")
+        instance_id = native_panel_instance(call, key, "unplaced")
+        require(call("m9Examples", "nativePanel", key, "open", instance_id) == "true", "native forecast did not open")
         until(lambda: label in json.loads(call("m9Examples", "nativeText", key) or "[]"),
               f"native forecast did not render {label}")
-        require(call("m9Examples", "nativePanel", key, "close") == "true", "native forecast did not close")
+        require(call("m9Examples", "nativePanel", key, "close", instance_id) == "true", "native forecast did not close")
         until(lambda: call("m9Examples", "nativeText", key) == "[]", "native forecast was not retired")
         refocus()
 

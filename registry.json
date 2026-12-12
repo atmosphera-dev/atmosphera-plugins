@@ -2007,16 +2007,16 @@
     },
     {
       "id": "playground-example-clock",
-      "name": "Clock",
+      "name": "Clock and Calendar",
       "author": "Atmosphera",
       "description": "A clock and calendar you can change in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.0",
+      "version": "1.0.6",
       "tags": ["Bar", "Desktop", "Panel", "Development"],
-      "lastUpdated": "2026-12-04",
+      "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "minAtmospheraVersion": "0.14.0"
+      "minAtmospheraVersion": "0.14.1"
     },
     {
       "id": "playground-example-weather",
@@ -2127,7 +2127,7 @@
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.90",
+      "version": "1.0.91",
       "tags": ["Panel", "Development"],
       "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
