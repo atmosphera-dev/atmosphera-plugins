@@ -2,6 +2,10 @@
   "editor": {
     "title": "Playground",
     "version": "QML Playground version {version}",
+    "code-colours": "Code colours",
+    "code-colour-rich": "Rich",
+    "code-colour-balanced": "Balanced",
+    "code-colour-simple": "Simple",
     "picker": "Add to workspace",
     "search": "Search installed plugins and files",
     "no-match": "No installed plugins match your search.",

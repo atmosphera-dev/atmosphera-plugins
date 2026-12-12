@@ -9,13 +9,15 @@ Item {
   required property TextEdit source
   required property string mode
   required property var theme
+  property string colourScheme: "rich"
   required property real viewportTop
   required property real viewportHeight
 
   readonly property string snapshot: mode ? source?.text ?? "" : ""
   property var analysis: null
   property var ids: null
-  readonly property var inks: mode ? Highlight.palette(theme) : null
+  readonly property var inks: mode ? Highlight.palette(theme, colourScheme) : null
+  readonly property var style: Highlight.schemeStyle(colourScheme)
   readonly property int firstRow: Math.max(0, boundary(viewportTop, true) - 1)
   readonly property int afterLastRow: Math.min(analysis?.rows.length ?? 0, boundary(viewportTop + viewportHeight, false) + 1)
 
@@ -64,7 +66,10 @@ Item {
     if (text === "")
       return "";
     const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return '<span style="color:' + inks[kind] + (underline ? '; text-decoration: underline' : '') + '">' + escaped + '</span>';
+    return '<span style="color:' + inks[kind]
+      + (style.bold.includes(kind) ? '; font-weight: bold' : '')
+      + (style.slanted.includes(kind) ? '; font-style: italic' : '')
+      + (underline ? '; text-decoration: underline' : '') + '">' + escaped + '</span>';
   }
 
   function markup(index: int, composing: string, cursor: int): string {

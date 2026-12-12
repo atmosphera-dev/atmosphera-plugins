@@ -1,7 +1,7 @@
 {
   "id": "qml-playground",
   "name": "QML Playground",
-  "version": "1.0.104",
+  "version": "1.0.105",
   "minAtmospheraVersion": "0.14.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
@@ -14,7 +14,10 @@
     "panel": "Panel.qml"
   },
   "metadata": {
-    "settingsSchema": { "version": 1, "fields": {} }
+    "defaultSettings": { "codeColourScheme": "rich" },
+    "settingsSchema": { "version": 1, "fields": {
+      "codeColourScheme": { "type": "String", "editorUsage": "configuration" }
+    } }
   },
   "actions": [
     {

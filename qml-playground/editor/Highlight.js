@@ -10,22 +10,47 @@ const regexp = /\/(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/[\\])+\/[A-Za-z]*/y;
 const operator = /(?:===|!==|>>>?=?|<<=?|\*\*=?|&&=?|\|\|=?|\?\?=?|\?\.(?!\d)|=>|\.\.\.|\+\+|--|[=+*/%&|^!<>\-]=|[{}[\]().,;:?!~+*/%&|^=<>\-])/y;
 const escape = /\\(?:u\{[\da-fA-F]+\}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|.|$)/y;
 const space = /\s+/y;
-const roleForKind = {
-  plain: "mOnSurface",
-  keyword: "mPrimary",
-  type: "mTertiary",
-  property: "mSecondary",
-  id: "mSecondary",
-  jsonKey: "mSecondary",
-  string: "mError",
-  escape: "mTertiary",
-  template: "mStandout",
-  templateDelimiter: "mTertiary",
-  regex: "mError",
-  number: "mStandout",
-  comment: "mOnSurfaceVariant",
-  operator: "mTertiary"
+const schemes = {
+  rich: {
+    groups: [
+      {kinds: ["plain"], roles: ["mOnSurface"]},
+      {kinds: ["comment"], roles: ["mOnSurfaceVariant"]},
+      {kinds: ["keyword"], roles: ["mPrimary", "mSecondary", "mTertiary"]},
+      {kinds: ["type", "operator", "escape", "templateDelimiter"], roles: ["mTertiary", "mPrimary", "mSecondary"]},
+      {kinds: ["property", "id", "jsonKey"], roles: ["mSecondary", "mTertiary", "mPrimary"]},
+      {kinds: ["string", "regex"], roles: ["mError", "mStandout"]},
+      {kinds: ["number", "template"], roles: ["mStandout", "mError"]}
+    ],
+    bold: ["keyword"], slanted: ["comment"]
+  },
+  balanced: {
+    groups: [
+      {kinds: ["plain", "operator", "keyword", "templateDelimiter"], roles: ["mOnSurface"]},
+      {kinds: ["comment"], roles: ["mOnSurfaceVariant"]},
+      {kinds: ["type", "id"], roles: ["mPrimary", "mTertiary", "mSecondary"]},
+      {kinds: ["property", "jsonKey"], roles: ["mTertiary", "mSecondary", "mPrimary"]},
+      {kinds: ["string", "template", "number", "regex", "escape"], roles: ["mStandout", "mSecondary", "mTertiary"]}
+    ],
+    bold: ["keyword", "templateDelimiter", "type", "escape"], slanted: ["comment"]
+  },
+  simple: {
+    groups: [
+      {kinds: ["plain", "property", "id", "jsonKey", "operator", "templateDelimiter", "keyword"], roles: ["mOnSurface"]},
+      {kinds: ["comment"], roles: ["mOnSurfaceVariant"]},
+      {kinds: ["type"], roles: ["mPrimary", "mTertiary", "mSecondary"]},
+      {kinds: ["string", "template", "number", "regex", "escape"], roles: ["mStandout", "mTertiary", "mSecondary"]}
+    ],
+    bold: ["keyword", "escape"], slanted: ["comment"]
+  }
 };
+
+function schemeName(value) {
+  return Object.prototype.hasOwnProperty.call(schemes, value) ? value : "rich";
+}
+
+function schemeStyle(value) {
+  return schemes[schemeName(value)];
+}
 
 function modeFor(path) {
   const extension = /\.(qml|m?js|json)$/i.exec(path)?.[1].toLowerCase();
@@ -46,8 +71,9 @@ function scanLine(text, previous, mode) {
   let canStartExpression = previous?.canStartExpression ?? true;
   let idValue = previous?.idValue ?? false;
   let memberStart = previous?.memberStart ?? false;
+  let bindingPath = previous?.bindingPath ?? "";
   const conditionals = previous ? previous.conditionals.slice() : [];
-  let propertyDeclaration = previous?.propertyDeclaration ?? false;
+  let declaration = previous?.declaration ?? "";
   let qmlImport = false;
   let sawCode = false;
   const tokens = [];
@@ -67,7 +93,13 @@ function scanLine(text, previous, mode) {
     canStartExpression = expression;
     memberStart = member;
     idValue = false;
+    bindingPath = "";
     sawCode = true;
+  }
+
+  function atQmlMember() {
+    return mode === "qml" && top() === "qml" && conditionals[conditionals.length - 1] !== stack.length
+      && (memberStart || !!declaration || !sawCode && !canStartExpression && last !== "." && last !== "?.");
   }
 
   function quoted(kind, quote) {
@@ -144,23 +176,33 @@ function scanLine(text, previous, mode) {
       if (identifier) {
         const qml = mode === "qml";
         const typeName = qml && /^[A-Z]/.test(identifier);
-        const qmlMember = qml && top() === "qml" && (memberStart || propertyDeclaration || !sawCode && !canStartExpression);
+        const qmlMember = atQmlMember();
         const objectMember = mode !== "json" && top() === "object" && memberStart;
-        const colonKind = qmlMember || objectMember ? "property" : "";
+        const colonKind = objectMember ? "property" : "";
         const declaresId = qml && idValue;
-        const idKey = qmlMember && identifier === "id";
         const keyword = mode === "json" ? ["true", "false", "null"].includes(identifier)
           : jsKeywords.has(identifier) || qml && qmlKeywords.has(identifier);
         const knownType = typeName && (qmlImport || last === "property" || last === "as" || last === "<list>");
-        const kind = knownType ? "type" : keyword ? "keyword" : "plain";
+        const modifier = qmlMember && ["default", "readonly", "required"].includes(identifier);
+        const pathName = bindingPath === "dot" || qmlMember && !declaration && !modifier;
+        const idKey = pathName && bindingPath !== "dot" && identifier === "id";
+        const kind = declaration === "name" ? "property" : knownType ? "type" : keyword ? "keyword" : "plain";
         if (qml && identifier === "import" && !sawCode)
           qmlImport = true;
-        const tag = idKey ? "<id-key>" : typeName ? "<type>" : keyword ? identifier : "<identifier>";
-        emit(i + identifier.length, kind, tag, {identifier, colonKind, declaresId, typeName});
+        const tag = typeName ? "<type>" : keyword ? identifier : "<identifier>";
+        const qmlBinding = pathName ? "name" : "";
+        emit(i + identifier.length, kind, tag, {identifier, colonKind, declaresId, typeName, qmlBinding});
         const next = qml && identifier === "list" && last === "property" ? "<property-list>" : tag;
-        if (qml && top() === "qml" && identifier === "property" && qmlMember)
-          propertyDeclaration = true;
-        significant(next, expressionKeywords.has(identifier));
+        if (declaration === "type")
+          declaration = next === "<property-list>" ? "list" : "name";
+        else if (declaration === "list-type")
+          declaration = "list-end";
+        else if (declaration === "name")
+          declaration = "";
+        else if (identifier === "property" && qmlMember)
+          declaration = "type";
+        significant(next, expressionKeywords.has(identifier), modifier);
+        bindingPath = idKey ? "id" : qmlBinding;
         continue;
       }
       const slash = mode !== "json" && ch === "/" && canStartExpression ? matchAt(regexp, text, i) : "";
@@ -177,10 +219,12 @@ function scanLine(text, previous, mode) {
       }
 
       const before = last;
-      let kind = "operator";
+      let kind = "{}()[]".includes(op) ? "plain" : "operator";
       let next = op;
       let expression = ![".", "?.", "++", "--", ")", "]", "}"].includes(op);
       let member = false;
+      let qmlBinding = "";
+      const pathEnd = bindingPath === "name" || bindingPath === "id";
       if (op === "{") {
         const qmlObject = mode === "qml" && before === "<type>";
         const objectLiteral = mode === "json" || canStartExpression && before !== "=>"
@@ -214,24 +258,37 @@ function scanLine(text, previous, mode) {
         qmlImport = false;
       } else if (op === "<" && before === "<property-list>") {
         next = "<list>";
+      } else if (op === "." && pathEnd) {
+        qmlBinding = "dot";
       } else if (op === "?") {
         conditionals.push(stack.length);
       } else if (op === ":") {
         if (conditionals[conditionals.length - 1] === stack.length)
           conditionals.pop();
+        else if (pathEnd)
+          qmlBinding = "colon";
         else if (top() !== "object" && top() !== "qml")
           next = "<statement-colon>";
       }
       while (conditionals.length && conditionals[conditionals.length - 1] > stack.length)
         conditionals.pop();
-      if ([":", ";", "{", "}"].includes(op))
-        propertyDeclaration = false;
-      emit(i + op.length, kind, op);
+      if (op === "<" && declaration === "list")
+        declaration = "list-type";
+      else if (op === ">" && declaration === "list-end")
+        declaration = "name";
+      else if (op === "." && (declaration === "name" || declaration === "list-end"))
+        declaration = declaration === "name" ? "type" : "list-type";
+      else
+        declaration = "";
+      const declaresIdValue = qmlBinding === "colon" && bindingPath === "id";
+      emit(i + op.length, kind, op, {qmlBinding});
       significant(next, expression, member);
-      idValue = op === ":" && before === "<id-key>";
+      idValue = declaresIdValue;
+      if (qmlBinding === "dot")
+        bindingPath = qmlBinding;
     }
   }
-  const state = {stack, blockComment, last, canStartExpression, idValue, memberStart, conditionals, propertyDeclaration};
+  const state = {stack, blockComment, last, canStartExpression, idValue, memberStart, bindingPath, conditionals, declaration};
   return {text, tokens, state, stateKey: JSON.stringify(state)};
 }
 
@@ -291,6 +348,27 @@ function declaredIds(analysis) {
   return ids;
 }
 
+function bindingContinues(analysis, index, path) {
+  if (!path)
+    return false;
+  // Look only at the qualified name's tail. A later edit can change its colon
+  // without re-lexing the unchanged prefix, just as for JS and JSON keys.
+  for (let row = index + 1; row < analysis.rows.length; ++row) {
+    for (const token of analysis.rows[row].tokens) {
+      if (!token.tag)
+        continue;
+      if (path === "dot") {
+        if (token.qmlBinding !== "name")
+          return false;
+      } else if (token.qmlBinding !== "dot") {
+        return token.qmlBinding === "colon";
+      }
+      path = token.qmlBinding;
+    }
+  }
+  return false;
+}
+
 function rowSpans(analysis, index, ids) {
   const row = analysis.rows[index];
   if (!row)
@@ -298,6 +376,7 @@ function rowSpans(analysis, index, ids) {
   // Resolve next-token classifications backwards. A change to the first
   // token of a later line need not invalidate or re-lex any preceding line.
   let next = "";
+  let binding = bindingContinues(analysis, index, row.state.bindingPath);
   const spans = [];
   for (let i = row.tokens.length - 1; i >= 0; --i) {
     const token = row.tokens[i];
@@ -306,23 +385,28 @@ function rowSpans(analysis, index, ids) {
         next = analysis.rows[tail].tokens.find(following => following.tag)?.tag ?? "";
     }
     let kind = token.kind;
-    if (token.colonKind && next === ":")
+    if (token.qmlBinding === "name" && binding)
+      kind = "property";
+    else if (token.colonKind && next === ":")
       kind = token.colonKind;
     else if (token.typeName && next === "{")
       kind = "type";
     else if (kind === "plain" && token.identifier && ids?.has(token.identifier))
       kind = "id";
     spans.push({start: token.start, end: token.end, kind});
-    if (token.tag)
+    if (token.tag) {
       next = token.tag;
+      binding = token.qmlBinding === "colon" || binding && !!token.qmlBinding;
+    }
   }
   return spans.reverse();
 }
 
+function linearize(channel) {
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
 function luminance(ink) {
-  function linearize(channel) {
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  }
   return 0.2126 * linearize(ink.r) + 0.7152 * linearize(ink.g) + 0.0722 * linearize(ink.b);
 }
 
@@ -332,28 +416,94 @@ function contrast(ink, surface) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function contrastingInk(ink, plain, surface) {
-  function channel(start, end, fraction) {
-    return Math.round((start + (end - start) * fraction) * 255) / 255;
-  }
+function oklab(ink) {
+  const [r, g, b] = [ink.r, ink.g, ink.b].map(linearize);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
 
-  for (let step = 0; step < 32; ++step) {
-    const t = step / 32;
-    const mixed = Qt.rgba(channel(ink.r, plain.r, t), channel(ink.g, plain.g, t), channel(ink.b, plain.b, t), 1);
-    if (contrast(mixed, surface) >= 4.5)
-      return mixed;
+function oklabToLinear(lightness, a, b) {
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+}
+
+function inGamut(channels) {
+  return channels.every(channel => channel >= -1e-7 && channel <= 1 + 1e-7);
+}
+
+function srgb(channel) {
+  const linear = Math.min(1, Math.max(0, channel));
+  const gamma = linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055;
+  return Math.round(gamma * 255) / 255;
+}
+
+function withLightness(lightness, a, b) {
+  let channels = oklabToLinear(lightness, a, b);
+  if (!inGamut(channels)) {
+    let low = 0;
+    let high = 1;
+    for (let step = 0; step < 30; ++step) {
+      const mid = (low + high) / 2;
+      if (inGamut(oklabToLinear(lightness, a * mid, b * mid)))
+        low = mid;
+      else
+        high = mid;
+    }
+    channels = oklabToLinear(lightness, a * low, b * low);
+  }
+  return Qt.rgba(...channels.map(srgb), 1);
+}
+
+function readableInk(ink, plain, surface) {
+  if (contrast(ink, surface) >= 4.5)
+    return ink;
+  const [start, a, b] = oklab(ink);
+  const end = oklab(plain)[0];
+  for (let step = 1; step <= 32; ++step) {
+    const adjusted = withLightness(start + (end - start) * step / 32, a, b);
+    if (contrast(adjusted, surface) >= 4.5)
+      return adjusted;
   }
   return plain;
 }
 
-function palette(theme) {
+function distinctInk(inks, placed) {
+  let farthest = inks[0];
+  let distance = -1;
+  for (const ink of inks) {
+    const [l, a, b] = oklab(ink);
+    const nearest = Math.min(...placed.map(([p, q, r]) => Math.hypot(l - p, a - q, b - r)));
+    if (nearest >= 0.08)
+      return ink;
+    if (nearest > distance) {
+      distance = nearest;
+      farthest = ink;
+    }
+  }
+  return farthest;
+}
+
+function palette(theme, scheme) {
   const plain = theme.mOnSurface;
   const surface = theme.mSurface;
   const inks = {mOnSurface: plain};
   const colours = {};
-  for (const [kind, role] of Object.entries(roleForKind)) {
-    inks[role] = inks[role] ?? contrastingInk(theme[role], plain, surface);
-    colours[kind] = inks[role];
+  const placed = [];
+  for (const {kinds, roles} of schemeStyle(scheme).groups) {
+    const options = roles.map(role => inks[role] ?? (inks[role] = readableInk(theme[role], plain, surface)));
+    const ink = options.length === 1 ? options[0] : distinctInk(options, placed);
+    if (!kinds.includes("comment"))
+      placed.push(oklab(ink));
+    for (const kind of kinds)
+      colours[kind] = ink;
   }
   return colours;
 }

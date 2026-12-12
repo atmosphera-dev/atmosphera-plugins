@@ -12,6 +12,7 @@ Flickable {
   objectName: "playgroundCodeViewport"
 
   required property var theme
+  property string colourScheme: "rich"
   required property var documentState
   required property var diagnostic
   property var readPart
@@ -485,6 +486,7 @@ Flickable {
         source: root.source
         mode: root.source?.paintMode ?? ""
         theme: root.theme
+        colourScheme: root.colourScheme
         viewportTop: root.contentY - lane.y - lane.verticalPadding
         viewportHeight: root.height
       }

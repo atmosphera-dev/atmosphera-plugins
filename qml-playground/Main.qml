@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Services.Plugins
 import "editor"
+import "editor/Highlight.js" as Highlight
 
 Item {
   id: root
@@ -13,6 +14,14 @@ Item {
   readonly property PlaygroundWindow editorWindow: editor.item as PlaygroundWindow
   property int catalogRevision: 0
   property var librarySource: null
+  readonly property string colourScheme: Highlight.schemeName(pluginApi.pluginSettings?.codeColourScheme)
+
+  function chooseColourScheme(scheme: string): void {
+    if (root.pluginApi.settingsReady && scheme !== root.colourScheme) {
+      root.pluginApi.pluginSettings.codeColourScheme = scheme;
+      root.pluginApi.saveSettings();
+    }
+  }
 
   Backend {
     id: engine
@@ -25,6 +34,8 @@ Item {
       // Let the window's visibility handler clean up before unloading it.
       onClosed: Qt.callLater(root.discardClosedWindow)
       theme: root.pluginApi.theme
+      colourScheme: root.colourScheme
+      chooseColourScheme: root.chooseColourScheme
       manifest: root.pluginApi.manifest
       tr: (key, args) => {
         const revision = root.pluginApi.translationVersion;

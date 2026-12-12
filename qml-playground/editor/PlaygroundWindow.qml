@@ -14,6 +14,8 @@ FloatingWindow {
   id: root
 
   required property var theme
+  required property string colourScheme
+  required property var chooseColourScheme
   required property var manifest
   required property var tr
   required property var installedPlugins
@@ -609,6 +611,8 @@ FloatingWindow {
       EditorPane {
         id: editorPane
         theme: root.theme
+        colourScheme: root.colourScheme
+        onColourSchemeRequested: scheme => root.chooseColourScheme(scheme)
         tr: root.tr
         hasWorkspacePlugins: root.workspacePlugins.some(row => row.kind !== "file")
         libraryCatalog: root.libraryCatalog
