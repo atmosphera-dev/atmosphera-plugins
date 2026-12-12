@@ -34,8 +34,10 @@ Item {
       workspaceReady: engine.ready
       workspaceKeys: engine.workspaceKeys
       workspacePositions: engine.workspacePositions
+      editorShare: engine.editorShare
       setWorkspaceKeys: keys => engine.setWorkspaceKeys(keys)
       rememberPosition: (id, point, area) => engine.rememberWorkspacePosition(id, point, area)
+      rememberEditorShare: share => engine.rememberEditorShare(share)
       previewEntries: key => engine.previewEntries(key)
       stagePreview: key => engine.stageIslandPreview(key)
       previewCurrent: (key, staged) => engine.previewCurrent(key, staged)

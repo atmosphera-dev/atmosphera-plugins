@@ -5,6 +5,17 @@ import "../editor/WorkspaceState.js" as WorkspaceState
 TestCase {
   name: "PlaygroundWorkspaceState"
 
+  function test_dotPoints() {
+    const points = WorkspaceState.dotPoints(87, 64, 24);
+    compare(points.length, 12);
+    compare(points[0], Qt.point(12, 12));
+    compare(points[points.length - 1], Qt.point(84, 60));
+    verify(points.every(point => point.x >= 0 && point.x < 87 && point.y >= 0 && point.y < 64));
+    compare(WorkspaceState.dotPoints(36, 36, 24), [Qt.point(12, 12)]);
+    compare(WorkspaceState.dotPoints(0, 72, 24), []);
+    compare(WorkspaceState.dotPoints(72, 72, 0), []);
+  }
+
   function test_seatsFollowSelectionNotDraftReadiness() {
     const first = "id:zebra";
     const second = "id:amber";
@@ -37,6 +48,30 @@ TestCase {
     compare(WorkspaceState.positionFromState(null, area), null);
     compare(WorkspaceState.positionFromState({x: "0.25", y: 0.5}, area), null);
     compare(WorkspaceState.positionsToState({[id]: point}, Qt.rect(0, 0, 0, 0)), {});
+  }
+
+  function test_editorWidth() {
+    compare(WorkspaceState.editorWidth(1440, null, 1), 615);
+    compare(WorkspaceState.editorWidth(2560, undefined, 1), 820);
+    compare(WorkspaceState.editorWidth(1000, 0.5, 1), 500);
+    compare(WorkspaceState.editorWidth(1000, 0.1, 1), 360);
+    compare(WorkspaceState.editorWidth(1000, 0.9, 1), 680);
+    compare(WorkspaceState.editorWidth(600, 0.2, 1), 280);
+    compare(WorkspaceState.editorWidth(300, 0.5, 1), 0);
+    compare(WorkspaceState.editorWidth(1440, 0.1, 2), 720);
+    compare(WorkspaceState.editorWidth(1440, 0.9, 2), 800);
+
+    const minimumWindowWidth = 720;
+    const initial = WorkspaceState.editorWidth(minimumWindowWidth, null, 1);
+    compare(initial, 360);
+    compare(WorkspaceState.editorWidth(minimumWindowWidth, (initial + 24) / minimumWindowWidth, 1), 384);
+    compare(WorkspaceState.editorWidth(minimumWindowWidth, (initial - 24) / minimumWindowWidth, 1), 360);
+  }
+
+  function test_reconcilesEditorShare() {
+    compare(WorkspaceState.reconcile({editorShare: 0.42}, []), {keys: [], positions: {}, editorShare: 0.42});
+    for (const editorShare of [null, undefined, 0, 1, -0.1, 2, NaN, Infinity, "0.42"])
+      compare(WorkspaceState.reconcile({editorShare}, []), {keys: [], positions: {}});
   }
 
   function test_prunesRemovedAndInvalidPlacements() {

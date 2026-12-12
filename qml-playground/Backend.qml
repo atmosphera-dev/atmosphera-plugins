@@ -29,6 +29,7 @@ Item {
   property var _workspace: ({keys: [], positions: {}})
   readonly property var workspaceKeys: _workspace.keys
   readonly property var workspacePositions: _workspace.positions
+  readonly property var editorShare: _workspace.editorShare ?? null
   property var _alerts: ({})
   property var _draftAlerts: ({})
   property int _draftConflictSequence: 0
@@ -180,7 +181,7 @@ Item {
   function setWorkspaceKeys(keys) {
     if (!ready)
       return false;
-    const next = WorkspaceState.reconcile({keys, positions: workspacePositions}, _editorKeys());
+    const next = WorkspaceState.reconcile(Object.assign({}, _workspace, {keys}), _editorKeys());
     if (next.keys.length === workspaceKeys.length && next.keys.every((key, index) => key === workspaceKeys[index]))
       return false;
     _workspace = next;
@@ -194,7 +195,19 @@ Item {
     const next = WorkspaceState.prunePositions(WorkspaceState.positionsToState({[id]: point}, workArea), workspaceKeys);
     if (!next[id])
       return;
-    _workspace = {keys: workspaceKeys, positions: Object.assign({}, workspacePositions, next)};
+    _workspace = Object.assign({}, _workspace, {positions: Object.assign({}, workspacePositions, next)});
+    _persist();
+  }
+
+  function rememberEditorShare(share) {
+    if (!ready || share === editorShare || (share !== null && !WorkspaceState.validEditorShare(share)))
+      return;
+    const next = Object.assign({}, _workspace);
+    if (share === null)
+      delete next.editorShare;
+    else
+      next.editorShare = share;
+    _workspace = next;
     _persist();
   }
 

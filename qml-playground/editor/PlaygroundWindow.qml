@@ -6,6 +6,7 @@ import Quickshell
 import "Documents.js" as Documents
 import "Drafts.js" as Drafts
 import "WindowTitle.js" as WindowTitle
+import "WorkspaceState.js" as WorkspaceState
 import "../EditorFiles.js" as EditorFiles
 
 FloatingWindow {
@@ -18,8 +19,10 @@ FloatingWindow {
   required property bool workspaceReady
   required property var workspaceKeys
   required property var workspacePositions
+  required property var editorShare
   required property var setWorkspaceKeys
   required property var rememberPosition
+  required property var rememberEditorShare
   required property var previewEntries
   required property var stagePreview
   required property var previewCurrent
@@ -38,6 +41,7 @@ FloatingWindow {
   required property var conflictActions
   required property var detachedFeedback
   property var workspacePlugins: []
+  property var liveEditorShare: null
   property var fileList: null
   property alias pickerWindow: picker
   readonly property alias previewOwner: workspace
@@ -79,6 +83,12 @@ FloatingWindow {
     visible = !visible;
     if (visible)
       contentItem.Window.window?.requestActivate();
+  }
+
+  function finishEditorResize() {
+    if (liveEditorShare !== null)
+      rememberEditorShare(liveEditorShare);
+    liveEditorShare = null;
   }
 
   function openLibrary() {
@@ -485,9 +495,13 @@ FloatingWindow {
     }
 
     RowLayout {
+      id: panes
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: 0
+      // Only the line's slot consumes space; the input overlaps both panes.
+      readonly property real paneWidth: Math.max(0, width - divider.implicitWidth)
+      readonly property real editorWidth: WorkspaceState.editorWidth(paneWidth, root.liveEditorShare ?? root.editorShare, root.scale)
 
       Workspace {
         id: workspace
@@ -509,10 +523,21 @@ FloatingWindow {
         Layout.fillHeight: true
       }
 
-      Rectangle {
+      PaneDivider {
+        id: divider
+        enabled: root.workspaceReady
         Layout.fillHeight: true
-        Layout.preferredWidth: root.theme.borderS
-        color: root.theme.mOutline
+        z: 1
+        theme: root.theme
+        movementPlane: panes
+        span: panes.paneWidth
+        share: span > 0 ? panes.editorWidth / span : 0
+        minimumX: span - WorkspaceState.editorWidth(span, 1, root.scale)
+        maximumX: span - WorkspaceState.editorWidth(span, 0, root.scale)
+        onMoved: x => { if (span > 0) root.liveEditorShare = (span - x) / span; }
+        onReleased: root.finishEditorResize()
+        onCanceled: root.liveEditorShare = null
+        onResetRequested: root.rememberEditorShare(null)
       }
 
       EditorPane {
@@ -543,7 +568,7 @@ FloatingWindow {
         onNewFileRequested: file => root.changeFiles(file, false)
         onDeleteFileRequested: file => root.changeFiles(file, true)
         Layout.fillHeight: true
-        Layout.preferredWidth: Math.min(820 * root.scale, root.width * 820 / 1920)
+        Layout.preferredWidth: panes.editorWidth
       }
     }
   }
