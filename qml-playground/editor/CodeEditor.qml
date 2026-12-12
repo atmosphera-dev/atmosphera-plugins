@@ -235,7 +235,7 @@ Flickable {
         leaveTimer.start();
       return;
     }
-    if (cardModel)
+    if (cardTarget)
       closeCard(false, Card.closeReasons.otherPart);
     if (!Card.samePart(pendingCard, target) || Card.moved(codeHover.restPosition, position)) {
       pendingCard = target;

@@ -15,12 +15,16 @@ Item {
   Component {
     id: editorFixture
     Editor.CodeEditor {
+      id: editor
+      property bool answerAvailable: true
       width: 580
       height: 320
       theme: EditorTestTheme
       documentState: ({tabs: [fixture.tab], active: fixture.tab.request})
       diagnostic: null
       readPart: (_key, _location, target) => {
+        if (target.path === "answer" && !editor.answerAvailable)
+          return null;
         const value = ({answer: 42, second: 17, third: 3})[target.path];
         return value === undefined ? null : {state: "value", value, part: {declaredType: "int"}};
       }
@@ -165,6 +169,67 @@ Item {
       wait(Card.dwell / 2);
       compare(card.visible, false);
       tryCompare(card, "visible", true);
+      compare(card.model.path, "answer");
+    }
+
+    function test_returnToUnavailablePartReplacesPendingDwell() {
+      const editor = createTemporaryObject(editorFixture, fixture);
+      verify(editor && waitForRendering(editor));
+      const card = findChild(editor, "playgroundValueCard");
+      const answer = partPoint(editor, "answer");
+      const second = partPoint(editor, "second");
+      mouseMove(fixture, 598, 325);
+      mouseMove(editor, answer.x, answer.y);
+      tryCompare(card, "visible", true);
+      compare(card.model.path, "answer");
+
+      editor.answerAvailable = false;
+      ++editor.inspectionRevision;
+      tryCompare(card, "visible", false);
+      compare(editor.cardModel, null);
+      compare(editor.cardTarget.path, "answer");
+
+      const opened = [];
+      editor.cardModelChanged.connect(() => {
+        if (editor.cardModel)
+          opened.push(editor.cardModel.path);
+      });
+      mouseMove(editor, second.x, second.y);
+      compare(editor.pendingCard?.path, "second");
+      mouseMove(editor, answer.x, answer.y);
+      compare(card.visible, false);
+      const pendingAfterReturn = editor.pendingCard?.path;
+      editor.answerAvailable = true;
+      tryCompare(card, "visible", true);
+      compare(opened, ["answer"]);
+      compare(card.model.path, "answer");
+      compare(pendingAfterReturn, "answer");
+    }
+
+    function test_stayingOnUnavailablePartPreservesRefresh() {
+      const editor = createTemporaryObject(editorFixture, fixture);
+      verify(editor && waitForRendering(editor));
+      const card = findChild(editor, "playgroundValueCard");
+      const answer = partPoint(editor, "answer");
+      mouseMove(fixture, 598, 325);
+      mouseMove(editor, answer.x, answer.y);
+      tryCompare(card, "visible", true);
+      compare(card.model.path, "answer");
+
+      editor.answerAvailable = false;
+      ++editor.inspectionRevision;
+      tryCompare(card, "visible", false);
+      compare(editor.cardModel, null);
+      const retained = editor.cardTarget;
+      compare(retained.path, "answer");
+      mouseMove(editor, answer.x + 2, answer.y);
+      verify(editor.cardTarget === retained);
+      compare(editor.pendingCard, null);
+
+      editor.answerAvailable = true;
+      ++editor.inspectionRevision;
+      tryCompare(card, "visible", true);
+      verify(editor.cardTarget === retained);
       compare(card.model.path, "answer");
     }
 
