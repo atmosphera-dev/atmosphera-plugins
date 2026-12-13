@@ -203,7 +203,9 @@ Item {
     }
     _selection = selection;
     _repository = Repository.open(_run, _fs, pluginApi.dataDir);
-    _repository.init().then(() => Promise.all(Object.keys(selection).filter(_eligible).map(key =>
+    _repository.init().then(() => root._repository.sweepStagedRoots().catch(error => {
+      console.warn("QML Playground startup sweep: " + error.message);
+    })).then(() => Promise.all(Object.keys(selection).filter(_eligible).map(key =>
       root._operation(key, repo => root._restore(key, repo), true)))).then(() =>
         FileItems.loadHistoryKeys(root.knownFiles, key => root._repository.forFile(key).head())).then(keys => {
       root._fileHistory = keys;
