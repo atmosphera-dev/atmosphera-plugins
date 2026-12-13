@@ -2118,7 +2118,7 @@
       "author": "Atmosphera",
       "description": "A clock and calendar you can change in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "tags": ["Bar", "Desktop", "Panel", "Development"],
       "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
