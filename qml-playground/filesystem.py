@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -318,6 +319,74 @@ def forget_file_versions(slot):
         sync_dir(slot)
 
 
+def sweep_staged_roots(data, inventory):
+    if not data.is_absolute() or ".." in data.parts:
+        raise ValueError("Expected an absolute Playground data directory")
+    slots = r"[A-Za-z0-9_-]+-[0-9a-f]{6}"
+    number = r"[1-9][0-9]*"
+    records = [record.split("\0") for record in inventory.split("\0\0") if record.startswith("worktree ")]
+    registered = {record[0][9:]: record[1:] for record in records}
+
+    def directories(parent, pattern):
+        try:
+            fd = open_user_parent(parent)
+        except (FileNotFoundError, NotADirectoryError):
+            return
+        try:
+            for name in os.listdir(fd):
+                if re.fullmatch(pattern, name):
+                    try:
+                        mode = os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode
+                    except FileNotFoundError:
+                        continue
+                    if stat.S_ISDIR(mode):
+                        yield fd, name
+        finally:
+            os.close(fd)
+
+    removed = 0
+    for group, slot_pattern, inner, pattern in (("preview", slots, "", "applied-" + number),
+            ("files", r"file:[0-9a-f]{32}", "rev", number)):
+        base = data / group
+        for _, slot in directories(base, slot_pattern):
+            parent = base / slot / inner
+            for fd, name in directories(parent, pattern):
+                if str(parent / name) not in registered:
+                    try:
+                        shutil.rmtree(name, dir_fd=fd)
+                    except FileNotFoundError:
+                        continue
+                    removed += 1
+
+    # Include even missing worktrees, but never send Git a symlink or a path
+    # outside this repository's detached draft-preview namespace.
+    worktrees = []
+    prefix = str(data / "preview") + "/"
+    for path, fields in registered.items():
+        if not path.startswith(prefix) or "detached" not in fields:
+            continue
+        match = re.fullmatch(slots + "/" + number + r"-([0-9a-f]{12})", path[len(prefix):])
+        if not match or not any(field.startswith("HEAD " + match[1]) for field in fields):
+            continue
+        try:
+            fd = open_user_parent(Path(path))
+        except FileNotFoundError:
+            pass
+        except NotADirectoryError:
+            continue
+        else:
+            try:
+                info = os.stat(".git", dir_fd=fd, follow_symlinks=False)
+                if not stat.S_ISREG(info.st_mode):
+                    continue
+            except FileNotFoundError:
+                pass  # Let Git diagnose an incomplete checkout without a backlink.
+            finally:
+                os.close(fd)
+        worktrees.append(path)
+    return removed, worktrees
+
+
 def main(op, folder, rel=""):
     root = Path(folder)
     if op == "mkdir":
@@ -357,6 +426,8 @@ def main(op, folder, rel=""):
         print(json.dumps(inspection_shell(root)))
     elif op == "copy-preview":
         copy_preview(root, Path(rel))
+    elif op == "sweep-staged-roots":
+        print(json.dumps(sweep_staged_roots(root, json.load(sys.stdin))))
     elif op == "remove-preview":
         if root.exists():
             shutil.rmtree(root)

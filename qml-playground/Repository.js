@@ -183,6 +183,21 @@ function open(run, fs, data) {
   const initBare = (dir, branch) => run(["git"].concat(options,
     ["init", "--quiet", "--bare", "--initial-branch=" + branch, "--template=", dir]));
   const init = () => initBare(repository, "unused");
+  const removeWorktree = dir => git(["worktree", "remove", "--force", dir]);
+
+  function sweepStagedRoots() {
+    return git(["worktree", "list", "--porcelain", "-z"])
+      .then(result => fs(["sweep-staged-roots", data], JSON.stringify(result.text)))
+      .then(result => {
+        let [removed, worktrees] = JSON.parse(result.text);
+        return serial(worktrees, path => removeWorktree(path).then(() => { ++removed; }, error => {
+          console.warn("QML Playground startup sweep: " + path + ": " + error.message);
+        })).then(() => {
+          console.info("QML Playground startup sweep: removed " + removed + " staged roots");
+          return removed;
+        });
+      });
+  }
 
   function commitTree(invoke, tree, parent, message) {
     return text(invoke(["commit-tree", tree].concat(parent ? ["-p", parent] : [], ["-m", message])));
@@ -353,7 +368,6 @@ function open(run, fs, data) {
     const revisionList = () => git(["worktree", "list", "--porcelain", "-z"]).then(result =>
       nul(result.text).filter(field => field.startsWith("worktree " + revisions + "/"))
         .map(field => field.slice("worktree ".length)));
-    const removeWorktree = dir => git(["worktree", "remove", "--force", dir]);
     const unmerged = () => work(["diff", "--name-only", "--diff-filter=U", "-z"]).then(result => nul(result.text));
     const head = () => text(work(["rev-parse", "HEAD"]));
     const mergeHead = () => text(work(["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], [1]));
@@ -731,5 +745,5 @@ function open(run, fs, data) {
     };
   }
 
-  return {init, forPlugin, forFile, mergeText};
+  return {init, sweepStagedRoots, forPlugin, forFile, mergeText};
 }
