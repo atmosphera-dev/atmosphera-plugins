@@ -36,10 +36,12 @@ the table in the project test VM with
 The shell repository needs full history and release tags. The generator reads
 Git objects, not checked-out files. It includes Commons and Services singletons
 from the pin and all release tags in its history starting at the plugin's
-`minAtmospheraVersion`. For service effects it follows QML state writes and
-resolvable calls in the pin, including methods on literal objects returned by
-service functions. Opaque native writes use type-qualified entries. This is not
-a general JavaScript side-effect analysis.
+`minAtmospheraVersion`. Named service and returned-object writes are retained
+across that range, even if a newer shell renames a method. The generator follows
+resolvable QML calls and parameter writes in local JavaScript helpers when
+the caller passes owned state. Opaque native writes use type-qualified entries.
+Function receipts indexed by source location describe only the pinned tree.
+This is not a general JavaScript side-effect analysis.
 
 Regenerate the type hints in the project test VM when the Qt, Quickshell or
 shell pin moves. Use clones holding the exact refs in `.github/qt-ref`,
@@ -56,6 +58,11 @@ Ltd., GFDL 1.3 (see GFDL-1.3.txt).
 
 Use **Undo** and **Redo** in the editor toolbar. Each open file keeps its own
 edit history when you switch tabs.
+
+Built-in QML, JavaScript and JSON source colours follow the shell theme. Use the
+toolbar's colour scheme menu to switch between **Rich** (default),
+**Balanced** and **Simple**. The Playground remembers your choice. Other
+files and the conflict editor display plain text.
 
 Hover over an object in QML source to outline its visible instances in the
 preview. When you use the keyboard, the text cursor chooses the object instead.

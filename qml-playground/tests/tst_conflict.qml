@@ -17,6 +17,22 @@ TestCase {
     compare(Drafts.regionSides({text: "unchanged"}), ["text"]);
   }
 
+  function test_partialChoicesRoundTrip() {
+    const file = {parts: [{mine: "original mine\n", incoming: "outside\n"},
+      {text: "between\n"}, {mine: "last mine", incoming: "last outside"}]};
+    const first = Drafts.draft(file);
+    verify(!first.choices.size);
+    Drafts.edit(first, 0, "mine", "edited mine\n");
+    first.choices.set(0, "mine");
+    const choices = JSON.parse(JSON.stringify(Drafts.choices(first)));
+    compare(choices, {selected: [[0, "mine"]], edits: [[0, [["mine", "edited mine\n"]]]]});
+    const reopened = Drafts.draft(Object.assign({}, file, {choices}));
+    compare(Drafts.content(reopened, 0, "mine"), "edited mine\n");
+    compare(Drafts.resolution(reopened), undefined);
+    reopened.choices.set(2, "incoming");
+    compare(Drafts.resolution(reopened), "edited mine\nbetween\nlast outside");
+  }
+
   function test_closeReleasesAllSessionsBeforeDisposal() {
     const sessions = new Map();
     const disposed = [];

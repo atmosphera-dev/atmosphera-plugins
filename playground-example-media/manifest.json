@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Now playing, album art and playback controls.",
   "license": "GPL-3.0",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "tags": [
     "Bar",
     "Desktop",
@@ -12,7 +12,7 @@
     "Development"
   ],
   "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
-  "minAtmospheraVersion": "0.14.1",
+  "minAtmospheraVersion": "0.15.0",
   "metadata": {
     "settingsSchema": {
       "version": 1,

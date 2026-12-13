@@ -1,8 +1,8 @@
 {
   "id": "playground-example-system-monitor",
   "name": "System Monitor",
-  "version": "1.0.1",
-  "minAtmospheraVersion": "0.14.1",
+  "version": "1.0.3",
+  "minAtmospheraVersion": "0.15.0",
   "author": "Atmosphera",
   "license": "GPL-3.0",
   "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",

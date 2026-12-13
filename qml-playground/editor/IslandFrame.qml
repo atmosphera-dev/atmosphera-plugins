@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Services.Plugins
 import "../Preview.js" as Preview
+import "../PreviewInputs.js" as PreviewInputs
 import "WorkspaceState.js" as WorkspaceState
 
 FocusScope {
@@ -15,11 +16,16 @@ FocusScope {
   required property string role
   required property string file
   required property string edge
+  property bool fileItem: false
+  readonly property bool previewSupported: !fileItem || Preview.supportsFilePreview(surface)
   required property rect workArea
   required property Item movementPlane
   required property IslandPlacement placement
+  required property real ringOutset
   property var savedPosition: null
-  property real thickness: 0
+  required property var barMetrics
+  required property var barPlacement
+  readonly property real thickness: barMetrics?.barHeight ?? 0
   readonly property int localIndex: placement?.frames.indexOf(root) ?? -1
   readonly property int localCount: placement?.frames.length ?? 0
   property bool selected: false
@@ -73,6 +79,8 @@ FocusScope {
   }
 
   function statusText() {
+    if (!previewSupported)
+      return tr("editor.preview-needs-newer-shell");
     switch (attempt.status) {
     case "loaded": return "";
     case "static-refusal": return tr(attempt.serving ? "editor.preview-old-unavailable" : "editor.preview-unavailable");
@@ -86,16 +94,20 @@ FocusScope {
   function refuse(generation = 0) {
     // No request with refused bytes. Cancel a not-yet-loaded older attempt
     // before it can promote; release() may then also retire its old content.
-    if (surface.status === "loading")
+    if (fileItem || surface.status === "loading")
       surface.release();
     attempt = {generation, status: "static-refusal", serving: surface.receipt?.servingRevisionId, errors: []};
   }
 
-  function mount(staged, hold) {
+  function mount(staged, hold, settings, translations) {
     const request = Preview.requestFor(staged, hostId);
     attempt = {requestId: request.requestId, viewId: surface.viewId, generation: staged.generation, status: "loading",
       serving: attempt.serving, errors: []};
-    surface.requestRevision(request, hold.retain());
+    if (!fileItem) {
+      surface.settingsSnapshot = settings;
+      surface.translationsSnapshot = translations;
+    }
+    Preview.mountRequest(surface, fileItem, file, request, hold.retain);
   }
 
   function release() {
@@ -136,13 +148,17 @@ FocusScope {
     entryPoint: root.role
     hostId: root.hostId
     surfaceOwner: root.surfaceOwner
+    themePalette: root.theme
+    themeStyleValues: root.theme
     // The editor alone owns input. No requestHooks: facade requests are
     // locally refused, never forwarded to a native presentation service.
     enabled: false
     placement: ({id: root.hostId, edge: root.edge, index: root.localIndex})
-    hostLayout: root.bar ? ({barPosition: root.edge, barHeight: root.thickness,
-      capsuleHeight: root.thickness, barFontSize: root.theme.fontSizeS, availableWidth: root.vertical ? root.workArea.height : root.workArea.width}) : ({})
+    hostLayout: root.bar ? PreviewInputs.laneHostLayout(root.edge, root.barMetrics, root.barPlacement,
+      root.placement, root.workArea, root.theme) : ({})
     context: {
+      if (root.fileItem)
+        return {};
       switch (root.role) {
       case "barWidget": return {widgetId: "plugin:" + root.pluginKey, section: "center",
         sectionWidgetIndex: root.localIndex, sectionWidgetsCount: root.localCount};
@@ -171,6 +187,7 @@ FocusScope {
     anchors.margins: root.theme.marginXS
     text: root.vertical ? root.pluginName : root.stateLabel
     elide: Text.ElideRight
+    wrapMode: root.previewSupported ? Text.NoWrap : Text.WordWrap
     horizontalAlignment: Text.AlignHCenter
     color: root.theme.mOnSurface
     font.pixelSize: root.theme.fontSizeS
@@ -224,7 +241,7 @@ FocusScope {
   Rectangle {
     objectName: "playgroundIslandRing"
     anchors.fill: parent
-    anchors.margins: root.bar ? 0 : -(root.theme.marginXXS + root.theme.borderS)
+    anchors.margins: root.bar ? 0 : -root.ringOutset
     visible: !!root.previewNotice || root.selected || root.activeFocus || input.containsMouse
     color: "transparent"
     radius: root.bar ? root.theme.radiusXS : root.theme.radiusL

@@ -38,9 +38,6 @@ class Widgets:
     def prepare(self, profile, shell, owner):
         from integration import put_json, require
 
-        version = shell / "VERSION"
-        if version.read_text().strip() == "0.14.0":
-            version.write_text("0.14.1\n")
         if self.mode == "playground":
             return
         source = owner.split(":", 1)[0]

@@ -16,7 +16,7 @@ function empty() {
   return {tabs: [], active: null};
 }
 
-function select(state, key, file, plugin, revision, kind = "source") {
+function select(state, key, file, plugin, revision, kind = "source", fileItem = false) {
   const index = state.tabs.findIndex(tab => tab.key === key && tab.file === file && (tab.kind ?? "source") === kind);
   const previous = state.tabs[index];
   if (previous && (!previous.failed || previous.read))
@@ -24,7 +24,7 @@ function select(state, key, file, plugin, revision, kind = "source") {
 
   const request = previous?.request ?? issueTabToken();
   const read = {};
-  const tab = {key, file, plugin, kind, readOnly: kind !== "source", request, read, revision, loading: true};
+  const tab = {key, file, plugin, kind, fileItem, readOnly: kind !== "source", request, read, revision, loading: true};
   const tabs = state.tabs.slice();
   tabs[index === -1 ? tabs.length : index] = tab;
   return {state: {tabs, active: request}, read};
@@ -52,7 +52,8 @@ function settle(state, read, result) {
   if (index === -1)
     return state;
   const tabs = state.tabs.slice();
-  tabs[index] = Object.assign({}, tabs[index], {read: null, loading: false, failed: !result.ok, text: result.ok ? result.value : undefined});
+  tabs[index] = Object.assign({}, tabs[index], {read: null, loading: false, failed: !result.ok,
+    text: result.ok ? result.value : undefined, fileBase: result.fileBase});
   return {tabs, active: state.active};
 }
 
