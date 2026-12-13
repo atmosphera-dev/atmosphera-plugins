@@ -1,9 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
-import "Documents.js" as Documents
 import "SourceMarkers.js" as SourceMarkers
-import "SyntaxHighlighting.js" as SyntaxHighlighting
+import "Highlight.js" as Highlight
 import "CardState.js" as Card
 import "ValuePresentation.js" as Values
 
@@ -13,6 +12,7 @@ Flickable {
   objectName: "playgroundCodeViewport"
 
   required property var theme
+  property string colourScheme: "rich"
   required property var documentState
   required property var diagnostic
   property var readPart
@@ -39,7 +39,9 @@ Flickable {
   readonly property bool canUndo: source?.canUndo ?? false
   readonly property bool canRedo: source?.canRedo ?? false
   readonly property font codeFont: lane.codeFont
-  readonly property var sourceDeclarations: source?.fileName.endsWith(".qml") ? SourceMarkers.objectDeclarations(source.text) : []
+  property var revisionState: SourceMarkers.noteTextRevision(null, "")
+  readonly property int textRevision: revisionState.number
+  readonly property var analysisCache: ({})
   readonly property string highlightLocation: valueCard.hovered && !keyboardCard ? cardTarget?.location ?? "" :
     hoverLocation(codeHover.hovered && codeHover.hoveredSource === source, codeHover.point.position)
   property bool ready: false
@@ -61,6 +63,7 @@ Flickable {
 
   onDocumentStateChanged: if (ready) root.syncSources()
   onSourceChanged: {
+    noteTextRevision(source?.text ?? "");
     codeHover.hoveredSource = null;
     closeCard(false, Card.closeReasons.source);
   }
@@ -86,8 +89,6 @@ Flickable {
         edit.modelText = tab.text;
         continue; // A model echo must not reset native Undo.
       }
-      // Closing a tab or replacing its source bytes retires its highlighter
-      // with its native document. KDE can still have queued block rehighlights.
       root.sources.delete(request);
       edit.parent = null;
       edit.destroy();
@@ -95,7 +96,6 @@ Flickable {
     for (const tab of tabs.values()) {
       if (tab.text === undefined || root.sources.has(tab.request))
         continue;
-      // Supply the initial text before attaching the highlighter.
       root.sources.set(tab.request, sourceEdit.createObject(sourceHost, {request: tab.request, fileName: tab.file,
         modelText: tab.text, text: tab.text, readOnly: !!tab.readOnly}) as SourceEdit);
     }
@@ -118,10 +118,22 @@ Flickable {
     root.source?.forceActiveFocus(Qt.OtherFocusReason);
   }
 
+  function noteTextRevision(text: string): bool {
+    const next = SourceMarkers.noteTextRevision(revisionState, text);
+    if (next === revisionState)
+      return false;
+    revisionState = next;
+    return true;
+  }
+
+  function currentAnalysis(): var {
+    return SourceMarkers.analysisFor(analysisCache, revisionState);
+  }
+
   function publishEdit(edit: SourceEdit) {
-    if (edit === root.source && !edit.readOnly && edit.text !== edit.modelText) {
+    if (edit === root.source && root.noteTextRevision(edit.text) && !edit.readOnly) {
       root.closeCard(true, Card.closeReasons.edit);
-      root.textEdited(edit.request, edit.text);
+      root.textEdited(edit.request, revisionState.text);
     }
   }
 
@@ -190,7 +202,8 @@ Flickable {
 
   function targetAt(offset: int): var {
     const tab = documentState.tabs.find(tab => tab.request === documentState.active);
-    const target = tab && source ? Card.targetAt(source.fileName, source.text, offset) : null;
+    const target = tab && source?.fileName.endsWith(".qml")
+      ? Card.targetAt(source.fileName, revisionState.text, offset, currentAnalysis()) : null;
     return target ? Object.assign({key: tab.key, request: tab.request}, target) : null;
   }
 
@@ -235,10 +248,8 @@ Flickable {
         leaveTimer.start();
       return;
     }
-    if (cardModel || Date.now() - lastClosed < Card.leave) {
-      openCard(target, false);
-      return;
-    }
+    if (cardTarget)
+      closeCard(false, Card.closeReasons.otherPart);
     if (!Card.samePart(pendingCard, target) || Card.moved(codeHover.restPosition, position)) {
       pendingCard = target;
       codeHover.restPosition = position;
@@ -271,7 +282,7 @@ Flickable {
   function pinsSource(target): bool {
     const tab = documentState.tabs.find(tab => tab.request === documentState.active);
     return !!target && !target.removed && !!source && !source.readOnly && tab?.key === target.key &&
-      tab.file === target.file && source.text === target.text;
+      tab.file === target.file && revisionState.text === target.text;
   }
 
   function revealPart(target) {
@@ -327,7 +338,7 @@ Flickable {
     const source = root.source;
     if (!root.visible || !source)
       return false;
-    const offset = Documents.lineOffset(source.text, line);
+    const offset = currentAnalysis().lineOffset(line);
     if (offset < 0)
       return false;
 
@@ -344,7 +355,7 @@ Flickable {
 
   function hoverLocation(hovering: bool, position: point): string {
     const source = root.source;
-    if (!hovering || !root.visible || !source || !root.contains(position) || position.x < root.width - lane.viewportWidth)
+    if (!hovering || !root.visible || !source?.fileName.endsWith(".qml") || !root.contains(position) || position.x < root.width - lane.viewportWidth)
       return "";
 
     const y = source.mapFromItem(root.contentItem, 0, position.y + root.contentY).y;
@@ -352,8 +363,8 @@ Flickable {
       return "";
 
     const offset = source.positionAt(0, y);
-    const line = source.text.slice(0, offset).split(/\r\n|\r|\n/).length;
-    const declaration = SourceMarkers.declarationAt(source.text, line, root.sourceDeclarations);
+    const analysis = currentAnalysis();
+    const declaration = SourceMarkers.declarationAt(revisionState.text, analysis.positionAt(offset).line, analysis.declarations);
     return declaration ? `${source.fileName}:${declaration.line}` : "";
   }
 
@@ -455,7 +466,7 @@ Flickable {
     }
 
     Rectangle {
-      readonly property int offset: root.source ? Documents.lineOffset(root.source.text, root.diagnostic?.line) : -1
+      readonly property int offset: root.source && root.diagnostic ? root.currentAnalysis().lineOffset(root.diagnostic.line) : -1
       readonly property rect lineBox: offset < 0 ? Qt.rect(0, 0, 0, 0) : root.source.positionToRectangle(offset)
       objectName: "playgroundErrorLine"
       visible: offset >= 0
@@ -469,6 +480,16 @@ Flickable {
       id: sourceHost
       width: root.source?.width ?? 0
       height: root.source?.height ?? 0
+
+      CodeColours {
+        anchors.fill: parent
+        source: root.source
+        mode: root.source?.paintMode ?? ""
+        theme: root.theme
+        colourScheme: root.colourScheme
+        viewportTop: root.contentY - lane.y - lane.verticalPadding
+        viewportHeight: root.height
+      }
     }
   }
 
@@ -476,6 +497,7 @@ Flickable {
     required property string request
     required property string fileName
     required property string modelText
+    readonly property string paintMode: Highlight.modeFor(fileName)
   }
 
   Component {
@@ -494,9 +516,13 @@ Flickable {
       textFormat: TextEdit.PlainText
       wrapMode: TextEdit.NoWrap
       font: lane.codeFont
-      color: root.theme.mOnSurface
+      color: paintMode ? "transparent" : root.theme.mOnSurface
       selectionColor: root.theme.mPrimary
       selectedTextColor: root.theme.mOnPrimary
+      cursorDelegate: Rectangle {
+        width: 1
+        color: root.theme.mOnSurface
+      }
       TapHandler {
         onPressedChanged: if (pressed) {
           root.closeCard(true, Card.closeReasons.press);
@@ -517,8 +543,6 @@ Flickable {
         }
       }
       onTextChanged: root.publishEdit(edit)
-      Component.onCompleted: SyntaxHighlighting.attachHighlighter(edit, edit.fileName,
-        Qt.binding(() => root.theme.mSurface))
     }
   }
 }

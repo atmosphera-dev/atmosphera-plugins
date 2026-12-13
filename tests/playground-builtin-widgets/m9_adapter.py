@@ -18,8 +18,7 @@ SETTLED_DOWNLOAD = '''        point = stable_download_point(target, until, name)
 STOCK_FULLSCREEN_SETTINGS = '''    def fullscreen_settings():
         win = until(lambda: next((row["id"] for row in windows("Atmosphera") if row["is_focused"]), None),
                     "no focused Settings window")
-        action("fullscreen-window", win)
-        return win
+        return ensure_settings_fullscreen(win, action, call)
 '''
 
 

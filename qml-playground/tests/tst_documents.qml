@@ -53,6 +53,18 @@ TestCase {
     verify(settled.active === other.state.active);
   }
 
+  function test_externalSourceTabStaysEditable() {
+    const open = state => Documents.select(state, "file:abc", "Gauge.qml", "Gauge.qml", "/home/tester/Code/desk", "source", true);
+    const first = open(Documents.empty());
+    const loaded = Documents.settle(first.state, first.read, {ok: true, value: "original"});
+    const opened = open(loaded).state;
+    const edited = Documents.edit(opened, opened.active, "changed");
+    compare(edited.tabs.length, 1);
+    verify(edited.tabs[0].fileItem);
+    verify(!edited.tabs[0].readOnly);
+    compare(edited.tabs[0].text, "changed");
+  }
+
   function test_refreshRejectsSupersededReads() {
     const opened = Documents.select(Documents.empty(), "clock", "Panel.qml", "Clock", "installed");
     const updated = Documents.refresh(opened.state, () => "updated");

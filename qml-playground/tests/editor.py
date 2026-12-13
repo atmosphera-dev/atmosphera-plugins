@@ -49,6 +49,16 @@ def until(check, what):
     raise AssertionError(what)
 
 
+def ensure_settings_fullscreen(win, action, call):
+    def fullscreen():
+        return call("m9Examples", "settingsFullscreen") == "true"
+
+    if not fullscreen():
+        action("fullscreen-window", win)
+        until(fullscreen, "bar Settings did not go fullscreen")
+    return win
+
+
 def workspace_fixture(folder, manifest, clock):
     entries = manifest["entryPoints"]
     entries["barWidget"] = "EdgePiece.qml"
@@ -464,6 +474,46 @@ def run(args):
             raise
         print(f"NIRI focused window: id={win} size={window['layout']['window_size']}")
 
+    def require_window_size_button(maximized):
+        icon, label = ("copy", "Restore") if maximized else ("square", "Maximize")
+        control = probe_json("editorMaximizeControl")
+        require(control is not None, "Playground has no Maximize/Restore button")
+        require(control["box"] and (control["icon"], control["label"]) == (icon, label),
+                f"expected a visible {label} button with icon {icon}, got {control}")
+
+    def compositor_width(win):
+        return next((row["layout"]["window_size"][0] for row in windows() if row["id"] == win), 0)
+
+    def width_matching(win, predicate):
+        width = compositor_width(win)
+        return width if width > 0 and predicate(width) else None
+
+    def exercise_window_size_button(win):
+        require_window_size_button(True)
+        width = until(lambda: compositor_width(win), "compositor did not commit the opening width")
+        require(call("m9Editor", "clickEditorMaximize") == "true", "Restore could not be clicked")
+        until(lambda: call("m9Editor", "editorMaximized") == "false", "Restore did not un-maximize")
+        restored = until(lambda: width_matching(win, lambda value: value < width),
+                         "compositor did not commit the restored width")
+        require_window_size_button(False)
+        require(call("m9Editor", "clickEditorMaximize") == "true", "Maximize could not be clicked")
+        until(lambda: call("m9Editor", "editorMaximized") == "true", "Maximize did not maximize")
+        until(lambda: width_matching(win, lambda value: value > restored),
+              "compositor did not commit the maximized width again")
+        require_window_size_button(True)
+        print("PASS window: Restore and Maximize each show the correct icon and label and toggle the window")
+
+    def exercise_window_size_fullscreen(win):
+        action("fullscreen-window", win)
+        until(lambda: call("m9Editor", "fullscreen") == "true", "compositor fullscreen did not reach the window")
+        control = probe_json("editorMaximizeControl")
+        require(control is not None and control["box"] is None, "window size button is not hidden in fullscreen")
+        action("fullscreen-window", win)
+        until(lambda: call("m9Editor", "fullscreen") == "false" and call("m9Editor", "editorMaximized") == "true",
+              "leaving fullscreen did not restore maximization")
+        require_window_size_button(True)
+        print("PASS window: fullscreen hides the size button and exiting fullscreen restores it")
+
     def fullscreen_editor():
         require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "editor toggle failed")
         win = until(windows, "no normal Playground toplevel appeared")[0]["id"]
@@ -478,8 +528,7 @@ def run(args):
     def fullscreen_settings():
         win = until(lambda: next((row["id"] for row in windows("Atmosphera") if row["is_focused"]), None),
                     "no focused Settings window")
-        action("fullscreen-window", win)
-        return win
+        return ensure_settings_fullscreen(win, action, call)
 
     def recover_after_join(first_pid, recovery):
         key, file, expected, journal, contents, originals, before = recovery
@@ -493,8 +542,7 @@ def run(args):
             current = until(lambda: probe_json("watchPreview"), "recovered draft did not mount a preview")
             restored = open_draft_source(call, probe_json, key, file, expected)
             require(not restored["readOnly"] and journal.read_bytes() == contents, "restart changed the durable draft")
-            require(serving_panel_source(current) == expected,
-                    "recovered preview came from stale text")
+            check_serving_panel(call, current, file, expected, "recovered preview came from stale text")
             require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
                     and not probe_json("livePreview")["native"], "restart published the draft or changed installed bytes")
             capture("draft-recovered", win)
@@ -516,6 +564,12 @@ def run(args):
         if args.picker_previews:
             fullscreen_editor()
             check_picker_previews(call, probe_json, log, profile, owner)
+        elif args.case == "window-controls":
+            require(ipc("call", "plugin:qml-playground", "toggle").returncode == 0, "could not open the editor")
+            native = until(windows, "no Playground toplevel appeared")
+            require(len(native) == 1 and call("m9Editor", "editorMaximized") == "true", "editor did not open maximized")
+            exercise_window_size_button(native[0]["id"])
+            exercise_window_size_fullscreen(native[0]["id"])
         elif args.case == "examples":
             missing_examples, installed = (example_seed if args.example_seed else
                                           examples.check_catalog(profile, owner, args.catalog, args.example, call, until,
@@ -554,6 +608,10 @@ def run(args):
                         examples.check_apply(profile, installed, call, until,
                             lambda key, file, text: exact_draft_source(probe_json, key, file, text),
                             click_fixture_point, fixture_input, lambda: action("focus-window", win))
+        elif args.case == "divider-readiness":
+            win = fullscreen_editor()
+            wait_fullscreen_focus(win)
+            check_divider_readiness(call, probe_json, profile / "state" / "plugins" / owner / "state.json")
         elif args.case == "drawer-dismissal":
             win = fullscreen_editor()
             wait_fullscreen_focus(win)
@@ -592,6 +650,9 @@ def run(args):
             require(result.returncode == 0, result.stderr)
             first = until(windows, "no normal Playground toplevel appeared")
             require(len(first) == 1 and call("m9Editor", "fullscreen") == "false", "expected one normal window")
+            if args.expect == "green":
+                require(call("m9Editor", "editorMaximized") == "true", "Playground did not request maximized on first show")
+                print("PASS window: first show requests maximized, not fullscreen")
             win = first[0]["id"]
             before = installed_state(profile)
             normal = geometry("normal")
@@ -599,7 +660,11 @@ def run(args):
             action("fullscreen-window", win)
             until(lambda: call("m9Editor", "fullscreen") == "true", "compositor fullscreen did not reach the window")
             require([row["id"] for row in windows()] == [win], "fullscreen created a second window")
-            full = geometry("fullscreen", lambda boxes: boxes["TitleBand"][2] > normal["TitleBand"][2])
+            if args.expect == "green":
+                wait_fullscreen_focus(win)
+                full = geometry("fullscreen")
+            else:
+                full = geometry("fullscreen", lambda boxes: boxes["TitleBand"][2] > normal["TitleBand"][2])
             capture("window-fullscreen", win)
             action("fullscreen-window", win)
             until(lambda: call("m9Editor", "fullscreen") == "false", "did not return to normal")
@@ -752,7 +817,7 @@ def run(args):
         return
     if args.case == "syntax":
         require("org.kde.syntaxhighlighting" not in log.read_text(), "optional import leaked into shell diagnostics")
-        check_syntax_colors(args.syntax_plain, json.loads((profile / "syntax.json").read_text()))
+        check_syntax_colors(args.syntax_reference, json.loads((profile / "syntax.json").read_text()))
     if recovery:
         recover_after_join(first_pid, recovery)
     if args.case in ("files", "apply") and args.expect == "green" and not args.files_raw:
@@ -799,6 +864,33 @@ def click_fixture_point(point):
     fixture_input("move", *point)
     fixture_input("button", "down")
     fixture_input("button", "up")
+
+
+def check_divider_readiness(call, probe_json, state_path):
+    # Hold the same backend ready flag the window sees during async startup.
+    call("m9Editor", "setDividerFixtureReady", "false")
+    try:
+        before = probe_json("dividerState")
+        require(not before["ready"] and before["hit"] and before["live"] is None,
+                f"divider fixture did not reach the unready state: {before}")
+        saved_before = state_path.read_bytes() if state_path.exists() else None
+        hit_x, hit_y, hit_w, hit_h = before["hit"]
+        x, y = round(hit_x + hit_w / 2), round(hit_y + hit_h / 2)
+        fixture_input("move", x, y)
+        fixture_input("button", "down")
+        try:
+            fixture_input("move", x - 20, y)
+            fixture_input("move", x - 80, y)
+            during = probe_json("dividerState")
+        finally:
+            fixture_input("button", "up")
+        after = probe_json("dividerState")
+        saved_after = state_path.read_bytes() if state_path.exists() else None
+        require(before == during == after and saved_before == saved_after,
+                f"unready drag altered the rendered or saved split: {before}, {during}, {after}")
+    finally:
+        call("m9Editor", "setDividerFixtureReady", "true")
+    print("PASS divider readiness: unready pointer drag did not change the visible split or write state")
 
 
 def check_drawer_dismissal(call, probe_json, profile, owner):
@@ -1570,16 +1662,11 @@ def open_draft_source(call, probe_json, key, file, text):
     return until(lambda: exact_draft_source(probe_json, key, file, text), "draft did not render the exact island source")
 
 
-def serving_panel_source(current):
-    staged = Path(unquote(urlsplit(current["source"]).path)).read_text()
-    # The fixed synthetic panel has exactly these three declarations. Strip
-    # only their expected instrumentation, not arbitrary differences.
-    for declaration, line in (("Rectangle", 3), ("Text", 10), ("FileView", 12)):
-        prefix = f'{declaration} {{'
-        marker = f' property string __pgLoc: "SpecialPanel.qml:{line}";'
-        require(staged.count(prefix + marker) == 1, f"missing staged marker: {declaration} at {line}")
-        staged = staged.replace(prefix + marker, prefix, 1)
-    return staged
+def check_serving_panel(call, current, file, draft, message):
+    marked = call("m9Editor", "markedDraft", file, draft)
+    require(marked is not None, "preview marking probe did not return source")
+    staged = Path(unquote(urlsplit(current["source"]).path)).read_bytes()
+    require(staged == json.loads(marked).encode("utf-8"), message)
 
 
 def check_draft_input(args, call, probe_json, profile, owner, win, capture, observe_promotion, before):
@@ -1622,8 +1709,7 @@ def check_draft_input(args, call, probe_json, profile, owner, win, capture, obse
 
     contents = until(saved, "no durable journal with the exact edited text")
     current = observe_promotion("draft edit")
-    require(serving_panel_source(current) == edited,
-            "serving preview came from stale text")
+    check_serving_panel(call, current, file, edited, "serving preview came from stale text")
     require(installed_state(profile) == before and all(path.read_bytes() == body for path, body in originals.items())
             and not probe_json("livePreview")["native"], "typing changed native selection or installed files")
     print("PASS draft edit: real source input, exact durable journal and serving revision; native unchanged")
@@ -1941,20 +2027,17 @@ def check_syntax(call, probe_json, win, capture, profile, owner):
     print("PASS syntax editing: native edit and undo, gutter and installed source unchanged")
 
 
-def check_syntax_colors(plain_path, result):
+def check_syntax_colors(reference_path, result):
     def separated(first, second):
         return max(abs(a - b) for a, b in zip(first, second)) > 20
 
-    if plain_path is None:
-        require(not separated(*result["colors"]), f"plain editor has unlike token colors: {result}")
-        return
-    plain = json.loads(plain_path.read_text())
-    require(plain["tokens"] == result["tokens"] and plain["boxes"] == result["boxes"],
-            f"paired capture moved editor geometry: plain={plain}, present={result}")
     colors = result["colors"]
-    require(separated(*colors) and all(separated(color, other) for color, other in zip(colors, plain["colors"])),
-            f"M9_SYNTAX_COLORS_MISSING: keyword and string did not acquire separate glyph colors: plain={plain['colors']}, present={colors}")
-    print(f"PASS syntax colors: keyword and string differ from plain at unchanged geometry: {colors}")
+    require(separated(*colors), f"M9_SYNTAX_COLORS_MISSING: keyword and string have similar ink: {colors}")
+    print(f"PASS built-in syntax colors: keyword and string differ: {colors}")
+    if reference_path is not None:
+        reference = json.loads(reference_path.read_text())
+        require(reference == result, f"mask changed rendered ink or geometry: unmasked={reference}, masked={result}")
+        print("PASS masked syntax colors: same ink and geometry with the KDE module hidden")
 
 
 def require_separate_clock_profiles(parser, args):
@@ -1974,7 +2057,7 @@ def build_parser():
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--guest-uuid", required=True)
-    parser.add_argument("--case", choices=("window", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples"), default="window")
+    parser.add_argument("--case", choices=("window", "window-controls", "preview", "live-preview", "code-tabs", "files", "drafts", "apply", "workspace", "focus", "drawer-dismissal", "syntax", "examples", "divider-readiness"), default="window")
     parser.add_argument("--example", choices=("clock", "weather", "both"), default="both")
     parser.add_argument("--example-record", action="store_true", help="record the running example panels as catalog assets")
     parser.add_argument("--example-seed", action="store_true", help="fixture-install examples without exercising Settings")
@@ -1992,7 +2075,7 @@ def build_parser():
     parser.add_argument("--files-raw", action="store_true", help="measure Files/Apply visuals but gate only existing functional behavior")
     parser.add_argument("--diagnostic-input", choices=("both", "keyboard", "pointer"), default="both",
                         help="isolate cross-file diagnostics input without skipping the same-file pointer check")
-    parser.add_argument("--syntax-plain", type=Path, help="syntax.json from the module-absent run")
+    parser.add_argument("--syntax-reference", type=Path, help="syntax.json from the unmasked built-in renderer run")
     parser.add_argument("--syntax-mask", type=Path, help="empty guest workspace directory to mask the optional QML module")
     return parser
 
@@ -2001,6 +2084,8 @@ def main():
     parser = build_parser()
     args = parser.parse_args()
     require_separate_clock_profiles(parser, args)
+    if args.case == "window-controls" and args.expect != "green":
+        parser.error("--case window-controls requires --expect green")
     if args.clock_geometry and (args.case != "examples" or args.example != "clock" or args.example_record):
         parser.error("--clock-geometry requires an examples run with Clock and no --example-record")
     if args.clock_highlight and (args.case != "examples" or args.example != "clock" or args.example_record):
@@ -2017,6 +2102,8 @@ def main():
         parser.error("warning and diagnostics checks require an examples run with Weather and no --example-record")
     if args.case == "syntax" and (not args.capture or args.expect != "green"):
         parser.error("--case syntax requires --capture and --expect green")
+    if args.syntax_reference is not None and (args.case != "syntax" or args.syntax_mask is None):
+        parser.error("--syntax-reference requires a masked syntax run")
     if args.expect == "no-library" and args.case != "window":
         parser.error("no-library requires --case window")
     if (args.expect == "no-files" and args.case != "files") or (args.case == "files" and args.expect not in ("no-files", "green")):
@@ -2030,8 +2117,9 @@ def main():
     require(args.output.is_relative_to(ROOT / "runs"), "output must be in the guest runs directory")
     if args.syntax_mask is not None:
         args.syntax_mask = args.syntax_mask.resolve(strict=True)
-        require((args.case == "syntax" or (args.case == "examples" and args.example_diagnostics))
-                and args.syntax_plain is None and args.syntax_mask.is_relative_to(ROOT / "tmp")
+        require((args.case == "syntax" or (args.case == "examples" and (args.example_diagnostics or
+                (args.example == "clock" and args.example_seed and args.expect == "green"))))
+                and args.syntax_mask.is_relative_to(ROOT / "tmp")
                 and args.syntax_mask.is_dir() and not any(args.syntax_mask.iterdir()), "invalid syntax module mask")
     args.output.mkdir(mode=0o700)
     run(args)

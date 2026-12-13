@@ -1,11 +1,6 @@
   IpcHandler {
     target: "cohortBar"
 
-    function settingsFullscreen(): bool {
-      const content = examplesFixture.settingsContent();
-      return content?.width === 1920 && content?.height === 1080;
-    }
-
     function barControl(widget: string, query: string, name: string): string {
       const win = SettingsPanelService.settingsWindow;
       const content = win?.visible ? win.contentItem : null;

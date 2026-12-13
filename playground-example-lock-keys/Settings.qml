@@ -12,19 +12,22 @@ ColumnLayout {
 
 
   required property var pluginApi
-  readonly property var widgetData: pluginApi.pluginSettings ?? ({})
   readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
 
   // Local state
-  property bool valueShowCapsLock: widgetData.showCapsLock !== undefined ? widgetData.showCapsLock : widgetMetadata.showCapsLock
-  property bool valueShowNumLock: widgetData.showNumLock !== undefined ? widgetData.showNumLock : widgetMetadata.showNumLock
-  property bool valueShowScrollLock: widgetData.showScrollLock !== undefined ? widgetData.showScrollLock : widgetMetadata.showScrollLock
+  property bool valueShowCapsLock: settingValue("showCapsLock")
+  property bool valueShowNumLock: settingValue("showNumLock")
+  property bool valueShowScrollLock: settingValue("showScrollLock")
 
-  property string capsIcon: widgetData.capsLockIcon !== undefined ? widgetData.capsLockIcon : widgetMetadata.capsLockIcon
-  property string numIcon: widgetData.numLockIcon !== undefined ? widgetData.numLockIcon : widgetMetadata.numLockIcon
-  property string scrollIcon: widgetData.scrollLockIcon !== undefined ? widgetData.scrollLockIcon : widgetMetadata.scrollLockIcon
+  property string capsIcon: settingValue("capsLockIcon")
+  property string numIcon: settingValue("numLockIcon")
+  property string scrollIcon: settingValue("scrollLockIcon")
 
-  property bool valueHideWhenOff: widgetData.hideWhenOff !== undefined ? widgetData.hideWhenOff : (widgetMetadata.hideWhenOff !== undefined ? widgetMetadata.hideWhenOff : false)
+  property bool valueHideWhenOff: settingValue("hideWhenOff") ?? false
+
+  function settingValue(key) {
+    return pluginApi.field(key)?.value ?? widgetMetadata[key];
+  }
 
   function saveSettings(fields) {
     for (const key of Object.keys(fields ?? {}))

@@ -4,7 +4,8 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from generate_service_effects import function_receipts, include_singleton_inventory, service_effects, source_paths, supported_release_refs
+from generate_service_effects import effect_tables, function_receipts, include_singleton_inventory, service_effects, source_paths, supported_release_refs
+from preview_admission import shell_mutator
 
 
 class FunctionReceiptTests(unittest.TestCase):
@@ -27,6 +28,57 @@ Item {
 
 
 class ServiceEffectsTests(unittest.TestCase):
+    def test_generated_wallpaper_service_classifies_supported_writes(self):
+        module, service = "qs.Services.UI", "WallpaperService"
+        self.assertTrue(shell_mutator(module, service, ["translateModels"]))
+        self.assertTrue(shell_mutator(module, service, ["relabelModels"]))
+        self.assertFalse(shell_mutator(module, service, ["wallpaperSnapshot"]))
+
+    def test_script_parameter_writes_follow_owned_arguments_not_local_copies(self):
+        sources = {
+            "Services/Test/Example.qml": '''pragma Singleton
+import QtQuick
+import "../../Helpers/Model.js" as Model
+Item {
+    property var rows: []
+    function refresh() { Model.forward("name", rows); }
+    function snapshot() { return Model.copy(rows); }
+    function scratch() { const local = []; Model.forward("name", local); }
+    function shadow() { const Model = { forward: function() {} }; Model.forward("name", rows); }
+}''',
+            "Helpers/Model.js": '''.pragma library
+.import "Write.js" as Write
+function forward(label, rows) { Write.update(rows, label); }
+function copy(rows) { const result = {}; result.length = rows.length; return result; }
+''',
+            "Helpers/Write.js": '''.pragma library
+function update(rows, label) { const model = rows; model.setProperty(0, "name", label); }
+''',
+        }
+        self.assertEqual(service_effects(sources), {"qs.Services.Test": {"Example": ["refresh"]}})
+
+    def test_supported_releases_retain_service_and_returned_writes(self):
+        path = "Services/Test/Example.qml"
+        pin = {path: '''pragma Singleton
+import QtQuick
+Item {
+    property int count: 0
+    function current() { count++; }
+    function read() { return count; }
+}'''}
+        floor = {path: '''pragma Singleton
+import QtQuick
+Item {
+    id: root
+    property int count: 0
+    function retired() { count++; }
+    function read() { return count; }
+    function editor() { return { save: function() { root.count++; } }; }
+}'''}
+        services, returned = effect_tables(pin, supported_sources=(floor,))
+        self.assertEqual(services, {"qs.Services.Test": {"Example": ["current", "retired"]}})
+        self.assertEqual(returned, {"qs.Services.Test": {"Example": {"editor": ["save"]}}})
+
     def test_inventory_unions_supported_sources_without_replacing_effects(self):
         pure_singleton = "pragma Singleton\nimport QtQuick\nQtObject { function read() { return 1; } }"
         pin = {
@@ -76,7 +128,6 @@ Item {
     function harmless() { viewer().submit(); }
 }'''}
         self.assertEqual(service_effects(sources), {"qs.Services.Test": {"Example": ["run"]}})
-        from generate_service_effects import effect_tables
         self.assertEqual(effect_tables(sources)[1], {"qs.Services.Test": {"Example": {"editor": ["submit"]}}})
 
     def test_state_local_values_and_receiver_specific_call_cycles(self):

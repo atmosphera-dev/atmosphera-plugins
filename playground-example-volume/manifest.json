@@ -4,7 +4,7 @@
   "author": "Atmosphera",
   "description": "Output volume, mute and the Audio mixer.",
   "license": "GPL-3.0",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "tags": [
     "Bar",
     "Panel",

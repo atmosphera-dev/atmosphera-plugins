@@ -7,12 +7,15 @@ Item {
   id: viewport
   width: 400
   height: 260
+  readonly property rect firstSeat: placement.rectFor(0)
 
   Editor.IslandPlacement {
     id: placement
     edge: ""
     orderedFrames: []
     spacing: 6
+    canvasMargin: 6
+    ringOutset: 4
   }
 
   TestCase {
@@ -22,7 +25,8 @@ Item {
     function test_seats_data() {
       return [
         {tag: "empty", sizes: []},
-        {tag: "one", sizes: [[120, 70]]},
+        {tag: "first-seat", sizes: [[120, 70]]},
+        {tag: "right-and-bottom", sizes: [[180, 240], [194, 240]]},
         {tag: "one-row", sizes: [[125, 45], [65, 80], [80, 55], [90, 70]]},
         {tag: "wrapped", sizes: [[220, 90], [80, 65], [165, 70], [110, 60]]},
         {tag: "viewport-overflow", sizes: [[400, 260], [400, 260], [90, 35]]}
@@ -48,9 +52,15 @@ Item {
         }
       }
       if (data.tag === "one-row")
-        compare(rects[3].y, rects[0].y, "all four seats use the width of the viewport");
+        compare(rects[3].y, rects[0].y, "all four seats fit on one row with clearance");
       if (data.tag === "wrapped")
         verify(rects[2].y > rects[0].y, "the third island wraps to the next row");
+      if (data.tag === "first-seat")
+        tryCompare(viewport, "firstSeat", Qt.rect(10, 95, 120, 70));
+      if (data.tag === "right-and-bottom")
+        compare(rects[1], Qt.rect(196, 10, 194, 240));
+      if (data.tag === "viewport-overflow")
+        compare(rects, [Qt.rect(0, 0, 400, 260), Qt.rect(0, 266, 400, 260), Qt.rect(0, 532, 90, 35)]);
     }
   }
 }

@@ -9,6 +9,7 @@ Button {
   required property var theme
   property string iconName: ""
   property string iconLabel: ""
+  property string tooltipText: iconLabel
   property bool emphasized: false
   property bool leading: false
   property bool compact: false
@@ -29,8 +30,8 @@ Button {
   focusPolicy: Qt.TabFocus
   opacity: enabled ? 1 : 0.4
   Accessible.name: iconLabel || text
-  ToolTip.text: iconLabel
-  ToolTip.visible: !!iconLabel && hovered
+  ToolTip.text: tooltipText
+  ToolTip.visible: !!tooltipText && hovered
 
   contentItem: Item {
     implicitWidth: label.implicitWidth

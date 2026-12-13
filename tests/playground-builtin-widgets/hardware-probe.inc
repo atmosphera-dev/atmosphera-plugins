@@ -2,6 +2,23 @@
     id: hardwareFixture
     property int batteryClicks: 0
     property var batteryArea: null
+    property var lockPopup: null
+    property var lockCompletion: null
+    readonly property var lockFields: ({showCapsLock: "valueShowCapsLock", showNumLock: "valueShowNumLock",
+      showScrollLock: "valueShowScrollLock", capsLockIcon: "capsIcon", numLockIcon: "numIcon",
+      scrollLockIcon: "scrollIcon", hideWhenOff: "valueHideWhenOff"})
+    property Connections lockObserver: Connections {
+      target: hardwareFixture.lockPopup
+      function onSettingsCompleted(result) {
+        hardwareFixture.lockCompletion = [result.status, result.refreshState];
+      }
+    }
+
+    function point(item) {
+      if (!item?.visible || item.width <= 0 || item.height <= 0) return null;
+      const center = item.mapToGlobal(item.width / 2, item.height / 2);
+      return [Math.round(center.x), Math.round(center.y)];
+    }
 
     function bar(identifier, section) {
       return BarService.getWidgetWithMetadata(identifier, Quickshell.screens[0]?.name, section)?.instance;
@@ -111,6 +128,53 @@
     function closePlacedPanel(identifier: string): bool {
       const panel = hardwareFixture.placedPanel(identifier);
       return !!panel && panel.currentPluginApi.closePanel(Quickshell.screens[0]);
+    }
+
+    function openLockSettings(key: string): string {
+      const settings = examplesFixture.settingsContent();
+      if (!settings) return "no Settings content";
+      const section = examplesFixture.find(settings, item => item.visible && item.sectionId === "right" && item.availableWidgets);
+      if (!section) return "no visible right section";
+      const popup = examplesFixture.find(settings, item => item.visible && !!item.fixtureLockPopup)?.fixtureLockPopup;
+      if (!popup) return "no fixture popup";
+      if (popup.visible) return "popup already visible";
+      const index = section.widgetModel.findIndex(row => row.id === "plugin:" + key);
+      if (index < 0) return "no widget in " + JSON.stringify(section.widgetModel.map(row => row.id));
+      hardwareFixture.lockPopup = popup;
+      hardwareFixture.lockCompletion = null;
+      section.openWidgetSettings(index, section.widgetModel[index]);
+      return "opened";
+    }
+
+    function lockSettings(): string {
+      const popup = hardwareFixture.lockPopup;
+      const page = popup?.visible ? popup.settingsPage : null;
+      const values = {};
+      const fields = {};
+      const applied = {};
+      const toggle = examplesFixture.find(page, item => item.label === HardwareCommons.I18n.tr("bar.lock-keys.hide-when-off-label") &&
+        typeof item.toggled === "function");
+      // NToggle's switch MouseArea is directly in the switch rectangle, unlike the label's nested indicator.
+      const switchArea = examplesFixture.find(toggle, item => item instanceof MouseArea && item.parent?.parent === toggle &&
+        item.visible && item.enabled);
+      for (const [key, pageProperty] of Object.entries(hardwareFixture.lockFields)) {
+        values[key] = page?.[pageProperty];
+        fields[key] = page?.pluginApi.field(key)?.value;
+        applied[key] = popup?.currentInstanceApi?.pluginSettings?.[key];
+      }
+      return JSON.stringify(popup ? {visible: popup.visible, opened: popup.opened, busy: popup.busy, discardPending: popup.discardPending,
+        page: page ? values : null, fields, applied, toggle: hardwareFixture.point(switchArea),
+        toggleHovered: switchArea?.containsMouse ?? false,
+        completion: hardwareFixture.lockCompletion} : null);
+    }
+
+    function lockButton(name: string): string {
+      const popup = hardwareFixture.lockPopup;
+      const label = HardwareCommons.I18n.tr("common." + name);
+      const target = name === "discard" ? popup?.parent : popup?.contentItem;
+      const button = examplesFixture.find(target, item => item.visible && item.enabled &&
+        item.text === label && typeof item.clicked === "function");
+      return JSON.stringify(popup?.visible ? hardwareFixture.point(button) : null);
     }
 
     function sampling(): string {

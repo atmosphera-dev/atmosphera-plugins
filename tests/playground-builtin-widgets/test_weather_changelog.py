@@ -1,11 +1,15 @@
+import contextlib
+import io
 import json
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qml-playground" / "tests"))
-from weather_changelog import BAR_EDGES, WeatherChangelog, rendered_bar_previews, settled_islands
+from weather_changelog import BAR_EDGES, WeatherChangelog, place_bar, rendered_bar_previews, settled_islands
+import editor
+import verify
 
 
 class SampleWeatherClick(unittest.TestCase):
@@ -28,6 +32,18 @@ class SampleWeatherClick(unittest.TestCase):
 
 
 class NativePanelInstances(unittest.TestCase):
+    def test_closing_and_missing_receipt_do_not_prove_unmount(self):
+        call = Mock(side_effect=("true", None, "false"))
+
+        def wait(check, _):
+            self.assertFalse(check())
+            self.assertFalse(check())
+            self.assertTrue(check())
+
+        with patch("weather_changelog.until", side_effect=wait):
+            WeatherChangelog("native", False).wait_for_panel_unmount(call, "source:forecast", "Forecast")
+        self.assertEqual(call.call_args.args, ("cohortWeatherChangelog", "panelMounted", "source:forecast"))
+
     def test_forecast_uses_mounted_desktop_id_and_changelog_gets_unplaced_id(self):
         suite = WeatherChangelog("cold", False)
         forecast, changelog = "source:forecast", "source:changelog"
@@ -52,6 +68,8 @@ class NativePanelInstances(unittest.TestCase):
                 return json.dumps(rows)
             if method == "presentation":
                 return '{"texts":["23"]}' if args[0] in opened else "null"
+            if method == "panelMounted":
+                return "true" if args[0] in opened else "false"
             return {"captureNative": "true", "captureStatus": "saved", "dismissPoint": "[1, 2]"}[method]
 
         with patch("weather_changelog.until", side_effect=lambda check, _: check()), \
@@ -68,6 +86,9 @@ class NativePanelInstances(unittest.TestCase):
 
 
 class SettledPreviews(unittest.TestCase):
+    def test_missing_bar_sample_can_be_polled(self):
+        self.assertFalse(rendered_bar_previews(None, "Fixture Alpha"))
+
     def test_current_terminal_attempt_is_required_not_old_serving_content(self):
         expected = {("forecast", "panel", ""): "loaded", ("changelog", "panel", ""): "static-refusal"}
         generations = {"forecast": 2, "changelog": 1}
@@ -100,3 +121,59 @@ class SettledPreviews(unittest.TestCase):
         self.assertFalse(rendered_bar_previews({**active, "left": {**active["left"], "names": []}}, title))
         self.assertFalse(rendered_bar_previews({**active, "top": {**active["top"], "opacity": 0}}, title))
         self.assertFalse(rendered_bar_previews({**spacer, "left": {**spacer["left"], "size": [20, 32]}}))
+
+
+class SettingsCapture(unittest.TestCase):
+    def test_each_placement_captures_separate_before_and_after_files(self):
+        captures = Mock()
+        call = Mock()
+        call.side_effect = lambda _, method, *args: "[1, 2]" if method == "barControl" else "false"
+        previous = ()
+        with patch("weather_changelog.until", side_effect=lambda check, _: check()), \
+                patch("weather_changelog.fixture_input"), patch("weather_changelog.put_json"):
+            for query in ("weather", "active", "spacer"):
+                key = "source:" + query
+                placement = (*previous, "plugin:" + key)
+                payload = json.dumps({"widgets": {"right": [{"id": widget} for widget in placement]}})
+                with patch.object(Path, "read_text", return_value=payload):
+                    place_bar(Path("fixture"), key, query, call, lambda: 7, captures, previous)
+                previous = placement
+        self.assertEqual([entry.args for entry in captures.call_args_list], [
+            (f"settings-bar-{stage}-{query}", 7, "Atmosphera")
+            for query in ("weather", "active", "spacer") for stage in ("widgets", "placement")
+        ])
+
+    def test_already_fullscreen_does_not_toggle(self):
+        action = Mock()
+        self.assertEqual(editor.ensure_settings_fullscreen(7, action, lambda *_: "true"), 7)
+        action.assert_not_called()
+
+    def test_waits_for_resize_after_one_toggle(self):
+        events = []
+        samples = iter(("false", "false", "true"))
+
+        def read(*_):
+            events.append("read")
+            return next(samples)
+
+        def wait(check, _):
+            self.assertFalse(check())
+            self.assertTrue(check())
+
+        with patch("editor.until", side_effect=wait):
+            self.assertEqual(editor.ensure_settings_fullscreen(7, lambda *args: events.append(args), read), 7)
+        self.assertEqual(events, ["read", ("fullscreen-window", 7), "read", "read"])
+
+
+class ApplyMode(unittest.TestCase):
+    def test_apply_requires_playground(self):
+        flags = ["--shell", "shell", "--catalog", "catalog", "--output", "out", "--guest-uuid", "guest",
+                 "--cohort", "weather-changelog", "--check-apply", "--mode"]
+        for mode in ("cold", "native"):
+            with self.subTest(mode=mode), contextlib.redirect_stderr(io.StringIO()) as stderr:
+                with self.assertRaises(SystemExit) as raised:
+                    verify.parse_args([*flags, mode])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("--check-apply requires --mode playground", stderr.getvalue())
+        _, args = verify.parse_args([*flags, "playground"])
+        self.assertTrue(args.check_apply)
