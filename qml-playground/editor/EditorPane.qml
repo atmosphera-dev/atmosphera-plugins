@@ -31,6 +31,8 @@ Item {
   property var resumeRequest: null
   readonly property string notice: operationNotice || fileNotice
   property string fileRefusal: ""
+  readonly property bool neighbourTab: document?.kind === "neighbour"
+  readonly property string fileNoticeKind: Preview.fileNoticeKind(notice, neighbourTab, document?.fileItem && fileRefusal)
   property string applyError: ""
   required property var diagnostics
   property var partValues
@@ -59,6 +61,7 @@ Item {
   signal tabClosed(string request)
   signal textEdited(string request, string text)
   signal applyRequested()
+  signal openNeighbourRequested()
   signal colourSchemeRequested(string scheme)
   signal filesRequested()
   signal filesDismissed()
@@ -92,9 +95,10 @@ Item {
     const key = link.pluginKey ?? ownerKey;
     if (!key)
       return;
-    const kind = link.readOnly ? (link.pluginKey ? "reference" : "shell") : "source";
+    const requested = link.readOnly ? (link.pluginKey ? "reference" : "shell") : "source";
     root.pendingInspectionJump = null;
-    root.tabRequested(key, link.file, kind);
+    root.tabRequested(key, link.file, requested);
+    const kind = requested === "source" && root.neighbourTab ? "neighbour" : requested;
     const request = Documents.inspectionTarget(root.document, key, link.file, kind);
     if (request) {
       root.pendingInspectionJump = {key, kind, file: link.file, line: link.line, request};
@@ -550,12 +554,13 @@ Item {
 
     Rectangle {
       objectName: "playgroundFileRefusal"
-      visible: !root.activeConflict && (!!root.notice || (!!root.document?.fileItem && !!root.fileRefusal))
+      visible: !root.activeConflict && !!root.fileNoticeKind
       Layout.fillWidth: true
-      implicitHeight: refusalCopy.implicitHeight + 2 * root.theme.marginM
+      implicitHeight: fileNoticeRow.implicitHeight + 2 * root.theme.marginM
       color: root.theme.mSurfaceVariant
 
       RowLayout {
+        id: fileNoticeRow
         anchors.fill: parent
         anchors.leftMargin: root.theme.marginXL
         anchors.rightMargin: root.theme.marginXL
@@ -576,7 +581,7 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            visible: !root.notice
+            visible: root.fileNoticeKind === "refusal"
             text: root.tr("editor.file-refusal-title")
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -587,12 +592,24 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            text: root.notice || (root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
+            text: root.notice || (root.fileNoticeKind === "neighbour"
+              ? root.tr(root.document.file.endsWith(".qml") ? "editor.file-neighbour" : "editor.file-neighbour-script",
+                {file: root.document.file, owner: root.document.plugin})
+              : root.fileNoticeKind === "refusal" ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: root.theme.mOnSurfaceVariant
             font.pixelSize: 13 * root.uiScale
           }
+        }
+
+        EditorAction {
+          objectName: "playgroundOpenNeighbour"
+          visible: root.fileNoticeKind === "neighbour" && root.document.file.endsWith(".qml")
+          enabled: visible && !root.document.failed && root.document.text !== undefined
+          theme: root.theme
+          text: root.tr("editor.file-open-neighbour")
+          onClicked: root.openNeighbourRequested()
         }
       }
     }

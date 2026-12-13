@@ -61,6 +61,7 @@ Item {
       inspectionData: () => engine.inspectionData()
       documentRevision: key => engine.appliedDirectory(key)
       readFile: (key, file) => engine.readFile(key, file)
+      readFileNeighbour: (key, file) => engine.readFileNeighbour(key, file)
       recoverDraft: key => engine.recoverDraft(key)
       recordDraft: (key, file, text, observed) => engine.recordDraft(key, file, text, observed)
       applyDraft: (key, id, generation) => engine.applyDraft(key, id, generation)

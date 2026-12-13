@@ -264,6 +264,18 @@ def copy_preview(source, destination):
         raise
 
 
+def read_neighbour(folder, rel):
+    path = edit_path(folder.resolve(), rel)
+    parent = open_user_parent(path.parent)
+    try:
+        content = read_user_bytes(parent, path.name)
+        if content is None:
+            raise FileNotFoundError(path)
+        return content.decode("utf-8")
+    finally:
+        os.close(parent)
+
+
 def stage_user_file(destination, entry, text):
     folder = entry.parent.resolve()
     try:
@@ -462,6 +474,8 @@ def main(op, folder, rel=""):
         print(json.dumps(sweep_staged_roots(root, json.load(sys.stdin))))
     elif op == "stage-user-file":
         stage_user_file(root, Path(rel), json.load(sys.stdin))
+    elif op == "read-neighbour":
+        print(json.dumps(read_neighbour(root, rel)))
     elif op == "remove-preview":
         if root.exists():
             shutil.rmtree(root)

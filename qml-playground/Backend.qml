@@ -447,6 +447,14 @@ Item {
     return _queueFile(item, action);
   }
 
+  function readFileNeighbour(key, file) {
+    const owner = _fileItem(key);
+    if (!FileItems.neighbourPath(owner, file))
+      return Promise.resolve({ok: false});
+    return _fs(["read-neighbour", owner.folder, file]).then(result => ({ok: true, value: JSON.parse(result.text)}),
+      () => ({ok: false}));
+  }
+
   function _queueFile(item, action) {
     const key = item.key;
     const previous = _fileQueue.get(key) ?? Promise.resolve();

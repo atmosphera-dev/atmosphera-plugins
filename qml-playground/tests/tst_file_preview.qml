@@ -5,6 +5,23 @@ import "../Preview.js" as Preview
 TestCase {
   name: "PlaygroundFilePreview"
 
+  function test_neighbourMustBeReached() {
+    const candidate = {fileItem: true, admissions: {desktopWidget: {admitted: true}},
+      sources: {"Needle.qml": "Item {}", "lib/Scale.js": ""}};
+    verify(Preview.reachedNeighbour(candidate, "Needle.qml"));
+    verify(Preview.reachedNeighbour(candidate, "lib/Scale.js"));
+    verify(!Preview.reachedNeighbour(candidate, "Unused.qml"));
+    verify(!Preview.reachedNeighbour(candidate, "toString"));
+    verify(!Preview.reachedNeighbour(null, "Needle.qml"));
+  }
+
+  function test_fileNoticePrecedence() {
+    compare(Preview.fileNoticeKind("operation", true, "unknown"), "message");
+    compare(Preview.fileNoticeKind("", true, "unknown"), "neighbour");
+    compare(Preview.fileNoticeKind("", false, "unknown"), "refusal");
+    compare(Preview.fileNoticeKind("", false, ""), "");
+  }
+
   function test_hostDispatchAndRevisionHold() {
     const request = {root: "/stage/1", revisionId: "1", requestId: "1:file"};
     let holds = 0, calls = [];

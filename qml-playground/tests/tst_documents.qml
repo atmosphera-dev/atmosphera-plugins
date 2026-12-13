@@ -65,6 +65,20 @@ TestCase {
     compare(edited.tabs[0].text, "changed");
   }
 
+  function test_neighbourRefreshKeepsTabLockedAndIdentity() {
+    const selected = Documents.select(Documents.empty(), "file:abc", "Needle.qml", "Gauge.qml", "/desk", "neighbour", true);
+    const loaded = Documents.settle(selected.state, selected.read, {ok: true, value: "before"});
+    verify(loaded.tabs[0].readOnly);
+    verify(Documents.edit(loaded, loaded.active, "blocked") === loaded);
+    compare(Documents.diagnosticTarget(loaded.tabs[0], "file:abc", {relativeFile: "Needle.qml"}), loaded.active);
+    compare(Documents.refresh(loaded, () => "/desk", () => true).reads.length, 0);
+    const refreshed = Documents.refresh(loaded, () => "/desk", () => true, "neighbour");
+    compare(refreshed.reads.length, 1);
+    const settled = Documents.settle(refreshed.state, refreshed.reads[0].read, {ok: true, value: "after"});
+    compare(settled.tabs[0].text, "after");
+    compare(settled.active, loaded.active);
+  }
+
   function test_refreshRejectsSupersededReads() {
     const opened = Documents.select(Documents.empty(), "clock", "Panel.qml", "Clock", "installed");
     const updated = Documents.refresh(opened.state, () => "updated");

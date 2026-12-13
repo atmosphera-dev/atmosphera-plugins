@@ -55,6 +55,15 @@ function inspectionSources(admissions) {
   return Array.from(paths);
 }
 
+function reachedNeighbour(staged, file) {
+  return !!staged?.fileItem && !!staged.admissions.desktopWidget?.admitted
+    && Object.prototype.hasOwnProperty.call(staged.sources, file);
+}
+
+function fileNoticeKind(text, neighbour, refusal) {
+  return text ? "message" : neighbour ? "neighbour" : refusal ? "refusal" : "";
+}
+
 function markSources(sources) {
   const changes = Object.create(null);
   const columns = Object.create(null);

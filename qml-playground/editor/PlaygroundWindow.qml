@@ -37,6 +37,7 @@ FloatingWindow {
   required property var barPlacement
   required property var documentRevision
   required property var readFile
+  property var readFileNeighbour: () => Promise.resolve({ok: false})
   required property var inspectionData
   required property var recoverDraft
   required property var recordDraft
@@ -64,6 +65,7 @@ FloatingWindow {
   readonly property var openedFile: documents.tabs[openedIndex] ?? null
   readonly property var openedDraft: draftState(openedFile?.key)
   readonly property var openedFileNotice: fileNotice(openedFile?.key)
+  property var neighbourOffer: null
   readonly property string openedFileBlock: fileWriteBlock(openedFile?.key)
   readonly property real scale: theme.uiScaleRatio
   // 24 px at scale 1; the island theme exposes XL and S, not XXL.
@@ -99,8 +101,10 @@ FloatingWindow {
   Connections {
     target: root.contentItem.Window.window
     function onActiveChanged() {
-      if (root.contentItem.Window.window?.active)
+      if (root.contentItem.Window.window?.active) {
         root.checkOpenFiles();
+        root.refreshNeighbours();
+      }
       root.refreshActivePreviewInputs();
     }
   }
@@ -323,8 +327,12 @@ FloatingWindow {
     const plugin = workspacePlugin(key);
     if (!plugin)
       return;
-    if (plugin.kind === "file" && (file !== plugin.name || kind !== "source"))
-      return;
+    if (plugin.kind === "file" && (file !== plugin.name || kind !== "source")) {
+      const existing = kind === "neighbour" && documents.tabs.some(tab => tab.key === key && tab.file === file && tab.kind === kind);
+      if (!FileItems.neighbourPath(plugin, file) || (!existing && (kind !== "source" || !workspace.reachedNeighbour(key, file))))
+        return;
+      kind = "neighbour";
+    }
     const next = Documents.select(documents, key, file, plugin.name, documentRevision(key), kind, plugin.kind === "file");
     documents = next.state;
     editorPane.showDocument();
@@ -334,9 +342,38 @@ FloatingWindow {
         documents = Documents.settle(documents, next.read, {ok: typeof text === "string", value: text});
       } else if (kind === "reference") {
         readFile(key, file).then(result => { root.documents = Documents.settle(root.documents, next.read, result); });
+      } else if (kind === "neighbour") {
+        loadNeighbour(key, file, next.read);
       } else {
         loadDocument(plugin, file, next.read);
       }
+    }
+  }
+
+  function loadNeighbour(key, file, read) {
+    readFileNeighbour(key, file).then(result => { root.documents = Documents.settle(root.documents, read, result); });
+  }
+
+  function refreshNeighbours() {
+    const next = Documents.refresh(documents, documentRevision, () => true, "neighbour");
+    documents = next.state;
+    for (const tab of next.reads)
+      loadNeighbour(tab.key, tab.file, tab.read);
+  }
+
+  function openNeighbourToEdit() {
+    const tab = openedFile;
+    if (tab?.kind !== "neighbour" || tab.failed || tab.text === undefined)
+      return;
+    const path = FileItems.neighbourPath(workspacePlugin(tab.key), tab.file);
+    const item = FileItems.fileItem(path);
+    if (item) {
+      neighbourOffer = null;
+      addFile(item).then(result => {
+        const text = FileItems.pluginOfferText(result.value?.offer, item.name, root.tr);
+        if (text && root.openedFile?.request === tab.request)
+          root.neighbourOffer = {request: tab.request, text};
+      });
     }
   }
 
@@ -641,9 +678,11 @@ FloatingWindow {
         canApply: !root.openedFile?.readOnly && !root.openedFileBlock && !root.openedFileNotice.error
           && Drafts.canApply(root.openedDraft, root.openedFileNotice.missing)
         applyError: root.openedFile?.fileItem ? root.openedFileBlock || root.openedDraft.applyError : ""
-        fileNotice: root.openedFileNotice.text
+        fileNotice: (root.neighbourOffer?.request === root.openedFile?.request ? root.neighbourOffer?.text : "")
+          || root.openedFileNotice.text
+        onOpenNeighbourRequested: root.openNeighbourToEdit()
         fileRefusal: root.openedDraft.feedback?.fileRefusal ?? ""
-        diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
+        diagnostics: root.openedFile?.readOnly && root.openedFile.kind !== "neighbour" ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)
         inspectionRevision: workspace.inspectionRevision
         onTabRequested: (key, file, kind) => root.openFile(key, file, kind)

@@ -64,6 +64,20 @@ class FilesystemTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((stage / "Gauge.qml").read_text(), "accepted")
 
+    def test_read_neighbour_reads_current_bytes_without_following_links(self):
+        folder = self.root / "desk"
+        (folder / "lib").mkdir(parents=True)
+        script = folder / "lib" / "Scale.js"
+        for raw in (b"old", b"new\r\n"):
+            script.write_bytes(raw)
+            result = self.fs("read-neighbour", folder, "lib/Scale.js")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), raw.decode())
+        (folder / "link").symlink_to(self.root, target_is_directory=True)
+        (folder / "escape.js").symlink_to(script)
+        for rel in ("../escape.js", "link/desk/lib/Scale.js", "escape.js", "missing.qml"):
+            self.assertNotEqual(self.fs("read-neighbour", folder, rel).returncode, 0)
+
     def test_forget_file_versions_drops_only_history_and_draft(self):
         file = self.root / "Gauge.qml"
         file.write_bytes(b"current\r\n")
