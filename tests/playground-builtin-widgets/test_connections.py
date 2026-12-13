@@ -213,7 +213,6 @@ class ConnectionReceipts(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "config/settings").mkdir(parents=True)
-            (root / "VERSION").write_text("0.14.0\n")
             panel = root / "Modules/MainScreen/SmartPanel.qml"
             panel.parent.mkdir(parents=True)
             handler = "          mouse.accepted = true; // Accept and ignore - prevents propagation to background\n"

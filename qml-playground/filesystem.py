@@ -1,11 +1,14 @@
 """Filesystem-only operations. Git is invoked directly by QML Process."""
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import sys
 import tempfile
+from uuid import uuid4
 from pathlib import Path
 
 
@@ -66,6 +69,130 @@ def replace(path, text, durable=False):
             sync_dir(path.parent)
     finally:
         Path(temp).unlink(missing_ok=True)
+
+
+def open_user_parent(path):
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    parent = os.open(path.anchor, flags)
+    try:
+        for part in path.parts[1:]:
+            child = os.open(part, flags, dir_fd=parent)
+            os.close(parent)
+            parent = child
+        return parent
+    except BaseException:
+        os.close(parent)
+        raise
+
+
+def read_user_bytes(parent, name):
+    try:
+        fd = os.open(name or ".", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            raise ValueError("Expected a regular file")
+        return source.read()
+
+
+def file_digest(content):
+    return hashlib.sha256(content).hexdigest() if content is not None else None
+
+
+def nearest_existing_directory(path):
+    while path != path.parent and not path.is_dir():
+        path = path.parent
+    return path
+
+
+def user_file_watch_directories(folders):
+    watched = {}
+    for path in folders:
+        nearest = nearest_existing_directory(path)
+        watched[nearest] = None
+        # FileView reports directory events only for watch targets that still
+        # exist. Also watch the containing directory when the parent can vanish.
+        if nearest == path:
+            watched[nearest.parent] = None
+    return list(watched)
+
+
+def user_file_snapshot(path):
+    try:
+        parent = open_user_parent(path.parent)
+    except FileNotFoundError:
+        return {"hash": None, "content": None}
+    try:
+        content = read_user_bytes(parent, path.name)
+        return {"hash": file_digest(content), "content": content.decode("utf-8") if content is not None else None}
+    finally:
+        os.close(parent)
+
+
+_UNCHECKED = object()
+
+
+class UserFileChanged(ValueError):
+    """The guarded write did not reach the replacement step."""
+
+
+def at_stat(parent, name):
+    try:
+        return os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+
+
+def check_user_destination(path, target, parent, before):
+    if Path(path).resolve() != target:
+        raise UserFileChanged("The file destination changed")
+    latest_parent = open_user_parent(target.parent)
+    try:
+        if not os.path.samestat(os.fstat(parent), os.fstat(latest_parent)):
+            raise UserFileChanged("The file destination changed")
+        if before is not _UNCHECKED and file_digest(read_user_bytes(parent, target.name)) != before:
+            raise UserFileChanged("The file changed on disk")
+    finally:
+        os.close(latest_parent)
+
+
+def write_user_file(path, content, expected=None, before=_UNCHECKED):
+    target = Path(path).resolve()
+    if expected is not None and target != expected:
+        raise UserFileChanged("The file destination changed")
+    parent = open_user_parent(target.parent)
+    try:
+        info = at_stat(parent, target.name or ".")
+        if info is not None and not stat.S_ISREG(info.st_mode):
+            raise ValueError("Expected a regular file")
+
+        if before is _UNCHECKED:
+            before = file_digest(read_user_bytes(parent, target.name))
+        sibling = ".playground-" + uuid4().hex
+        fd = os.open(sibling, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
+        published = False
+        try:
+            with os.fdopen(fd, "wb") as output:
+                if info is not None:
+                    os.fchmod(output.fileno(), stat.S_IMODE(info.st_mode))
+                output.write(content)
+                output.flush()
+                os.fsync(output.fileno())
+            # Match ordinary editor saves: a write after this check but before
+            # replacement can be overwritten. The replacement itself is atomic.
+            check_user_destination(path, target, parent, before)
+            os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
+            published = True
+            os.fsync(parent)
+        finally:
+            if not published:
+                try:
+                    os.unlink(sibling, dir_fd=parent)
+                except FileNotFoundError:
+                    pass
+    finally:
+        os.close(parent)
 
 
 def read_text(root, rel, optional=False):
@@ -179,6 +306,87 @@ def clear_sidecar(path):
         sync_dir(path.parent)
 
 
+def forget_file_versions(slot):
+    if read_sidecar(slot / "write-intent") is not None:
+        raise ValueError("Recover the pending file write before forgetting versions")
+    history = slot / "history"
+    clear_sidecar(slot / "draft")
+    try:
+        shutil.rmtree(history)
+    except FileNotFoundError:
+        pass
+    else:
+        sync_dir(slot)
+
+
+def sweep_staged_roots(data, inventory):
+    if not data.is_absolute() or ".." in data.parts:
+        raise ValueError("Expected an absolute Playground data directory")
+    slots = r"[A-Za-z0-9_-]+-[0-9a-f]{6}"
+    number = r"[1-9][0-9]*"
+    records = [record.split("\0") for record in inventory.split("\0\0") if record.startswith("worktree ")]
+    registered = {record[0][9:]: record[1:] for record in records}
+
+    def directories(parent, pattern):
+        try:
+            fd = open_user_parent(parent)
+        except (FileNotFoundError, NotADirectoryError):
+            return
+        try:
+            for name in os.listdir(fd):
+                if re.fullmatch(pattern, name):
+                    try:
+                        mode = os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode
+                    except FileNotFoundError:
+                        continue
+                    if stat.S_ISDIR(mode):
+                        yield fd, name
+        finally:
+            os.close(fd)
+
+    removed = 0
+    for group, slot_pattern, inner, pattern in (("preview", slots, "", "applied-" + number),
+            ("files", r"file:[0-9a-f]{32}", "rev", number)):
+        base = data / group
+        for _, slot in directories(base, slot_pattern):
+            parent = base / slot / inner
+            for fd, name in directories(parent, pattern):
+                if str(parent / name) not in registered:
+                    try:
+                        shutil.rmtree(name, dir_fd=fd)
+                    except FileNotFoundError:
+                        continue
+                    removed += 1
+
+    # Include even missing worktrees, but never send Git a symlink or a path
+    # outside this repository's detached draft-preview namespace.
+    worktrees = []
+    prefix = str(data / "preview") + "/"
+    for path, fields in registered.items():
+        if not path.startswith(prefix) or "detached" not in fields:
+            continue
+        match = re.fullmatch(slots + "/" + number + r"-([0-9a-f]{12})", path[len(prefix):])
+        if not match or not any(field.startswith("HEAD " + match[1]) for field in fields):
+            continue
+        try:
+            fd = open_user_parent(Path(path))
+        except FileNotFoundError:
+            pass
+        except NotADirectoryError:
+            continue
+        else:
+            try:
+                info = os.stat(".git", dir_fd=fd, follow_symlinks=False)
+                if not stat.S_ISREG(info.st_mode):
+                    continue
+            except FileNotFoundError:
+                pass  # Let Git diagnose an incomplete checkout without a backlink.
+            finally:
+                os.close(fd)
+        worktrees.append(path)
+    return removed, worktrees
+
+
 def main(op, folder, rel=""):
     root = Path(folder)
     if op == "mkdir":
@@ -199,6 +407,17 @@ def main(op, folder, rel=""):
         print(number)
     elif op in ("read", "read-optional"):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
+    elif op == "real-path":
+        print(json.dumps(str(root.resolve())))
+    elif op == "user-file-watch-directories":
+        folders = [root, Path(rel).parent] if rel else [root]
+        print(json.dumps([str(path) for path in user_file_watch_directories(folders)]))
+    elif op == "read-user-file":
+        print(json.dumps(read_text(root.parent, root.name)))
+    elif op == "user-file-snapshot":
+        print(json.dumps(user_file_snapshot(root)))
+    elif op == "user-file-digest":
+        print(json.dumps(file_digest(json.load(sys.stdin).encode("utf-8"))))
     elif op == "read-sources":
         print(json.dumps({path: read_text(root, path) for path in json.load(sys.stdin)}))
     elif op == "list-files":
@@ -207,11 +426,24 @@ def main(op, folder, rel=""):
         print(json.dumps(inspection_shell(root)))
     elif op == "copy-preview":
         copy_preview(root, Path(rel))
+    elif op == "sweep-staged-roots":
+        print(json.dumps(sweep_staged_roots(root, json.load(sys.stdin))))
     elif op == "remove-preview":
         if root.exists():
             shutil.rmtree(root)
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
+    elif op == "write-user-file":
+        payload = json.load(sys.stdin)
+        if isinstance(payload, dict):
+            try:
+                write_user_file(root, payload["content"].encode("utf-8"), Path(rel), payload["before"])
+            except (UserFileChanged, FileExistsError) as error:
+                print(json.dumps({"refused": str(error)}))
+            else:
+                print("{}")
+        else:
+            write_user_file(root, payload.encode("utf-8"), Path(rel) if rel else None)
     elif op == "overlay":
         overlay(root, json.load(sys.stdin))
     elif op == "read-sidecar":
@@ -220,6 +452,8 @@ def main(op, folder, rel=""):
         write_sidecar(root, json.load(sys.stdin))
     elif op == "clear-sidecar":
         clear_sidecar(root)
+    elif op == "forget-file-versions":
+        forget_file_versions(root)
     else:
         raise ValueError("Unknown filesystem operation")
 

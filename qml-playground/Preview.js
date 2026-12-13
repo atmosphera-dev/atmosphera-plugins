@@ -72,6 +72,21 @@ function requestFor(staged, hostId) {
   return {root: staged.root, revisionId: staged.root.split("/").pop(), requestId: staged.generation + ":" + hostId};
 }
 
+function supportsFilePreview(host) {
+  return typeof host.requestFileRevision === "function";
+}
+
+function mountRequest(host, fileItem, relativeFile, request, retain) {
+  if (!fileItem) {
+    host.requestRevision(request, retain());
+    return true;
+  }
+  if (!supportsFilePreview(host))
+    return false;
+  host.requestFileRevision(Object.assign({relativeFile}, request), retain());
+  return true;
+}
+
 function appliedGate(states) {
   return !states.some(state => ["loading", "failed", "refused", "cancelled"].includes(state.status));
 }
@@ -105,7 +120,17 @@ function feedback(staged, states) {
   const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(
     state.errors.map(error => remapDiagnostic(staged.columns, error)), staged.root)), []);
   const ready = appliedGate(states);
-  return {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
+  const result = {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
+  if (staged.fileItem)
+    result.fileRefusal = fileRefusalKey(staged.admissions.desktopWidget);
+  return result;
+}
+
+function fileRefusalKey(admission) {
+  if (!admission || admission.admitted)
+    return "";
+  const reason = ["window", "process", "shell-write"].includes(admission.reason) ? admission.reason : "unknown";
+  return "editor.file-refusal-" + reason;
 }
 
 function remapDiagnostic(columns, error) {
@@ -133,6 +158,11 @@ function noticeFor(attempts) {
   for (const notice of attempts.values())
     latest = `${notice.pluginName} (${notice.file}): ${notice.text}`;
   return latest;
+}
+
+// Qt's QML Promise has no finally method.
+function always(promise, fn) {
+  return promise.then(value => { fn(); return value; }, error => { fn(); throw error; });
 }
 
 // One staging hold plus one hold per actual M8 request. A host ack is not a

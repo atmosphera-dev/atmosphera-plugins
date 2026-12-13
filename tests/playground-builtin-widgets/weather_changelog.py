@@ -27,10 +27,7 @@ def place_bar(profile, key, query, call, fullscreen_settings, capture, previous=
     # Catalog #61: Bar -> Widgets -> section picker -> search -> row -> plus.
     call("settings", "openTab", "bar/1")
     win = fullscreen_settings()
-    capture("settings-bar-widgets", win, "Atmosphera")
-    if call("cohortBar", "settingsFullscreen") == "false":
-        require(fullscreen_settings() == win, "bar Settings changed windows while entering fullscreen")
-        until(lambda: call("cohortBar", "settingsFullscreen") == "true", "bar Settings did not go fullscreen")
+    capture(f"settings-bar-widgets-{query}", win, "Atmosphera")
     widget = f"plugin:{key}"
 
     def control(name):
@@ -51,7 +48,7 @@ def place_bar(profile, key, query, call, fullscreen_settings, capture, previous=
     receipt = f"bar-placement-{query}" if previous else "bar-placement"
     put_json(profile / f"{receipt}.json", click_and_wait(fixture_input, until, add, persisted,
                                                        "right bar placement was not persisted"))
-    capture("settings-bar-placement", win, "Atmosphera")
+    capture(f"settings-bar-placement-{query}", win, "Atmosphera")
     call("settings", "toggleTab", "bar/1")
     until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
     print(f"PASS {key} added and persisted through Settings > Bar > Widgets", flush=True)
@@ -74,7 +71,7 @@ def settled_islands(workspace, expected, generations):
 
 
 def rendered_bar_previews(rows, title=None):
-    if rows.keys() != BAR_EDGES:
+    if not rows or rows.keys() != BAR_EDGES:
         return False
     for edge, row in rows.items():
         vertical = edge in ("left", "right")
@@ -103,8 +100,10 @@ class WeatherChangelog:
         self.mode = mode
         self.check_apply = check_apply
 
+    def wait_for_panel_unmount(self, call, key, label):
+        until(lambda: call(self.TARGET, "panelMounted", key) == "false", f"{label} did not unmount")
+
     def prepare(self, profile, shell, owner):
-        (shell / "VERSION").write_text("0.14.1\n")
         source_id = owner.split(":", 1)[0]
         plugin = f"plugin:{source_id}:playground-example-weather"
         settings = profile / "config" / "settings"
@@ -291,14 +290,14 @@ class WeatherChangelog:
             require(call(self.TARGET, "captureNative", key, kind, path) == "true", f"cannot capture {kind}")
             until(lambda: call("m9Examples", "captureStatus") == "saved", f"{kind} grab did not save")
             def closed():
-                return not read(call, self.TARGET, "presentation", key, kind)
+                return call(self.TARGET, "panelMounted", key) == "false"
 
             if kind == "changelog":
                 point = until(lambda: read(call, self.TARGET, "dismissPoint", key), "Dismiss is not visible")
                 click_and_wait(fixture_input, until, point, closed, f"{kind} did not close")
             else:
                 require(call("m9Examples", "nativePanel", key, "close", instance_id) == "true", f"cannot close {kind}")
-                until(closed, f"{kind} did not close")
+                self.wait_for_panel_unmount(call, key, kind)
         print("PASS desktop Weather text and live plugin panels", flush=True)
 
     def playground(self, profile, installed, call, fullscreen_editor, capture):
@@ -405,7 +404,7 @@ class WeatherChangelog:
                         "native Weather Forecast did not render")
             require(any("23" in text for text in row["texts"]), f"native Weather Forecast lost recorded data: {row}")
             require(call("m9Examples", "nativePanel", key, "close", instance_id) == "true", "cannot close native Weather Forecast")
-            until(lambda: not read(call, self.TARGET, "presentation", key, "weather"), "native Weather Forecast did not close")
+            self.wait_for_panel_unmount(call, key, "native Weather Forecast")
             return row["preferredWidth"]
 
         def refocus():

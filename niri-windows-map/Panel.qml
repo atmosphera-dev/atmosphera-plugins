@@ -25,8 +25,6 @@ Item {
   readonly property bool dimEnabled: false
   readonly property bool closeOnClickOutside: false
   readonly property bool exclusiveKeyboard: false
-  readonly property bool respectPanelWorkArea: true
-  readonly property bool allowAttach: false // detached placement on older shells
   readonly property bool exclusiveOpen: false
 
   // Terminal identity bridge: winId -> {cwd, cwdBase, fg, fgCmd} for

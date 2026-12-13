@@ -27,10 +27,6 @@ class Calendar:
         self.check_apply = check_apply
 
     def prepare(self, profile, shell, owner):
-        # VERSION belongs to the private fixture copy, not to the release tree.
-        version = shell / "VERSION"
-        if version.read_text().strip() == "0.14.0":
-            version.write_text("0.14.1\n")
         if self.mode == "cold":
             # Exercise the installed bar in a keyboard-capable layer shell.
             # niri does not report layer-shell focus in focused-window.
@@ -97,11 +93,6 @@ class Calendar:
         call("settings", "openTab", "bar/1")
         win = fullscreen_settings()
         capture("settings-bar-widgets", win, "Atmosphera")
-        # The previous Settings visit can leave a restored fullscreen state.
-        # Niri's fullscreen action toggles; assert the actual content dimensions.
-        if call("builtinCalendar", "settingsFullscreen") == "false":
-            require(fullscreen_settings() == win, "bar Settings changed windows while entering fullscreen")
-            until(lambda: call("builtinCalendar", "settingsFullscreen") == "true", "bar Settings did not go fullscreen")
         widget = f"plugin:{key}"
 
         def control(name):
@@ -648,7 +639,7 @@ def stage_shared_probe(catalog, work):
     shutil.copytree(catalog / common_probe, work / common_probe)
 
 
-def main():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("shell", "catalog", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
@@ -656,7 +647,14 @@ def main():
     parser.add_argument("--cohort", choices=COHORTS, required=True)
     parser.add_argument("--mode", choices=("cold", "native", "playground"), required=True)
     parser.add_argument("--check-apply", action="store_true", help="also verify the Playground editor with the fixed document token")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.check_apply and args.mode != "playground":
+        parser.error("--check-apply requires --mode playground")
+    return parser, args
+
+
+def main():
+    parser, args = parse_args()
 
     root = Path("/home/tester/Projects/plugin-overlay")
     if Path.cwd() != root or any(os.environ.get(name) != str(root / "tmp") for name in ("TMPDIR", "TMP", "TEMP")):

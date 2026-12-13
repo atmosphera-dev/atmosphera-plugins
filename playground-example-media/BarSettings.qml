@@ -14,21 +14,18 @@ ColumnLayout {
   required property var pluginApi
   readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
 
-  // Local state
-  property string valueHideMode: (pluginApi.pluginSettings ?? widgetMetadata).hideMode
-  // Deprecated: hideWhenIdle now folded into hideMode = "idle"
-  property bool valueHideWhenIdle: (pluginApi.pluginSettings ?? widgetMetadata).hideWhenIdle
-  property bool valueShowAlbumArt: (pluginApi.pluginSettings ?? widgetMetadata).showAlbumArt
-  property bool valuePanelShowAlbumArt: (pluginApi.pluginSettings ?? widgetMetadata).panelShowAlbumArt
-  property bool valueShowArtistFirst: (pluginApi.pluginSettings ?? widgetMetadata).showArtistFirst
-  property bool valueShowVisualizer: (pluginApi.pluginSettings ?? widgetMetadata).showVisualizer
-  property string valueVisualizerType: (pluginApi.pluginSettings ?? widgetMetadata).visualizerType
-  property string valueScrollingMode: (pluginApi.pluginSettings ?? widgetMetadata).scrollingMode
-  property int valueMaxWidth: (pluginApi.pluginSettings ?? widgetMetadata).maxWidth
-  property bool valueUseFixedWidth: (pluginApi.pluginSettings ?? widgetMetadata).useFixedWidth
-  property bool valueShowProgressRing: (pluginApi.pluginSettings ?? widgetMetadata).showProgressRing
-  property bool valueCompactMode: (pluginApi.pluginSettings ?? widgetMetadata).compactMode
-  property string valueTextColor: (pluginApi.pluginSettings ?? widgetMetadata).textColor
+  readonly property string valueHideMode: pluginApi.field("hideMode")?.value ?? widgetMetadata.hideMode
+  readonly property bool valueShowAlbumArt: pluginApi.field("showAlbumArt")?.value ?? widgetMetadata.showAlbumArt
+  readonly property bool valuePanelShowAlbumArt: pluginApi.field("panelShowAlbumArt")?.value ?? widgetMetadata.panelShowAlbumArt
+  readonly property bool valueShowArtistFirst: pluginApi.field("showArtistFirst")?.value ?? widgetMetadata.showArtistFirst
+  readonly property bool valueShowVisualizer: pluginApi.field("showVisualizer")?.value ?? widgetMetadata.showVisualizer
+  readonly property string valueVisualizerType: pluginApi.field("visualizerType")?.value ?? widgetMetadata.visualizerType
+  readonly property string valueScrollingMode: pluginApi.field("scrollingMode")?.value ?? widgetMetadata.scrollingMode
+  readonly property int valueMaxWidth: (pluginApi.pluginSettings ?? widgetMetadata).maxWidth
+  readonly property bool valueUseFixedWidth: pluginApi.field("useFixedWidth")?.value ?? widgetMetadata.useFixedWidth
+  readonly property bool valueShowProgressRing: pluginApi.field("showProgressRing")?.value ?? widgetMetadata.showProgressRing
+  readonly property bool valueCompactMode: pluginApi.field("compactMode")?.value ?? widgetMetadata.compactMode
+  readonly property string valueTextColor: pluginApi.field("textColor")?.value ?? widgetMetadata.textColor
 
   function stageFields(fields) {
     for (const key of Object.keys(fields))
@@ -58,10 +55,7 @@ ColumnLayout {
       }
     ]
     currentKey: root.valueHideMode
-    onSelected: key => {
-      root.valueHideMode = key;
-      stageFields({hideMode: root.valueHideMode});
-    }
+    onSelected: key => stageFields({hideMode: key})
     defaultValue: widgetMetadata.hideMode
   }
 
@@ -69,10 +63,7 @@ ColumnLayout {
     label: I18n.tr("bar.media-mini.show-album-art-label")
     description: I18n.tr("bar.media-mini.show-album-art-description")
     checked: valueShowAlbumArt
-    onToggled: checked => {
-      valueShowAlbumArt = checked;
-      stageFields({showAlbumArt: valueShowAlbumArt});
-    }
+    onToggled: checked => stageFields({showAlbumArt: checked})
     defaultValue: widgetMetadata.showAlbumArt
   }
 
@@ -80,10 +71,7 @@ ColumnLayout {
     label: I18n.tr("bar.media-mini.show-artist-first-label")
     description: I18n.tr("bar.media-mini.show-artist-first-description")
     checked: valueShowArtistFirst
-    onToggled: checked => {
-      valueShowArtistFirst = checked;
-      stageFields({showArtistFirst: valueShowArtistFirst});
-    }
+    onToggled: checked => stageFields({showArtistFirst: checked})
     defaultValue: widgetMetadata.showArtistFirst
   }
 
@@ -91,10 +79,7 @@ ColumnLayout {
     label: I18n.tr("bar.media-mini.show-visualizer-label")
     description: I18n.tr("bar.media-mini.show-visualizer-description")
     checked: valueShowVisualizer
-    onToggled: checked => {
-      valueShowVisualizer = checked;
-      stageFields({showVisualizer: valueShowVisualizer});
-    }
+    onToggled: checked => stageFields({showVisualizer: checked})
     defaultValue: widgetMetadata.showVisualizer
   }
 
@@ -117,10 +102,7 @@ ColumnLayout {
       }
     ]
     currentKey: valueVisualizerType
-    onSelected: key => {
-      valueVisualizerType = key;
-      stageFields({visualizerType: valueVisualizerType});
-    }
+    onSelected: key => stageFields({visualizerType: key})
     minimumWidth: 200
     defaultValue: widgetMetadata.visualizerType
   }
@@ -140,10 +122,7 @@ ColumnLayout {
     label: I18n.tr("bar.media-mini.use-fixed-width-label")
     description: I18n.tr("bar.media-mini.use-fixed-width-description")
     checked: valueUseFixedWidth
-    onToggled: checked => {
-      valueUseFixedWidth = checked;
-      stageFields({useFixedWidth: valueUseFixedWidth});
-    }
+    onToggled: checked => stageFields({useFixedWidth: checked})
     defaultValue: widgetMetadata.useFixedWidth
   }
 
@@ -151,19 +130,13 @@ ColumnLayout {
     label: I18n.tr("bar.media-mini.show-progress-ring-label")
     description: I18n.tr("bar.media-mini.show-progress-ring-description")
     checked: valueShowProgressRing
-    onToggled: checked => {
-      valueShowProgressRing = checked;
-      stageFields({showProgressRing: valueShowProgressRing});
-    }
+    onToggled: checked => stageFields({showProgressRing: checked})
     defaultValue: widgetMetadata.showProgressRing
   }
 
   NColorChoice {
     currentKey: valueTextColor
-    onSelected: key => {
-      valueTextColor = key;
-      stageFields({textColor: valueTextColor});
-    }
+    onSelected: key => stageFields({textColor: key})
     defaultValue: widgetMetadata.textColor
   }
 
@@ -185,10 +158,7 @@ ColumnLayout {
       }
     ]
     currentKey: valueScrollingMode
-    onSelected: key => {
-      valueScrollingMode = key;
-      stageFields({scrollingMode: valueScrollingMode});
-    }
+    onSelected: key => stageFields({scrollingMode: key})
     minimumWidth: 200
     defaultValue: widgetMetadata.scrollingMode
   }
@@ -208,10 +178,7 @@ ColumnLayout {
     label: I18n.tr("bar.media-mini.show-album-art-label")
     description: I18n.tr("bar.media-mini.show-album-art-description")
     checked: valuePanelShowAlbumArt
-    onToggled: checked => {
-      valuePanelShowAlbumArt = checked;
-      stageFields({panelShowAlbumArt: valuePanelShowAlbumArt});
-    }
+    onToggled: checked => stageFields({panelShowAlbumArt: checked})
     defaultValue: widgetMetadata.panelShowAlbumArt
   }
 
@@ -219,10 +186,7 @@ ColumnLayout {
     label: I18n.tr("bar.media-mini.compact-mode-label")
     description: I18n.tr("bar.media-mini.compact-mode-description")
     checked: valueCompactMode
-    onToggled: checked => {
-      valueCompactMode = checked;
-      stageFields({compactMode: valueCompactMode});
-    }
+    onToggled: checked => stageFields({compactMode: checked})
     defaultValue: widgetMetadata.compactMode
   }
 }

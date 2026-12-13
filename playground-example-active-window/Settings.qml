@@ -69,7 +69,7 @@ ColumnLayout {
     placeholderText: String(root.defaults.maxWidth)
     text: String(root.values.maxWidth)
     defaultValue: String(root.defaults.maxWidth)
-    onTextEdited: root.pluginApi.field("maxWidth")?.set(Math.max(1, parseInt(text) || root.defaults.maxWidth))
+    onEditCommitted: root.pluginApi.field("maxWidth")?.set(Math.max(1, parseInt(text) || root.defaults.maxWidth))
   }
 
   SettingToggle {

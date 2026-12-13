@@ -19,7 +19,8 @@ NBox {
   property int forecastDays: 6
   property bool showLocation: true
   property bool showEffects: Settings.data.location.weatherShowEffects
-  readonly property bool weatherReady: Settings.data.location.weatherEnabled && (LocationService.data.weather !== null)
+  readonly property bool weatherEnabled: Settings.data.location.weatherEnabled
+  readonly property bool weatherReady: weatherEnabled && (LocationService.data.weather !== null)
 
   // Test mode: set to "clear_day", "clear_night", "rain", "snow", "cloud" or "fog"
   property string testEffects: ""
@@ -34,14 +35,13 @@ NBox {
   readonly property bool isClearDay: testEffects === "clear_day" || (testEffects === "" && (currentWeatherCode === 0 && isDayTime))
   readonly property bool isClearNight: testEffects === "clear_night" || (testEffects === "" && (currentWeatherCode === 0 && !isDayTime))
 
-  visible: Settings.data.location.weatherEnabled
   implicitHeight: Math.max(100 * root.theme.uiScaleRatio, content.implicitHeight + root.theme.margin2XL)
 
   // Weather effect layer (rain/snow)
   Loader {
     id: weatherEffectLoader
     anchors.fill: parent
-    active: root.showEffects && (root.isRaining || root.isSnowing || root.isCloudy || root.isFoggy || root.isClearDay || root.isClearNight)
+    active: root.weatherEnabled && root.showEffects && (root.isRaining || root.isSnowing || root.isCloudy || root.isFoggy || root.isClearDay || root.isClearNight)
 
     sourceComponent: Item {
       anchors.fill: parent
@@ -264,7 +264,7 @@ NBox {
     }
 
     ColumnLayout {
-      visible: !weatherReady
+      visible: root.weatherEnabled && !root.weatherReady
       Layout.alignment: Qt.AlignCenter
       spacing: root.theme.marginS
 
@@ -279,6 +279,25 @@ NBox {
         text: I18n.tr("common.weather-no-location")
         pointSize: root.theme.fontSizeS
         color: root.theme.mOnSurfaceVariant
+      }
+    }
+
+    RowLayout {
+      visible: !root.weatherEnabled
+      Layout.alignment: Qt.AlignCenter
+      spacing: root.theme.marginM
+
+      AtmoIcon {
+        icon: LocationService.locationConfigured ? "weather-cloud-off" : "map-pin-off"
+        pointSize: root.theme.fontSizeXXXL * 2
+        color: root.theme.mOnSurfaceVariant
+      }
+
+      NText {
+        text: "--"
+        pointSize: root.theme.fontSizeXXXL
+        font.weight: root.theme.fontWeightBold
+        color: root.theme.mOnSurface
       }
     }
   }
