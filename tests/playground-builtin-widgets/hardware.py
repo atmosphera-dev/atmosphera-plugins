@@ -27,6 +27,8 @@ PANELS = {"battery": "batteryPanel", "brightness": "brightnessPanel", "system-mo
 SHORTCUTS = ("performance", "power-profile")
 PREFIX = "playground-example-"
 IPC = "builtinHardware"
+LOCK_SETTINGS = {"showCapsLock": False, "showNumLock": True, "showScrollLock": False,
+                 "capsLockIcon": "", "numLockIcon": "letter-a", "scrollLockIcon": "letter-z", "hideWhenOff": True}
 
 
 def placement(identifier, *, plugin, fields=None, **geometry):
@@ -64,8 +66,8 @@ class Hardware:
 
         def bar(slug, plugin):
             options = {"battery": {"hideIfNotDetected": False, "showPowerProfiles": True,
-                                   "showAtmospheraPerformance": True},
-                       "keyboard-layout": {"displayMode": "forceOpen"}}
+                                    "showAtmospheraPerformance": True},
+                       "keyboard-layout": {"displayMode": "forceOpen"}, "lock-keys": LOCK_SETTINGS}
             return placement(placed(slug, plugin), plugin=plugin, fields=options.get(slug))
 
         settings = profile / "config/settings"
@@ -91,9 +93,16 @@ class Hardware:
         require(source.count(marker) == 1, "desktop host fixture marker changed")
         desktop.write_text(source.replace("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\n", 1)
                            .replace(marker, marker + Path(__file__).with_name("hardware-desktop-probe.inc").read_text(), 1))
+        if self.mode == "native":
+            put_json(settings / "ui.json", {"settingsPanelMode": "window"})
+            settings_page = shell / "Modules/Panels/Settings/Tabs/Bar/BarTab.qml"
+            source = settings_page.read_text()
+            marker = "  id: root\n"
+            require(source.count(marker) == 1, "Lock Keys Settings fixture marker changed")
+            settings_page.write_text(source.replace(marker, marker + "  readonly property var fixtureLockPopup: pluginSettingsDialog\n", 1))
 
     def fixture(self):
-        imports = "import qs.Services.System as HardwareStats\nimport qs.Services.Keyboard as HardwareKeys\n"
+        imports = "import qs.Services.System as HardwareStats\nimport qs.Services.Keyboard as HardwareKeys\nimport qs.Commons as HardwareCommons\n"
         return imports, Path(__file__).with_name("hardware-probe.inc").read_text()
 
     def check(self, profile, installed, call, fullscreen_editor, fullscreen_settings, capture):
@@ -115,6 +124,8 @@ class Hardware:
             self.playground(profile, call, fullscreen_editor, capture)
         else:
             self.native(profile, call)
+            if self.mode == "native":
+                self.lock_keys_settings(profile, call, fullscreen_settings)
 
     @staticmethod
     def manifest(folder):
@@ -188,6 +199,56 @@ class Hardware:
         self.grab_screen(profile, "native-control-center")
         require(call(IPC, "closeCorePanel", "controlCenterPanel") == "true", "Control Center did not close")
         put_json(profile / "sampling.json", read(call, IPC, "sampling"))
+
+    def lock_keys_settings(self, profile, call, fullscreen_settings):
+        key = self.entries["lock-keys"][0]
+        call("settings", "openTab", "bar/1")
+        fullscreen_settings()
+        receipts = {}
+
+        def state():
+            return read(call, IPC, "lockSettings")
+
+        def open_page():
+            until(lambda: call(IPC, "openLockSettings", key) == "opened", "cannot open placed Lock Keys Settings")
+            return until(lambda: (row := state()) and row["opened"] and row["page"] and row["toggle"] and row,
+                         "Lock Keys Settings page did not mount")
+
+        def click(name):
+            fixture_input("click", *until(lambda: read(call, IPC, "lockButton", name), f"Lock Keys {name} missing"))
+
+        def close_page():
+            click("close")
+            closed = until(lambda: (row := state()) and (not row["visible"] or row["discardPending"]) and row,
+                           "Lock Keys Settings did not close or offer to discard")
+            if closed["discardPending"]:
+                click("discard")
+            until(lambda: (row := state()) and not row["visible"], "Lock Keys Settings stayed open")
+
+        try:
+            receipts["initial"] = before = open_page()
+            require(before["page"] == before["fields"] == LOCK_SETTINGS, f"Lock Keys did not show placed field values: {before}")
+            fixture_input("move", *before["toggle"])
+            receipts["hover"] = hovered = until(lambda: (row := state()) and row["toggleHovered"] and row,
+                                                 "Lock Keys switch did not receive pointer motion")
+            fixture_input("click", *hovered["toggle"])
+            expected = {**LOCK_SETTINGS, "hideWhenOff": False}
+            receipts["pending"] = pending = until(lambda: (row := state()) and row["page"] == expected and row,
+                                                   "Lock Keys toggle did not update its page")
+            require(pending["fields"] == expected and pending["applied"] == LOCK_SETTINGS,
+                    f"Lock Keys did not buffer the changed field: {pending}")
+            click("apply")
+            receipts["applied"] = applied = until(lambda: (row := state()) and row["completion"] and not row["busy"] and row,
+                                                    "Lock Keys Apply did not complete")
+            require(applied["completion"] == ["saved", "current"] and applied["applied"] == expected,
+                    f"Lock Keys Apply did not persist the changed field: {applied}")
+            close_page()
+            receipts["reopened"] = after = open_page()
+            require(after["page"] == after["fields"] == expected, f"Lock Keys did not reopen with saved fields: {after}")
+            close_page()
+        finally:
+            put_json(profile / "lock-keys-settings.json", {**receipts, "last": state()})
+        print("PASS Lock Keys field values, buffered Apply and reopened placed Settings", flush=True)
 
     @staticmethod
     def check_desktop(profile, call, plugin_id):
