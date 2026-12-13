@@ -562,6 +562,12 @@ def setup_connections(args):
     return setup_fixture(args, driver=editor)
 
 
+def setup_cohort6(args):
+    from cohort6 import setup_fixture
+
+    return setup_fixture(args)
+
+
 FIXTURES = {
     "playground-example-clock": setup_calendar,
     "playground-example-weather": setup_weather_changelog,
@@ -589,6 +595,12 @@ FIXTURES = {
     "playground-example-dark-mode": setup_connections,
     "playground-example-night-light": setup_connections,
     "playground-example-keep-awake": setup_connections,
+    "playground-example-custom-button": setup_cohort6,
+    "playground-example-desktop-app-shortcut": setup_cohort6,
+    "playground-example-session-menu": setup_cohort6,
+    "playground-example-launcher": setup_cohort6,
+    "playground-example-settings": setup_cohort6,
+    "playground-example-control-center": setup_cohort6,
 }
 
 COHORTS = {
@@ -599,6 +611,7 @@ COHORTS = {
     "audio-media": ("volume", "microphone", "audio-visualizer", "media"),
     "connections-toggles": ("network", "bluetooth", "airplane-mode", "vpn", "notifications", "dark-mode",
                             "night-light", "keep-awake"),
+    "cohort-6": ("custom-button", "desktop-app-shortcut", "session-menu", "launcher", "settings", "control-center"),
 }
 
 
@@ -621,7 +634,8 @@ def setup_cohort(args):
 def editor_options(editor, args):
     flags = ["--shell", str(args.shell), "--catalog", str(args.catalog), "--output", str(args.output),
              "--guest-uuid", args.guest_uuid, "--case", "examples", "--expect", "green", "--example", "clock"]
-    if args.mode == "cold" or args.cohort in ("hardware-input-stats", "connections-toggles"):
+    if (args.mode == "cold" or args.cohort in ("hardware-input-stats", "connections-toggles")
+            or args.cohort == "cohort-6" and args.mode == "native"):
         flags.append("--example-seed")
     if args.mode != "cold":
         flags.append("--capture")

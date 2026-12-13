@@ -7,6 +7,19 @@ def read(call, target, name, *args):
     return json.loads(call(target, name, *args) or "null")
 
 
+def click_current(call, target, role, name, send, until, require, effect, what, **kwargs):
+    """Use the probe's current center and refuse to press if the target moved."""
+    point = read(call, target, "clickPoint", role, name)
+    require(point, f"{role}: no visible click target for {name}")
+
+    def aim(point):
+        send("move", *point)
+        actual = call(target, "clickTarget", role, name, *map(str, point))
+        require(actual == name, f"{role}: expected {name} at {point}, found {actual}")
+
+    return click_and_wait(send, until, point, effect, what, aim=aim, **kwargs)
+
+
 def click_and_wait(send, until, point, effect, what, *, button="button", aim=None, pressed=None, receipt=None):
     """Complete a real click before allowing the next pointer move."""
     if effect is None and pressed is None and receipt is None:
