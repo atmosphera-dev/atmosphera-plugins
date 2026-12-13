@@ -532,6 +532,12 @@ def setup_weather_changelog(args):
     return setup_fixture(args)
 
 
+def setup_hardware(args):
+    from hardware import setup_fixture
+
+    return setup_fixture(args)
+
+
 FIXTURES = {
     "playground-example-clock": setup_calendar,
     "playground-example-weather": setup_weather_changelog,
@@ -539,11 +545,21 @@ FIXTURES = {
     "playground-example-changelog": setup_weather_changelog,
     "playground-example-active-window": setup_weather_changelog,
     "playground-example-spacer": setup_weather_changelog,
+    "playground-example-battery": setup_hardware,
+    "playground-example-brightness": setup_hardware,
+    "playground-example-input-method": setup_hardware,
+    "playground-example-keyboard-layout": setup_hardware,
+    "playground-example-lock-keys": setup_hardware,
+    "playground-example-performance": setup_hardware,
+    "playground-example-power-profile": setup_hardware,
+    "playground-example-system-monitor": setup_hardware,
 }
 
 COHORTS = {
     "clock-calendar": ("clock",),
     "weather-changelog": ("weather", "weather-forecast", "changelog", "active-window", "spacer"),
+    "hardware-input-stats": ("battery", "brightness", "input-method", "keyboard-layout", "lock-keys",
+                             "performance", "power-profile", "system-monitor"),
 }
 
 
@@ -566,7 +582,10 @@ def setup_cohort(args):
 def editor_options(editor, args):
     flags = ["--shell", str(args.shell), "--catalog", str(args.catalog), "--output", str(args.output),
              "--guest-uuid", args.guest_uuid, "--case", "examples", "--expect", "green", "--example", "clock"]
-    flags.append("--example-seed" if args.mode == "cold" else "--capture")
+    if args.mode == "cold" or args.cohort == "hardware-input-stats":
+        flags.append("--example-seed")
+    if args.mode != "cold":
+        flags.append("--capture")
     options = editor.build_parser().parse_args(flags)
     options.cohort = args.cohort
     options.mode = args.mode
@@ -629,8 +648,11 @@ def main():
 
         suite = setup_cohort(args)
         editor.run(editor_options(editor, args), example_suite=suite)
-    for key in (suite.installed_key,) if isinstance(suite, Calendar) else suite.installed_keys:
-        check_diagnostics(args.output, key, args.mode)
+    if hasattr(suite, "check_diagnostics"):
+        suite.check_diagnostics(args.output)
+    else:
+        for key in (suite.installed_key,) if isinstance(suite, Calendar) else suite.installed_keys:
+            check_diagnostics(args.output, key, args.mode)
 
 
 if __name__ == "__main__":

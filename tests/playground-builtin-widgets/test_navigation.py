@@ -42,6 +42,20 @@ class RunnerOptions(unittest.TestCase):
         from weather_changelog import WeatherChangelog
         self.assertIsInstance(setup_cohort(args), WeatherChangelog)
 
+    def test_hardware_keeps_direct_fixture_install_in_all_modes(self):
+        from hardware import Hardware, SLUGS
+
+        args = SimpleNamespace(shell=Path("shell"), catalog=Path("catalog"), output=Path("output"),
+                               guest_uuid="guest", cohort="hardware-input-stats", check_apply=False)
+        for mode in ("cold", "native", "playground"):
+            with self.subTest(mode=mode):
+                args.mode = mode
+                options = editor_options(editor, args)
+                self.assertTrue(options.example_seed)
+                self.assertEqual(options.capture, mode != "cold")
+                self.assertEqual(options.example, tuple(SLUGS))
+                self.assertIsInstance(setup_cohort(args), Hardware)
+
 
 class RunnerStaging(unittest.TestCase):
     def test_stages_every_shared_probe_file(self):
