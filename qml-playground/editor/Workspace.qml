@@ -214,6 +214,10 @@ Rectangle {
     return Preview.reachedNeighbour(tickets.get(key)?.staged, file);
   }
 
+  function fileApiMarks(tab) {
+    return Preview.fileApiMarks(tickets.get(tab?.key)?.staged, tab);
+  }
+
   function remove(key) {
     pending.delete(key);
     tickets.delete(key);

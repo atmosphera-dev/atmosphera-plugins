@@ -682,6 +682,11 @@ FloatingWindow {
           || root.openedFileNotice.text
         onOpenNeighbourRequested: root.openNeighbourToEdit()
         fileRefusal: root.openedDraft.feedback?.fileRefusal ?? ""
+        fileUsesApi: root.openedDraft.feedback?.fileUsesApi ?? false
+        pluginApiLines: {
+          const revision = workspace.inspectionRevision;
+          return workspace.fileApiMarks(root.openedFile);
+        }
         diagnostics: root.openedFile?.readOnly && root.openedFile.kind !== "neighbour" ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)
         inspectionRevision: workspace.inspectionRevision

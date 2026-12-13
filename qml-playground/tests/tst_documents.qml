@@ -2,6 +2,9 @@ import QtTest
 import "../editor/Documents.js" as Documents
 
 TestCase {
+  function test_markedGutterNumbers() {
+    compare(Documents.markedLineNumbers(3, [2], "#aaaaaa"), '1<br/><span style="color:#aaaaaa">2</span><br/>3');
+  }
   name: "EditorDocuments"
 
   function test_tokenContract() {

@@ -15,6 +15,7 @@ Flickable {
   property string colourScheme: "rich"
   required property var documentState
   required property var diagnostic
+  property var markedLines: []
   property var readPart
   property int inspectionRevision: 0
   property bool inspectionBlocked: false
@@ -435,6 +436,7 @@ Flickable {
     theme: root.theme
     sourceItem: root.source
     lineCount: root.source?.lineCount ?? 0
+    markedLines: root.markedLines
     verticalPadding: root.theme.marginL
     scrollBarHost: root
     onHorizontalPositionChanged: root.closeCard(true, Card.closeReasons.scroll)

@@ -15,11 +15,19 @@ TestCase {
     verify(!Preview.reachedNeighbour(null, "Needle.qml"));
   }
 
+  function test_pluginApiMarksMatchDisplayedBytes() {
+    const staged = {sources: {"Gauge.qml": "entry", "Needle.qml": "neighbour"}, pluginApiLines: {"Needle.qml": [6]}};
+    compare(Preview.fileApiMarks(staged, {file: "Needle.qml", text: "neighbour"}), [6]);
+    compare(Preview.fileApiMarks(staged, {file: "Needle.qml", text: "new bytes"}), []);
+    compare(Preview.fileApiMarks(staged, {file: "Gauge.qml", text: "entry"}), []);
+  }
+
   function test_fileNoticePrecedence() {
-    compare(Preview.fileNoticeKind("operation", true, "unknown"), "message");
-    compare(Preview.fileNoticeKind("", true, "unknown"), "neighbour");
-    compare(Preview.fileNoticeKind("", false, "unknown"), "refusal");
-    compare(Preview.fileNoticeKind("", false, ""), "");
+    compare(Preview.fileNoticeKind("operation", true, "unknown", true), "message");
+    compare(Preview.fileNoticeKind("", true, "unknown", true), "neighbour");
+    compare(Preview.fileNoticeKind("", false, "unknown", true), "refusal");
+    compare(Preview.fileNoticeKind("", false, "", true), "plugin-api");
+    compare(Preview.fileNoticeKind("", false, "", false), "");
   }
 
   function test_hostDispatchAndRevisionHold() {

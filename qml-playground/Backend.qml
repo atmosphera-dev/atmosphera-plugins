@@ -1045,8 +1045,10 @@ Item {
     }));
   }
 
-  function _markIslandSources(revision, admissions) {
+  function _markIslandSources(revision, admissions, entry) {
     const paths = Preview.inspectionSources(admissions);
+    if (entry && !paths.includes(entry))
+      paths.push(entry);
     if (!paths.length)
       return Promise.resolve({columns: {}, sources: {}});
     return root._fs(["read-sources", revision], JSON.stringify(paths)).then(result => {
@@ -1060,6 +1062,11 @@ Item {
         ? root._fs(["overlay", revision], JSON.stringify(marked.changes)).then(() => inspection)
         : inspection;
     });
+  }
+
+  function _fileApiLines(sources) {
+    return _run(["python3", "-B", pluginApi.pluginDir + "/file_notices.py"], null, JSON.stringify(sources))
+      .then(result => JSON.parse(result.text), () => ({}));
   }
 
   function inspectionData() {
@@ -1122,9 +1129,10 @@ Item {
         .catch(() => ({admitted: false, reason: "unknown", file: item.name, generation}))
         .then(receipt => {
           const admissions = {desktopWidget: receipt};
-          return root._markIslandSources(revision, admissions).then(inspection => ({root: revision, release,
-            directory: item.folder, generation, declaration, admissions, fileItem: true, columns: inspection.columns,
-            sources: inspection.sources, draft: draft ? {id: draft.id, generation: draft.generation} : null}));
+          return root._markIslandSources(revision, admissions, item.name).then(inspection =>
+            root._fileApiLines(inspection.sources).then(pluginApiLines => ({root: revision, release,
+              directory: item.folder, generation, declaration, admissions, fileItem: true, columns: inspection.columns,
+              sources: inspection.sources, pluginApiLines, draft: draft ? {id: draft.id, generation: draft.generation} : null})));
         }).catch(error => release().then(() => { throw error; }));
     }));
   }

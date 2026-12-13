@@ -46,6 +46,8 @@
     "file-neighbour": "Read only: {file} is next to {owner}. The preview uses it, but it isn't part of {owner}'s versions. To change it, open it as its own file.",
     "file-neighbour-script": "Read only: {file} is next to {owner}. The preview uses it, but it isn't part of {owner}'s versions.",
     "file-open-neighbour": "Open to edit",
+    "file-plugin-api-title": "This file uses pluginApi, which only plugins get",
+    "file-plugin-api-detail": "Here pluginApi is empty, so the marked line gets nothing from it. To try it with its settings, add the plugin it belongs to.",
     "preview-old-unavailable": "Showing the previous preview. This edit cannot be previewed.",
     "preview-error": "This preview could not load",
     "preview-old-error": "Showing the previous preview. This edit could not load.",

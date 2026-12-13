@@ -11,12 +11,15 @@ Item {
   required property Item sourceItem
   required property int lineCount
   required property real verticalPadding
+  property var markedLines: []
   property Item scrollBarHost: root
   default property alias sourceLayers: content.data
   readonly property real gutterWidth: gutter.width
   readonly property font codeFont: gutter.font
   readonly property real viewportWidth: horizontalScroll.width
-  readonly property string lineLabels: Documents.lineNumbers(root.lineCount)
+  readonly property string lineLabels: markedLines.length
+    ? Documents.markedLineNumbers(lineCount, markedLines, theme.mStandout)
+    : Documents.lineNumbers(lineCount)
   signal horizontalPositionChanged()
 
   implicitHeight: Math.max(gutter.visible ? gutter.implicitHeight : 0, sourceItem?.implicitHeight ?? 0) + 2 * verticalPadding
@@ -49,7 +52,7 @@ Item {
       readOnly: true
       focusPolicy: Qt.NoFocus
       Accessible.ignored: true
-      textFormat: TextEdit.PlainText
+      textFormat: root.markedLines.length ? TextEdit.RichText : TextEdit.PlainText
       font.family: "monospace"
       font.pixelSize: 14 * root.theme.uiScaleRatio
       text: root.lineLabels

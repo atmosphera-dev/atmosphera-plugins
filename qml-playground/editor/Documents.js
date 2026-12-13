@@ -101,6 +101,12 @@ function lineNumbers(count) {
   return Array.from({length: count}, (_, index) => index + 1).join("\n");
 }
 
+function markedLineNumbers(count, marks, colour) {
+  const set = new Set(marks);
+  return Array.from({length: count}, (_, index) => set.has(index + 1)
+    ? `<span style="color:${colour}">${index + 1}</span>` : String(index + 1)).join("<br/>");
+}
+
 function lineOffset(text, line) {
   if (!Number.isInteger(line) || line < 1)
     return -1;

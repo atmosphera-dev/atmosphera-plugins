@@ -32,7 +32,9 @@ Item {
   readonly property string notice: operationNotice || fileNotice
   property string fileRefusal: ""
   readonly property bool neighbourTab: document?.kind === "neighbour"
-  readonly property string fileNoticeKind: Preview.fileNoticeKind(notice, neighbourTab, document?.fileItem && fileRefusal)
+  property bool fileUsesApi: false
+  property var pluginApiLines: []
+  readonly property string fileNoticeKind: Preview.fileNoticeKind(notice, neighbourTab, document?.fileItem && fileRefusal, fileUsesApi)
   property string applyError: ""
   required property var diagnostics
   property var partValues
@@ -581,8 +583,8 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            visible: root.fileNoticeKind === "refusal"
-            text: root.tr("editor.file-refusal-title")
+            visible: root.fileNoticeKind === "refusal" || root.fileNoticeKind === "plugin-api"
+            text: root.tr(root.fileNoticeKind === "plugin-api" ? "editor.file-plugin-api-title" : "editor.file-refusal-title")
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: root.theme.mOnSurface
@@ -595,7 +597,8 @@ Item {
             text: root.notice || (root.fileNoticeKind === "neighbour"
               ? root.tr(root.document.file.endsWith(".qml") ? "editor.file-neighbour" : "editor.file-neighbour-script",
                 {file: root.document.file, owner: root.document.plugin})
-              : root.fileNoticeKind === "refusal" ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
+              : root.fileNoticeKind === "refusal" ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)})
+              : root.fileNoticeKind === "plugin-api" ? root.tr("editor.file-plugin-api-detail") : "")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: root.theme.mOnSurfaceVariant
@@ -631,6 +634,7 @@ Item {
           theme: root.theme
           colourScheme: root.colourScheme
           documentState: root.documentState
+          markedLines: root.pluginApiLines
           readPart: root.partValues
           inspectionRevision: root.inspectionRevision
           inspectionBlocked: !!root.activeConflict || !!root.fileList || !!root.document?.readOnly

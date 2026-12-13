@@ -60,8 +60,13 @@ function reachedNeighbour(staged, file) {
     && Object.prototype.hasOwnProperty.call(staged.sources, file);
 }
 
-function fileNoticeKind(text, neighbour, refusal) {
-  return text ? "message" : neighbour ? "neighbour" : refusal ? "refusal" : "";
+function fileApiMarks(staged, tab) {
+  return tab?.text !== undefined && staged?.sources?.[tab.file] === tab.text
+    ? staged.pluginApiLines?.[tab.file] ?? [] : [];
+}
+
+function fileNoticeKind(text, neighbour, refusal, usesApi) {
+  return text ? "message" : neighbour ? "neighbour" : refusal ? "refusal" : usesApi ? "plugin-api" : "";
 }
 
 function markSources(sources) {
@@ -132,6 +137,8 @@ function feedback(staged, states) {
   const result = {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
   if (staged.fileItem)
     result.fileRefusal = fileRefusalKey(staged.admissions.desktopWidget);
+  if (staged.pluginApiLines)
+    result.fileUsesApi = Object.values(staged.pluginApiLines).some(lines => lines.length > 0);
   return result;
 }
 
