@@ -75,3 +75,10 @@ function pluginOfferText(offer, file, tr) {
   return offer ? tr(offer.plugin ? "editor.file-part-of-plugin" : "editor.file-part-of-unaddable-plugin",
     {file, plugin: offer.name}) : "";
 }
+
+function openNeighbourToEdit(owner, tab, add, tr) {
+  if (tab?.kind !== "neighbour" || tab.failed || tab.text === undefined)
+    return Promise.resolve("");
+  const item = fileItem(neighbourPath(owner, tab.file));
+  return item ? add(item).then(result => pluginOfferText(result.value?.offer, item.name, tr)) : Promise.resolve("");
+}

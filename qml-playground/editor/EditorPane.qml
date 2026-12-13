@@ -37,9 +37,11 @@ Item {
   readonly property string fileNoticeKind: Preview.fileNoticeKind(notice, neighbourTab, document?.fileItem && fileRefusal, fileUsesApi)
   property string applyError: ""
   required property var diagnostics
+  required property string diagnosticIdentity
+  property var reachedDiagnosticNeighbour: null
   property var partValues
   property int inspectionRevision: 0
-  readonly property var diagnostic: Preview.diagnostic(diagnostics, document?.file)
+  readonly property var diagnostic: Preview.diagnostic(diagnostics, document?.file, reachedDiagnosticNeighbour)
   required property var libraryCatalog
   required property var libraryStatus
   required property var libraryActions
@@ -88,7 +90,7 @@ Item {
   }
   onLibraryOpenChanged: codeEditor.closeCard(false, Card.closeReasons.drawer)
   onInspectionRevisionChanged: if (details) Qt.callLater(root.refreshDetails)
-  onDiagnosticsChanged: root.pendingDiagnosticJump = null
+  onDiagnosticIdentityChanged: root.pendingDiagnosticJump = null
   onActiveConflictChanged: root.pendingDiagnosticJump = null
 
   Component.onDestruction: root.retireDetails()
@@ -124,7 +126,7 @@ Item {
     if (!diagnosticStrip.enabled || !diagnosticStrip.visible)
       return;
     const error = root.diagnostic;
-    const diagnostics = root.diagnostics;
+    const identity = root.diagnosticIdentity;
     const key = root.document.key;
     if (root.document.file === error.relativeFile) {
       codeEditor.jumpToLine(error.line);
@@ -132,8 +134,8 @@ Item {
     }
     root.tabRequested(key, error.relativeFile, "source");
     const request = Documents.diagnosticTarget(root.document, key, error);
-    if (request && root.diagnostics === diagnostics) {
-      root.pendingDiagnosticJump = {key, error, request, diagnostics};
+    if (request && identity && root.diagnosticIdentity === identity) {
+      root.pendingDiagnosticJump = {key, error, request, identity};
       Qt.callLater(root.finishDiagnosticJump);
     }
   }
@@ -142,7 +144,7 @@ Item {
     const jump = root.pendingDiagnosticJump;
     if (!jump)
       return;
-    if (root.diagnostics !== jump.diagnostics || !Documents.sameTabToken(jump.request, Documents.diagnosticTarget(root.document, jump.key, jump.error))) {
+    if (root.diagnosticIdentity !== jump.identity || !Documents.sameTabToken(jump.request, Documents.diagnosticTarget(root.document, jump.key, jump.error))) {
       root.pendingDiagnosticJump = null;
       return;
     }

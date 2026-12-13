@@ -15,6 +15,20 @@ TestCase {
     verify(!Preview.reachedNeighbour(null, "Needle.qml"));
   }
 
+  function test_fileDiagnosticPrefersReachedNeighbour() {
+    const entry = {relativeFile: "Gauge.qml", line: 12, message: "Type Needle unavailable"};
+    const unrelated = {relativeFile: "Unused.qml", line: 3, message: "Unrelated error"};
+    const cause = {relativeFile: "Needle.qml", line: 6, message: "Cannot assign to non-existent property"};
+    const staged = {fileItem: true, admissions: {desktopWidget: {admitted: true}},
+      sources: {"Gauge.qml": "", "Needle.qml": ""}};
+    const reached = file => Preview.reachedNeighbour(staged, file);
+    const errors = [entry, unrelated, cause];
+    compare(Preview.diagnostic(errors, "Gauge.qml", reached), cause);
+    compare(Preview.diagnostic(errors, "Needle.qml"), cause);
+    compare(Preview.diagnostic(errors, "Gauge.qml"), entry);
+    compare(Preview.diagnostic([entry, unrelated], "Gauge.qml", reached), entry);
+  }
+
   function test_pluginApiMarksMatchDisplayedBytes() {
     const staged = {sources: {"Gauge.qml": "entry", "Needle.qml": "neighbour"}, pluginApiLines: {"Needle.qml": [6]}};
     compare(Preview.fileApiMarks(staged, {file: "Needle.qml", text: "neighbour"}), [6]);

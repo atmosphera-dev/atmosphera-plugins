@@ -9,6 +9,7 @@ import "WindowTitle.js" as WindowTitle
 import "WorkspaceState.js" as WorkspaceState
 import "../EditorFiles.js" as EditorFiles
 import "../FileItems.js" as FileItems
+import "../Preview.js" as Preview
 
 FloatingWindow {
   id: root
@@ -64,6 +65,8 @@ FloatingWindow {
   readonly property int openedIndex: Documents.activeIndex(documents)
   readonly property var openedFile: documents.tabs[openedIndex] ?? null
   readonly property var openedDraft: draftState(openedFile?.key)
+  readonly property var openedDiagnosticsFeedback: openedFile?.readOnly && openedFile.kind !== "neighbour"
+    ? null : openedDraft.feedback
   readonly property var openedFileNotice: fileNotice(openedFile?.key)
   property var neighbourOffer: null
   readonly property string openedFileBlock: fileWriteBlock(openedFile?.key)
@@ -363,18 +366,13 @@ FloatingWindow {
 
   function openNeighbourToEdit() {
     const tab = openedFile;
-    if (tab?.kind !== "neighbour" || tab.failed || tab.text === undefined)
-      return;
-    const path = FileItems.neighbourPath(workspacePlugin(tab.key), tab.file);
-    const item = FileItems.fileItem(path);
-    if (item) {
-      neighbourOffer = null;
-      addFile(item).then(result => {
-        const text = FileItems.pluginOfferText(result.value?.offer, item.name, root.tr);
-        if (text && root.openedFile?.request === tab.request)
-          root.neighbourOffer = {request: tab.request, text};
-      });
-    }
+    FileItems.openNeighbourToEdit(workspacePlugin(tab?.key), tab, item => {
+      root.neighbourOffer = null;
+      return root.addFile(item);
+    }, root.tr).then(text => {
+      if (text && root.openedFile?.request === tab.request)
+        root.neighbourOffer = {request: tab.request, text};
+    });
   }
 
   function refreshDocuments(affected) {
@@ -687,7 +685,13 @@ FloatingWindow {
           const revision = workspace.inspectionRevision;
           return workspace.fileApiMarks(root.openedFile);
         }
-        diagnostics: root.openedFile?.readOnly && root.openedFile.kind !== "neighbour" ? [] : root.openedDraft.feedback?.errors ?? []
+        diagnostics: root.openedDiagnosticsFeedback?.errors ?? []
+        diagnosticIdentity: Preview.diagnosticIdentity(root.openedFile?.key, root.openedDiagnosticsFeedback)
+        reachedDiagnosticNeighbour: {
+          const revision = workspace.inspectionRevision;
+          const tab = root.openedFile;
+          return tab?.fileItem && tab.kind === "source" ? file => workspace.reachedNeighbour(tab.key, file) : null;
+        }
         partValues: (key, location, target) => workspace.partValues(key, location, target)
         inspectionRevision: workspace.inspectionRevision
         onTabRequested: (key, file, kind) => root.openFile(key, file, kind)

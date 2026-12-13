@@ -134,7 +134,8 @@ function feedback(staged, states) {
   const errors = states.reduce((all, state) => all.concat(parseDiagnosticChains(
     state.errors.map(error => remapDiagnostic(staged.columns, error)), staged.root)), []);
   const ready = appliedGate(states);
-  const result = {draft: staged.draft, ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
+  const result = {draft: staged.draft, generation: staged.generation,
+    ready, showingDraft: ready && states.some(state => state.status === "loaded"), errors};
   if (staged.fileItem)
     result.fileRefusal = fileRefusalKey(staged.admissions.desktopWidget);
   if (staged.pluginApiLines)
@@ -154,7 +155,18 @@ function remapDiagnostic(columns, error) {
   return column === error.column ? error : Object.assign({}, error, {column});
 }
 
-function diagnostic(errors, file) {
+function diagnosticIdentity(key, feedback) {
+  // Tab bindings can rewrap the same array. Within one preview generation,
+  // individual islands may still change the set of reported diagnostics.
+  return key && feedback?.errors.length ? JSON.stringify([key, feedback.generation, feedback.errors]) : "";
+}
+
+function diagnostic(errors, file, isReachedNeighbour = null) {
+  if (isReachedNeighbour) {
+    const neighbour = errors.find(error => error.relativeFile !== file && isReachedNeighbour(error.relativeFile));
+    if (neighbour)
+      return neighbour;
+  }
   const own = errors.filter(error => error.relativeFile === file);
   return own.find(error => error.line > 0) ?? errors.find(error => error.importer?.relativeFile === file)
     ?? own[0] ?? errors[0] ?? null;
