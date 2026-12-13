@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from fixture_ipc import click_and_wait, read
+from fixture_ipc import bar_address, click_current, focus_source, preview_attempt_readiness, read, refocus_playground
 
 
 SLUGS = {
@@ -61,9 +61,10 @@ def observe_background_clicks(shell):
     source = source.replace(marker, marker + '  property var fixtureBackgroundClickReceipt: null\n', 1)
     panel.write_text(source.replace(handler, handler + '''          if (root.objectName.startsWith("controlCenterPanel")) {
             const point = panelBackground.mapToGlobal(mouse.x, mouse.y);
+            const local = panelBackground.mapToItem(null, mouse.x, mouse.y);
             root.fixtureBackgroundClickReceipt = {
               sequence: (root.fixtureBackgroundClickReceipt?.sequence ?? 0) + 1,
-              point: [Math.round(point.x), Math.round(point.y)]
+              point: [Math.round(point.x), Math.round(point.y)], local: [local.x, local.y]
             };
           }
 ''', 1))
@@ -140,17 +141,11 @@ class Connections:
         return json.loads((folder / "manifest.json").read_text())
 
     def click_control(self, call, role, identifier, effect, what, *, button="button", pressed=None, receipt=None):
-        point = read(call, IPC, "clickPoint", role, identifier)
-        require, gesture = self.driver.require, self.driver.fixture_input
-        require(point, f"{role}: no visible click target for {identifier}")
-
-        def aim(point):
-            gesture("move", *point)
-            actual = call(IPC, "clickTarget", role, identifier, *map(str, point))
-            require(actual == identifier, f"{role}: expected {identifier} at {point}, found {actual}")
-
-        return click_and_wait(gesture, self.driver.until, point, effect, what,
-                              button=button, aim=aim, pressed=pressed, receipt=receipt)
+        placement = (bar_address(call, identifier, "right" if identifier.startswith("plugin:") else "left")
+                     if role == "bar" else None)
+        return click_current(call, IPC, role, identifier, self.driver.fixture_input, self.driver.until,
+                             self.driver.require, effect, what, button=button, pressed=pressed, receipt=receipt,
+                             detail="background" if receipt is not None else "", placement=placement)
 
     def native(self, profile, call):
         fixture_input, until = self.driver.fixture_input, self.driver.until
@@ -357,14 +352,14 @@ class Connections:
             paths = list((profile / "config/plugins").glob(pattern))
             return paths[0] if len(paths) == 1 and json.loads(paths[0].read_text())["changes"] == {file: edited} else None
 
-        socket, = Path("/run/user/1000").glob("niri.wayland-*.sock")
-        subprocess.run(["niri", "msg", "action", "focus-window", "--id", str(win)], check=True,
-                       env=dict(os.environ, NIRI_SOCKET=str(socket)))
+        def refocus():
+            refocus_playground(win)
+
+        refocus()
         require(call(IPC, "openSource", key, file) == "true", "could not select Network panel source")
         _, _, width, height = until(lambda: exact(original), "Network original source was not displayed")["boxes"][-1]
         require(width > 16 and height > 16, "Network source is too small for real input")
-        self.click_control(call, "editor", "playgroundCodeViewport", lambda: (state := exact(original)) and state["sourceFocused"],
-                           "source click did not focus Network editor")
+        focus_source(call, lambda: exact(original), refocus, fixture_input, until, "Network source did not get focus")
         fixture_input("key", "ctrl-home")
         for _ in range(original.count("\n", 0, offset)):
             fixture_input("key", "down")
@@ -416,11 +411,12 @@ class Connections:
             return None
         for row in islands:
             attempt = row["attempt"]
-            if attempt.get("generation", 0) != staged["generation"] or attempt["status"] in ("waiting", "loading"):
-                return None
             admission = staged["entries"].get(row["role"])
-            if not (admission and row["file"] == entries[row["role"]] and
-                    attempt["status"] == ("loaded" if admission["admitted"] else "static-refusal")):
+            status = admission and ("loaded" if admission["admitted"] else "static-refusal")
+            ready = preview_attempt_readiness(attempt, staged["generation"], status)
+            if ready is None:
+                return None
+            if not (admission and row["file"] == entries[row["role"]] and ready):
                 raise AssertionError(
                     f"{key} {row['role']} had an inconsistent or unsuccessful final attempt: {admission}, {attempt}")
         return islands

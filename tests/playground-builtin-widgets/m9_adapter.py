@@ -69,9 +69,10 @@ HOOKS = (
         "            probe += examples.install_settings_probe(shell)\n",
         "            probe += examples.install_settings_probe(shell)\n"
         "        if example_suite is not None:\n"
+        "            from fixture_ipc import load_motion_probe\n"
         "            example_suite.prepare(profile, shell, owner)\n"
         "            imports_for_suite, suite_probe = example_suite.fixture()\n"
-        "            probe += suite_probe\n",
+        "            probe += load_motion_probe() + suite_probe\n",
     ),
     (
         "    files_green = args.case == \"files\" and args.expect == \"green\"\n",
@@ -100,6 +101,12 @@ HOOKS = (
         "    def fullscreen_settings():\n"
         "        from m9_adapter import ensure_settings_fullscreen\n"
         "        return ensure_settings_fullscreen(windows, action, until)\n",
+    ),
+    (
+        '    require(sys.stdin.readline().strip() == "OK", f"leased QMP relay rejected {gesture} {args}")\n',
+        '    require(sys.stdin.readline().strip() == "OK", f"leased QMP relay rejected {gesture} {args}")\n'
+        '    if gesture in ("move", "click"):\n'
+        '        fixture_input.last_point = args\n',
     ),
 )
 

@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from editor import exact_draft_source, fixture_input, until
-from fixture_ipc import click_and_wait
+from fixture_ipc import bar_address, click_current, focus_source, preview_attempt_readiness, refocus_playground
 from examples import native_panel_instance
 from integration import put_json, require
 from verify import read
@@ -33,21 +33,21 @@ def place_bar(profile, key, query, call, fullscreen_settings, capture, previous=
     def control(name):
         return read(call, "cohortBar", "barControl", widget, query, name)
 
-    click_and_wait(fixture_input, until, until(lambda: control("picker"), "right bar picker did not appear"),
-                   lambda: control("search"), "bar picker search did not take focus")
+    def click(name, effect, message):
+        return click_current(call, "cohortBar", "placement", name, fixture_input, until, require,
+                             effect, message, detail=json.dumps({"widget": widget, "query": query}))
+
+    click("picker", lambda: control("search"), "bar picker search did not take focus")
     for char in query:
         fixture_input("key", char)
-    add = click_and_wait(fixture_input, until,
-                         until(lambda: control("row"), f"{query} search did not find the installed bar widget"),
-                         lambda: control("add"), f"choosing {query} did not enable the plus button")
+    click("row", lambda: control("add"), f"choosing {query} did not enable the plus button")
 
     def persisted():
         rows = json.loads((profile / "config/settings/bar.json").read_text())["widgets"]["right"]
         return rows if tuple(row["id"] for row in rows) == (*previous, widget) else None
 
     receipt = f"bar-placement-{query}" if previous else "bar-placement"
-    put_json(profile / f"{receipt}.json", click_and_wait(fixture_input, until, add, persisted,
-                                                       "right bar placement was not persisted"))
+    put_json(profile / f"{receipt}.json", click("add", persisted, "right bar placement was not persisted"))
     capture(f"settings-bar-placement-{query}", win, "Atmosphera")
     call("settings", "toggleTab", "bar/1")
     until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
@@ -63,7 +63,7 @@ def settled_islands(workspace, expected, generations):
         return None
     for index, status in expected.items():
         attempt = rows[index]["attempt"]
-        if attempt["status"] != status or attempt["generation"] != generations[index[0]]:
+        if not preview_attempt_readiness(attempt, generations[index[0]], status):
             return None
         if bool(attempt.get("serving")) != (status == "loaded"):
             return None
@@ -238,29 +238,22 @@ class WeatherChangelog:
         receipt = {}
         for verb in ("open", "close"):
             attempts = receipt[verb] = []
-            last_point = None
-
             def hover():
-                nonlocal last_point
                 target = inspect()
-                if not target:
-                    last_point = None
-                    return None
-                attempts.append(target)
-                if target["point"] != last_point:
-                    last_point = target["point"]
-                    fixture_input("move", *last_point)
-                    return None
-                return target["hovered"]
+                if target:
+                    attempts.append(target)
+                return target and target["hovered"]
 
             try:
-                until(hover, f"pointer did not reach the live sample Weather {verb} target")
+                effect = text if verb == "open" else lambda: not text()
+                widget = "plugin:" + key
+                observed = click_current(call, self.TARGET, "sample", widget, fixture_input, until, require,
+                                         effect, f"sample Weather panel did not {verb} from the old bar",
+                                         confirm=hover, placement=bar_address(call, widget, "right"))
                 if verb == "open":
-                    sample = click_and_wait(fixture_input, until, None, text, "sample Weather panel did not open from the old bar")
+                    sample = observed
                     receipt["texts"] = sample
                     require("Sample forecast" in sample and "18\u00b0" in sample, f"old forecast changed: {sample}")
-                else:
-                    click_and_wait(fixture_input, until, None, lambda: not text(), "second bar click did not close sample")
             finally:
                 put_json(profile / "sample-weather-click.json", receipt)
         print("PASS unchanged sample Weather opened and toggled closed by real bar clicks", flush=True)
@@ -293,8 +286,8 @@ class WeatherChangelog:
                 return call(self.TARGET, "panelMounted", key) == "false"
 
             if kind == "changelog":
-                point = until(lambda: read(call, self.TARGET, "dismissPoint", key), "Dismiss is not visible")
-                click_and_wait(fixture_input, until, point, closed, f"{kind} did not close")
+                click_current(call, self.TARGET, "dismiss", key, fixture_input, until, require,
+                              closed, f"{kind} did not close")
             else:
                 require(call("m9Examples", "nativePanel", key, "close", instance_id) == "true", f"cannot close {kind}")
                 self.wait_for_panel_unmount(call, key, kind)
@@ -342,10 +335,9 @@ class WeatherChangelog:
 
         def open_source(row, key, payload):
             original = (payload / row["file"]).read_text()
-            x, y, w, h = row["box"]
-            return click_and_wait(fixture_input, until, (round(x + w / 2), round(y + h / 2)),
+            return click_current(call, "cohortEditor", "panel", "panel", fixture_input, until, require,
                                   lambda: exact_draft_source(lambda name: read(call, "m9Editor", name), key, row["file"], original),
-                                  f"{key} island did not open exact installed source")
+                                  f"{key} island did not open exact installed source", detail=key)
 
         try:
             admissions = {key: until(lambda: read(call, self.TARGET, "admission", key), f"{key} admission missing")
@@ -408,9 +400,7 @@ class WeatherChangelog:
             return row["preferredWidth"]
 
         def refocus():
-            socket, = Path("/run/user/1000").glob("niri.wayland-*.sock")
-            subprocess.run(["niri", "msg", "action", "focus-window", "--id", str(win)], check=True,
-                           env=dict(os.environ, NIRI_SOCKET=str(socket)), timeout=10)
+            refocus_playground(win)
 
         phases = {}
         apply_receipt = profile / "forecast-apply.json"
@@ -428,8 +418,8 @@ class WeatherChangelog:
         try:
             x, y, width, height = until(lambda: exact(original), "Weather Forecast original token did not settle")["boxes"][-1]
             require(width > 16 and height > 16, "Weather Forecast source is too small for input")
-            click_and_wait(fixture_input, until, (round(x + 8), round(y + 8)),
-                           lambda: (state := exact(original)) and state["sourceFocused"], "Weather Forecast source did not take focus")
+            focus_source(call, lambda: exact(original), refocus, fixture_input, until,
+                         "Weather Forecast source did not take focus")
             fixture_input("key", "ctrl-home")
             for _ in range(original.count("\n", 0, offset)):
                 fixture_input("key", "down")
@@ -449,15 +439,16 @@ class WeatherChangelog:
         pending = record_native("pending")
         require(pending == before, f"draft modified the running native panel before Apply: {before} -> {pending}")
         refocus()
-        control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
-                        "Weather Forecast Apply did not enable")
+        until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
+              "Weather Forecast Apply did not enable")
         def promoted():
             directory = token()["appliedDirectory"]
             phases["promotion"] = {"directory": directory, "journalExists": journal.exists()}
             put_json(apply_receipt, phases)
             return directory and directory != before["directory"] and not phases["promotion"]["journalExists"]
 
-        click_and_wait(fixture_input, until, control["point"], promoted, "Weather Forecast Apply did not promote the draft")
+        click_current(call, "cohortEditor", "editor", "playgroundApply", fixture_input, until, require,
+                      promoted, "Weather Forecast Apply did not promote the draft")
         call("m9Editor", "applyFixtureHistory", key)
         history = until(lambda: read(call, "m9Editor", "applyFixtureHistoryReceipt"), "Weather Forecast history did not settle")
         phases["history"] = history

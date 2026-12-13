@@ -7,11 +7,12 @@ import subprocess
 from pathlib import Path
 from urllib.parse import quote
 
-from fixture_ipc import click_current, read
+from fixture_ipc import bar_address, click_current, focus_source, load_motion_probe, read, refocus_playground
 
 SLUGS = ("custom-button", "desktop-app-shortcut", "session-menu", "launcher", "settings", "control-center")
 BAR = dict(zip((slug for slug in SLUGS if slug != "desktop-app-shortcut"),
                ("CustomButton", "SessionMenu", "Launcher", "Settings", "ControlCenter")))
+SMART_PANELS = ("session-menu", "control-center")
 PREFIX = "playground-example-"
 
 
@@ -27,7 +28,16 @@ def click_widget(call, target, role, name, effect, what):
     from editor import fixture_input, until
     from integration import require
 
-    return click_current(call, target, role, name, fixture_input, until, require, effect, what)
+    placement = bar_address(call, name, "right" if name.startswith("plugin:") else "left") if role == "bar" else None
+    return click_current(call, target, role, name, fixture_input, until, require, effect, what, placement=placement)
+
+
+def close_with_escape(call, slug, key, opened, send, until, what):
+    if slug in SMART_PANELS:
+        until(lambda: call("cohort6", "panelKeyboardReady", slug, key) == "true",
+              f"{key or slug} panel host did not receive keyboard focus")
+    send("key", "esc")
+    until(lambda: not opened(), what)
 
 
 class Widgets:
@@ -70,7 +80,7 @@ class Widgets:
         original = desktop.read_text()
         require(original.count(marker) == 1, "desktop host fixture marker changed")
         desktop.write_text(original.replace("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\n", 1)
-                           .replace(marker, marker + DESKTOP, 1))
+                           .replace(marker, marker + load_motion_probe(editor=False) + DESKTOP, 1))
 
     def fixture(self):
         return "", PROBE
@@ -148,11 +158,12 @@ class Widgets:
                                          lambda: (profile / f"custom-{category}.log").exists(),
                                          f"{category} Custom Button command did not complete")
                 else:
-                    opened = lambda: read(call, "cohort6", "opened", slug, key if category == "plugin" else "")
+                    panel_key = key if category == "plugin" else ""
+                    opened = lambda: read(call, "cohort6", "opened", slug, panel_key)
                     shown = click_widget(call, "cohort6", "bar", widget, opened,
                                          f"{category} {slug} did not open its destination")
-                    fixture_input("key", "esc")
-                    until(lambda: not opened(), f"{category} {slug} stayed open after Escape")
+                    close_with_escape(call, slug, panel_key, opened, fixture_input, until,
+                                      f"{category} {slug} stayed open after Escape")
                 receipts[slug][category] = shown
                 put_json(profile / "native-clicks.json", receipts)
             print(f"PASS native main click for built-in and plugin {slug}", flush=True)
@@ -203,8 +214,8 @@ class Widgets:
                      "disabling state checks did not restore the edited default icon")
         put_json(profile / "custom-button-live-edit.json", {"before": before, "after": after, "commands": commands,
                                                            "hot": hot, "idle": idle})
-        fixture_input("key", "esc")
-        until(lambda: not read(call, "cohort6", "opened", "control-center", ""), "Control Center stayed open")
+        close_with_escape(call, "control-center", "", lambda: read(call, "cohort6", "opened", "control-center", ""),
+                          fixture_input, until, "Control Center stayed open")
         print("PASS native Custom Button uses the persisted command and tooltip without remounting", flush=True)
 
     def playground(self, profile, plugins, call, fullscreen_editor, capture):
@@ -241,9 +252,9 @@ class Widgets:
             print(f"PASS Playground {title}: {state['admission']}", flush=True)
 
         if self.check_apply:
-            self.apply(profile, key, payload, call, lambda after=0: settled(key, roles, after))
+            self.apply(profile, key, payload, call, lambda after=0: settled(key, roles, after), win)
 
-    def apply(self, profile, key, payload, call, settled):
+    def apply(self, profile, key, payload, call, settled, win):
         from editor import exact_draft_source, fixture_input, until
         from integration import put_json, require
 
@@ -257,8 +268,8 @@ class Widgets:
 
         click_widget(call, "cohort6", "editor", f"{key}:top", lambda: exact(original),
                      "Settings island did not open exact installed source")
-        click_widget(call, "cohort6", "editor", "playgroundCodeViewport",
-                     lambda: (s := exact(original)) and s["sourceFocused"], "Settings source did not get focus")
+        focus_source(call, lambda: exact(original), lambda: refocus_playground(win), fixture_input, until,
+                     "Settings source did not get focus")
         for code in ("ctrl-home", "slash", "slash", "spc", "z", "ret"):
             fixture_input("key", code)
         until(lambda: exact(edited), "Settings edit did not reach the source control")
@@ -291,6 +302,17 @@ def command_receipt(profile, marker):
     return f"echo {shlex.quote(marker)} >> {shlex.quote(str(profile / 'control-center-custom-command.log'))}"
 
 
+PANEL_KEYBOARD_PROBE = r'''
+    function panelKeyboardReady(slug: string, key: string): bool {
+      // Visibility and SmartPanel.keyboardActive are not native activation.
+      const names = {"session-menu": "sessionMenuPanel", "control-center": "controlCenterPanel"};
+      const panel = PanelService.openedPanel;
+      if (!names[slug] || !panel?.keyboardActive || !panel.Window.active) return false;
+      return key ? panel.currentPluginId === key : panel === PanelService.getPanel(names[slug], Quickshell.screens[0], false);
+    }
+'''
+
+
 PROBE = r'''
   QtObject {
     id: cohort6Fixture
@@ -315,11 +337,6 @@ PROBE = r'''
       return hits.join(", ") || "<no control>";
     }
     function clickItems(role) {
-      if (role === "bar") {
-        const screen = Quickshell.screens[0]?.name;
-        return BarService.getAllRegisteredWidgets().filter(row => row.screenName === screen)
-          .map(row => [row.widgetId, BarService.getWidgetWithMetadata(row.widgetId, screen, row.section)?.instance]);
-      }
       if (role === "shortcut") {
         const panel = PanelService.getPanel("controlCenterPanel", Quickshell.screens[0], false);
         if (!panel?.keyboardActive) return [];
@@ -349,11 +366,9 @@ PROBE = r'''
   }
   IpcHandler {
     target: "cohort6"
-    function clickPoint(role: string, name: string): string {
-      return JSON.stringify(cohort6Fixture.point(cohort6Fixture.clickItems(role).find(([id]) => id === name)?.[1]));
-    }
-    function clickTarget(role: string, name: string, x: int, y: int): string {
-      return cohort6Fixture.targetAt(cohort6Fixture.clickItems(role), x, y);
+    function clickState(role: string, name: string, detail: string): string {
+      if (role === "bar") return motionProbe.barState(name, detail);
+      return motionProbe.state(cohort6Fixture.clickItems(role), name, null, role !== "editor");
     }
     function compileEntry(key: string, file: string): string {
       const api = Service.getPluginAPI(key);
@@ -364,7 +379,7 @@ PROBE = r'''
       return result;
     }
     function bar(id: string, path: string): string {
-      const item = BarService.getWidgetWithMetadata(id, Quickshell.screens[0]?.name)?.instance;
+      const item = examplesFixture.configuredBarItem(id, id.startsWith("plugin:") ? "right" : "left");
       const point = cohort6Fixture.point(item);
       if (!point) return "null";
       if (path) item.grabToImage(result => result.saveToFile(path));
@@ -395,6 +410,7 @@ PROBE = r'''
       const item = cohort6Fixture.customButton(key);
       return JSON.stringify(item?._parseStateChecks(json) ?? null);
     }
+''' + PANEL_KEYBOARD_PROBE + r'''
     function opened(slug: string, key: string): string {
       const screen = Quickshell.screens[0];
       if (slug === "settings")
@@ -432,16 +448,8 @@ DESKTOP = r'''
       }
       IpcHandler {
         target: "cohort6Desktop"
-        function clickPoint(role: string, name: string): string {
-          const item = window.cohort6Shortcuts().find(([id]) => id === name)?.[1];
-          if (!item || item.width <= 0 || item.height <= 0) return "null";
-          const p = item.mapToGlobal(item.width / 2, item.height / 2);
-          return JSON.stringify([Math.round(p.x), Math.round(p.y)]);
-        }
-        function clickTarget(role: string, name: string, x: int, y: int): string {
-          const p = Qt.point(x, y);
-          return window.cohort6Shortcuts().filter(([, item]) => item.contains(item.mapFromGlobal(p)))
-            .map(([id]) => id).join(", ") || "<no control>";
+        function clickState(role: string, name: string, detail: string): string {
+          return motionProbe.state(window.cohort6Shortcuts(), name, null, true);
         }
         function shortcut(widget: string, path: string): string {
           const item = window.cohort6Shortcuts().find(([id]) => id === widget)?.[1];

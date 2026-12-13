@@ -15,7 +15,11 @@
       const row = picker?.searchText === query && examplesFixture.find(popup?.contentItem, item => item.rowData?.key === widget);
       const item = name === "picker" ? combo : name === "row" ? row
         : name === "add" && picker?.currentKey === widget ? editorFixture.find(section, "fixtureBarAdd") : null;
-      const box = item?.enabled ? editorFixture.box(win, item) : null;
-      return JSON.stringify(box ? [Math.round(box[0] + box[2] / 2), Math.round(box[1] + box[3] / 2)] : null);
+      return motionProbe.state([[name, item]], name);
+    }
+
+    function clickState(role: string, name: string, detail: string): string {
+      const {widget, query} = JSON.parse(detail);
+      return barControl(widget, query, name);
     }
   }

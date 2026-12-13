@@ -1,7 +1,7 @@
   QtObject {
     id: connectionsFixture
     function bar(identifier, section) {
-      return BarService.getWidgetWithMetadata(identifier, Quickshell.screens[0]?.name, section)?.instance;
+      return examplesFixture.configuredBarItem(identifier, section);
     }
 
     function menuOwner(item) {
@@ -58,11 +58,6 @@
     }
 
     function clickItems(role, identifier) {
-      if (role === "bar") {
-        const screen = Quickshell.screens[0]?.name;
-        return BarService.getAllRegisteredWidgets().filter(row => row.screenName === screen)
-          .map(row => [row.widgetId, bar(row.widgetId, row.section)]);
-      }
       if (role === "shortcut") {
         return examplesFixture.visibleItems(shortcutPanel(), item => item.widgetId && item.widgetScreen !== undefined)
           .map(wrapper => [wrapper.widgetId, shortcutItem(wrapper)]);
@@ -100,6 +95,16 @@
 
   IpcHandler {
     target: "builtinConnections"
+
+    function clickState(role: string, identifier: string, detail: string): string {
+      if (role === "bar") return motionProbe.barState(identifier, detail);
+      // Watch an ancestor of the shortcut; the background MouseArea separately records the click.
+      const receiver = detail === "background"
+        ? connectionsFixture.shortcutPanel()?.Window.window?.contentItem : null;
+      if (detail === "background" && !receiver) return "null";
+      return motionProbe.state(connectionsFixture.clickItems(role, identifier), identifier,
+        receiver, role !== "editor");
+    }
 
     function clickPoint(role: string, identifier: string): string {
       const items = connectionsFixture.clickItems(role, identifier);

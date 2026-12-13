@@ -19,6 +19,22 @@ class CohortPreviewContract(unittest.TestCase):
         self.assertIsNotNone(settled_preview(*args))
         self.assertIsNone(settled_preview(*args, after=3))
 
+    def test_waits_for_all_four_attempts_at_the_admission_generation(self):
+        args = fixture("custom-button", "barWidget", "process", "BarWidget.qml")
+        _, roles, admission, workspace = args
+        _, extra_roles, extra_admission, extra_workspace = fixture(
+            "custom-button", "controlCenterWidget", "process", "ControlCenterWidget.qml")
+        roles.update(extra_roles)
+        admission["roles"].update(extra_admission["roles"])
+        workspace["islands"].extend(extra_workspace["islands"])
+        last_edge = workspace["islands"][3]
+        last_edge["attempt"] = {"status": "waiting", "serving": None, "errors": []}
+        self.assertIsNone(settled_preview(*args))
+        last_edge["attempt"] = {"status": "static-refusal", "generation": admission["generation"] - 1}
+        self.assertIsNone(settled_preview(*args))
+        last_edge["attempt"]["generation"] = admission["generation"]
+        self.assertEqual(settled_preview(*args), {"admission": admission, "islands": workspace["islands"]})
+
     def test_rejects_self_consistent_but_unexpected_launcher_refusal(self):
         self.assertIsNone(settled_preview(*fixture("launcher", "barWidget", "unknown", "BarWidget.qml")))
 

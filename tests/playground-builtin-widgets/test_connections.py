@@ -47,6 +47,14 @@ class ConnectionReceipts(unittest.TestCase):
     property var panelFeedback: ({view: shortcuts})
   }
   QtObject {
+    id: motionProbe
+    property Item receiver: null
+    function state(items, name, observed, layerShell) {
+      receiver = observed;
+      return JSON.stringify({items: items.map(([id]) => id), name, layerShell});
+    }
+  }
+  QtObject {
     id: examplesFixture
     function find(item, predicate) {
       if (!item) return null;
@@ -61,6 +69,14 @@ class ConnectionReceipts(unittest.TestCase):
   }
   TestCase {
     name: "ConnectionsClickTarget"
+    when: windowShown
+    function test_disabledShortcutUsesWindowContentReceiver() {
+      const state = JSON.parse(connectionIpc.clickState("shortcut", "AirplaneMode", "background"));
+      compare(motionProbe.receiver, shortcuts.Window.window.contentItem);
+      compare(state.name, "AirplaneMode");
+      verify(state.items.includes("AirplaneMode"));
+      verify(state.layerShell);
+    }
     function test_shift() {
       const stale = JSON.parse(connectionIpc.clickPoint("shortcut", "Notifications"));
       shortcuts.children[0].x = bell.x;
@@ -84,19 +100,24 @@ class ConnectionReceipts(unittest.TestCase):
             if not condition:
                 raise AssertionError(message)
 
-        driver = Mock(require=require, until=lambda check, _: check())
+        def until(check, message):
+            if message.startswith("fresh motion"):
+                self.assertIsNone(check())
+            return check()
+
+        driver = Mock(require=require, until=until)
         fixture = Connections("native", False, driver=driver)
         events = []
         driver.fixture_input.side_effect = lambda *args: events.append(args)
 
         def call(endpoint, method, *args):
             self.assertEqual(endpoint, IPC)
-            events.append((method, *args))
-            if method == "clickPoint":
-                return json.dumps([150 if shifted else 100, 70])
-            if method == "clickTarget":
-                return "AirplaneMode" if args[-2] == "100" else target
-            self.fail(method)
+            self.assertEqual((method, args), ("clickState", ("shortcut", target, "")))
+            point = [150 if shifted else 100, 70]
+            aimed = ("move", *point) in events
+            return json.dumps({"point": point, "geometry": point,
+                               "hit": "AirplaneMode" if aimed and not shifted else target,
+                               "motion": {"sequence": 1, "point": point} if aimed else None})
 
         shifted = False
         with self.assertRaisesRegex(AssertionError, "Notifications.*AirplaneMode"):
@@ -104,10 +125,7 @@ class ConnectionReceipts(unittest.TestCase):
         shifted = True
         fixture.click_control(call, "shortcut", target, lambda: True, "missing effect", button="right-button")
         self.assertEqual(events, [
-            ("clickPoint", "shortcut", target), ("move", 100, 70),
-            ("clickTarget", "shortcut", target, "100", "70"),
-            ("clickPoint", "shortcut", target), ("move", 150, 70),
-            ("clickTarget", "shortcut", target, "150", "70"),
+            ("move", 100, 70), ("move", 150, 70),
             ("right-button", "down"), ("right-button", "up"),
         ])
 
@@ -127,10 +145,12 @@ class ConnectionReceipts(unittest.TestCase):
     id: fixtureBar
     property var screens: [{name: "Virtual-1"}]
     property Item widget: placeholder
-    function getWidgetWithMetadata(identifier, screen, section) { return {instance: widget}; }
   }
   QtObject {
     id: examplesFixture
+    function configuredBarItem(id, section) {
+      return id === "plugin:fixture:network" && section === "right" ? fixtureBar.widget : null;
+    }
     function find(item, predicate) { return null; }
     function values(item, key) { return []; }
   }

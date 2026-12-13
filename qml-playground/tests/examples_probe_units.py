@@ -10,7 +10,7 @@ class NativePanelProbe(unittest.TestCase):
         probe = Path(__file__).with_name("examples-probe.inc").read_text()
         probe = (probe.replace('target: "m9Examples"', 'id: examplesIpc\n    target: "m9Examples"')
                  .replace("Quickshell.", "fixtureShell.")
-                 .replace("BarService.", "fixtureBar.")
+                 .replace("BarService.", "fixtureBar.").replace("Settings.getBar", "fixtureBar.getBar")
                  .replace(" Service.", " fixtureService.")
                  .replace("PluginInstances.", "fixtureInstances."))
         with TemporaryDirectory() as work:
@@ -19,7 +19,10 @@ class NativePanelProbe(unittest.TestCase):
   component IpcHandler: QtObject { property string target }
   QtObject { id: output; property string name: "Virtual-1" }
   QtObject { id: fixtureShell; property var screens: [output] }
-  QtObject { id: barClock; property bool visible: true; property var pluginApi: barApi }
+  Item {
+    property var surfacePlacement: ({output: output.name, edge: "top", section: "right", index: 0})
+    Item { id: barClock; property var pluginApi: barApi }
+  }
   QtObject { id: barApi; property string pluginId: checks.key }
   QtObject { id: desktopApi; property string pluginId: checks.key }
   QtObject { id: weatherBase; property var invocation: weatherApi }
@@ -35,9 +38,10 @@ class NativePanelProbe(unittest.TestCase):
   }
   QtObject {
     id: fixtureBar
-    function getWidgetWithMetadata(widgetId, screenName) {
-      return widgetId === "plugin:" + checks.key && screenName === output.name ? {instance: barClock} : null;
-    }
+    readonly property var widgetInstances: ({clock: {widgetId: "plugin:" + checks.key, screenName: output.name,
+                                                     section: "right", index: 0, instance: barClock}})
+    function getBarWidgetsForScreen(screen) { return {right: [{id: "plugin:" + checks.key}]}; }
+    function getBarPositionForScreen(screen) { return "top"; }
   }
   QtObject {
     id: fixtureInstances

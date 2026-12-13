@@ -8,7 +8,7 @@ from pathlib import Path
 
 from editor import exact_draft_source, fixture_input, until
 from examples import native_panel_instance
-from fixture_ipc import click_and_wait
+from fixture_ipc import bar_address, click_current, focus_source, preview_attempt_readiness, refocus_playground
 from hardware_desktop import DESKTOP_STATS, desktop_statistics_ready
 from integration import put_json, require
 from verify import read
@@ -162,12 +162,13 @@ class Hardware:
                 placed_id = pairs[slug][side == "plugin"]
                 bar = read(call, IPC, "geometry", "bar", placed_id)
                 require(bar["width"] > 0 and bar["visible"], f"{slug} {side} has no clickable bar")
-                fixture_input("move", *bar["point"])
                 if slug == "battery" and side == "plugin":
                     require(call(IPC, "watchBattery", placed_id) == "true", "could not observe Battery MouseArea")
                 try:
-                    point = click_and_wait(fixture_input, until, None, lambda: read(call, IPC, "geometry", "panel", identifier),
-                                           f"{slug} {side} click did not open its panel")
+                    point = click_current(call, IPC, "bar", placed_id, fixture_input, until, require,
+                                          lambda: read(call, IPC, "geometry", "panel", identifier),
+                                          f"{slug} {side} click did not open its panel",
+                                          placement=bar_address(call, placed_id, "right" if side == "plugin" else "left"))
                 finally:
                     if slug == "battery" and side == "plugin":
                         put_json(profile / "battery-click.json", read(call, IPC, "batteryClick", placed_id))
@@ -187,9 +188,9 @@ class Hardware:
                       f"{identifier} panel did not retire")
                 until(lambda: read(call, IPC, "sampling") == base, f"{identifier} leaked a sampling lease")
                 print(f"PASS {slug} {side} panel opened, closed, and returned to its sampling baseline", flush=True)
-        cc = until(lambda: read(call, IPC, "geometry", "bar", "ControlCenter"), "Control Center anchor missing")
-        click_and_wait(fixture_input, until, cc["point"], lambda: read(call, IPC, "geometry", "panel", "controlCenterPanel"),
-                       "Control Center did not open")
+        click_current(call, IPC, "bar", "ControlCenter", fixture_input, until, require,
+                      lambda: read(call, IPC, "geometry", "panel", "controlCenterPanel"), "Control Center did not open",
+                      placement=bar_address(call, "ControlCenter", "left"))
         cc_rows = {}
         for slug in SHORTCUTS:
             pair = [until(lambda: read(call, IPC, "geometry", "shortcut", identifier), f"missing shortcut {identifier}")
@@ -344,14 +345,14 @@ class Hardware:
             paths = list((profile / "config/plugins").glob(pattern))
             return paths[0] if len(paths) == 1 and json.loads(paths[0].read_text())["changes"] == {file: edited} else None
 
-        socket, = Path("/run/user/1000").glob("niri.wayland-*.sock")
-        subprocess.run(["niri", "msg", "action", "focus-window", "--id", str(win)], check=True,
-                       env=dict(os.environ, NIRI_SOCKET=str(socket)))
+        def refocus():
+            refocus_playground(win)
+
+        refocus()
         require(call(IPC, "openSource", key, file) == "true", "could not select Brightness panel source")
         x, y, width, height = until(lambda: exact(original), "Brightness original source was not displayed")["boxes"][-1]
         require(width > 16 and height > 16, "Brightness source is too small for real input")
-        click_and_wait(fixture_input, until, (round(x + 8), round(y + 8)),
-                       lambda: (state := exact(original)) and state["sourceFocused"], "source click did not focus Brightness editor")
+        focus_source(call, lambda: exact(original), refocus, fixture_input, until, "Brightness source did not get focus")
         fixture_input("key", "ctrl-home")
         for _ in range(original.count("\n", 0, offset)):
             fixture_input("key", "down")
@@ -369,9 +370,8 @@ class Hardware:
         until(lambda: (rows := self.settled(call, key, self.manifest(payload)["entryPoints"])) and
               all(row["attempt"]["generation"] > generation for row in rows), "Brightness draft previews did not settle")
         require(self.native_width(call, key) == before, "unapplied Brightness draft changed the native width")
-        control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
-                        "Apply did not enable for the Brightness draft")
-        click_and_wait(fixture_input, until, control["point"], lambda: not journal.exists(), "Apply did not clear the Brightness draft")
+        click_current(call, "cohortEditor", "editor", "playgroundApply", fixture_input, until, require,
+                      lambda: not journal.exists(), "Apply did not clear the Brightness draft")
         applied = history()
         require(applied["ok"] and len(applied["value"]) >= 2 and applied["value"][0]["current"]
                 and applied["value"][1]["commit"] == base, f"invalid Brightness Apply history: {applied}")
@@ -402,11 +402,12 @@ class Hardware:
             return None
         for row in islands:
             attempt = row["attempt"]
-            if attempt.get("generation", 0) != staged["generation"] or attempt["status"] in ("waiting", "loading"):
-                return None
             admission = staged["entries"].get(row["role"])
-            require(admission and row["file"] == entries[row["role"]] and
-                    attempt["status"] == ("loaded" if admission["admitted"] else "static-refusal"),
+            status = admission and ("loaded" if admission["admitted"] else "static-refusal")
+            ready = preview_attempt_readiness(attempt, staged["generation"], status)
+            if ready is None:
+                return None
+            require(admission and row["file"] == entries[row["role"]] and ready,
                     f"{key} {row['role']} had an inconsistent or unsuccessful final attempt: {admission}, {attempt}")
         return islands
 

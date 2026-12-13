@@ -1,5 +1,7 @@
 """Check that cohort 6's rendered preview islands reflect the expected outcomes."""
 
+from fixture_ipc import preview_attempt_readiness
+
 # Test policy, never inferred from the returned receipt. A None entry is a
 # read-only or input-only surface. Blocked surfaces identify the first
 # refused source: resident processes, panel timers, or automatic shell writes.
@@ -33,7 +35,7 @@ def settled_preview(key, roles, admission, workspace, after=0):
         admitted = refusal is None
         status = "loaded" if admitted else "static-refusal"
         if (result["admitted"] is not admitted or (result.get("reason"), result.get("file")) != (refusal or ("", ""))
-                or row.get("loaded") is not admitted or row["attempt"]["generation"] != admission["generation"]
-                or row["attempt"]["status"] != status):
+                or row.get("loaded") is not admitted
+                or not preview_attempt_readiness(row["attempt"], admission["generation"], status)):
             return None
     return {"admission": admission, "islands": rows}

@@ -2,7 +2,20 @@
     target: "cohortAudioMedia"
 
     function barInstance(id) {
-      return BarService.getWidgetWithMetadata(id, Quickshell.screens[0]?.name)?.instance;
+      return examplesFixture.configuredBarItem(id, id.startsWith("plugin:") ? "right" : "left");
+    }
+
+    function clickState(role: string, id: string, detail: string): string {
+      if (role === "mute") {
+        const win = PanelService.getPluginPopupMenuWindow(Quickshell.screens[0]);
+        return motionProbe.state([[id, muteControl(win?.popupContentItem)]], id, null, true);
+      }
+      return role === "bar" ? motionProbe.barState(id, detail) : "null";
+    }
+
+    function muteControl(menu) {
+      return menu?.visible && examplesFixture.find(menu.contentItem,
+        child => child.visible && child.modelData?.pluginId === "toggle-mute");
     }
 
     function barWidget(id: string): string {
@@ -116,7 +129,7 @@
         bar: origin ? [origin.x, origin.y, bar.width, bar.height] : null, displayMode: bar?.displayMode ?? null};
       if (!state.hostVisible || !state.menuVisible) return JSON.stringify(state);
       state.texts = examplesFixture.values(menu.contentItem, "text");
-      const item = examplesFixture.find(menu.contentItem, child => child.visible && child.modelData?.pluginId === "toggle-mute");
+      const item = muteControl(menu);
       if (!item || item.width <= 0 || item.height <= 0) return JSON.stringify(state);
       const p = item.mapToGlobal(item.width / 2, item.height / 2);
       state.point = [Math.round(p.x), Math.round(p.y)];
