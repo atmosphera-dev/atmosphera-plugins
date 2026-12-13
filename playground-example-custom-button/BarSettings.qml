@@ -524,7 +524,7 @@ ColumnLayout {
           valueMaxTextLengthHorizontal = value;
           saveTextLength();
         }
-        defaultValue: widgetMetadata.maxTextLength.horizontal
+        defaultValue: root.widgetMetadata.maxTextLengthHorizontal
       }
 
       NSpinBox {
@@ -538,7 +538,7 @@ ColumnLayout {
           valueMaxTextLengthVertical = value;
           saveTextLength();
         }
-        defaultValue: widgetMetadata.maxTextLength.vertical
+        defaultValue: root.widgetMetadata.maxTextLengthVertical
       }
 
       NToggle {
