@@ -35,6 +35,10 @@ function shouldRefreshCapture(previous, accepted, change, written) {
   return previous !== accepted || change.replaced || written;
 }
 
+function shouldRefreshNeighbours(requested, versionRefresh, state) {
+  return requested && !versionRefresh && !state.missing;
+}
+
 function mergedText(merge) {
   return merge.clean ? merge.parts.map(part => part.text).join("") : null;
 }
@@ -190,7 +194,7 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
     return document(draft).then(({text}) => fs(["mkdir", revisions]).then(nextSequence)
       .then(number => {
         const path = revisions + "/" + number;
-        return fs(["mkdir", path]).then(() => fs(["write", path, item.name], JSON.stringify(text)))
+        return fs(["mkdir", path]).then(() => fs(["stage-user-file", path, item.path], JSON.stringify(text)))
           .then(() => path, error => fs(["remove-preview", path]).then(() => { throw error; }));
       }));
   }

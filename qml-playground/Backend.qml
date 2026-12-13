@@ -40,7 +40,7 @@ Item {
   readonly property var versionedFiles: FileItems.filesWithHistory(knownFiles, _fileHistory)
   readonly property var _fileQueue: new Map()
   readonly property var _fileDraftWrites: new Map()
-  readonly property var _fileChecks: new Set()
+  readonly property var _fileChecks: new Map()
   property var _diskStates: ({})
   property var _fileConflicts: ({})
   property var _alerts: ({})
@@ -63,6 +63,7 @@ Item {
   signal historyChanged(string pluginId)
   signal draftChanged(string pluginId)
   signal draftReconciled(string pluginId, var files)
+  signal filePreviewChanged(string key)
 
   Component {
     id: commandFactory
@@ -94,7 +95,7 @@ Item {
             path: directory.modelData
             preload: false
             watchChanges: true
-            onFileChanged: root._scheduleFileCheck(fileWatch.modelData)
+            onFileChanged: root._scheduleFileCheck(fileWatch.modelData, true)
           }
         }
       }
@@ -212,7 +213,7 @@ Item {
       root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys(), root._knownFiles);
       if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
         root._persist();
-      root.checkOpenFiles();
+      root.checkOpenFiles(false);
       for (const item of root.knownFiles.filter(item => !root.workspaceKeys.includes(item.key)))
         root._queueFile(item, store => store.readConflict().then(receipt => root._setFileConflict(item, receipt)));
       root.ready = true;
@@ -318,20 +319,26 @@ Item {
     });
   }
 
-  function checkOpenFiles() {
+  function checkOpenFiles(refreshNeighbours = true) {
     for (const key of workspaceKeys)
-      _scheduleFileCheck(key);
+      _scheduleFileCheck(key, refreshNeighbours);
   }
 
-  function _scheduleFileCheck(key) {
+  function _scheduleFileCheck(key, refreshNeighbours = false) {
     const item = _fileItem(key);
-    if (!item || !_repository || _stopping || !workspaceKeys.includes(key) || _fileChecks.has(key))
+    if (!item || !_repository || _stopping || !workspaceKeys.includes(key))
       return;
-    _fileChecks.add(key);
+    if (_fileChecks.has(key)) {
+      if (refreshNeighbours)
+        _fileChecks.set(key, true);
+      return;
+    }
+    _fileChecks.set(key, refreshNeighbours);
     _queueFile(item, store => {
+      const refresh = root._fileChecks.get(key);
       root._fileChecks.delete(key);
       if (root.workspaceKeys.includes(key))
-        return root._captureFile(store, item);
+        return root._captureFile(store, item, refresh);
     });
   }
 
@@ -344,7 +351,7 @@ Item {
     return false;
   }
 
-  function _captureFile(store, item) {
+  function _captureFile(store, item, refreshNeighbours = false) {
     const key = item.key;
     let resolved = false;
     return store.disk(path => {
@@ -359,10 +366,13 @@ Item {
             path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash};
           const changed = root._setDiskState(key, state);
           root._setFileConflict(item, receipt);
-          if (FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written))
+          const versionRefresh = FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written);
+          if (versionRefresh)
             root._finishFileVersionChange(key, {ok: true}, !!state.accepted && !state.accepted.startsWith("disk:"), true);
           else if (changed)
             root.historyChanged(key);
+          if (FileDrafts.shouldRefreshNeighbours(refreshNeighbours, versionRefresh, state))
+            root.filePreviewChanged(key);
           return {snapshot, change, written, receipt};
         }))))).catch(error => {
       const rearm = resolved ? Promise.resolve() : root._rearmFile(item, "").catch(() => {});

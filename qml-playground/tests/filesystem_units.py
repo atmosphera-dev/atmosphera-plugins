@@ -35,6 +35,35 @@ class FilesystemTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def test_stage_file_copies_neighbours_and_overlays_entry(self):
+        source = self.root / "chosen"
+        stage = self.root / "stage"
+        for name in ("lib", ".hidden"):
+            (source / name).mkdir(parents=True)
+        (self.root / "outside.qml").write_text("outside")
+        (source / "Gauge.qml").symlink_to(self.root / "outside.qml")
+        (source / "Outside.qml").symlink_to(self.root / "outside.qml")
+        (source / "lib" / "escape").symlink_to(self.root, target_is_directory=True)
+        os.mkfifo(source / "fifo")
+        copied = {"Needle.qml", "art.png", "qmldir", "lib/Scale.js", "lib/Math.mjs", "lib/qmldir"}
+        for name in copied | {"lib/not-copied.png", ".hidden/Secret.qml"}:
+            (source / name).write_bytes(b"sample\0\xff")
+        stage.mkdir()
+        result = self.fs("stage-user-file", stage, str(source / "Gauge.qml"), payload="draft\r\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual({str(p.relative_to(stage)) for p in stage.rglob("*") if p.is_file()}, copied | {"Gauge.qml"})
+        self.assertEqual((stage / "Gauge.qml").read_bytes(), b"draft\r\n")
+        for name in copied:
+            self.assertEqual((stage / name).read_bytes(), b"sample\0\xff")
+        self.assertEqual((self.root / "outside.qml").read_text(), "outside")
+
+    def test_stage_file_keeps_entry_when_source_folder_disappears(self):
+        stage = self.root / "stage"
+        stage.mkdir()
+        result = self.fs("stage-user-file", stage, str(self.root / "missing/Gauge.qml"), payload="accepted")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((stage / "Gauge.qml").read_text(), "accepted")
+
     def test_forget_file_versions_drops_only_history_and_draft(self):
         file = self.root / "Gauge.qml"
         file.write_bytes(b"current\r\n")

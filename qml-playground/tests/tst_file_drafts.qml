@@ -53,7 +53,10 @@ TestCase {
         break;
       case "sequence": return Promise.resolve({text: String(++state.sequence)});
       case "mkdir": break;
-      case "write": files.set(path + "/" + file, data); break;
+      case "stage-user-file":
+        compare(file, item.path);
+        files.set(path + "/" + item.name, data);
+        break;
       default: fail(operation);
       }
       return Promise.resolve({text: ""});
@@ -111,6 +114,13 @@ TestCase {
     const change = {kind: "unchanged", replaced: false};
     verify(FileDrafts.shouldRefreshCapture("old", "new", change, false));
     verify(!FileDrafts.shouldRefreshCapture("new", "new", change, false));
+  }
+
+  function test_neighbourRefreshDoesNotReplaceVersionRefresh() {
+    verify(FileDrafts.shouldRefreshNeighbours(true, false, {missing: false}));
+    verify(!FileDrafts.shouldRefreshNeighbours(false, false, {missing: false}));
+    verify(!FileDrafts.shouldRefreshNeighbours(true, true, {missing: false}));
+    verify(!FileDrafts.shouldRefreshNeighbours(true, false, {missing: true}));
   }
 
   function test_intentIdentity() {

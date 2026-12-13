@@ -107,17 +107,18 @@ FloatingWindow {
 
   function refreshActivePreviewInputs() {
     if (contentItem.Window.window?.active)
-      refreshPreviewInputs();
+      refreshPreviewInputs(undefined, true);
   }
 
-  function refreshPreviewInputs(onlyKey) {
+  function refreshPreviewInputs(onlyKey, pluginsOnly = false) {
     if (!visible)
       return;
     for (const plugin of workspacePlugins) {
       const key = plugin.pluginId;
       const state = draftState(key);
       // The already queued document operation will request fresh inputs.
-      if ((!onlyKey || onlyKey === key) && !draftReads.has(key) && !state.applying && !state.writes.size)
+      if ((!onlyKey || onlyKey === key) && (!pluginsOnly || plugin.kind !== "file")
+          && !draftReads.has(key) && !state.applying && !state.writes.size)
         workspace.schedule(plugin);
     }
   }

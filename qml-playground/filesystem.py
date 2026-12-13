@@ -264,6 +264,38 @@ def copy_preview(source, destination):
         raise
 
 
+def stage_user_file(destination, entry, text):
+    folder = entry.parent.resolve()
+    try:
+        parent = open_user_parent(folder)
+    except FileNotFoundError:
+        parent = None
+    if parent is not None:
+        try:
+            for subdir, dirs, names, fd in os.fwalk(".", dir_fd=parent, follow_symlinks=False):
+                relative = Path(subdir)
+                top = relative == Path(".")
+                dirs[:] = [name for name in dirs if not name.startswith(".")
+                           and not (top and name == entry.name)
+                           and folder / relative / name != destination]
+                for name in names:
+                    if top and name == entry.name:
+                        continue
+                    if not top and name != "qmldir" and Path(name).suffix not in (".qml", ".js", ".mjs"):
+                        continue
+                    info = at_stat(fd, name)
+                    if info is None or not stat.S_ISREG(info.st_mode):
+                        continue
+                    data = read_user_bytes(fd, name)
+                    if data is not None:
+                        target = destination / relative / name
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(data)
+        finally:
+            os.close(parent)
+    replace(edit_path(destination, entry.name), text)
+
+
 def overlay(root, changes):
     # Only called on disposable worktrees. Validate the entire shape before
     # touching even that tree; it becomes visible only after this call exits.
@@ -428,6 +460,8 @@ def main(op, folder, rel=""):
         copy_preview(root, Path(rel))
     elif op == "sweep-staged-roots":
         print(json.dumps(sweep_staged_roots(root, json.load(sys.stdin))))
+    elif op == "stage-user-file":
+        stage_user_file(root, Path(rel), json.load(sys.stdin))
     elif op == "remove-preview":
         if root.exists():
             shutil.rmtree(root)
