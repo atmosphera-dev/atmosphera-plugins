@@ -15,6 +15,13 @@ TestCase {
     return "Translated " + key;
   }
 
+  function test_fileResumeNoticeNamesInvokingFileAndReason() {
+    const tr = (key, values) => key + ": " + values.file + ": " + values.reason;
+    compare(LibraryFeedback.fileResumeNotice({ok: true}, "Gauge.qml", tr), "");
+    compare(LibraryFeedback.fileResumeNotice({error: "changed again"}, "Gauge.qml", tr),
+      "editor.file-resume-error: Gauge.qml: changed again");
+  }
+
   function test_failureMessage() {
     compare(LibraryFeedback.failureMessage(translate), "Translated library.failed");
   }

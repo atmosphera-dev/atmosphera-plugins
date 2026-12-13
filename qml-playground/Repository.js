@@ -231,7 +231,8 @@ function open(run, fs, data) {
           const parents = parentList ? parentList.split(" ") : [];
           const restored = /^Restore ([0-9a-f]{12}|[0-9a-f]{40})$/.exec(subject);
           const original = captured || upstream.length || (firstFileVersion && !parents.length);
-          const kind = original ? "original" : parents.length > 1 ? "merge" : restored ? "restore" : "edit";
+          const outside = firstFileVersion && subject === "Changed outside the Playground";
+          const kind = original ? "original" : parents.length > 1 ? "merge" : restored ? "restore" : outside ? "outside" : "edit";
           const row = {commit, short, date, subject, upstream, kind, name: typeof names[commit] === "string" ? names[commit] : "",
             version: captured?.version || upstream[0] || "", incoming: kind === "merge" ? parents[1] : "",
             restored: restored?.[1] || ""};
@@ -266,29 +267,42 @@ function open(run, fs, data) {
         text(work(["mktree"], null, "100644 blob " + blob + "\tsource.qml\n")));
     }
 
-    function record(tree, parent, subject, publish) {
-      return commitTree(work, tree, parent, subject).then(hash =>
-        Promise.resolve().then(publish).then(() => work(["update-ref", branch, hash, parent || ""])).then(() => hash));
+    function accept({parent, hash}) {
+      return head().then(current => current === hash ? hash
+        : work(["update-ref", branch, hash, parent || ""]).then(() => hash));
+    }
+
+    function prepare(tree, parent, subject) {
+      return commitTree(work, tree, parent, subject).then(hash => ({parent, hash, subject}));
+    }
+
+    function blob(hash) {
+      if (!/^[0-9a-f]{40}$/.test(hash))
+        throw new Error("Expected a full file version ID");
+      return work(["cat-file", "blob", hash + ":source.qml"]).then(result => result.text);
+    }
+
+    function snapshot() {
+      return head().then(hash => hash ? blob(hash).then(content => ({hash, content})) : null);
     }
 
     function create(read) {
       return head().then(parent => parent || Promise.resolve().then(read).then(content =>
         fs(["mkdir", folder]).then(() => initBare(directory, "versions"))
-          .then(() => fileTree(content)).then(tree => record(tree, "", "As you opened it"))));
+          .then(() => fileTree(content)).then(tree => prepare(tree, "", "As you opened it")).then(accept)));
     }
 
-    function save(content, publish) {
+    function prepareSave(content, outside = false) {
       return head().then(parent => fileTree(content).then(tree =>
-        record(tree, parent, "Apply Playground changes", publish)));
+        prepare(tree, parent, outside ? "Changed outside the Playground" : "Apply Playground changes")));
     }
 
-    function revert(hash, publish) {
+    function prepareRevert(hash) {
       return contains(hash).then(reachable => {
         if (!reachable)
           throw new Error("Version does not belong to this file");
-        return Promise.all([head(), text(work(["rev-parse", hash + "^{tree}"])),
-          work(["cat-file", "blob", hash + ":source.qml"])]).then(([parent, tree, blob]) =>
-          record(tree, parent, restoreSubject(hash), () => publish(blob.text)));
+        return Promise.all([head(), text(work(["rev-parse", hash + "^{tree}"]))]).then(([parent, tree]) =>
+          prepare(tree, parent, restoreSubject(hash)));
       });
     }
 
@@ -296,7 +310,28 @@ function open(run, fs, data) {
       return fs(["forget-file-versions", folder]);
     }
 
-    return {head, create, save, revert, history, setVersionName, forget};
+    return {head, blob, snapshot, create, prepareSave, prepareRevert, accept, history, setVersionName, forget};
+  }
+
+  function mergeText(contents) {
+    const {lines, inputs} = encodeConflictLines(contents);
+    const names = ["mine", "base", "incoming"];
+    const payload = {};
+    names.forEach((name, i) => { payload[name] = inputs[i]; });
+    const conflicts = Array.from({length: 127}, (_, i) => i + 1);
+    return fs(["stage", data]).then(result => {
+      const dir = result.text.replace(/\n$/, "");
+      const paths = names.map(name => dir + "/" + name);
+      const cleanup = () => serial(paths, path => fs(["unlink", path])).then(() => fs(["rmdir", dir]));
+      // Decimal tokens cannot collide with diff3 markers. Each token owns
+      // the exact original line, including CRLF or a missing terminator.
+      return fs(["overlay", dir], JSON.stringify(payload)).then(() =>
+        git(["merge-file", "-p", "--diff3", "-L", "mine", "-L", "base", "-L", "incoming", ...paths],
+          null, null, conflicts)).then(result => ({parts: decodeConflictParts(result.text, lines, result.code),
+        clean: result.code === 0})).then(merge => cleanup().then(() => merge), error => cleanup().catch(failure => {
+        console.warn("QML Playground conflict cleanup: " + failure.message);
+      }).then(() => { throw error; }));
+    });
   }
 
   function forPlugin(key) {
@@ -427,7 +462,7 @@ function open(run, fs, data) {
 
     function splitConflictFile({mine, base, incoming, wholeIncoming}) {
       const canSplit = typeof mine === "string" && typeof incoming === "string" && base !== undefined;
-      const parts = canSplit ? splitConflict([mine, base ?? "", incoming]) : Promise.resolve(null);
+      const parts = canSplit ? mergeText([mine, base ?? "", incoming]).then(merge => merge.parts) : Promise.resolve(null);
       return parts.then(regions => wholeIncoming ? {mine, incoming, parts: regions, wholeIncoming}
         : {mine, incoming, parts: regions});
     }
@@ -446,27 +481,6 @@ function open(run, fs, data) {
             throw new Error("Unsupported conflict text");
           return content;
         });
-      });
-    }
-
-    function splitConflict(contents) {
-      const {lines, inputs} = encodeConflictLines(contents);
-      const names = ["mine", "base", "incoming"];
-      const payload = {};
-      names.forEach((name, i) => { payload[name] = inputs[i]; });
-      const conflicts = Array.from({length: 127}, (_, i) => i + 1);
-      return fs(["stage", data]).then(result => {
-        const dir = result.text.replace(/\n$/, "");
-        const paths = names.map(name => dir + "/" + name);
-        const cleanup = () => serial(paths, path => fs(["unlink", path])).then(() => fs(["rmdir", dir]));
-        // Decimal tokens cannot collide with diff3 markers. Each token owns
-        // the exact original line, including CRLF or a missing terminator.
-        return fs(["overlay", dir], JSON.stringify(payload)).then(() =>
-          git(["merge-file", "-p", "--diff3", "-L", "mine", "-L", "base", "-L", "incoming", ...paths],
-            null, null, conflicts)).then(result => decodeConflictParts(result.text, lines, result.code))
-          .then(parts => cleanup().then(() => parts), error => cleanup().catch(failure => {
-            console.warn("QML Playground conflict cleanup: " + failure.message);
-          }).then(() => { throw error; }));
       });
     }
 
@@ -717,5 +731,5 @@ function open(run, fs, data) {
     };
   }
 
-  return {init, forPlugin, forFile};
+  return {init, forPlugin, forFile, mergeText};
 }

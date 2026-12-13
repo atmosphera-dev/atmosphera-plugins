@@ -200,6 +200,7 @@ Rectangle {
             id: waitingVersion
             Layout.fillWidth: true
             objectName: "libraryWaitingVersion"
+            visible: !root.fileItem
             text: root.tr("library.waiting", {version: root.status.conflict?.upstreamVersion ?? ""})
             elide: Text.ElideRight
             color: root.theme.mStandout
@@ -209,10 +210,19 @@ Rectangle {
           Text {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: root.tr("library.waiting-detail")
+            text: root.fileItem ? root.tr("library.disk-detail", {file: root.plugin.name}) : root.tr("library.waiting-detail")
             wrapMode: Text.Wrap
             color: root.theme.mOnSurface
             font.pixelSize: 13 * root.uiScale
+          }
+
+          Text {
+            Layout.fillWidth: true
+            visible: root.fileItem && !!root.status.conflict?.renewed
+            text: root.tr("conflict.disk-changed")
+            wrapMode: Text.Wrap
+            color: root.theme.mOnSurfaceVariant
+            font.pixelSize: root.theme.fontSizeS
           }
         }
 
@@ -226,7 +236,7 @@ Rectangle {
           emphasized: true
           accent: root.theme.mStandout
           text: root.tr(root.status.conflict?.waiting ? "library.resume" : "library.resolve")
-          enabled: !root.busy && !root.status.cleanup
+          enabled: !root.busy && !root.status.cleanup && !root.status.conflict?.missing && !root.status.readFailed
           onClicked: root.conflictRequested()
         }
       }
@@ -246,12 +256,23 @@ Rectangle {
         currentLabel: root.tr(root.fileItem ? "library.in-file" : "library.on-desktop")
         naming: root.naming === version.commit
         canRename: !root.busy
-        canRestore: !root.busy && !root.status.conflict && !version.current
+        canRestore: !root.busy && !root.status.conflict && !root.status.writeBlocked && !version.current
         onRenameRequested: root.naming = version.commit
         onNameDismissed: root.naming = ""
         onNameSubmitted: name => root.runAction("rename", [version.commit, name])
         onRestoreRequested: root.runAction("restore", [version.commit])
       }
+    }
+
+    Text {
+      Layout.fillWidth: true
+      Layout.leftMargin: root.theme.marginL
+      Layout.rightMargin: root.theme.marginL
+      visible: root.fileItem && !!root.status.conflict
+      text: visible ? root.tr("editor.file-resolve-first") : ""
+      color: root.theme.mOnSurfaceVariant
+      font.pixelSize: root.theme.fontSizeS
+      wrapMode: Text.Wrap
     }
 
     Text {

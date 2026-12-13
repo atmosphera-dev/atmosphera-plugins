@@ -41,6 +41,9 @@ FloatingWindow {
   required property var recoverDraft
   required property var recordDraft
   required property var applyDraft
+  property var checkOpenFiles: () => {}
+  property var fileWriteBlock: () => ""
+  property var fileNotice: () => ({text: "", missing: false, error: false})
   required property var openEditorFiles
   required property var newFile
   required property var deleteAddedFile
@@ -60,6 +63,8 @@ FloatingWindow {
   readonly property int openedIndex: Documents.activeIndex(documents)
   readonly property var openedFile: documents.tabs[openedIndex] ?? null
   readonly property var openedDraft: draftState(openedFile?.key)
+  readonly property var openedFileNotice: fileNotice(openedFile?.key)
+  readonly property string openedFileBlock: fileWriteBlock(openedFile?.key)
   readonly property real scale: theme.uiScaleRatio
   // 24 px at scale 1; the island theme exposes XL and S, not XXL.
   readonly property real workspaceInset: theme.marginXL + theme.marginS
@@ -93,7 +98,11 @@ FloatingWindow {
 
   Connections {
     target: root.contentItem.Window.window
-    function onActiveChanged() { root.refreshActivePreviewInputs(); }
+    function onActiveChanged() {
+      if (root.contentItem.Window.window?.active)
+        root.checkOpenFiles();
+      root.refreshActivePreviewInputs();
+    }
   }
 
   function refreshActivePreviewInputs() {
@@ -252,7 +261,8 @@ FloatingWindow {
     // Queue while handling the text event, before any close/removal can
     // release the view. Only construction of previews is debounced.
     const owner = workspacePlugin(key);
-    recordDraft(key, document.file, text).then(result => root.finishDraftWrite(key, edit.write, result, owner, request));
+    recordDraft(key, document.file, text, document.fileBase)
+      .then(result => root.finishDraftWrite(key, edit.write, result, owner, request));
   }
 
   function finishDraftWrite(key, write, result, owner, request) {
@@ -262,6 +272,8 @@ FloatingWindow {
       return;
     setDraftState(key, next);
     refreshDraft(key);
+    if (owner?.kind === "file" && result.ok)
+      draftReconciled(key, [write.file]);
     openDraftConflict(owner, request, result.value?.resolveTip);
   }
 
@@ -270,11 +282,11 @@ FloatingWindow {
   }
 
   function applyOpenDraft() {
-    if (openedFile?.readOnly)
+    if (openedFile?.readOnly || openedFileBlock || openedFileNotice.error)
       return;
     const key = openedFile?.key;
     const state = draftState(key);
-    const next = Drafts.startApply(state);
+    const next = Drafts.startApply(state, openedFileNotice.missing);
     if (next === state)
       return;
     setDraftState(key, next);
@@ -342,7 +354,8 @@ FloatingWindow {
     if (workspacePlugin(owner.pluginId) !== owner)
       return;
     const memory = draftState(owner.pluginId).writes.get(file);
-    documents = Documents.settle(documents, read, memory ? {ok: true, value: memory.text} : result);
+    const tab = documents.tabs.find(candidate => candidate.read === read);
+    documents = Documents.settle(documents, read, memory ? {ok: true, value: memory.text, fileBase: tab?.fileBase} : result);
   }
 
   function showFiles() {
@@ -478,7 +491,7 @@ FloatingWindow {
               leadingIcon: modelData.kind === "file" ? "file" : ""
               pathTooltip: modelData.kind === "file" ? modelData.path : ""
               current: (editorPane.conflictKey || root.openedFile?.key) === modelData.pluginId
-              waitingUpdate: modelData.kind !== "file" && !!root.libraryStatus(modelData.pluginId).conflict
+              waitingUpdate: !!root.libraryStatus(modelData.pluginId).conflict
               removeLabel: root.tr("editor.remove", {plugin: label})
               waitingLabel: root.tr("library.waiting-detail")
               onRemoved: root.removePlugin(modelData.pluginId)
@@ -624,8 +637,10 @@ FloatingWindow {
         fileList: root.fileList
         isDirty: tab => !tab.readOnly && Drafts.dirty(root.draftState(tab.key), tab.file)
         draftStatus: root.openedFile?.readOnly ? "" : Drafts.status(root.openedDraft)
-        canApply: !root.openedFile?.readOnly && Drafts.canApply(root.openedDraft)
-        applyError: root.openedFile?.fileItem ? root.openedDraft.applyError ?? "" : ""
+        canApply: !root.openedFile?.readOnly && !root.openedFileBlock && !root.openedFileNotice.error
+          && Drafts.canApply(root.openedDraft, root.openedFileNotice.missing)
+        applyError: root.openedFile?.fileItem ? root.openedFileBlock || root.openedDraft.applyError : ""
+        fileNotice: root.openedFileNotice.text
         fileRefusal: root.openedDraft.feedback?.fileRefusal ?? ""
         diagnostics: root.openedFile?.readOnly ? [] : root.openedDraft.feedback?.errors ?? []
         partValues: (key, location, target) => workspace.partValues(key, location, target)

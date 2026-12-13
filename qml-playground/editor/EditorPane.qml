@@ -9,6 +9,7 @@ import "DrawerState.js" as Drawer
 import "CardState.js" as Card
 import "ValuePresentation.js" as Values
 import "ConflictSessions.js" as ConflictSessions
+import "LibraryFeedback.js" as LibraryFeedback
 import "../Preview.js" as Preview
 
 Item {
@@ -25,6 +26,10 @@ Item {
   required property var isDirty
   required property string draftStatus
   required property bool canApply
+  property string fileNotice: ""
+  property string operationNotice: ""
+  property var resumeRequest: null
+  readonly property string notice: operationNotice || fileNotice
   property string fileRefusal: ""
   property string applyError: ""
   required property var diagnostics
@@ -162,6 +167,8 @@ Item {
   function dismissLibrary(returnFocus) {
     if (!root.libraryOpen)
       return;
+    root.resumeRequest = null;
+    root.operationNotice = "";
     root.drawer = Drawer.drawerAfter(root.drawer, {kind: "close"});
     if (returnFocus && libraryButton.visible)
       libraryButton.forceActiveFocus(Qt.TabFocusReason);
@@ -175,6 +182,8 @@ Item {
   }
 
   function resetDrawer() {
+    resumeRequest = null;
+    operationNotice = "";
     retireDetails();
     drawer = Drawer.drawerAfter(drawer, {kind: "reset"});
   }
@@ -271,8 +280,26 @@ Item {
     const current = root.libraryStatus(key).conflict;
     if (!current)
       return;
+    if (current.kind === "file" && current.waiting) {
+      const request = {key, tip: current.incomingTip};
+      root.resumeRequest = request;
+      root.operationNotice = "";
+      root.conflictActions.resume(key, current.incomingTip, root.detachedFeedback).then(result => {
+        if (root.resumeRequest !== request)
+          return;
+        root.resumeRequest = null;
+        root.operationNotice = LibraryFeedback.fileResumeNotice(result, name, root.tr);
+        if (result.ok && root.libraryStatus(key).conflict?.incomingTip === current.incomingTip)
+          root.showConflict(key, name, current);
+      });
+      return;
+    }
+    root.showConflict(key, name, current);
+  }
+
+  function showConflict(key, name, current) {
     root.resetDrawer();
-    const editor = ConflictSessions.open(root.conflictEditors, {key, name, tip: current.incomingTip},
+    const editor = ConflictSessions.open(root.conflictEditors, {key, name, tip: current.incomingTip, kind: current.kind},
       session => conflictEditor.createObject(body, {session}));
     root.activeConflict = editor;
     editor?.forceActiveFocus(Qt.OtherFocusReason);
@@ -523,7 +550,7 @@ Item {
 
     Rectangle {
       objectName: "playgroundFileRefusal"
-      visible: !root.activeConflict && !!root.document?.fileItem && !!root.fileRefusal
+      visible: !root.activeConflict && (!!root.notice || (!!root.document?.fileItem && !!root.fileRefusal))
       Layout.fillWidth: true
       implicitHeight: refusalCopy.implicitHeight + 2 * root.theme.marginM
       color: root.theme.mSurfaceVariant
@@ -549,6 +576,7 @@ Item {
 
           Text {
             Layout.fillWidth: true
+            visible: !root.notice
             text: root.tr("editor.file-refusal-title")
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -559,7 +587,7 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            text: root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : ""
+            text: root.notice || (root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: root.theme.mOnSurfaceVariant
@@ -731,14 +759,14 @@ Item {
         id: status
         Layout.fillWidth: true
         spacing: root.theme.margin2S
-        readonly property bool showingDraft: root.draftStatus === "editor.draft-live"
+        readonly property bool showingDraft: !root.applyError && root.draftStatus === "editor.draft-live"
 
         Text {
           objectName: "playgroundDraftStatus"
           Layout.fillWidth: !status.showingDraft
           Layout.minimumWidth: 0
-          text: documentFooter.visible && root.draftStatus
-            ? root.applyError || root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : ""
+          text: documentFooter.visible ? root.applyError || (root.draftStatus
+            ? root.tr(status.showingDraft ? "editor.draft-not-applied" : root.draftStatus) : "") : ""
           textFormat: Text.PlainText
           elide: Text.ElideRight
           color: root.theme.mStandout

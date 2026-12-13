@@ -62,8 +62,11 @@ Item {
       documentRevision: key => engine.appliedDirectory(key)
       readFile: (key, file) => engine.readFile(key, file)
       recoverDraft: key => engine.recoverDraft(key)
-      recordDraft: (key, file, text) => engine.recordDraft(key, file, text)
+      recordDraft: (key, file, text, observed) => engine.recordDraft(key, file, text, observed)
       applyDraft: (key, id, generation) => engine.applyDraft(key, id, generation)
+      checkOpenFiles: () => engine.checkOpenFiles()
+      fileWriteBlock: key => engine.fileWriteBlock(key)
+      fileNotice: key => engine.fileNotice(key)
       openEditorFiles: key => engine.openEditorFiles(key)
       newFile: (key, file) => engine.newFile(key, file)
       deleteAddedFile: (key, file) => engine.deleteAddedFile(key, file)
@@ -75,6 +78,7 @@ Item {
       libraryStatus: key => engine.libraryStatus(key)
       conflictActions: ({
           inspect: (key, tip, file) => engine.conflictFile(key, file, tip),
+          saveChoices: (key, tip, file, choices) => engine.saveFileConflictChoices(key, tip, file, choices),
           resolve: (key, tip, file, text, notify) => engine.resolveFile(key, file, text, notify, tip),
           finish: (key, tip, notify) => engine.completeMerge(key, notify, tip),
           cancel: (key, tip, notify) => engine.abortMerge(key, notify, tip),

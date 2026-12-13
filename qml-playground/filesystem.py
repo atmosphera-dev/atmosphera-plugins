@@ -1,11 +1,13 @@
 """Filesystem-only operations. Git is invoked directly by QML Process."""
 
+import hashlib
 import json
 import os
 import shutil
 import stat
 import sys
 import tempfile
+from uuid import uuid4
 from pathlib import Path
 
 
@@ -82,23 +84,93 @@ def open_user_parent(path):
         raise
 
 
-def write_user_file(path, content, expected=None):
+def read_user_bytes(parent, name):
+    try:
+        fd = os.open(name or ".", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            raise ValueError("Expected a regular file")
+        return source.read()
+
+
+def file_digest(content):
+    return hashlib.sha256(content).hexdigest() if content is not None else None
+
+
+def nearest_existing_directory(path):
+    while path != path.parent and not path.is_dir():
+        path = path.parent
+    return path
+
+
+def user_file_watch_directories(folders):
+    watched = {}
+    for path in folders:
+        nearest = nearest_existing_directory(path)
+        watched[nearest] = None
+        # FileView reports directory events only for watch targets that still
+        # exist. Also watch the containing directory when the parent can vanish.
+        if nearest == path:
+            watched[nearest.parent] = None
+    return list(watched)
+
+
+def user_file_snapshot(path):
+    try:
+        parent = open_user_parent(path.parent)
+    except FileNotFoundError:
+        return {"hash": None, "content": None}
+    try:
+        content = read_user_bytes(parent, path.name)
+        return {"hash": file_digest(content), "content": content.decode("utf-8") if content is not None else None}
+    finally:
+        os.close(parent)
+
+
+_UNCHECKED = object()
+
+
+class UserFileChanged(ValueError):
+    """The guarded write did not reach the replacement step."""
+
+
+def at_stat(parent, name):
+    try:
+        return os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+
+
+def check_user_destination(path, target, parent, before):
+    if Path(path).resolve() != target:
+        raise UserFileChanged("The file destination changed")
+    latest_parent = open_user_parent(target.parent)
+    try:
+        if not os.path.samestat(os.fstat(parent), os.fstat(latest_parent)):
+            raise UserFileChanged("The file destination changed")
+        if before is not _UNCHECKED and file_digest(read_user_bytes(parent, target.name)) != before:
+            raise UserFileChanged("The file changed on disk")
+    finally:
+        os.close(latest_parent)
+
+
+def write_user_file(path, content, expected=None, before=_UNCHECKED):
     target = Path(path).resolve()
     if expected is not None and target != expected:
-        raise ValueError("The file destination changed")
+        raise UserFileChanged("The file destination changed")
     parent = open_user_parent(target.parent)
     try:
-        try:
-            info = os.stat(target.name or ".", dir_fd=parent, follow_symlinks=False)
-        except FileNotFoundError:
-            info = None
+        info = at_stat(parent, target.name or ".")
         if info is not None and not stat.S_ISREG(info.st_mode):
             raise ValueError("Expected a regular file")
 
-        sibling = "." + target.name + ".playground-tmp"
-        # An existing sibling is not ours to write or remove.
+        if before is _UNCHECKED:
+            before = file_digest(read_user_bytes(parent, target.name))
+        sibling = ".playground-" + uuid4().hex
         fd = os.open(sibling, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
-        renamed = False
+        published = False
         try:
             with os.fdopen(fd, "wb") as output:
                 if info is not None:
@@ -106,14 +178,18 @@ def write_user_file(path, content, expected=None):
                 output.write(content)
                 output.flush()
                 os.fsync(output.fileno())
-            if Path(path).resolve() != target:
-                raise ValueError("The file destination changed")
+            # Match ordinary editor saves: a write after this check but before
+            # replacement can be overwritten. The replacement itself is atomic.
+            check_user_destination(path, target, parent, before)
             os.replace(sibling, target.name, src_dir_fd=parent, dst_dir_fd=parent)
-            renamed = True
+            published = True
             os.fsync(parent)
         finally:
-            if not renamed:
-                os.unlink(sibling, dir_fd=parent)
+            if not published:
+                try:
+                    os.unlink(sibling, dir_fd=parent)
+                except FileNotFoundError:
+                    pass
     finally:
         os.close(parent)
 
@@ -230,6 +306,8 @@ def clear_sidecar(path):
 
 
 def forget_file_versions(slot):
+    if read_sidecar(slot / "write-intent") is not None:
+        raise ValueError("Recover the pending file write before forgetting versions")
     history = slot / "history"
     clear_sidecar(slot / "draft")
     try:
@@ -262,8 +340,15 @@ def main(op, folder, rel=""):
         print(json.dumps(read_text(root, rel, optional=op == "read-optional")))
     elif op == "real-path":
         print(json.dumps(str(root.resolve())))
+    elif op == "user-file-watch-directories":
+        folders = [root, Path(rel).parent] if rel else [root]
+        print(json.dumps([str(path) for path in user_file_watch_directories(folders)]))
     elif op == "read-user-file":
         print(json.dumps(read_text(root.parent, root.name)))
+    elif op == "user-file-snapshot":
+        print(json.dumps(user_file_snapshot(root)))
+    elif op == "user-file-digest":
+        print(json.dumps(file_digest(json.load(sys.stdin).encode("utf-8"))))
     elif op == "read-sources":
         print(json.dumps({path: read_text(root, path) for path in json.load(sys.stdin)}))
     elif op == "list-files":
@@ -278,7 +363,16 @@ def main(op, folder, rel=""):
     elif op == "write":
         replace(edit_path(root, rel), json.load(sys.stdin))
     elif op == "write-user-file":
-        write_user_file(root, json.load(sys.stdin).encode("utf-8"), Path(rel) if rel else None)
+        payload = json.load(sys.stdin)
+        if isinstance(payload, dict):
+            try:
+                write_user_file(root, payload["content"].encode("utf-8"), Path(rel), payload["before"])
+            except (UserFileChanged, FileExistsError) as error:
+                print(json.dumps({"refused": str(error)}))
+            else:
+                print("{}")
+        else:
+            write_user_file(root, payload.encode("utf-8"), Path(rel) if rel else None)
     elif op == "overlay":
         overlay(root, json.load(sys.stdin))
     elif op == "read-sidecar":

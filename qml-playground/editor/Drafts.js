@@ -48,13 +48,14 @@ function dirty(state, file) {
   return state.writes.has(file) || Object.prototype.hasOwnProperty.call(state.journal?.changes ?? {}, file);
 }
 
-function canApply(state) {
-  return !!state.journal && state.journal.persisted !== false && !state.writes.size && !state.applying
+function canApply(state, recreate = false) {
+  return (!!state.journal || recreate) && state.journal?.persisted !== false && !state.writes.size && !state.applying
     && state.feedback?.ready === true;
 }
 
-function startApply(state) {
-  return canApply(state) ? Object.assign({}, state, {applying: state.journal, applyFailed: false, applyError: ""}) : state;
+function startApply(state, recreate = false) {
+  return canApply(state, recreate) ? Object.assign({}, state, {applying: state.journal ?? {id: null, generation: 0},
+    applyFailed: false, applyError: ""}) : state;
 }
 
 function finishApply(state, applying, result) {
