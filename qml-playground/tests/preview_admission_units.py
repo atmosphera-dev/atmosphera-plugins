@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from preview_admission import (
-    CALL_RESULT, Inspector, QmlObject, Refused, declaration_key, handler_source,
+    CALL_RESULT, ExecutionUnit, Inspector, QmlObject, Refused, declaration_key, handler_source,
     inspect_preview_tree, reflection_hazards, shell_singleton, source_tokens,
 )
 
@@ -625,6 +625,40 @@ Item {
                         function refreshReceiver() {{ {receiver} = null }}
                     }}''')
                 self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_written_callable_keeps_process_start_evidence(self):
+        for suffix in ((), ("call",), ("apply",)):
+            with self.subTest(suffix=suffix):
+                inspector = Inspector(self.root, ())
+                job = QmlObject(("Quickshell.Io", "Process", ()), frozenset(), (), process_type=True)
+                owner = QmlObject(("QtQuick", "Item", ()), frozenset(), (),
+                                  process_fields={"action": {(job, "exec")}}, mutable_fields={"action"})
+                unit = ExecutionUnit("Panel.qml", 1, "startup", "automatic")
+                inspector.reachability.units.append(unit)
+                inspector.reachability.has_process = True
+                inspector.note_process_member((owner, "action", *suffix), "call", None, unit)
+                inspector.note_process_member((owner, "action"), "write", None, unit, mutates=True)
+                inspector.finish_process_members()
+                with self.assertRaises(Refused) as refusal:
+                    inspector.reachability.check()
+                self.assertEqual(refusal.exception.reason, "process")
+
+    def test_written_receiver_keeps_detached_start_evidence_without_process_type(self):
+        inspector = Inspector(self.root, ())
+        owner = QmlObject(("QtQuick", "Item", ()), frozenset(), (),
+                          process_fields={"launcher": {("Quickshell",)}}, mutable_fields={"launcher"})
+        unit = ExecutionUnit("Panel.qml", 1, "startup", "automatic")
+        inspector.reachability.units.append(unit)
+
+        def resolve(ref):
+            return "Quickshell", ref[0], ref[1:]
+
+        inspector.note_process_member((owner, "launcher", "execDetached"), "call", resolve, unit)
+        inspector.note_process_member((owner, "launcher"), "write", resolve, unit, mutates=True)
+        inspector.finish_process_members()
+        with self.assertRaises(Refused) as refusal:
+            inspector.reachability.check()
+        self.assertEqual(refusal.exception.reason, "process")
 
     def test_reflective_writes_to_process_are_refused(self):
         for write in ('Object.assign(job, {running: true})', 'Reflect.set(job, "running", true)'):

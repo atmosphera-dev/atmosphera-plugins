@@ -1653,7 +1653,7 @@ def reflective_process_write(ref):
 
 
 def process_refs(ref, seen=frozenset(), *, write_target=False):
-    """Expand statically known QML fields before checking the final operation."""
+    """Expand QML fields for effect checks or for identifying write targets."""
     obj, *members = ref
     if len(ref) < 2 or not isinstance(obj, QmlObject) or (obj.is_process() and members[0] in PROCESS_MEMBERS):
         yield ref
@@ -1662,12 +1662,17 @@ def process_refs(ref, seen=frozenset(), *, write_target=False):
     owner = obj.process_field_owner(members[0])
     if owner is None or write_target and len(members) == 1 and members[0] in owner.mutable_fields:
         yield ref
-    elif key in seen or members[0] in owner.written_fields:
+        return
+    written = members[0] in owner.written_fields
+    if key in seen or written:
         yield (UNKNOWN_RECEIVER, *members[1:])
-    else:
-        for option in owner.process_fields[members[0]]:
-            if isinstance(option, tuple) and option:
-                yield from process_refs(option + tuple(members[1:]), seen | {key}, write_target=write_target)
+        if key in seen or write_target:
+            return
+        # An invalidated receiver is unresolved. Only the effect checker may
+        # also use its initializer as evidence, so a write cannot erase a veto.
+    for option in owner.process_fields[members[0]]:
+        if isinstance(option, tuple) and option:
+            yield from process_refs(option + tuple(members[1:]), seen | {key}, write_target=write_target)
 
 
 def process_write_fields(ref):
