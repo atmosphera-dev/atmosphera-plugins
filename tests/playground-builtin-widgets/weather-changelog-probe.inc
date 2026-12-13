@@ -118,6 +118,12 @@
         icons: examplesFixture.values(item, "icon")});
     }
 
+    function panelMounted(key: string): bool {
+      return [cohort2Fixture.shellPanel("pluginPanel1"), cohort2Fixture.shellPanel("pluginPanel2")]
+        .some(slot => slot?.currentPluginId === key && (slot.isPanelOpen || slot.isPanelVisible ||
+          !!slot.pluginInstance || slot.currentPluginApi?.panelHost === slot));
+    }
+
     function captureNative(key: string, kind: string, path: string): bool {
       const item = cohort2Fixture.body(key, kind);
       if (!item) return false;
@@ -151,7 +157,7 @@
         const part = examplesFixture.find(host, item => typeof item.spacerSize === "number" || typeof item.windowTitle === "string");
         rows[island.edge] = part ? {visible: part.visible, opacity: part.opacity, vertical: part.vertical,
           size: [part.width, part.height], title: part.windowTitle, icon: part.appIconName,
-          texts: examplesFixture.values(part, "text"), names: examplesFixture.values(part, "name")} : null;
+          texts: examplesFixture.renderedValues(part, "text"), names: examplesFixture.renderedValues(part, "name")} : null;
       }
       return JSON.stringify(rows);
     }

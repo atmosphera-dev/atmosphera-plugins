@@ -55,9 +55,6 @@ class Widgets:
         self.installed_keys = []
 
     def prepare(self, profile, shell, owner):
-        version = shell / "VERSION"
-        if version.read_text().strip() == "0.14.0":
-            version.write_text("0.14.1\n")  # Match the inherited private fixture.
         settings = profile / "config/settings"
         prefix = owner.split(":", 1)[0]
         workspace = {"showApplications": True, "showApplicationsHover": False}

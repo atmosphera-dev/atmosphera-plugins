@@ -89,9 +89,6 @@ class Connections:
 
     def prepare(self, profile, shell, owner):
         put_json = self.driver.put_json
-        version = shell / "VERSION"
-        if version.read_text().strip() == "0.14.0":
-            version.write_text("0.14.1\n")
         if self.mode == "playground":
             return
         observe_background_clicks(shell)

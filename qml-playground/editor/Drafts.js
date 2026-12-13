@@ -1,14 +1,14 @@
 .pragma library
 
 function empty() {
-  return {writes: new Map(), journal: null, applying: null, feedback: null, applyFailed: false};
+  return {writes: new Map(), journal: null, applying: null, feedback: null, applyFailed: false, applyError: ""};
 }
 
 function startWrite(state, file, text) {
   const write = {file, text, pending: true};
   const writes = new Map(state.writes);
   writes.set(file, write);
-  return {state: Object.assign({}, state, {writes, feedback: null, applyFailed: false}), write};
+  return {state: Object.assign({}, state, {writes, feedback: null, applyFailed: false, applyError: ""}), write};
 }
 
 function finishWrite(state, write, result) {
@@ -48,20 +48,21 @@ function dirty(state, file) {
   return state.writes.has(file) || Object.prototype.hasOwnProperty.call(state.journal?.changes ?? {}, file);
 }
 
-function canApply(state) {
-  return !!state.journal && state.journal.persisted !== false && !state.writes.size && !state.applying
+function canApply(state, recreate = false) {
+  return (!!state.journal || recreate) && state.journal?.persisted !== false && !state.writes.size && !state.applying
     && state.feedback?.ready === true;
 }
 
-function startApply(state) {
-  return canApply(state) ? Object.assign({}, state, {applying: state.journal, applyFailed: false}) : state;
+function startApply(state, recreate = false) {
+  return canApply(state, recreate) ? Object.assign({}, state, {applying: state.journal ?? {id: null, generation: 0},
+    applyFailed: false, applyError: ""}) : state;
 }
 
 function finishApply(state, applying, result) {
   if (state.applying !== applying)
     return state;
   const applied = result.ok && sameGeneration(state.journal, applying);
-  return Object.assign({}, state, {applying: null, applyFailed: !result.ok,
+  return Object.assign({}, state, {applying: null, applyFailed: !result.ok, applyError: result.error ?? "",
     journal: applied ? null : state.journal, feedback: applied ? null : state.feedback});
 }
 

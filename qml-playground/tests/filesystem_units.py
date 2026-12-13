@@ -1,15 +1,21 @@
 """Behavior of the filesystem operations used by the Playground engine."""
 
+import importlib.util
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 FILESYSTEM = Path(os.environ.get("PLAYGROUND_FILESYSTEM", Path(__file__).resolve().parents[1] / "filesystem.py"))
+SPEC = importlib.util.spec_from_file_location("playground_filesystem", FILESYSTEM)
+filesystem = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(filesystem)
 
 
 class FilesystemTests(unittest.TestCase):
@@ -28,6 +34,212 @@ class FilesystemTests(unittest.TestCase):
         result = self.fs("read-sidecar", path)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
+
+    def test_forget_file_versions_drops_only_history_and_draft(self):
+        file = self.root / "Gauge.qml"
+        file.write_bytes(b"current\r\n")
+        slot = self.root / "data" / "files" / "file:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        history = slot / "history"
+        history.mkdir(parents=True)
+        (history / "HEAD").write_text("ref: refs/heads/versions\n")
+        (slot / "draft").write_text('{"changes": {"Gauge.qml": "draft"}}')
+        (slot / "sequence").write_text("4")
+        for _ in range(2):
+            result = self.fs("forget-file-versions", slot)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(list(slot.iterdir()), [slot / "sequence"])
+            self.assertEqual(file.read_bytes(), b"current\r\n")
+
+    def test_forget_file_versions_refuses_an_unresolved_intent(self):
+        slot = self.root / "file-slot"
+        history = slot / "history"
+        history.mkdir(parents=True)
+        filesystem.write_sidecar(slot / "write-intent", {"before": None, "after": "installed"})
+        filesystem.write_sidecar(slot / "draft", {"changes": {"Gauge.qml": "installed"}})
+        result = self.fs("forget-file-versions", slot)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(history.is_dir())
+        self.assertEqual(self.read(slot / "write-intent")["after"], "installed")
+        self.assertEqual(self.read(slot / "draft")["changes"]["Gauge.qml"], "installed")
+        filesystem.clear_sidecar(slot / "write-intent")
+        self.assertEqual(self.fs("forget-file-versions", slot).returncode, 0)
+        self.assertEqual(list(slot.iterdir()), [])
+
+    def test_write_user_file_replaces_regular_file_with_exact_bytes(self):
+        path = self.root / "Gauge.qml"
+        path.write_bytes(b"old")
+        payload = b"Item { /* \xc3\xa9 */ }\r\n\0\xff"
+        filesystem.write_user_file(path, payload)
+        self.assertEqual(path.read_bytes(), payload)
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+    def test_write_user_file_command_encodes_the_draft_without_newline_conversion(self):
+        path = self.root / "Gauge.qml"
+        result = self.fs("write-user-file", path, payload="é\r\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(path.read_bytes(), b"\xc3\xa9\r\n")
+
+    def test_snapshot_distinguishes_absence_empty_and_read_errors(self):
+        path = self.root / "parent" / "Gauge.qml"
+        self.assertEqual(filesystem.user_file_snapshot(path), {"hash": None, "content": None})
+        path.parent.mkdir()
+        path.touch()
+        self.assertEqual(filesystem.user_file_snapshot(path), {"hash": filesystem.file_digest(b""), "content": ""})
+        path.write_bytes(b"\xff")
+        with self.assertRaises(UnicodeDecodeError):
+            filesystem.user_file_snapshot(path)
+        path.unlink()
+        os.mkfifo(path)
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            filesystem.user_file_snapshot(path)
+
+    def test_nearest_existing_directory_rearms_down_the_recreated_path(self):
+        parent = self.root / "a" / "b"
+        self.assertEqual(filesystem.nearest_existing_directory(parent), self.root)
+        parent.parent.mkdir()
+        self.assertEqual(filesystem.nearest_existing_directory(parent), parent.parent)
+        parent.mkdir()
+        self.assertEqual(filesystem.nearest_existing_directory(parent), parent)
+
+    def test_watch_directories_cover_parent_disappearance_and_recreation(self):
+        parent = self.root / "desk"
+        parent.mkdir()
+        self.assertEqual(filesystem.user_file_watch_directories([parent, parent]), [parent, self.root])
+        parent.rmdir()
+        self.assertEqual(filesystem.user_file_watch_directories([parent, parent]), [self.root])
+
+    def test_user_file_digest_matches_utf8_snapshot(self):
+        path = self.root / "Gauge.qml"
+        text = "é\r\nno newline"
+        path.write_bytes(text.encode("utf-8"))
+        result = self.fs("user-file-digest", self.root, payload=text)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), filesystem.user_file_snapshot(path)["hash"])
+
+    def test_write_checks_bytes_at_replacement_boundary(self):
+        path = self.root / "Gauge.qml"
+        path.write_bytes(b"original")
+        before = filesystem.file_digest(b"original")
+        original_fsync = os.fsync
+
+        def change_while_staging(fd):
+            if stat.S_ISREG(os.fstat(fd).st_mode):
+                path.write_bytes(b"outside")
+            return original_fsync(fd)
+
+        with mock.patch.object(os, "fsync", side_effect=change_while_staging):
+            with self.assertRaisesRegex(ValueError, "changed on disk"):
+                filesystem.write_user_file(path, b"draft", path, before)
+        self.assertEqual(path.read_bytes(), b"outside")
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+    def test_write_checks_expected_absence(self):
+        path = self.root / "Gauge.qml"
+        filesystem.write_user_file(path, b"created", path, None)
+        with self.assertRaisesRegex(ValueError, "changed on disk"):
+            filesystem.write_user_file(path, b"must not overwrite", path, None)
+        self.assertEqual(path.read_bytes(), b"created")
+
+    def test_write_user_file_uses_plain_replace_for_existing_and_absent_destinations(self):
+        for before in (None, b"old"):
+            with self.subTest(before=before):
+                path = self.root / "Gauge.qml"
+                if before is not None:
+                    path.write_bytes(before)
+                with mock.patch.object(os, "replace", wraps=os.replace) as replace:
+                    filesystem.write_user_file(path, b"new", path, filesystem.file_digest(before))
+                replace.assert_called_once()
+                self.assertEqual(path.read_bytes(), b"new")
+                self.assertEqual(list(self.root.iterdir()), [path])
+                path.unlink()
+
+    def test_write_user_file_leaves_unrelated_siblings_and_can_retry(self):
+        path = self.root / "Gauge.qml"
+        sibling = self.root / ".Gauge.qml.playground-tmp"
+        sibling.write_bytes(b"unrelated")
+        filesystem.write_user_file(path, b"new", path, None)
+        self.assertEqual(path.read_bytes(), b"new")
+        self.assertEqual(sibling.read_bytes(), b"unrelated")
+
+    def test_write_user_file_replaces_symlink_target_and_leaves_link(self):
+        folder = self.root / "target"
+        folder.mkdir()
+        target = folder / "Other.qml"
+        target.write_bytes(b"old")
+        link = self.root / "Gauge.qml"
+        link.symlink_to("target/Other.qml")
+        filesystem.write_user_file(link, b"new")
+        self.assertEqual(target.read_bytes(), b"new")
+        self.assertEqual(os.readlink(link), "target/Other.qml")
+        self.assertEqual(set(self.root.iterdir()), {folder, link})
+        self.assertEqual(list(folder.iterdir()), [target])
+
+    def test_write_user_file_creates_only_in_an_existing_directory(self):
+        path = self.root / "Gauge.qml"
+        filesystem.write_user_file(path, b"new")
+        self.assertEqual(path.read_bytes(), b"new")
+        with self.assertRaises(OSError):
+            filesystem.write_user_file(self.root / "absent" / path.name, b"new")
+        with self.assertRaises(OSError):
+            filesystem.write_user_file(path / "not-a-directory.qml", b"new")
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+    def test_write_user_file_refuses_a_directory(self):
+        path = self.root / "Gauge.qml"
+        path.mkdir()
+        with self.assertRaises(ValueError):
+            filesystem.write_user_file(path, b"new")
+        self.assertTrue(path.is_dir())
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+    def test_write_user_file_refuses_a_link_to_root_before_creating_a_sibling(self):
+        link = self.root / "Gauge.qml"
+        link.symlink_to("/")
+        original_open = os.open
+
+        def forbid_creation(name, flags, *args, **kwargs):
+            self.assertFalse(flags & os.O_CREAT)
+            return original_open(name, flags, *args, **kwargs)
+
+        with mock.patch.object(os, "open", side_effect=forbid_creation):
+            with self.assertRaises(ValueError):
+                filesystem.write_user_file(link, b"new")
+        self.assertEqual(os.readlink(link), "/")
+
+    def test_write_user_file_refuses_a_device_node(self):
+        # Use the real device node's metadata, but keep the destination inside
+        # the fixture even if the regular-file check regresses.
+        info = Path("/dev/null").stat()
+        path = self.root / "Gauge.qml"
+        path.touch()
+        original_stat = os.stat
+
+        def device_metadata(name, **kwargs):
+            if name == path.name and kwargs.get("dir_fd") is not None:
+                return info
+            return original_stat(name, **kwargs)
+
+        with mock.patch.object(os, "stat", side_effect=device_metadata):
+            with self.assertRaises(ValueError):
+                filesystem.write_user_file(path, b"new")
+        self.assertEqual(path.read_bytes(), b"")
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+    def test_write_user_file_removes_its_temp_when_rename_fails(self):
+        path = self.root / "Gauge.qml"
+        path.write_bytes(b"old")
+
+        def reject_rename(source, destination, *, src_dir_fd, dst_dir_fd):
+            self.assertEqual(src_dir_fd, dst_dir_fd)
+            self.assertEqual(destination, path.name)
+            self.assertEqual(filesystem.read_user_bytes(src_dir_fd, source), b"new")
+            raise OSError("rename failed")
+
+        with mock.patch.object(os, "replace", side_effect=reject_rename):
+            with self.assertRaisesRegex(OSError, "rename failed"):
+                filesystem.write_user_file(path, b"new")
+        self.assertEqual(path.read_bytes(), b"old")
+        self.assertEqual(list(self.root.iterdir()), [path])
 
     def test_inspection_shell(self):
         (self.root / "Services").mkdir()

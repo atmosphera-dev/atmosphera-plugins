@@ -11,6 +11,7 @@ ColumnLayout {
   spacing: root.theme.marginM
 
   required property var pluginApi
+  readonly property bool settingsDirty: false
   readonly property var widgetData: pluginApi.pluginSettings ?? ({})
   readonly property var widgetMetadata: pluginApi.manifest.metadata.defaultSettings
 

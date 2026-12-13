@@ -130,7 +130,6 @@ class AudioMedia:
         self.check_apply = check_apply
 
     def prepare(self, profile, shell, owner):
-        (shell / 'VERSION').write_text('0.14.1\n')
         source_id = owner.split(':', 1)[0]
         plugins = ['plugin:' + source_id + ':playground-example-' + slug for slug in self.SLUGS]
         settings = profile / 'config' / 'settings'

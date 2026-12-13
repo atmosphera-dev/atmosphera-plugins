@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import "SourceMarkers.js" as SourceMarkers
-import "SyntaxHighlighting.js" as SyntaxHighlighting
+import "Highlight.js" as Highlight
 import "CardState.js" as Card
 import "ValuePresentation.js" as Values
 
@@ -12,6 +12,7 @@ Flickable {
   objectName: "playgroundCodeViewport"
 
   required property var theme
+  property string colourScheme: "rich"
   required property var documentState
   required property var diagnostic
   property var readPart
@@ -88,8 +89,6 @@ Flickable {
         edit.modelText = tab.text;
         continue; // A model echo must not reset native Undo.
       }
-      // Closing a tab or replacing its source bytes retires its highlighter
-      // with its native document. KDE can still have queued block rehighlights.
       root.sources.delete(request);
       edit.parent = null;
       edit.destroy();
@@ -97,7 +96,6 @@ Flickable {
     for (const tab of tabs.values()) {
       if (tab.text === undefined || root.sources.has(tab.request))
         continue;
-      // Supply the initial text before attaching the highlighter.
       root.sources.set(tab.request, sourceEdit.createObject(sourceHost, {request: tab.request, fileName: tab.file,
         modelText: tab.text, text: tab.text, readOnly: !!tab.readOnly}) as SourceEdit);
     }
@@ -482,6 +480,16 @@ Flickable {
       id: sourceHost
       width: root.source?.width ?? 0
       height: root.source?.height ?? 0
+
+      CodeColours {
+        anchors.fill: parent
+        source: root.source
+        mode: root.source?.paintMode ?? ""
+        theme: root.theme
+        colourScheme: root.colourScheme
+        viewportTop: root.contentY - lane.y - lane.verticalPadding
+        viewportHeight: root.height
+      }
     }
   }
 
@@ -489,6 +497,7 @@ Flickable {
     required property string request
     required property string fileName
     required property string modelText
+    readonly property string paintMode: Highlight.modeFor(fileName)
   }
 
   Component {
@@ -507,9 +516,13 @@ Flickable {
       textFormat: TextEdit.PlainText
       wrapMode: TextEdit.NoWrap
       font: lane.codeFont
-      color: root.theme.mOnSurface
+      color: paintMode ? "transparent" : root.theme.mOnSurface
       selectionColor: root.theme.mPrimary
       selectedTextColor: root.theme.mOnPrimary
+      cursorDelegate: Rectangle {
+        width: 1
+        color: root.theme.mOnSurface
+      }
       TapHandler {
         onPressedChanged: if (pressed) {
           root.closeCard(true, Card.closeReasons.press);
@@ -530,8 +543,6 @@ Flickable {
         }
       }
       onTextChanged: root.publishEdit(edit)
-      Component.onCompleted: SyntaxHighlighting.attachHighlighter(edit, edit.fileName,
-        Qt.binding(() => root.theme.mSurface))
     }
   }
 }

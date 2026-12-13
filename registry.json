@@ -198,13 +198,13 @@
       "author": "Atmosphera",
       "description": "Browse and apply wallpapers from the Atmosphera collection.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.15.0",
       "tags": [
         "Desktop",
         "Wallpapers"
       ],
-      "lastUpdated": "2026-12-10",
+      "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true
     },
@@ -2011,9 +2011,9 @@
       "author": "Atmosphera",
       "description": "Focused window title and icon you can edit in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.3",
       "tags": ["Bar", "Development"],
-      "lastUpdated": "2026-12-07",
+      "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"
@@ -2021,7 +2021,7 @@
     {
       "id": "playground-example-airplane-mode",
       "name": "Airplane Mode",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2040,17 +2040,17 @@
       "author": "Atmosphera",
       "description": "A live spectrum on the bar and desktop.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tags": ["Bar", "Desktop", "Development"],
       "lastUpdated": "2026-12-07",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "minAtmospheraVersion": "0.14.1"
+      "minAtmospheraVersion": "0.15.0"
     },
     {
       "id": "playground-example-battery",
       "name": "Battery",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2067,7 +2067,7 @@
     {
       "id": "playground-example-bluetooth",
       "name": "Bluetooth",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2085,7 +2085,7 @@
     {
       "id": "playground-example-brightness",
       "name": "Brightness",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2105,9 +2105,9 @@
       "author": "Atmosphera",
       "description": "Atmosphera release notes you can edit in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tags": ["Panel", "Development"],
-      "lastUpdated": "2026-12-07",
+      "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"
@@ -2118,17 +2118,17 @@
       "author": "Atmosphera",
       "description": "A clock and calendar you can change in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.5",
+      "version": "1.0.7",
       "tags": ["Bar", "Desktop", "Panel", "Development"],
       "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "minAtmospheraVersion": "0.14.1"
+      "minAtmospheraVersion": "0.15.0"
     },
     {
       "id": "playground-example-dark-mode",
       "name": "Dark Mode",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2143,22 +2143,9 @@
       "lastUpdated": "2026-12-07"
     },
     {
-      "id": "playground-example-dock",
-      "name": "Dock",
-      "author": "Atmosphera",
-      "description": "A native dock for running windows and pinned apps.",
-      "license": "GPL-3.0",
-      "version": "1.0.1",
-      "tags": ["Development"],
-      "lastUpdated": "2026-12-08",
-      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
-      "official": true,
-      "minAtmospheraVersion": "0.14.0"
-    },
-    {
       "id": "playground-example-input-method",
       "name": "Input Method",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2174,7 +2161,7 @@
     {
       "id": "playground-example-keep-awake",
       "name": "Keep Awake",
-      "version": "1.0.1",
+      "version": "1.0.3",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2191,7 +2178,7 @@
     {
       "id": "playground-example-keyboard-layout",
       "name": "Keyboard Layout",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2207,7 +2194,7 @@
     {
       "id": "playground-example-lock-keys",
       "name": "Lock Keys",
-      "version": "1.0.1",
+      "version": "1.0.3",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2226,12 +2213,12 @@
       "author": "Atmosphera",
       "description": "Now playing, album art and playback controls.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tags": ["Bar", "Desktop", "Panel", "Development"],
       "lastUpdated": "2026-12-07",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "minAtmospheraVersion": "0.14.1"
+      "minAtmospheraVersion": "0.15.0"
     },
     {
       "id": "playground-example-microphone",
@@ -2239,7 +2226,7 @@
       "author": "Atmosphera",
       "description": "Microphone level and mute in the bar.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tags": ["Bar", "Development"],
       "lastUpdated": "2026-12-07",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -2249,7 +2236,7 @@
     {
       "id": "playground-example-network",
       "name": "Network",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2267,7 +2254,7 @@
     {
       "id": "playground-example-night-light",
       "name": "Night Light",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2284,7 +2271,7 @@
     {
       "id": "playground-example-notifications",
       "name": "Notification History",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2302,7 +2289,7 @@
     {
       "id": "playground-example-performance",
       "name": "Atmosphera Performance",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2319,7 +2306,7 @@
     {
       "id": "playground-example-power-profile",
       "name": "Power Profile",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2339,9 +2326,9 @@
       "author": "Atmosphera",
       "description": "Adjustable empty bar space you can edit in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.3",
       "tags": ["Bar", "Development"],
-      "lastUpdated": "2026-12-07",
+      "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"
@@ -2349,8 +2336,8 @@
     {
       "id": "playground-example-system-monitor",
       "name": "System Monitor",
-      "version": "1.0.1",
-      "minAtmospheraVersion": "0.14.1",
+      "version": "1.0.3",
+      "minAtmospheraVersion": "0.15.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -2365,25 +2352,12 @@
       "lastUpdated": "2026-12-07"
     },
     {
-      "id": "playground-example-taskbar",
-      "name": "Taskbar",
-      "author": "Atmosphera",
-      "description": "A taskbar with running windows and pinned apps you can change in QML Playground.",
-      "license": "GPL-3.0",
-      "version": "1.0.0",
-      "tags": ["Bar", "Development"],
-      "lastUpdated": "2026-12-07",
-      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
-      "official": true,
-      "minAtmospheraVersion": "0.14.0"
-    },
-    {
       "id": "playground-example-volume",
       "name": "Volume",
       "author": "Atmosphera",
       "description": "Output volume, mute and the Audio mixer.",
       "license": "GPL-3.0",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tags": ["Bar", "Panel", "Development"],
       "lastUpdated": "2026-12-08",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
@@ -2393,7 +2367,7 @@
     {
       "id": "playground-example-vpn",
       "name": "VPN",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minAtmospheraVersion": "0.14.0",
       "author": "Atmosphera",
       "license": "GPL-3.0",
@@ -2425,25 +2399,12 @@
       "author": "Atmosphera",
       "description": "Live desktop weather and forecast you can edit in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.0",
+      "version": "1.0.3",
       "tags": ["Desktop", "Panel", "Development"],
-      "lastUpdated": "2026-12-07",
+      "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "minAtmospheraVersion": "0.14.1"
-    },
-    {
-      "id": "playground-example-workspace",
-      "name": "Workspace",
-      "author": "Atmosphera",
-      "description": "A workspace switcher with app groups you can change in QML Playground.",
-      "license": "GPL-3.0",
-      "version": "1.0.0",
-      "tags": ["Bar", "Development"],
-      "lastUpdated": "2026-12-07",
-      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
-      "official": true,
-      "minAtmospheraVersion": "0.14.0"
+      "minAtmospheraVersion": "0.15.0"
     },
     {
       "id": "polkit-agent",
@@ -2541,7 +2502,7 @@
       "author": "Atmosphera",
       "description": "Open a Control Center you can edit in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tags": [
         "Bar",
         "Panel",
@@ -2558,7 +2519,7 @@
       "author": "Atmosphera",
       "description": "Run custom commands from a bar pill or a Control Center shortcut.",
       "license": "GPL-3.0",
-      "version": "1.0.3",
+      "version": "1.0.5",
       "tags": [
         "Bar",
         "ControlCenter",
@@ -2575,7 +2536,7 @@
       "author": "Atmosphera",
       "description": "Put an editable application shortcut on your desktop.",
       "license": "GPL-3.0",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "tags": [
         "Desktop",
         "Development"
@@ -2583,7 +2544,7 @@
       "lastUpdated": "2026-12-07",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
-      "minAtmospheraVersion": "0.14.1"
+      "minAtmospheraVersion": "0.15.0"
     },
     {
       "id": "playground-example-launcher",
@@ -2591,7 +2552,7 @@
       "author": "Atmosphera",
       "description": "Open the application launcher from a customizable bar button.",
       "license": "GPL-3.0",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tags": [
         "Bar",
         "Development"
@@ -2607,7 +2568,7 @@
       "author": "Atmosphera",
       "description": "Open an editable session actions panel from the bar.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tags": [
         "Bar",
         "Panel",
@@ -2624,7 +2585,7 @@
       "author": "Atmosphera",
       "description": "Open shell Settings from a customizable bar button.",
       "license": "GPL-3.0",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "tags": [
         "Bar",
         "Development"
@@ -2635,14 +2596,61 @@
       "minAtmospheraVersion": "0.14.0"
     },
     {
+      "id": "playground-example-workspace",
+      "name": "Workspace",
+      "author": "Atmosphera",
+      "description": "A workspace switcher with app groups you can change in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.1",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-taskbar",
+      "name": "Taskbar",
+      "author": "Atmosphera",
+      "description": "A taskbar with running windows and pinned apps you can change in QML Playground.",
+      "license": "GPL-3.0",
+      "version": "1.0.1",
+      "tags": [
+        "Bar",
+        "Development"
+      ],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
+      "id": "playground-example-dock",
+      "name": "Dock",
+      "author": "Atmosphera",
+      "description": "A native dock for running windows and pinned apps.",
+      "license": "GPL-3.0",
+      "version": "1.0.2",
+      "tags": [
+        "Development"
+      ],
+      "lastUpdated": "2026-12-08",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "qml-playground",
       "name": "QML Playground",
       "author": "Atmosphera",
       "description": "Fork installed catalog plugins, keep edit history, and merge shipped updates.",
       "license": "GPL-3.0",
-      "version": "1.0.88",
+      "version": "1.0.110",
       "tags": ["Panel", "Development"],
-      "lastUpdated": "2026-12-11",
+      "lastUpdated": "2026-12-12",
       "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
       "official": true,
       "minAtmospheraVersion": "0.14.0"

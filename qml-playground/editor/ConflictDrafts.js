@@ -14,7 +14,12 @@ function wholeIncoming(file) {
 }
 
 function draft(file) {
-  return {file, edits: new Map(), choices: new Map()};
+  return {file, edits: new Map((file.choices?.edits ?? []).map(([index, edits]) => [index, new Map(edits)])),
+    choices: new Map(file.choices?.selected ?? [])};
+}
+
+function choices(state) {
+  return {selected: Array.from(state.choices), edits: Array.from(state.edits, ([index, edits]) => [index, Array.from(edits)])};
 }
 
 function content(state, index, side) {

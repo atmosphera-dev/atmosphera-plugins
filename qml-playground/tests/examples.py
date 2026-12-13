@@ -29,8 +29,6 @@ def stable_download_point(target, until, name, clock=time.monotonic):
     return until(settled, f"native Download position did not settle for {name}")
 
 def stage(profile, local_catalog, catalog):
-    (profile / "shell" / "VERSION").write_text("0.14.0\n")
-    print("FIXTURE examples: disposable profile VERSION set to 0.14.0")
     put_json(profile / "config" / "settings" / "ui.json", {"settingsPanelMode": "window"})
     inventory = json.loads((local_catalog / "registry.json").read_text())
     published = json.loads((catalog / "registry.json").read_text())["plugins"]

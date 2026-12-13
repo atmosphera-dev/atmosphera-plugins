@@ -68,6 +68,63 @@ class HardwareBarReadiness(unittest.TestCase):
             self.assertEqual(Hardware.mounted_bars(call, pairs), expected)
 
 
+class LockKeysFields(unittest.TestCase):
+    def test_settings_load_all_values_from_field_handles(self):
+        plugin = Path(__file__).resolve().parents[2] / "playground-example-lock-keys"
+        settings = (plugin / "Settings.qml").read_text()
+        # Use the actual settings-page state and save method with a field-only
+        # editor. Controls and persistence are exercised by the native fixture.
+        state = settings.split("\n  required property var pluginApi\n", 1)[1].split("\n  RowLayout {\n", 1)[0]
+        with TemporaryDirectory() as work:
+            spec = Path(work) / "tst_lock_keys_fields.qml"
+            spec.write_text("""import QtQuick
+import QtTest
+Item {
+  Item {
+    id: page
+    readonly property var pluginApi: editor
+""" + state + """
+  }
+  QtObject {
+    id: editor
+    readonly property var manifest: ({metadata: {defaultSettings: {showCapsLock: true, showNumLock: true,
+      showScrollLock: true, capsLockIcon: "letter-c", numLockIcon: "letter-n", scrollLockIcon: "letter-s", hideWhenOff: false}}})
+    property var values: ({showCapsLock: false, showNumLock: true, showScrollLock: false,
+      capsLockIcon: "", numLockIcon: "letter-a", scrollLockIcon: "letter-z", hideWhenOff: true})
+    function field(key) {
+      return {value: values[key], set: value => {
+        const next = Object.assign({}, editor.values);
+        next[key] = value;
+        editor.values = next;
+      }};
+    }
+  }
+  TestCase {
+    name: "LockKeysFields"
+    function test_values() {
+      compare(page.valueShowCapsLock, false);
+      compare(page.valueShowNumLock, true);
+      compare(page.valueShowScrollLock, false);
+      compare(page.capsIcon, "");
+      compare(page.numIcon, "letter-a");
+      compare(page.scrollIcon, "letter-z");
+      compare(page.valueHideWhenOff, true);
+      compare(page.settingValue("notDeclared"), undefined);
+      page.saveSettings({showCapsLock: true, numLockIcon: ""});
+      compare(editor.values.showCapsLock, true);
+      compare(editor.values.numLockIcon, "");
+      editor.values = ({showCapsLock: undefined, capsLockIcon: undefined});
+      compare(page.valueShowCapsLock, true);
+      compare(page.capsIcon, "letter-c");
+    }
+  }
+}
+""")
+            run = subprocess.run(["/usr/lib/qt6/bin/qmltestrunner", "-input", str(spec)],
+                                 text=True, capture_output=True, timeout=30)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+
 class BrightnessPanelInstances(unittest.TestCase):
     def test_each_width_observation_opens_and_closes_its_fresh_unplaced_instance(self):
         key = "source:playground-example-brightness"

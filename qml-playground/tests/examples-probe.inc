@@ -75,6 +75,18 @@
       const rows = (typeof value === "string" || typeof value === "number") && value !== "" ? [String(value)] : [];
       return rows.concat(...(item.children ?? []).map(child => values(child, property)));
     }
+    function effectiveOpacity(item) {
+      let opacity = 1;
+      for (let current = item; current && opacity > 0; current = current.parent)
+        opacity *= current.opacity;
+      return opacity;
+    }
+    function renderedValues(item, property) {
+      if (!item?.visible || !(effectiveOpacity(item) > 0)) return [];
+      const value = item[property];
+      const rows = (typeof value === "string" || typeof value === "number") && value !== "" ? [String(value)] : [];
+      return rows.concat(...(item.children ?? []).map(child => renderedValues(child, property)));
+    }
     function find(item, predicate) {
       if (!item) return null;
       if (predicate(item)) return item;
@@ -191,6 +203,10 @@
     }
 
     function settingsVisible(): bool { return !!examplesFixture.settingsContent(); }
+    function settingsFullscreen(): bool {
+      const content = examplesFixture.settingsContent();
+      return content?.width === 1920 && content?.height === 1080;
+    }
     function nativeInstance(key: string, placement: string): string {
       let api;
       if (placement === "bar") {
