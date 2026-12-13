@@ -128,7 +128,7 @@ def seed(profile, catalog, keys, preview=False, live_preview=False, workspace=Fa
         panel = "import QtQuick\nItem { property var pluginApi }\n"
         if preview and plugin == "playground-test-renderer":
             panel = ("import QtQuick\nimport Quickshell.Io as IO\n"
-                     "Item {\n  property var pluginApi\n  IO.Process { running: false }\n"
+                     "Item {\n  property var pluginApi\n  IO.Process { running: true }\n"
                      f'  Component.onCompleted: console.info("{REFUSED_CONSTRUCTION}")\n}}\n')
         if live_preview and plugin == "playground-example-clock":
             panel = ("import QtQuick\nimport Quickshell.Io\nRectangle {\n  id: panel\n  property var pluginApi\n"
