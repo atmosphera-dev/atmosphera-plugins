@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
+from fixture_ipc import click_and_wait
 from m9_adapter import with_example_slugs, with_example_suite, with_exit_receipt
 from settings_metadata import check_editor_metadata
 
@@ -97,18 +98,20 @@ class Calendar:
         def control(name):
             return read(call, "builtinCalendar", "barControl", widget, name)
 
-        fixture_input("click", *until(lambda: control("picker"), "right bar picker did not appear"))
-        until(lambda: control("search"), "bar picker search did not take focus")
+        click_and_wait(fixture_input, until, until(lambda: control("picker"), "right bar picker did not appear"),
+                       lambda: control("search"), "bar picker search did not take focus")
         for char in "calendar":
             fixture_input("key", char)
-        fixture_input("click", *until(lambda: control("row"), "calendar search did not find the installed bar widget"))
-        fixture_input("click", *until(lambda: control("add"), "choosing Calendar did not enable the plus button"))
+        add = click_and_wait(fixture_input, until,
+                             until(lambda: control("row"), "calendar search did not find the installed bar widget"),
+                             lambda: control("add"), "choosing Calendar did not enable the plus button")
 
         def persisted():
             rows = json.loads((profile / "config/settings/bar.json").read_text())["widgets"]["right"]
             return rows if [row["id"] for row in rows] == [widget] else None
 
-        put_json(profile / "bar-placement.json", until(persisted, "right bar placement was not persisted"))
+        put_json(profile / "bar-placement.json", click_and_wait(fixture_input, until, add, persisted,
+                                                                "right bar placement was not persisted"))
         capture("settings-bar-placement", win, "Atmosphera")
         call("settings", "toggleTab", "bar/1")
         until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
@@ -222,9 +225,16 @@ class Calendar:
                 fixture_input("move", *step["button"]["point"])
                 step["hover"] = until(lambda: (state := button_state()) and state["hovering"] and state,
                                       f"pointer did not hover {button}")
-                fixture_input("button", "down")
-                fixture_input("button", "up")
-                until(moved, f"{button} did not render month {expected} with the expected event range")
+                effect_message = f"{button} did not render month {expected} with the expected event range"
+                if moved():
+                    def pressed():
+                        state = button_state()
+                        return state["pressed"] if state else None
+
+                    click_and_wait(fixture_input, until, None, None, f"{button} did not release", pressed=pressed)
+                    until(moved, effect_message)
+                else:
+                    click_and_wait(fixture_input, until, None, moved, effect_message)
                 if button == "previous" and expected == self.navigated_month:
                     navigated = until(lambda: self.appointment_state(call, key), "recorded month and spillover dots did not render")
                     asset = profile / ("calendar-core-navigated.png" if key == "core" else "calendar-plugin-navigated.png")
@@ -318,10 +328,10 @@ class Calendar:
         print(f"PASS Calendar workspace panel admission: {admission}")
         x, y, w, h = panel["box"]
         desktop_before = read(call, "builtinCalendar", "desktopPreview", key)
-        click_fixture_point((round(x + w / 2), round(y + h / 2)))
         original = (payload / "Panel.qml").read_text()
-        until(lambda: exact_draft_source(lambda name: read(call, "m9Editor", name), key, "Panel.qml", original),
-              "Calendar island did not open the exact installed source")
+        click_and_wait(fixture_input, until, (round(x + w / 2), round(y + h / 2)),
+                       lambda: exact_draft_source(lambda name: read(call, "m9Editor", name), key, "Panel.qml", original),
+                       "Calendar island did not open the exact installed source")
         desktop_after = read(call, "builtinCalendar", "desktopPreview", key)
         put_json(profile / "calendar-desktop-preview.json", {"before": desktop_before, "after": desktop_after})
         for geometry in (desktop_before, desktop_after):
@@ -379,9 +389,9 @@ class Calendar:
             state = until(lambda: exact(original), "native probe did not return to the original source")
             x, y, width, height = state["boxes"][-1]
             require(width > 16 and height > 16, "Calendar source is too small for real input")
-            click_fixture_point((round(x + 8), round(y + 8)))
-            until(lambda: (state := exact(original)) and state["sourceFocused"],
-                  "real source click did not focus the editor")
+            click_and_wait(fixture_input, until, (round(x + 8), round(y + 8)),
+                           lambda: (state := exact(original)) and state["sourceFocused"],
+                           "real source click did not focus the editor")
             fixture_input("key", "ctrl-home")
             for _ in range(original.count("\n", 0, offset)):
                 fixture_input("key", "down")
@@ -405,8 +415,8 @@ class Calendar:
         native_width(native_before["preferredWidth"])
         control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
                         "Apply did not enable for the Calendar draft")
-        fixture_input("click", *control["point"])
-        until(lambda: not journal.exists(), "Apply did not clear the Calendar draft")
+        click_and_wait(fixture_input, until, control["point"], lambda: not journal.exists(),
+                       "Apply did not clear the Calendar draft")
         after = history()
         require(after["ok"] and len(after["value"]) >= 2
                  and after["value"][0]["current"] and after["value"][1]["commit"] == base,
@@ -541,8 +551,15 @@ def setup_hardware(args):
 def setup_audio_media(args):
     from audio_media import bind_helpers, setup_fixture
 
-    bind_helpers(require, put_json, until, fixture_input, click_fixture_point)
+    bind_helpers(require, put_json, until, fixture_input)
     return setup_fixture(args)
+
+
+def setup_connections(args):
+    import editor
+    from connections import setup_fixture
+
+    return setup_fixture(args, driver=editor)
 
 
 FIXTURES = {
@@ -564,6 +581,14 @@ FIXTURES = {
     "playground-example-media": setup_audio_media,
     "playground-example-microphone": setup_audio_media,
     "playground-example-volume": setup_audio_media,
+    "playground-example-network": setup_connections,
+    "playground-example-bluetooth": setup_connections,
+    "playground-example-airplane-mode": setup_connections,
+    "playground-example-vpn": setup_connections,
+    "playground-example-notifications": setup_connections,
+    "playground-example-dark-mode": setup_connections,
+    "playground-example-night-light": setup_connections,
+    "playground-example-keep-awake": setup_connections,
 }
 
 COHORTS = {
@@ -572,6 +597,8 @@ COHORTS = {
     "hardware-input-stats": ("battery", "brightness", "input-method", "keyboard-layout", "lock-keys",
                              "performance", "power-profile", "system-monitor"),
     "audio-media": ("volume", "microphone", "audio-visualizer", "media"),
+    "connections-toggles": ("network", "bluetooth", "airplane-mode", "vpn", "notifications", "dark-mode",
+                            "night-light", "keep-awake"),
 }
 
 
@@ -594,7 +621,7 @@ def setup_cohort(args):
 def editor_options(editor, args):
     flags = ["--shell", str(args.shell), "--catalog", str(args.catalog), "--output", str(args.output),
              "--guest-uuid", args.guest_uuid, "--case", "examples", "--expect", "green", "--example", "clock"]
-    if args.mode == "cold" or args.cohort == "hardware-input-stats":
+    if args.mode == "cold" or args.cohort in ("hardware-input-stats", "connections-toggles"):
         flags.append("--example-seed")
     if args.mode != "cold":
         flags.append("--capture")
@@ -652,9 +679,9 @@ def main():
         driver = helpers / "examples.py"
         driver.write_text(with_example_slugs(driver.read_text()))
         sys.path.insert(0, str(helpers))
-        global require, put_json, until, fixture_input, exact_draft_source, click_fixture_point, native_panel_instance
+        global require, put_json, until, fixture_input, exact_draft_source, native_panel_instance
         import editor
-        from editor import click_fixture_point, exact_draft_source, fixture_input, until
+        from editor import exact_draft_source, fixture_input, until
         from examples import native_panel_instance
         from integration import put_json, require
 

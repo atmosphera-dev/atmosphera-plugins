@@ -5,7 +5,8 @@ import os
 import subprocess
 from pathlib import Path
 
-from editor import click_fixture_point, exact_draft_source, fixture_input, until
+from editor import exact_draft_source, fixture_input, until
+from fixture_ipc import click_and_wait
 from examples import native_panel_instance
 from integration import put_json, require
 from verify import read
@@ -32,19 +33,21 @@ def place_bar(profile, key, query, call, fullscreen_settings, capture, previous=
     def control(name):
         return read(call, "cohortBar", "barControl", widget, query, name)
 
-    fixture_input("click", *until(lambda: control("picker"), "right bar picker did not appear"))
-    until(lambda: control("search"), "bar picker search did not take focus")
+    click_and_wait(fixture_input, until, until(lambda: control("picker"), "right bar picker did not appear"),
+                   lambda: control("search"), "bar picker search did not take focus")
     for char in query:
         fixture_input("key", char)
-    fixture_input("click", *until(lambda: control("row"), f"{query} search did not find the installed bar widget"))
-    fixture_input("click", *until(lambda: control("add"), f"choosing {query} did not enable the plus button"))
+    add = click_and_wait(fixture_input, until,
+                         until(lambda: control("row"), f"{query} search did not find the installed bar widget"),
+                         lambda: control("add"), f"choosing {query} did not enable the plus button")
 
     def persisted():
         rows = json.loads((profile / "config/settings/bar.json").read_text())["widgets"]["right"]
         return rows if tuple(row["id"] for row in rows) == (*previous, widget) else None
 
     receipt = f"bar-placement-{query}" if previous else "bar-placement"
-    put_json(profile / f"{receipt}.json", until(persisted, "right bar placement was not persisted"))
+    put_json(profile / f"{receipt}.json", click_and_wait(fixture_input, until, add, persisted,
+                                                       "right bar placement was not persisted"))
     capture(f"settings-bar-placement-{query}", win, "Atmosphera")
     call("settings", "toggleTab", "bar/1")
     until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
@@ -252,14 +255,12 @@ class WeatherChangelog:
 
             try:
                 until(hover, f"pointer did not reach the live sample Weather {verb} target")
-                fixture_input("button", "down")
-                fixture_input("button", "up")
                 if verb == "open":
-                    sample = until(text, "sample Weather panel did not open from the old bar")
+                    sample = click_and_wait(fixture_input, until, None, text, "sample Weather panel did not open from the old bar")
                     receipt["texts"] = sample
                     require("Sample forecast" in sample and "18\u00b0" in sample, f"old forecast changed: {sample}")
                 else:
-                    until(lambda: not text(), "second bar click did not close sample")
+                    click_and_wait(fixture_input, until, None, lambda: not text(), "second bar click did not close sample")
             finally:
                 put_json(profile / "sample-weather-click.json", receipt)
         print("PASS unchanged sample Weather opened and toggled closed by real bar clicks", flush=True)
@@ -288,12 +289,15 @@ class WeatherChangelog:
             path = str(profile / f"{kind}-preview.png")
             require(call(self.TARGET, "captureNative", key, kind, path) == "true", f"cannot capture {kind}")
             until(lambda: call("m9Examples", "captureStatus") == "saved", f"{kind} grab did not save")
+            def closed():
+                return call(self.TARGET, "panelMounted", key) == "false"
+
             if kind == "changelog":
                 point = until(lambda: read(call, self.TARGET, "dismissPoint", key), "Dismiss is not visible")
-                click_fixture_point(point)
+                click_and_wait(fixture_input, until, point, closed, f"{kind} did not close")
             else:
                 require(call("m9Examples", "nativePanel", key, "close", instance_id) == "true", f"cannot close {kind}")
-            self.wait_for_panel_unmount(call, key, kind)
+                self.wait_for_panel_unmount(call, key, kind)
         print("PASS desktop Weather text and live plugin panels", flush=True)
 
     def playground(self, profile, installed, call, fullscreen_editor, capture):
@@ -339,9 +343,9 @@ class WeatherChangelog:
         def open_source(row, key, payload):
             original = (payload / row["file"]).read_text()
             x, y, w, h = row["box"]
-            click_fixture_point((round(x + w / 2), round(y + h / 2)))
-            return until(lambda: exact_draft_source(lambda name: read(call, "m9Editor", name), key, row["file"], original),
-                         f"{key} island did not open exact installed source")
+            return click_and_wait(fixture_input, until, (round(x + w / 2), round(y + h / 2)),
+                                  lambda: exact_draft_source(lambda name: read(call, "m9Editor", name), key, row["file"], original),
+                                  f"{key} island did not open exact installed source")
 
         try:
             admissions = {key: until(lambda: read(call, self.TARGET, "admission", key), f"{key} admission missing")
@@ -424,8 +428,8 @@ class WeatherChangelog:
         try:
             x, y, width, height = until(lambda: exact(original), "Weather Forecast original token did not settle")["boxes"][-1]
             require(width > 16 and height > 16, "Weather Forecast source is too small for input")
-            click_fixture_point((round(x + 8), round(y + 8)))
-            until(lambda: (state := exact(original)) and state["sourceFocused"], "Weather Forecast source did not take focus")
+            click_and_wait(fixture_input, until, (round(x + 8), round(y + 8)),
+                           lambda: (state := exact(original)) and state["sourceFocused"], "Weather Forecast source did not take focus")
             fixture_input("key", "ctrl-home")
             for _ in range(original.count("\n", 0, offset)):
                 fixture_input("key", "down")
@@ -447,15 +451,13 @@ class WeatherChangelog:
         refocus()
         control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
                         "Weather Forecast Apply did not enable")
-        click_fixture_point(control["point"])
-
         def promoted():
             directory = token()["appliedDirectory"]
             phases["promotion"] = {"directory": directory, "journalExists": journal.exists()}
             put_json(apply_receipt, phases)
             return directory and directory != before["directory"] and not phases["promotion"]["journalExists"]
 
-        until(promoted, "Weather Forecast Apply did not promote the draft")
+        click_and_wait(fixture_input, until, control["point"], promoted, "Weather Forecast Apply did not promote the draft")
         call("m9Editor", "applyFixtureHistory", key)
         history = until(lambda: read(call, "m9Editor", "applyFixtureHistoryReceipt"), "Weather Forecast history did not settle")
         phases["history"] = history

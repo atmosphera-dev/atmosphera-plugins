@@ -8,6 +8,7 @@ from pathlib import Path
 
 from editor import exact_draft_source, fixture_input, until
 from examples import native_panel_instance
+from fixture_ipc import click_and_wait
 from hardware_desktop import DESKTOP_STATS, desktop_statistics_ready
 from integration import put_json, require
 from verify import read
@@ -165,9 +166,8 @@ class Hardware:
                 if slug == "battery" and side == "plugin":
                     require(call(IPC, "watchBattery", placed_id) == "true", "could not observe Battery MouseArea")
                 try:
-                    fixture_input("click", *bar["point"])
-                    point = until(lambda: read(call, IPC, "geometry", "panel", identifier),
-                                  f"{slug} {side} click did not open its panel")
+                    point = click_and_wait(fixture_input, until, None, lambda: read(call, IPC, "geometry", "panel", identifier),
+                                           f"{slug} {side} click did not open its panel")
                 finally:
                     if slug == "battery" and side == "plugin":
                         put_json(profile / "battery-click.json", read(call, IPC, "batteryClick", placed_id))
@@ -188,7 +188,8 @@ class Hardware:
                 until(lambda: read(call, IPC, "sampling") == base, f"{identifier} leaked a sampling lease")
                 print(f"PASS {slug} {side} panel opened, closed, and returned to its sampling baseline", flush=True)
         cc = until(lambda: read(call, IPC, "geometry", "bar", "ControlCenter"), "Control Center anchor missing")
-        fixture_input("click", *cc["point"])
+        click_and_wait(fixture_input, until, cc["point"], lambda: read(call, IPC, "geometry", "panel", "controlCenterPanel"),
+                       "Control Center did not open")
         cc_rows = {}
         for slug in SHORTCUTS:
             pair = [until(lambda: read(call, IPC, "geometry", "shortcut", identifier), f"missing shortcut {identifier}")
@@ -349,8 +350,8 @@ class Hardware:
         require(call(IPC, "openSource", key, file) == "true", "could not select Brightness panel source")
         x, y, width, height = until(lambda: exact(original), "Brightness original source was not displayed")["boxes"][-1]
         require(width > 16 and height > 16, "Brightness source is too small for real input")
-        fixture_input("click", round(x + 8), round(y + 8))
-        until(lambda: (state := exact(original)) and state["sourceFocused"], "source click did not focus Brightness editor")
+        click_and_wait(fixture_input, until, (round(x + 8), round(y + 8)),
+                       lambda: (state := exact(original)) and state["sourceFocused"], "source click did not focus Brightness editor")
         fixture_input("key", "ctrl-home")
         for _ in range(original.count("\n", 0, offset)):
             fixture_input("key", "down")
@@ -370,8 +371,7 @@ class Hardware:
         require(self.native_width(call, key) == before, "unapplied Brightness draft changed the native width")
         control = until(lambda: (row := read(call, "m9Editor", "applyFixtureControl")) and row["enabled"] and row,
                         "Apply did not enable for the Brightness draft")
-        fixture_input("click", *control["point"])
-        until(lambda: not journal.exists(), "Apply did not clear the Brightness draft")
+        click_and_wait(fixture_input, until, control["point"], lambda: not journal.exists(), "Apply did not clear the Brightness draft")
         applied = history()
         require(applied["ok"] and len(applied["value"]) >= 2 and applied["value"][0]["current"]
                 and applied["value"][1]["commit"] == base, f"invalid Brightness Apply history: {applied}")

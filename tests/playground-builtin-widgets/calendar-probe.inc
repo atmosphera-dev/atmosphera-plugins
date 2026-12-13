@@ -192,7 +192,8 @@
         item.visible && item.enabled && item.icon === icons[control] && typeof item.clicked === "function");
       if (!button) return "null";
       const local = button.mapToGlobal(button.width / 2, button.height / 2);
-      return JSON.stringify({icon: button.icon, hovering: button.hovering,
+      const area = examplesFixture.find(button, child => child.acceptedButtons !== undefined && child.pressed !== undefined);
+      return JSON.stringify({icon: button.icon, hovering: button.hovering, pressed: area?.pressed ?? null,
         point: [Math.round(local.x), Math.round(local.y)]});
     }
 

@@ -5,10 +5,12 @@ import re
 import subprocess
 from pathlib import Path
 
+from fixture_ipc import click_and_wait
 
-def bind_helpers(assertion, write, wait, input_event, press):
-    global require, put_json, until, fixture_input, click
-    require, put_json, until, fixture_input, click = assertion, write, wait, input_event, press
+
+def bind_helpers(assertion, write, wait, input_event):
+    global require, put_json, until, fixture_input
+    require, put_json, until, fixture_input = assertion, write, wait, input_event
 
 
 def center(box):
@@ -91,19 +93,21 @@ def place_bar(profile, key, query, call, fullscreen_settings, capture, previous=
     until(lambda: call("cohortBar", "settingsFullscreen") == "true" and control("picker"),
           "fullscreen Settings and the right bar picker did not settle")
     capture("settings-bar-widgets", win, "Atmosphera")
-    fixture_input("click", *until(lambda: control("picker"), "right bar picker did not appear"))
-    until(lambda: control("search"), "bar picker search did not take focus")
+    click_and_wait(fixture_input, until, until(lambda: control("picker"), "right bar picker did not appear"),
+                   lambda: control("search"), "bar picker search did not take focus")
     for char in query:
         fixture_input("key", char)
-    fixture_input("click", *until(lambda: control("row"), f"{query} search did not find the installed bar widget"))
-    fixture_input("click", *until(lambda: control("add"), f"choosing {query} did not enable the plus button"))
+    add = click_and_wait(fixture_input, until,
+                         until(lambda: control("row"), f"{query} search did not find the installed bar widget"),
+                         lambda: control("add"), f"choosing {query} did not enable the plus button")
 
     def persisted():
         rows = json.loads((profile / "config/settings/bar.json").read_text())["widgets"]["right"]
         return rows if tuple(row["id"] for row in rows) == (*previous, widget) else None
 
     receipt = f"bar-placement-{query}" if previous else "bar-placement"
-    put_json(profile / f"{receipt}.json", until(persisted, "right bar placement was not persisted"))
+    put_json(profile / f"{receipt}.json", click_and_wait(fixture_input, until, add, persisted,
+                                                       "right bar placement was not persisted"))
     capture("settings-bar-placement", win, "Atmosphera")
     call("settings", "toggleTab", "bar/1")
     until(lambda: call("m9Examples", "settingsVisible") == "false", "bar Settings did not close")
@@ -264,12 +268,14 @@ class AudioMedia:
             before_mute = read_device()
             receipt['beforeMute'] = before_mute
             receipt['menuBefore'] = read(call, self.TARGET, 'menuPoint', identifier)
-            fixture_input('right-button', 'down')
-            try:
-                receipt['pressed'] = until(lambda: (row := bar(identifier)) and row['rightPressed'] and row,
-                                           f'{identifier} did not receive the real right-button press')
-            finally:
-                fixture_input('right-button', 'up')
+            def pressed():
+                row = bar(identifier)
+                if row and row['rightPressed']:
+                    receipt['pressed'] = row
+                return row['rightPressed'] if row else None
+
+            click_and_wait(fixture_input, until, None, None, f'{identifier} real right-button press/release',
+                           button='right-button', pressed=pressed)
 
             def mute_row():
                 menu = read(call, self.TARGET, 'menuPoint', identifier)
@@ -277,16 +283,17 @@ class AudioMedia:
                 return menu and menu.get('point')
 
             # The menu locates the actual control; only pactl proves it changed the device.
-            click(until(mute_row, f'{identifier} mute row was not available'))
-            receipt['menuAfterClick'] = read(call, self.TARGET, 'menuPoint', identifier)
+            point = until(mute_row, f'{identifier} mute row was not available')
             expected = {'level': before_mute['level'], 'muted': not before_mute['muted']}
             def mute_readback():
+                if 'menuAfterClick' not in receipt:
+                    receipt['menuAfterClick'] = read(call, self.TARGET, 'menuPoint', identifier)
                 row = read_device()
                 receipt['afterMute'] = row
                 return row if row == expected else None
 
-            muted = until(mute_readback,
-                          f'{identifier} mute action did not change {device} to {expected}')
+            muted = click_and_wait(fixture_input, until, point, mute_readback,
+                                   f'{identifier} mute action did not change {device} to {expected}')
             receipt['icons'] = until(lambda: (rows := [bar(i) for i in identifiers]) and
                                      changed_mute_icons(observed, rows) and rows,
                                      f'both {kind} bars did not update their mute icon')
@@ -403,8 +410,8 @@ class AudioMedia:
         require(before['directory'] == str(payload), f'not based on installed Volume payload: {before}')
         x, y, w, h = until(lambda: exact(original), 'Volume did not open exact editable installed source')['boxes'][-1]
         require(w > 16 and h > 16, 'source control too small to focus')
-        click((round(x + 8), round(y + 8)))
-        until(lambda: (row := exact(original)) and row['sourceFocused'], 'source did not take focus')
+        click_and_wait(fixture_input, until, (round(x + 8), round(y + 8)),
+                       lambda: (row := exact(original)) and row['sourceFocused'], 'source did not take focus')
         fixture_input('key', 'ctrl-home')
         for _ in range(original.count('\n', 0, offset)):
             fixture_input('key', 'down')
@@ -423,9 +430,9 @@ class AudioMedia:
         require((pending['directory'], pending['width']) == (before['directory'], before['width']), 'unapplied draft changed native Volume')
         control = until(lambda: (row := read(call, 'm9Editor', 'applyFixtureControl')) and row['enabled'] and row,
                         'real Apply did not enable')
-        click(control['point'])
-        directory = until(lambda: (path := token()['appliedDirectory']) != before['directory'] and not journal.exists() and path,
-                          'Apply did not select the working copy and clear the draft')
+        directory = click_and_wait(fixture_input, until, control['point'],
+                                   lambda: (path := token()['appliedDirectory']) != before['directory'] and not journal.exists() and path,
+                                   'Apply did not select the working copy and clear the draft')
         call('m9Editor', 'applyFixtureHistory', key)
         history = until(lambda: read(call, 'm9Editor', 'applyFixtureHistoryReceipt'), 'Volume history did not settle')
         put_json(profile / 'volume-history.json', history)

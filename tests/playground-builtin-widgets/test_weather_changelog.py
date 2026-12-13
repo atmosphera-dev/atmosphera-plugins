@@ -74,7 +74,8 @@ class NativePanelInstances(unittest.TestCase):
 
         with patch("weather_changelog.until", side_effect=lambda check, _: check()), \
                 patch("weather_changelog.put_json"), \
-                patch("weather_changelog.click_fixture_point", side_effect=lambda _: opened.remove(changelog)):
+                patch("weather_changelog.fixture_input",
+                      side_effect=lambda *args: opened.remove(changelog) if args == ("button", "up") else None):
             suite.native(Path("fixture"), call)
         self.assertEqual(events, [
             ("nativeDesktopInstance", forecast, "Virtual-1", "1"),
