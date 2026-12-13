@@ -30,10 +30,10 @@ function select(state, key, file, plugin, revision, kind = "source", fileItem = 
   return {state: {tabs, active: request}, read};
 }
 
-function refresh(state, revisionFor, affected) {
+function refresh(state, revisionFor, affected, kind = "source") {
   const reads = [];
   const tabs = state.tabs.map(tab => {
-    if (tab.readOnly)
+    if (tab.kind !== kind)
       return tab;
     const revision = revisionFor(tab.key);
     if (tab.revision === revision && !affected?.(tab))
@@ -101,6 +101,12 @@ function lineNumbers(count) {
   return Array.from({length: count}, (_, index) => index + 1).join("\n");
 }
 
+function markedLineNumbers(count, marks, colour) {
+  const set = new Set(marks);
+  return Array.from({length: count}, (_, index) => set.has(index + 1)
+    ? `<span style="color:${colour}">${index + 1}</span>` : String(index + 1)).join("<br/>");
+}
+
 function lineOffset(text, line) {
   if (!Number.isInteger(line) || line < 1)
     return -1;
@@ -115,7 +121,7 @@ function lineOffset(text, line) {
 }
 
 function diagnosticTarget(tab, key, error) {
-  return tab?.key === key && !tab.readOnly && tab.file === error?.relativeFile ? tab.request : null;
+  return tab?.key === key && (!tab.readOnly || tab.kind === "neighbour") && tab.file === error?.relativeFile ? tab.request : null;
 }
 
 function inspectionTarget(tab, key, file, kind) {

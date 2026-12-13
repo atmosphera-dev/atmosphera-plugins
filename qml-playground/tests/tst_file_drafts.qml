@@ -53,7 +53,10 @@ TestCase {
         break;
       case "sequence": return Promise.resolve({text: String(++state.sequence)});
       case "mkdir": break;
-      case "write": files.set(path + "/" + file, data); break;
+      case "stage-user-file":
+        compare(file, item.path);
+        files.set(path + "/" + item.name, data);
+        return Promise.resolve({text: JSON.stringify([item.folder + "/Needle.qml"]), error: ""});
       default: fail(operation);
       }
       return Promise.resolve({text: ""});
@@ -113,6 +116,13 @@ TestCase {
     verify(!FileDrafts.shouldRefreshCapture("new", "new", change, false));
   }
 
+  function test_neighbourRefreshDoesNotReplaceVersionRefresh() {
+    verify(FileDrafts.shouldRefreshNeighbours(true, false, {missing: false}));
+    verify(!FileDrafts.shouldRefreshNeighbours(false, false, {missing: false}));
+    verify(!FileDrafts.shouldRefreshNeighbours(true, true, {missing: false}));
+    verify(!FileDrafts.shouldRefreshNeighbours(true, false, {missing: true}));
+  }
+
   function test_intentIdentity() {
     const intent = {path: "/a.qml", before: null, after: "new"};
     compare(FileDrafts.intentOutcome(intent, {path: "/a.qml", hash: "new"}), "finish");
@@ -135,7 +145,8 @@ TestCase {
       compare(draft.changes, {"Gauge.qml": "draft"});
       compare(draft.generation, 1);
       return f.open().recover();
-    }).then(store.stage).then(path => {
+    }).then(store.stage).then(({path, neighbours}) => {
+      compare(neighbours, [f.item.folder + "/Needle.qml"]);
       compare(f.files.get(path + "/Gauge.qml"), JSON.stringify("draft"));
       verify(!f.files.has(f.item.path));
       return store.write("revised");

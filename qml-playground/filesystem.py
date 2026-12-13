@@ -264,6 +264,106 @@ def copy_preview(source, destination):
         raise
 
 
+def read_neighbour(folder, rel):
+    path = edit_path(folder.resolve(), rel)
+    parent = open_user_parent(path.parent)
+    try:
+        content = read_user_bytes(parent, path.name)
+        if content is None:
+            raise FileNotFoundError(path)
+        return content.decode("utf-8")
+    finally:
+        os.close(parent)
+
+
+def is_neighbour_code(name):
+    return name == "qmldir" or Path(name).suffix in (".qml", ".js", ".mjs")
+
+
+def copy_neighbour(parent, name, target, code):
+    limit = 50_000_000
+    too_large = "non-code file exceeds 50 MB"
+    try:
+        info = at_stat(parent, name)
+        if info is None or not stat.S_ISREG(info.st_mode):
+            return False, None
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+    except OSError as error:
+        return False, str(error)
+    try:
+        try:
+            info = os.fstat(fd)
+        except OSError as error:
+            return False, str(error)
+        if not stat.S_ISREG(info.st_mode):
+            return False, None
+        if not code and info.st_size > limit:
+            return False, too_large
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("wb") as output:
+            while True:
+                try:
+                    data = os.read(fd, 1024 * 1024)
+                except OSError as error:
+                    skipped = str(error)
+                    break
+                if not data:
+                    return True, None
+                if not code and output.tell() + len(data) > limit:
+                    skipped = too_large
+                    break
+                output.write(data)
+        # Only source failures are optional. Let destination failures surface.
+        target.unlink()
+        return False, skipped
+    finally:
+        os.close(fd)
+
+
+def log_neighbour_skip(path, reason):
+    print(f"Skipping preview neighbour {path}: {reason}", file=sys.stderr)
+
+
+def stage_user_file(destination, entry, text):
+    folder = entry.parent.resolve()
+    neighbours = []
+    try:
+        parent = open_user_parent(folder)
+    except FileNotFoundError:
+        parent = None
+    except OSError as error:
+        log_neighbour_skip(folder, str(error))
+        parent = None
+    if parent is not None:
+        try:
+            def skip_directory(error):
+                log_neighbour_skip(folder, str(error))
+
+            for subdir, dirs, names, fd in os.fwalk(".", dir_fd=parent, follow_symlinks=False, onerror=skip_directory):
+                relative = Path(subdir)
+                top = relative == Path(".")
+                dirs[:] = [name for name in dirs if not name.startswith(".")
+                           and not (top and name == entry.name)
+                           and folder / relative / name != destination]
+                for name in names:
+                    if top and name == entry.name:
+                        continue
+                    code = is_neighbour_code(name)
+                    if not top and not code:
+                        continue
+                    path = folder / relative / name
+                    copied, error = copy_neighbour(fd, name, destination / relative / name, code)
+                    if error:
+                        log_neighbour_skip(path, error)
+                    if copied and code:
+                        neighbours.append(str(path))
+        finally:
+            os.close(parent)
+    replace(edit_path(destination, entry.name), text)
+    return sorted(neighbours)
+
+
 def overlay(root, changes):
     # Only called on disposable worktrees. Validate the entire shape before
     # touching even that tree; it becomes visible only after this call exits.
@@ -428,6 +528,10 @@ def main(op, folder, rel=""):
         copy_preview(root, Path(rel))
     elif op == "sweep-staged-roots":
         print(json.dumps(sweep_staged_roots(root, json.load(sys.stdin))))
+    elif op == "stage-user-file":
+        print(json.dumps(stage_user_file(root, Path(rel), json.load(sys.stdin))))
+    elif op == "read-neighbour":
+        print(json.dumps(read_neighbour(root, rel)))
     elif op == "remove-preview":
         if root.exists():
             shutil.rmtree(root)

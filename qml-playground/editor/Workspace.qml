@@ -210,6 +210,14 @@ Rectangle {
     return Inspection.indexedShellText(inspector.shellTypes, inspector.shellTexts, file);
   }
 
+  function reachedNeighbour(key, file) {
+    return Preview.reachedNeighbour(tickets.get(key)?.staged, file);
+  }
+
+  function fileApiMarks(tab) {
+    return Preview.fileApiMarks(tickets.get(tab?.key)?.staged, tab);
+  }
+
   function remove(key) {
     pending.delete(key);
     tickets.delete(key);

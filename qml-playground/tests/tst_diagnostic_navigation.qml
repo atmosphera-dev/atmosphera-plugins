@@ -258,6 +258,26 @@ Item {
       compare(Documents.inspectionJumpState(failed.tabs[0], jump), "cancel");
     }
 
+    function test_diagnosticIdentity_survivesTabBindingsButRejectsStaleFeedback() {
+      const key = "catalog:weather";
+      const staged = {generation: 7};
+      const error = {relativeFile: "Forecast.js", line: 5, column: 44, message: "Expected token `,'"};
+      const state = {generation: 7, status: "failed", errors: [error]};
+      const feedback = Preview.feedback(staged, [state]);
+      const identity = Preview.diagnosticIdentity(key, feedback);
+      verify(identity);
+      compare(Preview.diagnosticIdentity(key, JSON.parse(JSON.stringify(feedback))), identity);
+      verify(Preview.diagnosticIdentity("catalog:clock", feedback) !== identity);
+      verify(Preview.diagnosticIdentity(key, Preview.feedback({generation: 8}, [
+        Object.assign({}, state, {generation: 8})
+      ])) !== identity);
+      verify(Preview.diagnosticIdentity(key, Preview.feedback(staged, [
+        Object.assign({}, state, {errors: [Object.assign({}, error, {line: 6})]})
+      ])) !== identity);
+      compare(Preview.diagnosticIdentity(key, Preview.feedback(staged, [])), "");
+      compare(Preview.diagnosticIdentity(key, null), "");
+    }
+
     function test_previewDiagnostics_promoteLinkedScriptError() {
       const root = "/candidate dir/plugin:weather";
       const panel = {relativeFile: "Panel.qml", line: 6, column: 1,

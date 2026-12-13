@@ -10,6 +10,13 @@ function fileItem(absPath) {
     folder: absPath.slice(0, slash) || "/", path: absPath};
 }
 
+function neighbourPath(owner, file) {
+  if (owner?.kind !== "file" || typeof file !== "string" || file === owner.name
+      || !/\.(qml|js|mjs)$/.test(file) || file.split("/").some(part => !part || part === "." || part === ".."))
+    return null;
+  return (owner.folder === "/" ? "" : owner.folder) + "/" + file;
+}
+
 function setHistory(keys, key, present) {
   if (keys.has(key) === present)
     return keys;
@@ -62,4 +69,16 @@ function installedOffer(path, installed, addable) {
 function pluginOffer(owner, addable) {
   const plugin = addable.find(row => row.pluginId === owner.pluginId);
   return {name: owner.name, plugin: plugin ?? null};
+}
+
+function pluginOfferText(offer, file, tr) {
+  return offer ? tr(offer.plugin ? "editor.file-part-of-plugin" : "editor.file-part-of-unaddable-plugin",
+    {file, plugin: offer.name}) : "";
+}
+
+function openNeighbourToEdit(owner, tab, add, tr) {
+  if (tab?.kind !== "neighbour" || tab.failed || tab.text === undefined)
+    return Promise.resolve("");
+  const item = fileItem(neighbourPath(owner, tab.file));
+  return item ? add(item).then(result => pluginOfferText(result.value?.offer, item.name, tr)) : Promise.resolve("");
 }

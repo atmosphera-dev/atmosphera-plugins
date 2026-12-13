@@ -40,7 +40,7 @@ Item {
   readonly property var versionedFiles: FileItems.filesWithHistory(knownFiles, _fileHistory)
   readonly property var _fileQueue: new Map()
   readonly property var _fileDraftWrites: new Map()
-  readonly property var _fileChecks: new Set()
+  readonly property var _fileChecks: new Map()
   property var _diskStates: ({})
   property var _fileConflicts: ({})
   property var _alerts: ({})
@@ -63,14 +63,15 @@ Item {
   signal historyChanged(string pluginId)
   signal draftChanged(string pluginId)
   signal draftReconciled(string pluginId, var files)
+  signal filePreviewChanged(string key)
 
   Component {
     id: commandFactory
     Command {}
   }
 
-  // Watch the resolved file and both paths' nearest existing directories.
-  // The directory watches catch replacement and recreation without polling.
+  // Watch original code files copied into the preview, not the staged copies.
+  // The directory watches catch entry replacement and recreation without polling.
   Repeater {
     id: fileWatches
     model: root.workspaceKeys.filter(key => key.startsWith("file:"))
@@ -78,23 +79,28 @@ Item {
       id: fileWatch
       required property string modelData
       property var watchDirectories: []
+      property var watchNeighbours: []
       function rearm(path, directories) {
         if (JSON.stringify(watchDirectories) !== JSON.stringify(directories))
           watchDirectories = directories;
         targetWatch.path = "";
         targetWatch.path = path;
       }
+      function rearmNeighbours(neighbours) {
+        if (JSON.stringify(watchNeighbours) !== JSON.stringify(neighbours))
+          watchNeighbours = neighbours;
+      }
 
       Repeater {
-        model: fileWatch.watchDirectories
+        model: fileWatch.watchDirectories.concat(fileWatch.watchNeighbours)
         Item {
-          id: directory
+          id: watched
           required property string modelData
           FileView {
-            path: directory.modelData
+            path: watched.modelData
             preload: false
             watchChanges: true
-            onFileChanged: root._scheduleFileCheck(fileWatch.modelData)
+            onFileChanged: root._scheduleFileCheck(fileWatch.modelData, true)
           }
         }
       }
@@ -212,7 +218,7 @@ Item {
       root._workspace = WorkspaceState.reconcile(root._workspace, root._editorKeys(), root._knownFiles);
       if (state._workspace && JSON.stringify(state._workspace) !== JSON.stringify(root._workspace))
         root._persist();
-      root.checkOpenFiles();
+      root.checkOpenFiles(false);
       for (const item of root.knownFiles.filter(item => !root.workspaceKeys.includes(item.key)))
         root._queueFile(item, store => store.readConflict().then(receipt => root._setFileConflict(item, receipt)));
       root.ready = true;
@@ -303,35 +309,43 @@ Item {
     });
   }
 
+  function _fileWatcher(key) {
+    for (let index = 0; index < fileWatches.count; ++index) {
+      const watcher = fileWatches.itemAt(index);
+      if (watcher?.modelData === key)
+        return watcher;
+    }
+    return null;
+  }
+
   function _rearmFile(item, path) {
     if (!workspaceKeys.includes(item.key))
       return Promise.resolve();
     return _fs(["user-file-watch-directories", item.folder, path]).then(result => {
-      const directories = JSON.parse(result.text);
-      for (let index = 0; index < fileWatches.count; ++index) {
-        const watcher = fileWatches.itemAt(index);
-        if (watcher?.modelData === item.key) {
-          watcher.rearm(path, directories);
-          break;
-        }
-      }
+      root._fileWatcher(item.key)?.rearm(path, JSON.parse(result.text));
     });
   }
 
-  function checkOpenFiles() {
+  function checkOpenFiles(refreshNeighbours = true) {
     for (const key of workspaceKeys)
-      _scheduleFileCheck(key);
+      _scheduleFileCheck(key, refreshNeighbours);
   }
 
-  function _scheduleFileCheck(key) {
+  function _scheduleFileCheck(key, refreshNeighbours = false) {
     const item = _fileItem(key);
-    if (!item || !_repository || _stopping || !workspaceKeys.includes(key) || _fileChecks.has(key))
+    if (!item || !_repository || _stopping || !workspaceKeys.includes(key))
       return;
-    _fileChecks.add(key);
+    if (_fileChecks.has(key)) {
+      if (refreshNeighbours)
+        _fileChecks.set(key, true);
+      return;
+    }
+    _fileChecks.set(key, refreshNeighbours);
     _queueFile(item, store => {
+      const refresh = root._fileChecks.get(key);
       root._fileChecks.delete(key);
       if (root.workspaceKeys.includes(key))
-        return root._captureFile(store, item);
+        return root._captureFile(store, item, refresh);
     });
   }
 
@@ -344,7 +358,7 @@ Item {
     return false;
   }
 
-  function _captureFile(store, item) {
+  function _captureFile(store, item, refreshNeighbours = false) {
     const key = item.key;
     let resolved = false;
     return store.disk(path => {
@@ -359,10 +373,13 @@ Item {
             path: snapshot.path, hash: snapshot.hash, accepted: accepted?.hash};
           const changed = root._setDiskState(key, state);
           root._setFileConflict(item, receipt);
-          if (FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written))
+          const versionRefresh = FileDrafts.shouldRefreshCapture(previous, state.accepted, change, written);
+          if (versionRefresh)
             root._finishFileVersionChange(key, {ok: true}, !!state.accepted && !state.accepted.startsWith("disk:"), true);
           else if (changed)
             root.historyChanged(key);
+          if (FileDrafts.shouldRefreshNeighbours(refreshNeighbours, versionRefresh, state))
+            root.filePreviewChanged(key);
           return {snapshot, change, written, receipt};
         }))))).catch(error => {
       const rearm = resolved ? Promise.resolve() : root._rearmFile(item, "").catch(() => {});
@@ -435,6 +452,14 @@ Item {
     if (!item || !ready || _stopping)
       return Promise.resolve({ok: false, error: _tr("errors.unavailable")});
     return _queueFile(item, action);
+  }
+
+  function readFileNeighbour(key, file) {
+    const owner = _fileItem(key);
+    if (!FileItems.neighbourPath(owner, file))
+      return Promise.resolve({ok: false});
+    return _fs(["read-neighbour", owner.folder, file]).then(result => ({ok: true, value: JSON.parse(result.text)}),
+      () => ({ok: false}));
   }
 
   function _queueFile(item, action) {
@@ -1027,8 +1052,10 @@ Item {
     }));
   }
 
-  function _markIslandSources(revision, admissions) {
+  function _markIslandSources(revision, admissions, entry) {
     const paths = Preview.inspectionSources(admissions);
+    if (entry && !paths.includes(entry))
+      paths.push(entry);
     if (!paths.length)
       return Promise.resolve({columns: {}, sources: {}});
     return root._fs(["read-sources", revision], JSON.stringify(paths)).then(result => {
@@ -1042,6 +1069,11 @@ Item {
         ? root._fs(["overlay", revision], JSON.stringify(marked.changes)).then(() => inspection)
         : inspection;
     });
+  }
+
+  function _fileApiLines(sources) {
+    return _run(["python3", "-B", pluginApi.pluginDir + "/file_notices.py"], null, JSON.stringify(sources))
+      .then(result => JSON.parse(result.text), () => ({}));
   }
 
   function inspectionData() {
@@ -1098,15 +1130,17 @@ Item {
   function _stageFilePreview(store, repo, item) {
     const generation = ++_previewSequence;
     const declaration = Preview.declaration(previewEntries(item.key));
-    return store.recover().then(draft => store.stage(draft).then(revision => {
+    return store.recover().then(draft => store.stage(draft).then(({path: revision, neighbours}) => {
+      root._fileWatcher(item.key)?.rearmNeighbours(neighbours);
       const release = root._previewRelease(() => root._fs(["remove-preview", revision]));
       return root._inspectPreviewRevision(revision, item.name, [], generation)
         .catch(() => ({admitted: false, reason: "unknown", file: item.name, generation}))
         .then(receipt => {
           const admissions = {desktopWidget: receipt};
-          return root._markIslandSources(revision, admissions).then(inspection => ({root: revision, release,
-            directory: item.folder, generation, declaration, admissions, fileItem: true, columns: inspection.columns,
-            sources: inspection.sources, draft: draft ? {id: draft.id, generation: draft.generation} : null}));
+          return root._markIslandSources(revision, admissions, item.name).then(inspection =>
+            root._fileApiLines(inspection.sources).then(pluginApiLines => ({root: revision, release,
+              directory: item.folder, generation, declaration, admissions, fileItem: true, columns: inspection.columns,
+              sources: inspection.sources, pluginApiLines, draft: draft ? {id: draft.id, generation: draft.generation} : null})));
         }).catch(error => release().then(() => { throw error; }));
     }));
   }

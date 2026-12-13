@@ -31,11 +31,17 @@ Item {
   property var resumeRequest: null
   readonly property string notice: operationNotice || fileNotice
   property string fileRefusal: ""
+  readonly property bool neighbourTab: document?.kind === "neighbour"
+  property bool fileUsesApi: false
+  property var pluginApiLines: []
+  readonly property string fileNoticeKind: Preview.fileNoticeKind(notice, neighbourTab, document?.fileItem && fileRefusal, fileUsesApi)
   property string applyError: ""
   required property var diagnostics
+  required property string diagnosticIdentity
+  property var reachedDiagnosticNeighbour: null
   property var partValues
   property int inspectionRevision: 0
-  readonly property var diagnostic: Preview.diagnostic(diagnostics, document?.file)
+  readonly property var diagnostic: Preview.diagnostic(diagnostics, document?.file, reachedDiagnosticNeighbour)
   required property var libraryCatalog
   required property var libraryStatus
   required property var libraryActions
@@ -59,6 +65,7 @@ Item {
   signal tabClosed(string request)
   signal textEdited(string request, string text)
   signal applyRequested()
+  signal openNeighbourRequested()
   signal colourSchemeRequested(string scheme)
   signal filesRequested()
   signal filesDismissed()
@@ -83,7 +90,7 @@ Item {
   }
   onLibraryOpenChanged: codeEditor.closeCard(false, Card.closeReasons.drawer)
   onInspectionRevisionChanged: if (details) Qt.callLater(root.refreshDetails)
-  onDiagnosticsChanged: root.pendingDiagnosticJump = null
+  onDiagnosticIdentityChanged: root.pendingDiagnosticJump = null
   onActiveConflictChanged: root.pendingDiagnosticJump = null
 
   Component.onDestruction: root.retireDetails()
@@ -92,9 +99,10 @@ Item {
     const key = link.pluginKey ?? ownerKey;
     if (!key)
       return;
-    const kind = link.readOnly ? (link.pluginKey ? "reference" : "shell") : "source";
+    const requested = link.readOnly ? (link.pluginKey ? "reference" : "shell") : "source";
     root.pendingInspectionJump = null;
-    root.tabRequested(key, link.file, kind);
+    root.tabRequested(key, link.file, requested);
+    const kind = requested === "source" && root.neighbourTab ? "neighbour" : requested;
     const request = Documents.inspectionTarget(root.document, key, link.file, kind);
     if (request) {
       root.pendingInspectionJump = {key, kind, file: link.file, line: link.line, request};
@@ -118,7 +126,7 @@ Item {
     if (!diagnosticStrip.enabled || !diagnosticStrip.visible)
       return;
     const error = root.diagnostic;
-    const diagnostics = root.diagnostics;
+    const identity = root.diagnosticIdentity;
     const key = root.document.key;
     if (root.document.file === error.relativeFile) {
       codeEditor.jumpToLine(error.line);
@@ -126,8 +134,8 @@ Item {
     }
     root.tabRequested(key, error.relativeFile, "source");
     const request = Documents.diagnosticTarget(root.document, key, error);
-    if (request && root.diagnostics === diagnostics) {
-      root.pendingDiagnosticJump = {key, error, request, diagnostics};
+    if (request && identity && root.diagnosticIdentity === identity) {
+      root.pendingDiagnosticJump = {key, error, request, identity};
       Qt.callLater(root.finishDiagnosticJump);
     }
   }
@@ -136,7 +144,7 @@ Item {
     const jump = root.pendingDiagnosticJump;
     if (!jump)
       return;
-    if (root.diagnostics !== jump.diagnostics || !Documents.sameTabToken(jump.request, Documents.diagnosticTarget(root.document, jump.key, jump.error))) {
+    if (root.diagnosticIdentity !== jump.identity || !Documents.sameTabToken(jump.request, Documents.diagnosticTarget(root.document, jump.key, jump.error))) {
       root.pendingDiagnosticJump = null;
       return;
     }
@@ -550,12 +558,13 @@ Item {
 
     Rectangle {
       objectName: "playgroundFileRefusal"
-      visible: !root.activeConflict && (!!root.notice || (!!root.document?.fileItem && !!root.fileRefusal))
+      visible: !root.activeConflict && !!root.fileNoticeKind
       Layout.fillWidth: true
-      implicitHeight: refusalCopy.implicitHeight + 2 * root.theme.marginM
+      implicitHeight: fileNoticeRow.implicitHeight + 2 * root.theme.marginM
       color: root.theme.mSurfaceVariant
 
       RowLayout {
+        id: fileNoticeRow
         anchors.fill: parent
         anchors.leftMargin: root.theme.marginXL
         anchors.rightMargin: root.theme.marginXL
@@ -576,8 +585,8 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            visible: !root.notice
-            text: root.tr("editor.file-refusal-title")
+            visible: root.fileNoticeKind === "refusal" || root.fileNoticeKind === "plugin-api"
+            text: root.tr(root.fileNoticeKind === "plugin-api" ? "editor.file-plugin-api-title" : "editor.file-refusal-title")
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: root.theme.mOnSurface
@@ -587,12 +596,25 @@ Item {
 
           Text {
             Layout.fillWidth: true
-            text: root.notice || (root.fileRefusal ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)}) : "")
+            text: root.notice || (root.fileNoticeKind === "neighbour"
+              ? root.tr(root.document.file.endsWith(".qml") ? "editor.file-neighbour" : "editor.file-neighbour-script",
+                {file: root.document.file, owner: root.document.plugin})
+              : root.fileNoticeKind === "refusal" ? root.tr("editor.file-refusal-detail", {reason: root.tr(root.fileRefusal)})
+              : root.fileNoticeKind === "plugin-api" ? root.tr("editor.file-plugin-api-detail") : "")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: root.theme.mOnSurfaceVariant
             font.pixelSize: 13 * root.uiScale
           }
+        }
+
+        EditorAction {
+          objectName: "playgroundOpenNeighbour"
+          visible: root.fileNoticeKind === "neighbour" && root.document.file.endsWith(".qml")
+          enabled: visible && !root.document.failed && root.document.text !== undefined
+          theme: root.theme
+          text: root.tr("editor.file-open-neighbour")
+          onClicked: root.openNeighbourRequested()
         }
       }
     }
@@ -614,6 +636,7 @@ Item {
           theme: root.theme
           colourScheme: root.colourScheme
           documentState: root.documentState
+          markedLines: root.pluginApiLines
           readPart: root.partValues
           inspectionRevision: root.inspectionRevision
           inspectionBlocked: !!root.activeConflict || !!root.fileList || !!root.document?.readOnly

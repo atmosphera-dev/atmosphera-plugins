@@ -3,6 +3,41 @@ import QtTest
 import "../FileItems.js" as FileItems
 
 TestCase {
+  function test_openNeighbourToEditReportsInstalledPluginOffer() {
+    const owner = FileItems.fileItem("/chosen/Gauge.qml");
+    const tab = {kind: "neighbour", file: "parts/Needle.qml", text: "Item {}"};
+    const translate = (key, args) => `${key}: ${args.file}, ${args.plugin}`;
+    const calls = [];
+    for (const plugin of [{pluginId: "clock"}, null]) {
+      let text;
+      const result = FileItems.openNeighbourToEdit(owner, tab, item => {
+        calls.push(item.path);
+        return Promise.resolve({ok: true, value: {offer: {name: "Clock", plugin}}});
+      }, translate);
+      result.then(value => { text = value; });
+      tryVerify(() => text !== undefined);
+      compare(text, `${plugin ? "editor.file-part-of-plugin" : "editor.file-part-of-unaddable-plugin"}: Needle.qml, Clock`);
+    }
+    compare(calls, ["/chosen/parts/Needle.qml", "/chosen/parts/Needle.qml"]);
+  }
+
+  function test_pluginOfferTextReusesInstalledPluginMessages() {
+    const translate = (key, args) => `${key}: ${args.file}, ${args.plugin}`;
+    compare(FileItems.pluginOfferText({name: "Clock", plugin: {}}, "Needle.qml", translate),
+      "editor.file-part-of-plugin: Needle.qml, Clock");
+    compare(FileItems.pluginOfferText({name: "Clock", plugin: null}, "Needle.qml", translate),
+      "editor.file-part-of-unaddable-plugin: Needle.qml, Clock");
+    compare(FileItems.pluginOfferText(null, "Needle.qml", translate), "");
+  }
+
+  function test_neighbourPathStaysInChosenFolder() {
+    const entry = FileItems.fileItem("/chosen/Gauge.qml");
+    compare(FileItems.neighbourPath(entry, "Needle.qml"), "/chosen/Needle.qml");
+    compare(FileItems.neighbourPath(entry, "lib/Scale.js"), "/chosen/lib/Scale.js");
+    compare(FileItems.fileItem(FileItems.neighbourPath(entry, "lib/Scale.js")), null);
+    for (const file of ["Gauge.qml", "../Other.qml", "/Other.qml", "lib/../Other.qml", "Dial.png"])
+      compare(FileItems.neighbourPath(entry, file), null);
+  }
   name: "PlaygroundFileItems"
 
   function test_fileKey() {
