@@ -538,6 +538,13 @@ def setup_hardware(args):
     return setup_fixture(args)
 
 
+def setup_audio_media(args):
+    from audio_media import bind_helpers, setup_fixture
+
+    bind_helpers(require, put_json, until, fixture_input, click_fixture_point)
+    return setup_fixture(args)
+
+
 FIXTURES = {
     "playground-example-clock": setup_calendar,
     "playground-example-weather": setup_weather_changelog,
@@ -553,6 +560,10 @@ FIXTURES = {
     "playground-example-performance": setup_hardware,
     "playground-example-power-profile": setup_hardware,
     "playground-example-system-monitor": setup_hardware,
+    "playground-example-audio-visualizer": setup_audio_media,
+    "playground-example-media": setup_audio_media,
+    "playground-example-microphone": setup_audio_media,
+    "playground-example-volume": setup_audio_media,
 }
 
 COHORTS = {
@@ -560,6 +571,7 @@ COHORTS = {
     "weather-changelog": ("weather", "weather-forecast", "changelog", "active-window", "spacer"),
     "hardware-input-stats": ("battery", "brightness", "input-method", "keyboard-layout", "lock-keys",
                              "performance", "power-profile", "system-monitor"),
+    "audio-media": ("volume", "microphone", "audio-visualizer", "media"),
 }
 
 

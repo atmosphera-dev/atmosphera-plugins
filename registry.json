@@ -2019,6 +2019,19 @@
       "minAtmospheraVersion": "0.14.0"
     },
     {
+      "id": "playground-example-audio-visualizer",
+      "name": "Audio Visualizer",
+      "author": "Atmosphera",
+      "description": "A live spectrum on the bar and desktop.",
+      "license": "GPL-3.0",
+      "version": "1.0.2",
+      "tags": ["Bar", "Desktop", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.15.0"
+    },
+    {
       "id": "playground-example-battery",
       "name": "Battery",
       "version": "1.0.2",
@@ -2127,6 +2140,32 @@
       "lastUpdated": "2026-12-07"
     },
     {
+      "id": "playground-example-media",
+      "name": "Media",
+      "author": "Atmosphera",
+      "description": "Now playing, album art and playback controls.",
+      "license": "GPL-3.0",
+      "version": "1.0.2",
+      "tags": ["Bar", "Desktop", "Panel", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.15.0"
+    },
+    {
+      "id": "playground-example-microphone",
+      "name": "Microphone",
+      "author": "Atmosphera",
+      "description": "Microphone level and mute in the bar.",
+      "license": "GPL-3.0",
+      "version": "1.0.2",
+      "tags": ["Bar", "Development"],
+      "lastUpdated": "2026-12-07",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
+    },
+    {
       "id": "playground-example-performance",
       "name": "Atmosphera Performance",
       "version": "1.0.2",
@@ -2190,6 +2229,19 @@
       ],
       "official": true,
       "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "playground-example-volume",
+      "name": "Volume",
+      "author": "Atmosphera",
+      "description": "Output volume, mute and the Audio mixer.",
+      "license": "GPL-3.0",
+      "version": "1.0.3",
+      "tags": ["Bar", "Panel", "Development"],
+      "lastUpdated": "2026-12-08",
+      "repository": "https://github.com/atmosphera-dev/atmosphera-plugins",
+      "official": true,
+      "minAtmospheraVersion": "0.14.0"
     },
     {
       "id": "playground-example-weather",
