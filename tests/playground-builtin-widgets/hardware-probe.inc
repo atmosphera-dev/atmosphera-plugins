@@ -21,7 +21,7 @@
     }
 
     function bar(identifier, section) {
-      return BarService.getWidgetWithMetadata(identifier, Quickshell.screens[0]?.name, section)?.instance;
+      return examplesFixture.configuredBarItem(identifier, section);
     }
 
     function corePanel(name) {
@@ -66,6 +66,10 @@
       const result = component.status === Component.Ready ? "ready" : component.errorString();
       component.destroy();
       return result;
+    }
+
+    function clickState(role: string, address: string, widgetId: string): string {
+      return role === "bar" ? motionProbe.barState(address, widgetId) : "null";
     }
 
     function geometry(role: string, identifier: string): string {

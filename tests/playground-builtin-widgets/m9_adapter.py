@@ -1,5 +1,6 @@
 """Integrate the cohort suite into a disposable copy of the M9 test driver."""
 
+import subprocess
 from pathlib import Path
 
 
@@ -14,6 +15,45 @@ SETTLED_DOWNLOAD = '''        point = stable_download_point(target, until, name)
         until(lambda: (row := target()) and row["hovering"] and (round(row["x"]), round(row["y"])) == point,
               f"pointer did not reach the settled native Download for {name}")
 '''
+STOCK_FULLSCREEN_SETTINGS = '''    def fullscreen_settings():
+        win = until(lambda: next((row["id"] for row in windows("Atmosphera") if row["is_focused"]), None),
+                    "no focused Settings window")
+        return ensure_settings_fullscreen(win, action, call)
+'''
+
+
+def ensure_settings_fullscreen(windows, action, until):
+    """Ensure, rather than toggle, fullscreen for the fixture's 1920x1080 output."""
+    def focused():
+        return next((row for row in windows("Atmosphera") if row["is_focused"]), None)
+
+    def fullscreen(row):
+        return row["layout"]["window_size"] == [1920, 1080]
+
+    initial = until(focused, "no focused Settings window")
+    win = initial["id"]
+    already_fullscreen = fullscreen(initial)
+    if not already_fullscreen:
+        action("fullscreen-window", win)
+    until(lambda: (row := focused()) and row["id"] == win and fullscreen(row),
+          "niri did not commit the focused fullscreen Settings window")
+    print(f"NIRI fullscreen Settings: id={win} toggled={not already_fullscreen}", flush=True)
+    return win
+
+
+def parse_fixture_entry(entry, log):
+    """Check the assembled entry with the guest Qt parser, without launching a shell."""
+    result = subprocess.run(['/usr/lib/qt6/bin/qmlformat', str(entry)], capture_output=True,
+                            text=True, timeout=15, check=False)
+    with log.open('w') as handle:
+        handle.write(result.stderr)
+        if result.returncode:
+            handle.write(result.stdout)
+            print(f'qmlformat exited with status {result.returncode}', file=handle)
+        else:
+            print('PASS: assembled shell.qml parsed', file=handle)
+    if result.returncode != 0:
+        raise AssertionError(f'assembled fixture has QML parse errors:\n{log.read_text()}')
 
 
 HOOKS = (
@@ -29,15 +69,23 @@ HOOKS = (
         "            probe += examples.install_settings_probe(shell)\n",
         "            probe += examples.install_settings_probe(shell)\n"
         "        if example_suite is not None:\n"
+        "            from fixture_ipc import load_motion_probe\n"
         "            example_suite.prepare(profile, shell, owner)\n"
         "            imports_for_suite, suite_probe = example_suite.fixture()\n"
-        "            probe += suite_probe\n",
+        "            probe += load_motion_probe() + suite_probe\n",
     ),
     (
         "    files_green = args.case == \"files\" and args.expect == \"green\"\n",
         "    if example_suite is not None:\n"
         "        imports += imports_for_suite\n"
         "    files_green = args.case == \"files\" and args.expect == \"green\"\n",
+    ),
+    (
+        '                     .replace("ShellRoot {", "ShellRoot {\\n" + probe, 1))\n',
+        '                     .replace("ShellRoot {", "ShellRoot {\\n" + probe, 1))\n'
+        '    if example_suite is not None:\n'
+        '        from m9_adapter import parse_fixture_entry\n'
+        '        parse_fixture_entry(entry, profile / "fixture-parse.log")\n',
     ),
     (
         "            if not missing_examples:\n                win = fullscreen_editor()\n",
@@ -47,6 +95,18 @@ HOOKS = (
         "                    require(not capture_failures, \"; \".join(capture_failures))\n"
         "                    return\n"
         "                win = fullscreen_editor()\n",
+    ),
+    (
+        STOCK_FULLSCREEN_SETTINGS,
+        "    def fullscreen_settings():\n"
+        "        from m9_adapter import ensure_settings_fullscreen\n"
+        "        return ensure_settings_fullscreen(windows, action, until)\n",
+    ),
+    (
+        '    require(sys.stdin.readline().strip() == "OK", f"leased QMP relay rejected {gesture} {args}")\n',
+        '    require(sys.stdin.readline().strip() == "OK", f"leased QMP relay rejected {gesture} {args}")\n'
+        '    if gesture in ("move", "click"):\n'
+        '        fixture_input.last_point = args\n',
     ),
 )
 

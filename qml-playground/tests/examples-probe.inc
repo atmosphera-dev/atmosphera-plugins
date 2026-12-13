@@ -3,8 +3,48 @@
     property var panelInstances: new Map()
     property int nextPanelInstanceId: 0
 
+    function placementAddress(screen, edge, section, index) {
+      // Quickshell's CLI splits string arguments on commas, even inside JSON.
+      return `${encodeURIComponent(screen)}:${edge}:${section}:${index}`;
+    }
+
+    function barAddress(widgetId, section, screen = Quickshell.screens[0]?.name) {
+      // Choose from configured slots, not from whichever instance mounts first.
+      if (!screen || !section) return "";
+      const slots = Settings.getBarWidgetsForScreen(screen)?.[section] ?? [];
+      const edge = Settings.getBarPositionForScreen(screen);
+      const addresses = [];
+      for (let index = 0; index < slots.length; ++index) {
+        if (slots[index].id === widgetId) addresses.push(placementAddress(screen, edge, section, index));
+      }
+      return addresses.length === 1 ? addresses[0] : "";
+    }
+
+    function liveBarRows() {
+      // The registry supplies each exact instance. The loader supplies its live edge.
+      const rows = [];
+      for (const row of Object.values(BarService.widgetInstances)) {
+        const placement = row?.instance?.parent?.surfacePlacement;
+        if (!placement?.edge || placement.output !== row.screenName ||
+            placement.section !== row.section || placement.index !== row.index) continue;
+        const address = placementAddress(row.screenName, placement.edge, row.section, row.index);
+        rows.push({address, screen: row.screenName, widgetId: row.widgetId, instance: row.instance});
+      }
+      return rows;
+    }
+
+    function liveBarRow(address, rows = liveBarRows()) {
+      const matches = rows.filter(row => row.address === address);
+      return matches.length === 1 ? matches[0] : null;
+    }
+
+    function configuredBarItem(widgetId, section, screen) {
+      const row = liveBarRow(barAddress(widgetId, section, screen));
+      return row?.widgetId === widgetId ? row.instance : null;
+    }
+
     function mountedBarWidget(key) {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      const item = configuredBarItem("plugin:" + key, "right");
       return item?.visible ? item : null;
     }
 
@@ -101,6 +141,10 @@
 
   IpcHandler {
     target: "m9Examples"
+
+    function barAddress(widgetId: string, section: string): string {
+      return examplesFixture.barAddress(widgetId, section);
+    }
 
     function recordGeometry(label: string): void { examplesFixture.recording = label; }
     function clockIslands(): string { return JSON.stringify(examplesFixture.sampleGeometry().islands); }

@@ -35,6 +35,15 @@
   IpcHandler {
     target: "cohortWeatherChangelog"
 
+    function sampleBar(key) {
+      return examplesFixture.configuredBarItem("plugin:" + key, "right");
+    }
+
+    function clickState(role: string, key: string, detail: string): string {
+      if (role === "sample") return motionProbe.barState(key, detail);
+      return motionProbe.state([[key, dismissControl(key)]], key, null, true);
+    }
+
     function focusWindows(open: bool): bool {
       for (const win of cohort2Fixture.witnesses) win.destroy();
       cohort2Fixture.witnesses = open ? ["Fixture Alpha", "Fixture Beta"].map(title =>
@@ -43,7 +52,7 @@
     }
 
     function barWidget(id: string): string {
-      const item = BarService.getWidgetWithMetadata(id, Quickshell.screens[0]?.name)?.instance;
+      const item = examplesFixture.configuredBarItem(id, id.startsWith("plugin:") ? "right" : "left");
       const box = cohort2Fixture.globalBox(item);
       return JSON.stringify(box ? {box, texts: examplesFixture.values(item, "text")} : null);
     }
@@ -59,7 +68,7 @@
     }
 
     function sampleWeatherTarget(key: string): string {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      const item = sampleBar(key);
       const box = cohort2Fixture.globalBox(item);
       return JSON.stringify(box ? {box, point: [Math.round(box[0] + box[2] / 2), Math.round(box[1] + box[3] / 2)],
         hovered: item.highlighted === true} : null);
@@ -124,11 +133,9 @@
       });
     }
 
-    function dismissPoint(key: string): string {
-      const item = examplesFixture.find(cohort2Fixture.body(key, "changelog"), child =>
+    function dismissControl(key) {
+      return examplesFixture.find(cohort2Fixture.body(key, "changelog"), child =>
         child.visible && child.enabled && child.icon === CohortCommons.Icon.check && typeof child.clicked === "function");
-      const box = cohort2Fixture.globalBox(item);
-      return JSON.stringify(box ? [Math.round(box[0] + box[2] / 2), Math.round(box[1] + box[3] / 2)] : null);
     }
 
     function admission(key: string): string {

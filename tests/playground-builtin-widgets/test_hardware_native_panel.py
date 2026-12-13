@@ -27,10 +27,12 @@ class HardwareBarReadiness(unittest.TestCase):
     id: fixtureBar
     property var screens: [{name: "Virtual-1"}]
     property Item widget: placeholder
-    function getWidgetWithMetadata(identifier, screen, section) { return {instance: widget}; }
   }
   QtObject {
     id: examplesFixture
+    function configuredBarItem(id, section) {
+      return id === "plugin:fixture:battery" && section === "right" ? fixtureBar.widget : null;
+    }
     function values(item, key) { return []; }
   }
   TestCase {

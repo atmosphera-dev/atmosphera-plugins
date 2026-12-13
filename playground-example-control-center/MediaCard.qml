@@ -1,0 +1,437 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Effects
+import QtQuick.Layouts
+import Quickshell
+import qs.Commons
+import qs.Services.Media
+import qs.Services.UI
+import qs.Services.Theming
+import qs.Widgets
+import qs.Widgets.AudioSpectrum
+
+NBox {
+  id: root
+  required property var theme
+  property ShellScreen screen
+
+  // Track whether we have an active media player
+  readonly property bool hasActivePlayer: MediaService.currentPlayer && MediaService.canPlay
+
+  // SpectrumService registration for visualizer
+  readonly property bool needsSpectrum: Settings.data.audio.visualizerType !== "" && Settings.data.audio.visualizerType !== "none"
+
+  onNeedsSpectrumChanged: {
+    if (root.needsSpectrum) {
+      SpectrumService.registerComponent("mediacard");
+    } else {
+      SpectrumService.unregisterComponent("mediacard");
+    }
+  }
+
+  Component.onCompleted: {
+    if (root.needsSpectrum) {
+      SpectrumService.registerComponent("mediacard");
+    }
+  }
+
+  Component.onDestruction: {
+    SpectrumService.unregisterComponent("mediacard");
+  }
+
+  property string wallpaper: WallpaperService.getWallpaper(screen?.name ?? "")
+  // The shared image owner produces the small cropped background
+  // representation; the card never decodes or retries the original itself.
+  readonly property string backgroundWallpaper: Settings.data.wallpaper.enabled && !Settings.data.wallpaper.useSolidColor && !WallpaperService.isSolidColorPath(wallpaper) ? wallpaper : ""
+
+  // External state management
+  Connections {
+    target: WallpaperService
+    function onWallpaperChanged(screenName, path) {
+      if (screenName === screen?.name)
+        wallpaper = path;
+    }
+  }
+
+  // Wrapper - rounded rect clipper
+  Item {
+    anchors.fill: parent
+    layer.enabled: true
+    layer.smooth: true
+    layer.effect: MultiEffect {
+      maskEnabled: true
+      maskThresholdMin: 0.95
+      maskSpreadAtMin: 0.15
+      maskSource: ShaderEffectSource {
+        sourceItem: Rectangle {
+          width: root.width
+          height: root.height
+          radius: root.theme.radiusM
+          color: "white"
+        }
+      }
+    }
+
+    // Solid color background (always present as base layer)
+    Rectangle {
+      anchors.fill: parent
+      color: Settings.data.wallpaper.useSolidColor ? Settings.data.wallpaper.solidColor : root.theme.mSurface
+    }
+
+    // Background image that covers everything
+    NImage {
+      id: bgImage
+      readonly property int dim: Math.round(256 * root.theme.uiScaleRatio)
+      anchors.fill: parent
+      visible: source !== ""
+      source: MediaService.trackArtUrl || root.backgroundWallpaper
+      // Wallpapers use the owner's cached cropped representation, as the
+      // former thumbnail path did; track art is tried natively first.
+      normalize: !MediaService.trackArtUrl
+      sourceSize: Qt.size(dim, dim)
+      fillMode: Image.PreserveAspectCrop
+      layer.enabled: true
+      layer.smooth: true
+      layer.effect: MultiEffect {
+        blurEnabled: true
+        blurMax: 8
+        blur: 0.33
+      }
+    }
+
+    // Dark overlay for readability
+    Rectangle {
+      anchors.fill: parent
+      color: root.theme.mSurface
+      opacity: 0.65
+      radius: root.theme.radiusM
+    }
+
+    // Border
+    Rectangle {
+      anchors.fill: parent
+      color: "transparent"
+      border.color: root.theme.boxBorderColor
+      border.width: root.theme.borderS
+      radius: root.theme.radiusM
+    }
+
+    // Background visualizer on top of the artwork
+    Loader {
+      anchors.fill: parent
+      active: Settings.data.audio.visualizerType !== "" && Settings.data.audio.visualizerType !== "none"
+
+      sourceComponent: {
+        switch (Settings.data.audio.visualizerType) {
+        case "linear":
+          return linearComponent;
+        case "mirrored":
+          return mirroredComponent;
+        case "wave":
+          return waveComponent;
+        default:
+          return null;
+        }
+      }
+
+      Component {
+        id: linearComponent
+        NLinearSpectrum {
+          anchors.fill: parent
+          values: SpectrumService.values
+          fillColor: root.theme.mPrimary
+          opacity: 0.8
+          mirrored: Settings.data.audio.spectrumMirrored
+        }
+      }
+
+      Component {
+        id: mirroredComponent
+        NMirroredSpectrum {
+          anchors.fill: parent
+          values: SpectrumService.values
+          fillColor: root.theme.mPrimary
+          opacity: 0.8
+          mirrored: Settings.data.audio.spectrumMirrored
+        }
+      }
+
+      Component {
+        id: waveComponent
+        NWaveSpectrum {
+          anchors.fill: parent
+          values: SpectrumService.values
+          fillColor: root.theme.mPrimary
+          opacity: 0.8
+          mirrored: Settings.data.audio.spectrumMirrored
+        }
+      }
+    }
+  }
+
+  // Player selector
+  Rectangle {
+    id: playerSelectorButton
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.topMargin: root.theme.marginXS
+    anchors.leftMargin: root.theme.marginM
+    anchors.rightMargin: root.theme.marginM
+    height: root.theme.baseWidgetSize
+    visible: MediaService.getAvailablePlayers().length > 1
+    radius: root.theme.radiusM
+    color: "transparent"
+
+    property var currentPlayer: MediaService.getAvailablePlayers()[MediaService.selectedPlayerIndex]
+
+    RowLayout {
+      anchors.fill: parent
+      spacing: root.theme.marginS
+
+      AtmoIcon {
+        icon: Icon.caretDown
+        pointSize: root.theme.fontSizeXXL
+        color: root.theme.mOnSurfaceVariant
+      }
+
+      NText {
+        text: playerSelectorButton.currentPlayer ? playerSelectorButton.currentPlayer.identity : ""
+        pointSize: root.theme.fontSizeXS
+        color: root.theme.mOnSurfaceVariant
+        Layout.fillWidth: true
+      }
+    }
+
+    MouseArea {
+      id: playerSelectorMouseArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+
+      onClicked: {
+        var menuItems = [];
+        var players = MediaService.getAvailablePlayers();
+        for (var i = 0; i < players.length; i++) {
+          menuItems.push({
+                           "label": players[i].identity,
+                           "action": i.toString(),
+                           "enabled": true,
+                           "visible": true
+                         });
+        }
+        playerContextMenu.model = menuItems;
+        playerContextMenu.openAtItem(playerSelectorButton, playerSelectorButton.width - playerContextMenu.width, playerSelectorButton.height);
+      }
+    }
+
+    NContextMenu {
+      id: playerContextMenu
+      parent: root
+      width: 200
+      verticalPolicy: ScrollBar.AlwaysOff
+
+      onTriggered: function (action) {
+        var index = parseInt(action);
+        if (!isNaN(index)) {
+          MediaService.switchToPlayer(index);
+        }
+      }
+    }
+  }
+
+  // Content container that adjusts for player selector
+  Item {
+    anchors.fill: parent
+    anchors.topMargin: playerSelectorButton.visible ? (playerSelectorButton.height + root.theme.marginXS + root.theme.marginM) : root.theme.marginM
+    anchors.leftMargin: root.theme.marginM
+    anchors.rightMargin: root.theme.marginM
+    anchors.bottomMargin: root.theme.marginM
+
+    // No media player detected - centered disc icon
+    AtmoIcon {
+      anchors.centerIn: parent
+      visible: !root.hasActivePlayer && SpectrumService.isIdle
+      icon: "disc"
+      pointSize: root.theme.fontSizeXXXL * 3
+      color: root.theme.mOnSurfaceVariant
+      opacity: 1.0
+    }
+
+    // MediaPlayer Main Content - use Loader for performance
+    Loader {
+      id: mainLoader
+      anchors.fill: parent
+      active: root.hasActivePlayer
+
+      sourceComponent: Item {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+
+        // Exceptionaly we put shadow on text and controls to ease readability
+        NDropShadow {
+          anchors.fill: main
+          source: main
+          autoPaddingEnabled: true
+          shadowBlur: 1.0
+          shadowOpacity: 0.9
+          shadowHorizontalOffset: 0
+          shadowVerticalOffset: 0
+          shadowColor: Settings.data.colorSchemes.darkMode ? "black" : "white"
+        }
+
+        ColumnLayout {
+          id: main
+          anchors.fill: parent
+          spacing: root.theme.marginS
+
+          // Spacer to push content down
+          Item {
+            Layout.preferredHeight: root.theme.marginM
+          }
+
+          // Metadata
+          ColumnLayout {
+            id: metadata
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignLeft
+            spacing: root.theme.marginXS
+
+            NText {
+              visible: MediaService.trackTitle !== ""
+              text: MediaService.trackTitle
+              pointSize: root.theme.fontSizeL
+              font.weight: root.theme.fontWeightBold
+              elide: Text.ElideRight
+              wrapMode: Text.Wrap
+              maximumLineCount: 2
+              Layout.fillWidth: true
+            }
+
+            NText {
+              visible: MediaService.trackArtist !== ""
+              text: MediaService.trackArtist
+              color: root.theme.mSecondary
+              pointSize: root.theme.fontSizeS
+              elide: Text.ElideRight
+              Layout.fillWidth: true
+            }
+
+            NText {
+              visible: MediaService.trackAlbum !== ""
+              text: MediaService.trackAlbum
+              color: root.theme.mOnSurfaceVariant
+              pointSize: root.theme.fontSizeM
+              elide: Text.ElideRight
+              Layout.fillWidth: true
+            }
+          }
+
+          // Progress slider
+          Item {
+            id: progressWrapper
+            visible: (MediaService.currentPlayer && MediaService.trackLength > 0)
+            Layout.fillWidth: true
+            height: root.theme.baseWidgetSize * 0.5
+
+            property real localSeekRatio: -1
+            property real lastSentSeekRatio: -1
+            property real seekEpsilon: 0.01
+            property real progressRatio: {
+              if (!MediaService.currentPlayer || MediaService.trackLength <= 0)
+                return 0;
+              const r = MediaService.currentPosition / MediaService.trackLength;
+              if (isNaN(r) || !isFinite(r))
+                return 0;
+              return Math.max(0, Math.min(1, r));
+            }
+            property real effectiveRatio: (MediaService.isSeeking && localSeekRatio >= 0) ? Math.max(0, Math.min(1, localSeekRatio)) : progressRatio
+
+            Timer {
+              id: seekDebounce
+              interval: 75
+              repeat: false
+              onTriggered: {
+                if (MediaService.isSeeking && progressWrapper.localSeekRatio >= 0) {
+                  const next = Math.max(0, Math.min(1, progressWrapper.localSeekRatio));
+                  if (progressWrapper.lastSentSeekRatio < 0 || Math.abs(next - progressWrapper.lastSentSeekRatio) >= progressWrapper.seekEpsilon) {
+                    MediaService.seekByRatio(next);
+                    progressWrapper.lastSentSeekRatio = next;
+                  }
+                }
+              }
+            }
+
+            NSlider {
+              id: progressSlider
+              anchors.fill: parent
+              from: 0
+              to: 1
+              stepSize: 0
+              snapAlways: false
+              enabled: MediaService.trackLength > 0 && MediaService.canSeek
+              heightRatio: 0.6
+
+              onMoved: {
+                progressWrapper.localSeekRatio = value;
+                seekDebounce.restart();
+              }
+              onPressedChanged: {
+                if (pressed) {
+                  MediaService.isSeeking = true;
+                  progressWrapper.localSeekRatio = value;
+                  MediaService.seekByRatio(value);
+                  progressWrapper.lastSentSeekRatio = value;
+                } else {
+                  seekDebounce.stop();
+                  MediaService.seekByRatio(value);
+                  MediaService.isSeeking = false;
+                  progressWrapper.localSeekRatio = -1;
+                  progressWrapper.lastSentSeekRatio = -1;
+                }
+              }
+            }
+
+            Binding {
+              target: progressSlider
+              property: "value"
+              value: progressWrapper.progressRatio
+              when: !MediaService.isSeeking
+            }
+          }
+
+          // Spacer to push media controls down
+          Item {
+            Layout.preferredHeight: root.theme.marginL
+          }
+
+          // Media controls
+          RowLayout {
+            spacing: root.theme.marginS
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignHCenter
+
+            AtmoIconButton {
+              icon: Icon.mediaPrev
+              visible: MediaService.canGoPrevious
+              onClicked: MediaService.canGoPrevious ? MediaService.previous() : {}
+            }
+
+            AtmoIconButton {
+              icon: MediaService.isPlaying ? "media-pause" : "media-play"
+              visible: (MediaService.canPlay || MediaService.canPause)
+              onClicked: (MediaService.canPlay || MediaService.canPause) ? MediaService.playPause() : {}
+            }
+
+            AtmoIconButton {
+              icon: Icon.mediaNext
+              visible: MediaService.canGoNext
+              onClicked: MediaService.canGoNext ? MediaService.next() : {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

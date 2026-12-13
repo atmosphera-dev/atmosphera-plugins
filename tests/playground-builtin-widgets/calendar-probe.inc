@@ -62,7 +62,7 @@
     }
 
     function barKeyboard(key: string): string {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      const item = examplesFixture.configuredBarItem("plugin:" + key, "right");
       if (!item) return "null";
       const outline = item.background?.border;
       const win = item.Window.window;
@@ -73,7 +73,7 @@
     }
 
     function pressBarClock(key: string): bool {
-      const item = BarService.getWidgetWithMetadata("plugin:" + key, Quickshell.screens[0]?.name)?.instance;
+      const item = examplesFixture.configuredBarItem("plugin:" + key, "right");
       if (!item || item.Accessible.role !== Accessible.Button) return false;
       item.Accessible.pressAction();
       return true;
@@ -93,7 +93,13 @@
       const row = picker?.searchText === "calendar" && examplesFixture.find(popup?.contentItem, item => item.rowData?.key === widget);
       const item = name === "picker" ? combo : name === "row" ? row
         : name === "add" && picker?.currentKey === widget ? editorFixture.find(section, "fixtureBarAdd") : null;
-      return JSON.stringify(item?.enabled ? builtinCalendarFixture.center(win, item) : null);
+      return motionProbe.state([[name, item]], name);
+    }
+
+    function clickState(role: string, name: string, detail: string): string {
+      if (role === "placement") return barControl(detail, name);
+      const names = ["previous", "today", "next"];
+      return motionProbe.state(names.map(id => [id, monthControl(detail, id)]), name, null, true);
     }
 
     function editState(key: string): string {
@@ -133,7 +139,7 @@
 
     function barClocks(key: string): string {
       return JSON.stringify(["Clock", "plugin:" + key].map(id => {
-        const clock = BarService.getWidgetWithMetadata(id, Quickshell.screens[0]?.name)?.instance;
+        const clock = examplesFixture.configuredBarItem(id, id.startsWith("plugin:") ? "right" : "left");
         return clock?.visible ? {width: clock.contentWidth, height: clock.contentHeight,
           vertical: clock.isBarVertical, texts: examplesFixture.values(clock, "text")} : null;
       }));
@@ -181,18 +187,22 @@
       const panel = PanelService.getPanel("clockPanel", screen, false);
       if (!panel) return false;
       if (panel.isPanelOpen !== open)
-        panel.toggle(BarService.getWidgetWithMetadata("Clock", screen.name)?.instance);
+        panel.toggle(examplesFixture.configuredBarItem("Clock", "left", screen.name));
       return true;
     }
 
-    function monthButton(key: string, control: string): string {
+    function monthControl(key, control) {
       const icons = {previous: CalendarCommons.Icon.chevronLeft, today: CalendarCommons.Icon.calendar, next: CalendarCommons.Icon.chevronRight};
-      if (!["previous", "today", "next"].includes(control)) return "null";
-      const button = examplesFixture.find(builtinCalendarFixture.monthCard(key), item =>
+      return examplesFixture.find(builtinCalendarFixture.monthCard(key), item =>
         item.visible && item.enabled && item.icon === icons[control] && typeof item.clicked === "function");
+    }
+
+    function monthButton(key: string, control: string): string {
+      const button = monthControl(key, control);
       if (!button) return "null";
       const local = button.mapToGlobal(button.width / 2, button.height / 2);
-      return JSON.stringify({icon: button.icon, hovering: button.hovering,
+      const area = examplesFixture.find(button, child => child.acceptedButtons !== undefined && child.pressed !== undefined);
+      return JSON.stringify({icon: button.icon, hovering: button.hovering, pressed: area?.pressed ?? null,
         point: [Math.round(local.x), Math.round(local.y)]});
     }
 
