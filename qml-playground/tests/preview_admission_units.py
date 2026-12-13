@@ -643,6 +643,24 @@ Item {
                     inspector.reachability.check()
                 self.assertEqual(refusal.exception.reason, "process")
 
+    def test_unresolved_written_callable_can_start_a_process_without_input(self):
+        for invocation in ("root.action()", "root.action.call(null)", "root.action.apply(null, [])"):
+            for process, handler, expected in (
+                ("Process {}", "Component.onCompleted", (False, "process", "Panel.qml")),
+                ("Process {}", "onClicked", (True, "", "")),
+                ("", "Component.onCompleted", (True, "", "")),
+            ):
+                with self.subTest(invocation=invocation, process=process, handler=handler):
+                    self.write("Panel.qml", f'''import QtQuick
+                        import Quickshell.Io
+                        MouseArea {{
+                            id: root
+                            property var action: null
+                            {process}
+                            {handler}: {{ root.action = () => 42; {invocation} }}
+                        }}''')
+                    self.assertEqual(self.inspect(), expected)
+
     def test_written_receiver_keeps_detached_start_evidence_without_process_type(self):
         inspector = Inspector(self.root, ())
         owner = QmlObject(("QtQuick", "Item", ()), frozenset(), (),

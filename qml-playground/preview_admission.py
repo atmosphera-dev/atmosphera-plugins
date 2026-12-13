@@ -117,6 +117,7 @@ STRING_ESCAPE = re.compile(r"\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-
 OPEN = {"(": ")", "[": "]", "{": "}"}
 CALL_RESULT = object()
 UNKNOWN_RECEIVER = object()
+INVALIDATED_RECEIVER = object()
 
 
 class Refused(Exception):
@@ -1071,8 +1072,9 @@ class EffectReachability:
         unit.effects.add(reason)
         self.effects[reason][unit] = None
 
-    def uncertain_process(self, unit, *, proven):
-        self.uncertain_processes[unit] = proven or self.uncertain_processes.get(unit, False)
+    def uncertain_process(self, unit, *, proven, automatic_only=False):
+        site = unit, automatic_only
+        self.uncertain_processes[site] = proven or self.uncertain_processes.get(site, False)
 
     def index(self, code, objects, resolve, qml):
         root = ExecutionUnit(code.file, 1, "top-level code", "automatic")
@@ -1122,8 +1124,8 @@ class EffectReachability:
                         root = automatic[root]
                     raise Refused(reason, unit.file, root)
             if reason == "process":
-                for unit, proven in self.uncertain_processes.items():
-                    if proven or self.has_process:
+                for (unit, automatic_only), proven in self.uncertain_processes.items():
+                    if (proven or self.has_process) and (not automatic_only or unit in automatic):
                         raise Refused(reason, unit.file, unit)
 
 
@@ -1390,9 +1392,11 @@ class Inspector:
                             self.reachability.record("process", unit)
                 elif len(path) > 1 and (path[-1] is None or path[-1] in operations):
                     self.reachability.uncertain_process(unit, proven=False)
-            elif receiver is UNKNOWN_RECEIVER or CALL_RESULT in target:
+            elif receiver in (UNKNOWN_RECEIVER, INVALIDATED_RECEIVER) or CALL_RESULT in target:
                 if path and (path[-1] is None or path[-1] in operations):
                     self.reachability.uncertain_process(unit, proven=False)
+                elif receiver is INVALIDATED_RECEIVER and operation == "call":
+                    self.reachability.uncertain_process(unit, proven=False, automatic_only=True)
             elif isinstance(receiver, str) and operation == "call":
                 module, name, members = resolve(target)
                 if name == "Quickshell" and module in {"", "Quickshell"}:
@@ -1665,7 +1669,7 @@ def process_refs(ref, seen=frozenset(), *, write_target=False):
         return
     written = members[0] in owner.written_fields
     if key in seen or written:
-        yield (UNKNOWN_RECEIVER, *members[1:])
+        yield (INVALIDATED_RECEIVER if written else UNKNOWN_RECEIVER, *members[1:])
         if key in seen or write_target:
             return
         # An invalidated receiver is unresolved. Only the effect checker may
