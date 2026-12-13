@@ -65,6 +65,7 @@ INPUT_TRIGGERS = {
 ASSIGNMENTS = frozenset("= += -= *= /= %= **= &= |= ^= <<= >>= >>>= &&= ||= ??= ++ --".split())
 PROCESS_METHODS = frozenset({"exec", "startDetached"})
 PROCESS_MEMBERS = PROCESS_METHODS | {"start", "running"}
+REFLECTIVE_MUTATORS = frozenset("assign defineProperty defineProperties deleteProperty set setPrototypeOf freeze seal preventExtensions".split())
 COLLECTION_WRITES = frozenset("""
     push pop shift unshift splice sort reverse fill copyWithin append remove move clear set setProperty
     delete add
@@ -375,6 +376,26 @@ class Code:
         while self[start] == "(" and self.ends[start] == end - 1:
             start, end = start + 1, end - 1
         return self[start] == "false" and end == start + 1
+
+    def initial_writes(self, start, end):
+        """Non-stop properties in a simple initializer, or an unknown property."""
+        while self[start] == "(" and self.ends[start] == end - 1:
+            start, end = start + 1, end - 1
+        if self[start] != "{" or self.ends[start] != end - 1:
+            yield (None,)
+            return
+        first = start + 1
+        for i in self.level(first, end):
+            if self[i] not in {",", "}"} or i == first:
+                continue
+            key = string_literal(self[first])
+            if key is None and WORD.fullmatch(self[first]):
+                key = self[first]
+            if key is None or self[first + 1] != ":":
+                yield (None,)
+            elif not self.literal_false(first + 2, i):
+                yield tuple(key.split("."))
+            first = i + 1
 
     def member_end(self, start):
         """Locate the colon of a direct (possibly attached) QML binding."""
@@ -949,19 +970,21 @@ class QmlObject:
     process_type: bool = False
     process_bases: tuple = ()
     process_fields: dict = field(default_factory=dict)
+    mutable_fields: set = field(default_factory=set)
+    written_fields: set = field(default_factory=set)
 
     def is_process(self, seen=frozenset()):
         return self.process_type or (self not in seen and
             any(base.is_process(seen | {self}) for base in self.process_bases))
 
-    def process_field(self, name, seen=frozenset()):
+    def process_field_owner(self, name, seen=frozenset()):
         if self in seen:
             return None
         if name in self.process_fields:
-            return self.process_fields[name]
+            return self
         for base in self.process_bases:
-            if (options := base.process_field(name, seen | {self})) is not None:
-                return options
+            if (owner := base.process_field_owner(name, seen | {self})) is not None:
+                return owner
         return None
 
     def process_defaults(self, seen=frozenset()):
@@ -1116,7 +1139,9 @@ class Inspector:
         self.reachability = EffectReachability()
         self.function_sites = {}
         self.reflection_safe = True
-        self.method_writes = set()
+        self.method_units = {}
+        self.process_checks = []
+        self.process_writes = set()
         self.method_analysis_valid = True
         self.exposed_scripts = set()
 
@@ -1204,7 +1229,7 @@ class Inspector:
                     return "<local>", name, members
         return "", name, members
 
-    def inspect_sources(self, code, start, end, values, generated=False):
+    def inspect_sources(self, code, start, end, values, generated=False, roots=None):
         parent = (self.root / code.file).parent
         has_process = False
         for source in code.source_literals(start, end, values):
@@ -1216,6 +1241,8 @@ class Inspector:
                     raise Refused("unknown", code.file)
                 self.inspect_file(path)
                 has_process |= path in self.process_sources
+                if roots is not None and path in self.qml_roots:
+                    roots.append(self.qml_roots[path])
         return has_process
 
     def inspect_object(self, code, body, origin, values, resolve, owners):
@@ -1258,9 +1285,7 @@ class Inspector:
                 self.reachability.record("shell-write", unit)
         if not called:
             return
-        if name in {"Object", "Reflect"} and not module and members and members[0] in {
-            "assign", "defineProperty", "defineProperties", "deleteProperty", "set", "setPrototypeOf", "freeze", "seal", "preventExtensions",
-        }:
+        if name in {"Object", "Reflect"} and not module and members and members[0] in REFLECTIVE_MUTATORS:
             self.inspect_write_target(code, call + 1, values, resolve, unit)
         if not module and name == "globalThis" and members:
             name, *members = members
@@ -1270,13 +1295,21 @@ class Inspector:
         qt_load = name == "Qt" and module in {"", "QtQuick", "QtQml"} and operation in {
             "createComponent", "createQmlObject", "include",
         }
-        if qt_load or is_loader_reference(raw_ref, "setSource"):
-            has_process = self.inspect_sources(code, call + 1, code.expression_end(call + 1, code.ends[call]),
-                                               values, generated=operation == "createQmlObject")
+        loader = is_loader_reference(raw_ref, "setSource")
+        if qt_load or loader:
+            stop = code.ends[call]
+            source_end = code.expression_end(call + 1, stop)
+            loaded = []
+            has_process = self.inspect_sources(code, call + 1, source_end, values, generated=operation == "createQmlObject",
+                                                roots=loaded if loader else None)
             if qt_load and has_process and operation != "include":
                 # The generated source has its own roots. The returned instance
                 # and initialization properties are not resolved by this walk.
                 self.reachability.uncertain_process(unit, proven=True)
+            if loader and code[source_end] == "," and source_end + 1 < stop:
+                for path in code.initial_writes(source_end + 1, code.expression_end(source_end + 1, stop)):
+                    for obj in loaded:
+                        self.note_process_member((obj, *path), "load", resolve, unit, mutates=True)
 
     def index_process_objects(self, code, objects, scopes, aliases, prototypes):
         """Index process-specific type and property evidence without changing shell-write aliases."""
@@ -1299,6 +1332,9 @@ class Inspector:
             })
             for name, (type_start, declaration) in properties.items():
                 type_ref = tuple(code[j] for j in range(type_start, declaration, 2))
+                scalar = code[type_start] in PRIMITIVES or code[type_start] in {"color", "date", "url"}
+                if not scalar and code[type_start] != "alias" and code[type_start - 2] != "readonly":
+                    obj.mutable_fields.add(name)
                 start = declaration + 2
                 if code[declaration + 1] == ":" and start in by_start:
                     options = {(by_start[start],)}
@@ -1306,7 +1342,7 @@ class Inspector:
                       or any(base.is_process() for base in prototypes(type_ref))
                       or len(type_ref) == 1 and type_ref[0] in inline_roots and inline_roots[type_ref[0]].is_process()):
                     options = {(QmlObject(("Quickshell.Io", "Process", ()), frozenset(), (), process_type=True),)}
-                elif code[type_start] in PRIMITIVES or code[type_start] in {"color", "date", "url"}:
+                elif scalar:
                     options = set()
                 elif code[declaration + 1] == ":":
                     options = code.value(start, code.expression_end(start, code.ends[body], qml=True), members)
@@ -1320,9 +1356,25 @@ class Inspector:
         self.reachability.has_process |= has_process
         return has_process
 
+    def note_process_member(self, ref, operation, resolve, unit, *, mutates=False):
+        if mutates:
+            self.process_writes.add(ref)
+        self.process_checks.append((ref, operation, resolve, unit))
+
+    def finish_process_members(self):
+        # Collect written fields before expanding receivers: handlers and
+        # included sources need not execute in their order in the scan.
+        written = {field for ref in self.process_writes for field in process_write_fields(ref)}
+        for obj, name in written:
+            obj.written_fields.add(name)
+        for check in self.process_checks:
+            self.inspect_process_member(*check)
+        self.process_writes.clear()
+        self.process_checks.clear()
+
     def inspect_process_member(self, ref, operation, resolve, unit):
         """Recognize starts on resolved receivers; retain the veto on unresolved candidates."""
-        operations = {"running"} if operation == "write" else PROCESS_METHODS | {"start", "execDetached"}
+        operations = PROCESS_METHODS | {"start", "execDetached"} if operation == "call" else {"running"}
         for target in process_refs(ref):
             if operation == "call" and target[-1] in {"call", "apply"} and len(target) > 2:
                 target = target[:-1]
@@ -1331,12 +1383,15 @@ class Inspector:
                 if receiver.is_process() and len(path) == 1:
                     if path[0] is None:
                         self.reachability.uncertain_process(unit, proven=True)
-                    elif path[0] in ({"running"} if operation == "write" else PROCESS_METHODS):
-                        self.reachability.record("process", unit)
-                elif len(path) > 1 and path[-1] in operations:
+                    elif path[0] in (PROCESS_METHODS if operation == "call" else operations):
+                        if operation == "load":
+                            self.reachability.uncertain_process(unit, proven=True)
+                        else:
+                            self.reachability.record("process", unit)
+                elif len(path) > 1 and (path[-1] is None or path[-1] in operations):
                     self.reachability.uncertain_process(unit, proven=False)
             elif receiver is UNKNOWN_RECEIVER or CALL_RESULT in target:
-                if path and path[-1] in operations:
+                if path and (path[-1] is None or path[-1] in operations):
                     self.reachability.uncertain_process(unit, proven=False)
             elif isinstance(receiver, str) and operation == "call":
                 module, name, members = resolve(target)
@@ -1358,7 +1413,7 @@ class Inspector:
             if values.parent is not None and not code.literal_false(start, end):
                 for ref in values.parent.get(code[body - 1], ()):
                     if isinstance(ref, tuple) and ref:
-                        self.inspect_process_member(ref, "write", resolve, owners[start])
+                        self.note_process_member(ref, "write", resolve, owners[start], mutates=True)
         for path, (start, end) in bindings.items():
             if code.literal_false(start, end):
                 continue
@@ -1367,16 +1422,16 @@ class Inspector:
                 for prop in code.value(first, last, values):
                     member = prop if isinstance(prop, str) else None
                     for target in targets:
-                        self.inspect_process_member((*target, member), "write", resolve, owners[start])
+                        self.note_process_member((*target, member), "write", resolve, owners[start], mutates=True)
             elif host and len(path) > 1:
                 for target in values.get(path[0], {(UNKNOWN_RECEIVER,)}):
                     if isinstance(target, tuple) and target:
-                        self.inspect_process_member(target + path[1:], "write", resolve, owners[start])
+                        self.note_process_member(target + path[1:], "write", resolve, owners[start], mutates=True)
             elif host and name == "PropertyChanges" and path != ("target",):
                 for target in targets:
-                    self.inspect_process_member(target + path, "write", resolve, owners[start])
+                    self.note_process_member(target + path, "write", resolve, owners[start], mutates=True)
             elif len(path) == 1 and code[start - 3] != "alias":
-                self.inspect_process_member((obj, *path), "write", resolve, owners[start])
+                self.note_process_member((obj, *path), "write", resolve, owners[start])
         if host and name == "PropertyChanges":
             # Qt 6 also accepts PropertyChanges { worker { running: ... } }.
             for i in code.level(body + 1, code.ends[body]):
@@ -1386,7 +1441,7 @@ class Inspector:
                     if not code.literal_false(start, end):
                         for ref in values.get(code[i], ()):
                             if isinstance(ref, tuple) and ref:
-                                self.inspect_process_member(ref + path, "write", resolve, owners[start])
+                                self.note_process_member(ref + path, "write", resolve, owners[start], mutates=True)
 
     def inspect_code(self, code, scopes, aliases, qml, imports=(), record=True):
         inline = {code[i + 1] for i, (_, token) in enumerate(code.tokens)
@@ -1419,15 +1474,23 @@ class Inspector:
             for ref in code.call_targets(start, process_values):
                 if isinstance(ref[0], str) and process_type(ref, resolve(ref), scopes, aliases):
                     self.reachability.uncertain_process(unit, proven=True)
-                self.inspect_process_member(ref, "call", resolve, unit)
+                self.note_process_member(ref, "call", resolve, unit)
+            callees, call = code.references(start, process_values)
+            call += code[call] == "?."
+            if code[call] == "(" and any(reflective_process_write(ref) for ref in callees):
+                for ref in code.references(call + 1, process_values, calls=True)[0]:
+                    self.note_process_member((*ref, None), "write", resolve, unit, mutates=True)
             refs, end = code.references(start, process_values, calls=True)
             op = code[end]
             if op not in ASSIGNMENTS and code[start - 1] not in {"++", "--"}:
                 return
+            if end == start + 1 and process_values.binding(code[start]) is not None:
+                return  # Rebinding a JavaScript variable does not write through it.
             if op == "=" and code.literal_false(end + 1, code.expression_end(end + 1, limit)):
+                self.process_writes.update(refs)
                 return
             for ref in refs:
-                self.inspect_process_member(ref, "write", resolve, unit)
+                self.note_process_member(ref, "write", resolve, unit, mutates=True)
 
         def record_references(start):
             unit = owners[start]
@@ -1492,7 +1555,7 @@ class Inspector:
                     limit = scope_ends[-1] if scope_ends else len(code.tokens)
                     values.local[code[j]] = (code.binding_value(j + 2, code.expression_end(j + 2, limit), values)
                                               if code[j + 1] in {"=", ":"} else {()})
-                    if token != "property":
+                    if token != "property" and code[i - 1] != "property":
                         options = (code.binding_value(j + 2, code.expression_end(j + 2, limit), process_values)
                                    if code[j + 1] == "=" else {()})
                         process_values.local[code[j]] = process_options(options)
@@ -1535,8 +1598,7 @@ class Inspector:
                 sites = function_sites(code, imports, object_bodies, qml)
                 self.function_sites.update(sites)
                 self.exposed_scripts.update(exposed_scripts(code, imports))
-                self.method_writes.update(key for key, site in sites.items()
-                                           if owners[site.start].effects)
+                self.method_units.update((key, owners[site.start]) for key, site in sites.items())
             except (ValueError, RuntimeError, KeyError):
                 self.method_analysis_valid = False
         return has_process
@@ -1584,22 +1646,38 @@ def process_options(options):
     return {option if option != () else (UNKNOWN_RECEIVER,) for option in options}
 
 
-def process_refs(ref, seen=frozenset()):
+def reflective_process_write(ref):
+    if ref[0] == "globalThis":
+        ref = ref[1:]
+    return len(ref) == 2 and ref[0] in {"Object", "Reflect"} and ref[1] in REFLECTIVE_MUTATORS
+
+
+def process_refs(ref, seen=frozenset(), *, write_target=False):
     """Expand statically known QML fields before checking the final operation."""
     obj, *members = ref
     if len(ref) < 2 or not isinstance(obj, QmlObject) or (obj.is_process() and members[0] in PROCESS_MEMBERS):
         yield ref
         return
     key = obj, members[0]
-    options = obj.process_field(members[0])
-    if options is None:
+    owner = obj.process_field_owner(members[0])
+    if owner is None or write_target and len(members) == 1 and members[0] in owner.mutable_fields:
         yield ref
-    elif key in seen:
+    elif key in seen or members[0] in owner.written_fields:
         yield (UNKNOWN_RECEIVER, *members[1:])
     else:
-        for option in options:
+        for option in owner.process_fields[members[0]]:
             if isinstance(option, tuple) and option:
-                yield from process_refs(option + tuple(members[1:]), seen | {key})
+                yield from process_refs(option + tuple(members[1:]), seen | {key}, write_target=write_target)
+
+
+def process_write_fields(ref):
+    for obj, *members in process_refs(ref, write_target=True):
+        if not isinstance(obj, QmlObject) or len(members) != 1:
+            continue
+        for name in obj.process_defaults() if members[0] is None else members:
+            owner = obj.process_field_owner(name)
+            if owner is not None and name in owner.mutable_fields:
+                yield owner, name
 
 
 def is_loader_reference(ref, member):
@@ -1655,6 +1733,7 @@ def inspect_preview_tree(root, entry, excluded, generation):
             raise Refused("entry-role", entry)
         inspector = Inspector(root, excluded)
         inspector.inspect_file(inspector.path(inspector.root, entry, entry))
+        inspector.finish_process_members()
         inspector.reachability.check()
     except Refused as refusal:
         result.update(reason=refusal.reason, file=refusal.file)
@@ -1669,7 +1748,8 @@ def inspect_preview_tree(root, entry, excluded, generation):
         result["functionEffects"] = {}
         if inspector.method_analysis_valid:
             try:
-                result["functionEffects"] = classify_functions(inspector.function_sites, known_changes=inspector.method_writes,
+                known_changes = {key for key, unit in inspector.method_units.items() if unit.effects}
+                result["functionEffects"] = classify_functions(inspector.function_sites, known_changes=known_changes,
                                                                exposed=inspector.exposed_scripts)
             except (ValueError, RuntimeError, KeyError):
                 pass  # Unsupported method proof never changes preview admission.

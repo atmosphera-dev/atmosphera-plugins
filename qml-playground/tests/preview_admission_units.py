@@ -612,6 +612,48 @@ Item {
             }''')
         self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
 
+    def test_written_qml_member_no_longer_has_initializer_only_evidence(self):
+        for receiver in ("selected", "root.selected"):
+            with self.subTest(receiver=receiver):
+                self.write("Panel.qml", f'''import QtQuick
+                    import Quickshell.Io
+                    Item {{
+                        id: root
+                        property var selected: null
+                        Process {{}}
+                        Component.onCompleted: {{ refreshReceiver(); root.selected?.exec() }}
+                        function refreshReceiver() {{ {receiver} = null }}
+                    }}''')
+                self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_reflective_writes_to_process_are_refused(self):
+        for write in ('Object.assign(job, {running: true})', 'Reflect.set(job, "running", true)'):
+            with self.subTest(write=write):
+                self.write("Panel.qml", f'''import QtQuick
+                    import Quickshell.Io
+                    Item {{ Process {{ id: job }} Component.onCompleted: {{ {write} }} }}''')
+                self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
+    def test_loader_initial_properties_are_checked_on_loaded_process(self):
+        self.write("Worker.qml", "import Quickshell.Io\nProcess {}")
+        for extra, expected in (("", (True, "", "")),
+                                (", {running: false}", (True, "", "")),
+                                (", {running: true}", (False, "process", "Panel.qml"))):
+            with self.subTest(extra=extra):
+                self.write("Panel.qml", f'''import QtQuick
+                    Loader {{ id: loader; Component.onCompleted: loader.setSource("Worker.qml"{extra}) }}''')
+                self.assertEqual(self.inspect(), expected)
+
+    def test_computed_member_on_unknown_receiver_keeps_the_process_veto(self):
+        self.write("Panel.qml", '''import QtQuick
+            import Quickshell.Io
+            Item {
+                Process {}
+                function observe(receiver, key) { receiver[key]() }
+                Component.onCompleted: observe(Qt, "application")
+            }''')
+        self.assertEqual(self.inspect(), (False, "process", "Panel.qml"))
+
     def test_loaded_process_hook_is_an_automatic_root_even_when_creation_is_click_only(self):
         self.write("Panel.qml", '''import QtQuick
             MouseArea {
