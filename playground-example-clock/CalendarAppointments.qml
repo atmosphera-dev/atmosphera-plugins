@@ -11,13 +11,14 @@ Item {
   property int _generation: 0
 
   function scheduleRequest() {
+    retry.stop();
     ++_generation;
     _receipt = null;
     if (visible)
       Qt.callLater(requestMonth);
   }
 
-  function requestMonth() {
+  function requestMonth(allowRetry = true) {
     if (!visible || !pluginApi)
       return;
     const origin = root;
@@ -25,9 +26,18 @@ Item {
     const year = monthDate.getFullYear();
     const month = monthDate.getMonth() + 1;
     pluginApi.requestCalendarMonth(root, {year, month}, function receive(receipt) {
-      if (origin && origin.visible && origin._generation === generation && receipt.year === year && receipt.month === month)
-        origin._receipt = receipt;
+      if (!origin || !origin.visible || origin._generation !== generation || receipt.year !== year || receipt.month !== month)
+        return;
+      origin._receipt = receipt;
+      if (allowRetry && receipt.status === "unavailable")
+        retry.restart();
     });
+  }
+
+  Timer {
+    id: retry
+    interval: 750
+    onTriggered: root.requestMonth(false)
   }
 
   onMonthDateChanged: scheduleRequest()

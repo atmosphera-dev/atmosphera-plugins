@@ -15,71 +15,76 @@ ColumnLayout {
   required property var pluginApi
   readonly property var theme: pluginApi.theme
   readonly property var widgetMetadata: pluginApi?.manifest?.metadata?.defaultSettings ?? ({})
-  readonly property var widgetData: pluginApi?.pluginSettings ?? ({})
-
-  // Local state
-  property string valueClockColor: widgetData.clockColor !== undefined ? widgetData.clockColor : widgetMetadata.clockColor
-  property bool valueUseCustomFont: widgetData.useCustomFont !== undefined ? widgetData.useCustomFont : widgetMetadata.useCustomFont
-  property string valueCustomFont: widgetData.customFont !== undefined ? widgetData.customFont : widgetMetadata.customFont
-  property string valueFormatHorizontal: widgetData.formatHorizontal !== undefined ? widgetData.formatHorizontal : widgetMetadata.formatHorizontal
-  property string valueFormatVertical: widgetData.formatVertical !== undefined ? widgetData.formatVertical : widgetMetadata.formatVertical
-  property string valueTooltipFormat: widgetData.tooltipFormat !== undefined ? widgetData.tooltipFormat : widgetMetadata.tooltipFormat
-
+  readonly property var clockColorField: pluginApi.field("clockColor")
+  readonly property var useCustomFontField: pluginApi.field("useCustomFont")
+  readonly property var customFontField: pluginApi.field("customFont")
+  readonly property string valueClockColor: clockColorField?.value ?? widgetMetadata.clockColor
+  readonly property bool valueUseCustomFont: useCustomFontField?.value ?? widgetMetadata.useCustomFont
+  readonly property string valueCustomFont: customFontField?.value ?? widgetMetadata.customFont
+  readonly property string valueFormatHorizontal: inputHoriz.text
+  readonly property string valueFormatVertical: inputVert.text
   readonly property color textColor: theme.resolveColorKey(valueClockColor)
 
-  // Track the currently focused input field
-  property var focusedInput: null
-  property int focusedLineIndex: -1
+  // Keep the last focused editor when a token button takes focus.
+  property FormatInput focusedInput: null
 
   readonly property var now: Time.now
 
-  function saveSettings(fields) {
-    for (const key of Object.keys(fields ?? {}))
-      pluginApi?.field(key)?.set(fields[key]);
-  }
+  component FormatInput: NTextInput {
+    id: editor
+    required property var field
+    readonly property string fieldValue: field?.value ?? defaultValue
+    readonly property bool resetting: field?.pendingIntent === "reset"
+    signal editingFocused
 
-  // Function to insert token at cursor position in the focused input
-  function insertToken(token) {
-    if (!focusedInput || !focusedInput.inputItem) {
-      // If no input is focused, default to horiz
-      if (inputHoriz.inputItem) {
-        inputHoriz.inputItem.focus = true;
-        focusedInput = inputHoriz;
+    function reloadFormat(force) {
+      // Keep raw typing (including trailing spaces) when the field echoes our trimmed edit.
+      if (force || text.trim() !== fieldValue)
+        text = fieldValue;
+    }
+
+    function stageFormat() {
+      field?.set(text.trim());
+    }
+
+    function insertToken(token) {
+      const edit = ClockFormat.insertToken(text, inputItem.cursorPosition, token);
+      text = edit.text;
+      stageFormat();
+      inputItem.cursorPosition = edit.cursor;
+      inputItem.forceActiveFocus();
+    }
+
+    onFieldValueChanged: reloadFormat(false)
+    onResettingChanged: if (resetting) reloadFormat(true)
+    onTextEdited: stageFormat()
+    Component.onCompleted: reloadFormat(true)
+
+    Connections {
+      target: editor.inputItem
+      function onActiveFocusChanged() {
+        if (editor.inputItem.activeFocus)
+          editor.editingFocused();
       }
     }
+  }
 
-    if (focusedInput && focusedInput.inputItem) {
-      var input = focusedInput.inputItem;
-      const edit = ClockFormat.insertToken(input.text, input.cursorPosition, token);
-      input.text = edit.text;
-      if (focusedInput === inputHoriz)
-        saveSettings({
-                       formatHorizontal: input.text.trim()
-                     });
-      else if (focusedInput === inputVert)
-        saveSettings({
-                       formatVertical: input.text.trim()
-                     });
-      else if (focusedInput === inputTooltip)
-        saveSettings({
-                       tooltipFormat: input.text.trim()
-                     });
-
-      // Move cursor after the inserted token
-      input.cursorPosition = edit.cursor;
-
-      // Ensure the input keeps focus
-      input.focus = true;
-    }
+  function insertToken(token) {
+    (focusedInput ?? inputHoriz).insertToken(token);
   }
 
   NColorChoice {
-    currentKey: valueClockColor
+    readonly property string fieldValue: root.valueClockColor
+
+    function reloadColor() {
+      currentKey = fieldValue;
+    }
+
+    onFieldValueChanged: reloadColor()
+    Component.onCompleted: reloadColor()
     onSelected: key => {
-      valueClockColor = key;
-      saveSettings({
-                     clockColor: valueClockColor
-                   });
+      root.clockColorField?.set(key);
+      reloadColor();
     }
     defaultValue: widgetMetadata.clockColor
   }
@@ -89,12 +94,7 @@ ColumnLayout {
     label: I18n.tr("bar.clock.use-custom-font-label")
     description: I18n.tr("bar.clock.use-custom-font-description")
     checked: valueUseCustomFont
-    onToggled: checked => {
-      valueUseCustomFont = checked;
-      saveSettings({
-                     useCustomFont: valueUseCustomFont
-                   });
-    }
+    onToggled: checked => root.useCustomFontField?.set(checked)
     defaultValue: widgetMetadata.useCustomFont
   }
 
@@ -109,12 +109,7 @@ ColumnLayout {
     searchPlaceholder: I18n.tr("bar.clock.custom-font-search-placeholder")
     popupHeight: 420
     minimumWidth: 300
-    onSelected: function (key) {
-      valueCustomFont = key;
-      saveSettings({
-                     customFont: valueCustomFont
-                   });
-    }
+    onSelected: key => root.customFontField?.set(key)
     defaultValue: Settings.data.ui.fontDefault
   }
 
@@ -141,84 +136,42 @@ ColumnLayout {
       Layout.preferredWidth: 1 // Equal sizing hint
       Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
 
-      NTextInput {
+      FormatInput {
         id: inputHoriz
         Layout.fillWidth: true
         label: I18n.tr("bar.clock.horizontal-bar-label")
         description: I18n.tr("bar.clock.horizontal-bar-description")
         placeholderText: "HH:mm ddd, MMM dd"
-        text: valueFormatHorizontal
-        onTextChanged: {
-          valueFormatHorizontal = text;
-        }
-        onTextEdited: saveSettings({
-                                     formatHorizontal: text.trim()
-                                   })
-        Component.onCompleted: {
-          if (inputItem) {
-            inputItem.activeFocusChanged.connect(function () {
-              if (inputItem.activeFocus) {
-                root.focusedInput = inputHoriz;
-              }
-            });
-          }
-        }
-        defaultValue: widgetMetadata.formatHorizontal
+        field: root.pluginApi.field("formatHorizontal")
+        onEditingFocused: root.focusedInput = inputHoriz
+        defaultValue: root.widgetMetadata.formatHorizontal
       }
 
       Item {
         Layout.fillHeight: true
       }
 
-      NTextInput {
+      FormatInput {
         id: inputVert
         Layout.fillWidth: true
         label: I18n.tr("bar.clock.vertical-bar-label")
         description: I18n.tr("bar.clock.vertical-bar-description")
         // Tokens are Qt format tokens and must not be localized
         placeholderText: "HH mm dd MM"
-        text: valueFormatVertical
-        onTextChanged: {
-          valueFormatVertical = text;
-        }
-        onTextEdited: saveSettings({
-                                     formatVertical: text.trim()
-                                   })
-        Component.onCompleted: {
-          if (inputItem) {
-            inputItem.activeFocusChanged.connect(function () {
-              if (inputItem.activeFocus) {
-                root.focusedInput = inputVert;
-              }
-            });
-          }
-        }
-        defaultValue: widgetMetadata.formatVertical
+        field: root.pluginApi.field("formatVertical")
+        onEditingFocused: root.focusedInput = inputVert
+        defaultValue: root.widgetMetadata.formatVertical
       }
 
-      NTextInput {
+      FormatInput {
         id: inputTooltip
         Layout.fillWidth: true
         label: I18n.tr("bar.clock.tooltip-format-label")
         description: I18n.tr("bar.clock.tooltip-format-description")
         placeholderText: "HH:mm, ddd MMM dd"
-        text: valueTooltipFormat
-        onTextChanged: {
-          valueTooltipFormat = text;
-        }
-        onTextEdited: saveSettings({
-                                     tooltipFormat: text.trim()
-                                   })
-        Component.onCompleted: {
-          if (inputItem) {
-            inputItem.activeFocusChanged.connect(function () {
-              if (inputItem.activeFocus) {
-                root.focusedInput = inputTooltip;
-              }
-            });
-          }
-        }
-        defaultValue: widgetMetadata.tooltipFormat
+        field: root.pluginApi.field("tooltipFormat")
+        onEditingFocused: root.focusedInput = inputTooltip
+        defaultValue: root.widgetMetadata.tooltipFormat
       }
     }
 
