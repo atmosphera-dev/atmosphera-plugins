@@ -70,8 +70,8 @@ Item {
     Command {}
   }
 
-  // Watch the resolved file and both paths' nearest existing directories.
-  // The directory watches catch replacement and recreation without polling.
+  // Watch original code files copied into the preview, not the staged copies.
+  // The directory watches catch entry replacement and recreation without polling.
   Repeater {
     id: fileWatches
     model: root.workspaceKeys.filter(key => key.startsWith("file:"))
@@ -79,20 +79,25 @@ Item {
       id: fileWatch
       required property string modelData
       property var watchDirectories: []
+      property var watchNeighbours: []
       function rearm(path, directories) {
         if (JSON.stringify(watchDirectories) !== JSON.stringify(directories))
           watchDirectories = directories;
         targetWatch.path = "";
         targetWatch.path = path;
       }
+      function rearmNeighbours(neighbours) {
+        if (JSON.stringify(watchNeighbours) !== JSON.stringify(neighbours))
+          watchNeighbours = neighbours;
+      }
 
       Repeater {
-        model: fileWatch.watchDirectories
+        model: fileWatch.watchDirectories.concat(fileWatch.watchNeighbours)
         Item {
-          id: directory
+          id: watched
           required property string modelData
           FileView {
-            path: directory.modelData
+            path: watched.modelData
             preload: false
             watchChanges: true
             onFileChanged: root._scheduleFileCheck(fileWatch.modelData, true)
@@ -304,18 +309,20 @@ Item {
     });
   }
 
+  function _fileWatcher(key) {
+    for (let index = 0; index < fileWatches.count; ++index) {
+      const watcher = fileWatches.itemAt(index);
+      if (watcher?.modelData === key)
+        return watcher;
+    }
+    return null;
+  }
+
   function _rearmFile(item, path) {
     if (!workspaceKeys.includes(item.key))
       return Promise.resolve();
     return _fs(["user-file-watch-directories", item.folder, path]).then(result => {
-      const directories = JSON.parse(result.text);
-      for (let index = 0; index < fileWatches.count; ++index) {
-        const watcher = fileWatches.itemAt(index);
-        if (watcher?.modelData === item.key) {
-          watcher.rearm(path, directories);
-          break;
-        }
-      }
+      root._fileWatcher(item.key)?.rearm(path, JSON.parse(result.text));
     });
   }
 
@@ -1123,7 +1130,8 @@ Item {
   function _stageFilePreview(store, repo, item) {
     const generation = ++_previewSequence;
     const declaration = Preview.declaration(previewEntries(item.key));
-    return store.recover().then(draft => store.stage(draft).then(revision => {
+    return store.recover().then(draft => store.stage(draft).then(({path: revision, neighbours}) => {
+      root._fileWatcher(item.key)?.rearmNeighbours(neighbours);
       const release = root._previewRelease(() => root._fs(["remove-preview", revision]));
       return root._inspectPreviewRevision(revision, item.name, [], generation)
         .catch(() => ({admitted: false, reason: "unknown", file: item.name, generation}))

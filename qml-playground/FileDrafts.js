@@ -195,7 +195,11 @@ function open(fs, dataDir, item, placement, repo, mergeText) {
       .then(number => {
         const path = revisions + "/" + number;
         return fs(["mkdir", path]).then(() => fs(["stage-user-file", path, item.path], JSON.stringify(text)))
-          .then(() => path, error => fs(["remove-preview", path]).then(() => { throw error; }));
+          .then(result => {
+            if (result.error)
+              console.warn(result.error);
+            return {path, neighbours: JSON.parse(result.text)};
+          }).catch(error => fs(["remove-preview", path]).then(() => { throw error; }));
       }));
   }
 

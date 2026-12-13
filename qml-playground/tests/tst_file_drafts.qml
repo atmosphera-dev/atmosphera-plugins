@@ -56,7 +56,7 @@ TestCase {
       case "stage-user-file":
         compare(file, item.path);
         files.set(path + "/" + item.name, data);
-        break;
+        return Promise.resolve({text: JSON.stringify([item.folder + "/Needle.qml"]), error: ""});
       default: fail(operation);
       }
       return Promise.resolve({text: ""});
@@ -145,7 +145,8 @@ TestCase {
       compare(draft.changes, {"Gauge.qml": "draft"});
       compare(draft.generation, 1);
       return f.open().recover();
-    }).then(store.stage).then(path => {
+    }).then(store.stage).then(({path, neighbours}) => {
+      compare(neighbours, [f.item.folder + "/Needle.qml"]);
       compare(f.files.get(path + "/Gauge.qml"), JSON.stringify("draft"));
       verify(!f.files.has(f.item.path));
       return store.write("revised");

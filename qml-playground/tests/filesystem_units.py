@@ -57,6 +57,61 @@ class FilesystemTests(unittest.TestCase):
             self.assertEqual((stage / name).read_bytes(), b"sample\0\xff")
         self.assertEqual((self.root / "outside.qml").read_text(), "outside")
 
+    def test_stage_file_skips_unreadable_neighbour(self):
+        source = self.root / "chosen"
+        stage = self.root / "stage"
+        source.mkdir()
+        stage.mkdir()
+        hidden = source / "Hidden.asset"
+        hidden.touch(mode=0)
+        (source / "Needle.qml").write_text("needle")
+        result = self.fs("stage-user-file", stage, str(source / "Gauge.qml"), payload="draft")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Hidden.asset", result.stderr)
+        self.assertFalse((stage / hidden.name).exists())
+        self.assertEqual((stage / "Gauge.qml").read_text(), "draft")
+        self.assertEqual((stage / "Needle.qml").read_text(), "needle")
+
+    def test_stage_file_skips_non_code_over_50_mb(self):
+        source = self.root / "chosen"
+        stage = self.root / "stage"
+        source.mkdir()
+        stage.mkdir()
+        with (source / "Large.asset").open("wb") as large:
+            large.truncate(50_000_001)
+        (source / "icon.png").write_bytes(b"image")
+        result = self.fs("stage-user-file", stage, str(source / "Gauge.qml"), payload="draft")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Large.asset", result.stderr)
+        self.assertFalse((stage / "Large.asset").exists())
+        self.assertEqual((stage / "icon.png").read_bytes(), b"image")
+        self.assertEqual((stage / "Gauge.qml").read_text(), "draft")
+
+    def test_copy_neighbour_drops_partial_source_reads_but_propagates_destination_errors(self):
+        (self.root / "Needle.qml").write_bytes(b"needle")
+        fd = filesystem.open_user_parent(self.root)
+        self.addCleanup(os.close, fd)
+        target = self.root / "stage" / "Needle.qml"
+        with mock.patch.object(os, "read", side_effect=[b"partial", OSError("source read failed")]):
+            self.assertEqual(filesystem.copy_neighbour(fd, target.name, target, True), (False, "source read failed"))
+        self.assertFalse(target.exists())
+        target.mkdir()
+        with self.assertRaises(IsADirectoryError):
+            filesystem.copy_neighbour(fd, target.name, target, True)
+
+    def test_stage_file_reports_only_copied_code_sources_for_watching(self):
+        source = self.root / "desk"
+        stage = self.root / "stage"
+        (source / "lib").mkdir(parents=True)
+        stage.mkdir()
+        names = ["Needle.qml", "lib/Math.mjs", "lib/Scale.js", "lib/qmldir"]
+        for name in names + ["Gauge.qml", "art.png"]:
+            (source / name).touch()
+        (source / "link.qml").symlink_to(source / "Needle.qml")
+        result = self.fs("stage-user-file", stage, str(source / "Gauge.qml"), payload="draft")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [str(source / name) for name in names])
+
     def test_stage_file_keeps_entry_when_source_folder_disappears(self):
         stage = self.root / "stage"
         stage.mkdir()
