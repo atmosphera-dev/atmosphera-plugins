@@ -3,6 +3,7 @@ import QtQuick
 import qs.Services.Plugins
 import "../Preview.js" as Preview
 import "../PreviewInputs.js" as PreviewInputs
+import "PreviewFocus.js" as PreviewFocus
 import "WorkspaceState.js" as WorkspaceState
 
 FocusScope {
@@ -53,6 +54,13 @@ FocusScope {
   Accessible.onPressAction: root.openFile()
   Keys.onReturnPressed: root.openFile()
   Keys.onSpacePressed: root.openFile()
+
+  Connections {
+    target: root.Window.window
+    function onActiveFocusItemChanged() {
+      PreviewFocus.redirectFocus(target.activeFocusItem, surface, root);
+    }
+  }
 
   function openFile() {
     forceActiveFocus(Qt.OtherFocusReason);
@@ -152,7 +160,8 @@ FocusScope {
     themeStyleValues: root.theme
     // The editor alone owns input. No requestHooks: facade requests are
     // locally refused, never forwarded to a native presentation service.
-    enabled: false
+    enabled: true
+    Component.onCompleted: PreviewFocus.omitTabStops(surface)
     placement: ({id: root.hostId, edge: root.edge, index: root.localIndex})
     hostLayout: root.bar ? PreviewInputs.laneHostLayout(root.edge, root.barMetrics, root.barPlacement,
       root.placement, root.workArea, root.theme) : ({})
