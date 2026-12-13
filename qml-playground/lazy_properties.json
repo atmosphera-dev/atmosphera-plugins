@@ -3,7 +3,7 @@
   "refs": {
     "qt": "v6.12.0",
     "quickshell": "v0.3.2",
-    "shell": "de5fd54a55c988d8da5f64c420d2a98793e36cb9"
+    "shell": "f27af7c5e09c1641e521a629777c4b8f545d2280"
   },
   "types": {
     "qt-AbstractButton": {
