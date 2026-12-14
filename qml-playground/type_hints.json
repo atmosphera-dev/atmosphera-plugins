@@ -2962,6 +2962,10 @@
       "file": "Services/Version.qml",
       "text": "Version service: installed-version detection, upstream GitHub data fetching (releases, main commit, contributors), version math, and changelog UX."
     },
+    "shell:VolumeInput": {
+      "file": "Services/Media/VolumeInput.qml",
+      "text": "Only user input can queue a write."
+    },
     "shell:WeatherCard": {
       "file": "Modules/Cards/WeatherCard.qml",
       "text": "Weather overview card (placeholder data)"
@@ -3107,6 +3111,6 @@
   "refs": {
     "qt": "v6.12.0",
     "quickshell": "v0.3.2",
-    "shell": "f27af7c5e09c1641e521a629777c4b8f545d2280"
+    "shell": "5d1ebc4035914e1e659e93f24f4e00c76cf0b300"
   }
 }
