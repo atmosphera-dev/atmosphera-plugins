@@ -2601,7 +2601,7 @@
       "author": "Atmosphera",
       "description": "A workspace switcher with app groups you can change in QML Playground.",
       "license": "GPL-3.0",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tags": [
         "Bar",
         "Development"

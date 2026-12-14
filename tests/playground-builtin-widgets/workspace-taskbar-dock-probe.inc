@@ -26,9 +26,9 @@
       if (!row || (widgetId && widgetId !== row.widgetId)) return [];
       const item = row.instance;
       const workspace = row.widgetId.endsWith("Workspace") || row.widgetId.endsWith("-workspace");
-      return examplesFixture.visibleItems(item, i => workspace ? !!i.presentationIdentity?.appId
-                                                               : i.objectName === "taskbarMouseArea")
-        .map(i => [workspace ? i.presentationIdentity.appId : i.parent.modelData.appId, i]);
+      return examplesFixture.visibleItems(item, i => workspace ? !!i.modelData?.appId
+                                                                : i.objectName === "taskbarMouseArea")
+        .map(i => [workspace ? i.modelData.appId : i.parent.modelData.appId, i]);
     }
     function settingsControls(name) {
       const content = examplesFixture.settingsContent();
