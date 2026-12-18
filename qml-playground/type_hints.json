@@ -2742,6 +2742,10 @@
       "file": "Services/Networking/NmDevice.qml",
       "text": "Retained device bundle."
     },
+    "shell:NmReadRetry": {
+      "file": "Services/Networking/NmReadRetry.qml",
+      "text": "One read boundary owns one failure debt."
+    },
     "shell:NmState": {
       "file": "Services/Networking/NmState.qml",
       "text": "The only NetworkManager inventory/command owner."
@@ -2885,6 +2889,10 @@
     "shell:Settings": {
       "file": "Scripts/dev/fixtures/plugin-loader/plugins/fx-instance/Settings.qml",
       "text": "Minimal settings page for the fx-instance fixture."
+    },
+    "shell:SettingsBarWidgetPolicy": {
+      "file": "Commons/SettingsBarWidgetPolicy.qml",
+      "text": "Global and inherited monitor lists must project the same raw bar rows."
     },
     "shell:SettingsBootstrap": {
       "file": "Commons/SettingsBootstrap.qml",
@@ -3111,6 +3119,6 @@
   "refs": {
     "qt": "v6.12.0",
     "quickshell": "v0.3.2",
-    "shell": "5d1ebc4035914e1e659e93f24f4e00c76cf0b300"
+    "shell": "7004332273567251a07ca0068e51f7374d914521"
   }
 }
