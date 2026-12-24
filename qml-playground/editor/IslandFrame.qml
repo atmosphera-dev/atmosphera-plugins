@@ -54,6 +54,7 @@ FocusScope {
   Accessible.onPressAction: root.openFile()
   Keys.onReturnPressed: root.openFile()
   Keys.onSpacePressed: root.openFile()
+  Keys.onTabPressed: event => PreviewFocus.forwardTab(event, root, backSeat)
 
   Connections {
     target: root.Window.window
@@ -161,7 +162,6 @@ FocusScope {
     // The editor alone owns input. No requestHooks: facade requests are
     // locally refused, never forwarded to a native presentation service.
     enabled: true
-    Component.onCompleted: PreviewFocus.omitTabStops(surface)
     placement: ({id: root.hostId, edge: root.edge, index: root.localIndex})
     hostLayout: root.bar ? PreviewInputs.laneHostLayout(root.edge, root.barMetrics, root.barPlacement,
       root.placement, root.workArea, root.theme) : ({})
@@ -291,5 +291,15 @@ FocusScope {
         border.color: root.theme.mPrimary
       }
     }
+  }
+
+  // Keep last: Shift+Tab from after the island reaches it before any preview
+  // content, and it hands focus to the frame.
+  Item {
+    id: backSeat
+    objectName: "playgroundIslandBackSeat"
+    activeFocusOnTab: true
+    Accessible.ignored: true
+    onActiveFocusChanged: if (activeFocus) PreviewFocus.leaveBackSeat(backSeat, root)
   }
 }
