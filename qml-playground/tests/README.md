@@ -48,3 +48,25 @@ Also run both identifier checks from `AUTHORING.md`, the compatibility gate
 from `LINTING.md`, QML lint and a cold load on the target shell. Inspect the
 minimal panel and its conflict state in the guest; the harness loads the panel
 entry but is not a visual review.
+
+## openFile IPC case
+
+`tests/open_file_ipc.py` runs in the Vostop Studio guest, not the
+plugin-overlay one. It needs `/home/tester/work/studio` with this catalog in
+`plugins`, the shell from `.github/atmosphera-ref` in `shell`, and a running
+Niri session. Pass the product UUID of the guest you verified:
+
+```sh
+cd /home/tester/work/studio
+export TMPDIR="$PWD/tmp"
+timeout 300 python3 plugins/qml-playground/tests/open_file_ipc.py \
+  --shell shell --output runs/open-file --guest-uuid "$GUEST_UUID"
+```
+
+It copies the shell, adds `open-file-probe.inc`, and starts it on a private
+session bus with a disposable profile. Requests go through the shell's own
+`Scripts/bash/atmosphera ipc`. The probe reads the opened documents, so an
+`accepted` reply alone does not pass. The case covers malformed paths, cold,
+visible and closed editors, a kept dirty draft, failed files between good ones,
+and requests around a close. Success ends with `PASS: openFile IPC`; logs are
+`shell.log` and `ipc.log` in the output folder.

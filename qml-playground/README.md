@@ -5,6 +5,37 @@ Click its terminal icon to open or close the editor. You can also use the
 **QML Playground** action in **Settings > Hot Corners**, or run
 `atmosphera ipc plugin:qml-playground toggle`.
 
+## Open a file from another program
+
+```sh
+atmosphera ipc plugin:qml-playground openFile "/home/me/widgets/Gauge.qml"
+```
+
+Pass one absolute path ending in `.qml`: not a URL, and without `.`, `..` or
+empty parts. Characters such as spaces, `#` and `%` are taken literally, so
+quote the path for the shell. The editor opens if needed, comes forward and
+shows the file. Unlike `toggle`, a repeated call never closes the editor.
+
+The reply is one of:
+
+| Reply | Meaning |
+|---|---|
+| `accepted` | The request is queued. The file may still fail to open. |
+| `invalid` | The path is not in the form above. Nothing changed. |
+| `unavailable` | This shell is unsupported, or the Playground could not start. |
+
+A missing or unreadable file, or one that belongs to an installed plugin, is
+reported in a notification after `accepted`. Files open in the order requested.
+Closing the editor drops requests that have not finished. Opening a file that
+is already in the workspace selects it and keeps its draft and versions. The
+file on disk changes only when you use **Apply to disk**.
+
+The command may print shell or locale messages first, so read the last line.
+An older Playground has no `openFile`; the command then fails with
+`Function not found.`
+
+## Workspace and previews
+
 Use **Add a plugin** to find an installed plugin by name. Adding one does not
 install, enable or fork it. Remove a pill or choose **Reset workspace** to clear
 the workspace without changing the installed or edited versions. The saved panel
