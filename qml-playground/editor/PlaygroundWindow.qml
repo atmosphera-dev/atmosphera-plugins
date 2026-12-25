@@ -70,7 +70,7 @@ FloatingWindow {
     ? null : openedDraft.feedback
   readonly property var openedFileNotice: fileNotice(openedFile?.key)
   property var neighbourOffer: null
-  // Counts closes, so work started before one can tell.
+  // Counts closes and resets, so work started before one can tell.
   property int presentation: 0
   readonly property string openedFileBlock: fileWriteBlock(openedFile?.key)
   readonly property real scale: theme.uiScaleRatio
@@ -207,6 +207,7 @@ FloatingWindow {
   }
 
   function resetWorkspace() {
+    ++presentation;
     closeFiles();
     editorPane.resetDrawer();
     draftReads.clear();

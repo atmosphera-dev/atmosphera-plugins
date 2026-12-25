@@ -68,7 +68,10 @@ Item {
       workspacePositions: engine.workspacePositions
       editorShare: engine.editorShare
       setWorkspaceKeys: keys => engine.setWorkspaceKeys(keys)
-      clearWorkspace: () => engine.resetWorkspace()
+      clearWorkspace: () => {
+        root.fileRequests.clear();
+        engine.resetWorkspace();
+      }
       rememberPosition: (id, point, area) => engine.rememberWorkspacePosition(id, point, area)
       rememberEditorShare: share => engine.rememberEditorShare(share)
       previewEntries: key => engine.previewEntries(key)

@@ -7,6 +7,15 @@
     // The open abandoned by openThenClose: running, held, failed or settled.
     property string abandoned: ""
     property var releaseAbandoned: null
+    // The engine queue stopped by hold: held, releasing or settled.
+    property string hold: ""
+    property var releaseHold: null
+    property var queued: null
+    function item(path) {
+      const slash = path.lastIndexOf("/");
+      return {key: "file:" + Qt.md5(path), kind: "file", name: path.slice(slash + 1),
+        folder: path.slice(0, slash), path};
+    }
     function main() { return Service.getPluginAPI(owner)?.mainInstance; }
     function window() { return main()?.editorWindow; }
     function find(item, name) {
@@ -38,7 +47,9 @@
         error: main?.backend.startupError ?? "", loaded: !!win, visible: !!win?.visible,
         tabs: (win?.documents.tabs ?? []).map(tab => paths.get(tab.key) ?? tab.key),
         workspace: (main?.backend.workspaceKeys ?? []).map(key => paths.get(key) ?? key),
+        known: Array.from(paths.values()), hold: openFileFixture.hold, queued: !!openFileFixture.queued?.(),
         active: active ? paths.get(active.key) ?? active.key : "", text: active?.text ?? null,
+        loading: !!active?.loading, failed: !!active?.failed,
         shown: openFileFixture.find(win?.contentItem, "playgroundCodeText")?.text ?? null,
         writing: win?.openedDraft.writes.size ?? 0,
         draft: active ? win.openedDraft.journal?.changes[active.file] ?? null : null,
@@ -78,6 +89,45 @@
     function releaseAbandoned(): bool {
       if (openFileFixture.abandoned !== "held") return false;
       openFileFixture.releaseAbandoned();
+      return true;
+    }
+    // Stop the engine's queue for one file, so an open waits before it can
+    // register the file or add it to the workspace.
+    function hold(path: string): bool {
+      const backend = openFileFixture.main().backend;
+      if (openFileFixture.hold === "held" || openFileFixture.hold === "releasing") return false;
+      openFileFixture.hold = "held";
+      backend._queueFile(openFileFixture.item(path), () => new Promise(resolve => {
+        openFileFixture.releaseHold = () => {
+          // Queued behind the held open, so it ends after that open's handlers.
+          backend._queueFile(openFileFixture.item(path), () => null).then(() => openFileFixture.hold = "settled");
+          openFileFixture.hold = "releasing";
+          resolve();
+        };
+      }));
+      const key = openFileFixture.item(path).key;
+      const blocked = backend._fileQueue.get(key);
+      openFileFixture.queued = () => backend._fileQueue.get(key) !== blocked;
+      return true;
+    }
+    function release(): bool {
+      if (openFileFixture.hold !== "held" || !openFileFixture.releaseHold) return false;
+      const release = openFileFixture.releaseHold;
+      openFileFixture.releaseHold = null;
+      openFileFixture.queued = null;
+      release();
+      return true;
+    }
+    // What the picker does once the user has chosen a file.
+    function choose(path: string): bool {
+      const picker = openFileFixture.window().pickerWindow;
+      picker.chooseFile(openFileFixture.item(path));
+      return picker._fileRequest?.item.path === path;
+    }
+    function reset(): bool {
+      const button = openFileFixture.find(openFileFixture.window()?.contentItem, "playgroundReset");
+      if (!button?.visible || !button.enabled) return false;
+      button.click();
       return true;
     }
     function closedThenOpen(path: string): string {

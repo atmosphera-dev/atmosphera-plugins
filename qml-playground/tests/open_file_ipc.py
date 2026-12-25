@@ -13,9 +13,10 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
-from editor import command, install_fixture_icons, seed_editor_preferences, until
+from editor import command, install_fixture_icons, seed_editor_preferences
 from integration import NAMES, require, setup
 
 HERE = Path(__file__).resolve().parent
@@ -34,6 +35,18 @@ def install_probe(shell, owner):
     probe = (HERE / "open-file-probe.inc").read_text().replace("@OWNER@", owner)
     entry.write_text(text.replace("import Quickshell\n", "import Quickshell\n" + IMPORTS)
                      .replace("ShellRoot {", "ShellRoot {\n" + probe))
+
+
+def until(check, what):
+    # A cold shell compiles its QML before it can answer, and reopening the
+    # editor recovers all its drafts. Leave time for both on a busy guest.
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        result = check()
+        if result:
+            return result
+        time.sleep(.2)
+    raise AssertionError(what)
 
 
 def wait_for_startup(process, state, log):
@@ -58,9 +71,14 @@ def check(call, probe, state, windows, files, installed, env):
     first, second, third = files
 
     def shows(path):
-        return until(lambda: (now := state()) and now["visible"] and now["active"] == str(path)
-                     and now["shown"] is not None and now["shown"] == now["text"] and now,
-                     f"{path} is not the shown document")
+        def shown():
+            now = state()
+            if not now or not now["visible"] or now["active"] != str(path):
+                return False
+            require(not now["failed"], f"reading {path} failed")
+            return not now["loading"] and now["shown"] is not None and now["shown"] == now["text"] and now
+
+        return until(shown, f"{path} is not the shown document")
 
     def toast(part):
         return until(lambda: any(part in row["description"] for row in state()["toasts"]), f"no notification: {part}")
@@ -128,6 +146,56 @@ def check(call, probe, state, windows, files, installed, env):
     until(lambda: state()["abandoned"] == "settled", "the abandoned open did not settle")
     require(shows(first)["tabs"] == [str(first)], "an abandoned request showed its file")
     print("PASS stale: an open that settles after close and reopen stays hidden")
+
+    def reset_during(path, start):
+        # The engine is held before it can add the file, so Reset always comes
+        # first. The next request must not wait for the held one.
+        # On the first pass the draft is already shown. An extra open there
+        # would make shows() return before the queue had reached our request.
+        if state()["active"] != str(first):
+            require(call(str(first)) == "accepted", "request before Reset was not accepted")
+        require(shows(first)["shown"] == draft, "the draft did not survive")
+        window, = windows()
+        require(probe("hold", str(path)) == "true", "could not hold the engine queue")
+        start()
+        until(lambda: state()["queued"], "the open never reached the held engine queue")
+        require(probe("reset") == "true", "no enabled Reset button")
+        now = state()
+        require(now["visible"] and not now["workspace"] and not now["tabs"], "Reset did not clear the visible editor")
+        require(call(str(second)) == "accepted", "request after Reset was not accepted")
+        shows(second)
+        require(state()["hold"] == "held", "the old open was not held across Reset")
+        require(probe("release") == "true", "could not release the held open")
+        until(lambda: state()["hold"] == "settled", "the held open did not settle")
+        now = shows(second)
+        require(now["workspace"] == now["tabs"] == [str(second)], f"an open from before Reset came back: {now}")
+        require([row["id"] for row in windows()] == [window["id"]], "Reset replaced the window")
+        return now
+
+    def request(*paths):
+        for path in paths:
+            require(call(str(path)) == "accepted", "request before Reset was not accepted")
+
+    late = first.with_name("Reset request.qml")
+    late.write_text(source("reset request"))
+    now = reset_during(late, lambda: request(late, third))
+    require(str(late) in now["known"], "the held open did not finish")
+    print("PASS reset request: running and queued requests stay out of the workspace")
+
+    chosen = first.with_name("Reset choice.qml")
+    chosen.write_text(source("reset choice"))
+    now = reset_during(chosen, lambda: require(probe("choose", str(chosen)) == "true", "the picker took no file"))
+    require(str(chosen) in now["known"], "the held choice did not finish")
+    print("PASS reset choice: a file chosen before Reset stays out of the workspace")
+
+    stale, reported = first.with_name("Stale failure.qml"), first.with_name("Reported failure.qml")
+    reset_during(stale, lambda: request(stale))
+    # A later failure is reported, so an earlier one would be listed by now.
+    request(reported)
+    toast(reported.name)
+    require(not any(stale.name in row["description"] for row in state()["toasts"]),
+            "a failure from before Reset was reported")
+    print("PASS reset failure: a request dropped by Reset reports nothing")
 
 
 def run(shell, profile, log):

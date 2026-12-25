@@ -17,7 +17,7 @@ function openNotice(item, result, tr) {
   return offer ? {kind: "warning", title: tr("panel.title"), description: offer} : null;
 }
 
-// A result from before the window was last closed must not show its file.
+// A result from before the last close or reset must not show its file.
 function fileToShow(result, requestedIn, presentation) {
   return result.ok && requestedIn === presentation ? result.value?.item ?? null : null;
 }
@@ -76,7 +76,7 @@ function create(host) {
     }
   }
 
-  // The user closed the editor: forget what is queued and ignore what is running.
+  // The user closed the editor or reset the workspace: forget what is queued and ignore what is running.
   function clear() {
     waiting = [];
     running = null;
