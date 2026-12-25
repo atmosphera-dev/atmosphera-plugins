@@ -26,9 +26,11 @@ The reply is one of:
 
 A missing or unreadable file, or one that belongs to an installed plugin, is
 reported in a notification after `accepted`. Files open in the order requested.
-Closing the editor drops requests that have not finished. Opening a file that
-is already in the workspace selects it and keeps its draft and versions. The
-file on disk changes only when you use **Apply to disk**.
+Closing the editor drops requests that are still waiting. One that has already
+started may still add its file to the workspace, but the editor does not reopen
+or select that file, and no notification follows. Opening a file that is already
+in the workspace selects it and keeps its draft and versions. The file on disk
+changes only when you use **Apply to disk**.
 
 The command may print shell or locale messages first, so read the last line.
 An older Playground has no `openFile`; the command then fails with

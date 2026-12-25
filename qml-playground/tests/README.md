@@ -68,5 +68,7 @@ session bus with a disposable profile. Requests go through the shell's own
 `Scripts/bash/atmosphera ipc`. The probe reads the opened documents, so an
 `accepted` reply alone does not pass. The case covers malformed paths, cold,
 visible and closed editors, a kept dirty draft, failed files between good ones,
-and requests around a close. Success ends with `PASS: openFile IPC`; logs are
-`shell.log` and `ipc.log` in the output folder.
+and requests around a close, including an open that settles after the editor is
+closed and reopened. If `timeout` ends the run, the runner still stops its
+processes and removes the profile. Success ends with `PASS: openFile IPC`; logs
+are `shell.log` and `ipc.log` in the output folder.

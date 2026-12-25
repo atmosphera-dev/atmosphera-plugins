@@ -4,6 +4,9 @@
     // Shell services must not start before the shell has loaded its settings.
     property bool watching: false
     property var toasts: []
+    // The open abandoned by openThenClose: running, held, failed or settled.
+    property string abandoned: ""
+    property var releaseAbandoned: null
     function main() { return Service.getPluginAPI(owner)?.mainInstance; }
     function window() { return main()?.editorWindow; }
     function find(item, name) {
@@ -39,7 +42,7 @@
         shown: openFileFixture.find(win?.contentItem, "playgroundCodeText")?.text ?? null,
         writing: win?.openedDraft.writes.size ?? 0,
         draft: active ? win.openedDraft.journal?.changes[active.file] ?? null : null,
-        toasts: openFileFixture.toasts
+        abandoned: openFileFixture.abandoned, toasts: openFileFixture.toasts
       });
     }
     function edit(text: string): bool {
@@ -55,10 +58,27 @@
       return true;
     }
     // The two races below need both steps in one event loop turn.
+    // The engine runs as usual, but its result waits for releaseAbandoned.
     function openThenClose(path: string): string {
+      const win = openFileFixture.window();
+      const openFile = win.requestOpenFile;
+      let opening = null;
+      openFileFixture.abandoned = "running";
+      win.requestOpenFile = item => opening = openFile(item).then(result => new Promise(resolve => {
+        openFileFixture.releaseAbandoned = () => resolve(result);
+        openFileFixture.abandoned = result.ok && result.value?.item ? "held" : "failed";
+      }));
       const receipt = openFileFixture.main().fileRequests.open(path);
-      openFileFixture.window().visible = false;
+      win.requestOpenFile = openFile;
+      // The window added its handler first, so it has finished when this runs.
+      opening?.then(() => openFileFixture.abandoned = "settled");
+      win.visible = false;
       return receipt;
+    }
+    function releaseAbandoned(): bool {
+      if (openFileFixture.abandoned !== "held") return false;
+      openFileFixture.releaseAbandoned();
+      return true;
     }
     function closedThenOpen(path: string): string {
       const old = openFileFixture.window();

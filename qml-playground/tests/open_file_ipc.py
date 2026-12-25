@@ -9,7 +9,9 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -114,12 +116,18 @@ def check(call, probe, state, windows, files, installed, env):
     fourth = first.with_name("Late.qml")
     fourth.write_text(source("late"))
     require(probe("openThenClose", str(fourth)) == "accepted", "request before Close was not accepted")
-    # The engine still records the file. Its end is the point to check.
-    until(lambda: str(fourth) in state()["workspace"], "the abandoned open did not settle")
-    require(not state()["visible"], "an abandoned request reopened the editor")
+    # The engine still records the file. The probe holds its result until the
+    # editor is open again, where only the close count can reject it.
+    until(lambda: state()["abandoned"] == "held", "the engine did not finish the abandoned open")
+    now = state()
+    require(str(fourth) in now["workspace"], "the abandoned open did not register its file")
+    require(not now["visible"], "an abandoned request reopened the editor")
     require(call(str(first)) == "accepted", "request after an abandoned one was not accepted")
+    require(shows(first)["tabs"] == [str(first)], "the reopened editor has unexpected tabs")
+    require(probe("releaseAbandoned") == "true", "could not release the abandoned open")
+    until(lambda: state()["abandoned"] == "settled", "the abandoned open did not settle")
     require(shows(first)["tabs"] == [str(first)], "an abandoned request showed its file")
-    print("PASS stale: closing drops the old request")
+    print("PASS stale: an open that settles after close and reopen stays hidden")
 
 
 def run(shell, profile, log):
@@ -144,7 +152,9 @@ def run(shell, profile, log):
                DBUS_SESSION_BUS_ADDRESS=f"unix:path={runtime / 'bus'}", NIRI_SOCKET=str(socket),
                WAYLAND_DISPLAY=str(socket.parent / socket.name.split(".")[1]), QT_QPA_PLATFORM="wayland",
                ATMOSPHERA_CONFIG_DIR=str(profile / "config"), ATMOSPHERA_CACHE_DIR=str(profile / "cache"),
-               ATMOSPHERA_STATE_DIR=str(profile / "state"), ATMOSPHERA_UPGRADELOG_URL="http://127.0.0.1:9")
+               ATMOSPHERA_STATE_DIR=str(profile / "state"),
+               ATMOSPHERA_SETTINGS_FILE=str(profile / "config" / "settings.json"),
+               ATMOSPHERA_UPGRADELOG_URL="http://127.0.0.1:9")
 
     def ipc(*parts):
         # The public command, as another program would run it. It has its own
@@ -188,6 +198,13 @@ def run(shell, profile, log):
                     child.wait()
 
 
+def terminate(signum, _frame):
+    # timeout signals this process and then its group; a second signal must not
+    # interrupt the cleanup that this exit starts.
+    signal.signal(signum, signal.SIG_IGN)
+    sys.exit(128 + signum)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shell", type=Path, required=True, help="matching shell source, copied before use")
@@ -203,6 +220,7 @@ def main():
     if identity != args.guest_uuid.lower():
         parser.error("This is not the identified guest")
     output.mkdir(parents=True)
+    signal.signal(signal.SIGTERM, terminate)
     # Short on purpose: Quickshell puts its socket below this path.
     profile = Path(tempfile.mkdtemp(prefix="of.", dir=tmp))
     try:
