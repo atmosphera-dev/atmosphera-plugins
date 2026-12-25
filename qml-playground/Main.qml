@@ -5,6 +5,7 @@ import Quickshell.Io
 import qs.Services.Plugins
 import "editor"
 import "editor/Highlight.js" as Highlight
+import "FileRequests.js" as FileRequests
 
 Item {
   id: root
@@ -14,6 +15,14 @@ Item {
   readonly property PlaygroundWindow editorWindow: editor.item as PlaygroundWindow
   property int catalogRevision: 0
   property var librarySource: null
+  property bool _windowClosed: false
+  readonly property var fileRequests: FileRequests.create({
+    available: () => engine.supported && !engine.startupError,
+    ready: () => engine.ready,
+    present: () => root.presentEditor(),
+    openItem: item => root.editorWindow.addFile(item),
+    settled: (item, result) => root.fileRequestSettled(item, result)
+  })
   readonly property string colourScheme: Highlight.schemeName(pluginApi.pluginSettings?.codeColourScheme)
 
   function chooseColourScheme(scheme: string): void {
@@ -26,13 +35,22 @@ Item {
   Backend {
     id: engine
     pluginApi: root.pluginApi
+    onReadyChanged: root.fileRequests.drain()
+    onStartupErrorChanged: root.fileRequests.drain()
   }
+
+  Component.onDestruction: fileRequests.clear()
 
   LazyLoader {
     id: editor
     component: PlaygroundWindow {
+      id: playground
       // Let the window's visibility handler clean up before unloading it.
-      onClosed: Qt.callLater(root.discardClosedWindow)
+      onClosed: {
+        root._windowClosed = true;
+        Qt.callLater(root.discardClosedWindow);
+      }
+      onVisibleChanged: if (!visible && root?.editorWindow === playground) root.fileRequests.clear()
       theme: root.pluginApi.theme
       colourScheme: root.colourScheme
       chooseColourScheme: root.chooseColourScheme
@@ -50,7 +68,10 @@ Item {
       workspacePositions: engine.workspacePositions
       editorShare: engine.editorShare
       setWorkspaceKeys: keys => engine.setWorkspaceKeys(keys)
-      clearWorkspace: () => engine.resetWorkspace()
+      clearWorkspace: () => {
+        root.fileRequests.clear();
+        engine.resetWorkspace();
+      }
       rememberPosition: (id, point, area) => engine.rememberWorkspacePosition(id, point, area)
       rememberEditorShare: share => engine.rememberEditorShare(share)
       previewEntries: key => engine.previewEntries(key)
@@ -138,7 +159,27 @@ Item {
   }
 
   function discardClosedWindow() {
+    // presentEditor may have replaced the closed window already.
+    if (!_windowClosed)
+      return;
+    _windowClosed = false;
     editor.active = false;
+  }
+
+  function presentEditor(): bool {
+    // A window closed by the compositor cannot be shown again.
+    discardClosedWindow();
+    editor.active = true;
+    editorWindow?.present();
+    return !!editorWindow;
+  }
+
+  function fileRequestSettled(item, result) {
+    if (!result.ok)
+      console.warn("QML Playground could not open " + item.path + ": " + (result.error || engine.startupError));
+    const notice = FileRequests.openNotice(item, result, (key, args) => root.pluginApi.tr(key, args || {}));
+    if (notice)
+      root.pluginApi.showToast?.(notice);
   }
 
   function toggleEditor() {
@@ -172,5 +213,6 @@ Item {
   IpcHandler {
     target: "plugin:qml-playground"
     function toggle(): void { root.toggleEditor(); }
+    function openFile(path: string): string { return root.fileRequests.open(path); }
   }
 }

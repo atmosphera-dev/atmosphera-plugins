@@ -31,6 +31,8 @@ Item {
   property var _selection: ({})
   property var _upstream: ({})
   property var _workspace: ({keys: [], positions: {}})
+  // Counts resets, so an open requested before one cannot add its file after it.
+  property int _workspaceGeneration: 0
   readonly property var workspaceKeys: _workspace.keys
   readonly property var workspacePositions: _workspace.positions
   readonly property var editorShare: _workspace.editorShare ?? null
@@ -280,6 +282,7 @@ Item {
   function resetWorkspace() {
     if (!ready)
       return;
+    ++_workspaceGeneration;
     _workspace = Object.assign({}, _workspace, {keys: [], positions: {}});
     _persist();
   }
@@ -423,6 +426,7 @@ Item {
   function openFileItem(item) {
     if (!ready || !item)
       return Promise.resolve({ok: false});
+    const requestedIn = _workspaceGeneration;
     return _queueFile(item, (store, repo) => root.resolvedPlacement(item.path).then(placement => {
       if (placement.kind === "plugin") {
         const name = Registry.getPluginManifest(placement.key)?.name || placement.key;
@@ -437,7 +441,8 @@ Item {
           root._knownFiles = root._knownFiles.concat(item.path);
           root._persist();
         }
-        root.setWorkspaceKeys(root.workspaceKeys.concat(item.key));
+        if (requestedIn === root._workspaceGeneration)
+          root.setWorkspaceKeys(root.workspaceKeys.concat(item.key));
         return repo.head().then(head => {
           root._fileHistory = FileItems.setHistory(root._fileHistory, item.key, !!head);
           root.historyChanged(item.key);

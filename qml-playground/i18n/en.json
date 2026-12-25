@@ -62,6 +62,7 @@
     "draft-apply-failed": "Could not apply. Your changes are still here.",
     "file-resolve-first": "Resolve the change on disk first.",
     "file-missing": "{file} is no longer in {folder}. Apply to disk writes it there again.",
+    "file-open-failed": "Could not open {file}. Check that the file exists and can be read.",
     "file-read-error": "Can't read {file}: {reason}",
     "file-resume-error": "Could not resume the change on disk for {file}: {reason}",
     "apply": "Apply to disk",

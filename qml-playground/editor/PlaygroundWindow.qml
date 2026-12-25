@@ -9,6 +9,7 @@ import "WindowTitle.js" as WindowTitle
 import "WorkspaceState.js" as WorkspaceState
 import "../EditorFiles.js" as EditorFiles
 import "../FileItems.js" as FileItems
+import "../FileRequests.js" as FileRequests
 import "../Preview.js" as Preview
 
 FloatingWindow {
@@ -69,6 +70,8 @@ FloatingWindow {
     ? null : openedDraft.feedback
   readonly property var openedFileNotice: fileNotice(openedFile?.key)
   property var neighbourOffer: null
+  // Counts closes and resets, so work started before one can tell.
+  property int presentation: 0
   readonly property string openedFileBlock: fileWriteBlock(openedFile?.key)
   readonly property real scale: theme.uiScaleRatio
   // 24 px at scale 1; the island theme exposes XL and S, not XXL.
@@ -88,6 +91,7 @@ FloatingWindow {
   onPreviewOutputChanged: refreshActivePreviewInputs()
   onVisibleChanged: {
     if (!visible) {
+      ++presentation;
       picker.closePicker();
       closeFiles();
       editorPane.closeConflictViews();
@@ -136,6 +140,11 @@ FloatingWindow {
       contentItem.Window.window?.requestActivate();
   }
 
+  function present() {
+    visible = true;
+    contentItem.Window.window?.requestActivate();
+  }
+
   function finishEditorResize() {
     if (liveEditorShare !== null)
       rememberEditorShare(liveEditorShare);
@@ -153,9 +162,10 @@ FloatingWindow {
   }
 
   function addFile(item) {
+    const requestedIn = presentation;
     return requestOpenFile(item).then(result => {
-      if (result.ok && result.value?.item && visible) {
-        const file = result.value.item;
+      const file = visible ? FileRequests.fileToShow(result, requestedIn, presentation) : null;
+      if (file) {
         syncWorkspacePlugins();
         closeFiles();
         openFile(file.key, file.name);
@@ -197,6 +207,7 @@ FloatingWindow {
   }
 
   function resetWorkspace() {
+    ++presentation;
     closeFiles();
     editorPane.resetDrawer();
     draftReads.clear();
